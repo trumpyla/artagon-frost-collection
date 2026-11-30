@@ -6,6 +6,13 @@
 # Local trigram index; rebuild with the commands in TOOLS.md.
 .tgrep/
 
+# Local semantic code index (ck); rebuild with `make semantic-index` or `ck --index .`.
+.ck/
+
+# Optional local Obsidian viewer state; keep plain Markdown canonical.
+.obsidian/
+.trash/
+
 # Preserve supplied revision evidence and this integration's verification logs,
 # including on hosts whose global Git excludes ignore *.log.
 !verification/int-set/revision2/**/*.log

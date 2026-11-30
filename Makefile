@@ -11,6 +11,8 @@ BATS ?= bats
 SHELLCHECK ?= shellcheck
 SHFMT ?= shfmt
 AST_GREP ?= ast-grep
+CK ?= ck
+QMD ?= qmd
 # Verus release pinned in docs/verification.md; its own driver uses Rust 1.99.1.
 VERUS ?= verus
 VERUS_VERSION ?= 0.2026.11.02.8bf68ee
@@ -59,7 +61,7 @@ REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
-	tools-check search-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
+	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
 	build-cached bench-build-cache test-group-list test-group bench-profile
 
 all: build
@@ -117,9 +119,10 @@ help:
 	  'make catalog      Run verification/catalog obligation inventory checks' \
 	  'make catalog-inventory Verify benchmark FROST_BENCH_LIST inventory (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
-	  'make tools-check  Test and scan the optional ast-grep rules' \
+	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
 	  'make search-index Refresh the local tgrep index' \
+	  'make semantic-index Refresh the local ck semantic code index' \
 	  'make fmt|clean    Format Rust sources or remove Cargo build artifacts'
 
 check: fmt-check doc-links clippy docs test test-examples catalog catalog-inventory
@@ -518,9 +521,45 @@ integer-ab:
 tools-check:
 	"$(AST_GREP)" test --config sgconfig.yml
 	"$(AST_GREP)" scan --config sgconfig.yml --inspect summary crates
+	@set -euo pipefail; \
+	if command -v "$(CK)" >/dev/null 2>&1; then \
+	  if ck_ver=$$("$(CK)" --version 2>/dev/null); then \
+	    if ck_status=$$("$(CK)" --status-json . 2>/dev/null) && [[ $$ck_status == *'"index_exists": true'* || $$ck_status == *'"index_exists":true'* ]]; then \
+	      printf 'ck: %s (index present)\n' "$$ck_ver"; \
+	    else \
+	      printf 'ck: %s (no local index; run: make semantic-index)\n' "$$ck_ver"; \
+	    fi; \
+	  else \
+	    printf 'ck: UNAVAILABLE (failed to run %s --version)\n' "$(CK)"; \
+	  fi; \
+	else \
+	  printf 'ck: UNAVAILABLE (optional; install with: brew install artagon/aitools/ck)\n'; \
+	fi; \
+	if command -v "$(QMD)" >/dev/null 2>&1; then \
+	  if qmd_ver=$$("$(QMD)" --version 2>/dev/null); then \
+	    if "$(QMD)" collection show frost-docs >/dev/null 2>&1; then \
+	      printf 'qmd: %s (collection frost-docs registered)\n' "$$qmd_ver"; \
+	    else \
+	      printf 'qmd: %s (collection frost-docs not registered; see TOOLS.md)\n' "$$qmd_ver"; \
+	    fi; \
+	  else \
+	    printf 'qmd: UNAVAILABLE (failed to run %s --version)\n' "$(QMD)"; \
+	  fi; \
+	else \
+	  printf 'qmd: UNAVAILABLE (optional; install with: brew install artagon/aitools/qmd)\n'; \
+	fi
 
 search-index:
 	tgrep index --hidden --exclude .git --exclude .idea .
+
+semantic-index:
+	@set -euo pipefail; \
+	if ! command -v "$(CK)" >/dev/null 2>&1; then \
+	  printf 'error: %s not found; install with: brew install artagon/aitools/ck\n' "$(CK)" >&2; \
+	  exit 1; \
+	fi; \
+	"$(CK)" --version; \
+	"$(CK)" --index .
 
 clean:
 	"$(CARGO)" clean

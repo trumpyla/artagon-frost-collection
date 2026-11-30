@@ -8,6 +8,16 @@ Add no agent or tool attribution to anything you write here: no
 line, and no session link, in commit messages, pull request text, comments,
 code or documents.
 
+## File reading and editing
+
+When the `hashline` MCP tools (`read`, `patch`, `write`, `find_block`,
+`remove_file`, `rename_file`) are available, prefer `hashline` to read files
+with `LINE:HASH` anchors and apply hash-anchored edits (`patch`) instead of
+repeating large old-text blocks (see [TOOLS.md](../TOOLS.md#hashline)). Fall
+back to native read and edit tools when `hashline` is absent. Keep all safety
+and ownership boundaries (`crates/frost-collections-core/src/adaptive/seq/buf.rs`
+and [AGENTS.md](../AGENTS.md)).
+
 ## When you review a pull request
 
 Check these first, and say which file and line each finding is about:

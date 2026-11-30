@@ -6,7 +6,7 @@ canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-16
+updated: 2026-11-30
 ---
 
 # Working on Frost
@@ -55,6 +55,13 @@ full:
   commit messages, pull request text, comments, code or documents. This rule
   is for every CLI that reads this file. `docs/maintainers/agent-clis.md`
   lists the files that apply it, and the other rules here, in each CLI.
+- When the `hashline` MCP tools (`read`, `patch`, `write`, `find_block`,
+  `remove_file`, `rename_file`) are available, prefer `hashline` to read files
+  with `LINE:HASH` anchors and apply hash-anchored edits (`patch`) instead of
+  repeating large old-text blocks (`TOOLS.md`). Fall back to native read and
+  edit tools when `hashline` is absent. Keep all safety and ownership
+  boundaries (`crates/frost-collections-core/src/adaptive/seq/buf.rs` and the
+  rules above).
 
 Use the root Makefile and pinned toolchain. Run required gates for the changed
 scope; report unavailable or failed checks honestly. Research mathematics is not

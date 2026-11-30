@@ -1,28 +1,54 @@
 # Code search and editing tools in Frost
 
-Run these commands from the repository root. The optional development tools
-stay outside Cargo's dependency graph. The installed `artagon-ripwire`,
-`artagon-tgrep`, and `artagon-ast-grep` plugin skills provide further help when
-available; this checkout's commands also work without those plugins.
+Run these commands from the repository root. All optional development tools
+stay outside Cargo's dependency graph ([CRATES.md](CRATES.md) `CR-DEP-3`) and
+remain separate from `make check` and `make verify`.
+
+## Division of labor
+
+- **Canonical documentation:** Plain Markdown in `docs/` and `crates/*/docs/`,
+  edited directly or through `hashline` and verified by `make doc-links`.
+- **Documentation search (read-only):** `qmd` via a host-local `frost-docs`
+  collection (`-c frost-docs`); never create a repository-local `.qmd/` index.
+- **Conceptual code search:** `ck` CLI (`make semantic-index`, `ck --sem`,
+  `ck --hybrid`) with `.ck/` gitignored and [.ckignore](.ckignore) committed.
+- **Structural Rust rules:** `ast-grep` CLI using [sgconfig.yml](sgconfig.yml)
+  and [verification/ast-grep](verification/ast-grep/) (`make tools-check`).
+- **Call graph, indexed regex, and live text:** `ripwire`, `tgrep`, and
+  `rtk rg`.
+- **Optional human viewing:** Opening `docs/` in Obsidian is human-only. Keep
+  `.obsidian/` and `.trash/` gitignored (never committed), and use only
+  standard relative Markdown links that `make doc-links` checks (no
+  `[[wikilinks]]`).
+- **Repository MCP configs:** Keep `.mcp.json`, `.codex/config.toml`, and
+  `.agents/mcp_config.json` portable and minimal (`hashline` only). Keep `qmd`
+  registered at host/user scope and run `ck`, `ast-grep`, `ripwire`, and
+  `tgrep` CLI-first.
 
 ## Choose the tool and scope
 
 | Need | Tool | Scope and limits |
 | --- | --- | --- |
 | Find an entry point, callers, callees, or likely impact | `ripwire` | Syntax-derived graph; ambiguous edges are candidates and counts are lower bounds. |
-| Repeat regex queries across a stable tree | `tgrep` | Local index is a snapshot; refresh before trusting results. |
-| Find Rust syntax shapes or preview a structural rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
+| Repeat regex queries across a stable tree | `tgrep` | Local index is a snapshot; refresh with `make search-index` before trusting results. |
+| Find Rust code by concept when exact names are unknown | `ck` | Local semantic/hybrid index in `.ck/`; refresh with `make semantic-index` after edits. |
+| Search Frost design, maintainer, and crate Markdown docs | `qmd` | Read-only host collection `frost-docs` (`-c frost-docs`); refresh after doc edits with `qmd update`. |
+| Find Rust syntax shapes, lint rules, or preview a rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
 | Search text, current edits, feature declarations, CI, or prose | `rtk rg` | Reads current files; respect exit 1 for no match and exit 2 for errors. |
-| Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the CLI's own edit tool when it is absent. |
+| Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the native edit tool when absent. |
 
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
-`crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The isolated `crates/frost-collections-concurrent/verification/loom`, `crates/frost-collections-core/verification/kani`,
-and `crates/frost-collections/verification/int-key-downstream` packages need separate attention when
-their included production sources or dependency contracts change.
+`crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The
+isolated `crates/frost-collections-concurrent/verification/loom`,
+`crates/frost-collections-core/verification/kani`, and
+`crates/frost-collections/verification/int-key-downstream` packages need
+separate attention when their included production sources or dependency
+contracts change.
 
 [.ignore](.ignore) keeps historical runs and supplied source copies out of
-default ripgrep, tgrep, and ast-grep walks. It does not remove Git-tracked files.
-For historical evidence, name the path and bypass search ignores explicitly:
+default ripgrep, tgrep, and ast-grep walks. It does not remove Git-tracked
+files. For historical evidence, name the path and bypass search ignores
+explicitly:
 
 ```sh
 rtk rg --no-ignore -n 'rustc' verification/results/environment.json
@@ -30,6 +56,43 @@ rtk rg --no-ignore -n 'rustc' verification/results/environment.json
 
 Do not use `target/`, archived source, or benchmark snapshots as evidence of
 the current implementation. Ripwire commands below use explicit live roots.
+
+## Installing optional tools
+
+Frost intentionally has no `Brewfile`, so contributors choose only the tools
+they need and Rust-only hosts are not forced onto `ast-grep-valhalla`.
+
+Install Artagon-packaged binaries from the `artagon/aitools` Homebrew tap:
+
+```sh
+brew tap artagon/aitools
+brew install \
+  artagon/aitools/ripwire \
+  artagon/aitools/tgrep \
+  artagon/aitools/ck \
+  artagon/aitools/qmd \
+  artagon/aitools/hashline \
+  artagon/aitools/kache \
+  artagon/aitools/hyperfine
+```
+
+Choose one `ast-grep` formula (they conflict because both install `ast-grep`
+and `sg`):
+
+```sh
+# Rust-only hosts (standard formula):
+brew install ast-grep
+
+# Hosts that also parse JDK 28 Valhalla Java syntax:
+brew install artagon/aitools/ast-grep-valhalla
+```
+
+Install the `homebrew/core` shell, JSON, and command-filtering utilities used
+by Makefile gates and searches:
+
+```sh
+brew install rtk jq shellcheck shfmt bats-core
+```
 
 ## Ripwire
 
@@ -48,54 +111,137 @@ missing known symbol, or unresolved trait dispatch makes a claim `PARTIAL`.
 
 ## Tgrep
 
-[.gitignore](.gitignore) excludes the local `.tgrep/` index. Build or refresh it
-with hidden CI/configuration coverage while excluding Git internals and IDE
-state:
+[.gitignore](.gitignore) excludes the local `.tgrep/` index. Build or refresh
+it with `make search-index` or the direct command below:
 
 ```sh
 tgrep --version
-tgrep index --hidden --exclude .git --exclude .idea .
+make search-index
 tgrep status .
 tgrep --hidden -n -g 'crates/*/src/**/*.rs' 'publish_if_current' .
 ```
 
 Use `.` as the query root so tgrep finds this checkout's index; select a
-subtree with `-g`. Check the root, update time, and hidden coverage in `status`.
-Refresh with the same index command after Git transitions or edits. For a
-file changed since indexing, use `rtk rg` immediately. A query can fall back
-to a live scan if the index is absent or its coverage is incompatible; inspect
-`--stats` before claiming indexed execution. No watcher or refresh hooks are
-required by this setup. Start a long-running server only when requested.
+subtree with `-g`. Check the root, update time, and hidden coverage in
+`status`. Refresh after Git transitions or edits. For a file changed since
+indexing, use `rtk rg` immediately. A query can fall back to a live scan if the
+index is absent or its coverage is incompatible; inspect `--stats` before
+claiming indexed execution.
+
+## Semantic code search (ck)
+
+`ck` provides semantic and hybrid code search over the live repository tree.
+[.gitignore](.gitignore) excludes `.ck/`; [.ckignore](.ckignore) extends
+`ck --print-default-ckignore` to skip `target/`, `.frost-kache/`, `.tgrep/`,
+`.beads/`, `scratch/`, and recorded evidence under `verification/`.
+
+```sh
+ck --version
+make semantic-index
+ck --status-json .
+ck --sem "ordered set intersection merge" crates
+ck --hybrid "inline buffer spill to heap" crates
+```
+
+`make semantic-index` verifies `ck` is installed (failing loudly if absent) and
+runs `ck --index .`. Set `CK_INDEX_DIR` to store the index outside the working
+tree. On macOS arm64 and Linux (glibc 2.39+), `ck` supports full `regex`,
+`lex`, `sem`, and `hybrid` search; on Intel macOS, upstream binaries provide
+`regex` and `lex` only. The first semantic index downloads its embedding model
+into `${XDG_CACHE_HOME:-$HOME/.cache}/ck/models` (there is no offline download
+mode when the cache is empty). Run `ck` CLI-first; keep repo MCP configs
+minimal.
+
+## Documentation search (qmd)
+
+`qmd` indexes Frost's canonical Markdown corpus (`docs/` and `crates/*/docs/`)
+at host scope without adding any index files or MCP stanzas to the repository.
+
+Register `frost-docs` in `~/.config/qmd/index.yml` with `includeByDefault: false`
+so broad cross-project queries stay clean while `-c frost-docs` targets Frost:
+
+```yaml
+collections:
+  frost-docs:
+    path: /path/to/artagon-frost-collection
+    pattern: "**/*.md"
+    includeByDefault: false
+    ignore:
+      - .obsidian/**
+      - "**/.obsidian/**"
+      - .trash/**
+      - "**/.trash/**"
+      - "**/worktrees/**"
+      - "**/*worktrees*/**"
+      - target/**
+      - "**/target/**"
+      - .frost-kache/**
+      - .tgrep/**
+      - .ck/**
+      - .beads/**
+      - .ntm/**
+      - patches/**
+      - scratch/**
+      - verification/**
+    context:
+      /: Frost Rust collections repository documentation, architecture, design decisions, and crate contracts.
+      docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, and ADRs.
+      docs/design/algebra: Formal collection algebra specifications, value domains, rewrite contracts, and proof obligations.
+      docs/maintainers: Maintainer workflow, implementation contracts, testing, benchmarks, build cache, and release rules.
+      docs/research: Curated active research prompts, templates, cited reports, and sources.
+      crates: Per-crate READMEs, changelogs, and design docs (core, integer, concurrent, facade, test-support).
+```
+
+Refresh and query read-only:
+
+```sh
+qmd update
+qmd embed -c frost-docs
+qmd status
+qmd search "value domain" -c frost-docs -n 10
+qmd query -c frost-docs $'intent: Find frozen snapshot publication guarantees.\nlex: publish_if_current snapshot version\nvec: atomic whole-value snapshot publication retry contract'
+qmd get "#<docid>:1:60"
+```
+
+Always retrieve the source lines with `qmd get` or a native file reader before
+relying on a snippet.
 
 ## Ast-grep
 
-[sgconfig.yml](sgconfig.yml) loads the rule and tests under
+[sgconfig.yml](sgconfig.yml) loads the rules and tests under
 [verification/ast-grep](verification/ast-grep/). Ad hoc Rust queries name the
 language explicitly; configured rules declare `language: Rust` in YAML.
 
 ```sh
 ast-grep --version
 ast-grep run --lang rust --pattern '$VALUE.freeze()' crates
-ast-grep test --config sgconfig.yml
-ast-grep scan --config sgconfig.yml --inspect summary crates
+make tools-check
 ```
 
-The `rust-unsafe-block-scope` rule flags unsafe blocks in production source
-outside `crates/frost-collections-core/src/adaptive/seq/buf.rs`, matching the existing project boundary.
-Its fixtures cover real blocks and near misses in strings/comments. Path
-scoping is checked by scanning the production tree; fixture tests exercise
-the matcher. The rule does not audit unsafe functions, trait implementations,
-macro expansions, or the safety of the allowed buffer module. Cargo lints,
-ownership review, and Miri remain required for the relevant changes.
+Two repository rules enforce the `CR-BOUND-3` unsafe-code boundary:
+
+- `rust-unsafe-block-scope`: flags `unsafe { ... }` blocks in production source
+  outside `crates/*/src/adaptive/seq/buf.rs`.
+- `rust-allow-unsafe-code-scope`: flags `allow`, `expect`, or `warn`
+  `unsafe_code` lint overrides (including `cfg_attr` forms) anywhere under
+  `crates/` outside `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+
+Fixture tests exercise each matcher against real matches and near misses in
+strings, comments, and stricter attributes (`forbid`/`deny`); scanning `crates`
+verifies path scoping. Neither rule audits unsafe functions, trait
+implementations, macro expansions, or the safety of the allowed buffer module.
+Cargo lints, ownership review, and Miri remain required for the relevant
+changes.
 
 Test a new structural pattern against a known match before relying on an empty
 result. Preview a rewrite without `--update-all`, inspect every receiver, and
 apply only within the authorized edit scope. Rule snapshots are reviewable
 fixtures; update them only after inspecting changed diagnostic ranges.
 
-Run the test and scan commands when changing rules or production Rust. These
-are optional development checks, separate from the required library gate.
-Configuration follows the upstream [project configuration reference](https://ast-grep.github.io/guide/project/project-config.html)
+`make tools-check` runs the `ast-grep` rule tests and production scan (failing
+on errors) and reports optional `ck` and `qmd` availability. These checks are
+optional development aids, separate from `make check`. Configuration follows
+the upstream [project configuration reference](https://ast-grep.github.io/guide/project/project-config.html)
 and [rule testing guide](https://ast-grep.github.io/guide/test-rule.html).
 
 ## Hashline
@@ -125,27 +271,23 @@ not retry with a bare line number.
 
 Agent CLIs reach the same commands as tools named `read`, `patch`, `write`,
 `find_block`, `remove_file` and `rename_file` through the `hashline mcp`
-server. The repository registers that server for Claude Code and Copilot CLI
-(`.mcp.json`), Codex (`.codex/config.toml`) and the Antigravity CLI
-(`.agents/mcp_config.json`). Each CLI asks before it starts a server from a
-repository file. When the binary is not installed the server does not start,
+server. The repository registers only that server for Claude Code and Copilot
+CLI (`.mcp.json`), Codex (`.codex/config.toml`), and the Antigravity CLI
+(`.agents/mcp_config.json`). Each CLI asks before starting a server from a
+repository file. When the binary is not installed, the server does not start
 and the CLI's own edit tool is the fallback.
 
-Install the version these files were checked with, 0.9.24:
+Install `hashline` from the `artagon/aitools` Homebrew tap:
 
 ```sh
-cargo install --git https://github.com/quangdang46/hashline \
-  --rev 4b7f8debdd7864480dbea0a58562e1af11932319 --locked hashline
+brew install artagon/aitools/hashline
 ```
 
-`hashline` is a third-party tool under the MIT license. It is not a
-dependency of any package here. Its tools read and write the paths they are
-given, with no restriction to this repository, so the CLI's own permission
-prompts are the control. The registered server sets
-`HASHLINE_NO_UPDATE_CHECK=1`, which turns off its daily check for a new
-release. The project's own installer script also writes a server entry into
-each agent CLI's user configuration; the `cargo install` command above does
-not.
+`hashline` is a third-party tool under the MIT license. It is not a dependency
+of any package here. Its tools read and write the paths they are given, with no
+restriction to this repository, so the CLI's own permission prompts are the
+control. The registered server sets `HASHLINE_NO_UPDATE_CHECK=1`, turning off
+its daily check for a new release, and writes no user-level CLI configuration.
 
 ## Ripgrep and verification
 
@@ -156,15 +298,16 @@ rtk rg -n 'int-set|no_std|cfg\(' Cargo.toml crates
 rtk make check
 ```
 
-Run ripgrep through `rtk rg`, and the other three CLIs directly. Read files
-with a native reader or focused `rtk proxy sed` ranges. Do not hide errors or
-pipe search results through bare grep/sed/awk. No global ripgrep environment
-variable is needed: Git ignores and `.ignore` supply the project exclusions.
+Run ripgrep through `rtk rg`, and run `ripwire`, `tgrep`, `ck`, `qmd`, and
+`ast-grep` directly. Read files with a native reader or focused `rtk proxy sed`
+ranges. Do not hide errors or pipe search results through bare grep/sed/awk. No
+global ripgrep environment variable is needed: Git ignores and `.ignore` supply
+the project exclusions.
 
 Rust macros/derives, `cfg` features, trait objects, generic dispatch, public
-reexports, serde/borsh adapters, and `#[path]`/`include!` verification harnesses
-cross syntax-graph boundaries. Check their source, feature declarations, and
-applicable builds before making an impact or absence claim.
+reexports, serde/borsh adapters, and `#[path]`/`include!` verification
+harnesses cross syntax-graph boundaries. Check their source, feature
+declarations, and applicable builds before making an impact or absence claim.
 
 Use `SUPPORTED` for tool results confirmed in live source or build output,
 `PARTIAL` for known coverage gaps, and `UNAVAILABLE` for a missing or failed

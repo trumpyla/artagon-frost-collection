@@ -1,0 +1,19 @@
+id: rust-allow-unsafe-code-scope
+valid:
+  - '#![forbid(unsafe_code)]'
+  - '#[deny(unsafe_code)] fn checked() {}'
+  - '#[allow(dead_code)] fn helper() {}'
+  - '#[allow(unused, reason = "unsafe_code stays denied")] fn noted() {}'
+  - '#[cfg_attr(test, allow(unused), forbid(unsafe_code))] fn gated() {}'
+  - |
+    fn doc_text() -> &'static str { "#[allow(unsafe_code)]" }
+  - |
+    // Near miss in a comment: #[allow(unsafe_code)]
+    fn safe() {}
+invalid:
+  - '#![allow(unsafe_code)]'
+  - '#[allow(unsafe_code)] fn direct() {}'
+  - '#[allow(unused, unsafe_code)] fn grouped() {}'
+  - '#[expect(unsafe_code)] fn expected() {}'
+  - '#![warn(unsafe_code)]'
+  - '#[cfg_attr(all(), allow(unsafe_code))] fn conditional() {}'

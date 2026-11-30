@@ -319,3 +319,45 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *'upper does not declare int-set of lower'* ]]
 }
+
+@test "semantic-index fails loudly with install hint when ck is absent" {
+  run_make semantic-index "CK=$BATS_TEST_TMPDIR/missing-ck"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'brew install artagon/aitools/ck'* ]]
+}
+
+@test "semantic-index checks ck version before indexing the root" {
+  frost_ck="$BATS_TEST_TMPDIR/ck stub"
+  cat >"$frost_ck" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'CK <%s>\n' "$*" >>"$FROST_TEST_LOG"
+if [[ $1 == --version ]]; then
+  printf 'ck 0.8.1\n'
+fi
+STUB
+  chmod +x "$frost_ck"
+  run_make semantic-index "CK=$frost_ck"
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [[ "$(<"$FROST_TEST_LOG")" == $'CK <--version>\nCK <--index .>' ]]
+}
+
+@test "tools-check runs ast-grep and reports absent optional ck and qmd" {
+  frost_sg="$BATS_TEST_TMPDIR/ast-grep stub"
+  cat >"$frost_sg" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'SG <%s>\n' "$*" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_sg"
+  run_make tools-check "AST_GREP=$frost_sg" \
+    "CK=$BATS_TEST_TMPDIR/missing-ck" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd"
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'SG <test --config sgconfig.yml>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'SG <scan --config sgconfig.yml --inspect summary crates>'* ]]
+  [[ "$output" == *'ck: UNAVAILABLE'* ]]
+  [[ "$output" == *'qmd: UNAVAILABLE'* ]]
+}

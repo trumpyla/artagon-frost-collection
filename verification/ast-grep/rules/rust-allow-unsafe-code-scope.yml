@@ -1,0 +1,46 @@
+id: rust-allow-unsafe-code-scope
+language: Rust
+severity: error
+message: Keep unsafe_code lint overrides inside crates/frost-collections-core/src/adaptive/seq/buf.rs.
+note: CR-BOUND-3 and AGENTS.md confine unsafe code to crates/frost-collections-core/src/adaptive/seq/buf.rs. Allowing, expecting, or downgrading unsafe_code elsewhere requires a written invariant, ownership review, and Miri coverage.
+files:
+  - crates/**/*.rs
+ignores:
+  - crates/frost-collections-core/src/adaptive/seq/buf.rs
+rule:
+  all:
+    - any:
+        - kind: attribute_item
+        - kind: inner_attribute_item
+    - has:
+        kind: attribute
+        any:
+          - all:
+              - has:
+                  kind: identifier
+                  regex: ^(allow|expect|warn)$
+                  stopBy: neighbor
+              - has:
+                  field: arguments
+                  has:
+                    kind: identifier
+                    regex: ^unsafe_code$
+                    stopBy: end
+          - all:
+              - has:
+                  kind: identifier
+                  regex: ^cfg_attr$
+                  stopBy: neighbor
+              - has:
+                  field: arguments
+                  has:
+                    kind: identifier
+                    regex: ^(allow|expect|warn)$
+                    stopBy: end
+                    precedes:
+                      kind: token_tree
+                      stopBy: neighbor
+                      has:
+                        kind: identifier
+                        regex: ^unsafe_code$
+                        stopBy: end

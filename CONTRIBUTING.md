@@ -74,8 +74,9 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make mutants` | Mutation testing; requires cargo-mutants |
 | `make integer-ab` | Time `AB_BASELINE` against the working tree in one paired executable (`verification/integer-optimizations/ab-harness/`) |
 | `make shell-check` | ShellCheck, shfmt, and Bats behavior tests for shell/Make changes |
-| `make tools-check` | Optional ast-grep rule tests and production scan |
+| `make tools-check` | Optional ast-grep rule tests, production scan, and optional `ck`/`qmd` status |
 | `make search-index` | Refresh the ignored local tgrep index |
+| `make semantic-index` | Refresh the ignored local `ck` semantic code index (requires `ck`) |
 
 The [testing standard](docs/maintainers/testing.md) assigns these targets to
 pull-request, nightly, and release tiers. `make help` is read-only and runs no
