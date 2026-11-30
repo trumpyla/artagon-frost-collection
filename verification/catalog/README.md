@@ -75,12 +75,67 @@ aggregate-readers. Curated cases require an oracle, scenario, and contract.
 Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `integer`,
 `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, and `backends`
 identify the affected family, profile, storage, or access area; `freeze-thaw`,
-`set-algebra`, `map-entry`, `iterator`, and `ownership` name contract topics;
+`map-entry`, `iterator`, `ownership`, and the algebra tags below name contract topics;
 `factory` and `catalog` identify verification machinery; `native-control`
 identifies a native comparison; `integration`, `benchmark`, and
 `root-contract` identify the kind of work; `unreviewed` signals structural
 metadata awaiting semantic review. These labels do not assert execution or
 coverage.
+
+### Collection algebra tags
+
+Choose a tag by the behavior the case checks. For example, applying a function
+to each element of a list belongs to `list-algebra`. Testing how two maps
+resolve a binding for the same key belongs to `map-algebra`.
+
+| Tag | When to use it | Example law IDs |
+| --- | --- | --- |
+| `set-algebra` | The assertion checks membership, set operations, or which representative an operation retains for an equal key. | `SET-BOOLEAN`, `SET-REP` |
+| `list-algebra` | The assertion observes a sequence of occurrences. Concatenation preserves order and duplicates, and zip pairs positions. List is the catalog spelling for the logical sequence `Seq(V)`. | `SEQ-MONOID`, `SEQ-EFFECT` |
+| `map-algebra` | The assertion observes a key's presence or bound value through lookup, merge, alignment, or join. A merge case specifies what happens when both maps bind the key. | `MAP-LIFT` |
+| `multimap-algebra` | The assertion observes a group of values for a key or composes such groups. Name the fiber in the scenario. Set fibers deduplicate, bag fibers count occurrences, and sequence fibers preserve per-key order. | `MM-SUPPORT`, `REL-COMP`, `BAGREL-COMP` |
+| `bimap-algebra` | The assertion depends on uniqueness at both ends of a partial bijection, as in inversion, composition, or union that can fail on a key or value conflict. | `BIMAP-CLOSED`, `BIMAP-COMPAT` |
+
+A conversion can carry two family tags when its assertions check both families'
+contracts. Keep its stable case ID. Use the case's `scenario` and `oracle` to
+identify a model or a production API and the observation it checks. The
+MultiMap and BiMap groups currently exercise models of proposed collections.
+The [algebra chapters and law catalog](../../docs/design/algebra/README.md)
+define the laws and their scope.
+
+## Run a group of catalog cases
+
+Set one or more of `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST` or
+`TEST_ID` to exact catalog values. All supplied filters must match the same
+case. For example, from the workspace root:
+
+```sh
+make test-group-list TEST_TAG=snapshot
+make test-group TEST_KIND=property TEST_TAG=set-algebra
+make test-group TEST_TAG=bimap-algebra TEST_KIND=regression
+make test-group TEST_ID=T-FORMAL_MODELS-046
+```
+
+The list shows each stable ID, package, target kind, target name and exact
+Rust test name. Listing reads the catalog and locked Cargo metadata without
+compiling. To attach metadata, edit the existing case in the owning package's
+`verification/metadata/catalog.json`; use the vocabularies above and preserve
+its ID. An unreviewed case can be selected by ID before its classification is
+complete. A group such as `TEST_KIND=property` selects only cases recorded
+with that kind. Use `make catalog` to validate catalog edits.
+
+The run builds the selected workspace targets with all features by default.
+For a focused edit, `make test-group TEST_ID=T-HASH_SET_OPS-006 TEST_FEATURES=default`
+builds only the package's default features. To add features, pass a Cargo
+feature list such as `TEST_FEATURES=frost-collections-concurrent/arc-swap-1`.
+Code behind disabled features is outside that run. Discovery and execution
+use the same features and `NEXTEST_PROFILE` (default `default`).
+The script compares package, target kind, binary and full test name before
+execution. Empty selections, ignored tests, and cases missing from the active
+target or profile fail the group. Isolated verifier packages and structural
+records such as macro templates and benchmark selectors are excluded with
+counts. Their dedicated Make targets handle execution. Doctests run through
+the normal Cargo test gate.
 
 ## Benchmark inventory `frost-bench-inventory/1`
 

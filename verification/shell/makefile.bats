@@ -94,7 +94,7 @@ STUB
   touch "$frost_fixture/all" "$frost_fixture/build"
   run_make
   [ "$status" -eq 0 ]
-  [ "$(<"$FROST_TEST_LOG")" = 'CALL <build> <--locked>' ]
+  [ "$(<"$FROST_TEST_LOG")" = 'CALL <build> <--locked> <--lib> <-p> <frost-collections>' ]
 }
 
 @test "metadata failures stop discovery before any verification command" {

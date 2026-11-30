@@ -49,6 +49,11 @@ make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
 ```
 
+For a focused run, `make test-group-list TEST_TAG=hash TEST_KIND=property`
+lists matching case IDs. Replace `test-group-list` with `test-group` to
+execute them. The [build and test workflow](docs/design/proposals/build-and-test-workflow.md)
+also covers opt-in compiler caching, CPU profiling, and measured comparisons.
+
 ## License
 
 MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and

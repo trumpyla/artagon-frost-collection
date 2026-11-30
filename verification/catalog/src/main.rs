@@ -50,7 +50,7 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 24] = [
+const TAGS: [&str; 28] = [
     "ordered",
     "hash",
     "vec",
@@ -65,6 +65,10 @@ const TAGS: [&str; 24] = [
     "backends",
     "freeze-thaw",
     "set-algebra",
+    "list-algebra",
+    "map-algebra",
+    "multimap-algebra",
+    "bimap-algebra",
     "map-entry",
     "iterator",
     "ownership",

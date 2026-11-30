@@ -21,6 +21,7 @@ FUZZ_TOOLCHAIN ?= $(MIRI_TOOLCHAIN)
 EMBEDDED_TARGET ?= thumbv7em-none-eabihf
 EMBEDDED_NO_ATOMICS_TARGET ?= thumbv6m-none-eabi
 NEXTEST_PROFILE ?= default
+BENCH ?= ordered_sets
 COVERAGE_TARGET_DIR ?= target/coverage
 COVERAGE_OUTPUT_DIR ?= target/coverage
 COVERAGE_IGNORE_REGEX ?= (^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/
@@ -58,16 +59,40 @@ REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
-	tools-check search-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean
+	tools-check search-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
+	build-cached bench-build-cache test-group-list test-group bench-profile
 
 all: build
 
 build:
-	"$(CARGO)" build --locked
+	"$(CARGO)" build --locked --lib -p "$(FACADE)"
+
+export CARGO JQ NEXTEST_PROFILE TEST_TAG TEST_KIND TEST_AREA TEST_COST TEST_ID TEST_FEATURES
+build-cached:
+	"$(SHELL)" scripts/kache-build.sh build
+
+bench-build-cache:
+	"$(SHELL)" scripts/kache-build.sh bench
+
+test-group-list:
+	"$(SHELL)" scripts/test-group.sh list
+
+test-group:
+	"$(SHELL)" scripts/test-group.sh run
+
+bench-profile: export BENCH := $(BENCH)
+bench-profile:
+	"$(SHELL)" scripts/bench-profile.sh
 
 help:
 	@printf '%s\n' \
-	  'make [all|build]  Build the default library profile' \
+	  'make [all|build]  Build the facade library with its default features' \
+	  'make build-cached  Build the facade with the int-set feature using local kache' \
+	  'make bench-build-cache Measure fresh builds and cache restores with Hyperfine' \
+	  'make bench-profile BENCH=ordered_sets   Record a benchmark with samply' \
+	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
+	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
+	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
 	  'make check        Formatting, links, Clippy, rustdoc, tests, examples, catalog' \
 	  'make verify       All host verification scopes (no Miri/proof solver)' \
 	  'make profiles     Core-only, alloc-only, and default profiles' \
@@ -470,9 +495,10 @@ catalog-inventory:
 	    --root "$$(dirname "$$manifest")"; \
 	done <<< "$$benches"
 
+SHELL_SCRIPTS := scripts/*.sh "$(AB_HARNESS_DIR)/prepare-baseline.sh"
 shell-check:
-	"$(SHELLCHECK)" --shell=bash --severity=info scripts/check-doc-links.sh scripts/require-tests.sh "$(AB_HARNESS_DIR)/prepare-baseline.sh" verification/shell/*.bats
-	"$(SHFMT)" -ln bash -d -i 2 -ci -bn scripts/check-doc-links.sh scripts/require-tests.sh "$(AB_HARNESS_DIR)/prepare-baseline.sh"
+	"$(SHELLCHECK)" --shell=bash --severity=info $(SHELL_SCRIPTS) verification/shell/*.bats
+	"$(SHFMT)" -ln bash -d -i 2 -ci -bn $(SHELL_SCRIPTS)
 	"$(SHFMT)" -ln bats -d -i 2 -ci -bn verification/shell/*.bats
 	+$(MAKE) shell-test
 

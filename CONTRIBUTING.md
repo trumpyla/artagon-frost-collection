@@ -42,7 +42,12 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 
 | Command | Purpose |
 | --- | --- |
-| `make` or `make build` | Build the default library profile |
+| `make` or `make build` | Build the facade library and its default dependencies. Use `cargo build --workspace --locked` for every member. |
+| `make build-cached` | Build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using local `kache` ([build caching](docs/maintainers/build-cache.md)) |
+| `make bench-build-cache` | Measure plain, cold, and warm rebuilds with Hyperfine and `jq` ([build caching](docs/maintainers/build-cache.md)) |
+| `make bench-profile` | Record an optimized benchmark (`BENCH=ordered_sets` default) with `samply` and `jq` ([benchmark guidance](docs/maintainers/benchmarks.md)) |
+| `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
+| `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
 | `make check` | Formatting, lints, docs, all-feature tests and examples, catalog and benchmark-inventory validation |
 | `make verify` | Complete host checks, profiles, features, integers, examples, and package |
 | `make profiles` | Core-only, alloc-only, and default profiles |

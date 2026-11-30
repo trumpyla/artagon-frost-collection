@@ -125,6 +125,8 @@ change.
 | --- | --- | --- |
 | [Maintainer guide](maintainers/guide.md) | Code map, invariants, and change-specific checks | Current |
 | [Benchmarks](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
+| [Build caching](maintainers/build-cache.md) | Opt-in local `kache` wrapper and Hyperfine rebuild measurements | Current |
+| [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, and profiling decisions | For review |
 | [Verification](verification.md) | Executable models, proof bounds, and limitations | Current |
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |

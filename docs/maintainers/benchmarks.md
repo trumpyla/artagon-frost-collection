@@ -36,6 +36,15 @@ speedup and must not be hidden in the aggregate.
 
 ## Measurement contract
 
+Use `make bench-profile BENCH=ordered_sets` to record an optimized benchmark
+with line tables. This optional target requires samply and jq. It obtains the
+executable from Cargo, starts the profiler after compilation, and saves the
+profile and benchmark output in a new directory under `target/bench-profiles/`.
+Open the profile with the printed `samply load` command. Collect separate
+uninstrumented runs for timing claims.
+
+For build-time comparisons, use the [build cache guide](build-cache.md).
+
 Record Rust, target, OS, CPU, affinity, Cargo profile, RUSTFLAGS, and dependency
 lockfile. Use the same harness and flags for both implementations. For a
 comparison, run before/after/after/before serially, without concurrent builds or

@@ -1,4 +1,5 @@
 **/target/
+/.frost-kache/
 *.profraw
 *.profdata
 
