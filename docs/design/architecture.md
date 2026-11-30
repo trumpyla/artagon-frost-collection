@@ -7,11 +7,13 @@ choice has an explicit contract and a documented way to recover owned data.
 
 This revision targets **Rust 1.99.1, edition 2024**. The compiler is pinned in
 [rust-toolchain.toml](../../rust-toolchain.toml), declared in [Cargo.toml](../../Cargo.toml),
-and used by required CI jobs. The crate remains `#![no_std]`: `alloc` enables
-allocating families, and the default `std` feature adds standard hash families.
-Optional integrations that require the standard library enable `std` explicitly;
-enabling `std` alone does not activate them. Nightly checks are additional
-diagnostics, not a library requirement.
+and used by required CI jobs. The facade `frost-collections`,
+`frost-collections-core`, and `frost-collections-integer` remain `#![no_std]`.
+The `alloc` feature enables allocating families. The default `std` feature adds
+standard hash families and enables the `std`-only `frost-collections-concurrent`
+package. Optional integrations that require the standard library enable `std`
+explicitly; enabling `std` alone does not activate them. Nightly checks are
+additional diagnostics, not a library requirement.
 
 [Design decisions](decisions.md) explains the comparison that produced
 this combined design. This document describes the resulting architecture and
@@ -32,13 +34,14 @@ not an implemented change to the current API or kernels.
 
 The [collection algebra research synthesis](collection-algebra.md) extends the
 proposed semantic scope to maps, sequences, bags, multimaps, bimaps, and prefix
-indexes. These are future contracts within the current single-library boundary;
-the supplied reports' workspace split and API sketches are not implemented.
+indexes. The repository now uses the five-package `crates/frost-collections*`
+workspace layout ([crate split plan](crate-split-plan.md)), while the supplied
+reports' algebra-per-crate split and API sketches remain unimplemented.
 The [research corpus](../research/README.md) holds the curated reports, source
-catalog, and synthesis that motivate these proposals; research there is not
-accepted architecture.
+catalog, templates, and prompts that motivate these proposals; research there
+is not accepted architecture.
 
-The subsequent [performance review](../reviews/performance-review.md) keeps these public
+The subsequent performance review (archived in git history) keeps these public
 boundaries. It adds shape-aware ordered kernels and simpler dense word loops,
 reuses adaptive lookup results and owned parallel buffers, and measures their
 costs against the supplied 0.4.0 source. Internal algorithm selection does not
@@ -324,9 +327,9 @@ The merged public API retains `IntSetLimits`, `limits()`, and all four
 `*_with_policy` operations. Commutative algebra takes the smaller limits;
 difference keeps left limits. Identity reuse must satisfy those limits and any
 forced result representation. Canonical Hash events remain independent of
-physical storage and sharing. See [integer design](../../crates/frost-collections-integer/docs/integer-sets.md),
-[integration review](../reviews/revision2-integration-review.md), and
-[current validation](../revision2-integration-validation.md). Borrowed expression
+physical storage and sharing. See [integer design](../../crates/frost-collections-integer/docs/integer-sets.md)
+(the earlier revision-2 integration review and validation report are archived in
+git history, with raw logs retained under `verification/revision2-integration/`). Borrowed expression
 views and persistent tree directories remain proposed extensions.
 
 Native optional backends are reexported from `frost::backend` so specialized
@@ -494,8 +497,8 @@ doctested, including compile-fail checks for forbidden mutation and invalid
 capability use. Ownership-sensitive inline paths receive Miri checks alongside
 functional and panic regressions.
 
-The [historical review](../reviews/historical-review.md) records specific findings and before-fix reproductions.
-[Historical verification](../reviews/historical-verification.md) records checks actually completed and their
-limits. Passing tests does not prove the absence of all unsafe-code defects or
+Historical point-in-time reviews and verification narratives (archived in git
+history) record earlier findings, before-fix reproductions, checks actually
+completed, and their limits. Passing tests does not prove the absence of all unsafe-code defects or
 establish a performance advantage. Choosing thresholds, hashers, and specialized
 backends remains a workload decision that should be supported by measurements.

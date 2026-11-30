@@ -498,7 +498,7 @@
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "docs/integer-optimization-validation.md merge review",
+      "provenance": "review integer-optimization-validation (archived in git history); docs/design/decisions.md",
       "kind": "regression",
       "contracts": [
         "C-INT-SET-ALGEBRA"

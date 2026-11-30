@@ -2,7 +2,7 @@
 id: FROST-RULES-DOCUMENTATION
 status: maintainer-guidance
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-11-29
 implementation: unchanged
 ---
 
@@ -32,8 +32,8 @@ rejected rewrites, including changes in definedness, errors or representatives.
 ## Co-update rules
 
 - Public behavior: rustdoc and asserting tests/catalog records, changelog and
-  design decisions as current project policy requires. This documentation-only
-  proposal must not pretend to have changed a production API.
+  design decisions as current project policy requires. Documentation-only
+  proposals must not claim to have changed a production API.
 - Formal proposal: domain chapter, operation table, cross-domain conversions,
   law ledger and affected README/index entries. Keep the current source mapping.
 - Names: `SeqMultiMap`, `SetMultiMap`, `BagMultiMap`, the existing capability
@@ -43,8 +43,12 @@ rejected rewrites, including changes in definedness, errors or representatives.
   candidates as such.
 - Ownership: distinguish frozen, materialized, shared, persistent, borrowed and
   revision-bound. Do not claim materialized references are lifetime-independent.
-- Crate layout: update the decision under `frost-wlt.1` and authoritative standards
-  when approved; do not treat algebra ownership as approval to move inherent methods.
+- Crate layout: the five-package workspace is governed by
+  [CRATES.md](../../CRATES.md) and the approved
+  [crate split plan](../design/crate-split-plan.md) (`frost-wlt` closed
+  2026-11-14). Add or split a package only with a recorded design decision that
+  updates `CRATES.md` and the affected documents; do not treat algebra ownership
+  as approval to move inherent methods.
 
 ## Research workflow
 
@@ -55,12 +59,13 @@ Use the existing [research prompt](../research/templates/research-prompt.md),
 produce specific follow-up questions, assumptions, evidence gaps and acceptance
 criteria; a child report links back and feeds decisions into its parent.
 
-Preserve originals with hashes. Register curated derivatives, sources, versions,
-retrieval date, conflicts and missing artifacts. No opaque chat citations or
-session-local URLs in active guidance. Use portable primary references, and
-label unverified mappings or newly authored replacements honestly. Never promote
-an illustrative snippet to a compiled API or a report into an accepted design.
-The new formal supplement uses its own manifest without rewriting older evidence.
+Register curated derivatives, sources, versions, retrieval dates, conflicts,
+and missing artifacts in `docs/research/README.md` and `docs/research/SOURCES.md`
+(archive raw supplied attachments outside the active corpus or rely on git
+history). No opaque chat citations or session-local URLs in active guidance.
+Use portable primary references, and label unverified mappings or newly authored
+replacements honestly. Never promote an illustrative snippet to a compiled API
+or a report into an accepted design.
 
 ## Review and validation
 

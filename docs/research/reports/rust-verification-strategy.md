@@ -11,13 +11,41 @@ input_sha256: [8814a2f7e58c8fd1a6ab253b2df6d5cc9bf1312dbbd3ffbe220994f150ca9990,
 origin_created_at: 2026-11-09
 imported_at: 2026-11-09
 repo_baseline: 6ab0918dbbf655894d8d3176b81091bd28899c5f
-parent_ids: [frost-research-synthesis-foundations-and-engine-roadmap]
-related_ids: [frost-research-report-collection-algebra-implementation-notes]
+parent_ids: []
+related_ids: [frost-research-report-formal-validation-tools]
 supersedes: []
 open_questions: [Q-FROZEN-1, Q-ALG-1]
 ---
 
 # Rust verification, coverage, and mutation strategy for Frost
+
+**Post-`frost-wlt` workspace path and status note (2026-11-29):** The body and
+`6ab0918` coverage table below preserve historical evidence from the pre-split
+single-package baseline `6ab0918dbbf655894d8d3176b81091bd28899c5f`
+(`2026-11-09`). Epic `frost-wlt` completed the five-package workspace split
+(approved `2026-11-14`; see
+[`crate-split-plan.md`](../../design/crate-split-plan.md)), while follow-up
+standards tasks `frost-wou.6`–`.10` remain open. Current workspace paths and
+gates differ from the historical `6ab0918` text below as follows:
+
+- **Library source denominator and mutation globs:** `crates/*/src/**/*.rs`
+  (excluding dev-only `frost-collections-test-support`), replacing `src/**/*.rs`.
+- **Live `Makefile` `COVERAGE_IGNORE_REGEX`:**
+  `(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`,
+  expanding the `6ab0918` regex recorded under Denominator and exclusion rules
+  below; host coverage re-baselining is tracked under `frost-c7b`.
+- **Colocated harnesses and suites:** fuzz in
+  [`crates/frost-collections-integer/fuzz`](../../../crates/frost-collections-integer/fuzz/README.md),
+  Kani (11 harnesses across `lib.rs` and `set_laws.rs`; blocker `frost-k4n`) in
+  [`crates/frost-collections-core/verification/kani`](../../../crates/frost-collections-core/verification/kani/src/lib.rs),
+  Verus spec-level proofs (`make verus`, added 2026-11-13; tracked under
+  `frost-v3s`) in `crates/frost-collections-core/verification/verus/`, Loom in
+  [`crates/frost-collections-concurrent/verification/loom`](../../../crates/frost-collections-concurrent/verification/loom/src/lib.rs),
+  [`crates/frost-collections-concurrent/tests/publication_model.rs`](../../../crates/frost-collections-concurrent/tests/publication_model.rs),
+  and `api_contracts.rs` / `exhaustive_collections.rs` in
+  `crates/frost-collections-core/tests/`. Historical display labels in the
+  `6ab0918` table and sections below keep their original baseline names while
+  their links resolve to the colocated workspace files.
 
 ## Executive decision brief
 

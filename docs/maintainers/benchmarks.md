@@ -28,9 +28,10 @@ those cases do not measure shuffled-ingest sorting throughput.
 
 `integer_output` measures mixed output materialization, distant dense windows,
 native equality, representation-independent Hash on several data shapes,
-sorted Roaring builders, byte promotion and small dense membership. The
-[comparison report](../../crates/frost-collections-integer/docs/integer-output-benchmarks.md) describes the bundled
-baseline archive and identical-harness reproduction script. It compares baseline
+sorted Roaring builders, byte promotion and small dense membership. Historical
+comparison notes (`crates/frost-collections-integer/docs/integer-output-benchmarks.md`,
+archived in git history) describe the bundled baseline archive and
+identical-harness reproduction script, comparing baseline
 x86-64 and x86-64-v3 separately; changing the target CPU is not a source-level
 speedup and must not be hidden in the aggregate.
 
@@ -77,7 +78,11 @@ tests when they express the intended algorithmic complexity.
   [`crates/frost-collections-test-support/src/bench.rs`](../../crates/frost-collections-test-support/src/bench.rs) (not Criterion).
   Setting `FROST_BENCH_LIST=1` lists registered benchmark cases without timing
   loops so `make catalog-inventory` can verify every benchmark executable against
-  [`verification/metadata/bench-inventory.json`](../../crates/frost-collections-core/verification/metadata/bench-inventory.json)
+  its owning package's `<package>/verification/metadata/bench-inventory.json`
+  ([core](../../crates/frost-collections-core/verification/metadata/bench-inventory.json),
+  [integer](../../crates/frost-collections-integer/verification/metadata/bench-inventory.json),
+  and
+  [concurrent](../../crates/frost-collections-concurrent/verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),
@@ -97,21 +102,33 @@ tests when they express the intended algorithmic complexity.
   [testing standards](testing.md), and the
   [verification strategy report](../research/reports/rust-verification-strategy.md).
 
-Historical results and their environment are under `verification/history/` and
-[the previous review](../reviews/performance-review.md). The prior production
-candidate's results are under `verification/results/`; integer-profile results
-are under `verification/int-set/`. Historical output-policy comparisons are under
-`verification/integer-output/`, including the explicitly preserved first pass.
-[Current validation](../revision2-integration-validation.md)
-states which runs were actually completed for this revision.
+Historical results and their environment are under `verification/history/`
+(earlier narrative reviews and validation reports are archived in git history).
+The prior production candidate's results are under `verification/results/`;
+integer-profile results are under `verification/int-set/`. Historical
+output-policy comparisons are under `verification/integer-output/`, including
+the explicitly preserved first pass, and revision-2 artifacts live under
+`verification/revision2-integration/`.
 
-## Reviewed-main versus revision-2 integration
+## Same-executable A/B comparisons
 
-The current same-executable comparison lives in
-`verification/revision2-integration/ab-harness/`. Its checked-in baseline fixture
-contains the actual reviewed main source; only Cargo package/library names were
-changed to let both implementations coexist. Both use the same integer/std
-features and dependency versions. Run it serially after verification workers
-finish, retain stdout and stderr, and report medians and regressions rather than
-selecting the fastest round. See the current validation report for the exact
-executed command, source digests, host, and results.
+The active paired harness lives in `verification/integer-optimizations/ab-harness/`
+and runs via `make integer-ab`. Its driver links a baseline revision
+(`AB_BASELINE`, default `origin/main`, prepared by `prepare-baseline.sh`) and
+the working tree into one release executable, validates every answer against
+the standard library before timing, alternates measurement rounds (`AB_ROUNDS`,
+default `3`; pass `AB_FILTER=a,b` to select substrings and `AB_LOCKED=` for
+pre-workspace baselines), and emits CSV on stdout. Run it serially on a quiet
+host and retain stdout, stderr, controls, and regressions. See the
+[integer-optimizations evidence guide](../../verification/integer-optimizations/README.md)
+and the
+[mixed Chunked/Dense intersection-count experiment](../../verification/integer-optimizations/mixed-count/README.md).
+
+### Historical: reviewed-main versus revision-2 integration
+
+The earlier revision-2 paired comparison remains archived in
+`verification/revision2-integration/ab-harness/`. Its checked-in baseline
+fixture contains the reviewed pre-merge source with renamed Cargo
+package/library names so both implementations coexist under identical
+integer/std features and dependency versions (its narrative validation report
+is archived in git history).

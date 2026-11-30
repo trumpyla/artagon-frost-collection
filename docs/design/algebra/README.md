@@ -2,17 +2,19 @@
 id: FROST-ALG-INDEX
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-11-29
 implementation: unchanged
 ---
 
 # Value domains and collection algebra
 
 This is a formal-first refinement of the research corpus and prior review
-artifacts, reconciled with main at the revision in this document's metadata.
-The [research supplement](../../research/formal-models/README.md) lists its
-inputs. It specifies future contracts; it does not add production types or
-approve a workspace migration.
+artifacts, reconciled with main at the revision in this document's metadata
+(its historical research supplement is archived in git history under
+`docs/research/formal-models/`). Epic `frost-wlt` completed the five-package workspace split on
+2026-11-14 ([crate split plan](../crate-split-plan.md)). This specification
+defines future contracts; it adds no production types and approves no new
+algebra package.
 
 These chapters were written under an API-compatibility constraint that no longer
 applies: the [decision of 2026-11-12](../decisions.md#api-compatibility-is-not-a-constraint-2026-11-12)
@@ -34,13 +36,18 @@ and benchmarks.
 | Ownership | [Frozen values](frozen.md) | What does freezing preserve, and what does it not guarantee? |
 | Execution | [Computed sets](execution-and-computed-sets.md), [rewrite contracts](rewrite-contracts.md) | What may stream, short-circuit, be reordered, or require a snapshot? |
 | Rust integration | [Capabilities and placement](rust-integration.md), [terminology](terminology.md) | How does this fit current Frost without a universal trait or new mandatory parameters? |
-| Assurance | [Proof obligations](proof-obligations.md), [adversarial review](../../reviews/value-domain-algebra-review.md) | Which propositions have arguments, bounded tests, or unresolved implementation gates? |
+| Assurance | [Proof obligations](proof-obligations.md) | Which propositions have arguments, bounded tests, or unresolved implementation gates? |
 | Prior art | [Prior-art survey](../../research/reports/value-domain-algebra-prior-art.md), [aliases](terminology.md#established-terms-recorded-as-aliases) | Which established theory does each construct match, and which sources were reread? |
 
-The [research supplement](../../research/formal-models/README.md) contains the
-input inventory, primary references, executable finite models, results, a
-focused research prompt, and the source-to-contract map. The
-[contract catalog](catalog.json) registers stable names and law IDs.
+The executable finite models live in
+[`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-collections-core/tests/formal_models/main.rs),
+and the [contract catalog](catalog.json) registers stable names and law IDs
+(earlier supplement inventories and review records are archived in git history).
+Use the [collection algebra tags](../../../verification/catalog/README.md#collection-algebra-tags)
+to select executable cases by family, for example `make test-group TEST_TAG=list-algebra`.
+Open API, storage, and package-boundary design questions for implementing these
+families are tracked under `Q-ALG-2` in the
+[collection algebra implementation swarm](../../research/prompts/collection-algebra-implementation-swarm.md).
 
 The prior-art survey of 2026-11-12 added four laws: `BAG-MONUS`,
 `BIMAP-COMPAT`, `CLOSURE-STABLE` and `CTX-KEY`. It renamed nothing. Chapters

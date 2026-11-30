@@ -55,11 +55,14 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make integers` | Integer profile in debug/release and a separate downstream codec crate |
 | `make examples` | Execute every example program |
 | `make embedded` | Core and alloc-compatible bare-metal compilation, including integer storage with and without pointer atomics |
-| `make miri` | Pinned-nightly ownership and aliasing diagnostics |
-| `make package` | Build and test the actual Cargo source package |
+| `make doctest-codes` | Verify `compile_fail` doctest error codes across the workspace with `MIRI_TOOLCHAIN` |
+| `make miri` | Pinned-nightly ownership and aliasing diagnostics (runs `doctest-codes` and `miri-survey`) |
+| `make miri-survey` | Full 88-shard 32-bit Miri planner matrix in isolated processes |
+| `make package` | Copy each member's `cargo package --list` file set into a fresh scratch workspace and build and test it with all features (requires `jq`; [CRATES.md](CRATES.md) CR-DEP-5) |
 | `make bounded` | Exhaustive finite collections and retry model |
 | `make loom` | Instrumented publication protocol model using its committed lockfile |
 | `make kani` | Bounded symbolic proof harnesses; requires Kani |
+| `make verus` | Spec-level algebra proofs with the pinned `VERUS_VERSION` release; requires Verus |
 | `make catalog` | Catalog tool tests and structural metadata check |
 | `make catalog-inventory` | Exact benchmark case names against the inventory, without timing |
 | `make nextest` | Tests through cargo-nextest; requires cargo-nextest |
@@ -69,6 +72,7 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make fuzz-check` | Deterministic replay of the fuzz seed corpus on stable |
 | `make fuzz-smoke` | Bounded libFuzzer run; requires cargo-fuzz and `FUZZ_TOOLCHAIN` |
 | `make mutants` | Mutation testing; requires cargo-mutants |
+| `make integer-ab` | Time `AB_BASELINE` against the working tree in one paired executable (`verification/integer-optimizations/ab-harness/`) |
 | `make shell-check` | ShellCheck, shfmt, and Bats behavior tests for shell/Make changes |
 | `make tools-check` | Optional ast-grep rule tests and production scan |
 | `make search-index` | Refresh the ignored local tgrep index |

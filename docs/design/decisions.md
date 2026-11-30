@@ -213,7 +213,7 @@ an additional eight bytes on the measured x86-64 build, small-case dispatch is
 not free, and some native or simpler probing algorithms remain faster for some
 inputs. Hash compaction policy, direct small frozen-map construction, owned
 ordered results, and alternative wide-value layouts remain proposals requiring
-workload measurements. See [PERFORMANCE_REVIEW.md](../reviews/performance-review.md) for the
+workload measurements. See `docs/reviews/performance-review.md` (archived in git history) for the
 full findings, current evidence, and ranked follow-up decisions.
 
 
@@ -221,10 +221,10 @@ full findings, current evidence, and ranked follow-up decisions.
 
 The reviewed main archive and supplied revision 2 share an older base. Merge
 revision 2's useful mechanisms into main while retaining the newer generic
-set-algebra work and output-policy contracts. The
-[integration review](../reviews/revision2-integration-review.md) records concrete
-findings; [current validation](../revision2-integration-validation.md) records
-only checks executed against the resulting source.
+set-algebra work and output-policy contracts. The historical integration review
+(`docs/reviews/revision2-integration-review.md`) records concrete findings; the
+historical validation report (`docs/revision2-integration-validation.md`, both
+archived in git history) records only checks executed against the resulting source.
 
 | Area | Integrated decision | Reason and cost |
 | --- | --- | --- |
@@ -271,8 +271,8 @@ adopted. It changes documentation only; source, features, CI, and the Rust
 | Missing artifacts | Import the computed-sets summary under a summary name. Do not reconstruct the full computed-sets report, the original research template, its ZIP, or a standalone algebraic-foundations report. | None of these were supplied or recovered. A summary's statement that a file exists is not evidence that it exists. |
 | Research status | Imported research is not accepted design. | Lineage runs from question to source, claim, synthesis, focused research, design proposal, implementation task, and verification evidence. Each step needs its own review. |
 
-The [research index](../research/README.md) and
-[integration audit](../research/integration-audit.md) record the corpus, the
+The [research index](../research/README.md) and the historical integration audit
+(`docs/research/integration-audit.md`, archived in git history) record the corpus, the
 claim matrix, unresolved citations, and missing artifacts.
 
 ## Collection naming dispositions, 2026-11-09
@@ -297,7 +297,7 @@ public APIs, Rust 1.99.1, and edition 2024 are unchanged by it.
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
 | Canonical standard | Adopt [CRATES.md](../../CRATES.md) for package layout, dependency placement, the feature/target matrix, public API obligations, coverage accounting, and test/benchmark metadata. It applies to the current package now. | Rules were spread across `AGENTS.md`, the contributor guide, and verification notes, and did not define obligations, metadata, or a target layout. |
-| Package layout | The flat `crates/frost-*` layout with a `frost-api` facade (library name `frost`) is now the tracked target of `frost-wlt`, not only a research proposal. The one-package policy stays in force until the migration change updates it. | Package boundaries, names, and the module mapping are not approved. The [crate layout design](crate-layout.md) records the coherence, seal, feature, and unsafe-confinement constraints that decision must satisfy. This supersedes the earlier "unadopted proposal" status only in that respect. |
+| Package layout | The flat `crates/frost-*` layout with a `frost-api` facade (library name `frost`) is now the tracked target of `frost-wlt`, not only a research proposal. The one-package policy stays in force until the migration change updates it. | Package boundaries, names, and the module mapping are not approved. The historical crate layout design (`docs/design/crate-layout.md`, archived in git history) records the coherence, seal, feature, and unsafe-confinement constraints that decision must satisfy. This supersedes the earlier "unadopted proposal" status only in that respect. |
 | Coverage accounting | Public API obligations are the unit of coverage. Line, region, and function percentages are reported with their scope beside the measured baseline, and targets are labeled as targets. `make coverage-gate` enforces a portable 77/70/77 adoption floor everywhere and an exact baseline ratchet only in the matching scope. | Same-scope source coverage moved from 77.197/70.908/77.772% (lines/functions/regions) to 79.157/73.759/79.431%, below the 90/85/90% targets. The denominator includes inline test modules in `src/`. Branch, profile, doctest, obligation, and mutation coverage are unmeasured. |
 | Test and benchmark metadata | Every test and benchmark case has a sidecar record (`frost-verification-catalog/1`, `frost-bench-inventory/1`) with a stable ID, checked by an isolated tool in `make check`. | Records add no runtime or dev-dependency. Discovery is structural: 323 of 345 case records and all 922 benchmark entries are `unreviewed`, not semantic coverage. |
 | Implementation versus adoption | `frost-wou.1`–`.5` implement the standard, catalog, gates, and templates. `frost-wou.6`–`.10` remain open: obligation curation, branch/profile/Linux baselines, mutation baseline, high-target tests, and a dependency-isolation guard. | The standard is in force now; its numeric targets and complete obligation inventory are not yet attained. |
@@ -306,9 +306,9 @@ public APIs, Rust 1.99.1, and edition 2024 are unchanged by it.
 ## Integer and family optimizations, 2026-11-10
 
 This series changes costs, not contracts. No public item, feature, policy
-limit, representation candidate, or Hash event stream changed. The
-[validation record](../../crates/frost-collections-integer/docs/integer-optimization-validation.md) holds the
-measurements, their limits, and the gates that ran.
+limit, representation candidate, or Hash event stream changed. The historical
+validation record (`crates/frost-collections-integer/docs/integer-optimization-validation.md`,
+archived in git history) holds the measurements, their limits, and the gates that ran.
 
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
@@ -339,7 +339,7 @@ that changes. It approves no specific redesign, package boundary, or name.
 | Semantic contracts | Not relaxed. The representative rules, the structural meaning of frozen, snapshot publication semantics, the integer codec laws, and the other rules in the [implementation contracts](../maintainers/implementation-contracts.md) stay in force. | This is the integrator's reading of the maintainer's statement, which named API compatibility only. Changing one of these contracts needs its own record. |
 | Feature additivity | Not relaxed. Enabling a feature still never changes a type's representation, hasher, bounds, or freeze/thaw partner. | Additivity is a property of one build under Cargo feature unification, not of compatibility between versions. |
 | Safety | Not relaxed. Unsafe stays confined, with its written invariants and Miri coverage. | A refactor that moves `src/adaptive/seq/buf.rs` moves it as a unit. |
-| Crate layout | [Crate layout](crate-layout.md) constraint 5 (every current `frost::` path resolves through the facade) is no longer required, and constraint 1 no longer forces existing set algebra to stay as inherent methods: it can become a trait or an expression layer. Constraints 2, 3, 4, and 6 to 9 follow from Rust's rules or from contracts that remain. | The package list is still the output of `frost-wlt.1`. No package is approved or created by this record. |
+| Crate layout | Historical crate layout (`docs/design/crate-layout.md`, archived in git history) constraint 5 (every current `frost::` path resolves through the facade) is no longer required, and constraint 1 no longer forces existing set algebra to stay as inherent methods: it can become a trait or an expression layer. Constraints 2, 3, 4, and 6 to 9 follow from Rust's rules or from contracts that remain. | The package list is still the output of `frost-wlt.1`. No package is approved or created by this record. |
 | Value domains | The [formal algebra](algebra/README.md) documents were written under the compatibility constraint. Their statements that no domain parameter or binding is added to existing types are now design positions to be argued on their merits, not requirements. | The merits still weigh against a mandatory parameter on every family: it would inflate bounds for callers that have no runtime-scoped domain. A redesign of `IntKey`, of source bindings, or of snapshot payload admission is now open. |
 | Process | A breaking change carries its design record, changelog entry, rustdoc, tests, and catalog updates in the same change. Existing catalog IDs are kept; a removed public item retires its records explicitly. | [CRATES.md](../../CRATES.md) accounts coverage per public obligation, so a silent removal would leave stale obligations. |
 
@@ -353,7 +353,7 @@ adopted. Source, features, manifests, CI, and the toolchain are unchanged.
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
 | Formal chapters | Add [docs/design/algebra](algebra/README.md) as **proposed contracts**. | They name value domains, key identity, collection carriers, operation partiality, and evaluation context separately. Nothing in them is implemented or accepted design; each chapter says so. |
-| Authority | Source, rustdoc, and tests remain authoritative for implemented behavior; [CRATES.md](../../CRATES.md) for layout, obligations, and metadata. | The chapters were written from three source files and the existing documents. The [destination review](../reviews/value-domain-algebra-destination-review.md) checked their statements about current source against a full checkout and found none wrong. |
+| Authority | Source, rustdoc, and tests remain authoritative for implemented behavior; [CRATES.md](../../CRATES.md) for layout, obligations, and metadata. | The chapters were written from three source files and the existing documents. The historical destination review (`docs/reviews/value-domain-algebra-destination-review.md`, archived in git history) checked their statements about current source against a full checkout and found none wrong. |
 | Recommended spellings | Record `difference_by_key` for map restriction and `absolute_difference` for bag counts as recommendations. | Neither names an implemented item. `Q-MAP-1` and `Q-BAG-1` still own the decision. |
 | Evidence | Keep the finite model as research tooling under `docs/research/formal-models/evidence`, run with Node by hand. *Superseded 2026-11-13: replaced by Rust tests in `tests/formal_models`; see the next record.* | It is not a Make, build, or CI step, imports no Frost code, and is not Rust test evidence. The delivered model overstated its strength; it was revised and is now accompanied by a mutant run. |
 | Research questions | Six seeded questions stay local to the supplement, each tied to the corpus question it refines. | The corpus manifest and its dependency order are unchanged. |
@@ -412,9 +412,9 @@ on 2026-11-13.
 
 The maintainer asked on 2026-11-13 for the crate-split epic `frost-wlt` to be
 reviewed adversarially, corrected, shown, and executed. The
-[crate split plan](crate-split-plan.md) is the corrected design; the
-[plan review](../reviews/crate-split-plan-review.md) records the 27 findings
-it answers. This entry records what is decided and by whom.
+[crate split plan](crate-split-plan.md) is the corrected design; the historical
+plan review (`docs/reviews/crate-split-plan-review.md`, archived in git history)
+records the 27 findings it answers. This entry records what is decided and by whom.
 
 | Area | Decision | Reason and limit |
 | --- | --- | --- |

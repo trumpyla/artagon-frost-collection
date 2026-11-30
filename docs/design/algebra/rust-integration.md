@@ -2,15 +2,20 @@
 id: FROST-ALG-RUST
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-11-29
 implementation: unchanged
 ---
 
 # Rust capabilities, type names and implementation placement
 
 This document maps the specification to inspected source, without implementing
-or renaming its public API. The project remains one root package until epic
-frost-wlt performs the migration under [CRATES.md](../../../CRATES.md).
+or renaming its public API. Epic `frost-wlt` migrated the repository on
+2026-11-14 to a five-package Cargo workspace under
+[CRATES.md](../../../CRATES.md) and the
+[crate split plan](../crate-split-plan.md): facade `frost-collections`
+(library `frost`), internal `frost-collections-core`,
+`frost-collections-integer`, and `frost-collections-concurrent`, and dev-only
+`frost-collections-test-support`.
 
 ## Preserve existing capability boundaries
 
@@ -33,6 +38,11 @@ See inspected [read capabilities](../../../crates/frost-collections-core/src/rea
 implementations: Borrow, Equivalent-style queries, ordered comparison or a
 specific explicit relation. Do not impose Borrow globally and exclude lawful
 backends that supply a different equivalent-query protocol.
+
+Scratch prototype evidence (not accepted design): Round 2 key-layout probes
+confirmed that projected storage type aliases are non-injective (`E0283`).
+Generic callers still rely on capability-trait bounds such as `SetContains<Q>`
+instead of inferring a key parameter through a projected alias.
 
 ## Optional domain interfaces, not universal generics
 
@@ -80,18 +90,19 @@ and memory safety are separate proof obligations.
 
 ## Proposed ownership after extraction
 
-| Responsibility | Current owner / suggested future owner |
+| Responsibility | Current workspace owner / unapproved future candidate |
 | --- | --- |
-| Existing traits, exact wrappers, ordinary/adaptive families and their native/framework impls | Root package; cohesive frost-core candidate |
-| Existing binary family methods | The crate defining each family |
-| Generic sorted-slice kernels | `crates/frost-collections-core/src/family/ordered/set_ops.rs`; frost-set-kernels candidate |
-| Typed integer storage and full-value codecs | src/integer; frost-integer-sets candidate |
-| New composed set expressions | New owner such as frost-set-algebra, depending downward on capabilities/kernels |
-| New map expressions and joins | Candidate frost-map-algebra |
-| Sequence expression composition | Candidate frost-sequence-algebra; do not move Vec storage merely for the name |
-| Bags / multimaps / BiMaps | Future family owners, with their own domain operations |
-| Live access and sealed snapshot publication | src/concurrent; frost-concurrent candidate |
-| Curated public entry point | Root frost today; target frost-api package with library name frost |
+| Existing traits, exact wrappers, ordinary/adaptive families and their native/framework impls | `crates/frost-collections-core` (`frost-collections-core`) |
+| Existing binary family methods | The crate defining each family (`crates/frost-collections-core`, `crates/frost-collections-integer`) |
+| Generic sorted-slice kernels | `crates/frost-collections-core/src/family/ordered/set_ops.rs`; candidate `frost-set-kernels` |
+| Typed integer storage and full-value codecs | `crates/frost-collections-integer/src/integer` (`frost-collections-integer`) |
+| New composed set expressions | Unimplemented; candidate `frost-set-algebra`, depending downward on capabilities/kernels |
+| New map expressions and joins | Unimplemented; candidate `frost-map-algebra` |
+| Sequence expression composition | Unimplemented; candidate `frost-sequence-algebra`; do not move `Vec` storage merely for the name |
+| Bags / multimaps / BiMaps | Unimplemented; future family owners, with their own domain operations |
+| Live access and sealed snapshot publication | `crates/frost-collections-concurrent/src/concurrent` (`frost-collections-concurrent`) |
+| Curated public entry point | `crates/frost-collections` (library `frost`; only supported entry point) |
+| Shared workload factories and benchmark timing helpers | `crates/frost-collections-test-support` (dev-only, `publish = false`) |
 | Durable indexing, credential verification, policy or symbolic semantics | Separate engine/adapter layer |
 
 A separate expression crate does NOT require moving current inherent methods.
@@ -101,12 +112,15 @@ qualifying local type in the impl is needed; a local associated output type is
 not itself such a qualifying trait/self type. Existing foreign backend impls,
 freeze plans and private transfers are reasons not to over-split core.
 
-Package names and boundaries remain design inputs to frost-wlt.1; this document
-creates no crates and approves no earlier package catalog. No naming rule is
-adopted: [design decisions](../decisions.md#research-corpus-and-rationale-2026-11-09)
-record plural and singular spellings as alternatives, and the research synthesis
-proposes singular names.
-No frost-domains microcrate is needed before a concrete consumer justifies it.
+Epic `frost-wlt` closed on 2026-11-14 with the approved five-package
+`frost-collections-<domain>` layout ([crate split plan](../crate-split-plan.md#1-decisions),
+D4). This document creates no crates and approves no earlier research package
+catalog. Future algebra package boundaries and domain naming remain open under
+`Q-ALG-2` ([collection algebra implementation swarm](../../research/prompts/collection-algebra-implementation-swarm.md));
+[design decisions](../decisions.md#research-corpus-and-rationale-2026-11-09)
+record earlier plural and singular alternatives, and the research synthesis
+proposes singular names. No `frost-domains` microcrate is needed before a
+concrete consumer justifies it.
 
 ## Implementation sequence
 

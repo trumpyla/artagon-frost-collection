@@ -190,5 +190,5 @@ Symbolic engines also need their own language semantics, satisfiability and
 sound abstract-state joins. The formal collection model is a substrate, not
 an authorization policy or abstract interpreter.
 
-The [computed-set input](../../research/reports/computed-sets-summary.md) is a
-summary; missing linked full reports remain missing. This chapter is new synthesis.
+The historical computed-sets summary (archived in git history) was a summary
+only; missing linked full reports remain missing. This chapter is new synthesis.

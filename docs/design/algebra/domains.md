@@ -196,5 +196,5 @@ query that returns Unknown cannot implement a total equivalence relation by
 silently mapping Unknown to false. Collection union of symbolic-state IDs does
 not establish a sound program-state join.
 
-See [Rust integration](rust-integration.md), [sources](../../research/formal-models/SOURCES.md),
-and [the review](../../reviews/value-domain-algebra-review.md).
+See [Rust integration](rust-integration.md) and the
+[source catalog](../../research/SOURCES.md).

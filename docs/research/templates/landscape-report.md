@@ -20,7 +20,7 @@ open_questions: []
 # Landscape report template
 
 Copy everything below the horizontal rule into the new report. Keep the
-front-matter keys; they are the same keys the corpus manifest records. Replace
+front-matter keys; they are the standard corpus front-matter keys. Replace
 every `REPLACE`. Leave `unknown` where a value is genuinely unknown.
 
 ---

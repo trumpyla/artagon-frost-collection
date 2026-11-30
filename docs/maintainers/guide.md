@@ -16,10 +16,12 @@ API obligations it must cover, and the catalog record it needs. The
 `make catalog-inventory` run in `make check`; the
 [catalog README](../../verification/catalog/README.md) explains `scaffold`,
 `inventory-scaffold`, and the difference between `unreviewed` and `curated`
-records. The package
-stays single until reorganization epic `frost-wlt` lands; the
-[crate layout design](../design/crate-layout.md) lists the coherence, seal, and
-feature constraints that epic must resolve.
+records. The workspace is split into five packages under `crates/` (`frost-wlt`
+closed 2026-11-14; see the [crate split plan](../design/crate-split-plan.md)
+and [CRATES.md](../../CRATES.md) for the coherence, seal, and feature
+constraints that still apply). For focused runs and local
+workflow tools, see [agent testing routing](agent-testing.md),
+[build caching](build-cache.md), and `make test-group-list` / `make test-group`.
 
 ## Code and invariant map
 
@@ -74,8 +76,7 @@ ranges cannot call `make_contiguous(&mut self)`. A shared-slice profile needs a
 separate cloning/thaw contract; an unsized `Arc<[T]>` cannot be uniquely extracted
 using the sized `Arc::try_unwrap` API. Neither is a drop-in storage replacement.
 Other proposed frozen layouts remain experiments until correct prototypes beat
-native baselines on relevant workloads. See the
-[incoming review assessment](../reviews/incoming-assessment.md).
+native baselines on relevant workloads.
 
 For the integer profile, test forced and inherited result policies on all
 representation pairs, including empty/self identities and near-maximum codes.
@@ -99,10 +100,9 @@ family/tree-directory parts of the
 [persistent-storage proposal](../../crates/frost-collections-integer/docs/persistent-integer-storage.md) remain
 unimplemented. Keep their acceptance gates separate from current test totals.
 In view work, distinguish proven bounds from planner estimates, preserve mixed
-Boolean structure, and test partial cursor states. The
-[earlier research review](../reviews/lazy-views-adversarial-review.md) is historical;
-the [integration review](../reviews/revision2-integration-review.md) explains the
-later explicit Chunked decision. No automatic result cache or lazy evaluation
+Boolean structure, and test partial cursor states. The earlier research and
+integration reviews are archived in git history; [design decisions](../design/decisions.md)
+summarizes the explicit Chunked decision. No automatic result cache or lazy evaluation
 engine is introduced.
 
 ## Dependencies and compatibility
@@ -117,16 +117,18 @@ Verification and coverage tools never become library dependencies; see the
 dependency rules in [CRATES.md](../../CRATES.md#3-dependency-placement-and-leakage).
 `crates/frost-collections-concurrent/verification/loom` and `crates/frost-collections-core/verification/kani` are isolated tooling packages.
 Resolve and record their tool/dependency versions before claiming their results.
-The package archive excludes verification artifacts; the source distribution
-contains them. `make package` tests the extracted Cargo package to
-catch missing source files or accidentally coupled verification dependencies.
+Each package's archive excludes verification and fuzz artifacts; the source
+distribution contains them. `make package` copies each workspace member's
+`cargo package --list` file set into a fresh scratch workspace and builds and
+tests it with all features ([CRATES.md](../../CRATES.md) CR-DEP-5) to catch
+missing source files or accidentally coupled verification dependencies.
 
 ## Release ownership
 
 The owner must supply the canonical repository, security contact, supported
 platforms, and release policy. No publishing identity is assumed by this source
-bundle. Follow [the release procedure](releasing.md); update
-[the integration validation](../revision2-integration-validation.md) from actual
-gate output rather than copying an earlier release's test count. Keep the
+bundle. Follow [the release procedure](releasing.md) and record fresh release
+validation from actual gate output rather than copying an earlier release's
+test count. Keep the
 [GitHub import and Make checks](../../verification/revision2-integration/github-import-ci/README.md)
-distinct from the original integration's script-run evidence.
+distinct from earlier historical evidence.

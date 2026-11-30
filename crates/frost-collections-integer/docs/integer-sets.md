@@ -434,10 +434,9 @@ independent correctness, CPU-dispatch and fallback tests plus measurements.
 Offset-narrowed u64 storage, C-backed CRoaring, alternate codecs, extra block-size
 parameters, rank/select APIs, serializers, and a mutable integer family are
 deferred. They are not needed to establish this profile's width, codec, planning,
-and mixed-algebra contracts. See the [adversarial review](../../../docs/reviews/integer-design-audit.md)
-for the original decisions and the [output review](../../../docs/reviews/integer-output-review.md)
-for the preceding corrections. The
-[integration review](../../../docs/reviews/revision2-integration-review.md) and
-[current validation](../../../docs/revision2-integration-validation.md) cover this merged
-source. Earlier validation and benchmark reports remain historical evidence. The [roadmap](integer-roadmap.md) records the proposed
+and mixed-algebra contracts. See [design decisions](../../../docs/design/decisions.md)
+and [verification scope](../../../docs/verification.md) for the recorded decisions
+and current verification gates; earlier integer design, output, and revision-2
+integration reviews and validation/benchmark reports are archived in git history
+as historical evidence. The [roadmap](integer-roadmap.md) records the proposed
 future families and their measurement and verification gates.

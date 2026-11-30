@@ -43,7 +43,8 @@ Read `docs/maintainers/agent-testing.md` first. It lists the rule files.
    the timed region.
 3. Use the standard collection's native operation as the control.
 4. Update the inventory: capture `FROST_BENCH_LIST=1` output to a file, then run
-   `cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory-scaffold <bench target path> <file> --root .`
+   `cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory-scaffold <bench target path> <file> --root crates/<owning package>`
+   with `<bench target path>` relative to that package (for example, `benches/ordered_sets.rs`).
 5. Run `make catalog-inventory`.
 
 ## Done when

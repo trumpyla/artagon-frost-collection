@@ -10,11 +10,12 @@ supersedes: docs/design/proposals/crate-split.md
 
 The maintainer asked on 2026-11-13 for the crate-split epic to be reviewed
 adversarially, corrected, shown, and executed. This record is the corrected
-plan. It replaces the [proposal](proposals/crate-split.md). It was itself
-reviewed by two readers who did not write it; the
-[plan review](../reviews/crate-split-plan-review.md) lists their 27 findings
-and what changed. The [first review](../reviews/crate-split-adversarial-review.md)
-(S01–S25) is answered there too. The tracker tasks under `frost-wlt` carry the
+plan. It replaces the superseded proposal (`docs/design/proposals/crate-split.md`,
+archived in git history). It was itself reviewed by two readers who did not
+write it; the plan review (`docs/reviews/crate-split-plan-review.md`, archived
+in git history) lists their 27 findings and what changed, and answers the
+first adversarial review (`docs/reviews/crate-split-adversarial-review.md`,
+S01–S25). The tracker tasks under `frost-wlt` carry the
 acceptance criteria; this record carries the design they refer to.
 
 The maintainer approved this plan as executed on 2026-11-14

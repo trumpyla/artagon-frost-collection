@@ -3,16 +3,16 @@ id: frost-research-report-formal-validation-tools
 kind: report
 level: deep-dive
 research_status: curated
-implementation_status: adopted
+implementation_status: mixed
 source_validation: verified
 input_files: [tests/formal_models/main.rs, docs/design/algebra/catalog.json]
 input_members: []
-input_sha256: []
+input_sha256: [c27c79b31efec8150891327dccd2d88eeaedd32270e857e4c95edbe1214528d1, 475417ca043edf985514818211ce324fcd374aaaa73499e4ea32c876868adc9b]
 origin_created_at: 2026-11-13
 imported_at: 2026-11-13
-repo_baseline: ad931a6
+repo_baseline: ad931a61d72b696d496a315e95029ff2487efe0b
 parent_ids: [frost-research-report-rust-verification-strategy]
-related_ids: [frost-research-report-collection-algebra-implementation-notes]
+related_ids: []
 supersedes: []
 open_questions: [Q-ALG-1]
 ---
@@ -33,6 +33,18 @@ The testing tools are dev-dependencies, the Kani refinement harnesses are in
 `verification/kani/src/set_laws.rs`, and the Verus proofs are in
 `verification/verus`. Kani 0.68.0 was installed afterwards and five
 refinement harnesses verified; the Verus proofs remain unrun.
+
+**Post-`frost-wlt` workspace path note (2026-11-29):** Frontmatter `input_files`
+and the prose below preserve the pre-split paths at baseline
+`ad931a61d72b696d496a315e95029ff2487efe0b`. After epic `frost-wlt` (approved
+2026-11-14; see [`crate-split-plan.md`](../../design/crate-split-plan.md)),
+those paths live under `crates/frost-collections-core/`:
+`crates/frost-collections-core/tests/formal_models/` (`main.rs`, `common.rs`;
+now 58 cases covering 31 named laws in `docs/design/algebra/catalog.json`),
+`crates/frost-collections-core/verification/kani/src/set_laws.rs` (11 total
+Kani harnesses across `lib.rs` and `set_laws.rs`),
+`crates/frost-collections-core/verification/verus/`, and
+`crates/frost-collections-core/src/family/ordered/set_ops.rs`.
 
 ## Testing tools
 
@@ -107,8 +119,10 @@ Aeneas translation; both are later work.
 - CR-DEP-3 bars model tools from dev-dependencies. `exhaust` and
   `proptest-state-machine` are test libraries in the sense of CR-DEP-2, since
   CR-LAYOUT-10 makes models test targets. That reading should be recorded.
-- Layer A adds Verus to `TOOLS.md` with its own pin. Lean instead of Verus would
-  need CR-LAYOUT-10 amended.
+- Layer A adds Verus with its own pin (adopted as `VERUS_VERSION` in the root
+  [`Makefile`](../../../Makefile) and documented in
+  [`docs/verification.md`](../../verification.md), not `TOOLS.md`). Lean instead
+  of Verus would need CR-LAYOUT-10 amended.
 - Dev-dependencies do not enter library builds, so `make embedded` and the normal
   dependency graph are unchanged. `Cargo.lock` gains `exhaust`,
   `exhaust-macros`, `itertools` 0.15, `mutants` 0.0.4 and

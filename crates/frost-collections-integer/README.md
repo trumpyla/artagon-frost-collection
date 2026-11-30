@@ -54,22 +54,15 @@ The root `Makefile` is the only build and verification entry point. Run
 
 ## Documents
 
-- [integer-benchmarks.md](docs/integer-benchmarks.md): Integer-profile
-  benchmark evidence
-- [integer-optimization-validation.md](docs/integer-optimization-validation.md):
-  Integer and family optimizations: validation and measurements
-- [integer-output-benchmarks.md](docs/integer-output-benchmarks.md): Integer
-  output benchmark comparison
-- [integer-output-validation.md](docs/integer-output-validation.md): Integer
-  output validation
 - [integer-roadmap.md](docs/integer-roadmap.md): Integer collection roadmap
   and admission criteria
 - [integer-sets.md](docs/integer-sets.md): Frozen integer profile
-- [integer-validation.md](docs/integer-validation.md): Integer profile:
-  implementation and validation
 - [integer-views.md](docs/integer-views.md): Borrowed integer expressions
 - [persistent-integer-storage.md](docs/persistent-integer-storage.md):
   Persistent integer storage: an adversarial design
+
+Historical point-in-time integer validation and benchmark reports are archived
+in git history.
 
 Repository documents:
 

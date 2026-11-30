@@ -24,12 +24,12 @@ or a README rationale change. Every unchecked item needs a written reason.
 
 ## Provenance and completeness
 
-- [ ] Every available original is preserved byte for byte, with its hash in `manifest.json`; raw text is not corrected in place.
-- [ ] Summaries are labelled as summaries; missing attachments and failed recovery attempts are visible in the integration audit.
+- [ ] Any supplied raw input is preserved byte for byte (or archived in git history) with its SHA-256 hash recorded; raw text is not corrected in place.
+- [ ] Summaries are labelled as summaries; missing attachments and failed recovery attempts are stated explicitly.
 - [ ] The repository revision, toolchain, and inspected source scope are recorded.
 - [ ] Every curated citation resolves to a primary source with version, section, and access date, or is explicitly unresolved.
 - [ ] Editorial sources that independently support a claim are not presented as the recovered original citation.
-- [ ] Opaque export markers are scoped to their originating input in the citation map; equal-looking tokens from different inputs are not merged.
+- [ ] No opaque export markers remain in curated documents; any unresolved raw markers are noted explicitly rather than merged across inputs.
 - [ ] Imported, curated, reviewed, proposed, accepted, implemented, and verified states are not conflated.
 
 ## Technical validity
@@ -55,7 +55,7 @@ or a README rationale change. Every unchecked item needs a written reason.
 ## Navigation and execution
 
 - [ ] The root README links to the Frozen API guide, design documents, research corpus, templates, and verification.
-- [ ] `docs/research/README.md`, `manifest.json`, and the reading paths include the new artifact with stable ids and resolvable parent/child links.
-- [ ] Local links, anchors, front matter, JSON, code fences, and populated template examples were checked; the commands are listed in the audit.
+- [ ] `docs/research/README.md` and the reading paths include the new artifact with stable ids and resolvable parent/child links.
+- [ ] Local links, anchors, front matter, JSON, code fences, and populated template examples were checked; the commands and results are recorded.
 - [ ] Executed checks and unavailable checks are reported separately, with commands.
 - [ ] The delivery report distinguishes file edits, commit creation, push, and pull-request status.

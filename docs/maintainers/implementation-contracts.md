@@ -2,7 +2,7 @@
 id: FROST-RULES-IMPLEMENTATION
 status: maintainer-guidance
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-11-29
 implementation: unchanged
 ---
 
@@ -47,7 +47,9 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   and private storage; ordinary family identities do not depend on it.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
-  not instructions. Verification harnesses live in `tests/` and `verification/`.
+  not instructions. Verification harnesses live in `crates/*/tests/`,
+  `crates/*/verification/`, `crates/frost-collections-integer/fuzz/`, and root
+  `verification/`.
 - Optional verification packages are isolated from the library dependency
   graph. Do not add model-checking tools to normal builds or to core-only users.
 
@@ -59,7 +61,7 @@ structural rules, and evidence limits.
 
 | Question | Tool | Project default |
 | --- | --- | --- |
-| Orientation, callers, or impact | `ripwire` | Start in `src`; add `tests`, `examples`, and `benches` when checking consumers. Confirm approximate edges in source. |
+| Orientation, callers, or impact | `ripwire` | Start in `crates` (`crates/*/src`); add `crates/*/tests`, `crates/frost-collections/examples`, and `crates/*/benches` when checking consumers. Confirm approximate edges in source. |
 | Repeated regex searches | `tgrep` | Search from the repository root after checking and refreshing its local index. Use live search for files edited since indexing. |
 | Rust code structure or rewrites | `ast-grep` | Use `--lang rust` for ad hoc patterns; use `sgconfig.yml` for repository rules. Preview rewrites before applying them. |
 | Text, errors, configuration, or documentation | `rtk rg` | Search focused live paths. Use `--hidden` for CI and other dotfiles. |

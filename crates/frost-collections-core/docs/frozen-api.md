@@ -324,7 +324,7 @@ current crate, and nothing here is a usage example.
 | Borrowed integer expressions (`IntSetExpr`) | [Integer views](../../frost-collections-integer/docs/integer-views.md) |
 | Persistent tree directories; a separate persistent integer family | [Persistent integer storage](../../frost-collections-integer/docs/persistent-integer-storage.md) |
 | Map merge and join, bags, multimaps, bimaps, sequence algebra, prefix indexes | [Collection algebra](../../../docs/design/collection-algebra.md) |
-| Computed sets over durable or revisioned sources | [Research synthesis](../../../docs/research/synthesis/foundations-and-engine-roadmap.md) |
+| Computed sets over durable or revisioned sources | [Computed-source model](../../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../../docs/research/prompts/computed-sets-and-durable-execution.md) |
 
 Any new frozen type must follow the rules above: structural mutation belongs to
 a mutable family or builder. A consuming operation may return a new frozen value.

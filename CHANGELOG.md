@@ -169,7 +169,7 @@ semantic contract changes.
 
 No public API, feature, representation candidate, policy limit, or Hash event
 stream changes. Measurements and their limits are in
-[the optimization record](crates/frost-collections-integer/docs/integer-optimization-validation.md).
+the historical optimization record (`crates/frost-collections-integer/docs/integer-optimization-validation.md`, archived in git history).
 
 - Forward `fold` from `IntSetIter` and `EncodedValues` to the storage traversal,
   which selects the representation once. `for_each`, `sum`, and other `fold`
@@ -267,8 +267,8 @@ edition 2024 toolchain are unchanged.
   all four representations, and retain the supplied property-test seed.
 - Preserve the newer generic set-algebra design and prior evidence. Supplied
   revision benchmarks remain historical inputs, not measurements of the merged
-  tree. See [integration review](docs/reviews/revision2-integration-review.md) and
-  [supplied validation](docs/revision2-integration-validation.md).
+  tree. See the historical integration review (`docs/reviews/revision2-integration-review.md`) and
+  supplied validation (`docs/revision2-integration-validation.md`, both archived in git history).
 
 ## Unreleased — Make-based development tasks
 

@@ -8,11 +8,12 @@ arc-swap's implementation.
 
 Use the root [Makefile](../Makefile) for current execution: `make check` is the
 normal gate, `make verify` runs the broader host matrix, and `make embedded`,
-`make miri`, `make bounded`, `make loom`, `make kani`, `make nextest`,
-`make coverage`, `make coverage-gate`, `make coverage-branch`, `make mutants`,
-`make fuzz-check`, `make fuzz-smoke`, `make catalog`, and
-`make catalog-inventory` are explicit additional scopes. `make help` lists the
-targets. The contributor guide describes
+`make doctest-codes`, `make miri`, `make miri-survey`, `make bounded`,
+`make loom`, `make kani`, `make verus`, `make test-group-list`,
+`make test-group`, `make nextest`, `make coverage`, `make coverage-gate`,
+`make coverage-branch`, `make mutants`, `make fuzz-check`, `make fuzz-smoke`,
+`make catalog`, `make catalog-inventory`, and `make integer-ab` are explicit
+additional scopes. `make help` lists the targets. The contributor guide describes
 [tool prerequisites and shell checks](../CONTRIBUTING.md), while
 [maintainer testing standards](maintainers/testing.md) and the
 [Rust verification strategy report](research/reports/rust-verification-strategy.md)
@@ -27,14 +28,15 @@ their results. The presence of a harness, workflow, or proof annotation is not a
 successful verification result. Do not describe an unavailable, unsupported,
 timed-out, or partially explored check as passing.
 
-The shared-storage and explicit Chunked integration has a separate
-[execution record](revision2-integration-validation.md) under
-`verification/revision2-integration/`. The subsequent
+The shared-storage and explicit Chunked integration retains its raw execution
+evidence under `verification/revision2-integration/` (its standalone narrative
+validation report `docs/revision2-integration-validation.md` is archived in git
+history). The subsequent
 [GitHub import and Make checks](../verification/revision2-integration/github-import-ci/README.md)
-record the PR checkout's verification separately. The earlier
-[integer output corrections](../crates/frost-collections-integer/docs/integer-output-validation.md), initial
-[integer addition](../crates/frost-collections-integer/docs/integer-validation.md), and logs under `verification/results/`
-remain historical evidence for their recorded source revisions.
+record the PR checkout's verification separately. Earlier integer validation
+reports (`integer-output-validation.md`, `integer-validation.md`, archived in
+git history) and logs under `verification/results/` remain historical evidence
+for their recorded source revisions.
 
 ### Historical optional-tool status
 
@@ -64,7 +66,7 @@ checkout; record any fresh execution separately.
 | `crates/frost-collections-core/tests/inline_safety.rs` under Miri | Actual unsafe inline storage through public APIs | Concrete ownership, alignment, zero-sized-value, partial-iterator, and panic paths | Soundness for every safe caller or a complete model of Rust's semantics |
 | Three-operation inline test under Miri | Actual inline transitions and per-element ownership counters | All 7^3 traces at capacities 0 and 2; 686 traces total | The larger native five-operation domain, arbitrary capacities, or every unwind path |
 | `crates/frost-collections-concurrent/verification/loom` | The same production retry loop with Loom-instrumented synchronization | Two and three one-shot incrementing writers; no preemption, permutation, or duration truncation | arc-swap's pointer publication, reference counting, reclamation, or lock-free progress |
-| `crates/frost-collections-core/verification/kani` | Actual public collection APIs and the exact private `InlineBuf` source | Twelve bounded harnesses, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
+| `crates/frost-collections-core/verification/kani` | Actual public collection APIs and the exact private `InlineBuf` source | Eleven bounded harnesses, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
 | `crates/frost-collections-core/tests/api_contracts.rs` | Public `MutableVec`, `MutableOrderedMap` entries/ranges/iterators, and generic `MapInsert`/`MapRemove`/`LookupRef` capabilities | Five initial vectors across all 16^3 three-step traces (20,480 traces); deterministic `usize::MAX` reservation overflow; 8-element non-`Clone` partial drain drop counters; explicit key-representative tags and lazy callback counters ([obligations](../verification/crate-standards-validation/api-contracts.md)) | Arbitrary trace lengths, allocator OOM behavior, panic unwinding, or unexercised families |
 | `crates/frost-collections-integer/fuzz` (`make fuzz-check`, `make fuzz-smoke`) | Public `MutableOrderedSet`, `FrozenOrderedSet`, `MutableOrderedMap`, `FrozenOrderedMap`, and `FrozenIntSet<i32>` across all five `IntSetPolicy` modes | Deterministic seed-corpus and boundary replay on stable 1.99.1 plus coverage-guided `libFuzzer` runs on `nightly-2026-11-08` against `BTreeMap`/`BTreeSet` and `Hasher` event-stream oracles | Exhaustive proof over unbounded inputs or non-instrumented target architectures |
 
@@ -209,10 +211,11 @@ alloc-only `int-set` on `i686-unknown-linux-gnu` with strict provenance. Its fou
 `integer_sets` tests selected by `dense_` execute constructors and operations near
 signed zero, `u64::MAX`, and distant dense windows. They verify checked rejection
 of a full-width dense allocation before narrowing to the 32-bit address size.
-They are not exhaustive over all 64-bit inputs. The
-[integration validation](revision2-integration-validation.md) records the
-reviewed source's completed Miri execution; later Make-based results belong in
-the separate [GitHub import record](../verification/revision2-integration/github-import-ci/README.md).
+They are not exhaustive over all 64-bit inputs. Historical revision-2 Miri
+evidence lives under `verification/revision2-integration/` (the standalone
+`docs/revision2-integration-validation.md` report is archived in git history);
+later Make-based results belong in the separate
+[GitHub import record](../verification/revision2-integration/github-import-ci/README.md).
 
 The earlier integration review's complete `scripts/verify.sh miri` gate passed using the
 installed `nightly` alias for that dated toolchain; see the
@@ -244,7 +247,8 @@ disabling validation. Native tests always execute the complete matrix in one
 test, including the aggregate assertion that every automatic backend is chosen.
 The test accepts the fixed shape-width-policy selector only under `cfg(miri)`;
 the Make recipe forwards only that selector into the isolated interpreter.
-See the [merge review](reviews/integer-optimizations-merge-review.md) and the
+See the historical integer-optimizations merge review (archived in git history)
+and the
 [Miri flag documentation](https://github.com/rust-lang/miri/blob/master/README.md#miri--z-flags-and-environment-variables).
 
 Keep alignment, validity, aliasing, race, and leak checks enabled. If the target
@@ -401,26 +405,31 @@ neither metric replaces public API semantic obligations. See
 
 ### Observed coverage baseline, portable floor, and scoped ratchet
 
-The baseline observation at commit `6ab0918dbbf655894d8d3176b81091bd28899c5f` on
-`aarch64-apple-darwin` (Rust `1.99.1`, `cargo-llvm-cov 0.9.1`, `--all-features`,
-excluding `tests/`, `benches/`, `crates/frost-collections/examples/`, and `verification/` from the
-denominator) is recorded in
-[`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
-Because `--ignore-filename-regex '(^|/)(tests|benches|examples|verification)/'`
-filters by file path, the `src/**/*.rs` denominator is a **file-scoped
+The pre-split baseline observation at commit
+`6ab0918dbbf655894d8d3176b81091bd28899c5f` on `aarch64-apple-darwin` (Rust
+`1.99.1`, `cargo-llvm-cov 0.9.1`, `--all-features`, excluding `tests/`,
+`benches/`, `examples/`, and `verification/` from the denominator) is recorded
+in [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
+That historical `6ab0918` measurement used
+`--ignore-filename-regex '(^|/)(tests|benches|examples|verification)/'`. The
+live workspace [`Makefile`](../Makefile) uses `--workspace` with
+`COVERAGE_IGNORE_REGEX` set to
+`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`,
+filtering `crates/*/src/**/*.rs` by file path. Both give a **file-scoped
 library-source denominator** that includes inline `#[cfg(test)]` modules inside
-`src/` (such as unit tests in `crates/frost-collections-integer/src/integer/**`), not test-free production code.
-Custom `harness = false` benchmark targets in `benches/` do not run during
-default `cargo llvm-cov` execution.
+`src/` (such as unit tests in `crates/frost-collections-integer/src/integer/**`),
+not test-free production code. Custom `harness = false` benchmark targets in
+`benches/` do not run during default `cargo llvm-cov` execution.
 
 - **Lines (`6ab0918` baseline)**: `7,089 / 9,183` (`77.197%`)
 - **Functions (`6ab0918` baseline)**: `1,343 / 1,894` (`70.908%`)
 - **Regions (`6ab0918` baseline)**: `11,067 / 14,230` (`77.772%`)
 - **Instantiations (`6ab0918` baseline)**: `5,434 / 8,602` (`63.171%`, report-only; not gated)
-- **Same-scope observation with `crates/frost-collections-core/tests/api_contracts.rs`**: ~`79.15%` lines
-  (`7,268 / 9,183`), ~`73.76%` functions (`1,397 / 1,894`), and ~`79.42%`
-  regions (`11,302 / 14,230`) on `aarch64-apple-darwin` (still below the
-  `90% / 85% / 90%` target; final raw coverage evidence is Root-owned).
+- **Same-scope observation with `crates/frost-collections-core/tests/api_contracts.rs`**
+  ([`after-coverage.json`](../verification/crate-standards-validation/after-coverage.json)):
+  `79.157%` lines (`7,269 / 9,183`), `73.759%` functions (`1,397 / 1,894`), and
+  `79.431%` regions (`11,303 / 14,230`) on `aarch64-apple-darwin` (still below
+  the `90% / 85% / 90%` target).
 - **Unmeasured in baseline**: `x86_64-unknown-linux-gnu` Linux baseline (not
   proven by macOS), branch coverage (`0 / 0` on stable `1.99.1`; requires
   `make coverage-branch` with `+nightly-2026-11-08 --branch`; target provisional
@@ -436,25 +445,30 @@ default `cargo llvm-cov` execution.
    [`.github/workflows/verification.yml`](../.github/workflows/verification.yml).
 2. A **scoped exact non-regression ratchet** when the host target
    (`aarch64-apple-darwin`), compiler (`rustc 1.99.1`), coverage tool
-   (`cargo-llvm-cov 0.9.1`), and exclusion regex all match
+   (`cargo-llvm-cov 0.9.1`), and live workspace exclusion regex
+   (`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`)
+   all match the pinned ratchet scope, comparing against
    [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
 
-Follow-up Beads tasks (`frost-wou.6` through `frost-wou.10`, preceding the
-multi-crate migration in `frost-wlt.1` through `frost-wlt.6`) own raising the
-adoption floor toward the [`CRATES.md`](../CRATES.md) §5 high-coverage targets
-(`>= 90%` lines, `>= 85%` functions, `>= 90%` regions). High coverage is **not**
-claimed as achieved at the baseline.
+Reorganization epic `frost-wlt` closed on 2026-11-14; open issue `frost-c7b`
+tracks re-recording the exact-ratchet baseline for the workspace layout on
+`aarch64-apple-darwin`. Follow-up Beads tasks `frost-wou.6` through
+`frost-wou.10` own raising the adoption floor toward the
+[`CRATES.md`](../CRATES.md) §5 high-coverage targets (`>= 90%` lines, `>= 85%`
+functions, `>= 90%` regions). High coverage is **not** claimed as achieved at
+the baseline.
 
 ### Tool availability and fail-closed recipes
 
 Every optional verification target in [`Makefile`](../Makefile) checks the
 required tool binary first (`cargo nextest --version`, `cargo llvm-cov --version`,
-`cargo mutants --version`, `cargo fuzz --version`, `cargo kani --version`) and
-exits non-zero if the tool is absent. On the `aarch64-apple-darwin` validation
-host, `cargo-llvm-cov 0.9.1`, `cargo-nextest 0.9.151`, `cargo-fuzz 0.13.2`,
-`llvm-tools-preview`, and `nightly-2026-11-08` are installed and verified;
-`cargo-mutants` and `kani-verifier` are not installed locally and fail closed
-when invoked.
+`cargo mutants --version`, `cargo fuzz --version`, `cargo kani --version`,
+`verus --version` matching `VERUS_VERSION`) and exits non-zero if the tool is
+absent. On the `aarch64-apple-darwin` validation host, `cargo-llvm-cov 0.9.1`,
+`cargo-nextest 0.9.151`, `cargo-fuzz 0.13.2`, `llvm-tools-preview`, and
+`nightly-2026-11-08` are installed and verified; `cargo-mutants`,
+`kani-verifier`, and `verus` (`frost-v3s`) are not installed locally and fail
+closed when invoked.
 
 ## Recording and maintaining evidence
 

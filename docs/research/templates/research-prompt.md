@@ -64,33 +64,40 @@ stop_criteria: []          # acceptance or stop conditions
 Act as a Rust systems researcher and algebra/verification engineer. Answer the
 question so the maintainer can make the engineering decision. Produce the
 report file named in `output_path`, not a plan, a library list, or a chat
-summary. Read the repository's current `AGENTS.md`, the implementation contracts it
-links (`docs/maintainers/implementation-contracts.md`), `TOOLS.md`, design
-documents, relevant code, tests, and the parent research before writing.
-State what you could not inspect.
+summary. Read the repository's current `AGENTS.md`, `CRATES.md`, the
+implementation contracts (`docs/maintainers/implementation-contracts.md`),
+`TOOLS.md`, design documents, relevant code, tests, and the parent research
+before writing. State what you could not inspect.
 
 ## Project context to verify against the checkout
 
 Do not copy these statements into the report; verify them at `repo_revision`
 and record what you found.
 
-- The implemented library is one Cargo package whose Rust library name is
-  `frost`, and current project policy keeps one package. Record the actual
-  package name, version, features, and toolchain. A workspace split into
-  several crates (`crates/frost-*` with a `frost-api` facade) appears in the
-  supplied research and its handoff as an unadopted proposal; it is not an
-  established maintainer decision and it is not implemented. Treat any such
-  layout as a proposal and never infer an implemented API from a research
-  sketch.
-- Semantic contracts that must survive any proposal: arbitrary lawful element
-  and key types without a universal `Clone + Default + Hash + Ord` bound;
-  operation-specific bounds; the first-equivalent-key/last-value and
-  left-representative rules; fixed mutable/frozen family pairs; structural
-  (not deep) immutability; borrowed, decoded, and lending traversal kept
-  distinct; features additive.
-- Verification uses the root Makefile. Record the commands that exist at the
-  revision; do not copy historical scripts, an unpinned nightly, or commands for
-  packages that do not exist.
+- The implemented workspace has five Cargo packages under `crates/` (executed
+  under epic `frost-wlt`, approved 2026-11-14; see `CRATES.md` and
+  `docs/design/crate-split-plan.md`): the facade `frost-collections` (Rust
+  library name `frost`, the only supported entry point), internal packages
+  `frost-collections-core`, `frost-collections-integer`, and
+  `frost-collections-concurrent`, and dev-only `frost-collections-test-support`.
+  Record the actual package versions, features, and pinned toolchain from the
+  checkout. The supplied research's algebra-per-crate split (`frost-api`,
+  `frost-bags`, `frost-multimaps`, etc.) remains unadopted and unimplemented;
+  treat any new package boundary or API sketch as a proposal, not an
+  implemented API.
+- Public API compatibility is not a constraint (maintainer decision of
+  2026-11-12 in `docs/design/decisions.md`): names, paths, signatures, bounds,
+  and type parameters may change through a recorded design decision. Semantic
+  and safety contracts still hold: arbitrary lawful element and key types
+  without a universal `Clone + Default + Hash + Ord` bound; operation-specific
+  bounds; first-equivalent-key/last-value and left-representative rules; fixed
+  mutable/frozen family pairs; structural (not deep) immutability; borrowed,
+  decoded, and lending traversal kept distinct; additive features (`CR-DEP-1`);
+  and `unsafe` confined to `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+- Verification uses the root `Makefile` (including `make check`,
+  `make test-group`, and `make test-group-list`). Record the commands that
+  exist at the revision; do not copy historical scripts, an unpinned nightly,
+  or commands for packages that do not exist.
 
 ## Evidence and reasoning requirements
 
@@ -154,6 +161,6 @@ appendices. Stop when the decision is answerable; do not pad or truncate.
 State the recommendation, the conditions under which it changes, the
 unresolved questions, and which implementation or measurement would separate
 the remaining alternatives. Produce child handoffs where depth was
-insufficient and link each back to its parent question id. Add the new report
-to `docs/research/manifest.json` and the index only within your authorized
-edit scope. Report commit or publication status only after verifying it.
+insufficient and link each back to its parent question id. Index the new report
+in `docs/research/README.md` (and register new sources in `docs/research/SOURCES.md`)
+only within your authorized edit scope. Report commit or publication status only after verifying it.

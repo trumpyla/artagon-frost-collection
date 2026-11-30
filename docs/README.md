@@ -19,7 +19,6 @@ does not validate later changes.
 | [Snapshot publication](../crates/frost-collections-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-collections-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
 | [Crate standard](../CRATES.md) | Package layout, dependency placement, feature/target matrix, API obligations, coverage accounting, test and benchmark metadata | Current standard |
-| [Crate layout](design/crate-layout.md) | The workspace as laid out, and the split constraints and analysis that preceded it | Current, with a record of the analysis |
 
 ## Proposals
 
@@ -30,8 +29,7 @@ does not validate later changes.
 | [Borrowed integer expressions](../crates/frost-collections-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
 | [Persistent integer storage](../crates/frost-collections-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
 | [Integer roadmap](../crates/frost-collections-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
-| [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Executed; pending maintainer approval |
-| [Crate split proposal](design/proposals/crate-split.md) | First proposal for `frost-wlt`, with the measured module graph | Superseded by the plan |
+| [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Approved and executed (2026-11-14) |
 
 ## Formal models and domain-specific algebra
 
@@ -50,11 +48,6 @@ remain authoritative for implemented behavior.
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
 | [Rust integration](design/algebra/rust-integration.md), [terminology](design/algebra/terminology.md) | Existing capability names, selected proposals and future placement |
 | [Proof obligations](design/algebra/proof-obligations.md) | Arguments, finite checks and unexecuted implementation gates |
-| [Adversarial review](reviews/value-domain-algebra-review.md) | Same-author review passes, counterexamples and remaining risks |
-| [Destination review](reviews/value-domain-algebra-destination-review.md) | Independent review at integration, corrections, gate results and open items |
-| [Crate split review](reviews/crate-split-adversarial-review.md) | Adversarial review of the crate-split proposal: two blockers, compile-tested |
-| [Crate split plan review](reviews/crate-split-plan-review.md) | Adversarial review of the execution plan: 27 findings and their dispositions |
-| [Formal-model research supplement](research/formal-models/README.md) | Input inventory, sources, replayable evidence and follow-up prompt |
 | [Prior-art survey](research/reports/value-domain-algebra-prior-art.md) | Established theory and similar implementations per construct, what was reread, corrections, and the four laws added from it |
 
 ## Research corpus
@@ -62,15 +55,10 @@ remain authoritative for implemented behavior.
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [Research index](research/README.md) | Corpus layout, reading paths, and artifact status | Research |
-| [Research manifest](research/manifest.json) | Machine-readable inventory, hashes, and relationships | Research |
 | [Source catalog](research/SOURCES.md) | Primary sources, what each was checked for, and limits | Research evidence |
-| [Citation map](research/citation-map.json) | Original citation markers per input and their recovery status | Research evidence |
-| [Integration audit](research/integration-audit.md) | Claim and decision matrix, corrections, missing artifacts, checks | Review |
-| [Collection algebra survey](research/reports/collection-algebra-survey.md) | Curated survey derived from Frost1 | Research |
-| [Collection algebra implementation notes](research/reports/collection-algebra-implementation-notes.md) | Curated implementation notes derived from Frost2, with corrections | Research |
-| [Computed sets summary](research/reports/computed-sets-summary.md) | Curated summary of the computed-sets delivery note; the full report is missing | Research |
 | [Value-domain algebra prior art](research/reports/value-domain-algebra-prior-art.md) | Curated prior-art survey of the formal algebra, with per-source check levels | Research |
-| [Foundations and engine roadmap](research/synthesis/foundations-and-engine-roadmap.md) | Decision map, capability matrix, and prioritized questions | Research synthesis |
+| [Rust verification strategy](research/reports/rust-verification-strategy.md) | Source-backed rationale for verification lanes, coverage, mutation, and isolated proofs | Research |
+| [Formal validation tools](research/reports/formal-validation-tools.md) | Adopted Rust model-testing tools, Kani refinement harnesses, and Verus spec proofs | Research |
 
 Templates for new research:
 [research prompt](research/templates/research-prompt.md),
@@ -82,42 +70,23 @@ Templates for new research:
 Focused prompts:
 [algebraic foundations](research/prompts/algebraic-foundations.md),
 [computed sets and durable execution](research/prompts/computed-sets-and-durable-execution.md),
-[Frozen API contracts](research/prompts/frozen-api-contracts.md), and
-[authorization engine integration](research/prompts/authorization-engine-integration.md).
-
-## Reviews and audits
-
-| Document | Purpose | Status |
-| --- | --- | --- |
-| [Integer adversarial review](reviews/integer-design-audit.md) | Design risks, corrections, and scope decisions | Review |
-| [Integer output review](reviews/integer-output-review.md) | Disposition of the supplied follow-up findings and operation contracts | Historical |
-| [Revision 2 integration review](reviews/revision2-integration-review.md) | Selective merge, corrected regressions, sharing contracts, and retained main APIs | Review of current merge |
-| [Lazy views research review](reviews/lazy-views-adversarial-review.md) | Adversarial findings, corrected source claims, and design decisions | Review |
-| [Search-source audit](reviews/lazy-views-source-audit.md) | Versioned Rust/FST/Lucene/Tantivy contracts and checked issue/PR statuses | Review |
-| [Views performance audit](reviews/lazy-views-performance-audit.md) | Paper evidence, experiment limits, and future benchmark design | Review |
-| [Generic algebra review](reviews/generic-set-algebra-review.md) | Coverage gaps, research iteration, baseline checks, and finite semantic evidence | Review |
-| [Integration review](reviews/incoming-assessment.md) | Disposition of the attached patch and review claims | Review |
-| [Previous performance review](reviews/performance-review.md) | Earlier kernel improvements and raw evidence | Historical |
-| [Supplied inputs](reviews/supplied/README.md) | Unmodified supplied reviews, patches, research reports, summary, and handoff archive | Supplied evidence |
+[Frozen API contracts](research/prompts/frozen-api-contracts.md),
+[authorization engine integration](research/prompts/authorization-engine-integration.md), and
+[collection algebra implementation swarm](research/prompts/collection-algebra-implementation-swarm.md) (`Q-ALG-2`).
 
 ## Validation records
 
 Each record describes checks run on a stated revision. None validates a later
-change.
+change. Superseded validation narratives, point-in-time reviews, and raw
+supplied attachments are archived in git history.
 
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [Standards implementation evidence](../verification/crate-standards-validation/README.md) | Same-scope coverage before and after the standards change, local gate results, and adoption limits | Dated record |
-| [Integration validation](revision2-integration-validation.md) | Commands and results for the merged source before GitHub import, with remaining evidence limits | Dated record |
 | [GitHub import and Make checks](../verification/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
 | [Attachment integration](../verification/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
 | [Expression bounds model](../verification/integer-views/README.md) | Executed finite mathematics checks; no production views implementation | Dated record |
 | [Generic algebra model](../verification/set-algebra/README.md) | Reproduced representative/order counterexamples; no production view implementation | Dated record |
-| [Prior output validation](../crates/frost-collections-integer/docs/integer-output-validation.md) | Output-policy, feature, concurrency, and verification gates | Historical |
-| [Prior integer benchmarks](../crates/frost-collections-integer/docs/integer-output-benchmarks.md) | Same-harness comparisons and CPU target controls; not merged-source measurements | Historical |
-| [Initial integer validation](../crates/frost-collections-integer/docs/integer-validation.md) | Evidence before output-policy corrections | Historical |
-| [Initial integer benchmarks](../crates/frost-collections-integer/docs/integer-benchmarks.md) | Representation tradeoffs and mixed-probe improvement | Historical |
-| [Prior integration validation](production-readiness.md) | Checks before the integer profile was added | Historical |
 
 ## Maintenance
 
@@ -129,6 +98,7 @@ change.
 | [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, and profiling decisions | For review |
 | [Verification](verification.md) | Executable models, proof bounds, and limitations | Current |
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
+| [Agent testing routing](maintainers/agent-testing.md) | Routes test, benchmark, and slowdown tasks to rules and skills | Current |
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |
 | [Crate standard](../CRATES.md) | Layout, dependency, API obligation, coverage, and metadata rules | Current |
 | [Verification catalog](../verification/catalog/README.md) | Catalog and benchmark-inventory schemas, structural discovery, and its limits | Current |
@@ -139,12 +109,16 @@ change.
 | [Agent CLI configuration](maintainers/agent-clis.md) | The repository files that adapt Claude Code, Codex, the Antigravity CLI and Copilot to the agent rules | Current |
 | [Contributor guide](../CONTRIBUTING.md) | How to make and verify changes | Current |
 
-Planned work is tracked with the Beads issue tracker: the standards epic
-`frost-wou` (remaining adoption tasks `frost-wou.6`–`.10`) and the
-reorganization epic `frost-wlt` (`frost-wlt.1`–`.6`), which depends on it. Its
+Planned work is tracked with the Beads issue tracker: reorganization epic
+`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14; standards epic
+`frost-wou` remains in progress for adoption tasks `frost-wou.6`–`.10`; open
+follow-ups are `frost-adp` (adaptive-package decision), `frost-r0a` (`int-set`
+Roaring gate), `frost-k4n` (two non-finishing Kani harnesses), `frost-m8d`
+(eight uncaught mutants in `plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus
+run), and `frost-c7b` (workspace exact-ratchet coverage baseline). Tracker
 state lives under `.beads/`. The configuration and JSONL export are the
 portable records; the SQLite database files there are local and ignored by Git.
-Open research questions remain in the research synthesis and integration audit.
+Open research questions are tracked in the [research index](research/README.md) and focused prompts under `docs/research/prompts/`.
 
 ## Reading paths
 
@@ -155,15 +129,17 @@ Open research questions remain in the research synthesis and integration audit.
 - **Frozen API implementer:** architecture, Frozen API guide, the linked source
   and tests, snapshot publication, verification.
 - **Algebra or planner implementer:** set operations, collection algebra,
-  general set algebra, generic algebra review and model, research synthesis.
+  general set algebra, formal-algebra chapters, generic algebra model, research
+  index.
 - **Authorization-engine integrator:** the README's engine sections, snapshot
-  publication, computed sets summary, research synthesis, authorization prompt.
-- **Researcher starting a subtopic:** research index, synthesis, source catalog,
-  research prompt template, subtopic handoff template, integration audit.
+  publication, computed-sets formal chapter, computed-sets prompt, authorization
+  prompt.
+- **Researcher starting a subtopic:** research index, source catalog, research
+  prompt template, subtopic handoff template, review checklist.
 
-Historical review and verification documents preserve earlier findings. The
-inputs under `reviews/supplied/` are unmodified evidence; their claims are not
-automatically current project policy.
+Point-in-time historical reviews, supplied attachments, and superseded
+validation reports are archived in git history; their claims are not current
+project policy.
 
 ## Compact maintenance entry points
 
