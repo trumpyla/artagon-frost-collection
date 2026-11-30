@@ -283,7 +283,11 @@ and scanning Roaring costs `5 * roaring_members`. Arithmetic saturates when
 forming these estimates. These are heuristic work units, not measured CPU
 cycles. Promotion allocates temporary Roaring and byte buffers without
 materializing the requested result. Count, disjointness, and some subset paths
-can use it. Chunked/Dense predicates may likewise construct temporary chunks.
+can use it. Chunked/Dense counts borrow the overlapping Dense words. Full
+containers count set bits in those words and Bitmap containers count common bits.
+For an Array container the count probes the dense words or searches the low
+codes, according to the estimated work in the overlap. Chunked/Dense
+disjointness and subset predicates can construct temporary chunks.
 A predicate returning a scalar is not a promise of allocation-free execution;
 benchmarks must include conversion and destruction.
 

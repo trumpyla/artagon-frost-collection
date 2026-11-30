@@ -342,6 +342,39 @@ fn dense_windows_near_u64_max_align_without_overflow() {
 }
 
 #[test]
+fn mixed_counts_clip_dense_words_at_chunk_edges() {
+    // Array, missing, Full, then Bitmap in the highest four u64 chunks.
+    let base = u64::MAX - 4 * 65_536 + 1;
+    let members: BTreeSet<u64> = (0..4093)
+        .map(|index| index * 16)
+        .chain([63, 127, 65_535])
+        .chain(2 * 65_536..3 * 65_536)
+        .chain((3 * 65_536..4 * 65_536).step_by(2))
+        .map(|low| base + low)
+        .collect();
+    let chunks =
+        FrozenIntSet::try_from_iter(members.iter().copied(), IntSetPolicy::chunked()).unwrap();
+    for (first, last, step) in [
+        (61, 131, 3),                  // partial dense words inside an Array
+        (0, 65_535, 16_383),           // few dense bits against a large Array
+        (65_535, 2 * 65_536, 3),       // absent middle chunk
+        (2 * 65_536 + 1, 196_611, 3),  // across Full and Bitmap
+        (4 * 65_536 - 66, 262_143, 3), // last dense word ends at u64::MAX
+    ] {
+        let probes: BTreeSet<u64> = (first..=last)
+            .step_by(step)
+            .chain([last])
+            .map(|low| base + low)
+            .collect();
+        let dense =
+            FrozenIntSet::try_from_iter(probes.iter().copied(), IntSetPolicy::dense()).unwrap();
+        let expected = members.intersection(&probes).count() as u64;
+        assert_eq!(chunks.intersection_len(&dense), expected);
+        assert_eq!(dense.intersection_len(&chunks), expected);
+    }
+}
+
+#[test]
 fn dense_full_u64_span_is_rejected_before_narrowing_or_allocating() {
     let error =
         FrozenIntSet::<u64>::try_from_iter([0, u64::MAX], IntSetPolicy::dense()).unwrap_err();

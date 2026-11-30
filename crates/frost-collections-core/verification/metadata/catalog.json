@@ -6228,6 +6228,81 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test)); cfg (kani)",
       "cost": "slow"
+    },
+    {
+      "id": "T-HASH_SET_OPS-006",
+      "file": "tests/hash_set_ops.rs",
+      "selector": "test:duplicate_heavy_small_operand_preserves_first_origins",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "hash",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/hash_set_ops/duplicate_heavy.json",
+      "kind": "differential",
+      "contracts": [
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "BTreeSet membership and the first input position of each surviving key",
+      "scenario": "Duplicate-heavy small operand in both positions under different hash policies",
+      "seed": "none",
+      "target": "tests/hash_set_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-HASH_SET_OPS-007",
+      "file": "tests/hash_set_ops.rs",
+      "selector": "test:first_origins_match_the_input_under_collisions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "hash",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/hash_set_ops.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "BTreeSet membership and the first input position of each surviving key",
+      "scenario": "Random labeled duplicate keys under ordinary and colliding hash policies, in both operand orders",
+      "seed": "proptest",
+      "target": "tests/hash_set_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-HASH_SET_OPS-008",
+      "file": "tests/hash_set_ops.rs",
+      "selector": "test:tied_cardinality_preserves_first_origins",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "hash",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/hash_set_ops/tied_cardinality.json",
+      "kind": "differential",
+      "contracts": [
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "BTreeSet membership and the first input position of each surviving key",
+      "scenario": "Equal unique cardinalities, overlapping labels and within-operand duplicates",
+      "seed": "none",
+      "target": "tests/hash_set_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
     }
   ]
 }

@@ -5,6 +5,10 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
+- Mixed Dense/Chunked cardinality queries borrow the overlapping Dense words.
+  This removes the temporary chunk directory and container allocations from
+  these queries. See the [measurement record](../../verification/integer-optimizations/mixed-count/README.md).
+
 - Created by splitting `frost-collections` under tracker epic `frost-wlt`.
   The typed integer-set profile (the `integer` module) moved into this
   package.

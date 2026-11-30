@@ -1,0 +1,204 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -32,7 +32,7 @@
+     start.elapsed()
+ }
+ 
+-fn median_ns(kernel: &mut Kernel) -> f64 {
++fn samples_ns(kernel: &mut Kernel) -> [f64; SAMPLES] {
+     let mut iterations = 1_u32;
+     while elapsed(iterations, kernel) < MIN_BATCH && iterations < 1 << 24 {
+         iterations *= 2;
+@@ -41,8 +41,7 @@
+     for sample in &mut samples {
+         *sample = elapsed(iterations, kernel).as_secs_f64() * 1e9 / f64::from(iterations);
+     }
+-    samples.sort_by(f64::total_cmp);
+-    samples[SAMPLES / 2]
++    samples
+ }
+ 
+ /// Generic workload definition, instantiated once per linked revision.
+@@ -98,85 +97,18 @@
+             ) {
+                 let left_std: BTreeSet<K> = left.iter().copied().collect();
+                 let right_std: BTreeSet<K> = right.iter().copied().collect();
+-                let expected: BTreeMap<&str, Vec<K>> = [
+-                    ("intersection", left_std.intersection(&right_std).copied().collect()),
+-                    ("union", left_std.union(&right_std).copied().collect()),
+-                    ("difference", left_std.difference(&right_std).copied().collect()),
+-                    ("symmetric_difference", left_std.symmetric_difference(&right_std).copied().collect()),
+-                ]
+-                .into_iter()
+-                .collect();
+-                for (label, policy) in policies() {
+-                    let Some(l) = build(left, policy) else { continue };
+-                    let Some(r) = build(right, policy) else { continue };
+-                    reprs.insert(format!("{name}.{label}.construct"), repr(&l));
+-                    let input = left.to_vec();
+-                    cases.push((format!("{name}.{label}.construct"), Box::new(move || {
+-                        FrozenIntSet::try_from_iter(black_box(&input).iter().copied(), policy).unwrap().cardinality()
+-                    })));
+-                    let (a, b) = (l.clone(), r.clone());
+-                    cases.push((format!("{name}.{label}.intersection_count"), Box::new(move || black_box(&a).intersection_len(black_box(&b)))));
+-                    let (a, b) = (l.clone(), r.clone());
+-                    assert_eq!(a.is_subset(&b), left_std.is_subset(&right_std));
+-                    cases.push((format!("{name}.{label}.is_subset"), Box::new(move || u64::from(black_box(&a).is_subset(black_box(&b))))));
+-                    for op in ["intersection", "union", "difference", "symmetric_difference"] {
+-                        let (a, b) = (l.clone(), r.clone());
+-                        let result = apply(op, &a, &b);
+-                        assert_eq!(result.iter().collect::<Vec<_>>(), expected[op], "{name}.{label}.{op}");
+-                        reprs.insert(format!("{name}.{label}.{op}_materialize"), repr(&result));
+-                        cases.push((format!("{name}.{label}.{op}_materialize"), Box::new(move || {
+-                            black_box(apply(op, black_box(&a), black_box(&b))).cardinality()
+-                        })));
+-                    }
+-                    // Snapshot-style incremental growth, clone, and equality.
+-                    let singletons: Vec<_> = additions
+-                        .iter()
+-                        .map(|&v| FrozenIntSet::try_from_iter([v], IntSetPolicy::sorted()).unwrap())
+-                        .collect();
+-                    let mut expect: BTreeSet<K> = left_std.clone();
+-                    expect.extend(additions.iter().copied());
+-                    let mut current = l.clone();
+-                    for s in &singletons {
+-                        current = current.union(s);
+-                    }
+-                    assert_eq!(current.iter().collect::<Vec<_>>(), expect.iter().copied().collect::<Vec<_>>());
+-                    reprs.insert(format!("{name}.{label}.snapshot_update"), repr(&current));
+-                    let base = l.clone();
+-                    cases.push((format!("{name}.{label}.snapshot_update"), Box::new(move || {
+-                        let mut current = black_box(&base).clone();
+-                        for s in black_box(&singletons) {
+-                            current = current.union(s);
+-                        }
+-                        current.cardinality()
+-                    })));
+-                    let base = l.clone();
+-                    cases.push((format!("{name}.{label}.clone"), Box::new(move || black_box(black_box(&base).clone()).cardinality())));
+-                    let twin = build(left, policy).unwrap();
+-                    let base = l.clone();
+-                    assert!(base == twin);
+-                    cases.push((format!("{name}.{label}.equality"), Box::new(move || u64::from(black_box(&base) == black_box(&twin)))));
+-                }
+-                // Mixed representation pairs over the explicit policies.
+-                let explicit: Vec<_> = policies().into_iter().filter(|(l, _)| *l != "auto").collect();
+-                for (ll, lp) in &explicit {
+-                    for (rl, rp) in &explicit {
+-                        if ll == rl {
+-                            continue;
+-                        }
+-                        let Some(l) = build(left, *lp) else { continue };
+-                        let Some(r) = build(right, *rp) else { continue };
+-                        let (a, b) = (l.clone(), r.clone());
+-                        cases.push((format!("{name}.mixed_{ll}_{rl}.intersection_count"), Box::new(move || black_box(&a).intersection_len(black_box(&b)))));
+-                        for op in ["intersection", "union", "difference"] {
+-                            let (a, b) = (l.clone(), r.clone());
+-                            let result = apply(op, &a, &b);
+-                            assert_eq!(result.iter().collect::<Vec<_>>(), expected[op]);
+-                            reprs.insert(format!("{name}.mixed_{ll}_{rl}.{op}_materialize"), repr(&result));
+-                            cases.push((format!("{name}.mixed_{ll}_{rl}.{op}_materialize"), Box::new(move || {
+-                                black_box(apply(op, black_box(&a), black_box(&b))).cardinality()
+-                            })));
+-                        }
+-                    }
++                let expected = left_std.intersection(&right_std).count() as u64;
++                let _ = (additions, reprs);
++                for (ll, lp, rl, rp) in [
++                    ("dense", IntSetPolicy::dense(), "chunked", IntSetPolicy::chunked()),
++                    ("chunked", IntSetPolicy::chunked(), "dense", IntSetPolicy::dense()),
++                    ("dense", IntSetPolicy::dense(), "dense", IntSetPolicy::dense()),
++                ] {
++                    let Some(a) = build(left, lp) else { continue };
++                    let Some(b) = build(right, rp) else { continue };
++                    assert_eq!(a.intersection_len(&b), expected, "{name}.{ll}.{rl}");
++                    assert_eq!(b.intersection_len(&a), expected, "{name}.{rl}.{ll}");
++                    cases.push((format!("{name}.mixed_{ll}_{rl}.intersection_count"), Box::new(move || black_box(&a).intersection_len(black_box(&b)))));
+                 }
+             }
+ 
+@@ -499,13 +431,29 @@
+     f("i64.across_zero", Data::I64(il, ir, addi));
+ }
+ 
++fn edges(f: &mut dyn FnMut(&str, Data)) {
++    let top = u64::MAX & !0x1ffff;
++    let left = (0..65536).map(|i| top+i).chain((65536..131072).step_by(2).map(|i| top+i)).collect();
++    let right = ((u64::MAX-80_000)..=u64::MAX).step_by(61).chain([u64::MAX]).collect();
++    f("edge.full_bitmap_at_u64_max", Data::U64(left, right, vec![]));
++    f("edge.disjoint_overlapping_bounds", Data::U32((0..65536).step_by(2).collect(), (301..32_000).step_by(2).collect(), vec![]));
++    let array = (0..4096u32).map(|i| i * 16 + i % 3).collect::<Vec<_>>();
++    for (n, label) in [(2, "edge.sparse_dense_2"), (16, "edge.sparse_dense_16"), (96, "edge.sparse_dense_96"), (512, "edge.sparse_dense_512")] {
++        let sparse = (0..n).map(|i| i * 65535 / (n-1)).collect();
++        f(label, Data::U32(array.clone(), sparse, vec![]));
++    }
++    f("edge.tiny", Data::U32(vec![63,64,12000],vec![64,128],vec![]));
++    f("edge.empty", Data::U32(vec![],vec![0,64],vec![]));
++    f("edge.separate", Data::U32(vec![1,32],vec![65536,100000],vec![]));
++    f("edge.missing_chunks", Data::U32(vec![3,65539,131075,196611,262147],vec![65537,196608],vec![]));
++}
+ fn main() {
+     let rounds: usize = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(3);
+     let mut old_cases: Cases = Vec::new();
+     let mut new_cases: Cases = Vec::new();
+     let mut old_reprs = Reprs::new();
+     let mut new_reprs = Reprs::new();
+-    datasets(&mut |name, data| match data {
++    let mut register = |name: &str, data: Data| match data {
+         Data::U32(l, r, a) => {
+             old::dataset(name, &l, &r, &a, &mut old_cases, &mut old_reprs);
+             new::dataset(name, &l, &r, &a, &mut new_cases, &mut new_reprs);
+@@ -518,14 +466,9 @@
+             old::dataset(name, &l, &r, &a, &mut old_cases, &mut old_reprs);
+             new::dataset(name, &l, &r, &a, &mut new_cases, &mut new_reprs);
+         }
+-    });
+-    old::kernels(&mut old_cases, &mut old_reprs);
+-    new::kernels(&mut new_cases, &mut new_reprs);
+-    old::series(&mut old_cases, &mut old_reprs);
+-    new::series(&mut new_cases, &mut new_reprs);
+-    old::families(&mut old_cases);
+-    new::families(&mut new_cases);
+-    let _ = (old::policies(), new::policies());
++    };
++    datasets(&mut register);
++    edges(&mut register);
+     let mut old_map: BTreeMap<String, Kernel> = old_cases.into_iter().collect();
+     let mut new_map: BTreeMap<String, Kernel> = new_cases.into_iter().collect();
+     let filter = std::env::var("AB_FILTER").unwrap_or_default();
+@@ -534,25 +477,19 @@
+         .filter(|name| filter.is_empty() || filter.split(',').any(|f| name.contains(f)))
+         .cloned()
+         .collect();
+-    println!("case,old_min_ns,new_min_ns,old_over_new,old_repr,new_repr");
++    println!("case,round,lane,sample,ns");
+     for name in names {
+-        let mut new_kernel = new_map.remove(&name).expect("listed case");
+-        let mut old_kernel = old_map.remove(&name);
+-        let mut old_best = f64::INFINITY;
+-        let mut new_best = f64::INFINITY;
+-        for _ in 0..rounds {
+-            if let Some(kernel) = old_kernel.as_mut() {
+-                old_best = old_best.min(median_ns(kernel));
++        let mut new_kernel = new_map.remove(&name).unwrap();
++        let mut old_kernel = old_map.remove(&name).unwrap();
++        for r in 0..rounds {
++            let orders = if r % 2 == 0 { ["old","new"] } else { ["new","old"] };
++            for lane in orders {
++                let k = if lane == "old" { &mut old_kernel } else { &mut new_kernel };
++                for (i, n) in samples_ns(k).into_iter().enumerate() {
++                    println!("{},{},{},{},{:.3}", name, r + 1, lane, i + 1, n);
++                }
+             }
+-            new_best = new_best.min(median_ns(&mut new_kernel));
+         }
+-        let old_repr = old_reprs.get(&name).cloned().unwrap_or_default();
+-        let new_repr = new_reprs.get(&name).cloned().unwrap_or_default();
+-        if old_kernel.is_some() {
+-            println!("{name},{old_best:.1},{new_best:.1},{:.3},{old_repr},{new_repr}", old_best / new_best);
+-        } else {
+-            println!("{name},,{new_best:.1},new,,{new_repr}");
+-        }
+     }
+     eprintln!("done");
+ }

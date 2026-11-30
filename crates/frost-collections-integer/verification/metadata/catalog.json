@@ -1272,6 +1272,31 @@
       "cost": "unreviewed"
     },
     {
+      "id": "T-INTEGER_SETS-037",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:mixed_counts_clip_dense_words_at_chunk_edges",
+      "status": "unreviewed",
+      "tags": [
+        "integer",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "docs/integer-sets.md",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet::intersection count",
+      "scenario": "Clip Dense windows against Array, missing, Full and Bitmap chunks at the top of the u64 domain in both operand orders",
+      "seed": "fixed",
+      "target": "tests/integer_sets.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
       "id": "T-INTEGER_SETS-013",
       "file": "tests/integer_sets.rs",
       "selector": "test:dense_full_u64_span_is_rejected_before_narrowing_or_allocating",
