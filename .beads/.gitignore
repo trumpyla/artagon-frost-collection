@@ -82,3 +82,7 @@ daemon.*
 proxied_server_client_info.json
 .local_version
 backup/
+
+# Local session context pointer
+PRIME.md
+
