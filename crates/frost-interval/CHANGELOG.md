@@ -1,0 +1,23 @@
+# Changelog: frost-interval
+
+Changes to this package.
+
+## Unreleased
+
+- Created from the prototype `frost-domain-proto` 0.7.0 (design record
+  revision 8, `docs/design/proposals/frozen-box.md`).
+- Features `chrono`, `jiff` and `time` are now `chrono-0_4`, `jiff-0_2` and
+  `time-0_3`.
+- `no_std` with `alloc`; the `SystemTime` and `Instant` domains need `std`.
+- The demonstration domains (`demo`) and the law checks (`laws`) moved from
+  `src/` to `tests/support/`; they are no longer public.
+- One test no longer asserts a time limit on `count()`.
+- Added `OrderedDomain::upper_cover` (default `None`). A dense domain stores
+  `Above(v)` as `Below(cover)`; `newtype_domain!` forwards it.
+- Fixed: `String` intervals that hold the same strings now compare equal, and
+  `("a", "a\0")` is empty. `String` declares `upper_cover` as `s + "\0"`, so
+  `to_bounds` of `"a"..="b"` gives `Excluded("b\0")` as the end.
+- Fixed: `ProductRegion::all()` is the empty product when a factor's `all()`
+  is empty. It used to report non-empty and compare unequal to `empty()`.
+- The `chrono` floor is 0.4.42 and the `time` floor is 0.3.38, the oldest
+  releases with the APIs this package uses.
