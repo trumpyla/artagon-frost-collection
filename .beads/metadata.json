@@ -1,4 +1,7 @@
 {
-  "database": "beads.db",
-  "jsonl_export": "issues.jsonl"
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "frost",
+  "project_id": "cd0fd4bd-5a42-4ff7-818e-21d4454e857c"
 }

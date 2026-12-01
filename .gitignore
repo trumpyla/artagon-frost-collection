@@ -21,3 +21,10 @@
 /verification/integer-optimizations/ab-harness/baseline/
 /verification/integer-optimizations/ab-harness/baseline-workspace/
 /verification/integer-optimizations/ab-harness/target/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
