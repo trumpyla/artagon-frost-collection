@@ -62,6 +62,38 @@ fn smallvec_freeze_preserves_spill_state_and_compact_values() {
             &(0..length).map(|i| i.to_string()).collect::<Vec<_>>()[..]
         );
     }
+
+    // Spilled SmallVec truncated back within inline capacity returns inline on Shrink.
+    let mut oversized = SmallVecAdapter::new(SmallVec::<[String; 4]>::with_capacity(64));
+    for index in 0..8 {
+        TryPush::try_push(&mut oversized, index.to_string()).unwrap();
+    }
+    assert!(oversized.inner().spilled());
+    assert!(oversized.inner().capacity() >= 64);
+    oversized.inner_mut().truncate(2);
+    assert!(oversized.inner().spilled());
+    let shrunk_inline = oversized.freeze_with(Shrink);
+    assert!(!shrunk_inline.spilled());
+    assert_eq!(shrunk_inline.len(), 2);
+    assert_eq!(&*shrunk_inline, &["0", "1"]);
+    assert_eq!(shrunk_inline.into_inner().into_inner().capacity(), 4);
+
+    // Still-spilled SmallVec with excess heap capacity shrinks its allocation on Shrink.
+    let mut spilled_excess = SmallVecAdapter::new(SmallVec::<[String; 4]>::with_capacity(64));
+    for index in 0..6 {
+        TryPush::try_push(&mut spilled_excess, index.to_string()).unwrap();
+    }
+    let before_cap = spilled_excess.inner().capacity();
+    assert!(before_cap >= 64);
+    let shrunk_heap = spilled_excess.freeze_with(Shrink);
+    assert!(shrunk_heap.spilled());
+    assert_eq!(shrunk_heap.len(), 6);
+    let after_cap = shrunk_heap.into_inner().into_inner().capacity();
+    assert!(
+        after_cap < before_cap,
+        "expected SmallVec Shrink to reduce heap capacity from {before_cap}, got {after_cap}"
+    );
+    assert_eq!(after_cap, 6);
 }
 
 #[cfg(feature = "phf-0_14")]
@@ -124,10 +156,13 @@ fn fst_lookup_decodes_values_and_streams_lend_keys() {
 #[cfg(all(feature = "std", feature = "hashbrown-0_17"))]
 #[test]
 fn hashbrown_sets_compact_with_the_supplied_hasher() {
-    use frost::backend::hashbrown::HashSet;
-    use frost::{HashbrownSet, Shrink};
+    use frost::backend::hashbrown::{HashMap, HashSet};
+    use frost::{HashbrownMap, HashbrownSet, Shrink};
     use std::collections::hash_map::RandomState;
-    let mut values = HashSet::with_hasher(RandomState::new());
+
+    let mut values = HashSet::with_capacity_and_hasher(1024, RandomState::new());
+    let before_set_cap = values.capacity();
+    assert!(before_set_cap >= 1024);
     values.insert(String::from("member"));
     let frozen = HashbrownSet::new(values).freeze_with(Shrink);
     assert_eq!(
@@ -135,15 +170,35 @@ fn hashbrown_sets_compact_with_the_supplied_hasher() {
         Some("member")
     );
     assert!(SetContains::contains(&frozen, "member"));
+    let after_set_cap = frozen.into_inner().into_inner().capacity();
+    assert!(
+        after_set_cap < before_set_cap,
+        "expected HashbrownSet Shrink to reduce capacity from {before_set_cap}, got {after_set_cap}"
+    );
+
+    let mut map = HashMap::with_capacity_and_hasher(1024, RandomState::new());
+    let before_map_cap = map.capacity();
+    assert!(before_map_cap >= 1024);
+    map.insert(String::from("k"), 42_u32);
+    let frozen_map = HashbrownMap::new(map).freeze_with(Shrink);
+    assert_eq!(LookupRef::get(&frozen_map, "k"), Some(&42));
+    let after_map_cap = frozen_map.into_inner().into_inner().capacity();
+    assert!(
+        after_map_cap < before_map_cap,
+        "expected HashbrownMap Shrink to reduce capacity from {before_map_cap}, got {after_map_cap}"
+    );
 }
 
 #[cfg(all(feature = "std", feature = "indexmap-2"))]
 #[test]
 fn indexset_compact_retains_positions() {
-    use frost::backend::indexmap::IndexSet;
-    use frost::{IndexSetAdapter, IndexSetFrozenExt, Shrink};
+    use frost::backend::indexmap::{IndexMap, IndexSet};
+    use frost::{IndexMapAdapter, IndexSetAdapter, IndexSetFrozenExt, Shrink};
     use std::collections::hash_map::RandomState;
-    let mut values = IndexSet::with_hasher(RandomState::new());
+
+    let mut values = IndexSet::with_capacity_and_hasher(1024, RandomState::new());
+    let before_set_cap = values.capacity();
+    assert!(before_set_cap >= 1024);
     for item in ["z", "a", "z"] {
         values.insert(item);
     }
@@ -151,4 +206,23 @@ fn indexset_compact_retains_positions() {
     assert_eq!(frozen.get_index(0), Some(&"z"));
     assert_eq!(SetGet::get(&frozen, "a"), Some(&"a"));
     assert_eq!(frozen.elements().copied().collect::<Vec<_>>(), ["z", "a"]);
+    let after_set_cap = frozen.into_inner().into_inner().capacity();
+    assert!(
+        after_set_cap < before_set_cap,
+        "expected IndexSetAdapter Shrink to reduce capacity from {before_set_cap}, got {after_set_cap}"
+    );
+
+    let mut map = IndexMap::with_capacity_and_hasher(1024, RandomState::new());
+    let before_map_cap = map.capacity();
+    assert!(before_map_cap >= 1024);
+    map.insert("z", 1_u32);
+    map.insert("a", 2_u32);
+    let frozen_map = IndexMapAdapter::new(map).freeze_with(Shrink);
+    assert_eq!(IndexedEntries::get_index(&frozen_map, 0), Some((&"z", &1)));
+    assert_eq!(LookupRef::get(&frozen_map, "a"), Some(&2));
+    let after_map_cap = frozen_map.into_inner().into_inner().capacity();
+    assert!(
+        after_map_cap < before_map_cap,
+        "expected IndexMapAdapter Shrink to reduce capacity from {before_map_cap}, got {after_map_cap}"
+    );
 }

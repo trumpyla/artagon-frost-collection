@@ -107,7 +107,10 @@ impl<F: SnapshotValue + fmt::Debug> fmt::Debug for SnapshotGuard<F> {
 /// let store = SnapshotStore::new(vec![1, 2, 3]);
 /// ```
 ///
-/// Downstream crates cannot expand the supported snapshot payloads:
+/// Downstream crates depending on the supported `frost-collections` facade
+/// cannot expand the supported snapshot payloads (`SnapshotValue` uses a
+/// workspace-convention seal under `frost_core::__private::sealed`, which the
+/// facade never re-exports; no `unsafe` code relies on this convention seal):
 ///
 /// ```compile_fail,E0277
 /// # extern crate frost_concurrent as frost;

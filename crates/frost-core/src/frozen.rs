@@ -13,10 +13,12 @@ use crate::read::{
 ///
 /// A backend is eligible when no operation reachable through `&B` changes its
 /// structure (membership, order, length) and when its `Clone` does not share
-/// structure with a mutable alias. `Eligible` is workspace-sealed: downstream
-/// crates using `frost-collections` cannot add backends to `Frozen<B>`; they
-/// define their own frozen type and implement the open [`read`](mod@crate::read)
-/// traits for it.
+/// structure with a mutable alias. `Eligible` uses a workspace-convention seal
+/// (`frost_core::__private::sealed::Eligible`): downstream crates depending on
+/// the supported `frost-collections` facade cannot add backends to `Frozen<B>`;
+/// they define their own frozen type and implement the open
+/// [`read`](mod@crate::read) traits for it. No `unsafe` code relies on this
+/// convention seal for soundness.
 ///
 /// Eligibility gates *constructors* that do not start from an owned mutable
 /// backend (`Default` and `FromIterator`) as well as publication via
@@ -30,18 +32,25 @@ pub trait Eligible: sealed::Eligible {}
 
 /// A collection whose structure remains frozen while shared across threads.
 ///
-/// This workspace-sealed marker covers [`Frozen<B>`] for every [`Eligible`]
-/// backend and Frost's frozen collection families across Tier 2 engine crates.
-/// It prevents publishing a live concurrent collection or an ordinary mutable
+/// This workspace-convention sealed marker covers [`Frozen<B>`] for every
+/// [`Eligible`] backend and Frost's frozen collection families across Tier 2
+/// engine crates. For supported `frost-collections` facade dependents, it
+/// prevents publishing a live concurrent collection or an ordinary mutable
 /// backend in `SnapshotStore`. Freezing is structural: stored values may still
-/// use interior mutability.
+/// use interior mutability. No `unsafe` code relies on this convention seal for
+/// soundness.
 #[diagnostic::on_unimplemented(
     message = "`{Self}` cannot be published in `SnapshotStore`",
     note = "freeze mutable collections first; live concurrent and unnormalized collections do not implement `SnapshotValue`"
 )]
 pub trait SnapshotValue: sealed::SnapshotValue {}
 
-/// Marker for a frozen bimap side safe to publish inside a `BimapEngine` snapshot.
+/// Reserved for Phase E2: marker for a frozen bimap side safe to publish inside
+/// a `BimapEngine` snapshot.
+///
+/// Governed by the same workspace-convention seal as [`SnapshotValue`] (for
+/// supported `frost-collections` facade dependents; no `unsafe` code relies on
+/// this convention seal).
 pub trait SnapshotBimapSide: sealed::SnapshotBimapSide {}
 
 impl<B: Eligible> sealed::SnapshotValue for Frozen<B> {}

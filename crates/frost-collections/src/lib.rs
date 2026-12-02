@@ -162,7 +162,7 @@ pub use frost_interval as interval;
 pub use frost_core::{
     DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
     NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
-    TryFreezeWith,
+    TryFreezePlan, TryFreezeWith,
 };
 #[cfg(feature = "alloc")]
 pub use frost_stored::{Compact, CompactExt, Sorted};
@@ -222,8 +222,16 @@ pub mod backend {
 
 /// Glob-importable names for everyday use.
 pub mod prelude {
-    #[doc(inline)]
-    pub use frost_core::prelude::*;
+    pub use frost_core::read::{
+        Cardinality, ContiguousSlice, DequeRead, ElementType, Elements, Entries, IndexOf,
+        IndexedEntries, Len, LookupRef, LookupValue, MapTypes, OrderedElements, OrderedEntries,
+        PriorityRead, RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements,
+        ValueRef,
+    };
+    pub use frost_core::{
+        Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,
+        TryFreezeWith,
+    };
 
     #[cfg(feature = "std")]
     pub use frost_stored::adaptive::{AdaptiveFrozenHashMap, AdaptiveHash, AdaptiveHashMap};

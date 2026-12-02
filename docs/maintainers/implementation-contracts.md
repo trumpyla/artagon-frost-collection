@@ -105,6 +105,10 @@ An empty search or graph result alone never proves a symbol is unused.
 - No manual Send/Sync implementations or new unsafe blocks without a written
   invariant and a focused ownership review. Unsafe is confined to
   `crates/frost-buf/src/buf.rs`; retain its safety comments and Miri coverage.
+  Workspace-convention seals (`frost_core::__private::sealed::*`) hold by
+  encapsulation for supported `frost-collections` facade dependents only; no
+  `unsafe` block anywhere in Frost may rely on a workspace-convention seal for
+  soundness.
 - The `integer` profile uses a safe blanket `IntKey: WordCodec<Word: IntWord> + Copy`
   bound over Tier 0 `frost-domain` and sealed unsigned widths (`u32`/`u64`,
   mapping `usize`/`isize` deterministically to `u64` across target pointer

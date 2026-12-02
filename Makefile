@@ -191,28 +191,65 @@ profiles: feature-isolation feature-forwarding
 # comparator or hard-excluded crates in production normal graphs.
 feature-isolation:
 	@set -euo pipefail; \
-	forbidden_roster='boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
-	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
+	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix depth -f '{p} [{f}]' --locked "$$@"); \
 	  if [[ -z $$tree ]]; then \
 	    printf 'error: cargo tree returned no packages for %s %s\n' "$$target_pkg" "$$*" >&2; \
 	    exit 1; \
 	  fi; \
 	  seen=' '; \
+	  stack_pkg=(); \
+	  stack_feats=(); \
 	  while IFS= read -r line; do \
 	    line=$${line%$$'\r'}; \
 	    [[ -z $$line ]] && continue; \
 	    if [[ $$line == *' (*)' ]]; then \
 	      line=$${line%' (*)'}; \
 	    fi; \
-	    pkg=$${line%% *}; \
-	    if [[ $$line != *'['*']' ]]; then \
+	    depth=$${line%%[!0-9]*}; \
+	    if [[ -z $$depth ]]; then \
 	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$*" "$$line" >&2; \
 	      exit 1; \
 	    fi; \
-	    resolved=$${line##*[}; \
+	    rest=$${line#"$$depth"}; \
+	    pkg=$${rest%% *}; \
+	    if [[ $$rest != *'['*']' ]]; then \
+	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$*" "$$line" >&2; \
+	      exit 1; \
+	    fi; \
+	    resolved=$${rest##*[}; \
 	    resolved=",$${resolved%]},"; \
+	    stack_pkg[depth]=$$pkg; \
+	    stack_feats[depth]=$$resolved; \
+	    if [[ $$depth -gt 0 ]]; then \
+	      parent_depth=$$((depth - 1)); \
+	      if [[ -z $${stack_pkg[parent_depth]+x} ]]; then \
+	        printf 'error: unexpected cargo tree depth for %s: %s\n' "$$*" "$$line" >&2; \
+	        exit 1; \
+	      fi; \
+	      parent_pkg=$${stack_pkg[parent_depth]}; \
+	      parent_feats=$${stack_feats[parent_depth]}; \
+	      if [[ $$pkg == fst ]]; then \
+	        if [[ $$parent_pkg != "$(ADAPTERS)" || $$parent_feats != *",fst-0_4,"* ]]; then \
+	          printf 'error: %s resolves fst under unauthorized parent %s\n' "$$*" "$$parent_pkg" >&2; \
+	          exit 1; \
+	        fi; \
+	      fi; \
+	      if [[ $$pkg == roaring ]]; then \
+	        roaring_ok=0; \
+	        if [[ $$parent_pkg == "$(ADAPTERS)" && $$parent_feats == *",roaring-0_12,"* ]]; then \
+	          roaring_ok=1; \
+	        elif [[ $$parent_pkg == "$(INTEGER)" && $$parent_feats == *",int-set,"* ]]; then \
+	          roaring_ok=1; \
+	        fi; \
+	        if [[ $$roaring_ok -eq 0 ]]; then \
+	          printf 'error: %s resolves roaring under unauthorized parent %s\n' "$$*" "$$parent_pkg" >&2; \
+	          exit 1; \
+	        fi; \
+	      fi; \
+	    fi; \
 	    seen="$$seen$$pkg "; \
 	    case " $$forbidden_roster $$forbidden_pkgs " in \
 	      *" $$pkg "*) \
@@ -261,8 +298,10 @@ feature-isolation:
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF)' '' --no-default-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF)' '' --all-features
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring' '' --no-default-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring' '' --all-features; \
+	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features; \
+	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -301,6 +340,18 @@ feature-forwarding:
 	     any(($$pkg.features // {}) | to_entries[]; \
 	       .key != "default" and any(.value[]; \
 	         . == "dep:\($$dep_key)" or startswith("\($$dep_key)/"))); \
+	   def feature_closure($$pkg; $$start): \
+	     ([$$start]) | \
+	     until( \
+	       . as $$cur | \
+	       ([$$cur[] | ($$pkg.features[.] // [])[] | . as $$next | select(($$pkg.features // {}) | has($$next))] - $$cur) | length == 0; \
+	       . as $$cur | \
+	       $$cur + ([$$cur[] | ($$pkg.features[.] // [])[] | . as $$next | select(($$pkg.features // {}) | has($$next))] - $$cur) \
+	     ); \
+	   def feature_activates_dep($$pkg; $$feat; $$dep_key): \
+	     feature_closure($$pkg; $$feat) as $$feats | \
+	     any($$feats[]; any(($$pkg.features[.] // [])[]; \
+	       . == "dep:\($$dep_key)" or startswith("\($$dep_key)/"))); \
 	   [.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libraries | \
 	   ($$libraries | map({key: .name, value: .}) | from_entries) as $$by_name | \
 	   ($$by_name[$$facade_name] // error("facade package \($$facade_name) not found in workspace metadata")) as $$facade | \
@@ -314,6 +365,19 @@ feature-forwarding:
 	       select(forwards_edge($$facade; $$feat; $$dep) | not) | \
 	       "\($$facade.name) feature \($$feat) does not forward to \($$internal.name)" \
 	     end] \
+	    + [([$$libraries[] | select(.name != $$facade_name) | . as $$internal | \
+	         (($$internal.features // {}) | keys | map(select(. != "default")))[] | . as $$feat | \
+	         select(is_fixed($$internal; $$feat) | not) | $$feat] | unique[]) as $$feat | \
+	       select(($$facade.features // {}) | has($$feat)) | \
+	       [$$libraries[] | select(.name != $$facade_name) | . as $$internal | \
+	        select((($$internal.features // {}) | has($$feat)) and (is_fixed($$internal; $$feat) | not)) | \
+	        (($$facade.dependencies // [])[] | select(.kind == null and .name == $$internal.name))] as $$owner_deps | \
+	       select(($$owner_deps | length) > 0) | \
+	       select( \
+	         any($$owner_deps[]; \
+	           ((.optional // false) | not) \
+	           or feature_activates_dep($$facade; $$feat; (.rename // .name))) | not) | \
+	       "\($$facade.name) feature \($$feat) only weakly forwards without activating any owning optional dependency"] \
 	    + [(($$facade.dependencies // [])[] | select(.kind == null and (.optional // false)) | . as $$dep | \
 	        select($$by_name | has($$dep.name)) | \
 	        ($$dep.rename // $$dep.name) as $$dep_key | \

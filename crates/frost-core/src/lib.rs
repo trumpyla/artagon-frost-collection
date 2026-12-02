@@ -184,66 +184,22 @@ pub mod __private {
 
     /// Complete 22-trait workspace-convention seal inventory for Tier 2 crates.
     ///
-    /// Supported downstream crates depend only on `frost-collections`, which
-    /// uses explicit non-glob re-exports and never exposes `__private` or
-    /// `sealed`.
+    /// Supported downstream crates depend only on the `frost-collections`
+    /// facade, which uses explicit non-glob re-exports and never exposes
+    /// `__private` or `sealed`. Direct dependence on internal `frost-core` is
+    /// unsupported.
+    ///
+    /// **Soundness boundary:** these traits are workspace-convention seals, not
+    /// single-crate compiler-private seals. No `unsafe` code anywhere in Frost
+    /// may rely on any seal in this module for soundness.
     pub mod sealed {
+        // --- Active Phase E1 seals ---
+
         /// Seal for `adapters::serde::StrictEntries`.
         pub trait StrictEntries {}
 
         /// Seal for `adapters::serde::sorted_unique::Canonical`.
         pub trait SortedUniqueCanonical {}
-
-        /// Seal for `SetProfile<K>`.
-        pub trait SetProfile<K> {}
-
-        /// Seal for `MutableSetProfile<K>`.
-        pub trait MutableSetProfile<K> {}
-
-        /// Seal for `MapProfile<K>`.
-        pub trait MapProfile<K> {}
-
-        /// Seal for `MutableMapProfile<K>`.
-        pub trait MutableMapProfile<K> {}
-
-        /// Seal for `BagProfile<K>`.
-        pub trait BagProfile<K> {}
-
-        /// Seal for `MutableBagProfile<K>`.
-        pub trait MutableBagProfile<K> {}
-
-        /// Seal for `MultimapProfile<K>`.
-        pub trait MultimapProfile<K> {}
-
-        /// Seal for `MutableMultimapProfile<K>`.
-        pub trait MutableMultimapProfile<K> {}
-
-        /// Seal for `BimapSideProfile<K>`.
-        pub trait BimapSideProfile<K> {}
-
-        /// Seal for `SeqProfile<T>`.
-        pub trait SeqProfile<T> {}
-
-        /// Seal for `BimapSideBuild<K>`.
-        pub trait BimapSideBuild<K> {}
-
-        /// Seal for `BimapSideBuildUnion<K>`.
-        pub trait BimapSideBuildUnion<K> {}
-
-        /// Seal for `BimapSideInspect`.
-        pub trait BimapSideInspect {}
-
-        /// Seal for `BorrowedBimapSide<Q>`.
-        pub trait BorrowedBimapSide<Q: ?Sized> {}
-
-        /// Seal for `RefValueBimapSide`.
-        pub trait RefValueBimapSide {}
-
-        /// Seal for `DecodedValueBimapSide`.
-        pub trait DecodedValueBimapSide {}
-
-        /// Seal for `EncodedSetSide`.
-        pub trait EncodedSetSide {}
 
         /// Seal for `Eligible`.
         pub trait Eligible {}
@@ -251,7 +207,60 @@ pub mod __private {
         /// Seal for `SnapshotValue`.
         pub trait SnapshotValue {}
 
-        /// Seal for `SnapshotBimapSide`.
+        // --- Reserved for Phase E2 profile and bimap traits ---
+
+        /// Reserved for Phase E2 `SetProfile<K>`.
+        pub trait SetProfile<K> {}
+
+        /// Reserved for Phase E2 `MutableSetProfile<K>`.
+        pub trait MutableSetProfile<K> {}
+
+        /// Reserved for Phase E2 `MapProfile<K>`.
+        pub trait MapProfile<K> {}
+
+        /// Reserved for Phase E2 `MutableMapProfile<K>`.
+        pub trait MutableMapProfile<K> {}
+
+        /// Reserved for Phase E2 `BagProfile<K>`.
+        pub trait BagProfile<K> {}
+
+        /// Reserved for Phase E2 `MutableBagProfile<K>`.
+        pub trait MutableBagProfile<K> {}
+
+        /// Reserved for Phase E2 `MultimapProfile<K>`.
+        pub trait MultimapProfile<K> {}
+
+        /// Reserved for Phase E2 `MutableMultimapProfile<K>`.
+        pub trait MutableMultimapProfile<K> {}
+
+        /// Reserved for Phase E2 `BimapSideProfile<K>`.
+        pub trait BimapSideProfile<K> {}
+
+        /// Reserved for Phase E2 `SeqProfile<T>`.
+        pub trait SeqProfile<T> {}
+
+        /// Reserved for Phase E2 `BimapSideBuild<K>`.
+        pub trait BimapSideBuild<K> {}
+
+        /// Reserved for Phase E2 `BimapSideBuildUnion<K>`.
+        pub trait BimapSideBuildUnion<K> {}
+
+        /// Reserved for Phase E2 `BimapSideInspect`.
+        pub trait BimapSideInspect {}
+
+        /// Reserved for Phase E2 `BorrowedBimapSide<Q>`.
+        pub trait BorrowedBimapSide<Q: ?Sized> {}
+
+        /// Reserved for Phase E2 `RefValueBimapSide`.
+        pub trait RefValueBimapSide {}
+
+        /// Reserved for Phase E2 `DecodedValueBimapSide`.
+        pub trait DecodedValueBimapSide {}
+
+        /// Reserved for Phase E2 `EncodedSetSide`.
+        pub trait EncodedSetSide {}
+
+        /// Reserved for Phase E2 `SnapshotBimapSide`.
         pub trait SnapshotBimapSide {}
     }
 }

@@ -96,6 +96,10 @@ if [[ $1 == tree ]]; then
     done
     if [[ $target_pkg == frost-concurrent ]]; then
       profile="concurrent-${profile}"
+    elif [[ $target_pkg == frost-core ]]; then
+      profile="core-${profile}"
+    elif [[ $target_pkg == frost-stored ]]; then
+      profile="stored-${profile}"
     fi
     dup_suffix=' (*)'
     if [[ -n ${FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED:-} ]] \
@@ -106,102 +110,115 @@ if [[ $1 == tree ]]; then
     fi
     case "$profile" in
       bare)
-        printf 'frost-collections v0.4.0 (/work/facade) []\n'
-        printf 'frost-core v0.4.0 (/work/core) []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) []\n'
+        printf '1frost-core v0.4.0 (/work/core) []\n'
         ;;
       domain)
-        printf 'frost-collections v0.4.0 (/work/facade) [domain]\n'
-        printf 'frost-core v0.4.0 (/work/core) [domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [domain]\n'
+        printf '1frost-core v0.4.0 (/work/core) [domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) []\n'
         ;;
       alloc)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,domain]\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [alloc]\n'
-        printf 'frost-stored v0.4.0 (/work/stored) []\n'
-        printf 'frost-buf v0.4.0 (/work/buf) []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) []\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
         ;;
       int-set)
-        printf 'frost-collections v0.4.0 (/work/facade) [domain,int-set]\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [alloc]\n'
-        printf 'frost-integer v0.4.0 (/work/int) [int-set]\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain]%s\n' "$dup_suffix"
-        printf 'roaring v0.12.0 []\n'
-        printf 'fearless_simd v1.2.0 [libm]\n'
-        printf 'libm v0.2.16 [arch,default]\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,int-set]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [int-set]\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain]%s\n' "$dup_suffix"
+        printf '2roaring v0.12.0 []\n'
+        printf '3fearless_simd v1.2.0 [libm]\n'
+        printf '4libm v0.2.16 [arch,default]\n'
         ;;
       interval)
-        printf 'frost-collections v0.4.0 (/work/facade) [domain,interval]\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [alloc]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,interval]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) []\n'
         ;;
       jiff-0_2)
-        printf 'frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
-        printf 'frost-core v0.4.0 (/work/core) [domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [jiff-0_2]\n'
-        printf 'jiff v0.2.46 []\n'
-        printf 'jiff-core v0.1.8 []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
+        printf '1frost-core v0.4.0 (/work/core) [domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [jiff-0_2]\n'
+        printf '3jiff v0.2.46 []\n'
+        printf '4jiff-core v0.1.8 []\n'
         ;;
       time-0_3)
-        printf 'frost-collections v0.4.0 (/work/facade) [domain,time-0_3]\n'
-        printf 'frost-core v0.4.0 (/work/core) [domain]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [time-0_3]\n'
-        printf 'time v0.3.55 []\n'
-        printf 'deranged v0.5.9 [default]\n'
-        printf 'num-conv v0.2.2 []\n'
-        printf 'powerfmt v0.2.1 []\n'
-        printf 'time-core v0.1.9 []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,time-0_3]\n'
+        printf '1frost-core v0.4.0 (/work/core) [domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [time-0_3]\n'
+        printf '3time v0.3.55 []\n'
+        printf '4deranged v0.5.9 [default]\n'
+        printf '4num-conv v0.2.2 []\n'
+        printf '4powerfmt v0.2.1 []\n'
+        printf '4time-core v0.1.9 []\n'
         ;;
       arrayvec-0_7)
-        printf 'frost-collections v0.4.0 (/work/facade) [arrayvec-0_7]\n'
-        printf 'frost-adapters v0.4.0 (/work/adapters) [arrayvec-0_7]\n'
-        printf 'arrayvec v0.7.8 []\n'
-        printf 'frost-core v0.4.0 (/work/core) []\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [arrayvec-0_7]\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [arrayvec-0_7]\n'
+        printf '2arrayvec v0.7.8 []\n'
+        printf '2frost-core v0.4.0 (/work/core) []\n'
         ;;
       fst-0_4)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,domain,fst-0_4,std]\n'
-        printf 'frost-concurrent v0.4.0 (/work/conc) []\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
-        printf 'frost-stored v0.4.0 (/work/stored) [std]\n'
-        printf 'frost-buf v0.4.0 (/work/buf) []\n'
-        printf 'frost-adapters v0.4.0 (/work/adapters) [alloc,fst-0_4,std]\n'
-        printf 'fst v0.4.7 [default]\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,fst-0_4,std]\n'
+        printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '3frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [std]\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [alloc,fst-0_4,std]\n'
+        printf '2fst v0.4.7 [default]\n'
         ;;
       roaring-0_12)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,domain,roaring-0_12,std]\n'
-        printf 'frost-concurrent v0.4.0 (/work/conc) []\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
-        printf 'frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
-        printf 'frost-stored v0.4.0 (/work/stored) [std]\n'
-        printf 'frost-buf v0.4.0 (/work/buf) []\n'
-        printf 'frost-adapters v0.4.0 (/work/adapters) [alloc,roaring-0_12,std]\n'
-        printf 'roaring v0.12.0 [std]\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,roaring-0_12,std]\n'
+        printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '3frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [std]\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [alloc,roaring-0_12,std]\n'
+        printf '2roaring v0.12.0 [std]\n'
         ;;
       all)
-        printf 'frost-collections v0.4.0 (/work/facade) [all]\n'
-        printf 'frost-core v0.4.0 (/work/core) [all]%s\n' "$dup_suffix"
-        printf 'frost-domain v0.4.0 (/work/domain) [all]\n'
-        printf 'frost-stored v0.4.0 (/work/stored) [all]\n'
-        printf 'frost-buf v0.4.0 (/work/buf) []\n'
-        printf 'frost-adapters v0.4.0 (/work/adapters) [all]\n'
-        printf 'frost-integer v0.4.0 (/work/int) [int-set,std]\n'
-        printf 'frost-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) [jiff-0_2,std,time-0_3]\n'
+        printf '0frost-collections v0.4.0 (/work/facade) [all]\n'
+        printf '1frost-core v0.4.0 (/work/core) [all]%s\n' "$dup_suffix"
+        printf '2frost-domain v0.4.0 (/work/domain) [all]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [all]\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [fst-0_4,roaring-0_12]\n'
+        printf '2fst v0.4.7 [default]\n'
+        printf '2roaring v0.12.0 [std]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [int-set,std]\n'
+        printf '2roaring v0.12.0 [std]%s\n' "$dup_suffix"
+        printf '1frost-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [jiff-0_2,std,time-0_3]\n'
         ;;
       concurrent-bare)
-        printf 'frost-concurrent v0.4.0 (/work/conc) []\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,std]\n'
+        printf '0frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,std]\n'
         ;;
       concurrent-all)
-        printf 'frost-concurrent v0.4.0 (/work/conc) [alloc,arc-swap-1,crossbeam-skiplist-0_1,dashmap-6,default,scc-3,std]\n'
-        printf 'frost-core v0.4.0 (/work/core) [alloc,std]\n'
-        printf 'arc-swap v1.9.4 []\n'
-        printf 'dashmap v6.2.1 []\n'
-        printf 'scc v3.8.8 []\n'
-        printf 'crossbeam-skiplist v0.1.3 [alloc,default,std]\n'
+        printf '0frost-concurrent v0.4.0 (/work/conc) [alloc,arc-swap-1,crossbeam-skiplist-0_1,dashmap-6,default,scc-3,std]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,std]\n'
+        printf '1arc-swap v1.9.4 []\n'
+        printf '1dashmap v6.2.1 []\n'
+        printf '1scc v3.8.8 []\n'
+        printf '1crossbeam-skiplist v0.1.3 [alloc,default,std]\n'
+        ;;
+      core-all)
+        printf '0frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '1frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        ;;
+      stored-all)
+        printf '0frost-stored v0.4.0 (/work/stored) [alloc,std]\n'
+        printf '1frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
         ;;
     esac
     if [[ -n ${FROST_TEST_TREE_INJECT:-} ]]; then
@@ -533,8 +550,8 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 13 ]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <none> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
@@ -545,17 +562,19 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <roaring-0_12>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--all-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-concurrent>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-core>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-stored>'* ]]
 }
 
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 13 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
   while IFS= read -r call_line; do
     [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
   done <"$FROST_TEST_LOG"
   FROST_TEST_TREE_INJECT_PROFILE=all \
-    FROST_TEST_TREE_INJECT=$'frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
+    FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'unexpected cargo tree line'* ]]
@@ -563,25 +582,25 @@ SEEDS
 
 @test "feature isolation fails when bare core, int-set, or concurrent profiles leak engine crates" {
   FROST_TEST_TREE_INJECT_PROFILE=bare \
-    FROST_TEST_TREE_INJECT='frost-buf v0.4.0 (/work/buf) []' \
+    FROST_TEST_TREE_INJECT='1frost-buf v0.4.0 (/work/buf) []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-buf'* ]]
 
   FROST_TEST_TREE_INJECT_PROFILE=int-set \
-    FROST_TEST_TREE_INJECT='frost-buf v0.4.0 (/work/buf) []' \
+    FROST_TEST_TREE_INJECT='1frost-buf v0.4.0 (/work/buf) []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-buf'* ]]
 
   FROST_TEST_TREE_INJECT_PROFILE=jiff-0_2 \
-    FROST_TEST_TREE_INJECT='frost-interval v0.4.0 (/work/interval) []' \
+    FROST_TEST_TREE_INJECT='1frost-interval v0.4.0 (/work/interval) []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-interval'* ]]
 
   FROST_TEST_TREE_INJECT_PROFILE=concurrent-all \
-    FROST_TEST_TREE_INJECT='frost-stored v0.4.0 (/work/stored) [std]' \
+    FROST_TEST_TREE_INJECT='1frost-stored v0.4.0 (/work/stored) [std]' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-stored'* ]]
@@ -589,7 +608,7 @@ SEEDS
 
 @test "feature isolation fails when a no-std profile resolves std" {
   FROST_TEST_TREE_INJECT_PROFILE=alloc \
-    FROST_TEST_TREE_INJECT='frost-core v0.4.0 (/work/core) [alloc,std]' \
+    FROST_TEST_TREE_INJECT='1frost-core v0.4.0 (/work/core) [alloc,std]' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves frost-core with forbidden feature std'* ]]
@@ -597,7 +616,7 @@ SEEDS
 
 @test "feature isolation fails when the bare core profile resolves alloc" {
   FROST_TEST_TREE_INJECT_PROFILE=bare \
-    FROST_TEST_TREE_INJECT='frost-core v0.4.0 (/work/core) [alloc]' \
+    FROST_TEST_TREE_INJECT='1frost-core v0.4.0 (/work/core) [alloc]' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves frost-core with forbidden feature alloc'* ]]
@@ -605,7 +624,7 @@ SEEDS
 
 @test "feature isolation fails when jiff resolves alloc" {
   FROST_TEST_TREE_INJECT_PROFILE=jiff-0_2 \
-    FROST_TEST_TREE_INJECT='jiff v0.2.46 [alloc]' \
+    FROST_TEST_TREE_INJECT='3jiff v0.2.46 [alloc]' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'error: --no-default-features --features jiff-0_2 resolves jiff with forbidden feature alloc'* ]]
@@ -619,28 +638,28 @@ SEEDS
 }
 
 @test "feature isolation fails when the core package is not in the tree" {
-  FROST_TEST_TREE='frost-collections v0.4.0 (/work/facade) []' run_make feature-isolation
+  FROST_TEST_TREE='0frost-collections v0.4.0 (/work/facade) []' run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'missing required package frost-core'* ]]
 }
 
 @test "feature isolation fails when interval profile leaks an unrequested adapter" {
   FROST_TEST_TREE_INJECT_PROFILE=interval \
-    FROST_TEST_TREE_INJECT='roaring v0.12.0 []' \
+    FROST_TEST_TREE_INJECT='2roaring v0.12.0 []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
-  [[ "$output" == *'resolves forbidden package roaring'* ]]
+  [[ "$output" == *'resolves roaring under unauthorized parent frost-interval'* ]]
 
   FROST_TEST_TREE_INJECT_PROFILE=interval \
-    FROST_TEST_TREE_INJECT='fst v0.4.7 []' \
+    FROST_TEST_TREE_INJECT='1hashbrown v0.17.1 []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
-  [[ "$output" == *'resolves unrequested package fst'* ]]
+  [[ "$output" == *'resolves unrequested package hashbrown'* ]]
 }
 
 @test "feature isolation fails when a seeded comparator crate leaks into production" {
   FROST_TEST_TREE_INJECT_PROFILE=all \
-    FROST_TEST_TREE_INJECT='boomphf v0.6.0 []' \
+    FROST_TEST_TREE_INJECT='1boomphf v0.6.0 []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package boomphf'* ]]
@@ -648,10 +667,48 @@ SEEDS
 
 @test "feature isolation fails when a hard-excluded crate leaks into production" {
   FROST_TEST_TREE_INJECT_PROFILE=all \
-    FROST_TEST_TREE_INJECT='bitvec v1.1.1 []' \
+    FROST_TEST_TREE_INJECT='1bitvec v1.1.1 []' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package bitvec'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1chrono v0.4.40 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package chrono'* ]]
+}
+
+@test "feature isolation rejects fst and roaring under unauthorized parents or features" {
+  FROST_TEST_TREE_INJECT_PROFILE=fst-0_4 \
+    FROST_TEST_TREE_INJECT=$'1frost-stored v0.4.0 (/work/stored) [std]\n2fst v0.4.7 [default]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves fst under unauthorized parent frost-stored'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=roaring-0_12 \
+    FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [alloc,std]\n2roaring v0.12.0 [std]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves roaring under unauthorized parent frost-core'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT=$'1frost-adapters v0.4.0 (/work/adapters) [alloc,std]\n2roaring v0.12.0 [std]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves roaring under unauthorized parent frost-adapters'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=core-all \
+    FROST_TEST_TREE_INJECT='1frost-adapters v0.4.0 (/work/adapters) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-adapters'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=stored-all \
+    FROST_TEST_TREE_INJECT='1frost-adapters v0.4.0 (/work/adapters) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-adapters'* ]]
 }
 
 @test "feature forwarding passes under simplified CR-FEAT-4 with fixed-tier markers" {
@@ -790,6 +847,50 @@ SEEDS
     run_make feature-forwarding
   [ "$status" -ne 0 ]
   [[ "$output" == *'frost-collections feature std does not forward to frost-core'* ]]
+}
+
+@test "feature forwarding rejects weak-only facade forward when another feature activates the dep" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-adapters","features":{"alloc":[],"std":["alloc"],"arrayvec-0_7":["dep:arrayvec"],"fst-0_4":["std","dep:fst"]},
+      "targets":[{"name":"frost_adapters","kind":["lib"]}],
+      "dependencies":[{"name":"frost-core","kind":null,"optional":false}]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc","frost-adapters?/alloc"],
+      "std":["alloc","frost-core/std","frost-adapters?/std"],
+      "arrayvec-0_7":["dep:frost-adapters","frost-adapters/arrayvec-0_7"],
+      "fst-0_4":["std","frost-adapters?/fst-0_4"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-adapters","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections feature fst-0_4 only weakly forwards without activating any owning optional dependency'* ]]
+
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-domain","features":{"alloc":[],"std":["alloc"],"jiff-0_2":["dep:jiff"]},
+      "targets":[{"name":"frost_domain","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[],"jiff-0_2":["frost-domain/jiff-0_2"]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],
+      "dependencies":[{"name":"frost-domain","kind":null,"optional":false}]},
+    {"name":"frost-collections","features":{
+      "domain":["dep:frost-domain"],
+      "alloc":["domain","frost-core/alloc","frost-domain/alloc"],
+      "std":["alloc","frost-core/std","frost-domain/std","frost-interval?/std"],
+      "interval":["alloc","dep:frost-interval"],
+      "jiff-0_2":["frost-domain?/jiff-0_2","frost-interval?/jiff-0_2"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-domain","kind":null,"optional":true},
+        {"name":"frost-interval","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections feature jiff-0_2 only weakly forwards without activating any owning optional dependency'* ]]
 }
 
 @test "coverage emits scope metadata and invokes workspace llvm-cov" {
