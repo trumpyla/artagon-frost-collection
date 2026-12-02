@@ -1,4 +1,5 @@
-//! The boundary tree and `IntervalSet` against models.
+//! `IntervalSet` against sorted-set models, `Direct` proptest seed replay, and
+//! public-API phase-split unwind safety.
 #![allow(
     clippy::many_single_char_names,
     clippy::float_cmp,
@@ -11,101 +12,20 @@
 )]
 mod support;
 
-use frost_interval::tree::BoundaryTree;
+use frost_interval::{
+    Dense, Discrete, DiscreteDomain, Domain, FrozenIntervalSet, IntervalSet, OrderedDomain,
+    OrderedDomainExt,
+};
 use proptest::prelude::*;
-use std::collections::BTreeSet;
-
-/// Small capacities, so a few hundred boundaries give a tree of height 4 or more.
-type Small = BoundaryTree<u16, 4, 4>;
-
-fn check_against(t: &Small, model: &BTreeSet<u16>) {
-    t.check();
-    assert_eq!(t.len(), model.len());
-    assert_eq!(t.to_vec(), model.iter().copied().collect::<Vec<_>>());
-}
-
-#[test]
-fn toggle_grows_and_shrinks_through_every_height() {
-    let mut t = Small::new();
-    let mut model = BTreeSet::new();
-    // Ascending, descending, and interleaved orders hit splits on both ends.
-    let order: Vec<u16> = (0..600)
-        .chain((600..1200).rev())
-        .chain((1200..1800).step_by(2))
-        .chain((1201..1800).step_by(2))
-        .collect();
-    for &k in &order {
-        assert!(t.toggle(k));
-        model.insert(k);
-    }
-    check_against(&t, &model);
-    assert!(t.height() >= 5, "height {}", t.height());
-    // Remove in an order that empties the middle first.
-    let mut rm: Vec<u16> = order.clone();
-    rm.sort_by_key(|&k| (i32::from(k) - 900).abs());
-    for (n, &k) in rm.iter().enumerate() {
-        assert!(!t.toggle(k));
-        model.remove(&k);
-        if n % 97 == 0 {
-            check_against(&t, &model);
-        }
-    }
-    check_against(&t, &model);
-    assert_eq!(t.height(), 1);
-}
-
-#[test]
-fn rank_le_matches_model() {
-    let keys: Vec<u16> = (0..500).map(|k| k * 3).collect();
-    let t = Small::from_sorted(keys.clone());
-    t.check();
-    for probe in 0..1600u16 {
-        assert_eq!(
-            t.rank_le(&probe),
-            keys.partition_point(|k| *k <= probe),
-            "probe {probe}"
-        );
-    }
-}
-
-#[test]
-fn from_sorted_fills_every_node_to_half() {
-    for n in 0..300u16 {
-        let t = Small::from_sorted(0..n);
-        t.check();
-        assert_eq!(t.len(), usize::from(n));
-    }
-}
-
-proptest! {
-    #![proptest_config(ProptestConfig::with_cases(2_000))]
-
-    /// Any toggle sequence: the tree equals a sorted-set model, and every
-    /// invariant holds after every step.
-    #[test]
-    fn toggle_sequence_matches_model(start in proptest::collection::btree_set(0u16..400, 0..120),
-                                     ops in proptest::collection::vec(0u16..400, 0..300)) {
-        let mut t = Small::from_sorted(start.iter().copied());
-        let mut model = start;
-        check_against(&t, &model);
-        for k in ops {
-            let added = t.toggle(k);
-            prop_assert_eq!(added, model.insert(k));
-            if !added {
-                model.remove(&k);
-            }
-            t.check();
-        }
-        check_against(&t, &model);
-        for probe in 0..400u16 {
-            prop_assert_eq!(t.rank_le(&probe), model.range(..=probe).count());
-        }
-    }
-}
-
-// ------------------------------------------------------------ IntervalSet
-
-use frost_interval::{FrozenIntervalSet, IntervalSet, OrderedDomainExt};
+use proptest::test_runner::{Config as ProptestConfig, FileFailurePersistence, TestRunner};
+use std::cell::{Cell, RefCell};
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
 use support::demo::Month;
 
 fn month(v: u8) -> Month {
@@ -262,6 +182,27 @@ fn dense_domain_updates() {
     );
 }
 
+fn verify_i64_updates(ops: Vec<(bool, i64)>) -> Result<(), proptest::test_runner::TestCaseError> {
+    let mut s = IntervalSet::<i64>::empty();
+    let mut model = BTreeSet::new();
+    for (add, v) in ops {
+        if add {
+            prop_assert_eq!(s.insert(v), model.insert(v));
+        } else {
+            prop_assert_eq!(s.remove(&v), model.remove(&v));
+        }
+    }
+    let want = FrozenIntervalSet::from_intervals(model.iter().map(|&v| v..=v));
+    prop_assert_eq!(s.freeze(), want.clone());
+    prop_assert_eq!(s.boundary_count(), want.boundary_count());
+    for v in -1510i64..1510 {
+        prop_assert_eq!(s.contains(&v), model.contains(&v));
+    }
+    let thawed = IntervalSet::from(&want);
+    prop_assert!(thawed == s);
+    Ok(())
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
@@ -269,22 +210,526 @@ proptest! {
     /// About a thousand boundaries: the default tree has height 2 or 3.
     #[test]
     fn i64_updates_match_model(ops in proptest::collection::vec((any::<bool>(), -1500i64..1500), 0..3000)) {
-        let mut s = IntervalSet::<i64>::empty();
-        let mut model = BTreeSet::new();
-        for (add, v) in ops {
-            if add {
-                prop_assert_eq!(s.insert(v), model.insert(v));
+        verify_i64_updates(ops)?;
+    }
+}
+
+static TEMP_SEQ: AtomicUsize = AtomicUsize::new(0);
+
+struct TempSeedFile {
+    path: PathBuf,
+    leaked: &'static str,
+}
+
+impl TempSeedFile {
+    fn new(contents: Option<&str>) -> Self {
+        let id = TEMP_SEQ.fetch_add(1, AtomicOrdering::Relaxed);
+        let path = std::env::temp_dir().join(format!(
+            "frost-interval-iset-seed-{}-{id}.proptest-regressions",
+            std::process::id()
+        ));
+        if let Some(body) = contents {
+            fs::write(&path, body).expect("write temp proptest regression seed");
+        }
+        let leaked: &'static str = Box::leak(path.to_string_lossy().into_owned().into_boxed_str());
+        TempSeedFile { path, leaked }
+    }
+}
+
+impl Drop for TempSeedFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
+/// Verifies both saved `cc` seeds exist in `tests/tree.proptest-regressions`,
+/// replays the `IntervalSet<i64>` seed individually via `proptest 1.12.0`
+/// `FileFailurePersistence::Direct` with `cases: 0` (asserting count == 1),
+/// and asserts missing/corrupt files yield count == 0.
+#[test]
+fn direct_replay_saved_interval_set_cc_seed() {
+    const ISET_SEED: &str = "3ee2eaf488b0dac804b2cc740f19e549ab097448a04cf47ed6e84906d2b2212c";
+    const BTREE_SEED: &str = "12bf46a0325465dfa2a19da46588c249f92b1da24538a9b5e01eb3197852abe4";
+    const REGRESSIONS_PATH: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/tree.proptest-regressions"
+    );
+
+    let text =
+        fs::read_to_string(REGRESSIONS_PATH).expect("tests/tree.proptest-regressions must exist");
+    let iset_line = text
+        .lines()
+        .find(|line| line.starts_with(&format!("cc {ISET_SEED}")))
+        .expect("saved IntervalSet cc seed missing from tests/tree.proptest-regressions");
+    assert!(
+        text.lines()
+            .any(|line| line.starts_with(&format!("cc {BTREE_SEED}"))),
+        "saved BoundaryTree cc seed missing from tests/tree.proptest-regressions"
+    );
+
+    // Whole file loaded via Direct must contain both persisted seeds.
+    let mut whole_runner = TestRunner::new(ProptestConfig {
+        cases: 0,
+        failure_persistence: Some(Box::new(FileFailurePersistence::Direct(REGRESSIONS_PATH))),
+        ..ProptestConfig::default()
+    });
+    let whole_count = Cell::new(0usize);
+    whole_runner
+        .run(&Just(()), |()| {
+            whole_count.set(whole_count.get() + 1);
+            Ok(())
+        })
+        .expect("whole regression file must load cleanly");
+    assert_eq!(whole_count.get(), 2, "expected exact 2 persisted cc seeds");
+
+    // Individual Direct replay of the IntervalSet cc seed with cases=0 -> count == 1.
+    let single = TempSeedFile::new(Some(&format!("{iset_line}\n")));
+    let strategy = proptest::collection::vec((any::<bool>(), -1500i64..1500), 0..3000);
+    let mut runner = TestRunner::new(ProptestConfig {
+        cases: 0,
+        failure_persistence: Some(Box::new(FileFailurePersistence::Direct(single.leaked))),
+        ..ProptestConfig::default()
+    });
+    let executed = Cell::new(0usize);
+    runner
+        .run(&strategy, |ops| {
+            executed.set(executed.get() + 1);
+            verify_i64_updates(ops)
+        })
+        .expect("Direct replay of saved IntervalSet cc seed must pass");
+    assert_eq!(
+        executed.get(),
+        1,
+        "Direct replay with cases=0 must execute the single saved cc seed exactly once"
+    );
+
+    // Non-vacuous negative controls: missing file & corrupt line execute 0 cases.
+    let missing = TempSeedFile::new(None);
+    let mut missing_runner = TestRunner::new(ProptestConfig {
+        cases: 0,
+        failure_persistence: Some(Box::new(FileFailurePersistence::Direct(missing.leaked))),
+        ..ProptestConfig::default()
+    });
+    let missing_count = Cell::new(0usize);
+    missing_runner
+        .run(&strategy, |_| {
+            missing_count.set(missing_count.get() + 1);
+            Ok(())
+        })
+        .expect("missing seed file with cases=0 runs no cases");
+    assert_eq!(missing_count.get(), 0);
+
+    let corrupt = TempSeedFile::new(Some("cc corrupt_seed_payload\n"));
+    let mut corrupt_runner = TestRunner::new(ProptestConfig {
+        cases: 0,
+        failure_persistence: Some(Box::new(FileFailurePersistence::Direct(corrupt.leaked))),
+        ..ProptestConfig::default()
+    });
+    let corrupt_count = Cell::new(0usize);
+    corrupt_runner
+        .run(&strategy, |_| {
+            corrupt_count.set(corrupt_count.get() + 1);
+            Ok(())
+        })
+        .expect("corrupt seed file with cases=0 runs no cases");
+    assert_eq!(corrupt_count.get(), 0);
+}
+
+/// Replays the exact minimized `ops` history recorded beside the `IntervalSet`
+/// `cc` seed in `tests/tree.proptest-regressions`.
+#[test]
+fn minimized_interval_set_regression_history() {
+    let ops = vec![
+        (false, 0),
+        (true, 56),
+        (false, 0),
+        (false, 57),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (true, 0),
+        (true, -2),
+        (true, -4),
+        (true, -6),
+        (false, 1),
+        (false, 1),
+        (false, 0),
+        (true, -5),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (false, 0),
+        (true, 0),
+        (true, -8),
+        (true, 2),
+        (false, -22),
+        (true, -965),
+        (true, 1428),
+        (true, 478),
+        (true, 1456),
+        (true, 426),
+        (true, 921),
+        (true, -540),
+        (true, 783),
+        (true, -852),
+        (true, 702),
+        (true, 908),
+        (true, 1057),
+        (true, -1178),
+        (true, 483),
+        (true, 219),
+        (true, -683),
+        (true, 55),
+        (true, -794),
+        (true, -449),
+        (true, -1346),
+        (true, -951),
+        (true, -172),
+        (true, -1109),
+        (true, -307),
+        (true, -74),
+        (true, -905),
+        (true, -1352),
+        (true, -48),
+        (true, -1137),
+    ];
+    verify_i64_updates(ops).expect("minimized IntervalSet history must pass");
+}
+
+// ------------------------------------ Public-API phase-split unwind sweep
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Hook {
+    Ord,
+    Eq,
+    Clone,
+    Drop,
+}
+
+#[derive(Debug, Default)]
+struct UnwindState {
+    armed: Option<(Hook, usize)>,
+    counts: [usize; 4],
+    fired: [usize; 4],
+    next_id: u64,
+    drops: BTreeMap<u64, usize>,
+    live: usize,
+    double_drops: usize,
+}
+
+#[derive(Clone, Debug, Default)]
+struct UnwindTracker(Rc<RefCell<UnwindState>>);
+
+impl UnwindTracker {
+    fn new_word(&self, v: u16) -> PublicWord {
+        let mut st = self.0.borrow_mut();
+        let id = st.next_id;
+        st.next_id += 1;
+        st.drops.insert(id, 0);
+        st.live += 1;
+        PublicWord {
+            v,
+            id,
+            tracker: self.clone(),
+        }
+    }
+    fn reset(&self) {
+        let mut st = self.0.borrow_mut();
+        st.armed = None;
+        st.counts = [0; 4];
+    }
+    fn arm(&self, hook: Hook, step: usize) {
+        let mut st = self.0.borrow_mut();
+        st.counts = [0; 4];
+        st.armed = Some((hook, step));
+    }
+    fn disarm(&self) {
+        self.0.borrow_mut().armed = None;
+    }
+    fn hit(&self, hook: Hook) -> bool {
+        let mut st = self.0.borrow_mut();
+        st.counts[hook as usize] += 1;
+        let c = st.counts[hook as usize];
+        if st.armed == Some((hook, c)) {
+            st.armed = None;
+            st.fired[hook as usize] += 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+#[derive(Debug)]
+struct PublicWord {
+    v: u16,
+    id: u64,
+    tracker: UnwindTracker,
+}
+
+impl Clone for PublicWord {
+    fn clone(&self) -> Self {
+        assert!(!self.tracker.hit(Hook::Clone), "public Clone panic");
+        self.tracker.new_word(self.v)
+    }
+}
+impl PartialEq for PublicWord {
+    fn eq(&self, other: &Self) -> bool {
+        assert!(!self.tracker.hit(Hook::Eq), "public Eq panic");
+        self.v == other.v
+    }
+}
+impl Eq for PublicWord {}
+impl PartialOrd for PublicWord {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for PublicWord {
+    fn cmp(&self, other: &Self) -> Ordering {
+        assert!(!self.tracker.hit(Hook::Ord), "public Ord panic");
+        self.v.cmp(&other.v)
+    }
+}
+impl Drop for PublicWord {
+    fn drop(&mut self) {
+        let panic_now = {
+            let mut st = self.tracker.0.borrow_mut();
+            let e = st.drops.entry(self.id).or_insert(0);
+            *e += 1;
+            if *e > 1 {
+                st.double_drops += 1;
+            }
+            st.live -= 1;
+            st.counts[Hook::Drop as usize] += 1;
+            let c = st.counts[Hook::Drop as usize];
+            if st.armed == Some((Hook::Drop, c)) && !std::thread::panicking() {
+                st.armed = None;
+                st.fired[Hook::Drop as usize] += 1;
+                true
             } else {
-                prop_assert_eq!(s.remove(&v), model.remove(&v));
+                false
+            }
+        };
+        assert!(!panic_now, "public Drop panic");
+    }
+}
+
+std::thread_local! {
+    static PUBLIC_TRACKER: RefCell<Option<UnwindTracker>> = const { RefCell::new(None) };
+}
+
+fn public_tracker() -> UnwindTracker {
+    PUBLIC_TRACKER.with(|c| c.borrow().clone().expect("active public tracker"))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct PublicDisc(u16);
+
+impl Domain for PublicDisc {}
+impl OrderedDomain for PublicDisc {
+    type Density = Discrete;
+    type Word = PublicWord;
+    const MIN: Option<Self> = Some(PublicDisc(0));
+    const MAX: Option<Self> = Some(PublicDisc(511));
+    fn encode(&self) -> PublicWord {
+        public_tracker().new_word(self.0)
+    }
+    fn decode(word: &PublicWord) -> Option<Self> {
+        (word.v <= 511).then_some(PublicDisc(word.v))
+    }
+}
+impl DiscreteDomain for PublicDisc {
+    fn succ(&self) -> Option<Self> {
+        (self.0 < 511).then_some(PublicDisc(self.0 + 1))
+    }
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(PublicDisc)
+    }
+}
+
+impl Domain for PublicWord {}
+impl OrderedDomain for PublicWord {
+    type Density = Dense;
+    type Word = Self;
+    fn encode(&self) -> Self {
+        self.clone()
+    }
+    fn decode(word: &Self) -> Option<Self> {
+        Some(word.clone())
+    }
+    fn into_word(self) -> Self {
+        self
+    }
+    fn with_word<R>(&self, f: impl FnOnce(&Self) -> R) -> R {
+        f(self)
+    }
+}
+
+fn sweep_public_discrete(tracker: &UnwindTracker) {
+    let snapshot = |s: &IntervalSet<PublicDisc>| -> (Vec<u16>, usize) {
+        tracker.disarm();
+        let members: Vec<u16> = (0..=511u16)
+            .filter(|&v| s.contains(&PublicDisc(v)))
+            .collect();
+        let frozen = s.freeze();
+        assert_eq!(IntervalSet::from(&frozen), *s);
+        (members, s.boundary_count())
+    };
+
+    // (initial_count, is_insert, val):
+    // - 32 even points (64 boundaries = 1 full leaf): insert(100) triggers 64->66 leaf split (Clone!).
+    // - 33 even points (66 boundaries = 2 leaves): insert(0) atomic MIN flip, insert(3) gap-fill
+    //   removing 2 boundaries (deferred Drop), remove(2) & remove(66) leaf merge/shrink (deferred Drop).
+    let scenarios: [(u16, bool, u16); 6] = [
+        (32, true, 100),
+        (33, true, 0),
+        (33, true, 3),
+        (33, false, 2),
+        (33, false, 66),
+        (32, true, 511),
+    ];
+
+    for &(count, is_insert, val) in &scenarios {
+        let build = || {
+            tracker.disarm();
+            let mut s = IntervalSet::<PublicDisc>::empty();
+            for k in 1..=count {
+                s.insert(PublicDisc(k * 2));
+            }
+            s
+        };
+        let mut base = build();
+        let pre = snapshot(&base);
+        tracker.reset();
+        if is_insert {
+            base.insert(PublicDisc(val));
+        } else {
+            base.remove(&PublicDisc(val));
+        }
+        let counts = tracker.0.borrow().counts;
+        let post_live = tracker.0.borrow().live;
+        let post = snapshot(&base);
+        drop(base);
+        assert_eq!(tracker.0.borrow().live, 0);
+
+        for hook in [Hook::Ord, Hook::Eq, Hook::Clone] {
+            for step in 1..=counts[hook as usize] {
+                let mut s = build();
+                let pre_live = tracker.0.borrow().live;
+                tracker.arm(hook, step);
+                let res = catch_unwind(AssertUnwindSafe(|| {
+                    if is_insert {
+                        s.insert(PublicDisc(val));
+                    } else {
+                        s.remove(&PublicDisc(val));
+                    }
+                }));
+                tracker.disarm();
+                assert!(res.is_err());
+                assert_eq!(snapshot(&s), pre);
+                assert_eq!(tracker.0.borrow().live, pre_live);
+                assert_eq!(tracker.0.borrow().double_drops, 0);
+                drop(s);
+                assert_eq!(tracker.0.borrow().live, 0);
             }
         }
-        let want = FrozenIntervalSet::from_intervals(model.iter().map(|&v| v..=v));
-        prop_assert_eq!(s.freeze(), want.clone());
-        prop_assert_eq!(s.boundary_count(), want.boundary_count());
-        for v in -1510i64..1510 {
-            prop_assert_eq!(s.contains(&v), model.contains(&v));
+        for step in 1..=counts[Hook::Drop as usize] {
+            let mut s = build();
+            let pre_live = tracker.0.borrow().live;
+            tracker.arm(Hook::Drop, step);
+            let res = catch_unwind(AssertUnwindSafe(|| {
+                if is_insert {
+                    s.insert(PublicDisc(val));
+                } else {
+                    s.remove(&PublicDisc(val));
+                }
+            }));
+            tracker.disarm();
+            assert!(res.is_err());
+            let got = snapshot(&s);
+            if got == post {
+                assert_eq!(tracker.0.borrow().live, post_live);
+            } else {
+                assert_eq!(got, pre);
+                assert_eq!(tracker.0.borrow().live, pre_live);
+            }
+            assert_eq!(tracker.0.borrow().double_drops, 0);
+            drop(s);
+            assert_eq!(tracker.0.borrow().live, 0);
         }
-        let thawed = IntervalSet::from(&want);
-        prop_assert!(thawed == s);
     }
+}
+
+fn sweep_public_dense(tracker: &UnwindTracker) {
+    let build_dense = || {
+        tracker.disarm();
+        let mut s = IntervalSet::<PublicWord>::empty();
+        for k in 0..33u16 {
+            s.insert(tracker.new_word(k * 2));
+        }
+        s
+    };
+    let dense_snap = |s: &IntervalSet<PublicWord>| -> Vec<u16> {
+        tracker.disarm();
+        (0..=70u16)
+            .filter(|&v| s.contains(&tracker.new_word(v)))
+            .collect()
+    };
+    let mut base = build_dense();
+    let pre = dense_snap(&base);
+    let arg = tracker.new_word(0);
+    tracker.reset();
+    base.remove(&arg);
+    drop(arg);
+    let counts = tracker.0.borrow().counts;
+    let post_live = tracker.0.borrow().live;
+    let post = dense_snap(&base);
+    drop(base);
+    assert_eq!(tracker.0.borrow().live, 0);
+    for step in 1..=counts[Hook::Drop as usize] {
+        let mut s = build_dense();
+        let arg = tracker.new_word(0);
+        tracker.arm(Hook::Drop, step);
+        let res = catch_unwind(AssertUnwindSafe(|| {
+            s.remove(&arg);
+            drop(arg);
+        }));
+        tracker.disarm();
+        assert!(res.is_err());
+        assert_eq!(dense_snap(&s), post);
+        assert_eq!(tracker.0.borrow().live, post_live);
+        assert_eq!(tracker.0.borrow().double_drops, 0);
+        drop(s);
+        assert_eq!(tracker.0.borrow().live, 0);
+    }
+    assert_ne!(pre, post);
+}
+
+/// Public-API phase-split unwind sweep on `IntervalSet`: verifies through ONLY
+/// public methods (`insert`, `remove`, `contains`, `freeze`, `boundary_count`)
+/// that `Ord`/`Eq`/`Clone` panics preserve pre-commit state and deferred `Drop`
+/// panics leave committed state valid with zero double drops.
+#[test]
+fn public_interval_set_phase_split_unwind_sweep() {
+    let tracker = UnwindTracker::default();
+    PUBLIC_TRACKER.with(|c| *c.borrow_mut() = Some(tracker.clone()));
+
+    sweep_public_discrete(&tracker);
+    sweep_public_dense(&tracker);
+
+    let fired = tracker.0.borrow().fired;
+    assert!(fired[Hook::Ord as usize] > 0);
+    assert!(fired[Hook::Eq as usize] > 0);
+    assert!(fired[Hook::Clone as usize] > 0);
+    assert!(fired[Hook::Drop as usize] > 0);
+    PUBLIC_TRACKER.with(|c| *c.borrow_mut() = None);
 }

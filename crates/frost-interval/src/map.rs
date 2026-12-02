@@ -1,7 +1,7 @@
 //! `FrozenIntervalMap<V, T>`: an immutable piecewise-constant map from an ordered
 //! domain to values.
 //!
-//! A thin typed wrapper over the domain-free kernel [`RawMap`]: `n` sorted
+//! A thin typed wrapper over the crate-private domain-free map kernel: `n` sorted
 //! boundaries cut the domain into `n + 1` segments, and each segment has one
 //! value or none. Adjacent segments always differ, so equal neighbors are
 //! coalesced and each map has one stored form.
@@ -11,7 +11,7 @@
 //!   with a caller-chosen combine function.
 
 use crate::cut::Cut;
-use crate::domain::{BoundariesOf, Density, OrderedDomain};
+use crate::domain::{BoundariesOf, OrderedDomain, sealed};
 use crate::interval::{Interval, IntoInterval};
 use crate::kernel::{Boundaries, RawMap};
 use crate::set::FrozenIntervalSet;
@@ -57,7 +57,7 @@ impl<V: OrderedDomain, T> FrozenIntervalMap<V, T> {
     }
     #[inline]
     fn segment_of(&self, x: &V) -> usize {
-        <V::Density as Density<V>>::segment_of(&self.raw.bounds, x)
+        <V::Density as sealed::Density<V>>::segment_of(&self.raw.bounds, x)
     }
     /// The value at `x`.
     #[inline]
@@ -82,7 +82,7 @@ impl<V: OrderedDomain, T> FrozenIntervalMap<V, T> {
     }
 
     fn segment_interval(&self, i: usize) -> Interval<V> {
-        let cut = |j: usize| <V::Density as Density<V>>::cut(self.raw.bounds.get(j));
+        let cut = |j: usize| <V::Density as sealed::Density<V>>::cut(self.raw.bounds.get(j));
         let lo = if i == 0 { Cut::BelowAll } else { cut(i - 1) };
         let hi = if i == self.raw.bounds.len() {
             Cut::AboveAll
@@ -123,8 +123,8 @@ impl<V: OrderedDomain, T: Clone + PartialEq> FrozenIntervalMap<V, T> {
         Self::from_raw(RawMap::from_entries(it.into_iter().map(|(r, t)| {
             let (lo, hi) = r.into_interval().into_cuts();
             (
-                <V::Density as Density<V>>::boundary(lo),
-                <V::Density as Density<V>>::boundary(hi),
+                <V::Density as sealed::Density<V>>::boundary(lo),
+                <V::Density as sealed::Density<V>>::boundary(hi),
                 t,
             )
         })))

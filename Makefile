@@ -180,45 +180,153 @@ profiles: feature-isolation feature-forwarding
 	  "$(CARGO)" test -p "$$package" --locked; \
 	done <<< "$$packages"
 
-# The core-only, alloc-only and integer profiles of the facade must resolve the
-# core package without `std`, and the core-only profile without `alloc`. A
-# package that always enables `std` is never selected together with them.
+# All-package roster-aware normal-edge isolation check: verifies every resolved
+# package and feature across core, alloc, int-set, interval, temporal, adapter,
+# and all-features profiles (CRATES.md CR-FEAT-4). Rejects unrequested
+# `std`/`alloc`, unrequested workspace or adapter crates, and forbidden
+# comparator or hard-excluded crates in production normal graphs.
 feature-isolation:
 	@set -euo pipefail; \
-	check() { \
-	  forbidden=$$1; shift; \
-	  line=$$("$(CARGO)" tree -p "$(FACADE)" -e normal --prefix none -f '{p} [{f}]' --locked "$$@" \
-	    | { grep '^frost-collections-core ' || true; } | sort -u); \
-	  if [[ -z $$line ]]; then \
-	    printf 'error: the core package is not in the tree of %s\n' "$$*" >&2; \
+	forbidden_roster='boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
+	check_profile() { \
+	  required_pkgs=$$1; allowed_pkgs=$$2; forbidden_pkgs=$$3; forbidden_feats=$$4; shift 4; \
+	  tree=$$("$(CARGO)" tree -p "$(FACADE)" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
+	  if [[ -z $$tree ]]; then \
+	    printf 'error: cargo tree returned no packages for %s\n' "$$*" >&2; \
 	    exit 1; \
 	  fi; \
-	  resolved=$${line##*[}; \
-	  resolved=",$${resolved%]},"; \
-	  for feature in $$forbidden; do \
-	    if [[ $$resolved == *",$$feature,"* ]]; then \
-	      printf 'error: %s resolves the core package with %s\n' "$$*" "$$feature" >&2; \
+	  seen=' '; \
+	  while IFS= read -r line; do \
+	    line=$${line%$$'\r'}; \
+	    [[ -z $$line ]] && continue; \
+	    if [[ $$line == *' (*)' ]]; then \
+	      line=$${line%' (*)'}; \
+	    fi; \
+	    pkg=$${line%% *}; \
+	    if [[ $$line != *'['*']' ]]; then \
+	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$*" "$$line" >&2; \
 	      exit 1; \
 	    fi; \
+	    resolved=$${line##*[}; \
+	    resolved=",$${resolved%]},"; \
+	    seen="$$seen$$pkg "; \
+	    case " $$forbidden_roster $$forbidden_pkgs " in \
+	      *" $$pkg "*) \
+	        printf 'error: %s resolves forbidden package %s\n' "$$*" "$$pkg" >&2; \
+	        exit 1 ;; \
+	    esac; \
+	    if [[ $$allowed_pkgs != '*' ]]; then \
+	      case " $$allowed_pkgs " in \
+	        *" $$pkg "*) ;; \
+	        *) \
+	          printf 'error: %s resolves unrequested package %s\n' "$$*" "$$pkg" >&2; \
+	          exit 1 ;; \
+	      esac; \
+	    fi; \
+	    if [[ $$pkg == jiff && $$resolved == *",alloc,"* ]]; then \
+	      printf 'error: %s resolves jiff with forbidden feature alloc\n' "$$*" >&2; \
+	      exit 1; \
+	    fi; \
+	    for feature in $$forbidden_feats; do \
+	      if [[ $$resolved == *",$$feature,"* ]]; then \
+	        printf 'error: %s resolves %s with forbidden feature %s\n' "$$*" "$$pkg" "$$feature" >&2; \
+	        exit 1; \
+	      fi; \
+	    done; \
+	  done <<< "$$tree"; \
+	  for req in $$required_pkgs; do \
+	    case "$$seen" in \
+	      *" $$req "*) ;; \
+	      *) \
+	        printf 'error: %s is missing required package %s in tree\n' "$$*" "$$req" >&2; \
+	        exit 1 ;; \
+	    esac; \
 	  done; \
 	}; \
-	check 'std alloc' --no-default-features; \
-	check 'std' --no-default-features --features alloc; \
-	check 'std' --no-default-features --features int-set
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(INTEGER) roaring' '$(FACADE) $(CORE) $(INTEGER) roaring fearless_simd libm' '' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) frost-interval' '$(FACADE) $(CORE) frost-interval' '' 'std' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) frost-interval chrono' '$(FACADE) $(CORE) frost-interval chrono num-traits' '' 'std' --no-default-features --features chrono-0_4; \
+	check_profile '$(FACADE) $(CORE) frost-interval jiff' '$(FACADE) $(CORE) frost-interval jiff jiff-core' '' 'std' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) frost-interval time' '$(FACADE) $(CORE) frost-interval time deranged num-conv powerfmt time-core' '' 'std' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features
 
-# Every library package declares each feature of the workspace packages it
-# depends on, under the same name, so a feature gate means the same thing in
-# every layer and no layer silently drops a forward.
+# Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
+# registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
+# Rule 1 (Facade): declare and forward every non-default, non-fixed feature of
+#   internal library packages (strong `dep/f` on unconditional deps, `dep/f` or
+#   `dep?/f` on optional deps) and activate every optional workspace dep.
+# Rule 2 (Internal crates): forward every declared non-default, non-fixed
+#   feature to every direct workspace dep declaring it (catching no-op forwards).
 feature-forwarding:
 	@set -euo pipefail; \
 	metadata=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked); \
-	result=$$(printf '%s\n' "$$metadata" | "$(JQ)" -er \
-	  '[.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libraries | \
-	   [$$libraries[] | . as $$package | (.dependencies // [])[] | select(.kind == null) | .name as $$lower | \
-	     ($$libraries[] | select(.name == $$lower) | .features | keys | map(select(. != "default"))) - \
-	     ($$package.features | keys) | select(length > 0) | \
-	     "\($$package.name) does not declare \(join(", ")) of \($$lower)"] | \
-	   if length > 0 then error(join("; ")) else "every layer declares the features of the layers below it" end'); \
+	result=$$(printf '%s\n' "$$metadata" | "$(JQ)" -er --arg facade_name "$(FACADE)" \
+	  'def fixed_markers: { \
+	     "frost-buf": ["alloc"], \
+	     "frost-stored": ["alloc"], \
+	     "frost-collections-integer": ["alloc", "int-set"], \
+	     "frost-integer": ["alloc"], \
+	     "frost-interval": ["alloc"], \
+	     "frost-trie": ["alloc"], \
+	     "frost-mphf": ["alloc"], \
+	     "frost-filter": ["alloc"], \
+	     "frost-collections-concurrent": ["alloc", "std"], \
+	     "frost-concurrent": ["alloc", "std"] \
+	   }; \
+	   def is_fixed($$pkg; $$feat): \
+	     ((fixed_markers[$$pkg.name] // []) | index($$feat)) != null \
+	     and (($$pkg.features[$$feat] // []) == []); \
+	   def forwards_edge($$upper; $$feat; $$dep): \
+	     ($$dep.rename // $$dep.name) as $$dep_key | \
+	     ($$upper.features[$$feat] // []) as $$rhs | \
+	     if ($$dep.optional // false) then \
+	       (($$rhs | index("\($$dep_key)/\($$feat)")) != null) \
+	       or (($$rhs | index("\($$dep_key)?/\($$feat)")) != null) \
+	     else \
+	       (($$rhs | index("\($$dep_key)/\($$feat)")) != null) \
+	     end; \
+	   def activates_dep($$pkg; $$dep_key): \
+	     any(($$pkg.features // {}) | to_entries[]; \
+	       .key != "default" and any(.value[]; \
+	         . == "dep:\($$dep_key)" or startswith("\($$dep_key)/"))); \
+	   def is_legacy_core_passthrough($$upper; $$lower; $$feat): \
+	     ($$feat != "alloc" and $$feat != "std" and $$feat != "domain" and $$feat != "int-set") \
+	     and (($$lower.features[$$feat] // []) == ["frost-collections-core/\($$feat)"]) \
+	     and ((($$upper.features[$$feat] // []) | index("frost-collections-core/\($$feat)")) != null); \
+	   [.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libraries | \
+	   ($$libraries | map({key: .name, value: .}) | from_entries) as $$by_name | \
+	   ($$by_name[$$facade_name] // error("facade package \($$facade_name) not found in workspace metadata")) as $$facade | \
+	   ([$$libraries[] | select(.name != $$facade_name) | . as $$internal | \
+	     (($$internal.features // {}) | keys | map(select(. != "default")))[] | . as $$feat | \
+	     select(is_fixed($$internal; $$feat) | not) | \
+	     if (($$facade.features // {}) | has($$feat) | not) then \
+	       "\($$facade.name) does not declare \($$feat) of \($$internal.name)" \
+	     else \
+	       (($$facade.dependencies // []) | map(select(.kind == null and .name == $$internal.name)))[] | . as $$dep | \
+	       select(is_legacy_core_passthrough($$facade; $$internal; $$feat) | not) | \
+	       select(forwards_edge($$facade; $$feat; $$dep) | not) | \
+	       "\($$facade.name) feature \($$feat) does not forward to \($$internal.name)" \
+	     end] \
+	    + [(($$facade.dependencies // [])[] | select(.kind == null and (.optional // false)) | . as $$dep | \
+	        select($$by_name | has($$dep.name)) | \
+	        ($$dep.rename // $$dep.name) as $$dep_key | \
+	        select(activates_dep($$facade; $$dep_key) | not) | \
+	        "\($$facade.name) never activates optional workspace dependency \($$dep.name)")] \
+	    + [$$libraries[] | select(.name != $$facade_name) | . as $$pkg | \
+	       (($$pkg.features // {}) | keys | map(select(. != "default")))[] | . as $$feat | \
+	       select(is_fixed($$pkg; $$feat) | not) | \
+	       (($$pkg.dependencies // [])[] | select(.kind == null) | . as $$dep | \
+	        select($$by_name | has($$dep.name))) | . as $$dep | \
+	       $$by_name[$$dep.name] as $$lower | \
+	       select((($$lower.features // {}) | has($$feat)) and (is_fixed($$lower; $$feat) | not)) | \
+	       select(is_legacy_core_passthrough($$pkg; $$lower; $$feat) | not) | \
+	       select(forwards_edge($$pkg; $$feat; $$dep) | not) | \
+	       "\($$pkg.name) feature \($$feat) does not forward to \($$lower.name)"]) | \
+	   if length > 0 then error(join("; ")) else "CR-FEAT-4 feature forwarding verified across facade and internal packages" end'); \
 	printf '%s\n' "$$result"
 
 features:
@@ -261,8 +369,11 @@ integers:
 
 # Nothing is published, and `cargo package` cannot resolve unpublished path
 # siblings. So the file set each member would package is copied into a fresh
-# scratch workspace and built and tested there (CRATES.md CR-DEP-5). Each run
-# makes a new directory; `make clean` removes them with the rest of target/.
+# scratch workspace and built and tested there (CRATES.md CR-DEP-5). Every
+# member's parsed `cargo package --list` must exclude `verification/**` and
+# `fuzz/**`, and `frost-interval` must package `tests/tree.proptest-regressions`
+# containing both saved `cc` seed records. Each run makes a new directory;
+# `make clean` removes them with the rest of target/.
 package:
 	@set -euo pipefail; \
 	metadata=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked); \
@@ -278,23 +389,74 @@ package:
 	  source_dir=$$(cd "$$(dirname "$$manifest")" && pwd -P); \
 	  member=$${source_dir#"$$root"/}; \
 	  files=$$("$(CARGO)" package --list --locked --allow-dirty -p "$$name"); \
+	  file_count=0; \
+	  has_interval_seeds=0; \
 	  while IFS= read -r file; do \
 	    file=$${file%$$'\r'}; \
+	    [[ -z $$file ]] && continue; \
+	    file=$${file//\\//}; \
+	    file_count=$$((file_count + 1)); \
+	    if [[ $$file == verification || $$file == verification/* || $$file == fuzz || $$file == fuzz/* ]]; then \
+	      printf 'error: package %s lists forbidden path %s\n' "$$name" "$$file" >&2; \
+	      exit 1; \
+	    fi; \
+	    if [[ $$name == frost-interval && $$file == tests/tree.proptest-regressions ]]; then \
+	      has_interval_seeds=1; \
+	    fi; \
 	    if [[ -f "$$source_dir/$$file" && $$file != Cargo.lock ]]; then \
 	      mkdir -p "$$scratch/$$member/$$(dirname "$$file")"; \
 	      cp "$$source_dir/$$file" "$$scratch/$$member/$$file"; \
 	    fi; \
 	  done <<< "$$files"; \
+	  if [[ $$file_count -eq 0 ]]; then \
+	    printf 'error: package %s returned an empty file list\n' "$$name" >&2; \
+	    exit 1; \
+	  fi; \
+	  if [[ $$name == frost-interval ]]; then \
+	    if [[ $$has_interval_seeds -ne 1 ]]; then \
+	      printf 'error: frost-interval package omits tests/tree.proptest-regressions\n' >&2; \
+	      exit 1; \
+	    fi; \
+	    seed_file="$$scratch/$$member/tests/tree.proptest-regressions"; \
+	    if [[ ! -f $$seed_file ]]; then \
+	      printf 'error: frost-interval packaged seed file missing at %s\n' "$$seed_file" >&2; \
+	      exit 1; \
+	    fi; \
+	    for required_seed in \
+	      3ee2eaf488b0dac804b2cc740f19e549ab097448a04cf47ed6e84906d2b2212c \
+	      12bf46a0325465dfa2a19da46588c249f92b1da24538a9b5e01eb3197852abe4; do \
+	      seed_found=0; \
+	      while IFS= read -r seed_line || [[ -n $$seed_line ]]; do \
+	        seed_line=$${seed_line%$$'\r'}; \
+	        if [[ $$seed_line == "cc $$required_seed" || $$seed_line == "cc $$required_seed "* || $$seed_line == "cc $$required_seed"$$'\t'* ]]; then \
+	          seed_found=1; \
+	          break; \
+	        fi; \
+	      done < "$$seed_file"; \
+	      if [[ $$seed_found -ne 1 ]]; then \
+	        printf 'error: frost-interval tests/tree.proptest-regressions is missing required seed cc %s\n' "$$required_seed" >&2; \
+	        exit 1; \
+	      fi; \
+	    done; \
+	  fi; \
 	done <<< "$$members"; \
 	"$(CARGO)" test --manifest-path "$$scratch/Cargo.toml" \
 	  --target-dir "$(PACKAGE_CHECK_DIR)/target" --workspace --all-features --locked
 
 embedded:
-	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$(EMBEDDED_NO_ATOMICS_TARGET)"
-	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$(EMBEDDED_TARGET)"
-	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --target "$(EMBEDDED_TARGET)"
+	@set -euo pipefail; \
+	for target in "$(EMBEDDED_NO_ATOMICS_TARGET)" "$(EMBEDDED_TARGET)"; do \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features alloc --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features interval --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set,interval --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features chrono-0_4 --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
+	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,interval \
+	  --features alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,chrono-0_4,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned

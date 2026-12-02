@@ -1,6 +1,31 @@
 {
   "schema": "frost-verification-catalog/1",
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-INTERVAL-DISJOINT-ALGEBRA",
+      "title": "Canonical disjoint-interval algebra agrees with point-set models across discrete, dense, bounded, cyclic, and temporal domains",
+      "source": "docs/design/proposals/frozen-box.md; docs/design/decisions.md; crates/frost-interval/src/kernel.rs",
+      "obligations": [
+        "IntervalSet",
+        "FrozenIntervalSet",
+        "FrozenIntervalMap",
+        "OrderedDomain",
+        "DiscreteDomain"
+      ]
+    },
+    {
+      "id": "C-BTREE-UNWIND-SAFETY",
+      "title": "Two-phase deferred-Drop BoundaryTree and IntervalSet mutations preserve pre-commit state on Ord/Eq/Clone panics and committed invariants with zero double drops on deferred Drop panics",
+      "source": "docs/design/decisions.md; crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs",
+      "obligations": [
+        "IntervalSet",
+        "IntervalSet::insert",
+        "IntervalSet::remove",
+        "IntervalSet::freeze",
+        "IntervalSet::clone"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "examples/readme.rs",
@@ -23,9 +48,25 @@
       "features": []
     },
     {
-      "path": "tests/temporal_ext.rs",
+      "path": "tests/temporal_chrono.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "chrono-0_4"
+      ]
+    },
+    {
+      "path": "tests/temporal_jiff.rs",
+      "kind": "test",
+      "features": [
+        "jiff-0_2"
+      ]
+    },
+    {
+      "path": "tests/temporal_time.rs",
+      "kind": "test",
+      "features": [
+        "time-0_3"
+      ]
     },
     {
       "path": "tests/tree.rs",
@@ -57,24 +98,26 @@
     },
     {
       "id": "T-LIB-050",
-      "file": "src/lib.rs",
-      "selector": "target",
-      "status": "unreviewed",
+      "file": "src/kernel.rs",
+      "selector": "test:kernel::tests::side_bit_vec_word_boundary_seams_0_to_513",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "area": "interval",
+      "provenance": "crates/frost-interval/src/kernel.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Vec<(u32, Side)> reference model across every length 0..=513 including 63/64/65, 127/128/129, and 255/256/257 word seams",
+      "scenario": "SideBitVec bit-packing, push, get, and equality match Vec<(u32, Side)> model across word-boundary seams 0..=513",
+      "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "cfg": "cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-001",
@@ -225,24 +268,26 @@
     },
     {
       "id": "T-DOMAINS-008",
-      "file": "tests/domains.rs",
-      "selector": "test:f4_boundary_of_a_cut_is_total",
-      "status": "unreviewed",
+      "file": "src/domain.rs",
+      "selector": "test:domain::tests::f4_boundary_of_a_cut_is_total",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f4 boundary of a cut is total",
-      "seed": "unreviewed",
-      "target": "tests/domains.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "exhaustive round-trip over every RawCut in the u8 discrete domain",
+      "scenario": "Boundary-of-a-cut projection is total and lossless across every interior cut of u8",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-009",
@@ -1002,148 +1047,155 @@
     },
     {
       "id": "T-TEMPORAL_EXT-001",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_chrono.rs",
       "selector": "test:chrono_domains::naive_date_exhaustive_walk",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: chrono domains::naive date exhaustive walk",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_chrono.rs",
       "cfg": "cfg (feature = \"chrono-0_4\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-002",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_chrono.rs",
       "selector": "test:chrono_domains::naive_date_sets",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: chrono domains::naive date sets",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_chrono.rs",
       "cfg": "cfg (feature = \"chrono-0_4\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-003",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_chrono.rs",
       "selector": "test:chrono_domains::time_of_day_types_are_dense_and_bounded",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: chrono domains::time of day types are dense and bounded",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_chrono.rs",
       "cfg": "cfg (feature = \"chrono-0_4\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-004",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_jiff.rs",
       "selector": "test:jiff_domains::civil_date_exhaustive_walk",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: jiff domains::civil date exhaustive walk",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_jiff.rs",
       "cfg": "cfg (feature = \"jiff-0_2\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-005",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_jiff.rs",
       "selector": "test:jiff_domains::civil_time_and_instants",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: jiff domains::civil time and instants",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_jiff.rs",
       "cfg": "cfg (feature = \"jiff-0_2\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-006",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_time.rs",
       "selector": "test:time_domains::date_exhaustive_walk",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: time domains::date exhaustive walk",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_time.rs",
       "cfg": "cfg (feature = \"time-0_3\")",
       "cost": "unreviewed"
     },
     {
       "id": "T-TEMPORAL_EXT-007",
-      "file": "tests/temporal_ext.rs",
+      "file": "tests/temporal_time.rs",
       "selector": "test:time_domains::time_and_date_times",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
+      "area": "interval",
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: time domains::time and date times",
       "seed": "unreviewed",
-      "target": "tests/temporal_ext.rs",
+      "target": "tests/temporal_time.rs",
       "cfg": "cfg (feature = \"time-0_3\")",
       "cost": "unreviewed"
     },
@@ -1191,24 +1243,26 @@
     },
     {
       "id": "T-TREE-003",
-      "file": "tests/tree.rs",
-      "selector": "test:from_sorted_fills_every_node_to_half",
-      "status": "unreviewed",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::from_sorted_fills_every_node_to_half",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: from sorted fills every node to half",
-      "seed": "unreviewed",
-      "target": "tests/tree.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "BoundaryTree structural and capacity invariant checker for every bulk-loaded size 0..300",
+      "scenario": "Bulk-loading from sorted keys fills every non-root B+tree node to at least half capacity",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-TREE-004",
@@ -1275,66 +1329,74 @@
     },
     {
       "id": "T-TREE-007",
-      "file": "tests/tree.rs",
-      "selector": "test:rank_le_matches_model",
-      "status": "unreviewed",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::rank_le_matches_model",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: rank le matches model",
-      "seed": "unreviewed",
-      "target": "tests/tree.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "sorted slice partition_point over all probes 0..1600 against 500-key 4x4 tree",
+      "scenario": "Order-statistic rank_le matches sorted-vector model at every probe point",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-TREE-008",
-      "file": "tests/tree.rs",
-      "selector": "test:toggle_grows_and_shrinks_through_every_height",
-      "status": "unreviewed",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::toggle_grows_and_shrinks_through_every_height",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "ownership",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: toggle grows and shrinks through every height",
-      "seed": "unreviewed",
-      "target": "tests/tree.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "BTreeSet<u16> model, structural invariant check, and heap reclamation bound (< 10% of peak)",
+      "scenario": "Owning Box<Node> B+tree grows past height 5 and shrinks back to empty while reclaiming emptied nodes",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-TREE-009",
-      "file": "tests/tree.rs",
-      "selector": "test:toggle_sequence_matches_model",
-      "status": "unreviewed",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::toggle_sequence_matches_model",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: toggle sequence matches model",
-      "seed": "unreviewed",
-      "target": "tests/tree.rs",
-      "cfg": "none",
-      "cost": "unreviewed"
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "BTreeSet<u16> reference model checked after every single toggle and every rank_le probe across 2,000 proptest cases",
+      "scenario": "Random single-key toggle sequences on a 4x4 BoundaryTree preserve sorted-set semantics and tree invariants",
+      "seed": "proptest",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-027",
@@ -1377,6 +1439,241 @@
       "target": "tests/generic.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-051",
+      "file": "src/interval_set.rs",
+      "selector": "test:interval_set::tests::interval_set_phase_split_unwind_sweep",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "exhaustive per-step Ord/Eq/Clone/Drop panic injection verifying pre-commit vs post-commit membership, tree invariants, live counts, and zero double drops",
+      "scenario": "Phase-split unwind sweep on Discrete (MIN atomic starts_inside flip, MAX, split, merge, gap-fill) and Dense IntervalSet mutations",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-052",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::direct_replay_saved_boundary_tree_cc_seed",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "proptest 1.12.0 FileFailurePersistence::Direct with cases=0 executes saved BoundaryTree cc seed once (plus missing/corrupt controls execute 0)",
+      "scenario": "Deterministic Direct replay of saved BoundaryTree cc regression seed against BTreeSet model and non-vacuous negative controls",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-053",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::minimized_boundary_tree_regression_history",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "BTreeSet<u16> model and full structural check over the exact minimized BoundaryTree toggle history",
+      "scenario": "Replays the minimized BoundaryTree toggle sequence recorded alongside its persisted cc seed",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-054",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::phase_split_unwind_sweep_boundary_tree_4x4",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "exhaustive per-step Ord/Eq/Clone/Drop panic injection across 4x4 single toggle and joint toggle_pair scenarios verifying live counts and zero double drops",
+      "scenario": "Phase-split unwind sweep on 4x4 BoundaryTree covering splits, merges, rebalances, Merge3/Rebalance3, two-parent LCA, and root collapse",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-055",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::phase_split_unwind_sweep_boundary_tree_64x64",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "exhaustive per-step Ord/Eq/Clone/Drop panic injection at production 64x64 split/merge/rebalance seams verifying live counts and zero double drops",
+      "scenario": "Phase-split unwind sweep on production 64x64 BoundaryTree across 64->65 split, 32+32 merge collapse, and 32+64 rebalance seams",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-056",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::toggle_pair_matches_model_4x4_and_64x64_seams",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "BTreeSet<u16> model, height checks, and exact node-capacity invariant assertions across 4x4, 4x6, 64x64, cloned trees, and ZST () elements",
+      "scenario": "Joint two-path toggle_pair handles Merge3, Rebalance3, grandparent underflow, cloned branch capacities, ZST check, and production 64x64 split/merge seams",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-057",
+      "file": "src/tree.rs",
+      "selector": "test:tree::tests::toggle_pair_sequence_matches_model",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "BTreeSet<u16> model and full structural/capacity invariant check after every toggle_pair across 2,000 proptest cases",
+      "scenario": "Random joint two-path toggle_pair sequences on a 4x4 BoundaryTree agree with sorted-set semantics and B+tree invariants",
+      "seed": "proptest",
+      "target": "src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-TREE-010",
+      "file": "tests/tree.rs",
+      "selector": "test:direct_replay_saved_interval_set_cc_seed",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "proptest 1.12.0 FileFailurePersistence::Direct with cases=0 loads 2 persisted seeds overall, executes IntervalSet cc seed once, and executes 0 on missing/corrupt files",
+      "scenario": "Deterministic Direct replay of saved IntervalSet cc regression seed via public API with non-vacuous missing/corrupt controls",
+      "seed": "fixed",
+      "target": "tests/tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-TREE-011",
+      "file": "tests/tree.rs",
+      "selector": "test:minimized_interval_set_regression_history",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "BTreeSet<i64> model and freeze/thaw round-trip over the exact minimized IntervalSet operation sequence",
+      "scenario": "Replays the minimized IntervalSet insert/remove sequence recorded alongside its persisted cc seed",
+      "seed": "fixed",
+      "target": "tests/tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-TREE-012",
+      "file": "tests/tree.rs",
+      "selector": "test:public_interval_set_phase_split_unwind_sweep",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/decisions.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "public-API-only Ord/Eq/Clone/Drop unwind sweep checking contains, freeze/thaw parity, boundary_count, live counts, and zero double drops",
+      "scenario": "Public-API phase-split unwind sweep on Discrete and Dense IntervalSet verifying atomic pre/post-commit recovery",
+      "seed": "none",
+      "target": "tests/tree.rs",
+      "cfg": "none",
+      "cost": "bounded"
     }
   ]
 }

@@ -200,11 +200,14 @@ repository-wide changes, and everything from before the packages existed.
   a `std` requirement. Bare-metal library builds (`make embedded`) are the leak
   check for `core`/`alloc` profiles; a host `--no-default-features` test is not.
 - **CR-DEP-5.** The packaged source must build and test on its own.
-  `package.exclude` keeps verification and supplied evidence out of the
-  packaged file set. Nothing is published, and `cargo package` cannot resolve
-  unpublished path siblings, so `make package` copies the file set that
-  `cargo package --list` reports for each member into a fresh scratch workspace
-  and builds and tests it there with all features.
+  `package.exclude` keeps verification and fuzz harnesses (`verification/**`,
+  `fuzz/**`) and supplied evidence out of the packaged file set while retaining
+  required test regression files (including `frost-interval`'s saved
+  `tests/tree.proptest-regressions` `cc` seed records). Nothing is published,
+  and `cargo package` cannot resolve unpublished path siblings, so
+  `make package` checks each member's parsed `cargo package --list`, copies
+  that file set into a fresh scratch workspace, and builds and tests it there
+  with all features.
 - **CR-DEP-6.** In the workspace root manifest, set `resolver = "3"` explicitly;
   the resolver is a workspace-wide setting ([Cargo resolver
   versions][cargo-resolver]). Isolated verification and fuzz packages are listed
@@ -248,13 +251,27 @@ or is compiled out in each profile; it never fails because a feature is absent.
   structural `cfg` that the catalog discovers (section 6).
 - **CR-FEAT-3.** The matrix covers each feature alone and all together, not the
   powerset. A claim about a specific combination needs that combination run.
-- **CR-FEAT-4.** The facade forwards each feature to the package that owns its
-  code, under the same name, and every library package declares the features
-  of the workspace packages it depends on (`make feature-forwarding`).
-  `make profiles` and `make features` run once per library package, each in
-  its own Cargo invocation, so one package's features never reach another's
-  build; `make feature-isolation` asserts that the facade's no-`std` profiles
-  resolve the core package without `std`.
+- **CR-FEAT-4.** Feature forwarding follows two edge-checked rules enforced by
+  `make feature-forwarding`, with an explicit fixed-tier marker exemption on
+  both rules for registered empty tier markers (`alloc = []` on allocating
+  fixed-tier crates, plus `std = []` on `std`-only concurrent crates and
+  baseline `int-set = []` on `frost-collections-integer`):
+  1. **Facade (`frost-collections`):** Declares every non-default, non-fixed
+     feature of every internal library package under the same name, forwards it
+     explicitly (`dep/f` on unconditional dependencies; `dep/f` or `dep?/f` on
+     optional dependencies), and activates every optional workspace dependency.
+  2. **Internal library packages:** Explicitly forward every non-default,
+     non-fixed feature they declare to every direct workspace dependency that
+     also declares that non-fixed feature (rejecting no-op forwards).
+
+  `make profiles` and `make features` run once per library package, each in its
+  own Cargo invocation, so one package's features never reach another's build.
+  `make feature-isolation` audits every resolved package and feature across the
+  facade's normal dependency graph (`cargo tree -p frost-collections -e
+  normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked`) for core,
+  `alloc`, `int-set`, `interval`, temporal, adapter (`fst-0_4`, `roaring-0_12`),
+  and `--all-features` profiles, rejecting unrequested `std`/`alloc`,
+  unrequested adapters, and forbidden comparator or hard-excluded crates.
 
 ## 5. Public API coverage
 
@@ -407,10 +424,10 @@ isolated packages whose targets the tool also discovers.
 | `selector` | `test:<qualified-name>`, `macro:<qualified-template-name>`, `fuzz:fuzz_target`, `target`, `bench`, `fn:<name>`, or `literal:<text>`; the last two name benchmark source text, not executable names |
 | `status` | `curated` (semantics reviewed) or `unreviewed` (structural only) |
 | `kind` | `differential`, `exhaustive`, `property`, `regression`, `model`, `ownership`, `contract`, `benchmark`, `example`, `unreviewed` |
-| `tags` | Nonempty; each from the 28-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `integer`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `multimap-algebra`, `bimap-algebra`, `map-entry`, `iterator`, `ownership`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
+| `tags` | Nonempty; each from the 29-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `integer`, `interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `multimap-algebra`, `bimap-algebra`, `map-entry`, `iterator`, `ownership`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
 | `features` | An explicit array of the package's features, or `"inherit"` to take the target record's features |
 | `cfg` | The structural enclosing and item conditions the tool discovered, or `none`; must equal the discovered value |
-| `area` | `family`, `adaptive`, `integer`, `backends`, `adapters`, `concurrent`, `verification`, `support` |
+| `area` | `family`, `adaptive`, `integer`, `interval`, `backends`, `adapters`, `concurrent`, `verification`, `support` |
 | `provenance` | An existing path (first token), `review <note>`, or `discovery:scaffold`. The path names a file under the catalog's base if one exists there, and otherwise a file relative to the repository root. A contract's `source` paths resolve the same way |
 | `contracts` | Known contract IDs; a curated case must name at least one |
 | `oracle`, `scenario` | Nonempty; a curated case names a real oracle and scenario |
@@ -457,13 +474,13 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 464
-  discovered structural test and proof declarations and 483 case records (90
-  `curated`, 393 `unreviewed`): core 274 (83/191), integer 84 (6/78),
-  concurrent 30 (1/29), the facade 14 (0/14), interval 64 (0/64), the support
-  package 1 (0/1), and 16 (0/16) in the root catalog. There are 12 contracts
-  (core 8, integer 2, concurrent 1, support 1; none in the facade, interval, or
-  root catalog) and 922 benchmark names across seven targets in three
+- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 476
+  discovered structural test and proof declarations and 494 case records (106
+  `curated`, 388 `unreviewed`): core 274 (83/191), integer 84 (6/78),
+  concurrent 30 (1/29), the facade 15 (0/15), interval 74 (16/58), the support
+  package 1 (0/1), and 16 (0/16) in the root catalog. There are 14 contracts
+  (core 8, integer 2, concurrent 1, interval 2, support 1; none in the facade
+  or root catalog) and 922 benchmark names across seven targets in three
   per-package inventories (core 4/289, integer 2/617, concurrent 1/16), with
   every inventory entry
   `unreviewed`. Every contract has at least one curated case. Curating the

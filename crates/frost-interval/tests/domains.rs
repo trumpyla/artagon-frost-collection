@@ -197,19 +197,6 @@ fn f9_empty_interval_algebra() {
 }
 
 #[test]
-fn f4_boundary_of_a_cut_is_total() {
-    use frost_interval::kernel::RawCut;
-    assert_eq!(
-        <Discrete as Density<u64>>::boundary(Cut::Above(3)),
-        RawCut::At(4)
-    );
-    assert_eq!(
-        <Discrete as Density<u64>>::boundary(Cut::Above(u64::MAX)),
-        RawCut::AboveAll
-    );
-}
-
-#[test]
 fn f5_counts_use_rank() {
     let all = FrozenIntervalSet::<char>::all();
     // `count` uses `rank` once per interval. Frost forbids timing assertions in

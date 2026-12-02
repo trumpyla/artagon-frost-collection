@@ -17,6 +17,10 @@ use core::cmp::Ordering;
 
 /// A position on the boundary line. Same names as the edge cuts.
 /// Derived `Ord` is correct: one variant carries data.
+#[allow(
+    unreachable_pub,
+    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
+)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RawCut<B> {
     /// Below every boundary.
@@ -28,6 +32,10 @@ pub enum RawCut<B> {
 }
 
 /// Which side of a word a dense boundary sits on. `Below < Above`.
+#[allow(
+    unreachable_pub,
+    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
+)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
 pub enum Side {
@@ -38,13 +46,17 @@ pub enum Side {
 }
 
 /// A `(lower, upper)` pair of positions.
-pub type RawInterval<B> = (
+pub(crate) type RawInterval<B> = (
     RawCut<<B as Boundaries>::Owned>,
     RawCut<<B as Boundaries>::Owned>,
 );
 
 /// A sorted sequence of boundaries.
-pub trait Boundaries: Clone + PartialEq {
+#[allow(
+    unreachable_pub,
+    reason = "pub-in-priv trait used by sealed Density supertrait; module kernel is pub(crate)"
+)]
+pub trait Boundaries: Clone + Eq {
     /// An owned boundary.
     type Owned: Ord + Clone;
     /// A borrowed boundary.
@@ -113,11 +125,15 @@ impl<I: Ord + Clone> Boundaries for Vec<I> {
 
 /// Number of discrete boundaries at or below the word `x`.
 #[inline]
-pub fn segment_of<I: Ord>(bounds: &[I], x: &I) -> usize {
+pub(crate) fn segment_of<I: Ord>(bounds: &[I], x: &I) -> usize {
     bounds.partition_point(|b| b <= x)
 }
 
 /// Dense layout, struct-of-arrays: words plus one side bit per boundary.
+#[allow(
+    unreachable_pub,
+    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
+)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SideBitVec<I> {
     words: Vec<I>,
@@ -144,7 +160,7 @@ impl<I: Ord> SideBitVec<I> {
     /// Number of boundaries at or below `Below(x)`. It searches the words and
     /// reads a side bit only on a tie.
     #[inline]
-    pub fn segment_of(&self, x: &I) -> usize {
+    pub(crate) fn segment_of(&self, x: &I) -> usize {
         let p = self.words.partition_point(|b| b < x);
         if p < self.words.len() && self.words[p] == *x && self.side(p) == Side::Below {
             p + 1
@@ -199,28 +215,28 @@ impl<I: Ord + Clone> Boundaries for SideBitVec<I> {
 /// A toggle set: membership flips at each boundary. `starts_inside` is the
 /// state below the first boundary.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RawSet<B> {
+pub(crate) struct RawSet<B> {
     pub(crate) starts_inside: bool,
     pub(crate) bounds: B,
 }
 
 impl<B: Boundaries> RawSet<B> {
     /// The empty set.
-    pub fn empty() -> Self {
+    pub(crate) fn empty() -> Self {
         RawSet {
             starts_inside: false,
             bounds: B::with_capacity(0),
         }
     }
     /// The set of all words.
-    pub fn all() -> Self {
+    pub(crate) fn all() -> Self {
         RawSet {
             starts_inside: true,
             bounds: B::with_capacity(0),
         }
     }
     /// Builds from `(lower, upper)` position pairs in any order: sort, sweep.
-    pub fn from_spans(mut spans: Vec<RawInterval<B>>) -> Self {
+    pub(crate) fn from_spans(mut spans: Vec<RawInterval<B>>) -> Self {
         spans.retain(|(lo, hi)| lo < hi);
         spans.sort_unstable_by(|a, b| a.0.cmp(&b.0));
         let mut out = Self::empty();
@@ -256,24 +272,24 @@ impl<B: Boundaries> RawSet<B> {
 
     /// Membership of a value that lies in segment `segment`.
     #[inline]
-    pub fn inside(&self, segment: usize) -> bool {
+    pub(crate) fn inside(&self, segment: usize) -> bool {
         self.starts_inside ^ (segment & 1 == 1)
     }
     /// `true` if the set has no members.
-    pub fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         !self.starts_inside && self.bounds.is_empty()
     }
     /// `true` if every word is a member.
-    pub fn is_all(&self) -> bool {
+    pub(crate) fn is_all(&self) -> bool {
         self.starts_inside && self.bounds.is_empty()
     }
     /// The number of maximal disjoint intervals.
-    pub fn interval_count(&self) -> usize {
+    pub(crate) fn interval_count(&self) -> usize {
         (self.bounds.len() + usize::from(self.starts_inside)).div_ceil(2)
     }
     #[must_use]
     /// The complement. It flips the membership below the first boundary and keeps the boundaries.
-    pub fn complement(&self) -> Self {
+    pub(crate) fn complement(&self) -> Self {
         RawSet {
             starts_inside: !self.starts_inside,
             bounds: self.bounds.clone(),
@@ -285,12 +301,12 @@ impl<B: Boundaries> RawSet<B> {
     // once for each boundary layout.
     #[must_use]
     /// The union of `self` and `o`. One linear pass over both boundary lists.
-    pub fn union(&self, o: &Self) -> Self {
+    pub(crate) fn union(&self, o: &Self) -> Self {
         self.merge(o, |a, b| a | b)
     }
     #[must_use]
     /// The intersection of `self` and `o`. One linear pass over both boundary lists.
-    pub fn intersection(&self, o: &Self) -> Self {
+    pub(crate) fn intersection(&self, o: &Self) -> Self {
         self.merge(o, |a, b| a & b)
     }
     #[must_use]
@@ -299,12 +315,12 @@ impl<B: Boundaries> RawSet<B> {
         reason = "branch-free segment rule in the merge loop"
     )]
     /// The members of `self` that are not members of `o`. One linear pass over both boundary lists.
-    pub fn difference(&self, o: &Self) -> Self {
+    pub(crate) fn difference(&self, o: &Self) -> Self {
         self.merge(o, |a, b| a & !b)
     }
     #[must_use]
     /// The members of exactly one of `self` and `o`. One linear pass over both boundary lists.
-    pub fn symmetric_difference(&self, o: &Self) -> Self {
+    pub(crate) fn symmetric_difference(&self, o: &Self) -> Self {
         self.merge(o, |a, b| a ^ b)
     }
     /// Every position of `self` is in `o`. One pass, no allocation.
@@ -312,17 +328,17 @@ impl<B: Boundaries> RawSet<B> {
         clippy::needless_bitwise_bool,
         reason = "branch-free segment rule in the merge loop"
     )]
-    pub fn is_subset(&self, o: &Self) -> bool {
+    pub(crate) fn is_subset(&self, o: &Self) -> bool {
         !self.any_segment(o, |a, b| a & !b)
     }
     /// No position is in both. One pass, no allocation.
-    pub fn is_disjoint(&self, o: &Self) -> bool {
+    pub(crate) fn is_disjoint(&self, o: &Self) -> bool {
         !self.any_segment(o, |a, b| a & b)
     }
 
     /// One linear pass over both boundary sequences; `f` combines membership.
     #[must_use]
-    pub fn merge(&self, o: &Self, f: impl Fn(bool, bool) -> bool) -> Self {
+    pub(crate) fn merge(&self, o: &Self, f: impl Fn(bool, bool) -> bool) -> Self {
         let (ka, kb) = (&self.bounds, &o.bounds);
         let (la, lb) = (ka.len(), kb.len());
         let (mut ia, mut ib) = (self.starts_inside, o.starts_inside);
@@ -367,7 +383,7 @@ impl<B: Boundaries> RawSet<B> {
     }
 
     /// True if `f` holds on some non-empty segment. One pass, no allocation.
-    pub fn any_segment(&self, o: &Self, f: impl Fn(bool, bool) -> bool) -> bool {
+    pub(crate) fn any_segment(&self, o: &Self, f: impl Fn(bool, bool) -> bool) -> bool {
         let (ka, kb) = (&self.bounds, &o.bounds);
         let (la, lb) = (ka.len(), kb.len());
         let (mut ia, mut ib) = (self.starts_inside, o.starts_inside);
@@ -399,7 +415,7 @@ impl<B: Boundaries> RawSet<B> {
 /// A piecewise-constant map: `n` boundaries, `n + 1` segment values.
 /// Adjacent segments always differ.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RawMap<B, T> {
+pub(crate) struct RawMap<B, T> {
     pub(crate) bounds: B,
     pub(crate) vals: Vec<Option<T>>,
 }
@@ -442,7 +458,7 @@ impl<B: Boundaries, T: PartialEq> Builder<B, T> {
 
 impl<B: Boundaries, T> RawMap<B, T> {
     /// The empty map.
-    pub fn empty() -> Self {
+    pub(crate) fn empty() -> Self {
         RawMap {
             bounds: B::with_capacity(0),
             vals: vec![None],
@@ -454,19 +470,19 @@ impl<B: Boundaries, T> RawMap<B, T> {
     /// # Panics
     ///
     /// Panics if `segment` is greater than the number of boundaries.
-    pub fn value(&self, segment: usize) -> Option<&T> {
+    pub(crate) fn value(&self, segment: usize) -> Option<&T> {
         self.vals[segment].as_ref()
     }
     /// `true` if the map has no entries.
-    pub fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.bounds.is_empty() && self.vals[0].is_none()
     }
     /// The number of entries: segments with a value.
-    pub fn entry_count(&self) -> usize {
+    pub(crate) fn entry_count(&self) -> usize {
         self.vals.iter().filter(|v| v.is_some()).count()
     }
     /// The set of mapped positions.
-    pub fn key_set(&self) -> RawSet<B> {
+    pub(crate) fn key_set(&self) -> RawSet<B> {
         let mut bounds = B::with_capacity(self.bounds.len());
         let starts_inside = self.vals[0].is_some();
         let mut inside = starts_inside;
@@ -487,7 +503,7 @@ impl<B: Boundaries, T> RawMap<B, T> {
 impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
     /// Builds from `(lower, upper, value)` entries. Where entries overlap, the
     /// later entry wins. O(n log n): one sort and one sweep.
-    pub fn from_entries(
+    pub(crate) fn from_entries(
         entries: impl IntoIterator<Item = (RawCut<B::Owned>, RawCut<B::Owned>, T)>,
     ) -> Self {
         let mut values = Vec::new();
@@ -530,7 +546,7 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
     }
 
     /// A set as a map: every member maps to `value`.
-    pub fn from_set(set: &RawSet<B>, value: &T) -> Self {
+    pub(crate) fn from_set(set: &RawSet<B>, value: &T) -> Self {
         let mut inside = set.starts_inside;
         let mut out = Builder::<B, T>::new(inside.then(|| value.clone()), set.bounds.len());
         for i in 0..set.bounds.len() {
@@ -545,7 +561,7 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
         clippy::many_single_char_names,
         reason = "merge indices and operands, as in the kernel description"
     )]
-    pub fn merge_with<U, W: PartialEq>(
+    pub(crate) fn merge_with<U, W: PartialEq>(
         &self,
         o: &RawMap<B, U>,
         mut f: impl FnMut(Option<&T>, Option<&U>) -> Option<W>,
@@ -578,19 +594,19 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
 
     /// `o` on top of `self`: where both map a value, `o` wins.
     #[must_use]
-    pub fn overlay(&self, o: &Self) -> Self {
+    pub(crate) fn overlay(&self, o: &Self) -> Self {
         self.merge_with(o, |a, b| b.or(a).cloned())
     }
     /// Union with aggregation on overlap.
     #[must_use]
-    pub fn union_with(&self, o: &Self, mut f: impl FnMut(&T, &T) -> T) -> Self {
+    pub(crate) fn union_with(&self, o: &Self, mut f: impl FnMut(&T, &T) -> T) -> Self {
         self.merge_with(o, |a, b| match (a, b) {
             (Some(a), Some(b)) => Some(f(a, b)),
             (a, b) => a.or(b).cloned(),
         })
     }
     /// The part where both maps have a value, combined with `f`.
-    pub fn intersection_with<U, W: PartialEq>(
+    pub(crate) fn intersection_with<U, W: PartialEq>(
         &self,
         o: &RawMap<B, U>,
         mut f: impl FnMut(&T, &U) -> W,
@@ -599,23 +615,108 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
     }
     /// The entries cut down to `set`.
     #[must_use]
-    pub fn restrict(&self, set: &RawSet<B>) -> Self {
+    pub(crate) fn restrict(&self, set: &RawSet<B>) -> Self {
         self.merge_with(&RawMap::from_set(set, &()), |a, b| b.and(a).cloned())
     }
     /// The entries with `set` removed.
     #[must_use]
-    pub fn remove(&self, set: &RawSet<B>) -> Self {
+    pub(crate) fn remove(&self, set: &RawSet<B>) -> Self {
         self.merge_with(&RawMap::from_set(set, &()), |a, b| {
             if b.is_some() { None } else { a.cloned() }
         })
     }
 
     /// Maps every value; neighbors that become equal are coalesced.
-    pub fn map_values<W: PartialEq>(&self, mut f: impl FnMut(&T) -> W) -> RawMap<B, W> {
+    pub(crate) fn map_values<W: PartialEq>(&self, mut f: impl FnMut(&T) -> W) -> RawMap<B, W> {
         let mut out = Builder::<B, W>::new(self.vals[0].as_ref().map(&mut f), self.bounds.len());
         for i in 0..self.bounds.len() {
             out.push_ref(self.bounds.get(i), self.vals[i + 1].as_ref().map(&mut f));
         }
         out.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Verifies `SideBitVec` across every length `0..=513` (spanning all `u64`
+    /// word seams at 63/64/65, 127/128/129, 255/256/257, 511/512/513), checking
+    /// side-bit round-trip, `segment_of` tie-breaking, and `PartialEq` parity.
+    #[test]
+    fn side_bit_vec_word_boundary_seams_0_to_513() {
+        for n in 0usize..=513 {
+            let mut sb = SideBitVec::<u32>::with_capacity(n);
+            let mut model: Vec<(u32, Side)> = Vec::with_capacity(n);
+            for i in 0..n {
+                // Use distinct words with alternating and seam-crossing sides,
+                // plus paired `(w, Below)` / `(w, Above)` ties every 7 entries.
+                let (word, side) = if i % 7 == 5 && i + 1 < n {
+                    let w = u32::try_from(i * 2).unwrap();
+                    (w, Side::Below)
+                } else if i % 7 == 6 {
+                    let w = u32::try_from((i - 1) * 2).unwrap();
+                    (w, Side::Above)
+                } else {
+                    let w = u32::try_from(i * 2).unwrap();
+                    let s = if (i ^ (i >> 6)) & 1 == 1 {
+                        Side::Above
+                    } else {
+                        Side::Below
+                    };
+                    (w, s)
+                };
+                sb.push((word, side));
+                model.push((word, side));
+            }
+            assert_eq!(sb.len(), n);
+            assert_eq!(sb.sides.len(), n.div_ceil(64));
+            for (i, &(w, s)) in model.iter().enumerate() {
+                assert_eq!(sb.get(i), (&w, s), "mismatch at n={n}, i={i}");
+            }
+            // Spot-check every seam and representative interior probes against linear oracle.
+            let mut probes = vec![0u32, 1];
+            for idx in [
+                0usize,
+                1,
+                62,
+                63,
+                64,
+                65,
+                127,
+                128,
+                129,
+                255,
+                256,
+                257,
+                511,
+                512,
+                n.saturating_sub(1),
+            ] {
+                if idx < n {
+                    let w = model[idx].0;
+                    probes.push(w.saturating_sub(1));
+                    probes.push(w);
+                    probes.push(w + 1);
+                }
+            }
+            for probe in probes {
+                let want = model
+                    .iter()
+                    .filter(|&&(w, s)| w < probe || (w == probe && s == Side::Below))
+                    .count();
+                assert_eq!(
+                    sb.segment_of(&probe),
+                    want,
+                    "segment_of mismatch at n={n}, probe={probe}"
+                );
+            }
+            // Rebuilding via `push_ref` yields an identical `SideBitVec`.
+            let mut copy = SideBitVec::<u32>::with_capacity(n);
+            for i in 0..n {
+                copy.push_ref(sb.get(i));
+            }
+            assert_eq!(sb, copy);
+        }
     }
 }

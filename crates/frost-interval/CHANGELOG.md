@@ -21,3 +21,18 @@ Changes to this package.
   is empty. It used to report non-empty and compare unequal to `empty()`.
 - The `chrono` floor is 0.4.42 and the `time` floor is 0.3.38, the oldest
   releases with the APIs this package uses.
+- Manifest packaging sets `exclude = ["verification/**"]`, keeping
+  `tests/tree.proptest-regressions` packaged while excluding verification
+  metadata.
+- Pinned `proptest = "=1.12.0"` and added deterministic `FileFailurePersistence::Direct`
+  replay tests (`cases: 0`) for both persisted `cc` seeds alongside minimized
+  regression histories.
+- Split temporal integration tests into isolated feature-gated targets
+  (`temporal_chrono`, `temporal_jiff`, `temporal_time`).
+- Made internal `kernel` and `tree` modules crate-private (`pub(crate)`) and
+  sealed internal `Density` storage hooks, keeping the public interval types
+  and domain traits intact.
+- Replaced the arena-backed `BoundaryTree` with a safe (`#![forbid(unsafe_code)]`)
+  two-phase deferred-`Drop` owning `Box<Node>` B+tree with joint two-path
+  `toggle_pair` and phase-split unwind safety sweeps across `Ord`, `Eq`,
+  `Clone`, and `Drop`.

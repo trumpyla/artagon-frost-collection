@@ -2,14 +2,14 @@
 //! stored as sorted boundaries of words.
 //!
 //! This type is a thin typed wrapper. It converts cuts of `V` to boundaries
-//! and calls the domain-free kernel [`RawSet`]. The domain is type-level, so
-//! the set stores only the kernel and `PhantomData<V>`. Complement is relative
+//! and calls the crate-private domain-free set kernel. The domain is type-level,
+//! so the set stores only the kernel and `PhantomData<V>`. Complement is relative
 //! to the declared domain.
 
 use crate::cut::Cut;
 use crate::domain::{
-    BoundariesOf, CoverPreserving, CyclicDomain, Density, DiscreteDomain, Extrema, MachineWord,
-    OrderedDomain, OrderedDomainExt, Ranked,
+    BoundariesOf, CoverPreserving, CyclicDomain, DiscreteDomain, Extrema, MachineWord,
+    OrderedDomain, OrderedDomainExt, Ranked, sealed,
 };
 use crate::interval::{Interval, IntoInterval};
 use crate::kernel::{Boundaries, RawSet};
@@ -35,7 +35,7 @@ impl<V: OrderedDomain> PartialEq for FrozenIntervalSet<V> {
         self.raw == o.raw
     }
 }
-impl<V: OrderedDomain> Eq for FrozenIntervalSet<V> where BoundariesOf<V>: Eq {}
+impl<V: OrderedDomain> Eq for FrozenIntervalSet<V> {}
 impl<V: OrderedDomain + core::fmt::Debug> core::fmt::Debug for FrozenIntervalSet<V> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_set().entries(self.intervals()).finish()
@@ -73,8 +73,8 @@ impl<V: OrderedDomain> FrozenIntervalSet<V> {
             .map(|r| {
                 let (lo, hi) = r.into_interval().into_cuts();
                 (
-                    <V::Density as Density<V>>::boundary(lo),
-                    <V::Density as Density<V>>::boundary(hi),
+                    <V::Density as sealed::Density<V>>::boundary(lo),
+                    <V::Density as sealed::Density<V>>::boundary(hi),
                 )
             })
             .collect();
@@ -85,7 +85,10 @@ impl<V: OrderedDomain> FrozenIntervalSet<V> {
     /// `true` if `x` is a member. One binary search over the boundaries.
     pub fn contains(&self, x: &V) -> bool {
         self.raw
-            .inside(<V::Density as Density<V>>::segment_of(&self.raw.bounds, x))
+            .inside(<V::Density as sealed::Density<V>>::segment_of(
+                &self.raw.bounds,
+                x,
+            ))
     }
 
     /// Complement within the declared domain `V`.
@@ -157,7 +160,8 @@ impl<V: OrderedDomain> FrozenIntervalSet<V> {
     }
 
     fn cuts(&self) -> impl Iterator<Item = Cut<V>> + '_ {
-        (0..self.raw.bounds.len()).map(|i| <V::Density as Density<V>>::cut(self.raw.bounds.get(i)))
+        (0..self.raw.bounds.len())
+            .map(|i| <V::Density as sealed::Density<V>>::cut(self.raw.bounds.get(i)))
     }
 
     /// Canonical intervals in order. Domain edges appear as `BelowAll`/`AboveAll`.

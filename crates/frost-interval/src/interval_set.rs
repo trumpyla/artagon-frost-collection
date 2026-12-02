@@ -1,24 +1,24 @@
 //! `IntervalSet<V>`: a mutable set of values of an [`OrderedDomain`].
 //!
 //! It is the mutable counterpart of [`FrozenIntervalSet`]. It stores the same
-//! canonical boundaries, but in a [`BoundaryTree`](crate::tree::BoundaryTree),
-//! so one insert or remove costs O(log n) instead of a rebuild. Like the
-//! frozen set, it is a thin typed wrapper over a domain-free kernel.
+//! canonical boundaries in a crate-private B+tree, so one insert or remove
+//! costs `O(log n)` instead of a rebuild. Like the frozen set, it is a thin
+//! typed wrapper over a domain-free kernel.
 //!
-//! Insert and remove of one value are two toggles: the value `v` is the
-//! interval `[Below(v), Above(v))`, and the symmetric difference with an
-//! interval toggles its two cuts. The result is canonical with no extra step:
-//! adjacent intervals join, and a removed value splits its interval.
+//! Insert and remove of one value toggle the two cuts of `{v}` atomically:
+//! Phase 1 plans both paths (all `Ord`/`Eq`/`Clone` calls and buffer
+//! allocations) before Phase 2 commits both cuts and defers dropping displaced
+//! boundaries until all tree invariants and flags are updated.
 
 use crate::cut::Cut;
-use crate::domain::{BoundariesOf, Density, OrderedDomain};
+use crate::domain::{BoundariesOf, OrderedDomain, sealed};
 use crate::kernel::Boundaries;
 use crate::set::FrozenIntervalSet;
 use crate::tree::RawTreeSet;
 use core::marker::PhantomData;
 
 /// The owned boundary type of a domain: its word, or its word and a side bit.
-pub type BoundaryOf<V> = <BoundariesOf<V> as Boundaries>::Owned;
+pub(crate) type BoundaryOf<V> = <BoundariesOf<V> as Boundaries>::Owned;
 
 /// A mutable set of values of a totally ordered domain, stored as disjoint intervals.
 ///
@@ -45,9 +45,11 @@ impl<V: OrderedDomain> Default for IntervalSet<V> {
 impl<V: OrderedDomain> PartialEq for IntervalSet<V> {
     fn eq(&self, o: &Self) -> bool {
         self.raw.starts_inside == o.raw.starts_inside
+            && self.raw.tree.len() == o.raw.tree.len()
             && self.raw.tree.to_vec() == o.raw.tree.to_vec()
     }
 }
+impl<V: OrderedDomain> Eq for IntervalSet<V> {}
 impl<V: OrderedDomain + core::fmt::Debug> core::fmt::Debug for IntervalSet<V> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         self.freeze().fmt(f)
@@ -73,10 +75,11 @@ impl<V: OrderedDomain> IntervalSet<V> {
     /// One descent of the tree.
     #[inline]
     pub fn contains(&self, x: &V) -> bool {
-        self.raw.inside(<V::Density as Density<V>>::tree_segment_of(
-            &self.raw.tree,
-            x,
-        ))
+        self.raw
+            .inside(<V::Density as sealed::Density<V>>::tree_segment_of(
+                &self.raw.tree,
+                x,
+            ))
     }
 
     /// Adds `v`. Returns `false` if it was already a member.
@@ -97,12 +100,12 @@ impl<V: OrderedDomain> IntervalSet<V> {
         true
     }
 
-    /// Symmetric difference with `{v}`: toggles the cuts below and above `v`.
+    /// Symmetric difference with `{v}`: toggles the cuts below and above `v`
+    /// atomically via a joint 2-phase deferred-`Drop` commit.
     fn toggle_value(&mut self, v: V) {
-        let below = <V::Density as Density<V>>::boundary(Cut::Below(v.clone()).canonical());
-        let above = <V::Density as Density<V>>::boundary(Cut::Above(v).canonical());
-        self.raw.toggle(below);
-        self.raw.toggle(above);
+        let below = <V::Density as sealed::Density<V>>::boundary(Cut::Below(v.clone()).canonical());
+        let above = <V::Density as sealed::Density<V>>::boundary(Cut::Above(v).canonical());
+        self.raw.toggle_pair(below, above);
     }
 
     /// The complement in the declared domain, in O(1).
@@ -137,6 +140,11 @@ impl<V: OrderedDomain> IntervalSet<V> {
     pub fn freeze(&self) -> FrozenIntervalSet<V> {
         FrozenIntervalSet::from_raw(self.raw.to_raw_set())
     }
+
+    #[cfg(test)]
+    pub(crate) fn check_invariants(&self) {
+        self.raw.tree.check();
+    }
 }
 
 impl<V: OrderedDomain> From<&FrozenIntervalSet<V>> for IntervalSet<V> {
@@ -166,5 +174,391 @@ impl<V: OrderedDomain> FromIterator<V> for IntervalSet<V> {
         let mut s = Self::empty();
         s.extend(it);
         s
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    extern crate std;
+
+    use super::*;
+    use crate::domain::{Dense, Discrete, DiscreteDomain, Domain};
+    use alloc::vec::Vec;
+    use core::cmp::Ordering;
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    use std::rc::Rc;
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Hook {
+        Ord,
+        Eq,
+        Clone,
+        Drop,
+    }
+
+    #[derive(Debug, Default)]
+    struct State {
+        armed: Option<(Hook, usize)>,
+        counts: [usize; 4],
+        fired: [usize; 4],
+        next_id: u64,
+        drops: BTreeMap<u64, usize>,
+        live: usize,
+        double_drops: usize,
+    }
+
+    #[derive(Clone, Debug, Default)]
+    struct Tracker(Rc<RefCell<State>>);
+
+    impl Tracker {
+        fn new_word(&self, v: u16) -> TrackedWord {
+            let mut st = self.0.borrow_mut();
+            let id = st.next_id;
+            st.next_id += 1;
+            st.drops.insert(id, 0);
+            st.live += 1;
+            TrackedWord {
+                v,
+                id,
+                tracker: self.clone(),
+            }
+        }
+        fn reset_counts(&self) {
+            let mut st = self.0.borrow_mut();
+            st.armed = None;
+            st.counts = [0; 4];
+        }
+        fn arm(&self, hook: Hook, step: usize) {
+            let mut st = self.0.borrow_mut();
+            st.counts = [0; 4];
+            st.armed = Some((hook, step));
+        }
+        fn disarm(&self) {
+            self.0.borrow_mut().armed = None;
+        }
+        fn hit(&self, hook: Hook) -> bool {
+            let mut st = self.0.borrow_mut();
+            st.counts[hook as usize] += 1;
+            let c = st.counts[hook as usize];
+            if st.armed == Some((hook, c)) {
+                st.armed = None;
+                st.fired[hook as usize] += 1;
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    struct TrackedWord {
+        v: u16,
+        id: u64,
+        tracker: Tracker,
+    }
+
+    impl Clone for TrackedWord {
+        fn clone(&self) -> Self {
+            assert!(!self.tracker.hit(Hook::Clone), "word Clone panic");
+            self.tracker.new_word(self.v)
+        }
+    }
+    impl PartialEq for TrackedWord {
+        fn eq(&self, other: &Self) -> bool {
+            assert!(!self.tracker.hit(Hook::Eq), "word Eq panic");
+            self.v == other.v
+        }
+    }
+    impl Eq for TrackedWord {}
+    impl PartialOrd for TrackedWord {
+        fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+            Some(self.cmp(other))
+        }
+    }
+    impl Ord for TrackedWord {
+        fn cmp(&self, other: &Self) -> Ordering {
+            assert!(!self.tracker.hit(Hook::Ord), "word Ord panic");
+            self.v.cmp(&other.v)
+        }
+    }
+    impl Drop for TrackedWord {
+        fn drop(&mut self) {
+            let panic_now = {
+                let mut st = self.tracker.0.borrow_mut();
+                let e = st.drops.entry(self.id).or_insert(0);
+                *e += 1;
+                if *e > 1 {
+                    st.double_drops += 1;
+                }
+                st.live -= 1;
+                st.counts[Hook::Drop as usize] += 1;
+                let c = st.counts[Hook::Drop as usize];
+                if st.armed == Some((Hook::Drop, c)) && !std::thread::panicking() {
+                    st.armed = None;
+                    st.fired[Hook::Drop as usize] += 1;
+                    true
+                } else {
+                    false
+                }
+            };
+            assert!(!panic_now, "word Drop panic");
+        }
+    }
+
+    std::thread_local! {
+        static ACTIVE_TRACKER: RefCell<Option<Tracker>> = const { RefCell::new(None) };
+    }
+
+    fn current_tracker() -> Tracker {
+        ACTIVE_TRACKER.with(|cell| cell.borrow().clone().expect("active tracker"))
+    }
+
+    /// Bounded discrete domain `[0..=511]` whose `Word` is `TrackedWord`, so
+    /// every `Ord`/`Eq`/`Clone`/`Drop` inside `IntervalSet` is observed.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct TrackedDisc(u16);
+
+    impl Domain for TrackedDisc {}
+    impl OrderedDomain for TrackedDisc {
+        type Density = Discrete;
+        type Word = TrackedWord;
+        const MIN: Option<Self> = Some(TrackedDisc(0));
+        const MAX: Option<Self> = Some(TrackedDisc(511));
+        fn encode(&self) -> TrackedWord {
+            current_tracker().new_word(self.0)
+        }
+        fn decode(word: &TrackedWord) -> Option<Self> {
+            (word.v <= 511).then_some(TrackedDisc(word.v))
+        }
+    }
+    impl DiscreteDomain for TrackedDisc {
+        fn succ(&self) -> Option<Self> {
+            (self.0 < 511).then_some(TrackedDisc(self.0 + 1))
+        }
+        fn pred(&self) -> Option<Self> {
+            self.0.checked_sub(1).map(TrackedDisc)
+        }
+    }
+
+    /// Unbounded dense domain whose `Word = Self = TrackedWord` (`identity_encoding!`).
+    impl Domain for TrackedWord {}
+    impl OrderedDomain for TrackedWord {
+        type Density = Dense;
+        type Word = Self;
+        fn encode(&self) -> Self {
+            self.clone()
+        }
+        fn decode(word: &Self) -> Option<Self> {
+            Some(word.clone())
+        }
+        fn into_word(self) -> Self {
+            self
+        }
+        fn with_word<R>(&self, f: impl FnOnce(&Self) -> R) -> R {
+            f(self)
+        }
+    }
+
+    fn disc_members(set: &IntervalSet<TrackedDisc>) -> Vec<u16> {
+        (0..=511u16)
+            .filter(|&v| set.contains(&TrackedDisc(v)))
+            .collect()
+    }
+
+    fn sweep_discrete_interval_set(tracker: &Tracker) {
+        // 33 isolated even points {2, 4, ..., 66} -> 66 boundaries (2 leaves across the 64 seam).
+        let init_vals: Vec<u16> = (1..=33u16).map(|k| k * 2).collect();
+        let ops: [(bool, u16, bool); 6] = [
+            (true, 0, false),   // MIN: flips starts_inside + adds boundary 1 atomically
+            (true, 511, false), // MAX: single boundary 511
+            (true, 100, false), // interior insert crossing 66 -> 68 boundaries
+            (false, 2, true),   // interior delete crossing 66 -> 64 leaf merge/rebalance + Drops
+            (true, 3, true), // fills gap between 2 and 4, removing boundaries 3 & 4 (deferred Drop!)
+            (false, 66, true), // deletes last isolated point, removing boundaries 66 & 67
+        ];
+
+        for &(is_insert, val, expect_post_drop) in &ops {
+            let build = || {
+                tracker.disarm();
+                let mut s = IntervalSet::<TrackedDisc>::empty();
+                for &v in &init_vals {
+                    s.insert(TrackedDisc(v));
+                }
+                s
+            };
+            let mut base = build();
+            let pre = disc_members(&base);
+            tracker.reset_counts();
+            if is_insert {
+                base.insert(TrackedDisc(val));
+            } else {
+                base.remove(&TrackedDisc(val));
+            }
+            let counts = tracker.0.borrow().counts;
+            let post_live = tracker.0.borrow().live;
+            base.check_invariants();
+            let post = disc_members(&base);
+            drop(base);
+            assert_eq!(tracker.0.borrow().live, 0);
+            assert_eq!(tracker.0.borrow().double_drops, 0);
+
+            for hook in [Hook::Ord, Hook::Eq, Hook::Clone] {
+                for step in 1..=counts[hook as usize] {
+                    let mut s = build();
+                    let pre_live = tracker.0.borrow().live;
+                    tracker.arm(hook, step);
+                    let res = catch_unwind(AssertUnwindSafe(|| {
+                        if is_insert {
+                            s.insert(TrackedDisc(val));
+                        } else {
+                            s.remove(&TrackedDisc(val));
+                        }
+                    }));
+                    tracker.disarm();
+                    assert!(res.is_err());
+                    s.check_invariants();
+                    assert_eq!(disc_members(&s), pre);
+                    assert_eq!(tracker.0.borrow().live, pre_live);
+                    assert_eq!(tracker.0.borrow().double_drops, 0);
+                    drop(s);
+                    assert_eq!(tracker.0.borrow().live, 0);
+                }
+            }
+
+            let mut saw_post_commit_drop = false;
+            for step in 1..=counts[Hook::Drop as usize] {
+                let mut s = build();
+                let pre_live = tracker.0.borrow().live;
+                tracker.arm(Hook::Drop, step);
+                let res = catch_unwind(AssertUnwindSafe(|| {
+                    if is_insert {
+                        s.insert(TrackedDisc(val));
+                    } else {
+                        s.remove(&TrackedDisc(val));
+                    }
+                }));
+                tracker.disarm();
+                assert!(res.is_err());
+                s.check_invariants();
+                let actual = disc_members(&s);
+                if actual == post {
+                    saw_post_commit_drop = true;
+                    assert_eq!(tracker.0.borrow().live, post_live);
+                } else {
+                    assert_eq!(actual, pre, "Drop step {step} left half-mutated set!");
+                    assert_eq!(tracker.0.borrow().live, pre_live);
+                }
+                assert_eq!(tracker.0.borrow().double_drops, 0);
+                drop(s);
+                assert_eq!(tracker.0.borrow().live, 0);
+            }
+            if expect_post_drop {
+                assert!(
+                    saw_post_commit_drop,
+                    "expected deferred post-commit Drop panic on op=({is_insert}, {val})"
+                );
+            }
+        }
+    }
+
+    fn sweep_dense_interval_set(tracker: &Tracker) {
+        let build_dense = || {
+            tracker.disarm();
+            let mut s = IntervalSet::<TrackedWord>::empty();
+            for k in 0..33u16 {
+                s.insert(tracker.new_word(k * 2));
+            }
+            s
+        };
+        let dense_members = |s: &IntervalSet<TrackedWord>| -> Vec<u16> {
+            tracker.disarm();
+            (0..=70u16)
+                .filter(|&v| s.contains(&tracker.new_word(v)))
+                .collect()
+        };
+        for &(is_insert, val) in &[(true, 33u16), (false, 0u16), (false, 64u16)] {
+            let mut base = build_dense();
+            let pre = dense_members(&base);
+            let probe = tracker.new_word(val);
+            tracker.reset_counts();
+            if is_insert {
+                base.insert(probe);
+            } else {
+                base.remove(&probe);
+                drop(probe);
+            }
+            let counts = tracker.0.borrow().counts;
+            let post_live = tracker.0.borrow().live;
+            base.check_invariants();
+            let post = dense_members(&base);
+            drop(base);
+            assert_eq!(tracker.0.borrow().live, 0);
+
+            for hook in [Hook::Ord, Hook::Eq, Hook::Clone] {
+                for step in 1..=counts[hook as usize] {
+                    let mut s = build_dense();
+                    let pre_live = tracker.0.borrow().live;
+                    let arg = tracker.new_word(val);
+                    tracker.arm(hook, step);
+                    let res = catch_unwind(AssertUnwindSafe(|| {
+                        if is_insert {
+                            s.insert(arg);
+                        } else {
+                            s.remove(&arg);
+                        }
+                    }));
+                    tracker.disarm();
+                    assert!(res.is_err());
+                    s.check_invariants();
+                    assert_eq!(dense_members(&s), pre);
+                    assert_eq!(tracker.0.borrow().live, pre_live);
+                    assert_eq!(tracker.0.borrow().double_drops, 0);
+                    drop(s);
+                    assert_eq!(tracker.0.borrow().live, 0);
+                }
+            }
+            for step in 1..=counts[Hook::Drop as usize] {
+                let mut s = build_dense();
+                let arg = tracker.new_word(val);
+                tracker.arm(Hook::Drop, step);
+                let res = catch_unwind(AssertUnwindSafe(|| {
+                    if is_insert {
+                        s.insert(arg);
+                    } else {
+                        s.remove(&arg);
+                        drop(arg);
+                    }
+                }));
+                tracker.disarm();
+                assert!(res.is_err());
+                s.check_invariants();
+                assert_eq!(dense_members(&s), post);
+                assert_eq!(tracker.0.borrow().live, post_live);
+                assert_eq!(tracker.0.borrow().double_drops, 0);
+                drop(s);
+                assert_eq!(tracker.0.borrow().live, 0);
+            }
+        }
+    }
+
+    /// End-to-end phase-split unwind sweep on `IntervalSet` covering both
+    /// `Discrete` (with `MIN` atomic `starts_inside` flip, `MAX`, and 64-key
+    /// leaf split/merge/rebalance) and `Dense` (`identity_encoding!`) domains.
+    #[test]
+    fn interval_set_phase_split_unwind_sweep() {
+        let tracker = Tracker::default();
+        ACTIVE_TRACKER.with(|c| *c.borrow_mut() = Some(tracker.clone()));
+
+        sweep_discrete_interval_set(&tracker);
+        sweep_dense_interval_set(&tracker);
+
+        let fired = tracker.0.borrow().fired;
+        assert!(fired[Hook::Ord as usize] > 0);
+        assert!(fired[Hook::Eq as usize] > 0);
+        assert!(fired[Hook::Clone as usize] > 0);
+        assert!(fired[Hook::Drop as usize] > 0);
+        ACTIVE_TRACKER.with(|c| *c.borrow_mut() = None);
     }
 }

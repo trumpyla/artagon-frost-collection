@@ -18,8 +18,12 @@ setup() {
   touch "$frost_fixture/Cargo.toml" "$frost_fixture/Cargo.lock" \
     "$frost_fixture/rust-toolchain.toml" "$frost_fixture/crates/member dir/Cargo.toml" \
     "$frost_fixture/crates/member dir/src/lib.rs" "$frost_fixture/crates/member dir/unlisted.txt"
-  export FROST_TEST_TREE='frost-collections-core v0.4.0 (/work/core) []'
+  export FROST_TEST_TREE=
+  export FROST_TEST_TREE_INJECT=
+  export FROST_TEST_TREE_INJECT_PROFILE=
   export FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs'
+  export FROST_TEST_PACKAGE_FILES_INTERVAL=
+  export FROST_TEST_LLVM_COV_VERSION='0.9.1'
   export FROST_TEST_METADATA='{"target_directory":"build area","packages":[{
     "name":"frost-collections","version":"0.4.0",
     "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
@@ -46,10 +50,121 @@ if [[ $1 == metadata ]]; then
   printf '%s\n' "$FROST_TEST_METADATA"
 fi
 if [[ $1 == package ]]; then
-  printf '%s\n' "$FROST_TEST_PACKAGE_FILES"
+  pkg_name=
+  prev=
+  for argument in "$@"; do
+    if [[ $prev == -p ]]; then
+      pkg_name=$argument
+      break
+    fi
+    prev=$argument
+  done
+  if [[ $pkg_name == frost-interval && -n ${FROST_TEST_PACKAGE_FILES_INTERVAL:-} ]]; then
+    printf '%s\n' "$FROST_TEST_PACKAGE_FILES_INTERVAL"
+  else
+    printf '%s\n' "$FROST_TEST_PACKAGE_FILES"
+  fi
 fi
 if [[ $1 == tree ]]; then
-  printf '%s\n' "$FROST_TEST_TREE"
+  if [[ -n ${FROST_TEST_TREE:-} ]]; then
+    printf '%s\n' "$FROST_TEST_TREE"
+  else
+    profile='bare'
+    prev=
+    for argument in "$@"; do
+      if [[ $argument == --all-features ]]; then
+        profile='all'
+      elif [[ $prev == --features ]]; then
+        profile=$argument
+      fi
+      prev=$argument
+    done
+    case "$profile" in
+      bare)
+        printf 'frost-collections v0.4.0 (/work/facade) []\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) []\n'
+        ;;
+      alloc)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        ;;
+      int-set)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,int-set]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc,int-set]\n'
+        printf 'frost-collections-integer v0.4.0 (/work/int) []\n'
+        printf 'roaring v0.12.0 []\n'
+        printf 'fearless_simd v1.2.0 [libm]\n'
+        printf 'libm v0.2.16 [arch,default]\n'
+        ;;
+      interval)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) []\n'
+        ;;
+      chrono-0_4)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,chrono-0_4,interval]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) [chrono-0_4]\n'
+        printf 'chrono v0.4.45 []\n'
+        printf 'num-traits v0.2.19 []\n'
+        ;;
+      jiff-0_2)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval,jiff-0_2]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) [jiff-0_2]\n'
+        printf 'jiff v0.2.46 []\n'
+        printf 'jiff-core v0.1.8 []\n'
+        ;;
+      time-0_3)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval,time-0_3]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) [time-0_3]\n'
+        printf 'time v0.3.55 []\n'
+        printf 'deranged v0.5.9 [default]\n'
+        printf 'num-conv v0.2.2 []\n'
+        printf 'powerfmt v0.2.1 []\n'
+        printf 'time-core v0.1.9 []\n'
+        ;;
+      fst-0_4)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,fst-0_4,std]\n'
+        printf 'frost-collections-concurrent v0.4.0 (/work/conc) []\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc,fst-0_4,std]\n'
+        printf 'fst v0.4.7 [default]\n'
+        ;;
+      roaring-0_12)
+        printf 'frost-collections v0.4.0 (/work/facade) [alloc,roaring-0_12,std]\n'
+        printf 'frost-collections-concurrent v0.4.0 (/work/conc) []\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc,roaring-0_12,std]\n'
+        printf 'roaring v0.12.0 [std]\n'
+        ;;
+      all)
+        printf 'frost-collections v0.4.0 (/work/facade) [all]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [all] (*)\n'
+        printf 'frost-collections-integer v0.4.0 (/work/int) [std]\n'
+        printf 'frost-collections-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) [chrono-0_4,jiff-0_2,std,time-0_3]\n'
+        ;;
+    esac
+    if [[ -n ${FROST_TEST_TREE_INJECT:-} ]]; then
+      if [[ -z ${FROST_TEST_TREE_INJECT_PROFILE:-} || $profile == "$FROST_TEST_TREE_INJECT_PROFILE" ]]; then
+        printf '%s\n' "$FROST_TEST_TREE_INJECT"
+      fi
+    fi
+  fi
+fi
+if [[ $1 == llvm-cov ]]; then
+  if [[ ${2:-} == --version ]]; then
+    printf 'cargo-llvm-cov %s\n' "${FROST_TEST_LLVM_COV_VERSION:-0.9.1}"
+  else
+    prev=
+    for argument in "$@"; do
+      if [[ $prev == --output-path ]]; then
+        printf '{"data":[{"totals":{"lines":{"percent":80.0},"functions":{"percent":75.0},"regions":{"percent":80.0}}}]}\n' >"$argument"
+        break
+      fi
+      prev=$argument
+    done
+  fi
 fi
 for argument in "$@"; do
   if [[ $argument == test ]]; then
@@ -277,47 +392,334 @@ STUB
   [ "$status" -eq 0 ]
 }
 
-@test "feature isolation passes when the core package resolves without std" {
+setup_interval_package_fixture() {
+  mkdir -p "$frost_fixture/crates/frost-interval/src" "$frost_fixture/crates/frost-interval/tests"
+  touch "$frost_fixture/crates/frost-interval/Cargo.toml" \
+    "$frost_fixture/crates/frost-interval/src/lib.rs"
+  cat >"$frost_fixture/crates/frost-interval/tests/tree.proptest-regressions" <<'SEEDS'
+# Saved regression seeds
+cc 3ee2eaf488b0dac804b2cc740f19e549ab097448a04cf47ed6e84906d2b2212c # seed 1
+cc 12bf46a0325465dfa2a19da46588c249f92b1da24538a9b5e01eb3197852abe4 # seed 2
+SEEDS
+  export FROST_TEST_METADATA='{"target_directory":"build area","packages":[
+    {"name":"frost-collections","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+     "features":{"default":["std"],"alloc":[],"std":[]},
+     "targets":[{"name":"frost","kind":["lib"]}]},
+    {"name":"frost-interval","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-interval/Cargo.toml",
+     "features":{"default":["std"],"alloc":[],"std":[]},
+     "targets":[{"name":"frost_interval","kind":["lib"]}]}
+  ]}'
+  export FROST_TEST_PACKAGE_FILES_INTERVAL=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs\ntests/tree.proptest-regressions'
+}
+
+@test "package checks frost-interval retains both saved cc regression seeds" {
+  setup_interval_package_fixture
+  run_make package
+  [ "$status" -eq 0 ]
+  scratch=("$frost_fixture"/target/package-check/workspace.*)
+  [ -f "${scratch[0]}/crates/frost-interval/tests/tree.proptest-regressions" ]
+}
+
+@test "package fails when frost-interval omits tests/tree.proptest-regressions" {
+  setup_interval_package_fixture
+  FROST_TEST_PACKAGE_FILES_INTERVAL=$'Cargo.toml\nCargo.toml.orig\nsrc/lib.rs' \
+    run_make package
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-interval package omits tests/tree.proptest-regressions'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'CALL <test>'* ]]
+}
+
+@test "package fails when the first saved cc seed record is deleted" {
+  setup_interval_package_fixture
+  cat >"$frost_fixture/crates/frost-interval/tests/tree.proptest-regressions" <<'SEEDS'
+# Seed 1 deleted while preserving filename
+cc 12bf46a0325465dfa2a19da46588c249f92b1da24538a9b5e01eb3197852abe4 # seed 2
+SEEDS
+  run_make package
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'missing required seed cc 3ee2eaf488b0dac804b2cc740f19e549ab097448a04cf47ed6e84906d2b2212c'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'CALL <test>'* ]]
+}
+
+@test "package fails when the second saved cc seed record is deleted" {
+  setup_interval_package_fixture
+  cat >"$frost_fixture/crates/frost-interval/tests/tree.proptest-regressions" <<'SEEDS'
+# Seed 2 deleted while preserving filename
+cc 3ee2eaf488b0dac804b2cc740f19e549ab097448a04cf47ed6e84906d2b2212c # seed 1
+SEEDS
+  run_make package
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'missing required seed cc 12bf46a0325465dfa2a19da46588c249f92b1da24538a9b5e01eb3197852abe4'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'CALL <test>'* ]]
+}
+
+@test "package fails when a package lists a verification path" {
+  FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nsrc/lib.rs\nverification/metadata/catalog.json' \
+    run_make package
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'lists forbidden path verification/metadata/catalog.json'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'CALL <test>'* ]]
+}
+
+@test "package fails when a package lists a fuzz path" {
+  FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nsrc/lib.rs\nfuzz/fuzz_targets/ordered_set_algebra.rs' \
+    run_make package
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'lists forbidden path fuzz/fuzz_targets/ordered_set_algebra.rs'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'CALL <test>'* ]]
+}
+
+@test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 3 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <none> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <chrono-0_4>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <fst-0_4>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <roaring-0_12>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--all-features>'* ]]
 }
 
 @test "feature isolation fails when a no-std profile resolves std" {
-  FROST_TEST_TREE='frost-collections-core v0.4.0 (/work/core) [alloc,std]' \
+  FROST_TEST_TREE_INJECT_PROFILE=alloc \
+    FROST_TEST_TREE_INJECT='frost-collections-core v0.4.0 (/work/core) [alloc,std]' \
     run_make feature-isolation
   [ "$status" -ne 0 ]
-  [[ "$output" == *'resolves the core package with std'* ]]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+  [[ "$output" == *'resolves frost-collections-core with forbidden feature std'* ]]
+}
+
+@test "feature isolation fails when the bare core profile resolves alloc" {
+  FROST_TEST_TREE_INJECT_PROFILE=bare \
+    FROST_TEST_TREE_INJECT='frost-collections-core v0.4.0 (/work/core) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves frost-collections-core with forbidden feature alloc'* ]]
+}
+
+@test "feature isolation fails when jiff resolves alloc" {
+  FROST_TEST_TREE_INJECT_PROFILE=jiff-0_2 \
+    FROST_TEST_TREE_INJECT='jiff v0.2.46 [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'error: --no-default-features --features jiff-0_2 resolves jiff with forbidden feature alloc'* ]]
+  error_lines=0
+  while IFS= read -r line; do
+    if [[ $line == 'error: '* ]]; then
+      error_lines=$((error_lines + 1))
+    fi
+  done <<<"$output"
+  [ "$error_lines" -eq 1 ]
 }
 
 @test "feature isolation fails when the core package is not in the tree" {
-  FROST_TEST_TREE='other v1.0.0 []' run_make feature-isolation
+  FROST_TEST_TREE='frost-collections v0.4.0 (/work/facade) []' run_make feature-isolation
   [ "$status" -ne 0 ]
-  [[ "$output" == *'the core package is not in the tree'* ]]
+  [[ "$output" == *'missing required package frost-collections-core'* ]]
 }
 
-@test "feature forwarding passes when each layer declares the lower layer's features" {
+@test "feature isolation fails when interval profile leaks an unrequested adapter" {
+  FROST_TEST_TREE_INJECT_PROFILE=interval \
+    FROST_TEST_TREE_INJECT='roaring v0.12.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves unrequested package roaring'* ]]
+}
+
+@test "feature isolation fails when a seeded comparator crate leaks into production" {
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='boomphf v0.6.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package boomphf'* ]]
+}
+
+@test "feature isolation fails when a hard-excluded crate leaks into production" {
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='bitvec v1.1.1 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package bitvec'* ]]
+}
+
+@test "feature forwarding passes under simplified CR-FEAT-4 with fixed-tier markers" {
   FROST_TEST_METADATA='{"packages":[
-    {"name":"lower","features":{"default":["std"],"alloc":[],"std":[]},
-      "targets":[{"name":"lower","kind":["lib"]}],"dependencies":[]},
-    {"name":"upper","features":{"alloc":[],"std":[],"extra":[]},
-      "targets":[{"name":"upper","kind":["lib"]}],
-      "dependencies":[{"name":"lower","kind":null},{"name":"serde","kind":null},
-        {"name":"lower","kind":"dev"}]}]}' run_make feature-forwarding
+    {"name":"frost-core","features":{"default":["std"],"alloc":[],"std":["alloc"],"serde-1":["alloc","dep:serde"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"default":["std"],"alloc":[],"std":["frost-core/std"],"chrono-0_4":["dep:chrono"]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],
+      "dependencies":[{"name":"frost-core","kind":null,"optional":false}]},
+    {"name":"frost-concurrent","features":{"default":["std"],"alloc":[],"std":[],"arc-swap-1":["dep:arc-swap"]},
+      "targets":[{"name":"frost_concurrent","kind":["lib"]}],
+      "dependencies":[{"name":"frost-core","kind":null,"optional":false}]},
+    {"name":"frost-collections","features":{
+      "default":["std"],
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core/std","frost-interval?/std","dep:frost-concurrent"],
+      "serde-1":["alloc","frost-core/serde-1"],
+      "interval":["alloc","dep:frost-interval"],
+      "chrono-0_4":["interval","frost-interval/chrono-0_4"],
+      "arc-swap-1":["std","frost-concurrent/arc-swap-1"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-interval","kind":null,"optional":true},
+        {"name":"frost-concurrent","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
   [ "$status" -eq 0 ]
-  [[ "$output" == *'every layer declares the features of the layers below it'* ]]
+  [[ "$output" == *'CR-FEAT-4 feature forwarding verified'* ]]
 }
 
-@test "feature forwarding fails when a layer drops a lower feature" {
+@test "feature forwarding fails when facade drops an internal feature" {
   FROST_TEST_METADATA='{"packages":[
-    {"name":"lower","features":{"alloc":[],"std":[],"int-set":[]},
-      "targets":[{"name":"lower","kind":["lib"]}],"dependencies":[]},
-    {"name":"upper","features":{"alloc":[],"std":[]},
-      "targets":[{"name":"upper","kind":["lib"]}],
-      "dependencies":[{"name":"lower","kind":null}]}]}' run_make feature-forwarding
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[],"chrono-0_4":["dep:chrono"]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core/std","frost-interval?/std"],
+      "interval":["alloc","dep:frost-interval"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-interval","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
   [ "$status" -ne 0 ]
-  [[ "$output" == *'upper does not declare int-set of lower'* ]]
+  [[ "$output" == *'frost-collections does not declare chrono-0_4 of frost-interval'* ]]
+}
+
+@test "feature forwarding fails when facade declares a feature as a no-op forward" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[],"chrono-0_4":["dep:chrono"]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core/std","frost-interval?/std"],
+      "interval":["alloc","dep:frost-interval"],
+      "chrono-0_4":["interval"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-interval","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections feature chrono-0_4 does not forward to frost-interval'* ]]
+}
+
+@test "feature forwarding fails when an internal crate declares a no-op forward" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"],"serde-1":["alloc","dep:serde"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-stored","features":{"alloc":[],"std":["frost-core/std"],"serde-1":["dep:serde"]},
+      "targets":[{"name":"frost_stored","kind":["lib"]}],
+      "dependencies":[{"name":"frost-core","kind":null,"optional":false}]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc","dep:frost-stored"],
+      "std":["alloc","frost-core/std","frost-stored?/std"],
+      "serde-1":["alloc","frost-core/serde-1","frost-stored?/serde-1"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-stored","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-stored feature serde-1 does not forward to frost-core'* ]]
+}
+
+@test "feature forwarding fails when facade never activates an optional workspace dep" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core/std","frost-interval?/std"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-interval","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections never activates optional workspace dependency frost-interval'* ]]
+}
+
+@test "feature forwarding does not exempt a non-empty fixed-tier marker" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-interval","features":{"alloc":["dep:extra"],"std":[]},
+      "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core/std","frost-interval?/std"],
+      "interval":["alloc","dep:frost-interval"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[
+        {"name":"frost-core","kind":null,"optional":false},
+        {"name":"frost-interval","kind":null,"optional":true}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections feature alloc does not forward to frost-interval'* ]]
+}
+
+@test "feature forwarding rejects weak syntax on an unconditional dependency" {
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
+      "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-collections","features":{
+      "alloc":["frost-core/alloc"],
+      "std":["alloc","frost-core?/std"]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[{"name":"frost-core","kind":null,"optional":false}]}]}' \
+    run_make feature-forwarding
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections feature std does not forward to frost-core'* ]]
+}
+
+@test "coverage emits scope metadata and invokes workspace llvm-cov" {
+  frost_rustc="$BATS_TEST_TMPDIR/rustc coverage stub"
+  cat >"$frost_rustc" <<'STUB'
+#!/usr/bin/env bash
+printf 'rustc 1.99.1\nrelease: 1.99.1\nhost: aarch64-apple-darwin\n'
+STUB
+  chmod +x "$frost_rustc"
+  RUSTC="$frost_rustc" run_make coverage
+  [ "$status" -eq 0 ]
+  [ -s "$frost_fixture/target/coverage/scope-metadata.json" ]
+  [ -s "$frost_fixture/target/coverage/source-summary.json" ]
+  jq -e '.schema == "frost-coverage-scope/v1" and
+    .host_target == "aarch64-apple-darwin" and
+    .toolchain_version == "1.99.1" and
+    .tool_version == "cargo-llvm-cov 0.9.1" and
+    .ignore_filename_regex == "(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/"' \
+    "$frost_fixture/target/coverage/scope-metadata.json"
+  [[ "$(<"$FROST_TEST_LOG")" == *'<llvm-cov> <--workspace> <--all-features> <--locked> <--json> <--summary-only> <--ignore-filename-regex>'* ]]
+}
+
+@test "coverage fails loudly when cargo-llvm-cov is unavailable" {
+  FROST_TEST_FAIL_COMMAND=llvm-cov run_make coverage
+  [ "$status" -ne 0 ]
+  [ ! -e "$frost_fixture/target/coverage/scope-metadata.json" ]
+  [ ! -e "$frost_fixture/target/coverage/source-summary.json" ]
+}
+
+@test "embedded builds both Cortex-M targets across core alloc integer interval and temporal profiles" {
+  run_make embedded
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 17 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <chrono-0_4> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3> <--target> <thumbv6m-none-eabi>'* ]]
 }
 
 @test "semantic-index fails loudly with install hint when ck is absent" {

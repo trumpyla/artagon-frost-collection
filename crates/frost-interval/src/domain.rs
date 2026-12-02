@@ -17,8 +17,8 @@
 //! - `u8`, `i32`, `char`, `NotNanF32`, a date: `Word = u32`.
 //!
 //! All domains with the same word type and density share one kernel
-//! instantiation (see [`crate::kernel`]). The storage layout is a function of
-//! `(Density, Word)`, so an implementor never names a layout.
+//! instantiation in the crate-private kernel module. The storage layout is a
+//! function of `(Density, Word)`, so an implementor never names a layout.
 //!
 //! | Trait | Claim | Gives |
 //! |---|---|---|
@@ -41,7 +41,7 @@
 
 use crate::cut::Cut;
 use crate::interval::Interval;
-use crate::kernel::{self, Boundaries, RawCut, Side, SideBitVec};
+use crate::kernel::{self, RawCut, Side, SideBitVec};
 use crate::tree::BoundaryTree;
 use alloc::vec::Vec;
 use core::fmt::Debug;
@@ -51,11 +51,29 @@ use core::ops::RangeBounds;
 /// Base capability: the type is a value of one declared logical domain.
 pub trait Domain: Clone + Eq {}
 
-mod sealed {
-    pub trait Density {}
+#[allow(
+    unreachable_pub,
+    reason = "sealed supertrait items must be pub-in-priv so pub trait Density avoids private-bounds"
+)]
+pub(crate) mod sealed {
+    use crate::cut::Cut;
+    use crate::domain::OrderedDomain;
+    use crate::kernel::{Boundaries, RawCut};
+    use crate::tree::BoundaryTree;
+
+    pub trait Density<V: OrderedDomain> {
+        type Boundaries: Boundaries;
+        fn canonical_above(v: V) -> Cut<V>;
+        fn boundary(c: Cut<V>) -> RawCut<<Self::Boundaries as Boundaries>::Owned>;
+        fn cut(b: <Self::Boundaries as Boundaries>::Ref<'_>) -> Cut<V>;
+        fn segment_of(bounds: &Self::Boundaries, x: &V) -> usize;
+        fn tree_segment_of(
+            tree: &BoundaryTree<<Self::Boundaries as Boundaries>::Owned>,
+            x: &V,
+        ) -> usize;
+    }
+
     pub trait MachineWord {}
-    impl Density for super::Dense {}
-    impl Density for super::Discrete {}
     impl MachineWord for u32 {}
     impl MachineWord for u64 {}
 }
@@ -143,33 +161,15 @@ macro_rules! identity_encoding {
 }
 
 /// Boundary layout of the domain `V`: a function of its density and word.
-pub type BoundariesOf<V> = <<V as OrderedDomain>::Density as Density<V>>::Boundaries;
+pub(crate) type BoundariesOf<V> = <<V as OrderedDomain>::Density as sealed::Density<V>>::Boundaries;
 
 // ------------------------------------------------------------------ density
 
 /// The density of a domain. Sealed: [`Dense`] or [`Discrete`]. It selects the
 /// canonical form of cuts and the boundary layout.
-pub trait Density<V: OrderedDomain>: sealed::Density {
+pub trait Density<V: OrderedDomain>: sealed::Density<V> {
     /// `true` for a discrete domain, `false` for a dense one.
     const DISCRETE: bool;
-    /// `Vec<V::Word>` for discrete domains, `SideBitVec<V::Word>` for dense.
-    type Boundaries: Boundaries;
-    #[doc(hidden)]
-    fn canonical_above(v: V) -> Cut<V>;
-    /// The boundary of a cut. Total: it never panics.
-    #[doc(hidden)]
-    fn boundary(c: Cut<V>) -> RawCut<<Self::Boundaries as Boundaries>::Owned>;
-    #[doc(hidden)]
-    fn cut(b: <Self::Boundaries as Boundaries>::Ref<'_>) -> Cut<V>;
-    /// The segment that holds `x`: the number of boundaries at or below it.
-    #[doc(hidden)]
-    fn segment_of(bounds: &Self::Boundaries, x: &V) -> usize;
-    /// The same for a boundary tree.
-    #[doc(hidden)]
-    fn tree_segment_of(
-        tree: &BoundaryTree<<Self::Boundaries as Boundaries>::Owned>,
-        x: &V,
-    ) -> usize;
 }
 
 /// Between two values there can be a third. `Above(v)` stays `Above(v)`,
@@ -189,8 +189,7 @@ fn value_of<V: OrderedDomain>(word: &V::Word) -> V {
     V::decode(word).expect("encoding law: decode(encode(v)) == Some(v)")
 }
 
-impl<V: OrderedDomain> Density<V> for Dense {
-    const DISCRETE: bool = false;
+impl<V: OrderedDomain> sealed::Density<V> for Dense {
     type Boundaries = SideBitVec<V::Word>;
     #[inline]
     fn canonical_above(v: V) -> Cut<V> {
@@ -226,8 +225,11 @@ impl<V: OrderedDomain> Density<V> for Dense {
     }
 }
 
-impl<V: DiscreteDomain> Density<V> for Discrete {
-    const DISCRETE: bool = true;
+impl<V: OrderedDomain> Density<V> for Dense {
+    const DISCRETE: bool = false;
+}
+
+impl<V: DiscreteDomain> sealed::Density<V> for Discrete {
     type Boundaries = Vec<V::Word>;
     #[inline]
     fn canonical_above(v: V) -> Cut<V> {
@@ -257,6 +259,10 @@ impl<V: DiscreteDomain> Density<V> for Discrete {
     fn tree_segment_of(tree: &BoundaryTree<V::Word>, x: &V) -> usize {
         x.with_word(|word| tree.rank_le(word))
     }
+}
+
+impl<V: DiscreteDomain> Density<V> for Discrete {
+    const DISCRETE: bool = true;
 }
 
 // ----------------------------------------------------------------- discrete
@@ -370,7 +376,7 @@ impl<V: OrderedDomain> Cut<V> {
                     Cut::Below(v)
                 }
             }
-            Cut::Above(v) => <V::Density as Density<V>>::canonical_above(v),
+            Cut::Above(v) => <V::Density as sealed::Density<V>>::canonical_above(v),
             edge => edge,
         }
     }
@@ -636,4 +642,21 @@ pub trait BoundedLattice: Lattice {
     fn bottom() -> Self;
     /// The greatest element.
     fn top() -> Self;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn f4_boundary_of_a_cut_is_total() {
+        assert_eq!(
+            <Discrete as sealed::Density<u64>>::boundary(Cut::Above(3)),
+            RawCut::At(4)
+        );
+        assert_eq!(
+            <Discrete as sealed::Density<u64>>::boundary(Cut::Above(u64::MAX)),
+            RawCut::AboveAll
+        );
+    }
 }

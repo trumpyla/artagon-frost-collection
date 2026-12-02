@@ -134,3 +134,8 @@ test = true
 name = "integer_sets"
 required-features = ["int-set"]
 test = true
+
+[[example]]
+name = "interval"
+required-features = ["interval"]
+test = true

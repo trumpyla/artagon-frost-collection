@@ -6,6 +6,7 @@ rust-version.workspace = true
 description = "Value domains with order-preserving encodings, and interval sets and maps over them"
 license.workspace = true
 publish.workspace = true
+exclude = ["verification/**"]
 
 [features]
 default = ["std"]
@@ -27,7 +28,19 @@ jiff = { version = "0.2.43", default-features = false, optional = true }
 time = { version = "0.3.38", default-features = false, optional = true }
 
 [dev-dependencies]
-proptest = "1.12"
+proptest = "=1.12.0"
+
+[[test]]
+name = "temporal_chrono"
+required-features = ["chrono-0_4"]
+
+[[test]]
+name = "temporal_jiff"
+required-features = ["jiff-0_2"]
+
+[[test]]
+name = "temporal_time"
+required-features = ["time-0_3"]
 
 [[example]]
 name = "readme"

@@ -7,7 +7,7 @@
 //!    and encoding as associated items. Collections hold no domain data.
 //! 2. **Collections work on words.** Every ordered domain has an order-preserving
 //!    encoding into a word type (`u64` for `i64`, `NotNanF64`, a newtype of
-//!    `u64`, ...). The set and map kernels in [`kernel`] see sorted words only,
+//!    `u64`, ...). The crate-private set and map kernels see sorted words only,
 //!    so all domains with the same word share one copy of the kernel code.
 //! 3. **Capabilities are traits.** `count()` needs [`Ranked`]; member
 //!    iteration needs [`DiscreteDomain`]. The cost of a method is known from
@@ -92,6 +92,17 @@
 //! let s: FrozenIntervalSet<NoMax> = FrozenIntervalSet::of(NoMax(5)..);
 //! let _ = s.closed_intervals();
 //! ```
+//!
+//! Internal storage kernels and the mutable boundary tree stay private to this
+//! crate:
+//!
+//! ```compile_fail,E0603
+//! use frost_interval::kernel::RawSet;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use frost_interval::tree::BoundaryTree;
+//! ```
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -112,20 +123,20 @@ pub mod finite;
 pub mod float;
 pub mod interval;
 pub mod interval_set;
-pub mod kernel;
+pub(crate) mod kernel;
 pub mod map;
 pub mod order;
 pub mod region;
 pub mod set;
 mod std_domains;
 mod temporal;
-pub mod tree;
+pub(crate) mod tree;
 
 pub use cut::Cut;
 pub use domain::{
-    BoundariesOf, BoundedLattice, CoverPreserving, CyclicDomain, Dense, Density, Discrete,
-    DiscreteDomain, Domain, Extrema, FiniteDomain, Lattice, MachineWord, OrderedDomain,
-    OrderedDomainExt, Poset, PrefixDomain, Ranked,
+    BoundedLattice, CoverPreserving, CyclicDomain, Dense, Density, Discrete, DiscreteDomain,
+    Domain, Extrema, FiniteDomain, Lattice, MachineWord, OrderedDomain, OrderedDomainExt, Poset,
+    PrefixDomain, Ranked,
 };
 pub use finite::FiniteSet;
 pub use float::{NanError, NotNanF32, NotNanF64};
