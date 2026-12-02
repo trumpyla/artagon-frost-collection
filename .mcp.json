@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "hashline": {
+      "type": "stdio",
       "command": "hashline",
       "args": [
         "mcp"

@@ -11,8 +11,8 @@ input_sha256: [e96cc829088ddb57e3ad1b00c2d8d4ff270a6d9482fffcf3bcf32132c6a17d59,
 origin_created_at: 2026-11-12
 imported_at: 2026-11-12
 repo_baseline: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-parent_ids: [frost-research-synthesis-foundations-and-engine-roadmap]
-related_ids: [frost-research-report-collection-algebra-survey, frost-research-report-computed-sets-summary, frost-research-source-catalog]
+parent_ids: []
+related_ids: [frost-research-source-catalog]
 supersedes: []
 open_questions: [Q-ALG-1, Q-BAG-1, Q-MM-1, Q-BIMAP-1, Q-CSET-1, Q-AUTHZ-1]
 ---
@@ -22,9 +22,9 @@ open_questions: [Q-ALG-1, Q-BAG-1, Q-MM-1, Q-BIMAP-1, Q-CSET-1, Q-AUTHZ-1]
 **What this is.** A curated derivative of a prior-art survey that a research
 tool produced on 2026-11-12 for the proposed
 [value-domain and collection algebra](../../design/algebra/README.md). The
-survey's text is kept unchanged as
-[`value-domain-algebra-prior-art-survey.md`](../../reviews/supplied/value-domain-algebra-prior-art-survey.md),
-with the list of pages it consulted beside it. This document follows the
+original survey text (`value-domain-algebra-prior-art-survey.md`, archived in
+git history under `docs/reviews/supplied/`) was recorded alongside the list of
+pages it consulted. This document follows the
 [landscape template](../templates/landscape-report.md), replaces the survey's
 inline links with catalog ids from [SOURCES.md](../SOURCES.md), records what
 was reread at integration, and corrects the statements that the rereading did
@@ -92,8 +92,8 @@ Repository revision: branch `docs/value-domain-algebra` (named
 `claude/frost-domain-algebra-w598vp` until 2026-11-12) at
 `89a80b69269b93b96bb6cf6d2f30956074ab50bf`, based on main at
 `27b14399b0245df2a018fd5eb6f24f47ce7c2dbe`. Inspected: every file under
-`docs/design/algebra`, the
-[formal-model supplement](../formal-models/README.md), both reviews of the
+`docs/design/algebra`, the historical formal-model supplement
+(`docs/research/formal-models/`, archived in git history), both reviews of the
 delivery, and the research rules. No Rust source was read for this report, and
 none is changed.
 
@@ -111,7 +111,7 @@ of two papers read as preprints.
 | `Frozen<B>` and named frozen partners | Frozen as a lifecycle refinement of every carrier |
 | `IntKey` full-value codec | Source-level dictionary and semantic bindings |
 | No bag, multimap, BiMap, map merge or relation composition | The carriers and laws in the algebra chapters |
-| One finite JavaScript model with a mutant run | Rust law suites and a reference model under `CRATES.md` |
+| One finite JavaScript model with a mutant run (historical at `89a80b6`; replaced on 2026-11-13/14 by Rust [`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-collections-core/tests/formal_models/main.rs)) | Rust law suites and a reference model under `CRATES.md` |
 
 ## Scope and non-goals
 
@@ -187,7 +187,7 @@ version.
 | 13 | Computed sets with incomplete knowledge | Libkin (`SRC-PRIOR-LIBKIN-2016`); SpiceDB advisories (`SRC-PRIOR-SPICEDB-CVE-2026-55866`, `SRC-PRIOR-SPICEDB-ADVISORIES`); Cedar (`SRC-PRIOR-CEDAR-2024`), all integration-checked; Zanzibar and SpiceDB schema (existing rows); incomplete-database origins (unread) | A lower bound that never contains a non-member is the "no false positives" criterion. Reported defects sit at intersection, exclusion, caveats and cache reuse | The read sources give no interval transfer rules; those stay Frost derivations | New law `CTX-KEY`. `KNOW-BOUNDS` gains the three-valued reading, checked here |
 | 14 | Rewrite admission | Suciu, Theorem 21 (integration-checked); bag-query equivalence and provers (survey-read) | No finite axiom set yields every identity of natural-number monus arithmetic | The survey-read results concern relational queries, not collection operators | The rewrite chapter states that admission is a list of proved rules, citing only the integration-checked theorem |
 | 15 | Integer set representations | Roaring papers and adaptive intersection (survey-read; existing unread rows) | Container choice is representation-only; adaptive merge is an execution choice | — | No change; the integer profile's own documents already cover the locked `roaring` source |
-| 16 | Law-testing practice | Cedar's differential testing (integration-checked); law-suite libraries (unread) | A proved model used as an oracle for the Rust implementation | Cedar's model is in Lean; Frost's is a finite JavaScript model that executes no Rust | Recorded as an option under `Q-MECH-1` |
+| 16 | Law-testing practice | Cedar's differential testing (integration-checked); law-suite libraries (unread) | A proved model used as an oracle for the Rust implementation | Cedar's model is in Lean; Frost's was a finite JavaScript model executing no Rust at `89a80b6` (replaced on 2026-11-13/14 by Rust `crates/frost-collections-core/tests/formal_models`, where 7 of 58 cases exercise real Frost types) | Recorded as an option under `Q-MECH-1` |
 
 ### Survey statements corrected at integration
 
@@ -272,14 +272,14 @@ decision record; a new parameter needs an executable consumer.
 
 ## Prioritized research questions
 
-The ids are local to the formal-model supplement, like its other seeded
-questions. Each refines a corpus question and is registered in the
-supplement's [research prompt](../formal-models/research-prompt.md), which is
-the child brief until a question is launched.
+The ids were originally seeded alongside the formal-model supplement
+(`docs/research/formal-models/research-prompt.md`, archived in git history);
+each refines a corpus question and can be launched with the
+[subtopic handoff template](../templates/subtopic-handoff.md).
 
 | Question ID | Decision to unlock | Why existing evidence is insufficient | Depends on | Child brief | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| `Q-PRIORART-1` | Which further citations a chapter may carry | The survey cites about forty works from prior knowledge | — | [seeded row](../formal-models/research-prompt.md#seeded-child-questions) | Every row is integration-checked with section and date, or stays out of the chapters; the catalog is updated |
+| `Q-PRIORART-1` | Which further citations a chapter may carry | The survey cites about forty works from prior knowledge | — | seeded row (archived in git history) | Every row is integration-checked with section and date, or stays out of the chapters; the catalog is updated |
 | `Q-BAGID-1` (refines `Q-BAG-1`) | The bag rewrite list a planner may use | `BAG-MONUS` checks ten identities and four failures on counts 0..6 only | `Q-PRIORART-1` for citations | seeded row | A named list with proof and counterexample per rule, including overflow behaviour under `COUNT-PARTIAL`; checks added to the finite model |
 | `Q-STABLE-1` (refines `Q-MM-1`, `Q-CSET-1`) | The weight algebras admitted for recursive composition, and the result protocol of a checked closure | Only instances of the stability theorem are checked; the capped algebra is checked for two homomorphism laws | `Q-BAGID-1` | seeded row | A table of weight algebra, stability, and closure outcome; a decision on Boolean-only, capped, or checked natural weights |
 | `Q-CTXKEY-1` (refines `Q-CSET-1`, `Q-AUTHZ-1`) | The components of `θ` that a memo, plan or cursor key must hold | `CTX-KEY` is checked on a three-outcome toy model | `Q-VDOM-1` | seeded row | A dependency footprint per terminal; a fault model that covers the cited cache defects; tests that a missing component is detected |
@@ -335,16 +335,16 @@ All references are catalog rows in [SOURCES.md](../SOURCES.md): the
 `SRC-PRIOR-…` ids under
 [Prior-art survey sources](../SOURCES.md#prior-art-survey-sources-2026-11-12),
 plus `SRC-ZANZIBAR-2019`, `SRC-SPICEDB-SCHEMA`, `SRC-INPUT-ALBERT-1991` and
-`SRC-INPUT-ROARING-PAPER` there, and `SRC-BIMAP-063` in the
-[supplement sources](../formal-models/SOURCES.md). Each row gives the version
+`SRC-INPUT-ROARING-PAPER` there, and `SRC-BIMAP-063` (summarized in
+[SOURCES.md](../SOURCES.md#integration-checked); originally listed in the
+archived `docs/research/formal-models/SOURCES.md`). Each row gives the version
 or identifier, the passage, the access date and the check level.
 
 ## Change and lineage record
 
-- **Input.** The survey text and its consulted-page list under
-  `docs/reviews/supplied/`, written into the repository on 2026-11-12 from the
-  research tool's output. The survey has no opaque citation markers and no
-  session-local links.
+- **Input.** The original survey text and its consulted-page list (written
+  under `docs/reviews/supplied/` on 2026-11-12, now archived in git history).
+  The survey has no opaque citation markers and no session-local links.
 - **Parent.** The corpus synthesis, whose questions `Q-ALG-1` and `Q-BAG-1`
   note that the literature was unread. This report narrows that gap and does
   not close either question. It surveys the formal-model supplement

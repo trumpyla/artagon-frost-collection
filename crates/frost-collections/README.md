@@ -93,9 +93,9 @@ that can collapse distinct keys. A mathematical law is an optimization permissio
 only under its representative, order, effect, failure, and context assumptions.
 
 Read the [formal-algebra index](../../docs/design/algebra/README.md) for each domain,
-[frozen lifecycle refinement](../../docs/design/algebra/frozen.md),
-[computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), and
-[adversarial review](../../docs/reviews/value-domain-algebra-review.md). The
+[frozen lifecycle refinement](../../docs/design/algebra/frozen.md), and
+[computed-source model](../../docs/design/algebra/execution-and-computed-sets.md)
+(the historical value-domain adversarial review is archived in git history). The
 [terminology registry](../../docs/design/algebra/terminology.md) preserves implemented
 names and the selected `SeqMultiMap`, `SetMultiMap`, and `BagMultiMap` proposals.
 This documentation adds no mandatory `ValueDomain` parameter, production algebra
@@ -227,7 +227,7 @@ in-memory index alone does not prove that an authorization answer is fresh.
 | Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../frost-collections-core/docs/set-algebra.md), [integer views](../frost-collections-integer/docs/integer-views.md) |
 | Map merge and join, bags, multimaps, bimaps, sequence algebra, prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
 | Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../frost-collections-integer/docs/persistent-integer-storage.md) |
-| Computed sets over durable or indexed relations | Research | [Research synthesis](../../docs/research/synthesis/foundations-and-engine-roadmap.md) |
+| Computed sets over durable or indexed relations | Research | [Computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../docs/research/prompts/computed-sets-and-durable-execution.md) |
 | Internal packages `frost-collections-core`, `-integer` and `-concurrent` behind this one | Implemented (epic `frost-wlt`); this package is the only supported entry point | [Crate split plan](../../docs/design/crate-split-plan.md), [design decisions](../../docs/design/decisions.md) |
 | Authorization or policy engine, solver, identity server, durable store, distributed consistency protocol | Outside scope | — |
 
@@ -252,12 +252,13 @@ This unreleased revision integrates shared integer storage and explicit Chunked
 sets while retaining the main project's checked output policies and generic
 set-algebra design. Guarded snapshots, conditional publication, deterministic
 models, finite exhaustive checks, and isolated proof harnesses remain available.
-[Integration validation](../../docs/revision2-integration-validation.md) distinguishes
-executed gates from remaining release requirements;
+[Verification scope](../../docs/verification.md) and
+[testing standard](../../docs/maintainers/testing.md) distinguish executed gates
+from remaining release requirements;
 [GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md)
-record the subsequent Make and CI adaptation. The
-[integration review](../../docs/reviews/revision2-integration-review.md) explains the
-selective merge; earlier reviews and benchmarks remain historical evidence.
+record the subsequent Make and CI adaptation. Earlier revision-2 integration
+review, validation, and benchmark reports are archived in git history as
+historical evidence.
 
 ## Documentation map
 
@@ -271,12 +272,12 @@ selective merge; earlier reviews and benchmarks remain historical evidence.
 | Algebra | [Set operations](../frost-collections-core/docs/set-operations.md), [collection algebra](../../docs/design/collection-algebra.md), [general set algebra](../frost-collections-core/docs/set-algebra.md) | Implemented set contracts; proposed algebra for other collections | Implemented and proposal |
 | Integers | [Integer design](../frost-collections-integer/docs/integer-sets.md), [integer views](../frost-collections-integer/docs/integer-views.md), [roadmap](../frost-collections-integer/docs/integer-roadmap.md) | Codecs, storage, policies; deferred expressions | Implemented and proposal |
 | Versions | [Snapshots](../frost-collections-concurrent/docs/snapshots.md), [persistent storage](../frost-collections-integer/docs/persistent-integer-storage.md) | Publication, retries, sharing, and retention | Implemented and proposal |
-| Research | [Research index](../../docs/research/README.md), [synthesis](../../docs/research/synthesis/foundations-and-engine-roadmap.md), [sources](../../docs/research/SOURCES.md), [integration audit](../../docs/research/integration-audit.md) | Curated reports, decision map, source evidence, corrections and gaps | Research; not accepted design |
+| Research | [Research index](../../docs/research/README.md), [sources](../../docs/research/SOURCES.md) | Active prompts, cited reports, and source evidence | Research; not accepted design |
 | Templates | [Research prompt](../../docs/research/templates/research-prompt.md) | Start a landscape, deep-dive, or validation study | Template |
 | Examples | [examples/](examples/) | Executable scenarios run as tests | Implemented; see feature requirements |
 | Verification | [Verification scope](../../docs/verification.md), [testing standard](../../docs/maintainers/testing.md), [benchmark method](../../docs/maintainers/benchmarks.md) | Model assumptions, bounds, gate tiers, and measurement rules | Current guidance |
-| Standards | [Crate standard](../../CRATES.md), [crate layout](../../docs/design/crate-layout.md) | Package layout, dependency placement, API obligations, coverage accounting, test and benchmark metadata; reorganization target | Current standard; target marked |
-| Evidence | [Supplied inputs](../../docs/reviews/supplied/README.md), [integration validation](../../docs/revision2-integration-validation.md) | Unmodified inputs and dated results | Historical evidence |
+| Standards | [Crate standard](../../CRATES.md), [crate split plan](../../docs/design/crate-split-plan.md) | Package layout, dependency placement, API obligations, coverage accounting, test and benchmark metadata; executed split | Current standard; split executed |
+| Evidence | [Standards evidence](../../verification/crate-standards-validation/README.md), [GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md) | Executed check records (historical review/validation prose archived in git history) | Verification evidence |
 | Contributing | [Contributor guide](../../CONTRIBUTING.md), [maintainer guide](../../docs/maintainers/guide.md), [release procedure](../../docs/maintainers/releasing.md) | How to change, verify, and release | Current process |
 
 Reading paths:
@@ -286,11 +287,11 @@ Reading paths:
 - **Frozen API implementer:** architecture, the Frozen API guide, the linked
   source modules and tests, then verification scope.
 - **Algebra or planner implementer:** set operations, collection algebra,
-  general set algebra and its review, then the research synthesis.
+  general set algebra, then the formal-algebra domain chapters.
 - **Authorization-engine integrator:** the authorization section above, the
-  snapshot contract, then the research synthesis and its authorization prompt.
-- **Researcher starting a subtopic:** the research index, the synthesis, the
-  research prompt template, then the integration audit's open gaps.
+  snapshot contract, then the authorization research prompt and computed-source model.
+- **Researcher starting a subtopic:** the research index, the source catalog,
+  and the research prompt template.
 
 ## Core API
 
@@ -467,7 +468,7 @@ produce a frozen bitmap using the native representation's word/container
 kernels. `FixedBitSet` operations ignore raw padding and document the resulting
 logical universe for differently sized operands.
 
-See `docs/set-operations.md` for result ownership, complexity and boundary contracts,
+See [set operations](../frost-collections-core/docs/set-operations.md) for result ownership, complexity and boundary contracts,
 and `crates/frost-collections/examples/set_operations.rs` for the tested complete scenario.
 
 ## Feature catalog
@@ -488,6 +489,9 @@ representation or selects a different hasher. Backends are reexported from
 | `imbl-7` | persistent vector, hash map/set, ordered map/set | `std` |
 | `roaring-0_12` | compressed `u32` and `u64` integer sets | `std` |
 | `int-set` | typed frozen integer profile with fixed Sorted/Dense/Roaring/Chunked candidates | `alloc` |
+| `interval` | value domains with order-preserving encodings; `FrozenIntervalSet`, `FrozenIntervalMap`, `IntervalSet` (`frost::interval`) | `alloc`; `std` adds the `SystemTime` and `Instant` domains |
+| `jiff-0_2` | jiff date, time, timestamp and duration domains for `interval` | `alloc`; targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
+| `time-0_3` | time-crate date, time and duration domains for `interval` | `alloc` |
 | `fixedbitset-0_5` | dense bitsets | `alloc` |
 | `slotmap-1` | generational slot maps | `alloc` |
 | `phf-0_14` | compile-time perfect-hash maps/sets, including declaration-order variants | `core` at runtime |
@@ -505,11 +509,11 @@ representation or selects a different hasher. Backends are reexported from
 | `advanced` | the eight advanced nonconcurrent backend features above | `std` |
 | `concurrent` | the four concurrent/publication features above | `std` |
 
-For this source distribution, use a path dependency:
+For this source distribution, point a path dependency at `crates/frost-collections` in the repository checkout:
 
 ```toml
 [dependencies]
-frost = { package = "frost-collections", path = "../frost", features = ["smallvec-1", "roaring-0_12", "concurrent"] }
+frost = { package = "frost-collections", path = "<repo>/crates/frost-collections", features = ["smallvec-1", "roaring-0_12", "concurrent"] }
 ```
 
 This archive is not a claim that version 0.4.0 has been published to crates.io.
@@ -603,13 +607,10 @@ codes and test ordering on the observed input. Custom codecs must preserve the
 complete value and remain stable; equality alone cannot verify discarded
 metadata. Ordinary ordered sets retain their existing `freeze()` result.
 
-See [the integer design](../frost-collections-integer/docs/integer-sets.md),
-[revision integration review](../../docs/reviews/revision2-integration-review.md), and
-[current validation](../../docs/revision2-integration-validation.md) for the current
-contracts and executed checks. The earlier
-[output review](../../docs/reviews/integer-output-review.md),
-[output validation](../frost-collections-integer/docs/integer-output-validation.md), and
-[comparative benchmarks](../frost-collections-integer/docs/integer-output-benchmarks.md) are retained as
+See [the integer design](../frost-collections-integer/docs/integer-sets.md) and
+[verification scope](../../docs/verification.md) for the current contracts and
+verification gates. Earlier revision-2 integration, output review, output
+validation, and comparative benchmark reports are archived in git history as
 historical evidence; their measurements are not results for this merged source.
 
 The [general set-algebra design](../frost-collections-core/docs/set-algebra.md) and
@@ -777,8 +778,8 @@ Use the [issue forms](../../.github/ISSUE_TEMPLATE/) for bug reports, proposals,
 research or verification requests, and the
 [PR template](../../.github/pull_request_template.md) to describe a change and its
 evidence. [GitHub intake and Beads](../../docs/maintainers/github-workflow.md) explains
-how reports connect to the standards epic `frost-wou` and its dependent crate
-reorganization epic `frost-wlt`.
+how reports connect to the standards epic `frost-wou` (open tasks
+`frost-wou.6`–`.10`); crate reorganization epic `frost-wlt` is closed.
 
 See [the documentation index](../../docs/README.md),
 [design philosophy](../../docs/design/philosophy.md),
@@ -788,9 +789,8 @@ See [the documentation index](../../docs/README.md),
 through the [AGENTS.md](../../AGENTS.md) entry point, record the
 same invariants and verification expectations for automated changes, and
 [CRATES.md](../../CRATES.md) defines the layout, coverage, and metadata standard.
-[Integration validation](../../docs/revision2-integration-validation.md) records the
-reviewed source's executed results;
 [GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md)
-record the PR checkout and Make workflow separately.
+record the PR checkout and Make workflow; historical revision-2 integration
+validation records are archived in git history.
 [Verification scope](../../docs/verification.md) states model assumptions and bounds.
 No throughput or latency advantage is claimed without workload-specific evidence.

@@ -298,6 +298,44 @@ impl Container {
     }
 }
 
+// Both slices address the same 16-bit container. Only members in this
+// dense window can contribute to the intersection.
+fn array_dense_intersection(mut lows: &[u16], window: &[u64], offset: usize) -> u64 {
+    if offset != 0 {
+        lows = &lows[lows.partition_point(|low| usize::from(low >> 6) < offset)..];
+    }
+    let limit = offset + window.len();
+    if limit < WORDS {
+        lows = &lows[..lows.partition_point(|low| usize::from(low >> 6) < limit)];
+    }
+    // A scan of the dense words already costs more than checking each low
+    // when the array is short. For a longer array use the same probe-work
+    // estimate as the Sorted/Dense kernel, applied to this window alone.
+    if lows.len() > window.len()
+        && !super::storage::prefer_sorted_probe(
+            lows.len() as u64,
+            super::dense::popcount(window),
+            window.len(),
+        )
+    {
+        let mut count = 0;
+        for (index, &word) in window.iter().enumerate() {
+            let first = ((offset + index) * 64) as u16;
+            let mut bits = word;
+            while bits != 0 {
+                let low = first | bits.trailing_zeros() as u16;
+                count += u64::from(lows.binary_search(&low).is_ok());
+                bits &= bits - 1;
+            }
+        }
+        count
+    } else {
+        lows.iter()
+            .filter(|&&low| window[usize::from(low >> 6) - offset] & (1 << (low & 63)) != 0)
+            .count() as u64
+    }
+}
+
 /// Immutable chunk index: sorted high keys and their shared containers.
 pub(crate) struct Chunked<W: Word> {
     keys: Box<[u64]>,
@@ -425,6 +463,35 @@ impl<W: Word> Chunked<W> {
 
     pub(crate) fn chunk_count(&self) -> usize {
         self.keys.len()
+    }
+
+    /// Count against a borrowed dense window. Absolute indices are in 64-bit
+    /// words, so the exclusive end fits even for a window containing `u64::MAX`.
+    pub(crate) fn dense_intersection_len(&self, base: u64, words: &[u64]) -> u64 {
+        let start = base / 64;
+        let end = start + words.len() as u64;
+        let first = self.keys.partition_point(|&key| key < start / WORDS as u64);
+        let mut count = 0;
+        for (&key, container) in self.keys[first..].iter().zip(&self.chunks[first..]) {
+            let chunk_start = key * WORDS as u64;
+            if chunk_start >= end {
+                break;
+            }
+            let lo = chunk_start.max(start);
+            let hi = (chunk_start + WORDS as u64).min(end);
+            let window = &words[(lo - start) as usize..(hi - start) as usize];
+            let offset = (lo - chunk_start) as usize;
+            count += match &**container {
+                Container::Full => super::dense::popcount(window),
+                Container::Bitmap(bitmap, _) => bitmap[offset..]
+                    .iter()
+                    .zip(window)
+                    .map(|(a, b)| u64::from((a & b).count_ones()))
+                    .sum(),
+                Container::Array(lows) => array_dense_intersection(lows, window, offset),
+            };
+        }
+        count
     }
 
     pub(crate) fn cardinality(&self) -> u64 {

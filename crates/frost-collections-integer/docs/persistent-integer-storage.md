@@ -5,18 +5,17 @@ Status: **flat shared chunks are implemented; tree directories and a separate
 here. The upstream research below records checks from the earlier 2026-11-09
 review; issue/PR statuses were not refreshed for this integration.
 
-The current [integer profile](integer-sets.md) supports O(1) root sharing and
-explicit Chunked storage with shared Array, Bitmap, and Full containers. Its
-directory is flat and copied for changed results. The
-[integration review](../../../docs/reviews/revision2-integration-review.md),
-[current validation](../../../docs/revision2-integration-validation.md), and
-[snapshot publication contract](../../frost-collections-concurrent/docs/snapshots.md) govern implemented behavior.
-This document retains the stronger ownership, indexing, and lifecycle proposals
-from the [integer roadmap](integer-roadmap.md). The [supplied research](../../../docs/reviews/supplied/lazy-views-research.md)
-is preserved separately from the decisions here. The companion
-[view design](integer-views.md) and
-[adversarial review](../../../docs/reviews/lazy-views-adversarial-review.md) address query
-evaluation and the broader research claims.
+The current [integer profile](integer-sets.md),
+[verification scope](../../../docs/verification.md), and
+[snapshot publication contract](../../frost-collections-concurrent/docs/snapshots.md)
+govern implemented behavior: `FrozenIntSet` supports O(1) root sharing and
+explicit Chunked storage with shared Array, Bitmap, and Full containers whose
+directory is flat and copied for changed results. This document retains the
+stronger ownership, indexing, and lifecycle proposals from the
+[integer roadmap](integer-roadmap.md). The companion
+[view design](integer-views.md) addresses query evaluation; the earlier
+revision-2 integration review, validation report, supplied lazy-views research,
+and lazy-views adversarial review are archived in git history.
 
 ## 1. Decision and purpose
 

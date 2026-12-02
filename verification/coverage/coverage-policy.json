@@ -1,7 +1,8 @@
 {
   "schema": "frost-coverage-policy/v1",
   "epic": "frost-wou",
-  "dependent_reorg_epic": "frost-wlt",
+  "reorg_epic": "frost-wlt",
+  "reorg_epic_status": "closed (2026-11-14)",
   "baseline_reference": "verification/crate-standards-validation/baseline-coverage.json",
   "baseline_commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
   "baseline_scope": {
@@ -55,7 +56,8 @@
     "frost-wou.8": "Establish mutation baseline and triage survivors",
     "frost-wou.9": "Reach high coverage targets (lines >= 90%, regions >= 90%, functions >= 85%) with meaningful API tests",
     "frost-wou.10": "Automate verification dependency isolation checks",
-    "frost-wlt.1_to_6": "Future flat crates/frost-* reorganization tasks gated on frost-wou completion"
+    "frost-wlt": "Closed (2026-11-14); workspace split into crates/frost-collections* is complete",
+    "frost-c7b": "Re-record the exact coverage ratchet baseline for the workspace layout on the reference host"
   },
   "crates_md_high_coverage_target": {
     "fail_under_lines": 90,

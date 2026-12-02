@@ -10,8 +10,8 @@ input_sha256: []
 origin_created_at: 2026-11-09
 imported_at: 2026-11-09
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
-parent_ids: [frost-research-synthesis-foundations-and-engine-roadmap]
-related_ids: [frost-research-template-subtopic-handoff, frost-research-report-computed-sets-summary]
+parent_ids: []
+related_ids: [frost-research-template-subtopic-handoff]
 supersedes: []
 open_questions: [Q-CSET-1, Q-NARY-1]
 ---
@@ -24,10 +24,17 @@ dated 2026-11-09. The full computed-set report that the supplied summary
 describes was not recovered; this prompt asks for the research that would
 replace it, not for a reconstruction of it.
 
+**Post-2026-11-09 update (2026-11-29):** Epic `frost-wlt` split the repository
+into five workspace packages on 2026-11-14 (`CRATES.md`,
+[`docs/design/crate-split-plan.md`](../../design/crate-split-plan.md)). Also
+review the proposed computed-set and evaluation-context contracts in
+[`docs/design/algebra/execution-and-computed-sets.md`](../../design/algebra/execution-and-computed-sets.md)
+before starting.
+
 ```yaml
 question_id: Q-CSET-1
-parent_report_id: frost-research-synthesis-foundations-and-engine-roadmap
-parent_path: docs/research/synthesis/foundations-and-engine-roadmap.md
+parent_report_id: archived (frost-research-synthesis-foundations-and-engine-roadmap)
+parent_path: archived in git history (docs/research/synthesis/foundations-and-engine-roadmap.md)
 parent_revision: UNRESOLVED_AT_HANDOFF   # the parent synthesis is new work and does not exist at the code baseline; resolve the commit (or record the parent's content digest) before research starts
 parent_content_sha256: UNRESOLVED_AT_HANDOFF
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca   # inspected production code only
@@ -38,10 +45,10 @@ output_path: docs/research/reports/computed-sets.md
 inherited_assumptions:
   - "Zanzibar composes usersets with union, intersection, and exclusion (section 2.3.1), evaluates checks at a consistent snapshot no earlier than a client token (sections 2.2 and 2.4.4), cancels subtrees (3.2.3), and Leopard merges a periodic base index with timestamped updates (3.2.4): confirmed by the other lane (Opus) against the PDF, pages 2-8 (SRC-ZANZIBAR-2019); confirm the page numbers in your own read"
   - "fst 0.4.7 n-ary stream operations are heap-based: confirmed by source inspection (SRC-FST-0_4_7-RAW-OPS)"
-  - "Lazy terminals avoid result containers but not scans, buffering, deduplication, or recursion: derived (docs/design/set-algebra.md sections 7 and 8; lazy-views source audit)"
+  - "Lazy terminals avoid result containers but not scans, buffering, deduplication, or recursion: derived (crates/frost-collections-core/docs/set-algebra.md sections 7 and 8; lazy-views source audit)"
   - "Differential dataflow is a suitable later incremental engine: unverified (summary claim; source not audited)"
   - "OpenFGA and SpiceDB confirm computed-set semantics: SpiceDB schema operators confirmed (SRC-SPICEDB-SCHEMA); OpenFGA not audited"
-owning_module_or_crate: "docs/design proposals; src/integer (encoded kernels), src/concurrent (snapshot boundary); one package"
+owning_module_or_crate: "docs/design proposals (including docs/design/algebra/execution-and-computed-sets.md); crates/frost-collections-integer/src/integer (encoded kernels), crates/frost-collections-concurrent/src/concurrent (snapshot boundary); 5-package workspace (crates/frost-collections*; see CRATES.md and docs/design/crate-split-plan.md)"
 ```
 
 ## Decision to unlock
@@ -69,8 +76,8 @@ Confirmed:
   counts with stream-proportional memory; reading it as omitting the heap,
   key-length, and stream-decoding factors is this corpus's interpretation,
   not upstream wording (`SRC-FST-0_4_7-RAW-OPS`,
-  `SRC-FST-0_4_7-OPBUILDER-DOCS`; derivation in the
-  [integration audit](../integration-audit.md)).
+  `SRC-FST-0_4_7-OPBUILDER-DOCS`; derivation in
+  [collection algebra](../../design/collection-algebra.md#n-ary-sorted-merge-cost)).
 
 Working assumptions:
 

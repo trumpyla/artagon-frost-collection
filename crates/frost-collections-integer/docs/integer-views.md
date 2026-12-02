@@ -2,12 +2,10 @@
 
 Status: **proposed API and execution design; not implemented**. Reviewed on
 2026-11-09 against the corrected integer profile. The existing eager methods
-and the [integer-set contract](integer-sets.md) remain unchanged. The
-[adversarial research review](../../../docs/reviews/lazy-views-adversarial-review.md),
-[source audit](../../../docs/reviews/lazy-views-source-audit.md), and
-[performance audit](../../../docs/reviews/lazy-views-performance-audit.md) explain the
-evidence behind this proposal. Structural sharing has its own
-[persistent-storage design](persistent-integer-storage.md).
+and the [integer-set contract](integer-sets.md) remain unchanged. The historical
+lazy-views adversarial research review, source audit, and performance audit
+(archived in git history) explain the evidence behind this proposal. Structural
+sharing has its own [persistent-storage design](persistent-integer-storage.md).
 
 ## 1. Decision and names
 
@@ -421,8 +419,8 @@ shape. Retain losing cases. Compare against the current eager profile and
 native controls under identical CPU flags. Do not use timing assertions as
 correctness tests or import a published threshold without Frost measurements.
 
-The [integration validation](../../../docs/revision2-integration-validation.md) verifies
-the eager integer implementation. The earlier
-[output validation](integer-output-validation.md) remains historical evidence.
-Neither report's test counts or timings establish that these proposed expression
-types have been implemented or validated.
+Current verification gates in [verification scope](../../../docs/verification.md)
+cover the eager integer implementation. The historical revision-2 integration
+validation and earlier integer output validation reports are archived in git
+history. Neither historical report's test counts or timings establish that these
+proposed expression types have been implemented or validated.

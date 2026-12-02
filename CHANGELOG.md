@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — interval package
+
+- New package `frost-interval`: value domains with order-preserving
+  encodings, `FrozenIntervalSet`, `FrozenIntervalMap` and `IntervalSet`.
+  The facade re-exports it as `frost::interval` behind the new feature
+  `interval`; `jiff-0_2` and `time-0_3` add temporal domains (`chrono-0_4` was
+  dropped due to `RUSTSEC-2026-0543` marking `chrono 0.4.45` unmaintained on
+  `2026-09-14`, preserving strict `cargo audit --deny warnings` with zero
+  ignores).
+  Design record: `docs/design/proposals/frozen-box.md`. No existing public
+  item changed.
+
 ## Unreleased — crate split (`frost-wlt`)
 
 No public API or behaviour change so far.
@@ -169,7 +181,7 @@ semantic contract changes.
 
 No public API, feature, representation candidate, policy limit, or Hash event
 stream changes. Measurements and their limits are in
-[the optimization record](crates/frost-collections-integer/docs/integer-optimization-validation.md).
+the historical optimization record (`crates/frost-collections-integer/docs/integer-optimization-validation.md`, archived in git history).
 
 - Forward `fold` from `IntSetIter` and `EncodedValues` to the storage traversal,
   which selects the representation once. `for_each`, `sum`, and other `fold`
@@ -267,8 +279,8 @@ edition 2024 toolchain are unchanged.
   all four representations, and retain the supplied property-test seed.
 - Preserve the newer generic set-algebra design and prior evidence. Supplied
   revision benchmarks remain historical inputs, not measurements of the merged
-  tree. See [integration review](docs/reviews/revision2-integration-review.md) and
-  [supplied validation](docs/revision2-integration-validation.md).
+  tree. See the historical integration review (`docs/reviews/revision2-integration-review.md`) and
+  supplied validation (`docs/revision2-integration-validation.md`, both archived in git history).
 
 ## Unreleased — Make-based development tasks
 

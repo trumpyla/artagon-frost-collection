@@ -283,7 +283,11 @@ and scanning Roaring costs `5 * roaring_members`. Arithmetic saturates when
 forming these estimates. These are heuristic work units, not measured CPU
 cycles. Promotion allocates temporary Roaring and byte buffers without
 materializing the requested result. Count, disjointness, and some subset paths
-can use it. Chunked/Dense predicates may likewise construct temporary chunks.
+can use it. Chunked/Dense counts borrow the overlapping Dense words. Full
+containers count set bits in those words and Bitmap containers count common bits.
+For an Array container the count probes the dense words or searches the low
+codes, according to the estimated work in the overlap. Chunked/Dense
+disjointness and subset predicates can construct temporary chunks.
 A predicate returning a scalar is not a promise of allocation-free execution;
 benchmarks must include conversion and destruction.
 
@@ -430,10 +434,9 @@ independent correctness, CPU-dispatch and fallback tests plus measurements.
 Offset-narrowed u64 storage, C-backed CRoaring, alternate codecs, extra block-size
 parameters, rank/select APIs, serializers, and a mutable integer family are
 deferred. They are not needed to establish this profile's width, codec, planning,
-and mixed-algebra contracts. See the [adversarial review](../../../docs/reviews/integer-design-audit.md)
-for the original decisions and the [output review](../../../docs/reviews/integer-output-review.md)
-for the preceding corrections. The
-[integration review](../../../docs/reviews/revision2-integration-review.md) and
-[current validation](../../../docs/revision2-integration-validation.md) cover this merged
-source. Earlier validation and benchmark reports remain historical evidence. The [roadmap](integer-roadmap.md) records the proposed
+and mixed-algebra contracts. See [design decisions](../../../docs/design/decisions.md)
+and [verification scope](../../../docs/verification.md) for the recorded decisions
+and current verification gates; earlier integer design, output, and revision-2
+integration reviews and validation/benchmark reports are archived in git history
+as historical evidence. The [roadmap](integer-roadmap.md) records the proposed
 future families and their measurement and verification gates.

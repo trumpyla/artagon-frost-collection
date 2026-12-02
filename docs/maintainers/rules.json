@@ -29,7 +29,7 @@
     "docs/design/algebra/catalog.json"
   ],
   "non_goals": [
-    "no workspace migration",
+    "no unapproved package addition or split",
     "no new public production types",
     "no automatic publication",
     "no replacement verification dispatcher"

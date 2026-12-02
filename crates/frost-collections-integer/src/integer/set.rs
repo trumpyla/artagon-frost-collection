@@ -356,8 +356,7 @@ impl<K: IntKey> FrozenIntSet<K> {
     ///
     /// Dense/Roaring pairs may allocate temporary compressed storage when a
     /// bounded byte conversion replaces many membership probes. Chunked/Dense
-    /// pairs may allocate temporary chunks for the dense window. These
-    /// conversions do not materialize a result set or mutate either operand.
+    /// pairs count directly against the overlapping dense words.
     pub fn intersection_len(&self, other: &Self) -> u64 {
         if Arc::ptr_eq(&self.storage, &other.storage) {
             self.cardinality()

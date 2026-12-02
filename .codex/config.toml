@@ -6,3 +6,9 @@
 command = "hashline"
 args = ["mcp"]
 env = { HASHLINE_NO_UPDATE_CHECK = "1" }
+
+[mcp_servers.hashline.tools.read]
+approval_mode = "approve"
+
+[mcp_servers.hashline.tools.write]
+approval_mode = "approve"

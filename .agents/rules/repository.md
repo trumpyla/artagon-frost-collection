@@ -18,3 +18,9 @@ points below repeat the ones that must not be missed.
 - Add no agent or tool attribution to commits, pull requests, comments, code
   or documents.
 - Report a check you could not run, or that failed, as exactly that.
+- When the `hashline` MCP tools (`read`, `patch`, `write`, `find_block`,
+  `remove_file`, `rename_file`) are available, prefer `hashline` to read files
+  with `LINE:HASH` anchors and apply anchored edits (`patch`) instead of
+  repeating large old-text blocks (`TOOLS.md`). Fall back to native read and
+  edit tools when `hashline` is absent, and keep all safety and ownership
+  boundaries (`buf.rs`, `AGENTS.md`).

@@ -1,8 +1,8 @@
 # Isolated fuzz harnesses (`frost-fuzz`)
 
 `crates/frost-collections-integer/fuzz` is an isolated Cargo workspace (`[workspace]`) excluded from
-the published `frost-collections` package (`exclude = ["verification/**"]` in
-[`Cargo.toml`](../../../Cargo.toml)). It keeps `libfuzzer-sys` and fuzzing
+the `frost-collections-integer` package (`exclude = ["verification/**", "fuzz/**"]` in
+[`Cargo.toml`](../Cargo.toml)). It keeps `libfuzzer-sys` and fuzzing
 binaries out of the library dependency graph while exercising the real public
 APIs against independent reference oracles.
 

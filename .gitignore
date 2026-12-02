@@ -1,9 +1,17 @@
 **/target/
+/.frost-kache/
 *.profraw
 *.profdata
 
 # Local trigram index; rebuild with the commands in TOOLS.md.
 .tgrep/
+
+# Local semantic code index (ck); rebuild with `make semantic-index` or `ck --index .`.
+.ck/
+
+# Optional local Obsidian viewer state; keep plain Markdown canonical.
+.obsidian/
+.trash/
 
 # Preserve supplied revision evidence and this integration's verification logs,
 # including on hosts whose global Git excludes ignore *.log.
@@ -13,3 +21,10 @@
 /verification/integer-optimizations/ab-harness/baseline/
 /verification/integer-optimizations/ab-harness/baseline-workspace/
 /verification/integer-optimizations/ab-harness/target/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

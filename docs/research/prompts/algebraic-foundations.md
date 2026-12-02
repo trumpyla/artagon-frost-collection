@@ -10,8 +10,8 @@ input_sha256: []
 origin_created_at: 2026-11-09
 imported_at: 2026-11-09
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
-parent_ids: [frost-research-synthesis-foundations-and-engine-roadmap]
-related_ids: [frost-research-template-subtopic-handoff, frost-research-report-collection-algebra-survey, frost-research-report-collection-algebra-implementation-notes]
+parent_ids: []
+related_ids: [frost-research-template-subtopic-handoff, frost-research-prompt-collection-algebra-implementation-swarm]
 supersedes: []
 open_questions: [Q-ALG-1]
 ---
@@ -21,13 +21,23 @@ open_questions: [Q-ALG-1]
 This is a ready-to-run handoff produced with the
 [subtopic handoff template](../templates/subtopic-handoff.md). It is new
 synthesis dated 2026-11-09. It does not recover the missing
-algebraic-foundations deep dive described in the
-[integration audit](../integration-audit.md); it specifies how to produce one.
+algebraic-foundations deep dive described in the historical integration audit
+(archived in git history); it specifies how to produce one.
+
+**Post-2026-11-09 update (2026-11-29):** Subsequent work added the proposed
+formal chapters under [`docs/design/algebra/`](../../design/algebra/README.md),
+the Rust finite-model suite in
+[`crates/frost-collections-core/tests/formal_models/`](../../../crates/frost-collections-core/tests/formal_models/main.rs),
+and the implementation-design swarm brief `Q-ALG-2`
+([collection algebra implementation swarm](collection-algebra-implementation-swarm.md)).
+Epic `frost-wlt` split the repository into five workspace packages on 2026-11-14
+(`CRATES.md`, [`docs/design/crate-split-plan.md`](../../design/crate-split-plan.md)).
+Revalidate all baseline paths below against the current checkout before starting.
 
 ```yaml
 question_id: Q-ALG-1
-parent_report_id: frost-research-synthesis-foundations-and-engine-roadmap
-parent_path: docs/research/synthesis/foundations-and-engine-roadmap.md
+parent_report_id: archived (frost-research-synthesis-foundations-and-engine-roadmap)
+parent_path: archived in git history (docs/research/synthesis/foundations-and-engine-roadmap.md)
 parent_revision: UNRESOLVED_AT_HANDOFF   # the parent synthesis is new work and does not exist at the code baseline; resolve the commit (or record the parent's content digest) before research starts
 parent_content_sha256: UNRESOLVED_AT_HANDOFF
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca   # inspected production code only
@@ -36,11 +46,11 @@ child_report_id: frost-research-report-algebraic-foundations
 mode: deep-dive
 output_path: docs/research/reports/algebraic-foundations.md
 inherited_assumptions:
-  - "Membership-equivalent rewrites do not preserve representatives or order: confirmed (finite oracle, docs/design/set-algebra.md section 3)"
+  - "Membership-equivalent rewrites do not preserve representatives or order: confirmed (finite oracle, crates/frost-collections-core/docs/set-algebra.md section 3)"
   - "Bag sum and max-union are distinct operations with different laws: working (input reports; literature not yet audited)"
   - "Ordinary bimap union is not closed over partial bijections: confirmed by construction (counterexample in the survey)"
   - "Relational/semiring provenance is relevant to explanations: working (no source audited yet)"
-owning_module_or_crate: "docs/design (contracts); src/family and a future src/set or src/map module for any later implementation; one package"
+owning_module_or_crate: "docs/design/algebra/ (formal contracts); crates/frost-collections-core/src/family and future algebra modules in the owning workspace package (5-package workspace under crates/frost-collections*; see CRATES.md and docs/design/crate-split-plan.md)"
 ```
 
 ## Decision to unlock
@@ -78,8 +88,8 @@ Working assumptions:
 - Partial-bijection composition is a more useful bimap operation than forced
   set operators. Not independently derived.
 
-Stale or unverifiable: every opaque export marker in the raw inputs; see the
-[citation map](../citation-map.json).
+Stale or unverifiable: every opaque export marker in the archived raw inputs
+(historical citation map in git history under `docs/research/citation-map.json`).
 
 ## Scope and exclusions
 
@@ -147,5 +157,5 @@ listed. No API is declared implemented.
 
 The report at `output_path`; a claim ledger using the parent's claim ids; a
 proposed update to the parent's capability matrix and decision matrix; and a
-list of further children, if any, with stable ids. Register the report in
-`docs/research/manifest.json`.
+list of further children, if any, with stable ids. Index the report in
+`docs/research/README.md`.

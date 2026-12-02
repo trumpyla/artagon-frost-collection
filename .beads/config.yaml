@@ -2,3 +2,6 @@
 # issue_prefix: frost
 # default_priority: 2
 # default_type: task
+
+sync:
+    remote: "git+ssh://git@github.com/trumpyla/artagon-frost-collection.git"

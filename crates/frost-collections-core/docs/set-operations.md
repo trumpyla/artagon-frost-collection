@@ -89,8 +89,9 @@ still performs no comparisons; intersection and difference choose their strategy
 on first advancement. Intersection bulk folds dispatch once per traversal.
 
 On the measured x86-64 build, intersection and difference iterators grow from
-32 to 40 bytes for their private strategy state. The complete tradeoffs and
-before/after results are in [PERFORMANCE_REVIEW.md](../../../docs/reviews/performance-review.md).
+32 to 40 bytes for their private strategy state. The historical performance
+review (`PERFORMANCE_REVIEW.md`, archived in git history) holds the complete
+tradeoffs and before/after results.
 
 ## Dense bitset universe and padding
 
@@ -122,8 +123,10 @@ gates; its unit test calls the actual complete scenario.
 Dedicated regression suites verify algebra against standard sets, left-side
 representatives, empty/self/disjoint inputs, differing cardinalities and
 hashers, iterator progress and size hints, scalar count agreement, full-width
-integer values and logical bitmap bounds. `docs/reviews/historical-verification.md` records the final
-executed matrix and its limits.
+integer values and logical bitmap bounds. See
+[verification scope](../../../docs/verification.md) for current verification
+gates; the historical `historical-verification.md` matrix is archived in git
+history.
 
 `crates/frost-collections-core/benches/set_operations.rs` compares direct kernels with ordinary membership
 scans or materialize-then-count baselines. Build input outside the timed loop;

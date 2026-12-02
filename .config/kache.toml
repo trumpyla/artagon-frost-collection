@@ -1,0 +1,9 @@
+# Loaded explicitly by the local build targets, including dependency builds.
+[cache]
+local_only = true
+daemon_idle_timeout_secs = 60
+auto_clean_orphaned_targets = false
+auto_clean_unused_units_days = 0
+auto_share_target_files = false
+auto_recover_min_free_bytes = 0
+seed_new_targets = false

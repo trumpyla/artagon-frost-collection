@@ -4,11 +4,9 @@ Status: **design proposal, not an implemented API**. Review date: **2026-11-08,
 America/New_York**. Target remains **Rust 1.99.1, edition 2024**.
 
 This iteration broadens the scope from integer expressions to all supported set
-categories. It is grounded in the uploaded repository, the
-[supplied research](../../../docs/reviews/supplied/lazy-views-research.md), and its existing
-[adversarial review](../../../docs/reviews/lazy-views-adversarial-review.md). The companion
-[review ledger](../../../docs/reviews/generic-set-algebra-review.md) records findings,
-executed checks, and the distinction between current behavior and this proposal.
+categories. It was grounded in the repository, supplied lazy-views research, and
+the lazy-views adversarial review and generic set-algebra review ledger (all
+historical review artifacts are archived in git history).
 
 ## Formal-domain companion
 
@@ -784,7 +782,7 @@ bug reports were rerun in this pass.
 - **S4:** [imbl GenericHashSet](https://docs.rs/imbl/latest/imbl/hashset/struct.GenericHashSet.html), 7.0.2; corroborated against the cached 7.0.2 source and Frost's persistent adapter.
 - **S5:** [imbl GenericOrdSet](https://docs.rs/imbl/latest/imbl/ordset/struct.GenericOrdSet.html), 7.0.2: ordered persistent structure and stored-member lookup.
 - **S6:** [Rust Arc documentation](https://doc.rust-lang.org/std/sync/struct.Arc.html), Rust 1.99.1: sharing, clone-on-write, pointer identity, and auto-trait conditions.
-- **S7:** [Existing operation contract](set-operations.md), [capabilities](../src/read.rs), and [generic review ledger](../../../docs/reviews/generic-set-algebra-review.md): repository facts and executed checks.
+- **S7:** [Existing operation contract](set-operations.md) and [capabilities](../src/read.rs): repository facts (the historical generic set-algebra review ledger is archived in git history).
 - **S8:** [IndexSet documentation](https://docs.rs/indexmap/2.14.0/indexmap/set/struct.IndexSet.html), 2.14.0, and the [Frost indexmap adapter](../src/backends/indexmap.rs): order and query contracts. The [hashbrown adapter](../src/backends/hashbrown.rs) records its separate Equivalent relation.
 - **S9:** [Rust Reference: implementation coherence](https://doc.rust-lang.org/reference/items/implementations.html#trait-implementation-coherence): overlapping implementations are rejected.
 - **S10:** [fst set OpBuilder](https://docs.rs/fst/latest/fst/set/struct.OpBuilder.html), 0.4.7: multi-input lexicographic stream algebra.

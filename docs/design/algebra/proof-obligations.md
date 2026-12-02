@@ -2,16 +2,17 @@
 id: FROST-ALG-PROOFS
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-11-29
 implementation: unchanged
 ---
 
 # Proof and implementation obligations
 
-The specification has 27 named obligations. A proof argument here is
+The specification has 31 named obligations. A proof argument here is
 ordinary mathematical reasoning, not a machine-checked theorem. The finite
-models enumerate their recorded domains and reproduce counterexamples. They
-execute no production Rust, perform no unsafe-code analysis, and establish no
+models enumerate their recorded domains and reproduce counterexamples. Seven
+of the 58 Rust cases exercise real Frost types, while 51 test pure reference
+models. These checks perform no unsafe-code analysis and establish no
 performance advantage. A large assertion count is not a coverage percentage.
 
 | ID | Contract | Argument / obligation | Evidence and limit |
@@ -107,17 +108,19 @@ operation sequences, run by `make check` and
 recorded in the verification catalog under `C-ALGEBRA-FORMAL-MODELS`. Finite
 domains come from `exhaust` and `itertools`; sampled domains and operation
 sequences from `proptest` and `proptest-state-machine`. Each law checker also
-runs on deliberately wrong definitions, which must fail. Nine cases run real
-Frost types on the same inputs. A passing case covers only its stated finite domain;
-it is not a proof, a coverage measure, or a mutation score for Frost.
+runs on deliberately wrong definitions, which must fail. Seven cases
+(`T-FORMAL_MODELS-023`, `-024`, `-028`, `-038`, `-041`, `-044`, and `-045`, in
+`frozen.rs`, `maps.rs`, `sets.rs`, and `stateful.rs`) run real Frost types on
+the same inputs; the remaining 51 cases test pure reference models. A passing
+case covers only its stated finite domain; it is not a proof, a coverage
+measure, or a mutation score for Frost.
 
 Twelve of those cases check the four laws added with the prior-art survey
 (`BAG-MONUS`, `BIMAP-COMPAT`, `CLOSURE-STABLE`, `CTX-KEY`) and the per-key
 reading of `KNOW-BOUNDS`. They assert the survey's eight counterexamples at
 the recorded inputs, and they reject its eight wrong definitions. These checks
-were first a separate script; the
-[validation record](../../research/formal-models/validation.md) keeps that
-script's totals as history. They do not prove the stability theorem that
+were first a separate script (its historical validation totals are archived in
+git history under `docs/research/formal-models/validation.md`). They do not prove the stability theorem that
 `CLOSURE-STABLE` cites, and the cache model is not a model of any engine.
 
 Three obligations have no executable check: `FM-PREFIX` (no stream model

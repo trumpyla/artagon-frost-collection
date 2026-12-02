@@ -8,7 +8,7 @@ use core::hash::{BuildHasher, Hash, Hasher};
 use core::iter::FusedIterator;
 use frost::family::FrozenHashSet;
 use std::cell::Cell;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::hash::DefaultHasher;
 use std::rc::Rc;
 
@@ -39,17 +39,17 @@ impl BuildHasher for RightPolicy {
 }
 
 // No Clone or Debug implementation: algebra borrows the stored representatives.
-struct Member {
+struct Member<T = &'static str> {
     id: u32,
-    origin: &'static str,
+    origin: T,
 }
-impl PartialEq for Member {
+impl<T> PartialEq for Member<T> {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
     }
 }
-impl Eq for Member {}
-impl Hash for Member {
+impl<T> Eq for Member<T> {}
+impl<T> Hash for Member<T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
     }
@@ -205,7 +205,88 @@ fn an_operand_only_traversed_does_not_need_a_hasher() {
     assert_eq!(empty.difference(&values).count(), 0);
 }
 
+// Every occurrence has a unique origin, including duplicates within one operand.
+// Compare result lengths, keys and origins without relying on hash traversal order.
+fn check_first_origins(left_ids: &[u32], right_ids: &[u32]) {
+    fn labelled(ids: &[u32], offset: usize) -> impl Iterator<Item = Member<usize>> + '_ {
+        ids.iter().enumerate().map(move |(i, &id)| Member {
+            id,
+            origin: offset + i,
+        })
+    }
+
+    fn sorted<'a>(items: impl Iterator<Item = &'a Member<usize>>) -> Vec<(u32, usize)> {
+        let mut result: Vec<_> = items.map(|m| (m.id, m.origin)).collect();
+        result.sort_unstable();
+        result
+    }
+
+    let left = FrozenHashSet::from_iter_with_hasher(labelled(left_ids, 0), LeftPolicy);
+    let right =
+        FrozenHashSet::from_iter_with_hasher(labelled(right_ids, left_ids.len()), RightPolicy);
+    let a: BTreeSet<_> = left_ids.iter().copied().collect();
+    let b: BTreeSet<_> = right_ids.iter().copied().collect();
+
+    // For each surviving key the expected object is the first occurrence in
+    // the concatenated input. Its position also distinguishes equal local indices.
+    let first = |id: &u32| {
+        let origin = left_ids
+            .iter()
+            .chain(right_ids)
+            .position(|v| v == id)
+            .unwrap();
+        (*id, origin)
+    };
+    assert_eq!(
+        sorted(left.union(&right)),
+        a.union(&b).map(first).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        sorted(left.intersection(&right)),
+        a.intersection(&b).map(first).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        sorted(left.difference(&right)),
+        a.difference(&b).map(first).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        sorted(left.symmetric_difference(&right)),
+        a.symmetric_difference(&b).map(first).collect::<Vec<_>>()
+    );
+}
+
+fn check_fixture(input: &str) {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Operands {
+        left: Vec<u32>,
+        right: Vec<u32>,
+    }
+    let operands: Operands = serde_json::from_str(input).expect("valid hash set fixture");
+    check_first_origins(&operands.left, &operands.right);
+    check_first_origins(&operands.right, &operands.left);
+}
+
+#[test]
+fn tied_cardinality_preserves_first_origins() {
+    check_fixture(include_str!("hash_set_ops/tied_cardinality.json"));
+}
+
+#[test]
+fn duplicate_heavy_small_operand_preserves_first_origins() {
+    check_fixture(include_str!("hash_set_ops/duplicate_heavy.json"));
+}
+
 proptest::proptest! {
+    #[test]
+    fn first_origins_match_the_input_under_collisions(
+        left in proptest::collection::vec(0_u32..16, 0..32),
+        right in proptest::collection::vec(0_u32..16, 0..32),
+    ) {
+        check_first_origins(&left, &right);
+        check_first_origins(&right, &left);
+    }
+
     #[test]
     fn algebra_and_counts_match_native_sets(
         left in proptest::collection::vec(0_u16..256, 0..128),

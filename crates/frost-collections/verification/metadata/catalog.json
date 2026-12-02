@@ -53,6 +53,13 @@
       ]
     },
     {
+      "path": "examples/interval.rs",
+      "kind": "example",
+      "features": [
+        "interval"
+      ]
+    },
+    {
       "path": "examples/mutable.rs",
       "kind": "example",
       "features": [
@@ -225,6 +232,28 @@
       "seed": "unreviewed",
       "target": "examples/integer_sets.rs",
       "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL-001",
+      "file": "examples/interval.rs",
+      "selector": "test:interval_readme_scenario",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: interval readme scenario",
+      "seed": "unreviewed",
+      "target": "examples/interval.rs",
+      "cfg": "none",
       "cost": "unreviewed"
     },
     {

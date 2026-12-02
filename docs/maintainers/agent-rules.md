@@ -6,7 +6,7 @@ canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-16
+updated: 2026-12-01
 ---
 
 # Working on Frost
@@ -41,8 +41,9 @@ full:
 
 - The packages are those of `docs/design/crate-split-plan.md`:
   `frost-collections` (the facade and only supported entry point), the
-  internal `-core`, `-integer` and `-concurrent`, and the dev-only
-  `-test-support`. Add or split a package only with a design record.
+  internal `-core`, `-integer` and `-concurrent`, the dev-only
+  `-test-support`, and `frost-interval` (value domains and intervals). Add or
+  split a package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written
@@ -55,6 +56,13 @@ full:
   commit messages, pull request text, comments, code or documents. This rule
   is for every CLI that reads this file. `docs/maintainers/agent-clis.md`
   lists the files that apply it, and the other rules here, in each CLI.
+- When the `hashline` MCP tools (`read`, `patch`, `write`, `find_block`,
+  `remove_file`, `rename_file`) are available, prefer `hashline` to read files
+  with `LINE:HASH` anchors and apply hash-anchored edits (`patch`) instead of
+  repeating large old-text blocks (`TOOLS.md`). Fall back to native read and
+  edit tools when `hashline` is absent. Keep all safety and ownership
+  boundaries (`crates/frost-collections-core/src/adaptive/seq/buf.rs` and the
+  rules above).
 
 Use the root Makefile and pinned toolchain. Run required gates for the changed
 scope; report unavailable or failed checks honestly. Research mathematics is not

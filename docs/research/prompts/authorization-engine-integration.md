@@ -10,7 +10,7 @@ input_sha256: []
 origin_created_at: 2026-11-09
 imported_at: 2026-11-09
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
-parent_ids: [frost-research-synthesis-foundations-and-engine-roadmap]
+parent_ids: []
 related_ids: [frost-research-template-subtopic-handoff]
 supersedes: []
 open_questions: [Q-AUTHZ-1]
@@ -24,10 +24,17 @@ dated 2026-11-09. Frost implements no authorization protocol, solver, or
 policy language; this prompt asks what an engine built on Frost collections
 would need from them and what must remain outside the library.
 
+**Post-2026-11-09 update (2026-11-29):** Epic `frost-wlt` split the repository
+into five workspace packages on 2026-11-14 (`CRATES.md`,
+[`docs/design/crate-split-plan.md`](../../design/crate-split-plan.md)). Also
+review the proposed evaluation-context and knowledge-bound contracts in
+[`docs/design/algebra/execution-and-computed-sets.md`](../../design/algebra/execution-and-computed-sets.md)
+before starting.
+
 ```yaml
 question_id: Q-AUTHZ-1
-parent_report_id: frost-research-synthesis-foundations-and-engine-roadmap
-parent_path: docs/research/synthesis/foundations-and-engine-roadmap.md
+parent_report_id: archived (frost-research-synthesis-foundations-and-engine-roadmap)
+parent_path: archived in git history (docs/research/synthesis/foundations-and-engine-roadmap.md)
 parent_revision: UNRESOLVED_AT_HANDOFF   # the parent synthesis is new work and does not exist at the code baseline; resolve the commit (or record the parent's content digest) before research starts
 parent_content_sha256: UNRESOLVED_AT_HANDOFF
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca   # inspected production code only
@@ -41,7 +48,7 @@ inherited_assumptions:
   - "GNAP (RFC 9635) delegates authorization to software; DID verification relationships are purpose-specific; a libp2p PeerId is a multihash of an encoded public key: confirmed as boundary facts only (SRC-GNAP-RFC9635, SRC-DID-CORE-1_0, SRC-LIBP2P-PEER-IDS)"
   - "Macaroons, Vanadium, OAuth, UCAN, ZCAP, Kameo: influences only; no protocol detail audited (gap entries in SOURCES.md)"
   - "A deny-overrides set formula is a valid illustration only over complete request tuples with fully evaluated sets: derived"
-owning_module_or_crate: "outside the library for policy, proof verification, revocation, and enforcement; src/concurrent and future computed-set work for the data layer"
+owning_module_or_crate: "outside the library for policy, proof verification, revocation, and enforcement; crates/frost-collections-concurrent/src/concurrent and future computed-set work in the 5-package workspace (crates/frost-collections*; see CRATES.md and docs/design/crate-split-plan.md) for the data layer"
 ```
 
 ## Decision to unlock

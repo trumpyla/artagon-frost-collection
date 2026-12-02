@@ -23,12 +23,19 @@ Nothing is published to a registry.
 | `frost-collections-integer` | `crates/frost-collections-integer` | Internal. The typed integer-set profile |
 | `frost-collections-concurrent` | `crates/frost-collections-concurrent` | Internal. Live guarded access and snapshot publication |
 | `frost-collections-test-support` | `crates/frost-collections-test-support` | Internal, dev-dependency only. Workload factories and benchmark timing helpers |
+| `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Value domains with order-preserving encodings; interval sets and maps. Re-exported as `frost::interval` (feature `interval`) |
 
 The code was split into these internal packages under tracker epic
-`frost-wlt`. Each package owns its tests and benches; the isolated fuzz,
-Kani, Loom and downstream harnesses are still under `verification/`. The [crate split plan](docs/design/crate-split-plan.md) says what
-moves where and when. Depend on
-`frost-collections` only: the other packages are internal.
+`frost-wlt` (closed 2026-11-14; see the
+[crate split plan](docs/design/crate-split-plan.md)). Each package owns its
+tests, benchmarks, and isolated verification harnesses: fuzz under
+`crates/frost-collections-integer/fuzz`, Kani and Verus under
+`crates/frost-collections-core/verification/`, Loom under
+`crates/frost-collections-concurrent/verification/`, and `int-key-downstream`
+under `crates/frost-collections/verification/` ([CRATES.md](CRATES.md)
+CR-LAYOUT-6). Root `verification/` holds repository tooling
+(`verification/catalog`) and historical evidence. Depend on `frost-collections`
+only: the other packages are internal.
 
 ## Working in the repository
 
@@ -48,6 +55,11 @@ make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
 ```
+
+For a focused run, `make test-group-list TEST_TAG=hash TEST_KIND=property`
+lists matching case IDs. Replace `test-group-list` with `test-group` to
+execute them. The [build and test workflow](docs/design/proposals/build-and-test-workflow.md)
+also covers opt-in compiler caching, CPU profiling, and measured comparisons.
 
 ## License
 

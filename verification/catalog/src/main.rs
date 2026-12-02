@@ -50,13 +50,14 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 24] = [
+const TAGS: [&str; 29] = [
     "ordered",
     "hash",
     "vec",
     "adaptive",
     "inline",
     "integer",
+    "interval",
     "bitmap",
     "roaring",
     "concurrent",
@@ -65,6 +66,10 @@ const TAGS: [&str; 24] = [
     "backends",
     "freeze-thaw",
     "set-algebra",
+    "list-algebra",
+    "map-algebra",
+    "multimap-algebra",
+    "bimap-algebra",
     "map-entry",
     "iterator",
     "ownership",
@@ -76,10 +81,11 @@ const TAGS: [&str; 24] = [
     "root-contract",
     "unreviewed",
 ];
-const AREAS: [&str; 8] = [
+const AREAS: [&str; 9] = [
     "family",
     "adaptive",
     "integer",
+    "interval",
     "backends",
     "adapters",
     "concurrent",
@@ -1315,6 +1321,8 @@ fn area_of(file: &str) -> &'static str {
     let stem = file.to_ascii_lowercase();
     if stem.contains("integer") {
         "integer"
+    } else if stem.contains("interval") || stem.contains("temporal") {
+        "interval"
     } else if stem.contains("concurrent")
         || stem.contains("snapshot")
         || stem.contains("publication")
@@ -1673,6 +1681,14 @@ mod tests {
         assert_eq!((report.discovered_tests, report.discovered_benches), (3, 1));
         assert_eq!((report.cases, report.curated, report.scaffolded), (6, 4, 2));
         assert!(report.contracts_without_curated_cases.is_empty());
+
+        // First-use CR-META-7 `interval` vocabulary (tag and area) is accepted.
+        let interval_catalog = valid_catalog().replace(
+            "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
+            "\"tags\": [\"interval\", \"integration\"], \"features\": \"inherit\", \"area\": \"interval\"",
+        );
+        let interval_report = errors_for(&fixture, &interval_catalog);
+        assert_eq!(interval_report, Vec::<String>::new());
     }
 
     #[test]

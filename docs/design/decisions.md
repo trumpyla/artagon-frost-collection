@@ -213,7 +213,7 @@ an additional eight bytes on the measured x86-64 build, small-case dispatch is
 not free, and some native or simpler probing algorithms remain faster for some
 inputs. Hash compaction policy, direct small frozen-map construction, owned
 ordered results, and alternative wide-value layouts remain proposals requiring
-workload measurements. See [PERFORMANCE_REVIEW.md](../reviews/performance-review.md) for the
+workload measurements. See `docs/reviews/performance-review.md` (archived in git history) for the
 full findings, current evidence, and ranked follow-up decisions.
 
 
@@ -221,10 +221,10 @@ full findings, current evidence, and ranked follow-up decisions.
 
 The reviewed main archive and supplied revision 2 share an older base. Merge
 revision 2's useful mechanisms into main while retaining the newer generic
-set-algebra work and output-policy contracts. The
-[integration review](../reviews/revision2-integration-review.md) records concrete
-findings; [current validation](../revision2-integration-validation.md) records
-only checks executed against the resulting source.
+set-algebra work and output-policy contracts. The historical integration review
+(`docs/reviews/revision2-integration-review.md`) records concrete findings; the
+historical validation report (`docs/revision2-integration-validation.md`, both
+archived in git history) records only checks executed against the resulting source.
 
 | Area | Integrated decision | Reason and cost |
 | --- | --- | --- |
@@ -271,8 +271,8 @@ adopted. It changes documentation only; source, features, CI, and the Rust
 | Missing artifacts | Import the computed-sets summary under a summary name. Do not reconstruct the full computed-sets report, the original research template, its ZIP, or a standalone algebraic-foundations report. | None of these were supplied or recovered. A summary's statement that a file exists is not evidence that it exists. |
 | Research status | Imported research is not accepted design. | Lineage runs from question to source, claim, synthesis, focused research, design proposal, implementation task, and verification evidence. Each step needs its own review. |
 
-The [research index](../research/README.md) and
-[integration audit](../research/integration-audit.md) record the corpus, the
+The [research index](../research/README.md) and the historical integration audit
+(`docs/research/integration-audit.md`, archived in git history) record the corpus, the
 claim matrix, unresolved citations, and missing artifacts.
 
 ## Collection naming dispositions, 2026-11-09
@@ -285,7 +285,7 @@ structurally immutable. Retain `FrozenIntSet` and distinguish the proposed
 `IntSetExpr`, `FrozenIntSetView`, and `PersistentIntSet`. These proposed types
 are not implemented by this decision. The [naming disposition table](collection-algebra.md#naming-dispositions)
 records their meanings and the remaining semantic decisions. Package names and
-map-difference spelling are outside this decision.
+map-difference spelling are outside this decision. *Superseded 2026-12-01: concrete-first Option A aliases and updated casing (`FrozenMultimap`/`FrozenSetMultimap`/`FrozenBimap`, `MutableOrderedBimap`/`MutableHashBimap`, `IntervalSet`/`IntervalMap`/`IntervalTree`) replace these proposed spellings; see [Unified Option A profiles, Layout F1a, and interval architecture, 2026-12-01](#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01).*
 
 ## Crate standard and reorganization target, 2026-11-09
 
@@ -297,7 +297,7 @@ public APIs, Rust 1.99.1, and edition 2024 are unchanged by it.
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
 | Canonical standard | Adopt [CRATES.md](../../CRATES.md) for package layout, dependency placement, the feature/target matrix, public API obligations, coverage accounting, and test/benchmark metadata. It applies to the current package now. | Rules were spread across `AGENTS.md`, the contributor guide, and verification notes, and did not define obligations, metadata, or a target layout. |
-| Package layout | The flat `crates/frost-*` layout with a `frost-api` facade (library name `frost`) is now the tracked target of `frost-wlt`, not only a research proposal. The one-package policy stays in force until the migration change updates it. | Package boundaries, names, and the module mapping are not approved. The [crate layout design](crate-layout.md) records the coherence, seal, feature, and unsafe-confinement constraints that decision must satisfy. This supersedes the earlier "unadopted proposal" status only in that respect. |
+| Package layout | The flat `crates/frost-*` layout with a `frost-api` facade (library name `frost`) is now the tracked target of `frost-wlt`, not only a research proposal. The one-package policy stays in force until the migration change updates it. | Package boundaries, names, and the module mapping are not approved. The historical crate layout design (`docs/design/crate-layout.md`, archived in git history) records the coherence, seal, feature, and unsafe-confinement constraints that decision must satisfy. This supersedes the earlier "unadopted proposal" status only in that respect. |
 | Coverage accounting | Public API obligations are the unit of coverage. Line, region, and function percentages are reported with their scope beside the measured baseline, and targets are labeled as targets. `make coverage-gate` enforces a portable 77/70/77 adoption floor everywhere and an exact baseline ratchet only in the matching scope. | Same-scope source coverage moved from 77.197/70.908/77.772% (lines/functions/regions) to 79.157/73.759/79.431%, below the 90/85/90% targets. The denominator includes inline test modules in `src/`. Branch, profile, doctest, obligation, and mutation coverage are unmeasured. |
 | Test and benchmark metadata | Every test and benchmark case has a sidecar record (`frost-verification-catalog/1`, `frost-bench-inventory/1`) with a stable ID, checked by an isolated tool in `make check`. | Records add no runtime or dev-dependency. Discovery is structural: 323 of 345 case records and all 922 benchmark entries are `unreviewed`, not semantic coverage. |
 | Implementation versus adoption | `frost-wou.1`–`.5` implement the standard, catalog, gates, and templates. `frost-wou.6`–`.10` remain open: obligation curation, branch/profile/Linux baselines, mutation baseline, high-target tests, and a dependency-isolation guard. | The standard is in force now; its numeric targets and complete obligation inventory are not yet attained. |
@@ -306,9 +306,9 @@ public APIs, Rust 1.99.1, and edition 2024 are unchanged by it.
 ## Integer and family optimizations, 2026-11-10
 
 This series changes costs, not contracts. No public item, feature, policy
-limit, representation candidate, or Hash event stream changed. The
-[validation record](../../crates/frost-collections-integer/docs/integer-optimization-validation.md) holds the
-measurements, their limits, and the gates that ran.
+limit, representation candidate, or Hash event stream changed. The historical
+validation record (`crates/frost-collections-integer/docs/integer-optimization-validation.md`,
+archived in git history) holds the measurements, their limits, and the gates that ran.
 
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
@@ -339,7 +339,7 @@ that changes. It approves no specific redesign, package boundary, or name.
 | Semantic contracts | Not relaxed. The representative rules, the structural meaning of frozen, snapshot publication semantics, the integer codec laws, and the other rules in the [implementation contracts](../maintainers/implementation-contracts.md) stay in force. | This is the integrator's reading of the maintainer's statement, which named API compatibility only. Changing one of these contracts needs its own record. |
 | Feature additivity | Not relaxed. Enabling a feature still never changes a type's representation, hasher, bounds, or freeze/thaw partner. | Additivity is a property of one build under Cargo feature unification, not of compatibility between versions. |
 | Safety | Not relaxed. Unsafe stays confined, with its written invariants and Miri coverage. | A refactor that moves `src/adaptive/seq/buf.rs` moves it as a unit. |
-| Crate layout | [Crate layout](crate-layout.md) constraint 5 (every current `frost::` path resolves through the facade) is no longer required, and constraint 1 no longer forces existing set algebra to stay as inherent methods: it can become a trait or an expression layer. Constraints 2, 3, 4, and 6 to 9 follow from Rust's rules or from contracts that remain. | The package list is still the output of `frost-wlt.1`. No package is approved or created by this record. |
+| Crate layout | Historical crate layout (`docs/design/crate-layout.md`, archived in git history) constraint 5 (every current `frost::` path resolves through the facade) is no longer required, and constraint 1 no longer forces existing set algebra to stay as inherent methods: it can become a trait or an expression layer. Constraints 2, 3, 4, and 6 to 9 follow from Rust's rules or from contracts that remain. | The package list is still the output of `frost-wlt.1`. No package is approved or created by this record. |
 | Value domains | The [formal algebra](algebra/README.md) documents were written under the compatibility constraint. Their statements that no domain parameter or binding is added to existing types are now design positions to be argued on their merits, not requirements. | The merits still weigh against a mandatory parameter on every family: it would inflate bounds for callers that have no runtime-scoped domain. A redesign of `IntKey`, of source bindings, or of snapshot payload admission is now open. |
 | Process | A breaking change carries its design record, changelog entry, rustdoc, tests, and catalog updates in the same change. Existing catalog IDs are kept; a removed public item retires its records explicitly. | [CRATES.md](../../CRATES.md) accounts coverage per public obligation, so a silent removal would leave stale obligations. |
 
@@ -353,7 +353,7 @@ adopted. Source, features, manifests, CI, and the toolchain are unchanged.
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
 | Formal chapters | Add [docs/design/algebra](algebra/README.md) as **proposed contracts**. | They name value domains, key identity, collection carriers, operation partiality, and evaluation context separately. Nothing in them is implemented or accepted design; each chapter says so. |
-| Authority | Source, rustdoc, and tests remain authoritative for implemented behavior; [CRATES.md](../../CRATES.md) for layout, obligations, and metadata. | The chapters were written from three source files and the existing documents. The [destination review](../reviews/value-domain-algebra-destination-review.md) checked their statements about current source against a full checkout and found none wrong. |
+| Authority | Source, rustdoc, and tests remain authoritative for implemented behavior; [CRATES.md](../../CRATES.md) for layout, obligations, and metadata. | The chapters were written from three source files and the existing documents. The historical destination review (`docs/reviews/value-domain-algebra-destination-review.md`, archived in git history) checked their statements about current source against a full checkout and found none wrong. |
 | Recommended spellings | Record `difference_by_key` for map restriction and `absolute_difference` for bag counts as recommendations. | Neither names an implemented item. `Q-MAP-1` and `Q-BAG-1` still own the decision. |
 | Evidence | Keep the finite model as research tooling under `docs/research/formal-models/evidence`, run with Node by hand. *Superseded 2026-11-13: replaced by Rust tests in `tests/formal_models`; see the next record.* | It is not a Make, build, or CI step, imports no Frost code, and is not Rust test evidence. The delivered model overstated its strength; it was revised and is now accompanied by a mutant run. |
 | Research questions | Six seeded questions stay local to the supplement, each tied to the corpus question it refines. | The corpus manifest and its dependency order are unchanged. |
@@ -412,14 +412,14 @@ on 2026-11-13.
 
 The maintainer asked on 2026-11-13 for the crate-split epic `frost-wlt` to be
 reviewed adversarially, corrected, shown, and executed. The
-[crate split plan](crate-split-plan.md) is the corrected design; the
-[plan review](../reviews/crate-split-plan-review.md) records the 27 findings
-it answers. This entry records what is decided and by whom.
+[crate split plan](crate-split-plan.md) is the corrected design; the historical
+plan review (`docs/reviews/crate-split-plan-review.md`, archived in git history)
+records the 27 findings it answers. This entry records what is decided and by whom.
 
 | Area | Decision | Reason and limit |
 | --- | --- | --- |
 | Timing | The split runs now, before the API refactor. | Maintainer instruction. It supersedes the ordering under which `frost-wlt` waited for `frost-wou`; the standards tasks `frost-wou.6`–`.10` stay open. |
-| Packages | Three code packages, a facade and a dev-only support package: `frost-collections-core`, `-integer`, `-concurrent`, `frost-collections`, `frost-collections-test-support`. | Author's default (plan D4, D5). It replaces the `frost-api` facade name recorded on 2026-11-09. `frost-core` is taken on crates.io. |
+| Packages | Three code packages, a facade and a dev-only support package: `frost-collections-core`, `-integer`, `-concurrent`, `frost-collections`, `frost-collections-test-support`. *Superseded 2026-12-01: `Layout F1a` replaces this five-package split with the 12+1 uniform `frost-*` workspace; see [the 2026-12-01 record](#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01).* | Author's default (plan D4, D5). It replaces the `frost-api` facade name recorded on 2026-11-09. `frost-core` is taken on crates.io. |
 | Adaptive profiles | They stay in the core package. | Extracting them would open the serde seal, which relaxes a contract. Only the maintainer can approve that; it is tracked as `frost-adp`. |
 | Publication | Nothing is published; every package is `publish = false`; the facade is the only supported entry point. | Author's default (plan D3). |
 | Contracts | No semantic or safety contract changes. Known defects are tracked as `frost-r0a` and `frost-k4n`, not fixed inside a move. | The API-compatibility decision relaxes no contract. |
@@ -431,3 +431,46 @@ it answers. This entry records what is decided and by whom.
 Decisions D2–D16 of the plan began as defaults taken so that execution was not
 blocked. The maintainer approved them with the plan on 2026-11-14; the plan
 states what undoing each one costs.
+
+## Interval package and project direction, 2026-11-16
+
+The maintainer decided on 2026-11-16 to add the value-domain and interval
+design ([design record](proposals/frozen-box.md), revision 8) as a workspace
+package, and stated the direction of the project.
+
+| Area | Decision | Reason and limit |
+| --- | --- | --- |
+| Project direction | Frost is a generic frozen-structures project, not only a collections library. Its goal is to serve an access-control engine and OIDC and OAuth servers. | Maintainer statement. It changes no existing contract or package name now. |
+| Applications | The access-control engine and the OIDC and OAuth servers live in separate repositories that depend on Frost. | Maintainer decision. Frost stays a library. |
+| Existing package names | The `frost-collections*` names stay for now. A rename is a later change of its own. *Superseded 2026-12-01: replaced by the uniform `Layout F1a` `frost-*` package names; see [the 2026-12-01 record](#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01).* | Maintainer decision: rename only the new package now. |
+| New package | `frost-interval` in `crates/frost-interval`: value domains with order-preserving encodings, `FrozenIntervalSet`, `FrozenIntervalMap` and `IntervalSet`. It depends on no other Frost package. *Superseded 2026-12-01: value domains move to Tier 0 `frost-domain` and `frost-interval` becomes a Tier 2 engine over `frost-core` and `frost-domain` under `Layout F1a`; see [the 2026-12-01 record](#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01).* | Maintainer decision on the name and on joining the workspace now. It departs from the `frost-collections` prefix of plan D4 on purpose: the maintainer asked that the new package not be called a collection. |
+| Facade | Optional feature `interval` re-exports the package as `frost::interval`; `chrono-0_4`, `jiff-0_2` and `time-0_3` forward to it and imply `interval`. `interval` is in the embedded build list. *Superseded 2026-12-01: `chrono-0_4` was dropped due to `RUSTSEC-2026-0543`, and the remaining temporal features (`jiff-0_2`, `time-0_3`) decouple from `interval` to activate `domain` and `frost-domain/<f>` only under simplified `CR-FEAT-4`; see [the 2026-12-01 record](#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01).* | CR-FEAT-1 and CR-FEAT-4. |
+| Open items | The `IntKey` link, a shipped law kit, the benchmarks, and curation of the 62 scaffolded catalog cases. | Listed in section 13 of the design record. |
+
+## Unified Option A profiles, Layout F1a, and interval architecture, 2026-12-01
+
+This record authorizes the target workspace layout, concrete-first Option A
+profile system, unified `frost-domain` layer, ranked encoded structures,
+interval architecture, and verification contracts specified in
+`openspec/changes/unify-profiles-domains-intervals/`. Target toolchain
+(**Rust 1.99.1**, edition **2024**), unpublished status (`publish = false`),
+sole supported public facade (`frost-collections`, library `frost`), additive
+feature semantics (`CR-DEP-1`), and single-location `unsafe` confinement
+(`CR-BOUND-3`) remain unchanged. Public API compatibility remains waived under
+[the 2026-11-12 decision](#api-compatibility-is-not-a-constraint-2026-11-12)
+with zero backward-compatibility shims or migration guides. This record
+authorizes phased implementation across `E0`–`E4` (core `9` library crates plus
+dev-only `frost-test-support`) and prepares the `12 + 1` topology for additive
+`E5`–`E6` exotic crates (`frost-trie`, `frost-mphf`, `frost-filter`) and
+granular features (`succinct`, `lpm`), whose activation is recorded separately in
+`T51`; it does not claim those later phases are already implemented in `E0`.
+
+| Area | Decision | Reason and limit |
+| --- | --- | --- |
+| (a) Option A profiles and naming | Adopt concrete-first `A3-Hybrid` Option A profiles: concrete crate-owned engine structs (`FrozenOrdered*`, `FrozenHash*`, `FrozenInt*`, `FrozenInterval*`, `RawIntervalMap`, `FrozenVec`, `InlineFrozenVec`, `AdaptiveFrozenHashMap`, `BimapEngine`, and `E5`–`E6` concrete structs) remain first-class public types, with thin `P = Stored`-defaulted family aliases (`FrozenSet`/`MutableSet`, `FrozenMap`/`MutableMap`, `FrozenBag`/`MutableBag`, `FrozenMultimap`/`MutableMultimap`, `FrozenSetMultimap`/`MutableSetMultimap`, `FrozenBimap`, `FrozenList`/`MutableList`) layered over them under `#[cfg(feature = "alloc")]`. Adopt updated casing (`FrozenMultimap`/`FrozenSetMultimap`/`FrozenBimap`, `MutableOrderedBimap`/`MutableHashBimap`, `IntervalSet`/`IntervalMap`/`IntervalTree`), superseding [Collection naming dispositions, 2026-11-09](#collection-naming-dispositions-2026-11-09). Keep distinct ZST markers `AdaptiveOrderedProfile` and `AdaptiveHashProfile<S>` separate from unchanged value policies `AdaptiveOrdered` and `AdaptiveHash`. | Keeps constructors, inherent methods, rustdoc, local `SnapshotValue` impls, and framework adapters on concrete types while eliminating borrowck invariance, `E0116`/`E0117`, and non-GAT combinator failures. Alloc-free isolated builds (`int-set`, `interval`, `succinct`, `lpm`, `prefix`, `mphf`, `filter`) use concrete engine types or explicit profile projections without pulling `frost-stored` or `frost-buf`. |
+| (b) `Layout F1a` 12+1 workspace, `unsafe` confinement, and ownership | Adopt the four-tier `Layout F1a` workspace (`12` uniform `frost-*` library crates plus dev-only `frost-test-support`, `publish = false`, zero Frost deps), superseding the `2026-11-16` `Existing package names`, `New package`, and `Facade` rows and [the FrozenBox proposal](proposals/frozen-box.md). Tier 0: `frost-domain` (`#![no_std]`, zero-`alloc`, `#![forbid(unsafe_code)]`) and `frost-buf` (`#![no_std] + alloc`, ~300 LOC, **SOLE crate permitting `unsafe` in `src/`**, relocating `crates/frost-collections-core/src/adaptive/seq/buf.rs` under `CR-BOUND-3` while `tests/` and `verification/kani/` enforce `#![forbid(unsafe_code)]`). Tier 1: `frost-core` (`#![no_std]`, zero-`alloc` default, `#![forbid(unsafe_code)]`, optional `domain` feature, zero third-party collection deps; owns capability traits, `ContiguousSlice`, `Retain`/`Shrink`/`ExactLen<N>`/`SealExt`, `Eligible`/`SnapshotValue`/`SnapshotBimapSide`, `Frozen<B>`, `BimapEngine<LS, RS>`, stdlib backends, `tests/formal_models/`, and `#[cfg(feature = "domain")]` `Interval`/`Scoped` impls). Tier 2 (`#![forbid(unsafe_code)]` siblings): `frost-stored` (owns local `Stored`/`Hashed<S>`/`Inline<N>`/`Adaptive*Profile` markers, RFC 2451 `Compact`/`Sorted`/`CompactExt::compact()` impls for all 14 stdlib/`Frozen<stdlib>` types, `P = Stored` aliases, and `Bag`/`Multimap`/`SetMultimap`/`Bimap`), `frost-integer`, `frost-interval` (optional `all(interval, int-set)` bridge to `frost-integer`), `frost-concurrent` (`frost-core` sole workspace normal dep, zero workspace engine/adapter deps, `arc-swap-1` gating `SnapshotStore`, owning `dashmap-6`/`scc-3`/`crossbeam-skiplist-0_1` with local `LiveMapTypes`/`LiveElementType`, removing legacy `frost-concurrent/int-set`), `frost-adapters` (safe `#[repr(transparent)]` `Adapter<T>` + manual `Copy + Clone` `AdapterRef<'a, T: ?Sized>` for the `10` non-concurrent backends, `FreezeWith<Shrink>`, coherent extension traits `FstFrozenExt`/`RoaringSetOps`/`FixedBitSetOps`/`SlotMapFrozenExt`, and `ContiguousSlice` for `SmallVec`/`ArrayVec`), plus additive `E5`–`E6` `frost-trie`, `frost-mphf`, and `frost-filter`. Tier 3: `frost-collections` (sole public facade). Split existing Kani manifests across `frost-buf` (`InlineBuf`), `frost-stored` (`set_laws`/`ordered_set_algebra`/`sorted_validation`), and `frost-adapters` (`dense_padding`). | Relocating `buf.rs` to Tier 0 `frost-buf` allows 11 of 12 library crates and every test, benchmark, example, fuzz, and verification target to enforce `#![forbid(unsafe_code)]`, and keeps bare `no_std`, `domain`, `int-set`, `interval`, and exotic builds completely free of `unsafe`. Placing `Eligible`/`SnapshotValue`/`SnapshotBimapSide` in `frost-core` decouples `frost-concurrent` from all engine and adapter crates, while local profile markers and `Compact`/`Sorted` in `frost-stored` satisfy RFC 2451 coherence without `E0210`/`E0117`. All packages remain `publish = false`. |
+| (c) Decoupled temporal features and simplified 2-rule `CR-FEAT-4` | Decouple facade temporal features (`jiff-0_2`, `time-0_3`) from `interval` in `T11` so each activates only `domain` and `frost-domain/<f>` (and `alloc` never enables `jiff?/alloc`, preserving `thumbv6m`). Drop optional `chrono-0_4` completely because `RUSTSEC-2026-0543` (`2026-09-14`) marks `chrono 0.4.45` unmaintained, keeping strict `cargo audit --deny warnings` with zero RustSec ignores. On targets without native pointer-width CAS (`thumbv6m-none-eabi`), `jiff 0.2.46` pulls `portable-atomic`, so `make embedded` builds `jiff-0_2` on `thumbv6m-none-eabi` with `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` (downstream firmware may instead enable `portable-atomic`'s `critical-section` feature) while keeping `thumbv7em-none-eabihf` and all non-`jiff` profiles flag-free. Simplify `CR-FEAT-4` in [CRATES.md](../../CRATES.md) and `Makefile` (`make feature-forwarding`, `make feature-isolation`) to two machine-checked rules with a **fixed-tier marker exemption** on both rules (`alloc = []` on Tier 2 alloc crates and `frost-buf`; `alloc = []`, `std = []` on `frost-concurrent`). **Rule 1 (Facade):** declare every non-default, non-fixed-tier public feature `f` of every internal library crate (unified `int-set` across facade, `frost-integer`, and `frost-interval`; zero redundant empty flags on single-purpose exotic crates) and forward with strong/weak edges, `dep:<crate>` activation, and exact tier prerequisites. **Rule 2 (Internal crates):** explicitly forward every declared non-fixed shared feature (`alloc`, `std`, `domain`, the five framework lines omitting `frost-domain?/rayon-1`, `frost-interval`'s `int-set -> frost-integer/int-set`, and weak `frost-integer?/std` + `frost-integer?/<f>`) to every direct workspace dependency declaring `f`, without Tier 2 engine crates forwarding `frost-adapters`'s 10 backend features or live concurrent features touching `frost-adapters`. | Prevents temporal domains from pulling interval engines when callers only want codecs/domains, preserves zero-ignore `cargo audit` compliance, keeps `thumbv6m-none-eabi` + `jiff-0_2` builds explicit about `portable-atomic`'s single-core/critical-section requirement, stops non-existent or no-op forwards from passing `feature-forwarding`, and removes brittle cross-layer feature duplication while keeping strict roster-aware `cargo tree` isolation (`make feature-isolation`). |
+| (d) `frost-r0a` closure and `frost-adp` scope | Close `frost-r0a` during `T12` across manifests, `cfg` gates, and catalogs. Keep adaptive engines (`InlineVec`, `AdaptiveHashMap`, `AdaptiveOrderedMap`) in `frost-stored` alongside the ordinary stored families; keep `frost-adp` open solely on whether to ever split `adaptive` out of `frost-stored` into a 13th crate. | `frost-stored` owns the `Stored` and `Adaptive*` families together without opening the serde seal, preserving the contract barrier noted on 2026-11-13 while letting `frost-r0a` retire cleanly in the 3-way core split. |
+| (e) Ranked integer storage and `IntRankedPolicy::auto()` | Amend [implementation contracts](../maintainers/implementation-contracts.md) (`Integer Storage Representation`, applied alongside `T31`–`T33`/`E3-DOCS`) to authorize shared 4-variant `Storage<W>` (`{Sorted, Dense, Roaring, Chunked}`) plus sibling `RankIndex` (`SortedZeroCost`, `DenseSuperblocks`, `ChunkedDirectory`) and `IntRankedPolicy::auto()` for ranked encoded families (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`). Keep `FrozenIntSet` on `0` rank bytes and unchanged `IntSetPolicy` automatic planning (never auto-selecting `Chunked`). | `IntRankedPolicy::auto()` omits `Roaring`, evaluates hard caps first in `u128` (returning typed `Err(IntSetError::BudgetExceeded)` with zero premature drops on empty eligibility), and allows `ChunkedDirectory` selection only after eligible-cap filtering. Numeric crossover constants remain provisional until dual-host (`aarch64` + `x86_64`) cold-cache `T33` calibration (`PROBE-RANKED-01` / `PROBE-PACKED-06`). |
+| (f) Seal inventory (`22` `frost-core` + `5` `frost-domain`) | Record the `22` workspace-convention seals in `frost_core::__private::sealed`: `2` serde adapter seals (`StrictEntries`, `SortedUniqueCanonical` for `adapters::serde::sorted_unique::Canonical<'de>`), `10` generic per-`(marker, K)` frozen/mutable profile seals (`SetProfile<K>`, `MutableSetProfile<K>`, `MapProfile<K>`, `MutableMapProfile<K>`, `BagProfile<K>`, `MutableBagProfile<K>`, `MultimapProfile<K>`, `MutableMultimapProfile<K>`, `BimapSideProfile<K>`, `SeqProfile<T>`), `7` bimap 2-phase side-protocol seals (`BimapSideBuild<K>`, `BimapSideBuildUnion<K>`, `BimapSideInspect`, `BorrowedBimapSide<Q: ?Sized>`, `RefValueBimapSide`, `DecodedValueBimapSide`, `EncodedSetSide`), and `3` freeze/snapshot seals (`Eligible`, `SnapshotValue`, `SnapshotBimapSide`). Record the `5` compiler-private seals inside Tier 0 `frost-domain`'s private `mod sealed` (`MachineWord`, `Density`, `LowerEnd<V>`, `UpperEnd<V>`, `DensityFor<V>`), plus density-sealed `ExtensionalDomain: OrderedDomain<Density: Extensional>`. | Explicit non-glob facade re-exports in `frost-collections` keep all `22` `frost-core` seals unreachable from supported facade consumers (`E0433`/`E0603` on path access; `E0277` on forgery). Honest `CR-BOUND-2` limit: internal workspace crates share `#[doc(hidden)] pub mod frost_core::__private::sealed`, which is not supported API; the `5` `frost-domain` seals are compiler-private and unreachable even via a direct `frost-domain` dependency. |
+| (g) Zero-allocation query test harness (`stats_alloc`) | Authorize pinning `stats_alloc` strictly in `[dev-dependencies]` (`CR-DEP-2`) for `crates/frost-collections/tests/zero_alloc_queries.rs` (`#![forbid(unsafe_code)]`) to verify `0` heap allocations and `0` reallocations across enumerated borrowed hot-path queries in both debug and release builds. | Keeps runtime dependencies at zero and avoids adding `unsafe` `GlobalAlloc` boilerplate inside Frost tests (`CR-BOUND-3`), while providing repeatable debug and release regression checks with separate fresh-allocation and positive-reallocation controls. |

@@ -8,10 +8,11 @@ profile now has fixed Sorted, Dense, Roaring, and explicit Chunked candidates,
 with shared immutable roots and shared Chunked payloads. Flat chunk-directory
 updates still copy directory metadata; persistent tree paths and a separate
 `PersistentIntSet` are not implemented. Generic and integer lazy views remain
-proposals. See the [integration review](../../../docs/reviews/revision2-integration-review.md),
-[current validation](../../../docs/revision2-integration-validation.md), and
-[integer design](integer-sets.md) for the current contracts. Earlier research and
-benchmark references are historical inputs, not merged-source measurements.
+proposals. See the [integer design](integer-sets.md) and
+[verification scope](../../../docs/verification.md) for the current contracts and
+gates (earlier revision-2 integration review and validation records are archived
+in git history). Earlier research and benchmark references are historical
+inputs, not merged-source measurements.
 
 Adding structures should solve a measured application problem. Improving one
 membership microbenchmark is not enough if construction, iteration, output
@@ -125,9 +126,27 @@ Compare against sorted key/value arrays and the existing frozen ordered/hash
 maps. Measure hit and miss lookup, build time, iteration, key density, V size,
 number of Roaring partitions, and the prefix-index overhead. Differential tests
 must cover duplicates, values with drop counters, rank at missing keys, empty
-maps, and `u64::MAX`. This is a plausible next family once rank has a measured
-use case; adding a public rank API just for speculative future structures is
-not necessary.
+maps, and `u64::MAX`.
+
+Scratch prototype input (Round 2 key-layout prototype; unmerged exploratory
+input, not merged Frost measurements or an accepted design) adds four admission
+requirements for a rank-indexed map:
+
+- Define an explicit latency-memory selection objective instead of minimizing
+  index bytes alone. Choosing strictly the smallest index can trade a few
+  kilobytes for an order-of-magnitude lookup slowdown.
+- Evaluate batch-hoisted dispatch for bulk rank-indexed lookups alongside
+  single-key calls, so loop-level layout matching does not dominate dense or
+  clustered reads.
+- Compare packed 32-bit offsets and occupied 256-code pages alongside Dense
+  prefix tables and Roaring prefix indexes.
+- Include narrow (`v4`, 4-byte) and wide (`v64`, 64-byte) payloads in
+  structure-of-arrays (SoA) versus array-of-structures (AoS) build and lookup
+  comparisons. Verify `isize::MAX` allocation bounds and include payload-column
+  bytes in memory budget checks.
+
+This is a plausible next family once rank has a measured use case; adding a
+public rank API just for speculative future structures is not necessary.
 
 ## 3. A range set or range-aware profile
 
@@ -254,8 +273,8 @@ should cover all lower-bit widths before accepting performance claims.
 The [persistent-storage proposal](persistent-integer-storage.md) expands this
 section with concrete ownership and directory invariants, verified upstream
 reports, and lifecycle admission gates. Borrowed query evaluation is separate;
-see the [integer expression design](integer-views.md) and
-[adversarial research review](../../../docs/reviews/lazy-views-adversarial-review.md).
+see the [integer expression design](integer-views.md) (the historical lazy-views
+adversarial research review is archived in git history).
 
 ### Workload fit
 

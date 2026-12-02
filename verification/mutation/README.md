@@ -1,7 +1,7 @@
 # Mutation testing and survivor triage
 
 Mutation testing evaluates whether Frost's test suite detects small semantic
-faults injected into `src/**/*.rs` (such as replacing `<` with `<=`, inverting
+faults injected into `crates/*/src/**/*.rs` (such as replacing `<` with `<=`, inverting
 boolean conditions, or returning early defaults). High line coverage without
 mutation testing can still leave weak assertions.
 

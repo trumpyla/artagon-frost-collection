@@ -8,7 +8,7 @@ freeze plans, and mixed representation algebra. Its compile-fail doctest checks
 that two domains sharing u64 storage cannot be combined.
 
 ```sh
-cargo +1.99.1 test --manifest-path verification/int-key-downstream/Cargo.toml
+cargo +1.99.1 test --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml
 ```
 
 After initial dependency resolution, retain the isolated Cargo.lock and rerun

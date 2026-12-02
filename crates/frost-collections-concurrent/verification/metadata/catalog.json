@@ -33,6 +33,7 @@
       "path": "tests/integer_output.rs",
       "kind": "test",
       "features": [
+        "arc-swap-1",
         "int-set"
       ]
     },
@@ -40,6 +41,7 @@
       "path": "tests/integer_sets.rs",
       "kind": "test",
       "features": [
+        "arc-swap-1",
         "int-set"
       ]
     },

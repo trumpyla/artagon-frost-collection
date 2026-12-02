@@ -595,7 +595,7 @@ impl<W: Word> Storage<W> {
             }
             (Repr::Chunked(chunks), Repr::Dense(dense))
             | (Repr::Dense(dense), Repr::Chunked(chunks)) => {
-                chunks.intersection_len(&Chunked::from_dense(dense.base, &dense.words))
+                chunks.dense_intersection_len(dense.base, &dense.words)
             }
             (Repr::Chunked(chunks), Repr::Sorted(sorted))
             | (Repr::Sorted(sorted), Repr::Chunked(chunks)) => {
@@ -1255,7 +1255,11 @@ fn plan<W: Word>(words: &[W], dense_bytes: u128, budget: Budget) -> IntSetBacken
 /// `bit_length(n)` equals ceil(log2(n + 1)) for n > 0, without overflowing at
 /// `u64::MAX`. Dense iteration also scans zero words, so its word count
 /// contributes to the estimated traversal work even for few members.
-fn prefer_sorted_probe(sorted_len: u64, compressed_len: u64, traversal_words: usize) -> bool {
+pub(super) fn prefer_sorted_probe(
+    sorted_len: u64,
+    compressed_len: u64,
+    traversal_words: usize,
+) -> bool {
     let comparisons = sorted_len.bit_width();
     u128::from(sorted_len)
         <= u128::from(compressed_len) * u128::from(comparisons) + traversal_words as u128

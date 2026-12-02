@@ -42,7 +42,12 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 
 | Command | Purpose |
 | --- | --- |
-| `make` or `make build` | Build the default library profile |
+| `make` or `make build` | Build the facade library and its default dependencies. Use `cargo build --workspace --locked` for every member. |
+| `make build-cached` | Build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using local `kache` ([build caching](docs/maintainers/build-cache.md)) |
+| `make bench-build-cache` | Measure plain, cold, and warm rebuilds with Hyperfine and `jq` ([build caching](docs/maintainers/build-cache.md)) |
+| `make bench-profile` | Record an optimized benchmark (`BENCH=ordered_sets` default) with `samply` and `jq` ([benchmark guidance](docs/maintainers/benchmarks.md)) |
+| `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
+| `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
 | `make check` | Formatting, lints, docs, all-feature tests and examples, catalog and benchmark-inventory validation |
 | `make verify` | Complete host checks, profiles, features, integers, examples, and package |
 | `make profiles` | Core-only, alloc-only, and default profiles |
@@ -50,11 +55,14 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make integers` | Integer profile in debug/release and a separate downstream codec crate |
 | `make examples` | Execute every example program |
 | `make embedded` | Core and alloc-compatible bare-metal compilation, including integer storage with and without pointer atomics |
-| `make miri` | Pinned-nightly ownership and aliasing diagnostics |
-| `make package` | Build and test the actual Cargo source package |
+| `make doctest-codes` | Verify `compile_fail` doctest error codes across the workspace with `MIRI_TOOLCHAIN` |
+| `make miri` | Pinned-nightly ownership and aliasing diagnostics (runs `doctest-codes` and `miri-survey`) |
+| `make miri-survey` | Full 88-shard 32-bit Miri planner matrix in isolated processes |
+| `make package` | Copy each member's `cargo package --list` file set into a fresh scratch workspace and build and test it with all features (requires `jq`; [CRATES.md](CRATES.md) CR-DEP-5) |
 | `make bounded` | Exhaustive finite collections and retry model |
 | `make loom` | Instrumented publication protocol model using its committed lockfile |
 | `make kani` | Bounded symbolic proof harnesses; requires Kani |
+| `make verus` | Spec-level algebra proofs with the pinned `VERUS_VERSION` release; requires Verus |
 | `make catalog` | Catalog tool tests and structural metadata check |
 | `make catalog-inventory` | Exact benchmark case names against the inventory, without timing |
 | `make nextest` | Tests through cargo-nextest; requires cargo-nextest |
@@ -64,9 +72,11 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make fuzz-check` | Deterministic replay of the fuzz seed corpus on stable |
 | `make fuzz-smoke` | Bounded libFuzzer run; requires cargo-fuzz and `FUZZ_TOOLCHAIN` |
 | `make mutants` | Mutation testing; requires cargo-mutants |
+| `make integer-ab` | Time `AB_BASELINE` against the working tree in one paired executable (`verification/integer-optimizations/ab-harness/`) |
 | `make shell-check` | ShellCheck, shfmt, and Bats behavior tests for shell/Make changes |
-| `make tools-check` | Optional ast-grep rule tests and production scan |
+| `make tools-check` | Optional ast-grep rule tests, production scan, and optional `ck`/`qmd` status |
 | `make search-index` | Refresh the ignored local tgrep index |
+| `make semantic-index` | Refresh the ignored local `ck` semantic code index (requires `ck`) |
 
 The [testing standard](docs/maintainers/testing.md) assigns these targets to
 pull-request, nightly, and release tiers. `make help` is read-only and runs no

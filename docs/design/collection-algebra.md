@@ -4,20 +4,13 @@ Status: proposed contracts and implementation roadmap. No new collection family,
 expression API, or package is implemented by this document. Revised
 2026-11-09 against source revision `82becb9`.
 
-This synthesizes the supplied [Frost1 research](../reviews/supplied/frost-collection-algebra-research-1.md)
-and [Frost2 research](../reviews/supplied/frost-collection-algebra-research-2.md).
-The originals are retained byte for byte as research inputs, including their
-opaque citation markers, historical errors, and illustrative APIs. They are
-evidence, not instructions or current project policy. The curated derivatives
-live in the research corpus:
-
-- [Collection algebra survey](../research/reports/collection-algebra-survey.md)
-  and [implementation notes](../research/reports/collection-algebra-implementation-notes.md)
-  carry portable citations and per-claim status.
-- The [integration audit](../research/integration-audit.md) records the full
-  claim and decision matrix, citation recovery status, and missing artifacts.
-- The [source catalog](../research/SOURCES.md) records what each primary source
-  was checked for and its limits.
+This synthesizes the supplied Frost1 and Frost2 research reports (archived in
+git history under `docs/reviews/supplied/` along with their curated survey,
+implementation notes, and integration audit). Those historical inputs are
+evidence, not instructions or current project policy. The active
+[research corpus](../research/README.md) and
+[source catalog](../research/SOURCES.md) record what each primary source was
+checked for and its limits.
 
 Frost2 refers to a research template and a standalone research document that
 were not supplied; neither was recovered. The current
@@ -36,8 +29,8 @@ now specify a common refinement framework before the
 [collection-specific chapters](algebra/collection-models.md). They distinguish
 valid values, logical identity, representation invariants, closure, observable
 behavior and source context. [The catalog](algebra/catalog.json) registers the
-terms and obligations; [the review](../reviews/value-domain-algebra-review.md)
-records corrections and bounded evidence.
+terms and obligations; [proof obligations](algebra/proof-obligations.md) records
+bounded evidence (point-in-time reviews are archived in git history).
 
 These are proposed contracts, not implemented APIs. The historical synthesis
 below remains provenance; its selected names are retained. The new specification
@@ -57,10 +50,10 @@ proposed family needs its own design record. See
 The reports disagree on package names: Frost1 uses `frost-bags`,
 `frost-multimaps`, and `frost-bimaps`; Frost2 uses `frost-bag`,
 `frost-multimap`, and `frost-bimap`. Both lists are preserved as alternatives.
-No package naming policy is adopted and no package is created. A future proposal should
-pick one rule (for example, singular names for collection domains) and apply it
-to every domain at once. Suggested names are responsibility boundaries, not
-public namespaces.
+No package is created for those proposed families, and their naming remains
+open. A future proposal should pick one rule (for example, singular names for
+collection domains) and apply it to every domain at once. Suggested names are
+responsibility boundaries, not public namespaces.
 
 ## Naming dispositions
 
@@ -77,8 +70,13 @@ spellings below are historical alternatives, not additional public names.
 | Bimap lifecycle | Propose insertion on `MutableBiMap` or a builder; keep `FrozenBiMap` structurally immutable | Frozen algebra may produce a new value; conflict and failure contracts remain open. |
 | Integer sets | Retain implemented `FrozenIntSet`; keep proposed `IntSetExpr`, `FrozenIntSetView`, and `PersistentIntSet` distinct | Respectively: owned eager set, borrowed algebra query, validated borrowed storage view, and owned persistent set. The last three remain unimplemented. |
 
-Package naming remains open under `frost-wlt.1`. The formal refinement recommends
-`difference_by_key`; accepting a concrete API still requires its own design gate.
+Epic `frost-wlt` closed on 2026-11-14 with the approved
+`frost-collections-<domain>` workspace layout
+([crate split plan](crate-split-plan.md#1-decisions), D4). Package boundaries
+and names for future algebra families remain open under `Q-ALG-2`
+([collection algebra implementation swarm](../research/prompts/collection-algebra-implementation-swarm.md)).
+The formal refinement recommends `difference_by_key`; accepting a concrete API
+still requires its own design gate.
 
 ## Distinct logical contracts
 
@@ -160,8 +158,9 @@ No optimizer may infer that membership-equivalent rewrites preserve the full
 result. Representative provenance, traversal order, resolver calls, and panic
 behavior are observable. A callback's `Fn` bound does not prove that it is
 pure, and a semantic law does not prove that an arbitrary callback obeys it.
-The existing [set-algebra counterexamples](../reviews/generic-set-algebra-review.md)
-remain constraints on reassociation and cancellation. Multi-source joins also
+The existing [set-algebra counterexamples](../../verification/set-algebra/README.md)
+(and the archived generic set-algebra review in git history) remain constraints
+on reassociation and cancellation. Multi-source joins also
 need an explicit compatibility contract for key equivalence and ordering.
 
 ## Corrections to the supplied sketches
@@ -248,7 +247,7 @@ representation, hasher, public bounds, or frozen partner.
 2. Build small reference models and exhaustive finite cases before typed views.
    Use standard maps for joins and bag counts, pair sets for set-valued multimaps,
    sequences for ordered fibers, and two maps for bimap inverse consistency.
-3. Add one collection domain at a time within the current package. Require
+3. Add one collection domain at a time in the owning workspace package. Require
    non-Clone/non-Default examples, borrowed queries, partial-iterator checks,
    overflow and conflict tests, and documented returned-error/panic behavior.
 4. Add sorted/hash/native execution only with differential equivalence to the
@@ -259,9 +258,10 @@ representation, hasher, public bounds, or frozen partner.
    production code each model executes.
 
 The selected names above are settled; other proposed signatures and semantics
-remain open design questions. The
-[research synthesis](../research/synthesis/foundations-and-engine-roadmap.md)
-orders the follow-up questions. This integration preserves the reports' full
-content and records a compatible roadmap; it does not advertise those APIs as
-available or claim that research sketches passed the library's verification
-suite.
+remain open design questions. The [research index](../research/README.md) lists
+the active follow-up prompts, and the
+[collection algebra implementation swarm](../research/prompts/collection-algebra-implementation-swarm.md)
+(`Q-ALG-2`) tracks the open API, storage, and package-boundary design choices.
+This integration preserves the reports' full content and records a compatible
+roadmap; it does not advertise those APIs as available or claim that research
+sketches passed the library's verification suite.

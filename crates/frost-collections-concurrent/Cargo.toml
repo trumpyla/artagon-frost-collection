@@ -50,6 +50,19 @@ arc-swap = { workspace = true, optional = true }
 [dev-dependencies]
 frost-collections-test-support = { workspace = true }
 
+# Match crate-level cfgs so Cargo skips empty integration test binaries.
+[[test]]
+name = "integer_output"
+required-features = ["int-set", "arc-swap-1"]
+
+[[test]]
+name = "integer_sets"
+required-features = ["int-set", "arc-swap-1"]
+
+[[test]]
+name = "publication_model"
+required-features = ["std"]
+
 [[bench]]
 name = "snapshots"
 required-features = ["arc-swap-1"]

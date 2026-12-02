@@ -75,10 +75,71 @@ hashbrown = { version = "0.17", default-features = true }
 indexmap = { version = "2.14", default-features = true }
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
-borsh = "1.5"
-arbitrary = "1.4"
-rayon = "1.11"
-schemars = "1"
+
+# Match crate-level cfgs so Cargo skips empty integration test binaries.
+[[test]]
+name = "adaptive_performance"
+required-features = ["alloc"]
+
+[[test]]
+name = "api_contracts"
+required-features = ["alloc"]
+
+[[test]]
+name = "bitmap_performance"
+required-features = ["fixedbitset-0_5"]
+
+[[test]]
+name = "contracts"
+required-features = ["std"]
+
+[[test]]
+name = "core_review"
+required-features = ["alloc"]
+
+[[test]]
+name = "differential"
+required-features = ["std"]
+
+[[test]]
+name = "exhaustive_collections"
+required-features = ["alloc"]
+
+[[test]]
+name = "families"
+required-features = ["std"]
+
+[[test]]
+name = "formal_models"
+required-features = ["std"]
+
+[[test]]
+name = "hash_set_ops"
+required-features = ["std"]
+
+[[test]]
+name = "inline_safety"
+required-features = ["std"]
+
+[[test]]
+name = "metadata_and_factories"
+required-features = ["alloc"]
+
+[[test]]
+name = "mutable_sets"
+required-features = ["alloc"]
+
+[[test]]
+name = "ordered_performance"
+required-features = ["alloc"]
+
+[[test]]
+name = "ordered_set_ops"
+required-features = ["alloc"]
+
+[[test]]
+name = "rayon_performance"
+required-features = ["rayon-1"]
 
 [[bench]]
 name = "set_operations"

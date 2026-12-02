@@ -17,9 +17,11 @@ The measurement contract in `docs/maintainers/benchmarks.md` governs every step.
 3. Decide if it is real. Compare medians and the raw samples of all four runs.
    A difference smaller than the spread between runs of one version is noise:
    report it as not shown, and stop.
-4. Locate the cost. Build the benchmark without running it:
+4. Locate the cost. On Linux or macOS, run `make bench-profile BENCH=<name>` to
+   build with line tables and capture a `samply` profile under
+   `target/bench-profiles/`. To profile manually, build without running:
    `cargo bench --locked --all-features --bench <name> --no-run`
-   (the output names the executable). Then profile that executable:
+   (the output names the executable), then profile that executable:
    - Linux or macOS: `samply record --save-only -o target/<name>.json.gz -- <executable>`.
    - Linux only, for an exact count: `valgrind --tool=callgrind <executable>`,
      then `callgrind_annotate --auto=no --threshold=95 callgrind.out.<pid>`.

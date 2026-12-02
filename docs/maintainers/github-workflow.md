@@ -25,8 +25,11 @@ restore historical creator values, so repeat this check after exporting.
 The [crate standard](../../CRATES.md) is canonical for layout, dependency,
 coverage, and test metadata rules. Frost is a Cargo workspace: the library
 `frost-collections` re-exports the internal packages `frost-collections-core`,
-`-integer` and `-concurrent`. The standards and testing epic is `frost-wou`;
-the crate reorganization epic is `frost-wlt`.
+`-integer`, and `-concurrent`, with dev-only `frost-collections-test-support`.
+The crate reorganization epic `frost-wlt` closed on 2026-11-14; extracting an
+adaptive package remains an open maintainer decision (`frost-adp`). The
+standards and testing epic `frost-wou` remains open for adoption tasks
+`frost-wou.6`–`.10`.
 
 PR descriptions should explain the concrete problem and behavior, scope, affected
 public APIs and feature or target profiles, contract and documentation changes,

@@ -1,8 +1,9 @@
 # Release procedure
 
-This revision prepares the crate for release review; it does not publish it.
-`publish = false` is intentional until the owner supplies release metadata and
-accepts the completed evidence. Keep this distinct from a compilation failure.
+This revision prepares the workspace packages for release review; it does not
+publish them. `publish = false` is intentional until the owner supplies release
+metadata and accepts the completed evidence. Keep this distinct from a
+compilation failure.
 
 ## Required evidence
 
@@ -12,17 +13,23 @@ accepts the completed evidence. Keep this distinct from a compilation failure.
    warnings and filtered tests; never count a filtered case as a pass. Install
    both default embedded targets, `thumbv7em-none-eabihf` and `thumbv6m-none-eabi`,
    to check integer storage with and without pointer atomics. The Miri target
-   includes the bounded Dense/Chunked regressions and the 32-bit integer lane.
-3. Run `make bounded` and `make loom`. For any
-   symbolic-proof claim, run the Kani harnesses with a compatible pinned tool
-   and retain solver results and unwind assertions. An unavailable or
-   incompatible tool is an unresolved gate for that claim, not a successful run.
+   includes `make doctest-codes`, the bounded Dense/Chunked regressions, and
+   the 32-bit integer lanes (`make miri-survey`).
+3. Run `make bounded` and `make loom`. For any spec-level algebra proof claim,
+   run `make verus` with the pinned `VERUS_VERSION` release. For any bounded
+   symbolic-proof claim, run `make kani` with a compatible pinned tool and
+   retain solver results and unwind assertions. An unavailable, incompatible,
+   or non-finishing tool run (such as open issues `frost-k4n` and `frost-v3s`)
+   is an unresolved gate for that claim, not a successful run.
 4. Run a current RustSec audit against the committed lockfile. Record the
    database revision, investigate advisories, and explicitly document any
    accepted exception. Do not substitute a stale offline database for a current
    audit without stating its age.
-5. Run `make package`, inspect the packaged file list, and test
-   the extracted package. Confirm runtime dependencies exclude proof tooling.
+5. Run `make package`, which copies each workspace member's
+   `cargo package --list` file set into a fresh scratch workspace and builds
+   and tests it with all features ([CRATES.md](../../CRATES.md) CR-DEP-5).
+   Inspect the packaged file lists and confirm runtime dependencies exclude
+   verification and proof tooling.
 6. Compare performance with the agreed baseline on supported targets. Include
    balanced and skewed cases, tiny collections, allocations, long-lived snapshot
    readers, and representative application workloads. Performance results are
@@ -51,9 +58,9 @@ benchmark/test archive.
 ## Evidence record
 
 Record each executed gate with its command, exit status, meaningful case count,
-log location, and known limits. The
-[integration validation](../revision2-integration-validation.md) describes the
-reviewed source and its original script-based execution; the
+log location, and known limits. Earlier revision-2 script-run evidence lives
+under `verification/revision2-integration/` (its standalone narrative report
+is archived in git history), while the
 [GitHub import and Make checks](../../verification/revision2-integration/github-import-ci/README.md)
 describe the later PR checkout. Preserve those scopes when adding release
 evidence. Do not overwrite historical evidence or relabel earlier numbers as
