@@ -40,7 +40,7 @@ and benchmarks.
 | Prior art | [Prior-art survey](../../research/reports/value-domain-algebra-prior-art.md), [aliases](terminology.md#established-terms-recorded-as-aliases) | Which established theory does each construct match, and which sources were reread? |
 
 The executable finite models live in
-[`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-collections-core/tests/formal_models/main.rs),
+[`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs),
 and the [contract catalog](catalog.json) registers stable names and law IDs
 (earlier supplement inventories and review records are archived in git history).
 Use the [collection algebra tags](../../../verification/catalog/README.md#collection-algebra-tags)
@@ -77,7 +77,7 @@ For implemented behavior, the source, rustdoc, and actual tests at the pinned
 revision remain authoritative. Within this proposed refinement, this index and
 catalog name the domain-specific contracts. The existing
 [collection integration guide](../collection-algebra.md) retains its research
-history and selected names; [general set algebra](../../../crates/frost-collections-core/docs/set-algebra.md) retains its
+history and selected names; [general set algebra](../../../crates/frost-stored/docs/set-algebra.md) retains its
 more detailed expression proposal. Conflicts are recorded, not silently solved
 by renaming an implemented type.
 

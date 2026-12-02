@@ -128,7 +128,7 @@ with that kind. Use `make catalog` to validate catalog edits.
 The run builds the selected workspace targets with all features by default.
 For a focused edit, `make test-group TEST_ID=T-HASH_SET_OPS-006 TEST_FEATURES=default`
 builds only the package's default features. To add features, pass a Cargo
-feature list such as `TEST_FEATURES=frost-collections-concurrent/arc-swap-1`.
+feature list such as `TEST_FEATURES=frost-concurrent/arc-swap-1`.
 Code behind disabled features is outside that run. Discovery and execution
 use the same features and `NEXTEST_PROFILE` (default `default`).
 The script compares package, target kind, binary and full test name before
@@ -140,8 +140,8 @@ the normal Cargo test gate.
 
 ## Benchmark inventory `frost-bench-inventory/1`
 
-Each package with benchmark targets (`frost-collections-core`,
-`frost-collections-integer`, and `frost-collections-concurrent`) keeps its own
+Each package with benchmark targets (`frost-stored`, `frost-collections`,
+`frost-integer`, and `frost-concurrent`) keeps its own
 `<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
 target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and

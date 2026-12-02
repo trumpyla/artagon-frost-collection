@@ -1,8 +1,5 @@
 {
   "schema": "frost-verification-catalog/1",
-  "isolated": [
-    "verification/int-key-downstream/Cargo.toml"
-  ],
   "contracts": [],
   "targets": [
     {
@@ -105,6 +102,47 @@
       "path": "verification/int-key-downstream/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/integer_output.rs",
+      "kind": "test",
+      "features": [
+        "arc-swap-1",
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/integer_sets.rs",
+      "kind": "test",
+      "features": [
+        "arc-swap-1",
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/snapshots.rs",
+      "kind": "test",
+      "features": [
+        "arc-swap-1"
+      ]
+    },
+    {
+      "path": "benches/performance_review.rs",
+      "kind": "bench",
+      "features": [
+        "std",
+        "roaring-0_12",
+        "fixedbitset-0_5"
+      ]
+    },
+    {
+      "path": "benches/set_operations.rs",
+      "kind": "bench",
+      "features": [
+        "std",
+        "roaring-0_12",
+        "fixedbitset-0_5"
+      ]
     }
   ],
   "cases": [
@@ -423,6 +461,156 @@
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-005",
+      "file": "tests/snapshots.rs",
+      "selector": "test:built_in_frozen_collections_are_valid_snapshot_payloads",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: built in frozen collections are valid snapshot payloads",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-010",
+      "file": "tests/snapshots.rs",
+      "selector": "test:newly_frozen_mutable_profiles_preserve_older_published_versions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: newly frozen mutable profiles preserve older published versions",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_OUTPUT-016",
+      "file": "tests/integer_output.rs",
+      "selector": "test:repeated_snapshot_updates_preserve_dense_storage_and_old_versions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: repeated snapshot updates preserve dense storage and old versions",
+      "seed": "unreviewed",
+      "target": "tests/integer_output.rs",
+      "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_SETS-012",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:concurrent_integer_updates_publish_complete_versions_without_lost_ids",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: concurrent integer updates publish complete versions without lost ids",
+      "seed": "unreviewed",
+      "target": "tests/integer_sets.rs",
+      "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_SETS-028",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:snapshot_publication_retains_integer_profile_versions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot publication retains integer profile versions",
+      "seed": "unreviewed",
+      "target": "tests/integer_sets.rs",
+      "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-PERFORMANCE_REVIEW-001",
+      "file": "benches/performance_review.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/performance_review.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-SET_OPERATIONS-001",
+      "file": "benches/set_operations.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/set_operations.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
+  ],
+  "isolated": [
+    "verification/int-key-downstream/Cargo.toml"
   ]
 }

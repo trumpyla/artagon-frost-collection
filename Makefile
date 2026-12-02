@@ -51,9 +51,11 @@ FACADE ?= frost-collections
 # The packages that own the test targets some lanes select by name.
 DOMAIN ?= frost-domain
 BUF ?= frost-buf
-CORE ?= frost-collections-core
-INTEGER ?= frost-collections-integer
-CONCURRENT ?= frost-collections-concurrent
+CORE ?= frost-core
+STORED ?= frost-stored
+ADAPTERS ?= frost-adapters
+INTEGER ?= frost-integer
+CONCURRENT ?= frost-concurrent
 PACKAGE_CHECK_DIR ?= target/package-check
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
@@ -190,11 +192,11 @@ profiles: feature-isolation feature-forwarding
 feature-isolation:
 	@set -euo pipefail; \
 	forbidden_roster='boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
-	check_profile() { \
-	  required_pkgs=$$1; allowed_pkgs=$$2; forbidden_pkgs=$$3; forbidden_feats=$$4; shift 4; \
-	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$(FACADE)" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
+	check_pkg_profile() { \
+	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
+	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
 	  if [[ -z $$tree ]]; then \
-	    printf 'error: cargo tree returned no packages for %s\n' "$$*" >&2; \
+	    printf 'error: cargo tree returned no packages for %s %s\n' "$$target_pkg" "$$*" >&2; \
 	    exit 1; \
 	  fi; \
 	  seen=' '; \
@@ -245,16 +247,22 @@ feature-isolation:
 	    esac; \
 	  done; \
 	}; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN)' 'std alloc' --no-default-features; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) frost-interval' 'std alloc' --no-default-features --features domain; \
-	check_profile '$(FACADE) $(CORE) $(BUF)' '$(FACADE) $(CORE) $(BUF)' '' 'std' --no-default-features --features alloc; \
-	check_profile '$(FACADE) $(CORE) $(BUF) $(INTEGER) roaring' '$(FACADE) $(CORE) $(BUF) $(INTEGER) roaring fearless_simd libm' '' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) $(BUF) frost-interval' '$(FACADE) $(CORE) $(BUF) frost-interval' '' 'std' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) frost-interval' 'std alloc' --no-default-features --features jiff-0_2; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) frost-interval' 'std alloc' --no-default-features --features time-0_3; \
-	check_profile '$(FACADE) $(CORE) $(BUF) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
-	check_profile '$(FACADE) $(CORE) $(BUF) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features
+	check_profile() { \
+	  check_pkg_profile "$(FACADE)" "$$@"; \
+	}; \
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features domain; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) frost-interval roaring' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) roaring' 'std' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval' 'std alloc' --no-default-features --features arrayvec-0_7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF)' '' --no-default-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF)' '' --all-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -270,13 +278,11 @@ feature-forwarding:
 	  'def fixed_markers: { \
 	     "frost-buf": ["alloc"], \
 	     "frost-stored": ["alloc"], \
-	     "frost-collections-integer": ["alloc", "int-set"], \
 	     "frost-integer": ["alloc"], \
 	     "frost-interval": ["alloc"], \
 	     "frost-trie": ["alloc"], \
 	     "frost-mphf": ["alloc"], \
 	     "frost-filter": ["alloc"], \
-	     "frost-collections-concurrent": ["alloc", "std"], \
 	     "frost-concurrent": ["alloc", "std"] \
 	   }; \
 	   def is_fixed($$pkg; $$feat): \
@@ -295,10 +301,6 @@ feature-forwarding:
 	     any(($$pkg.features // {}) | to_entries[]; \
 	       .key != "default" and any(.value[]; \
 	         . == "dep:\($$dep_key)" or startswith("\($$dep_key)/"))); \
-	   def is_legacy_core_passthrough($$upper; $$lower; $$feat): \
-	     ($$feat != "alloc" and $$feat != "std" and $$feat != "domain" and $$feat != "int-set") \
-	     and (($$lower.features[$$feat] // []) == ["frost-collections-core/\($$feat)"]) \
-	     and ((($$upper.features[$$feat] // []) | index("frost-collections-core/\($$feat)")) != null); \
 	   [.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libraries | \
 	   ($$libraries | map({key: .name, value: .}) | from_entries) as $$by_name | \
 	   ($$by_name[$$facade_name] // error("facade package \($$facade_name) not found in workspace metadata")) as $$facade | \
@@ -309,7 +311,6 @@ feature-forwarding:
 	       "\($$facade.name) does not declare \($$feat) of \($$internal.name)" \
 	     else \
 	       (($$facade.dependencies // []) | map(select(.kind == null and .name == $$internal.name)))[] | . as $$dep | \
-	       select(is_legacy_core_passthrough($$facade; $$internal; $$feat) | not) | \
 	       select(forwards_edge($$facade; $$feat; $$dep) | not) | \
 	       "\($$facade.name) feature \($$feat) does not forward to \($$internal.name)" \
 	     end] \
@@ -325,7 +326,6 @@ feature-forwarding:
 	        select($$by_name | has($$dep.name))) | . as $$dep | \
 	       $$by_name[$$dep.name] as $$lower | \
 	       select((($$lower.features // {}) | has($$feat)) and (is_fixed($$lower; $$feat) | not)) | \
-	       select(is_legacy_core_passthrough($$pkg; $$lower; $$feat) | not) | \
 	       select(forwards_edge($$pkg; $$feat; $$dep) | not) | \
 	       "\($$pkg.name) feature \($$feat) does not forward to \($$lower.name)"]) | \
 	   if length > 0 then error(join("; ")) else "CR-FEAT-4 feature forwarding verified across facade and internal packages" end'); \
@@ -366,7 +366,7 @@ examples:
 integers:
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --no-default-features --features int-set --test integer_sets --test integer_output
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --release --test integer_sets --test integer_output
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CONCURRENT)" --locked --release --features int-set,arc-swap-1 --test integer_sets --test integer_output
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --locked --release --features int-set,arc-swap-1 --test integer_sets --test integer_output
 	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml
 
 # Nothing is published, and `cargo package` cannot resolve unpublished path
@@ -478,11 +478,11 @@ miri: doctest-codes
 	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(BUF)" --locked --test inline_buf
 	MIRIFLAGS='-Zmiri-strict-provenance' \
-	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(CORE)" --locked --test inline_safety --test families --test core_review -- --skip under_random_ops
+	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test inline_safety --test families --test core_review -- --skip under_random_ops
 	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
-	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(CORE)" --locked --test inline_safety
+	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test inline_safety
 	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
-	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(CORE)" --locked --test exhaustive_collections inline_ownership_exhausts_three_operation_traces
+	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test exhaustive_collections inline_ownership_exhausts_three_operation_traces
 	MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --test integer_sets dense_ -- --test-threads=1
@@ -531,24 +531,27 @@ $(MIRI_SURVEY_SHARDS):
 	    -- --exact --test-threads=1
 
 bounded:
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CORE)" --locked --test exhaustive_collections --features fixedbitset-0_5
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(STORED)" --locked --test exhaustive_collections
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(ADAPTERS)" --locked --test adapter_contracts --features fixedbitset-0_5 dense::
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CONCURRENT)" --locked --test publication_model -- --nocapture
 	# Native property helpers; this does not execute a symbolic solver.
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked
-	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections-core/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
 
 loom:
-	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections-concurrent/verification/loom/Cargo.toml --release --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
 
 kani:
 	"$(CARGO)" kani --version
 	cd crates/frost-buf/verification/kani && "$(CARGO)" kani --lib
-	cd crates/frost-collections-core/verification/kani && "$(CARGO)" kani --lib
+	cd crates/frost-stored/verification/kani && "$(CARGO)" kani --lib
+	cd crates/frost-adapters/verification/kani && "$(CARGO)" kani --lib
 
 # Fails when Verus is absent or is not the pinned release.
 verus:
 	"$(VERUS)" --version | grep -F "$(VERUS_VERSION)"
-	"$(VERUS)" --crate-type=lib crates/frost-collections-core/verification/verus/src/lib.rs
+	"$(VERUS)" --crate-type=lib crates/frost-core/verification/verus/src/lib.rs
 
 nextest:
 	"$(CARGO)" nextest --version
@@ -632,16 +635,16 @@ mutants:
 	"$(CARGO)" mutants --config "$(MUTANTS_CONFIG)" --output "$(MUTANTS_OUTPUT_DIR)"
 
 fuzz-check:
-	"$(CARGO)" test --manifest-path crates/frost-collections-integer/fuzz/Cargo.toml \
+	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
 
 fuzz-smoke: fuzz-check
 	"$(CARGO)" fuzz --version
 	mkdir -p "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)"
-	"$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-collections-integer/fuzz \
+	"$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-integer/fuzz \
 	  --target-dir "$(FUZZ_TARGET_DIR)" "$(FUZZ_TARGET)" \
 	  "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)" \
-	  "crates/frost-collections-integer/fuzz/corpus/$(FUZZ_TARGET)" -- \
+	  "crates/frost-integer/fuzz/corpus/$(FUZZ_TARGET)" -- \
 	  -runs="$(FUZZ_RUNS)" -max_total_time="$(FUZZ_MAX_TIME)"
 
 catalog:

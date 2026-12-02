@@ -32,9 +32,9 @@ or renaming its public API. Epic `frost-wlt` migrated the repository on
 | FreezeWith / TryFreezeWith | Source/plan-specific typed transitions | Universal thaw or zero allocation |
 | Eligible / SnapshotValue | Sealed admission under an owner | User-extensible safety proof from a domain marker |
 
-See inspected [read capabilities](../../../crates/frost-collections-core/src/read.rs),
-[plans](../../../crates/frost-collections-core/src/plan.rs), [wrapper](../../../crates/frost-collections-core/src/frozen.rs), and
-[integer codec](../../../crates/frost-collections-integer/src/integer/key.rs). Query compatibility belongs on
+See inspected [read capabilities](../../../crates/frost-core/src/read.rs),
+[plans](../../../crates/frost-core/src/plan.rs), [wrapper](../../../crates/frost-core/src/frozen.rs), and
+[integer codec](../../../crates/frost-integer/src/integer/key.rs). Query compatibility belongs on
 implementations: Borrow, Equivalent-style queries, ordered comparison or a
 specific explicit relation. Do not impose Borrow globally and exclude lawful
 backends that supply a different equivalent-query protocol.

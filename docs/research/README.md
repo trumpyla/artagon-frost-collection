@@ -64,20 +64,20 @@ only from source and tests.
 ## Reading paths
 
 **New contributor.** Crate README rationale →
-[Frozen API guide](../../crates/frost-collections-core/docs/frozen-api.md) →
+[Frozen API guide](../../crates/frost-core/docs/frozen-api.md) →
 [design philosophy](../design/philosophy.md) → this index.
 
 **Frozen API implementer.**
-[Frozen API guide](../../crates/frost-collections-core/docs/frozen-api.md) →
+[Frozen API guide](../../crates/frost-core/docs/frozen-api.md) →
 [architecture](../design/architecture.md) sections 1-3 and 6 →
-[snapshot contract](../../crates/frost-collections-concurrent/docs/snapshots.md) →
+[snapshot contract](../../crates/frost-concurrent/docs/snapshots.md) →
 the tests named in the source catalog (`SRC-FROST-TESTS`) →
 [prompt Q-FROZEN-1](prompts/frozen-api-contracts.md).
 
 **Algebra or planner implementer.**
-[Set operations](../../crates/frost-collections-core/docs/set-operations.md)
+[Set operations](../../crates/frost-stored/docs/set-operations.md)
 (implemented) →
-[general set algebra](../../crates/frost-collections-core/docs/set-algebra.md)
+[general set algebra](../../crates/frost-stored/docs/set-algebra.md)
 (proposal) → [collection algebra](../design/collection-algebra.md) →
 [formal chapters](../design/algebra/README.md) and their
 [prior art](reports/value-domain-algebra-prior-art.md) →
@@ -94,8 +94,8 @@ decisions across the remaining algebras, use the
 
 **Authorization-engine integrator.**
 [Computed sets formal chapter](../design/algebra/execution-and-computed-sets.md) →
-[snapshot contract](../../crates/frost-collections-concurrent/docs/snapshots.md) →
-[integer profile](../../crates/frost-collections-integer/docs/integer-sets.md)
+[snapshot contract](../../crates/frost-concurrent/docs/snapshots.md) →
+[integer profile](../../crates/frost-integer/docs/integer-sets.md)
 for encoded ids →
 [prompt Q-CSET-1](prompts/computed-sets-and-durable-execution.md) →
 [prompt Q-AUTHZ-1](prompts/authorization-engine-integration.md).

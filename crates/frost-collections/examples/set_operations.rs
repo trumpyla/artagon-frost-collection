@@ -1,6 +1,7 @@
 //! Borrowed frozen set algebra and direct bitmap kernels.
 //!
 //! Run with `cargo run --example set_operations --all-features`.
+#![forbid(unsafe_code)]
 
 use frost::prelude::*;
 
@@ -47,31 +48,38 @@ fn main() {
 
     #[cfg(feature = "roaring-0_12")]
     {
+        use frost::adapters::{RoaringBitmapAdapter, RoaringTreemapAdapter};
         use frost::backend::roaring::{RoaringBitmap, RoaringTreemap};
 
-        let even = (0..100_u32).step_by(2).collect::<RoaringBitmap>().seal();
-        let thirds = (0..100_u32).step_by(3).collect::<RoaringBitmap>().seal();
+        let even =
+            RoaringBitmapAdapter::new((0..100_u32).step_by(2).collect::<RoaringBitmap>()).seal();
+        let thirds =
+            RoaringBitmapAdapter::new((0..100_u32).step_by(3).collect::<RoaringBitmap>()).seal();
         // Counts use the bitmap kernel without allocating a result bitmap.
         assert_eq!(even.intersection_len(&thirds), 17);
         let common = even.intersection(&thirds);
         assert_eq!(common.cardinality(), 17);
         assert!(common.is_subset(&even));
 
-        let high = [1, u64::MAX].into_iter().collect::<RoaringTreemap>().seal();
-        let last = [u64::MAX].into_iter().collect::<RoaringTreemap>().seal();
-        assert_eq!(high.difference(&last).iter().collect::<Vec<_>>(), [1]);
+        let high =
+            RoaringTreemapAdapter::new([1, u64::MAX].into_iter().collect::<RoaringTreemap>())
+                .seal();
+        let last =
+            RoaringTreemapAdapter::new([u64::MAX].into_iter().collect::<RoaringTreemap>()).seal();
+        assert_eq!(high.difference(&last).values().collect::<Vec<_>>(), [1]);
     }
 
     #[cfg(feature = "fixedbitset-0_5")]
     {
+        use frost::adapters::FixedBitSetAdapter;
         use frost::backend::fixedbitset::FixedBitSet;
 
         let mut short = FixedBitSet::with_capacity(10);
         short.extend([1, 5]);
         let mut long = FixedBitSet::with_capacity(70);
         long.extend([5, 69]);
-        let short = short.seal();
-        let long = long.seal();
+        let short = FixedBitSetAdapter::new(short).seal();
+        let long = FixedBitSetAdapter::new(long).seal();
         let combined = short.union(&long);
         assert_eq!(combined.universe_len(), 70);
         assert_eq!(combined.ones().collect::<Vec<_>>(), [1, 5, 69]);

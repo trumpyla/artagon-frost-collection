@@ -1,0 +1,20 @@
+[package]
+name = "frost-stored-kani"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Bounded proof harnesses for Frost's stored ordered set kernels"
+
+[workspace]
+
+[dependencies]
+frost = { package = "frost-stored", path = "../..", default-features = false, features = ["alloc"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[workspace.metadata.kani.flags]
+default-unwind = "1"

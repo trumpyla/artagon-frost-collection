@@ -1,0 +1,59 @@
+[package]
+name = "frost-integer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "The typed integer-set profile of Frost: codec, policies and private storage. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**", "fuzz/**"]
+
+[features]
+default = ["int-set", "std"]
+# Fixed-tier allocating crate. `alloc` is empty so every lane can name it.
+alloc = []
+# Granular encoded integer-set profile (`CR-FEAT-4`).
+int-set = ["dep:roaring"]
+std = ["frost-core/std", "frost-domain/std", "roaring?/std"]
+# Framework compatibility lines forwarded to `frost-core` and `frost-domain`.
+serde-1 = ["frost-core/serde-1", "frost-domain/serde-1"]
+rayon-1 = ["std", "frost-core/rayon-1"]
+arbitrary-1 = ["std", "frost-core/arbitrary-1", "frost-domain/arbitrary-1"]
+borsh-1 = ["frost-core/borsh-1", "frost-domain/borsh-1"]
+schemars-1 = ["frost-core/schemars-1", "frost-domain/schemars-1"]
+
+[dependencies]
+frost-core = { workspace = true, features = ["alloc", "domain"] }
+frost-domain = { workspace = true, features = ["alloc"] }
+roaring = { workspace = true, optional = true }
+
+[dev-dependencies]
+frost-stored = { workspace = true, features = ["std"] }
+frost-test-support = { workspace = true }
+proptest = "1.12"
+
+[[test]]
+name = "integer_sets"
+required-features = ["int-set"]
+
+[[test]]
+name = "integer_output"
+required-features = ["int-set"]
+
+[[test]]
+name = "metadata_and_factories"
+required-features = ["int-set"]
+
+[[bench]]
+name = "integer_sets"
+required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "integer_output"
+required-features = ["int-set", "std"]
+harness = false
+
+[lints]
+workspace = true

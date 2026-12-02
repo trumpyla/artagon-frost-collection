@@ -79,10 +79,10 @@ tests when they express the intended algorithmic complexity.
   Setting `FROST_BENCH_LIST=1` lists registered benchmark cases without timing
   loops so `make catalog-inventory` can verify every benchmark executable against
   its owning package's `<package>/verification/metadata/bench-inventory.json`
-  ([core](../../crates/frost-collections-core/verification/metadata/bench-inventory.json),
-  [integer](../../crates/frost-collections-integer/verification/metadata/bench-inventory.json),
+  ([core](../../crates/frost-stored/verification/metadata/bench-inventory.json),
+  [integer](../../crates/frost-integer/verification/metadata/bench-inventory.json),
   and
-  [concurrent](../../crates/frost-collections-concurrent/verification/metadata/bench-inventory.json))
+  [concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),

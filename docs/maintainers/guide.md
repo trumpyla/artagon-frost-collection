@@ -95,9 +95,9 @@ copying, reference-count traffic, retained memory, and final-owner release. Empt
 sets allocate a shared header; clone means a constant-time reference increment,
 not zero work. Payload diagnostics are not resident-memory bounds.
 
-The [integer expression proposal](../../crates/frost-collections-integer/docs/integer-views.md) and the separate
+The [integer expression proposal](../../crates/frost-integer/docs/integer-views.md) and the separate
 family/tree-directory parts of the
-[persistent-storage proposal](../../crates/frost-collections-integer/docs/persistent-integer-storage.md) remain
+[persistent-storage proposal](../../crates/frost-integer/docs/persistent-integer-storage.md) remain
 unimplemented. Keep their acceptance gates separate from current test totals.
 In view work, distinguish proven bounds from planner estimates, preserve mixed
 Boolean structure, and test partial cursor states. The earlier research and

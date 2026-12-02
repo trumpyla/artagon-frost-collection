@@ -1,0 +1,76 @@
+[package]
+name = "frost-stored"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Stored mutable/frozen collection families, adaptive profiles, and Compact/Sorted freeze plans for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = ["std"]
+# Fixed-tier marker: this package always allocates (`no_std` + `alloc`).
+alloc = []
+std = ["frost-core/std", "frost-domain/std", "serde?/std", "borsh?/std", "schemars?/std"]
+
+# Framework adapters for stored families and adaptive profiles.
+serde-1 = ["frost-core/serde-1", "frost-domain/serde-1", "dep:serde", "serde/alloc"]
+rayon-1 = ["std", "frost-core/rayon-1", "dep:rayon"]
+arbitrary-1 = ["std", "frost-core/arbitrary-1", "frost-domain/arbitrary-1", "dep:arbitrary"]
+borsh-1 = ["frost-core/borsh-1", "frost-domain/borsh-1", "dep:borsh"]
+schemars-1 = ["frost-core/schemars-1", "frost-domain/schemars-1", "dep:schemars"]
+
+[dependencies]
+frost-core = { workspace = true, features = ["alloc", "domain"] }
+frost-domain = { workspace = true, features = ["alloc"] }
+frost-buf = { workspace = true }
+serde = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+arbitrary = { workspace = true, optional = true }
+borsh = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+frost-test-support = { workspace = true }
+proptest = "1.12"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+
+[[test]]
+name = "contracts"
+required-features = ["std"]
+
+[[test]]
+name = "differential"
+required-features = ["std"]
+
+[[test]]
+name = "families"
+required-features = ["std"]
+
+[[test]]
+name = "hash_set_ops"
+required-features = ["std"]
+
+[[test]]
+name = "inline_safety"
+required-features = ["std"]
+
+[[test]]
+name = "rayon_performance"
+required-features = ["rayon-1"]
+
+[[bench]]
+name = "ordered_sets"
+required-features = ["std"]
+harness = false
+
+[[bench]]
+name = "adaptive_maps"
+required-features = ["std"]
+harness = false
+
+[lints]
+workspace = true

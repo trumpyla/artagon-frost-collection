@@ -16,64 +16,79 @@ name = "frost"
 
 [features]
 default = ["std"]
-# Every feature forwards to the package that owns its code, under the same
-# name. `alloc` enables Vec/Box/VecDeque/LinkedList/BinaryHeap/BTree* backends
-# and the allocating families. `std` adds std::collections::{HashMap, HashSet}
-# and the hash families. Every feature is additive: enabling one never changes
-# the representation or bounds of an existing public type.
-alloc = ["frost-collections-core/alloc", "frost-domain?/alloc"]
-std = ["alloc", "frost-collections-core/std", "frost-domain?/std", "frost-collections-integer?/std", "frost-interval?/std", "dep:frost-collections-concurrent"]
-# Public dependency features name compatibility lines. Supporting a future
-# incompatible line additively needs a separately named dependency and adapter.
-hashbrown-0_17 = ["alloc", "frost-collections-core/hashbrown-0_17"]
-indexmap-2 = ["alloc", "frost-collections-core/indexmap-2"]
+# Layout F1a additive feature graph (`CR-FEAT-4`):
+# - Bare `no_std` (no features) resolves only `frost-collections` + `frost-core`
+#   (zero `frost-buf`, zero `frost-stored`, zero `frost-domain`, zero `alloc`).
+# - `domain` adds `frost-domain` without pulling `alloc` or `frost-buf`.
+# - `alloc` adds `frost-stored` (and `frost-buf`) plus `domain`.
+# - `int-set` and `interval` allocate internally via `frost-core/alloc` without
+#   pulling `frost-stored` or `frost-buf`.
+# - `std` adds `frost-concurrent` and enables `std` across active crates.
+domain = ["dep:frost-domain", "frost-core/domain"]
+alloc = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-stored", "frost-adapters?/alloc"]
+std = [
+    "alloc",
+    "frost-domain/std",
+    "frost-core/std",
+    "frost-stored/std",
+    "frost-adapters?/std",
+    "frost-integer?/std",
+    "frost-interval?/std",
+    "dep:frost-concurrent",
+]
 
-# Framework adapters also name compatibility lines. Future incompatible
-# integrations need separately named dependencies to coexist additively.
-serde-1 = ["alloc", "frost-collections-core/serde-1", "frost-domain?/serde-1"]
-rayon-1 = ["std", "frost-collections-core/rayon-1"]
-arbitrary-1 = ["std", "frost-collections-core/arbitrary-1", "frost-domain?/arbitrary-1"]
-borsh-1 = ["alloc", "frost-collections-core/borsh-1", "frost-domain?/borsh-1"]
-schemars-1 = ["alloc", "frost-collections-core/schemars-1", "frost-domain?/schemars-1"]
-
-smallvec-1 = ["alloc", "frost-collections-core/smallvec-1"]
-arrayvec-0_7 = ["frost-collections-core/arrayvec-0_7"]
-imbl-7 = ["std", "frost-collections-core/imbl-7"]
-roaring-0_12 = ["std", "frost-collections-core/roaring-0_12"]
-# The complete integer profile has fixed sorted, dense, Roaring, and explicit
-# chunked candidates. Automatic construction does not select chunked storage.
-# Other integration features never change its representation alternatives.
-int-set = ["alloc", "frost-collections-core/int-set", "dep:frost-collections-integer", "frost-collections-concurrent?/int-set"]
-# Value domains with order-preserving encodings (`frost-domain`) and interval
-# sets and maps over them (`frost-interval`). Temporal features activate
-# `domain` without requiring `alloc` or `interval`, while weakly forwarding to
-# `frost-interval` when `interval` is also enabled.
-domain = ["dep:frost-domain"]
-interval = ["alloc", "dep:frost-interval"]
+# Specialized profiles (no_std + alloc, zero frost-buf / frost-stored).
+int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/int-set"]
+interval = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval"]
+# Decoupled temporal features (zero alloc / zero frost-buf; forward weakly to frost-interval).
 jiff-0_2 = ["domain", "frost-domain/jiff-0_2", "frost-interval?/jiff-0_2"]
 time-0_3 = ["domain", "frost-domain/time-0_3", "frost-interval?/time-0_3"]
-fixedbitset-0_5 = ["alloc", "frost-collections-core/fixedbitset-0_5"]
-slotmap-1 = ["alloc", "frost-collections-core/slotmap-1"]
-phf-0_14 = ["frost-collections-core/phf-0_14"]
-fst-0_4 = ["std", "frost-collections-core/fst-0_4"]
-dashmap-6 = ["std", "frost-collections-core/dashmap-6", "frost-collections-concurrent/dashmap-6"]
-scc-3 = ["std", "frost-collections-core/scc-3", "frost-collections-concurrent/scc-3"]
-crossbeam-skiplist-0_1 = ["std", "frost-collections-core/crossbeam-skiplist-0_1", "frost-collections-concurrent/crossbeam-skiplist-0_1"]
-arc-swap-1 = ["std", "frost-collections-concurrent/arc-swap-1"]
+
+# Core-tier third-party adapters (no_std, zero alloc).
+arrayvec-0_7 = ["dep:frost-adapters", "frost-adapters/arrayvec-0_7"]
+phf-0_14 = ["dep:frost-adapters", "frost-adapters/phf-0_14"]
+
+# Alloc-tier third-party adapters.
+hashbrown-0_17 = ["alloc", "dep:frost-adapters", "frost-adapters/hashbrown-0_17"]
+indexmap-2 = ["alloc", "dep:frost-adapters", "frost-adapters/indexmap-2"]
+smallvec-1 = ["alloc", "dep:frost-adapters", "frost-adapters/smallvec-1"]
+fixedbitset-0_5 = ["alloc", "dep:frost-adapters", "frost-adapters/fixedbitset-0_5"]
+slotmap-1 = ["alloc", "dep:frost-adapters", "frost-adapters/slotmap-1"]
+
+# Std-tier third-party adapters.
+imbl-7 = ["std", "dep:frost-adapters", "frost-adapters/imbl-7"]
+roaring-0_12 = ["std", "dep:frost-adapters", "frost-adapters/roaring-0_12"]
+fst-0_4 = ["std", "dep:frost-adapters", "frost-adapters/fst-0_4"]
+
+# Live concurrent backends & snapshot store (owned exclusively by `frost-concurrent`).
+dashmap-6 = ["std", "frost-concurrent/dashmap-6"]
+scc-3 = ["std", "frost-concurrent/scc-3"]
+crossbeam-skiplist-0_1 = ["std", "frost-concurrent/crossbeam-skiplist-0_1"]
+arc-swap-1 = ["std", "frost-concurrent/arc-swap-1"]
+
+# Framework compatibility lines (forwarded to every active crate declaring them).
+serde-1 = ["alloc", "frost-core/serde-1", "frost-domain/serde-1", "frost-stored/serde-1", "frost-adapters?/serde-1", "frost-integer?/serde-1"]
+rayon-1 = ["std", "frost-core/rayon-1", "frost-stored/rayon-1", "frost-adapters?/rayon-1", "frost-integer?/rayon-1"]
+arbitrary-1 = ["std", "frost-core/arbitrary-1", "frost-domain/arbitrary-1", "frost-stored/arbitrary-1", "frost-adapters?/arbitrary-1", "frost-integer?/arbitrary-1"]
+borsh-1 = ["alloc", "frost-core/borsh-1", "frost-domain/borsh-1", "frost-stored/borsh-1", "frost-adapters?/borsh-1", "frost-integer?/borsh-1"]
+schemars-1 = ["alloc", "frost-core/schemars-1", "frost-domain/schemars-1", "frost-stored/schemars-1", "frost-adapters?/schemars-1", "frost-integer?/schemars-1"]
+
+# Convenience aggregates.
 concurrent = ["dashmap-6", "scc-3", "crossbeam-skiplist-0_1", "arc-swap-1"]
 advanced = ["smallvec-1", "arrayvec-0_7", "imbl-7", "roaring-0_12", "fixedbitset-0_5", "slotmap-1", "phf-0_14", "fst-0_4"]
 frameworks = ["serde-1", "rayon-1", "arbitrary-1", "borsh-1", "schemars-1"]
 
 [dependencies]
-frost-collections-core = { workspace = true }
+frost-core = { workspace = true }
 frost-domain = { workspace = true, optional = true }
-frost-collections-integer = { workspace = true, optional = true }
-frost-collections-concurrent = { workspace = true, optional = true }
+frost-stored = { workspace = true, optional = true }
+frost-adapters = { workspace = true, optional = true }
+frost-integer = { workspace = true, optional = true }
+frost-concurrent = { workspace = true, optional = true }
 frost-interval = { workspace = true, optional = true }
 
 [dev-dependencies]
-# For `examples/frameworks.rs`. Tests and benches live in the packages that
-# own the code they exercise.
+frost-test-support = { workspace = true }
 serde_json = "1"
 
 [lints]
@@ -81,6 +96,28 @@ workspace = true
 
 [package.metadata.docs.rs]
 all-features = true
+
+[[test]]
+name = "integer_output"
+required-features = ["int-set", "arc-swap-1"]
+
+[[test]]
+name = "integer_sets"
+required-features = ["int-set", "arc-swap-1"]
+
+[[test]]
+name = "snapshots"
+required-features = ["arc-swap-1"]
+
+[[bench]]
+name = "set_operations"
+required-features = ["std", "roaring-0_12", "fixedbitset-0_5"]
+harness = false
+
+[[bench]]
+name = "performance_review"
+required-features = ["std", "roaring-0_12", "fixedbitset-0_5"]
+harness = false
 
 [[example]]
 name = "core"

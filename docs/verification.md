@@ -115,7 +115,7 @@ all remaining owners. The separate panic regressions cover unwinding behavior.
 The retry model runs as part of `make bounded`.
 
 Both the real store and the model call
-[`crates/frost-collections-concurrent/src/concurrent/publication.rs`](../crates/frost-collections-concurrent/src/concurrent/publication.rs). The test
+[`crates/frost-collections-concurrent/src/concurrent/publication.rs`](../crates/frost-concurrent/src/concurrent/publication.rs). The test
 includes that file directly; it does not maintain a second copy of the retry
 algorithm. Only the atomic store is replaced.
 
@@ -389,7 +389,7 @@ unwinding assertions to turn an incomplete analysis into a green result. See
 
 ## Spec-level Verus proofs
 
-[`crates/frost-collections-core/verification/verus`](../crates/frost-collections-core/verification/verus/README.md) proves algebra laws for
+[`crates/frost-collections-core/verification/verus`](../crates/frost-core/verification/verus/README.md) proves algebra laws for
 their reference definitions over vstd's finite `Set`, `Map` and `Seq` and over
 natural-number counts. It is not a Cargo package and does not link to Frost, so
 it says nothing about Frost code; the Kani `set_laws` harnesses are the bounded

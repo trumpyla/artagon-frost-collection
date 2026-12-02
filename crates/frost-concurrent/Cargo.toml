@@ -1,0 +1,44 @@
+[package]
+name = "frost-concurrent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Live guarded access to concurrent collections and snapshot publication for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = ["std"]
+# Fixed-tier std crate. `alloc` and `std` are empty so every lane can name them.
+alloc = []
+std = []
+# Live access to each concurrent backend (implemented locally via LiveMapTypes / LiveElementType).
+dashmap-6 = ["dep:dashmap"]
+scc-3 = ["dep:scc"]
+crossbeam-skiplist-0_1 = ["dep:crossbeam-skiplist"]
+# Whole-snapshot publication (`SnapshotStore` / `SnapshotGuard`).
+arc-swap-1 = ["dep:arc-swap"]
+
+[dependencies]
+frost-core = { workspace = true, features = ["std"] }
+dashmap = { workspace = true, optional = true }
+scc = { workspace = true, optional = true }
+crossbeam-skiplist = { workspace = true, optional = true }
+arc-swap = { workspace = true, optional = true }
+
+[dev-dependencies]
+frost-test-support = { workspace = true }
+
+[[test]]
+name = "publication_model"
+required-features = ["std"]
+
+[[bench]]
+name = "snapshots"
+required-features = ["arc-swap-1"]
+harness = false
+
+[lints]
+workspace = true

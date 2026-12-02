@@ -1,5 +1,58 @@
 # Changelog
 
+## Unreleased — `Layout F1a` 3-Way Core Split & Crate Renames (`T12`)
+
+- Split `crates/frost-collections-core` into three `#![forbid(unsafe_code)]`
+  workspace crates under `Layout F1a`:
+  - `crates/frost-core`: `#![no_std]`, zero-`alloc` default, zero third-party
+    collection dependencies, optional `domain = ["dep:frost-domain"]`,
+    owning `read`/`write`/`plan`/`iter`, `ContiguousSlice`, `Shrink`,
+    `SealExt`, `TryFreezePlan`, `22` workspace-convention seals (including
+    `Eligible`, `SnapshotValue`, `SnapshotBimapSide`, `StrictEntries`,
+    `sorted_unique::Canonical`), `Frozen<B>`, stdlib backends,
+    `tests/formal_models/`, and `verification/verus/`.
+  - `crates/frost-stored`: `#![no_std]` + `alloc`, depending on `frost-core`,
+    `frost-domain`, and `frost-buf`; owns `Compact`/`Sorted`/`CompactExt::compact()`
+    with local RFC 2451 impls for all 14 stdlib / `Frozen<stdlib>` types,
+    mutable/frozen ordered/hash/vec/adaptive families, local `SnapshotValue`
+    impls, and `set_laws`/`ordered_set_algebra`/`sorted_validation` Kani
+    proofs in `#![forbid(unsafe_code)]` `crates/frost-stored/verification/kani/`.
+  - `crates/frost-adapters`: `#![no_std]` zero-`alloc` default, depending only
+    on `frost-core`; provides safe `#[repr(transparent)]` `Adapter<T>` and
+    `Copy + Clone` `AdapterRef<'a, T: ?Sized>` for all 10 non-concurrent
+    third-party backends (`arrayvec-0_7`, `phf-0_14`, `hashbrown-0_17`,
+    `indexmap-2`, `smallvec-1`, `fixedbitset-0_5`, `slotmap-1`, `imbl-7`,
+    `roaring-0_12`, `fst-0_4`), extension traits (`FstFrozenExt`,
+    `RoaringSetOps`, `FixedBitSetOps`, `SlotMapFrozenExt`, `SmallVecFrozenExt`,
+    `ArrayVecFrozenExt`, `IndexSetFrozenExt`), `ContiguousSlice` for
+    `SmallVecAdapter`/`ArrayVecAdapter`, in-place `FreezeWith<Shrink>` on
+    `Hashbrown*`/`Index*`/`SmallVecAdapter`, and the `dense_padding` Kani proof
+    in `#![forbid(unsafe_code)]` `crates/frost-adapters/verification/kani/`.
+- Renamed `crates/frost-collections-integer` to `crates/frost-integer`
+  (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, granular
+  `int-set = ["dep:roaring"]`, zero normal dependency on `frost-stored` or
+  `frost-buf`, local `SnapshotValue` impl for `FrozenIntSet<K>`, plan-side
+  `TryFreezePlan<S>` for `IntSetPolicy`).
+- Renamed `crates/frost-collections-concurrent` to `crates/frost-concurrent`
+  (`std`, `#![forbid(unsafe_code)]`, `frost-core` as its sole workspace normal
+  dependency, local `LiveMapTypes`/`LiveElementType` supertraits plus
+  `ConcurrentSetLookup::contains` for `dashmap-6`/`scc-3`/`crossbeam-skiplist-0_1`,
+  `SnapshotStore` gated on `arc-swap-1` using `frost_core::SnapshotValue`,
+  deleted legacy `frost-concurrent/int-set` and passthrough features, moved
+  cross-crate snapshot tests to `crates/frost-collections/tests/`).
+- Closed `frost-r0a` by removing legacy `int-set` from `frost-core`,
+  `frost-adapters`, and `frost-concurrent` so `frost::backend::roaring` is
+  exposed strictly under `roaring-0_12` (`frost-adp` remains open).
+- Updated `frost-collections` facade explicit re-exports, split cross-crate
+  benchmarks (`set_operations`, `performance_review`) to
+  `crates/frost-collections/benches/`, migrated all catalogs and benchmark
+  inventories preserving 100% of existing IDs (`482` tests, `504` cases, `14`
+  contracts, `922` benchmark inventory entries across `7` targets), removed
+  legacy passthrough exemptions from `make feature-forwarding`, expanded
+  `make feature-isolation` to enforce zero engine deps in `frost-concurrent`
+  and zero `frost-buf` in `int-set`/`interval`/`arrayvec-0_7`, and updated
+  `.github/workflows/verification.yml` and `verification/shell/makefile.bats`.
+
 ## Unreleased — `Layout F1a` Tier 0 leaves (`T11`)
 
 - Scaffolded Tier 0 leaf crate `crates/frost-domain` (`#![no_std]`, zero-`alloc`
@@ -267,7 +320,7 @@ edition 2024 toolchain are unchanged.
 - Add a doctested README example of representative rules with hand-written
   `PartialEq`, `Eq`, and `Hash`, correcting the supplied report's derived-trait
   sketch.
-- Add the [Frozen API guide](crates/frost-collections-core/docs/frozen-api.md): frozen value kinds,
+- Add the [Frozen API guide](crates/frost-core/docs/frozen-api.md): frozen value kinds,
   plans, error recovery, representative laws, access models, costs, the integer
   profile, snapshot admission, and a separate proposal section.
 - Add the curated research corpus under `docs/research/`: index, manifest,

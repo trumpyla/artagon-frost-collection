@@ -1,0 +1,1044 @@
+{
+  "schema": "frost-verification-catalog/1",
+  "contracts": [],
+  "targets": [
+    {
+      "path": "src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/advanced.rs",
+      "kind": "test",
+      "features": [
+        "imbl-7",
+        "roaring-0_12",
+        "fixedbitset-0_5",
+        "slotmap-1"
+      ]
+    },
+    {
+      "path": "tests/backend_review.rs",
+      "kind": "test",
+      "features": [
+        "arrayvec-0_7",
+        "fst-0_4"
+      ]
+    },
+    {
+      "path": "tests/bitmap_performance.rs",
+      "kind": "test",
+      "features": [
+        "fixedbitset-0_5"
+      ]
+    },
+    {
+      "path": "tests/bitmap_set_ops.rs",
+      "kind": "test",
+      "features": [
+        "fixedbitset-0_5",
+        "roaring-0_12"
+      ]
+    },
+    {
+      "path": "tests/specialized.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "arrayvec-0_7",
+        "smallvec-1",
+        "phf-0_14",
+        "fst-0_4",
+        "hashbrown-0_17",
+        "indexmap-2"
+      ]
+    },
+    {
+      "path": "tests/adapter_contracts.rs",
+      "kind": "test",
+      "features": [
+        "hashbrown-0_17",
+        "indexmap-2",
+        "smallvec-1",
+        "arrayvec-0_7",
+        "fixedbitset-0_5"
+      ]
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-LIB-001",
+      "file": "src/bitmap.rs",
+      "selector": "test:bitmap::cardinality_tests::overlap_prevents_spurious_intermediate_overflow",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: backends::bitmap::cardinality tests::overlap prevents spurious intermediate overflow",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-002",
+      "file": "src/bitmap.rs",
+      "selector": "test:bitmap::cardinality_tests::symmetric_difference_rejects_actual_cardinality_overflow",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: backends::bitmap::cardinality tests::symmetric difference rejects actual cardinality overflow",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-003",
+      "file": "src/bitmap.rs",
+      "selector": "test:bitmap::cardinality_tests::union_rejects_actual_cardinality_overflow",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: backends::bitmap::cardinality tests::union rejects actual cardinality overflow",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-001",
+      "file": "tests/advanced.rs",
+      "selector": "test:roaring_sets::bitmap_iterates_values_and_keeps_cardinality_wide",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bitmap iterates values and keeps cardinality wide",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-002",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::borrowed_lookups_and_persistent_snapshots_are_independent",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: borrowed lookups and persistent snapshots are independent",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-003",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::borrowed_removal_returns_stored_entries_and_keeps_persistent_snapshots",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: borrowed removal returns stored entries and keeps persistent snapshots",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-004",
+      "file": "tests/advanced.rs",
+      "selector": "test:generational_maps::dense_and_secondary_maps_support_copied_key_iteration",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: dense and secondary maps support copied key iteration",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"slotmap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-005",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::equivalent_insert_retains_original_stored_key",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: equivalent insert retains original stored key",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-006",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::ordered_maps_and_sets_preserve_order_and_borrowed_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ordered maps and sets preserve order and borrowed queries",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-007",
+      "file": "tests/advanced.rs",
+      "selector": "test:dense_sets::padding_bits_are_not_members_and_retention_preserves_storage",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: padding bits are not members and retention preserves storage",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-008",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::persistent_sets_keep_first_representatives_and_remove_by_borrowed_query",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: persistent sets keep first representatives and remove by borrowed query",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-009",
+      "file": "tests/advanced.rs",
+      "selector": "test:generational_maps::secondary_membership_is_independent_of_primary_removal",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: secondary membership is independent of primary removal",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"slotmap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-010",
+      "file": "tests/advanced.rs",
+      "selector": "test:roaring_sets::set_mutation_capabilities_report_membership_changes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: set mutation capabilities report membership changes",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-011",
+      "file": "tests/advanced.rs",
+      "selector": "test:generational_maps::slotmap_rejects_stale_keys_and_clones_do_not_mutate_snapshot",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: slotmap rejects stale keys and clones do not mutate snapshot",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"slotmap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-012",
+      "file": "tests/advanced.rs",
+      "selector": "test:roaring_sets::treemap_preserves_full_width_keys_and_snapshot",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: treemap preserves full width keys and snapshot",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-013",
+      "file": "tests/advanced.rs",
+      "selector": "test:dense_sets::universe_size_and_membership_cardinality_are_distinct",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: universe size and membership cardinality are distinct",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADVANCED-014",
+      "file": "tests/advanced.rs",
+      "selector": "test:persistent::vector_retains_snapshot_and_exposes_sequence_capabilities",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: vector retains snapshot and exposes sequence capabilities",
+      "seed": "unreviewed",
+      "target": "tests/advanced.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BACKEND_REVIEW-001",
+      "file": "tests/backend_review.rs",
+      "selector": "test:arrayvec_exact_length_failure_preserves_owned_elements",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arrayvec exact length failure preserves owned elements",
+      "seed": "unreviewed",
+      "target": "tests/backend_review.rs",
+      "cfg": "cfg (feature = \"arrayvec-0_7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BACKEND_REVIEW-002",
+      "file": "tests/backend_review.rs",
+      "selector": "test:arrayvec_exact_length_is_independent_of_inline_capacity",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arrayvec exact length is independent of inline capacity",
+      "seed": "unreviewed",
+      "target": "tests/backend_review.rs",
+      "cfg": "cfg (feature = \"arrayvec-0_7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BACKEND_REVIEW-003",
+      "file": "tests/backend_review.rs",
+      "selector": "test:fst_read_traits_work_for_borrowed_bytes_and_seal_for_owned_bytes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fst read traits work for borrowed bytes and seal for owned bytes",
+      "seed": "unreviewed",
+      "target": "tests/backend_review.rs",
+      "cfg": "cfg (feature = \"fst-0_4\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BACKEND_REVIEW-004",
+      "file": "tests/backend_review.rs",
+      "selector": "test:value_and_cardinality_read_traits_remain_dyn_compatible",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: value and cardinality read traits remain dyn compatible",
+      "seed": "unreviewed",
+      "target": "tests/backend_review.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_PERFORMANCE-001",
+      "file": "tests/bitmap_performance.rs",
+      "selector": "test:both_boundaries_mask_dirty_padding_without_losing_real_members",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: both boundaries mask dirty padding without losing real members",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_performance.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_PERFORMANCE-002",
+      "file": "tests/bitmap_performance.rs",
+      "selector": "test:long_shared_word_spans_and_partial_tails",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: long shared word spans and partial tails",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_performance.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_PERFORMANCE-003",
+      "file": "tests/bitmap_performance.rs",
+      "selector": "test:long_zero_extended_suffixes_in_both_directions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: long zero extended suffixes in both directions",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_performance.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_SET_OPS-001",
+      "file": "tests/bitmap_set_ops.rs",
+      "selector": "test:fixed::algebra_matches_logical_membership_with_arbitrary_blocks",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: algebra matches logical membership with arbitrary blocks",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_set_ops.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_SET_OPS-002",
+      "file": "tests/bitmap_set_ops.rs",
+      "selector": "macro:roaring_tests::algebra_matches_reference_membership",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: algebra matches reference membership",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_set_ops.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_SET_OPS-003",
+      "file": "tests/bitmap_set_ops.rs",
+      "selector": "test:fixed::empty_partial_and_unequal_universes_ignore_dirty_padding",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: empty partial and unequal universes ignore dirty padding",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_set_ops.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_SET_OPS-004",
+      "file": "tests/bitmap_set_ops.rs",
+      "selector": "test:fixed::padding_cannot_become_a_member_in_a_larger_universe",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: padding cannot become a member in a larger universe",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_set_ops.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BITMAP_SET_OPS-005",
+      "file": "tests/bitmap_set_ops.rs",
+      "selector": "macro:roaring_tests::sparse_dense_empty_and_extreme_members",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: sparse dense empty and extreme members",
+      "seed": "unreviewed",
+      "target": "tests/bitmap_set_ops.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONTRACTS-010",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:hashbrown_adapter_uses_equivalent",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashbrown adapter uses equivalent",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONTRACTS-012",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:indexmap_adapter_keeps_insertion_order_and_positions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: indexmap adapter keeps insertion order and positions",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"indexmap-2\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-EXHAUSTIVE_COLLECTIONS-001",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:dense::bitmap_algebra_exhausts_boundary_members_and_dirty_padding",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bitmap algebra exhausts boundary members and dirty padding",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SETS_REVIEW-002",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:hashbrown_set_supports_borrowed_mutation_capabilities",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashbrown set supports borrowed mutation capabilities",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SETS_REVIEW-003",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:insertion_ordered_set_keeps_explicit_removal_choice",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: insertion ordered set keeps explicit removal choice",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"indexmap-2\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-001",
+      "file": "tests/specialized.rs",
+      "selector": "test:arrayvec_failure_returns_ownership_and_keeps_content",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arrayvec failure returns ownership and keeps content",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (feature = \"arrayvec-0_7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-002",
+      "file": "tests/specialized.rs",
+      "selector": "test:core_arrays_need_neither_alloc_nor_std",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: core arrays need neither alloc nor std",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-003",
+      "file": "tests/specialized.rs",
+      "selector": "test:fst_lookup_decodes_values_and_streams_lend_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fst lookup decodes values and streams lend keys",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (feature = \"fst-0_4\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-004",
+      "file": "tests/specialized.rs",
+      "selector": "test:hashbrown_sets_compact_with_the_supplied_hasher",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashbrown sets compact with the supplied hasher",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"hashbrown-0_17\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-005",
+      "file": "tests/specialized.rs",
+      "selector": "test:indexset_compact_retains_positions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: indexset compact retains positions",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"indexmap-2\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-006",
+      "file": "tests/specialized.rs",
+      "selector": "test:smallvec_freeze_preserves_spill_state_and_compact_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: smallvec freeze preserves spill state and compact values",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (feature = \"smallvec-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SPECIALIZED-007",
+      "file": "tests/specialized.rs",
+      "selector": "test:static_maps_and_sets_preserve_their_query_and_order_contracts",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: static maps and sets preserve their query and order contracts",
+      "seed": "unreviewed",
+      "target": "tests/specialized.rs",
+      "cfg": "cfg (feature = \"phf-0_14\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-023",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_does_not_create_members",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::dense padding does not create members",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADAPTER_CONTRACTS-001",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:adapter_and_adapter_ref_have_zero_size_overhead_and_copy_ref",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: adapter and adapter ref have zero size overhead and copy ref",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADAPTER_CONTRACTS-002",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:arrayvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arrayvec adapter unlocks contiguous slice deref and snapshot",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"arrayvec-0_7\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ADAPTER_CONTRACTS-003",
+      "file": "tests/adapter_contracts.rs",
+      "selector": "test:smallvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: smallvec adapter unlocks contiguous slice deref and snapshot",
+      "seed": "unreviewed",
+      "target": "tests/adapter_contracts.rs",
+      "cfg": "cfg (feature = \"smallvec-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-058",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:tests::dense_padding_helper_executes_against_production_code",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::dense padding helper executes against production code",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    }
+  ],
+  "isolated": [
+    "verification/kani/Cargo.toml"
+  ]
+}

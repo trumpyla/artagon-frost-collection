@@ -1,0 +1,48 @@
+[package]
+name = "frost-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Core capability traits, freeze plans, Frozen wrapper, workspace-convention seals, and standard-library backends for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = []
+# `alloc` enables Vec/Box/VecDeque/LinkedList/BinaryHeap/BTree* backends.
+# `std` adds std::collections::{HashMap, HashSet}. Every feature is additive.
+alloc = ["frost-domain?/alloc", "serde?/alloc"]
+std = ["alloc", "frost-domain?/std", "serde?/std", "borsh?/std", "schemars?/std"]
+domain = ["dep:frost-domain"]
+
+# Framework adapters for `Frozen<B>` and shared serde strict-decoding traits.
+serde-1 = ["alloc", "dep:serde", "serde/alloc", "frost-domain?/serde-1"]
+rayon-1 = ["std", "dep:rayon"]
+arbitrary-1 = ["std", "dep:arbitrary", "frost-domain?/arbitrary-1"]
+borsh-1 = ["alloc", "dep:borsh", "frost-domain?/borsh-1"]
+schemars-1 = ["alloc", "dep:schemars", "frost-domain?/schemars-1"]
+
+[dependencies]
+frost-domain = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+arbitrary = { workspace = true, optional = true }
+borsh = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+frost-stored = { workspace = true, features = ["std"] }
+frost-test-support = { workspace = true }
+proptest = "1.12"
+proptest-state-machine = "0.9"
+exhaust = { version = "0.2.7", default-features = false, features = ["alloc"] }
+itertools = "0.15"
+
+[[test]]
+name = "formal_models"
+required-features = ["std"]
+
+[lints]
+workspace = true
