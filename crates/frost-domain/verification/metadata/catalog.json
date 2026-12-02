@@ -6,6 +6,30 @@
       "path": "src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/domains_and_intervals.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/temporal_jiff.rs",
+      "kind": "test",
+      "features": [
+        "jiff-0_2"
+      ]
+    },
+    {
+      "path": "tests/temporal_time.rs",
+      "kind": "test",
+      "features": [
+        "time-0_3"
+      ]
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
+      "features": []
     }
   ],
   "cases": [
@@ -30,6 +54,603 @@
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-001",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:alloc_covered_domains_and_ordered_ranges",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: alloc covered domains and ordered ranges",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-002",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:core_duration_and_epoch_nanos_affine_duration_max_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: core duration and epoch nanos affine duration max boundary",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-003",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:core_primitive_codecs_ranks_and_affine_measures",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: core primitive codecs ranks and affine measures",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-004",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:cut_canonicalize_protects_unbounded_discrete_maximal_element",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: cut canonicalize protects unbounded discrete maximal element",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-005",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:cyclic_interval_mod8_wraparound_and_complement",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: cyclic interval mod8 wraparound and complement",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-006",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:finite_set_panics_consistently_on_broken_from_index",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: finite set panics consistently on broken from index",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-007",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:interval_ops_pieces_and_allen_13_relations_match_independent_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: interval ops pieces and allen 13 relations match independent oracle",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-008",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:lex_ranks_overflow_boundaries_and_separated_bounds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: lex ranks overflow boundaries and separated bounds",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-009",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:non_distributive_lattice_interval_and_finite_set",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: non distributive lattice interval and finite set",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-010",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:not_nan_floats_reject_nan_canonicalize_zero_and_step_extrema",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: not nan floats reject nan canonicalize zero and step extrema",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-011",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:scoped_and_macro_roundtrips",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: scoped and macro roundtrips",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-012",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:std_continuum_and_paths_and_epoch_nanos_roundtrip",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: std continuum and paths and epoch nanos roundtrip",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-013",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:usize_isize_deterministically_encode_to_u64",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: usize isize deterministically encode to u64",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_JIFF-001",
+      "file": "tests/temporal_jiff.rs",
+      "selector": "test:jiff_civil_date_and_time_exact_codecs_and_measures",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: jiff civil date and time exact codecs and measures",
+      "seed": "unreviewed",
+      "target": "tests/temporal_jiff.rs",
+      "cfg": "cfg (feature = \"jiff-0_2\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_JIFF-002",
+      "file": "tests/temporal_jiff.rs",
+      "selector": "test:jiff_civil_date_full_calendar_exhaustive_walk",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: jiff civil date full calendar exhaustive walk",
+      "seed": "unreviewed",
+      "target": "tests/temporal_jiff.rs",
+      "cfg": "cfg (feature = \"jiff-0_2\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_JIFF-003",
+      "file": "tests/temporal_jiff.rs",
+      "selector": "test:jiff_timestamp_datetime_and_signed_duration_max_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: jiff timestamp datetime and signed duration max boundary",
+      "seed": "unreviewed",
+      "target": "tests/temporal_jiff.rs",
+      "cfg": "cfg (feature = \"jiff-0_2\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_TIME-001",
+      "file": "tests/temporal_time.rs",
+      "selector": "test:time_date_and_time_exact_codecs_and_measures",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: time date and time exact codecs and measures",
+      "seed": "unreviewed",
+      "target": "tests/temporal_time.rs",
+      "cfg": "cfg (feature = \"time-0_3\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_TIME-002",
+      "file": "tests/temporal_time.rs",
+      "selector": "test:time_date_full_calendar_exhaustive_walk",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: time date full calendar exhaustive walk",
+      "seed": "unreviewed",
+      "target": "tests/temporal_time.rs",
+      "cfg": "cfg (feature = \"time-0_3\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-TEMPORAL_TIME-003",
+      "file": "tests/temporal_time.rs",
+      "selector": "test:time_datetimes_and_duration_max_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: time datetimes and duration max boundary",
+      "seed": "unreviewed",
+      "target": "tests/temporal_time.rs",
+      "cfg": "cfg (feature = \"time-0_3\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-065",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::cut_canonicalize_subrange",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::cut canonicalize subrange",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-066",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::interval_u8_allen_laws",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::interval u8 allen laws",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-067",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::nonzero_i8_word_codec",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::nonzero i8 word codec",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-068",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::not_nan_f32_codec",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::not nan f32 codec",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-069",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::scoped_empty_mismatch",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::scoped empty mismatch",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-070",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::signed_i32_word_codec",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::signed i32 word codec",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-071",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::temporal_duration_max_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::temporal duration max boundary",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-072",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:tests::domain_kani_property_helpers_execute_against_production_code",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::domain kani property helpers execute against production code",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
     }
+  ],
+  "isolated": [
+    "verification/kani/Cargo.toml"
   ]
 }

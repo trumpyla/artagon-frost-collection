@@ -471,6 +471,7 @@ embedded:
 # reason such as an unresolved import.
 doctest-codes:
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --workspace --doc --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
 	MIRIFLAGS='-Zmiri-strict-provenance' \
@@ -535,15 +536,19 @@ bounded:
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(ADAPTERS)" --locked --test adapter_contracts --features fixedbitset-0_5 dense::
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CONCURRENT)" --locked --test publication_model -- --nocapture
 	# Native property helpers; this does not execute a symbolic solver.
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-domain/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
 
 kani:
 	"$(CARGO)" kani --version
+	cd crates/frost-domain/verification/kani && "$(CARGO)" kani --lib
 	cd crates/frost-buf/verification/kani && "$(CARGO)" kani --lib
 	cd crates/frost-stored/verification/kani && "$(CARGO)" kani --lib
 	cd crates/frost-adapters/verification/kani && "$(CARGO)" kani --lib

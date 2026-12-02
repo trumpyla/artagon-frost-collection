@@ -32,3 +32,11 @@ arbitrary = { workspace = true, optional = true }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "temporal_jiff"
+required-features = ["jiff-0_2"]
+
+[[test]]
+name = "temporal_time"
+required-features = ["time-0_3"]

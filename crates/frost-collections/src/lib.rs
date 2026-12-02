@@ -117,9 +117,42 @@ pub use frost_concurrent::concurrent;
 pub use frost_integer::integer;
 
 /// Value domains, order-preserving word codecs, canonical cuts, intervals,
-/// and temporal domains. This facade path is the supported entry point.
+/// Allen interval algebra, borrowed ranges, and temporal domains. This facade
+/// path is the supported entry point; internal macro support stays hidden:
+///
+/// ```compile_fail,E0433
+/// # #[cfg(feature = "domain")]
+/// # {
+/// let _ = core::any::type_name::<frost::domain::__private::True>();
+/// # }
+/// # #[cfg(not(feature = "domain"))]
+/// # {
+/// #   let _ = nonexistent_mod::Item;
+/// # }
+/// ```
 #[cfg(feature = "domain")]
-pub use frost_domain as domain;
+pub mod domain {
+    #[cfg(feature = "std")]
+    pub use frost_domain::EpochNanosError;
+    pub use frost_domain::{
+        Above64, AffineDomain, Below64, BooleanRegion, BoundedCardinality, BoundedDomain,
+        BoundedLattice, ByBounds, ByEndpointBounds, CardClass, Continuum, Convex, CoverPreserving,
+        Covered, CoveredDomain, Cut, CyclicDomain, CyclicInterval, Dense, DenseDomain, Density,
+        DensityFor, Discrete, DiscreteDomain, Domain, DomainEndpoint, DomainQuery, EpochNanos,
+        Exact64, Extensional, ExtensionalDomain, FiniteDomain, FiniteSet, FullU128, Greatest,
+        IntWord, Interval, IntervalKey, IntoInterval, Lattice, LatticeInterval, Least, Lex,
+        LowerBounded, LowerEnd, MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast,
+        NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint, OrderedRange,
+        OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain, ProductCardSpec,
+        ProductRankSpec, ProductRegion, ProductTable, QueryRange, Ranked, Region, Relation,
+        RelationSet, RelationSetIter, ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded,
+        UpperEnd, WordCodec, allen, bounded_domain, by_bounds, by_endpoint_bounds, cut,
+        duration_from_u128_nanos, float, identity_encoding, interval, lex, macros, newtype_codec,
+        newtype_domain, query, region, scoped, temporal, traits,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_domain::{DownSet, UpSet};
+}
 
 /// Value domains with order-preserving encodings, and interval sets and maps
 /// over them. This facade path is the supported entry point.
@@ -180,6 +213,11 @@ pub mod backend {
     pub use frost_concurrent::backend::dashmap;
     #[cfg(feature = "scc-3")]
     pub use frost_concurrent::backend::scc;
+
+    #[cfg(feature = "jiff-0_2")]
+    pub use frost_domain::backend::jiff;
+    #[cfg(feature = "time-0_3")]
+    pub use frost_domain::backend::time;
 }
 
 /// Glob-importable names for everyday use.

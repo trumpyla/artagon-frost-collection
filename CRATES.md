@@ -98,13 +98,14 @@ repository-wide changes, and everything from before the packages existed.
 - **CR-LAYOUT-6.** Fuzz, Loom, Kani, catalog, and downstream-consumer harnesses
   are separate packages with their own `Cargo.toml`, `[workspace]` table and
   committed lockfile, and each lives with the package whose code it exercises:
+  the `frost-domain` Kani package under `crates/frost-domain/verification/kani`,
   the `InlineBuf` Kani package under `crates/frost-buf/verification/kani`,
   the stored-family Kani package under `crates/frost-stored/verification/kani`,
   the dense-padding Kani package under `crates/frost-adapters/verification/kani`,
   the Verus proofs under `crates/frost-core/verification/verus`, the fuzz package at
   [`crates/frost-integer/fuzz`](crates/frost-integer/fuzz/README.md),
   Loom under `crates/frost-concurrent/verification/loom`, and the downstream
-  codec check under `crates/frost-collections/verification/`. The catalog tool
+  domain and codec checks under `crates/frost-collections/verification/`. The catalog tool
   is repository tooling and stays in `verification/catalog`. A harness exists
   in one location only.
 - **CR-LAYOUT-7.** A verification harness that must execute private production
@@ -482,12 +483,12 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 482
-  discovered structural test and proof declarations and 504 case records (106
-  `curated`, 398 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
-  (25/145), `frost-adapters` 46 (0/46), `frost-buf` 9 (0/9), `frost-domain` 1
-  (0/1), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
-  `frost-collections` 22 (0/22), `frost-interval` 71 (16/55), the support
+- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 513
+  discovered structural test and proof declarations and 536 case records (106
+  `curated`, 430 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
+  (25/145), `frost-adapters` 46 (0/46), `frost-buf` 9 (0/9), `frost-domain` 28
+  (0/28), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
+  `frost-collections` 27 (0/27), `frost-interval` 71 (16/55), the support
   package (`frost-test-support`) 1 (0/1), and 16 (0/16) in the root catalog.
   There are 14 contracts (`frost-core` 1, `frost-stored` 7, `frost-integer` 2,
   `frost-concurrent` 1, `frost-interval` 2, `frost-test-support` 1; none in the
