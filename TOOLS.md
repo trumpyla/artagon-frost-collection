@@ -226,10 +226,10 @@ make tools-check
 Two repository rules enforce the `CR-BOUND-3` unsafe-code boundary:
 
 - `rust-unsafe-block-scope`: flags `unsafe { ... }` blocks anywhere under
-  `crates/` outside `crates/frost-buf/src/**`.
+  `crates/` outside `crates/frost-buf/src/buf.rs`.
 - `rust-allow-unsafe-code-scope`: flags `allow`, `expect`, or `warn`
   `unsafe_code` lint overrides (including `cfg_attr` forms) anywhere under
-  `crates/` outside `crates/frost-buf/src/**`.
+  `crates/` outside `crates/frost-buf/src/buf.rs`.
 
 Fixture tests exercise each matcher against real matches and near misses in
 strings, comments, and stricter attributes (`forbid`/`deny`); scanning `crates`

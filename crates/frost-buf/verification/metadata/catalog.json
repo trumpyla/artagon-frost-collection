@@ -138,6 +138,52 @@
       "cost": "unreviewed"
     },
     {
+      "id": "T-INLINE_BUF-005",
+      "file": "tests/inline_buf.rs",
+      "selector": "test:panicking_push_overflow_preserves_prefix_and_drops_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "buf",
+        "inline",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: panicking push overflow preserves prefix and drops once",
+      "seed": "unreviewed",
+      "target": "tests/inline_buf.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INLINE_BUF-006",
+      "file": "tests/inline_buf.rs",
+      "selector": "test:panicking_from_iterator_overflow_drops_every_element_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "buf",
+        "inline",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: panicking from iterator overflow drops every element once",
+      "seed": "unreviewed",
+      "target": "tests/inline_buf.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
       "id": "T-LIB-024",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::inline_prefix_preserved",

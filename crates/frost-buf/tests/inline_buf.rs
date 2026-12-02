@@ -181,3 +181,94 @@ fn zero_sized_zero_capacity_and_over_aligned() {
     drop(z);
     assert_eq!(ZST_DROPS.with(Cell::get), 3);
 }
+
+#[derive(Debug)]
+struct Tracked {
+    id: usize,
+    drops: Rc<RefCell<Vec<usize>>>,
+}
+
+impl Drop for Tracked {
+    fn drop(&mut self) {
+        self.drops.borrow_mut().push(self.id);
+    }
+}
+
+fn make_tracked(n: usize) -> (Vec<Tracked>, Rc<RefCell<Vec<usize>>>) {
+    let drops = Rc::new(RefCell::new(Vec::new()));
+    let items = (0..n)
+        .map(|id| Tracked {
+            id,
+            drops: Rc::clone(&drops),
+        })
+        .collect();
+    (items, drops)
+}
+
+#[test]
+fn panicking_push_overflow_preserves_prefix_and_drops_once() {
+    // N == 0: pushing the 1st element panics and drops only that element once.
+    let (mut items, drops) = make_tracked(1);
+    let mut zero_buf: InlineBuf<Tracked, 0> = InlineBuf::new();
+    let overflow = items.remove(0);
+    let result = catch_unwind(AssertUnwindSafe(|| zero_buf.push(overflow)));
+    assert!(result.is_err());
+    assert!(zero_buf.is_empty());
+    assert_eq!(*drops.borrow(), [0]);
+    drop(zero_buf);
+    assert_eq!(*drops.borrow(), [0]);
+
+    // N > 0: filling N elements and pushing the (N + 1)-th panics, dropping
+    // the overflowing element once while leaving the N prefix elements intact.
+    let (mut items, drops) = make_tracked(4);
+    let mut buf: InlineBuf<Tracked, 3> = InlineBuf::new();
+    let overflow = items.pop().expect("fourth element");
+    for item in items {
+        buf.push(item);
+    }
+    assert!(buf.is_full());
+    assert!(drops.borrow().is_empty());
+
+    let result = catch_unwind(AssertUnwindSafe(|| buf.push(overflow)));
+    assert!(result.is_err());
+    assert_eq!(buf.len(), 3);
+    assert_eq!(
+        buf.as_slice().iter().map(|t| t.id).collect::<Vec<_>>(),
+        [0, 1, 2]
+    );
+    assert_eq!(*drops.borrow(), [3]);
+
+    drop(buf);
+    let mut seen = drops.borrow().clone();
+    seen.sort_unstable();
+    assert_eq!(seen, [0, 1, 2, 3]);
+}
+
+#[test]
+fn panicking_from_iterator_overflow_drops_every_element_once() {
+    // N == 0: collecting N + 1 (and N + 3) items panics and drops every item once.
+    for count in [1, 3] {
+        let (items, drops) = make_tracked(count);
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            items.into_iter().collect::<InlineBuf<Tracked, 0>>()
+        }));
+        assert!(result.is_err());
+        let mut seen = drops.borrow().clone();
+        seen.sort_unstable();
+        assert_eq!(seen, (0..count).collect::<Vec<_>>());
+    }
+
+    // N > 0: collecting N + 1 (and N + 3) items panics during the (N + 1)-th
+    // push and unwinds, dropping all N prior items, the overflowing item, and
+    // any remaining iterator items exactly once each.
+    for count in [4, 6] {
+        let (items, drops) = make_tracked(count);
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            items.into_iter().collect::<InlineBuf<Tracked, 3>>()
+        }));
+        assert!(result.is_err());
+        let mut seen = drops.borrow().clone();
+        seen.sort_unstable();
+        assert_eq!(seen, (0..count).collect::<Vec<_>>());
+    }
+}

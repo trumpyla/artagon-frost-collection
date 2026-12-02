@@ -1,11 +1,11 @@
 id: rust-unsafe-block-scope
 language: Rust
 severity: error
-message: Keep unsafe blocks inside crates/frost-buf/src/**.
-note: CR-BOUND-3 and AGENTS.md confine unsafe code to crates/frost-buf/src/**. New unsafe code requires a written invariant, ownership review, and Miri coverage. This syntax check does not prove safety or replace Cargo's unsafe_code lint.
+message: Keep unsafe blocks inside crates/frost-buf/src/buf.rs.
+note: CR-BOUND-3 and AGENTS.md confine unsafe code to crates/frost-buf/src/buf.rs. New unsafe code requires a written invariant, ownership review, and Miri coverage. This syntax check does not prove safety or replace Cargo's unsafe_code lint.
 files:
   - crates/**/*.rs
 ignores:
-  - crates/frost-buf/src/**
+  - crates/frost-buf/src/buf.rs
 rule:
   kind: unsafe_block

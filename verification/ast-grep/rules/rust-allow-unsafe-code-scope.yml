@@ -1,12 +1,12 @@
 id: rust-allow-unsafe-code-scope
 language: Rust
 severity: error
-message: Keep unsafe_code lint overrides inside crates/frost-buf/src/**.
-note: CR-BOUND-3 and AGENTS.md confine unsafe code to crates/frost-buf/src/**. Allowing, expecting, or downgrading unsafe_code elsewhere requires a written invariant, ownership review, and Miri coverage.
+message: Keep unsafe_code lint overrides inside crates/frost-buf/src/buf.rs.
+note: CR-BOUND-3 and AGENTS.md confine unsafe code to crates/frost-buf/src/buf.rs. Allowing, expecting, or downgrading unsafe_code elsewhere requires a written invariant, ownership review, and Miri coverage.
 files:
   - crates/**/*.rs
 ignores:
-  - crates/frost-buf/src/**
+  - crates/frost-buf/src/buf.rs
 rule:
   all:
     - any:
