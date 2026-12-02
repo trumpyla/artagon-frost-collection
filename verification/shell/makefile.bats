@@ -983,6 +983,56 @@ STUB
   [[ "$output" == *'qmd: UNAVAILABLE'* ]]
 }
 
+run_ast_grep_scan() {
+  local workdir=$1
+  local ast_grep_bin=$2
+  shift 2
+  (
+    cd "$workdir" || exit 1
+    "$ast_grep_bin" scan --config sgconfig.yml --json=compact "$@"
+  )
+}
+
+@test "ast-grep unsafe-boundary rules exempt only crates/frost-buf/src/buf.rs" {
+  bats_require_minimum_version 1.5.0
+  frost_ast_grep=${AST_GREP:-ast-grep}
+  if ! command -v "$frost_ast_grep" >/dev/null 2>&1; then
+    skip "optional ast-grep binary is not installed on this host"
+  fi
+  sg_fixture="$BATS_TEST_TMPDIR/ast grep boundary"
+  mkdir -p "$sg_fixture/verification/ast-grep" "$sg_fixture/crates/frost-buf/src"
+  cp "$BATS_TEST_DIRNAME/../../sgconfig.yml" "$sg_fixture/sgconfig.yml"
+  cp -R "$BATS_TEST_DIRNAME/../../verification/ast-grep/rules" \
+    "$sg_fixture/verification/ast-grep/rules"
+  cat >"$sg_fixture/crates/frost-buf/src/buf.rs" <<'RUST'
+#[allow(unsafe_code)]
+pub fn read_raw(ptr: *const u8) -> u8 {
+    unsafe { *ptr }
+}
+RUST
+  cp "$sg_fixture/crates/frost-buf/src/buf.rs" \
+    "$sg_fixture/crates/frost-buf/src/sibling.rs"
+
+  run --separate-stderr run_ast_grep_scan "$sg_fixture" "$frost_ast_grep" \
+    crates/frost-buf/src/buf.rs
+  [ "$status" -eq 0 ]
+  printf '%s\n' "$output" | jq -e 'length == 0'
+
+  run --separate-stderr run_ast_grep_scan "$sg_fixture" "$frost_ast_grep" \
+    crates/frost-buf/src/sibling.rs
+  [ "$status" -ne 0 ]
+  printf '%s\n' "$output" | jq -e '
+    (map(.ruleId) | sort) == ["rust-allow-unsafe-code-scope", "rust-unsafe-block-scope"]
+    and all(.[]; .file == "crates/frost-buf/src/sibling.rs")'
+
+  run --separate-stderr run_ast_grep_scan "$sg_fixture" "$frost_ast_grep" \
+    crates
+  [ "$status" -ne 0 ]
+  printf '%s\n' "$output" | jq -e '
+    (map(.ruleId) | sort) == ["rust-allow-unsafe-code-scope", "rust-unsafe-block-scope"]
+    and all(.[]; .file == "crates/frost-buf/src/sibling.rs")'
+}
+
 @test "zero-alloc runs zero_alloc_queries in both debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
