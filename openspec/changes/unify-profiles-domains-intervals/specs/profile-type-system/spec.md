@@ -8,7 +8,7 @@ Define additive concrete-first family aliases, alloc-scoped default resolution, 
 In every build enabling `alloc`, `FrozenSet<K>`, `FrozenMap<K, V>`, `FrozenBag<K>`, `FrozenMultimap<K, V>`, `FrozenSetMultimap<K, V>`, `FrozenBimap<L, R>`, and `FrozenList<T>` SHALL resolve to identical `Stored` concrete engines across `alloc`, `std`, `alloc`+temporal, framework, `alloc,int-set`, `alloc,interval`, and all-feature builds, preserving concrete-profile covariance and unbounded fields (`Hashed<S>` under `std`).
 
 #### Scenario: Alloc-enabled consumer builds preserve Stored alias identity and std-gated Hashed bounds
-- GIVEN separate `alloc`, `std`, `alloc,chrono-0_4`, `alloc,serde-1`, `alloc,int-set`, `alloc,interval`, and all-feature builds compiling unbounded `Holder<K>(FrozenSet<K>)` plus the inference corpus, `HashHolder<K, S>(FrozenSet<K, Hashed<S>>)` in `std` and all-feature builds only, and an `alloc`-only negative probe referencing `Hashed`
+- GIVEN separate `alloc`, `std`, `alloc,jiff-0_2`, `alloc,time-0_3`, `alloc,serde-1`, `alloc,int-set`, `alloc,interval`, and all-feature builds compiling unbounded `Holder<K>(FrozenSet<K>)` plus the inference corpus, `HashHolder<K, S>(FrozenSet<K, Hashed<S>>)` in `std` and all-feature builds only, and an `alloc`-only negative probe referencing `Hashed`
 - WHEN each build constructs, converts via `Into`/`freeze_with`, and queries `FrozenSet<u32>` and `FrozenMap<String, u32>`
 - THEN every `alloc` build resolves identical concrete types, bounds, and thaw partners with zero inference ambiguity, `HashHolder` compiles unbounded under `std`, and `Hashed` fails in `alloc`-only (`E0412`/`E0432`)
 

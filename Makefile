@@ -190,7 +190,7 @@ feature-isolation:
 	forbidden_roster='boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
 	check_profile() { \
 	  required_pkgs=$$1; allowed_pkgs=$$2; forbidden_pkgs=$$3; forbidden_feats=$$4; shift 4; \
-	  tree=$$("$(CARGO)" tree -p "$(FACADE)" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
+	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$(FACADE)" -e normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked "$$@"); \
 	  if [[ -z $$tree ]]; then \
 	    printf 'error: cargo tree returned no packages for %s\n' "$$*" >&2; \
 	    exit 1; \
@@ -247,7 +247,6 @@ feature-isolation:
 	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '' 'std' --no-default-features --features alloc; \
 	check_profile '$(FACADE) $(CORE) $(INTEGER) roaring' '$(FACADE) $(CORE) $(INTEGER) roaring fearless_simd libm' '' 'std' --no-default-features --features int-set; \
 	check_profile '$(FACADE) $(CORE) frost-interval' '$(FACADE) $(CORE) frost-interval' '' 'std' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) frost-interval chrono' '$(FACADE) $(CORE) frost-interval chrono num-traits' '' 'std' --no-default-features --features chrono-0_4; \
 	check_profile '$(FACADE) $(CORE) frost-interval jiff' '$(FACADE) $(CORE) frost-interval jiff jiff-core' '' 'std' --no-default-features --features jiff-0_2; \
 	check_profile '$(FACADE) $(CORE) frost-interval time' '$(FACADE) $(CORE) frost-interval time deranged num-conv powerfmt time-core' '' 'std' --no-default-features --features time-0_3; \
 	check_profile '$(FACADE) $(CORE) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
@@ -451,12 +450,16 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features interval --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set,interval --target "$$target"; \
-	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features chrono-0_4 --target "$$target"; \
-	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
+	  if [[ $$target == "$(EMBEDDED_NO_ATOMICS_TARGET)" ]]; then \
+	    RUSTFLAGS="$${RUSTFLAGS:+$${RUSTFLAGS} }--cfg portable_atomic_unsafe_assume_single_core" \
+	      "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
+	  else \
+	    "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
+	  fi; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,chrono-0_4,jiff-0_2,time-0_3 \
+	  --features alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned

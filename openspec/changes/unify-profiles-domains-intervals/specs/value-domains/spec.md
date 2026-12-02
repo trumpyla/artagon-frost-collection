@@ -29,12 +29,12 @@ Generic `LowerEnd<V>`, `UpperEnd<V>`, and `DensityFor<V>` seals and `Extensional
 - THEN order-only `Lex` passes `OrderedDomain` without `WordCodec`, `Lex<(u8, u8)>` passes all bounds, `Lex<(u8, DenseUnit)>` fails `E0277`, `Lex<((), u128)>`/`Lex<(u128, ())>`/`Lex<(u64, u64)>` pass `Ranked` with `all().checked_count() == None` while failing `BoundedCardinality`, and both `Lex<(NonZeroU128, NonZeroU128)>` and `Lex<(u128, u128)>` fail `Ranked` and `BoundedCardinality`
 
 ### Requirement: Exact temporal codecs, NotNan floats, and monotone affine overflow safety
-`chrono::{NaiveTime, NaiveDateTime, DateTime<Utc>}` SHALL be exact `Discrete` domains round-tripping leap-second slots `1e9..2e9` via `count()` while withholding `AffineDomain`. `jiff`, `time`, and `EpochNanos` SHALL satisfy additive monotone `AffineDomain::cut_measure`, returning `Some(Duration::MAX)` at the limit and `None` above it. `NotNanF32`/`NotNanF64` SHALL reject `NaN`, canonicalize `-0.0` to `0.0`, and step cleanly at extrema.
+`jiff-0_2`, `time-0_3`, and `EpochNanos` SHALL be exact 1ns `Discrete` domains satisfying additive monotone `AffineDomain::cut_measure`, returning `Some(Duration::MAX)` at the limit and `None` above it; `chrono-0_4` MUST remain excluded (`RUSTSEC-2026-0543`). `NotNanF32`/`NotNanF64` SHALL reject `NaN`, canonicalize `-0.0` to `0.0`, and step cleanly at extrema.
 
-#### Scenario: Chrono leap-second codecs, NotNan canonical zero, and temporal Duration::MAX boundary
-- GIVEN `chrono::{NaiveTime, NaiveDateTime, DateTime<Utc>}` leap-second slots `1e9..2e9`, `NotNanF32`/`NotNanF64` (`NaN`, `-0.0`, `0.0`, `MIN`, `MAX`), and `jiff`/`time`/`EpochNanos` spans at `Duration::MAX` and `Duration::MAX + 1ns`
-- WHEN encoded, decoded, stepped, tested for `chrono: AffineDomain`, and measured via `cut_measure`
-- THEN `chrono` round-trips losslessly and fails `AffineDomain` (`E0277`), `NotNan` rejects `NaN` and canonicalizes `-0.0 == 0.0` with exact extrema `succ`/`pred`, and `cut_measure` returns `Some(Duration::MAX)` at the limit and `None` at `1ns` above
+#### Scenario: Temporal Duration::MAX boundary, chrono-0_4 exclusion, and NotNan canonical zero
+- GIVEN `jiff-0_2`/`time-0_3`/`EpochNanos` spans at `Duration::MAX` and `Duration::MAX + 1ns`, workspace dependency metadata, and `NotNanF32`/`NotNanF64` (`NaN`, `-0.0`, `0.0`, `MIN`, `MAX`)
+- WHEN encoded, decoded, stepped, measured via `cut_measure`, and audited for `chrono`
+- THEN `cut_measure` returns `Some(Duration::MAX)` at the limit and `None` at `1ns` above, `chrono` is absent from features and `Cargo.lock`, and `NotNan` rejects `NaN` while canonicalizing `-0.0 == 0.0` with exact extrema `succ`/`pred`
 
 ### Requirement: Borrowed interval queries, Cyclic, Lattice, and Finite domains
 `DomainQuery<Q>` SHALL require all five methods (`E0046` on omission); `Interval` and `QueryRange<V>` queries MUST match owned bounds with zero heap allocation on `String` and `Vec<u8>`. `CyclicInterval` (`closed(a, a) == {a}`, `full()` = whole circle, `closed(b, a)` with `b > a` = wraparound), `LatticeInterval`, and `FiniteSet` SHALL match their exact algebraic denotations with OOB `from_index` rejection.

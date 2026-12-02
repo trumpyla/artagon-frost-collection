@@ -48,13 +48,6 @@
       "features": []
     },
     {
-      "path": "tests/temporal_chrono.rs",
-      "kind": "test",
-      "features": [
-        "chrono-0_4"
-      ]
-    },
-    {
       "path": "tests/temporal_jiff.rs",
       "kind": "test",
       "features": [
@@ -1043,72 +1036,6 @@
       "seed": "unreviewed",
       "target": "tests/generic.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-TEMPORAL_EXT-001",
-      "file": "tests/temporal_chrono.rs",
-      "selector": "test:chrono_domains::naive_date_exhaustive_walk",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "interval",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chrono domains::naive date exhaustive walk",
-      "seed": "unreviewed",
-      "target": "tests/temporal_chrono.rs",
-      "cfg": "cfg (feature = \"chrono-0_4\")",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-TEMPORAL_EXT-002",
-      "file": "tests/temporal_chrono.rs",
-      "selector": "test:chrono_domains::naive_date_sets",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "interval",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chrono domains::naive date sets",
-      "seed": "unreviewed",
-      "target": "tests/temporal_chrono.rs",
-      "cfg": "cfg (feature = \"chrono-0_4\")",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-TEMPORAL_EXT-003",
-      "file": "tests/temporal_chrono.rs",
-      "selector": "test:chrono_domains::time_of_day_types_are_dense_and_bounded",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "interval",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chrono domains::time of day types are dense and bounded",
-      "seed": "unreviewed",
-      "target": "tests/temporal_chrono.rs",
-      "cfg": "cfg (feature = \"chrono-0_4\")",
       "cost": "unreviewed"
     },
     {

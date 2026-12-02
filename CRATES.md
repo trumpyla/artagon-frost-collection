@@ -474,10 +474,10 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 476
-  discovered structural test and proof declarations and 494 case records (106
-  `curated`, 388 `unreviewed`): core 274 (83/191), integer 84 (6/78),
-  concurrent 30 (1/29), the facade 15 (0/15), interval 74 (16/58), the support
+- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 473
+  discovered structural test and proof declarations and 491 case records (106
+  `curated`, 385 `unreviewed`): core 274 (83/191), integer 84 (6/78),
+  concurrent 30 (1/29), the facade 15 (0/15), interval 71 (16/55), the support
   package 1 (0/1), and 16 (0/16) in the root catalog. There are 14 contracts
   (core 8, integer 2, concurrent 1, interval 2, support 1; none in the facade
   or root catalog) and 922 benchmark names across seven targets in three

@@ -9,9 +9,9 @@
 //!
 //! Exception: a dense domain that declares no
 //! [`upper_cover`](crate::OrderedDomain::upper_cover) but whose values have
-//! covers keeps two forms of one cut. The shipped cases are `SystemTime`,
-//! `Instant`, and the chrono time-of-day types: `[a, b]` and `[a, b + 1 ns)`
-//! hold the same values but compare unequal. Membership is always correct.
+//! covers keeps two forms of one cut. The shipped cases are `SystemTime` and
+//! `Instant`: `[a, b]` and `[a, b + 1 ns)` hold the same values but compare
+//! unequal. Membership is always correct.
 
 use crate::cut::Cut;
 use crate::domain::{DiscreteDomain, OrderedDomain};

@@ -6,8 +6,9 @@ Changes to this package.
 
 - Created from the prototype `frost-domain-proto` 0.7.0 (design record
   revision 8, `docs/design/proposals/frozen-box.md`).
-- Features `chrono`, `jiff` and `time` are now `chrono-0_4`, `jiff-0_2` and
-  `time-0_3`.
+- Features `jiff` and `time` are now `jiff-0_2` and `time-0_3` (`chrono-0_4` was
+  removed because `chrono 0.4.45` is marked unmaintained under
+  `RUSTSEC-2026-0543`).
 - `no_std` with `alloc`; the `SystemTime` and `Instant` domains need `std`.
 - The demonstration domains (`demo`) and the law checks (`laws`) moved from
   `src/` to `tests/support/`; they are no longer public.
@@ -19,8 +20,8 @@ Changes to this package.
   `to_bounds` of `"a"..="b"` gives `Excluded("b\0")` as the end.
 - Fixed: `ProductRegion::all()` is the empty product when a factor's `all()`
   is empty. It used to report non-empty and compare unequal to `empty()`.
-- The `chrono` floor is 0.4.42 and the `time` floor is 0.3.38, the oldest
-  releases with the APIs this package uses.
+- The `time` floor is 0.3.38, the oldest release with the APIs this package
+  uses.
 - Manifest packaging sets `exclude = ["verification/**"]`, keeping
   `tests/tree.proptest-regressions` packaged while excluding verification
   metadata.
@@ -28,7 +29,7 @@ Changes to this package.
   replay tests (`cases: 0`) for both persisted `cc` seeds alongside minimized
   regression histories.
 - Split temporal integration tests into isolated feature-gated targets
-  (`temporal_chrono`, `temporal_jiff`, `temporal_time`).
+  (`temporal_jiff`, `temporal_time`).
 - Made internal `kernel` and `tree` modules crate-private (`pub(crate)`) and
   sealed internal `Density` storage hooks, keeping the public interval types
   and domain traits intact.

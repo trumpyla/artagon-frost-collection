@@ -113,8 +113,6 @@ extern crate std;
 
 pub mod cut;
 pub mod domain;
-#[cfg(feature = "chrono-0_4")]
-mod ext_chrono;
 #[cfg(feature = "jiff-0_2")]
 mod ext_jiff;
 #[cfg(feature = "time-0_3")]

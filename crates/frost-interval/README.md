@@ -29,9 +29,15 @@ depends on no other Frost package. The facade re-exports it as
 | Feature | Adds |
 | --- | --- |
 | `std` (default) | The `SystemTime` and `Instant` domains |
-| `chrono-0_4` | chrono date and time domains |
 | `jiff-0_2` | jiff date, time, timestamp and duration domains |
 | `time-0_3` | time-crate date, time and duration domains |
+
+On bare-metal targets without native pointer-width CAS (such as
+`thumbv6m-none-eabi`), `jiff` pulls `portable-atomic`, which requires the
+firmware crate to configure either `portable-atomic`'s `critical-section`
+feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"`.
+Targets with native pointer-width atomics (such as `thumbv7em-none-eabihf`) and
+`time-0_3` need no extra flags.
 
 ## Design
 

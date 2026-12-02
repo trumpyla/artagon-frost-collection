@@ -16,23 +16,17 @@ alloc = []
 # `std` adds the `SystemTime` and `Instant` domains.
 std = []
 # Third-party temporal domains, one compatibility line each.
-chrono-0_4 = ["dep:chrono"]
 jiff-0_2 = ["dep:jiff"]
 time-0_3 = ["dep:time"]
 
 [dependencies]
 # Floors are the oldest releases that compile and pass this package's tests:
-# chrono 0.4.42 adds `NaiveDate::{to,from}_epoch_days`; time 0.3.38 adds `UtcDateTime`.
-chrono = { version = "0.4.42", default-features = false, optional = true }
+# time 0.3.38 adds `UtcDateTime`.
 jiff = { version = "0.2.43", default-features = false, optional = true }
 time = { version = "0.3.38", default-features = false, optional = true }
 
 [dev-dependencies]
 proptest = "=1.12.0"
-
-[[test]]
-name = "temporal_chrono"
-required-features = ["chrono-0_4"]
 
 [[test]]
 name = "temporal_jiff"

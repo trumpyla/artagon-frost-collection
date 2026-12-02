@@ -49,7 +49,6 @@ int-set = ["alloc", "frost-collections-core/int-set", "dep:frost-collections-int
 # `docs/design/proposals/frozen-box.md`). The temporal features add the
 # domains of one third-party compatibility line each.
 interval = ["alloc", "dep:frost-interval"]
-chrono-0_4 = ["interval", "frost-interval/chrono-0_4"]
 jiff-0_2 = ["interval", "frost-interval/jiff-0_2"]
 time-0_3 = ["interval", "frost-interval/time-0_3"]
 fixedbitset-0_5 = ["alloc", "frost-collections-core/fixedbitset-0_5"]

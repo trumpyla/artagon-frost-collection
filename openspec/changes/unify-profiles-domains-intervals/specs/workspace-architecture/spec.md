@@ -29,12 +29,12 @@ Every package's parsed `cargo package --list` SHALL include required test regres
 - THEN production packages retain both parsed `cc` seed records with zero `verification/**` or `fuzz/**` paths, every negative fixture fails, and exactly 1 example test passes
 
 ### Requirement: Core E0-E4 feature forwarding, graph isolation, and bare-metal targets
-`frost-collections` SHALL forward every core internal feature per simplified `CR-FEAT-4`. Bare `no_std` and `domain`/temporal builds MUST pull zero `frost-buf`, `int-set` alone MUST reject public `roaring` imports, decoupled temporal features MUST NOT enable `alloc`/`std`, and core `no_std`/`alloc` profiles SHALL build on `thumbv7em-none-eabihf` and `thumbv6m-none-eabi`.
+`frost-collections` SHALL forward core features per `CR-FEAT-4` (`jiff-0_2`, `time-0_3`; `chrono-0_4` excluded per `RUSTSEC-2026-0543`). Bare `no_std` and `domain`/temporal builds MUST pull zero `frost-buf`, `int-set` alone MUST reject public `roaring`, temporal features MUST NOT enable `alloc`/`std`, and Cortex-M builds SHALL pass (`jiff-0_2` on `thumbv6m-none-eabi` via `portable-atomic` single-core/critical-section config).
 
 #### Scenario: Core isolated graphs, roaring visibility controls, and Cortex-M builds pass
-- GIVEN `cargo tree -e normal,no-proc-macro --prefix none -f '{p} [{f}]'`, downstream `int-set`-only vs `roaring-0_12` compile fixtures, and `make embedded`
-- WHEN executed across `""`, `domain`, `alloc`, `int-set`, `interval`, `int-set,interval`, and temporal profiles
-- THEN every core isolation invariant holds, `int-set`-only rejects public `roaring`, and both Cortex-M targets compile
+- GIVEN `cargo tree --color never -e normal,no-proc-macro --prefix none -f '{p} [{f}]'`, downstream `int-set`-only vs `roaring-0_12` compile fixtures, and `make embedded`
+- WHEN executed across `""`, `domain`, `alloc`, `int-set`, `interval`, `int-set,interval`, `jiff-0_2` (with `--cfg portable_atomic_unsafe_assume_single_core` on `thumbv6m-none-eabi` only), and `time-0_3`
+- THEN every core isolation invariant holds even under `CARGO_TERM_COLOR=always`, `int-set`-only rejects public `roaring`, `chrono` is absent, and both Cortex-M targets compile
 
 ### Requirement: Additive E5-E6 exotic package unsafe confinement, isolation, and interop
 Additive `E5`–`E6` packages (`frost-trie`, `frost-mphf`, `frost-filter`) SHALL enforce `#![forbid(unsafe_code)]` and depend solely on `frost-core`. `succinct` MUST pull zero `roaring`, `filter`/`prefix`/`mphf` MUST pull zero `frost-domain`/`frost-buf`, `lpm` MUST pull zero `ipnet`/`cidr`/`frost-integer`, `lpm,int-set` MUST NOT enable `frost-interval/interval`, and all exotic `no_std + alloc` profiles SHALL build on Cortex-M.

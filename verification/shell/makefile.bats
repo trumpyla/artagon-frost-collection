@@ -13,6 +13,8 @@ setup() {
   export FROST_TEST_LOG="$BATS_TEST_TMPDIR/calls"
   export FROST_TEST_FAIL_COMMAND=
   unset RUSTDOCFLAGS
+  unset RUSTFLAGS
+  unset CARGO_TERM_COLOR
   unset FROST_MIRI_SURVEY_CASE
   mkdir -p "$frost_fixture/crates/member dir/src"
   touch "$frost_fixture/Cargo.toml" "$frost_fixture/Cargo.lock" \
@@ -21,6 +23,7 @@ setup() {
   export FROST_TEST_TREE=
   export FROST_TEST_TREE_INJECT=
   export FROST_TEST_TREE_INJECT_PROFILE=
+  export FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=
   export FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs'
   export FROST_TEST_PACKAGE_FILES_INTERVAL=
   export FROST_TEST_LLVM_COV_VERSION='0.9.1'
@@ -39,6 +42,12 @@ set -euo pipefail
   printf 'CALL'
   if [[ -n ${FROST_MIRI_SURVEY_CASE:-} ]]; then
     printf ' SHARD=%s' "$FROST_MIRI_SURVEY_CASE"
+  fi
+  if [[ -n ${RUSTFLAGS:-} ]]; then
+    printf ' RUSTFLAGS=%s' "$RUSTFLAGS"
+  fi
+  if [[ $1 == tree && -n ${CARGO_TERM_COLOR:-} ]]; then
+    printf ' COLOR=%s' "$CARGO_TERM_COLOR"
   fi
   printf ' <%s>' "$@"
   printf '\n'
@@ -70,15 +79,25 @@ if [[ $1 == tree ]]; then
     printf '%s\n' "$FROST_TEST_TREE"
   else
     profile='bare'
+    color_never=0
     prev=
     for argument in "$@"; do
       if [[ $argument == --all-features ]]; then
         profile='all'
       elif [[ $prev == --features ]]; then
         profile=$argument
+      elif [[ $prev == --color && $argument == never ]]; then
+        color_never=1
       fi
       prev=$argument
     done
+    dup_suffix=' (*)'
+    if [[ -n ${FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED:-} ]] \
+      && [[ ${CARGO_TERM_COLOR:-} != never || $color_never -eq 0 ]]; then
+      dup_suffix=$' \033[2m(*)\033[0m'
+    elif [[ ${CARGO_TERM_COLOR:-} == always && $color_never -eq 0 ]]; then
+      dup_suffix=$' \033[2m(*)\033[0m'
+    fi
     case "$profile" in
       bare)
         printf 'frost-collections v0.4.0 (/work/facade) []\n'
@@ -92,6 +111,7 @@ if [[ $1 == tree ]]; then
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,int-set]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc,int-set]\n'
         printf 'frost-collections-integer v0.4.0 (/work/int) []\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [alloc,int-set]%s\n' "$dup_suffix"
         printf 'roaring v0.12.0 []\n'
         printf 'fearless_simd v1.2.0 [libm]\n'
         printf 'libm v0.2.16 [arch,default]\n'
@@ -100,13 +120,6 @@ if [[ $1 == tree ]]; then
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
         printf 'frost-interval v0.4.0 (/work/interval) []\n'
-        ;;
-      chrono-0_4)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,chrono-0_4,interval]\n'
-        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) [chrono-0_4]\n'
-        printf 'chrono v0.4.45 []\n'
-        printf 'num-traits v0.2.19 []\n'
         ;;
       jiff-0_2)
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval,jiff-0_2]\n'
@@ -139,10 +152,10 @@ if [[ $1 == tree ]]; then
         ;;
       all)
         printf 'frost-collections v0.4.0 (/work/facade) [all]\n'
-        printf 'frost-collections-core v0.4.0 (/work/core) [all] (*)\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) [all]%s\n' "$dup_suffix"
         printf 'frost-collections-integer v0.4.0 (/work/int) [std]\n'
         printf 'frost-collections-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) [chrono-0_4,jiff-0_2,std,time-0_3]\n'
+        printf 'frost-interval v0.4.0 (/work/interval) [jiff-0_2,std,time-0_3]\n'
         ;;
     esac
     if [[ -n ${FROST_TEST_TREE_INJECT:-} ]]; then
@@ -474,15 +487,29 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <none> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <none> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <chrono-0_4>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <fst-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <roaring-0_12>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--all-features>'* ]]
+}
+
+@test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
+  CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  while IFS= read -r call_line; do
+    [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
+  done <"$FROST_TEST_LOG"
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT=$'frost-collections-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'unexpected cargo tree line'* ]]
 }
 
 @test "feature isolation fails when a no-std profile resolves std" {
@@ -550,7 +577,7 @@ SEEDS
   FROST_TEST_METADATA='{"packages":[
     {"name":"frost-core","features":{"default":["std"],"alloc":[],"std":["alloc"],"serde-1":["alloc","dep:serde"]},
       "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
-    {"name":"frost-interval","features":{"default":["std"],"alloc":[],"std":["frost-core/std"],"chrono-0_4":["dep:chrono"]},
+    {"name":"frost-interval","features":{"default":["std"],"alloc":[],"std":["frost-core/std"],"jiff-0_2":["dep:jiff"]},
       "targets":[{"name":"frost_interval","kind":["lib"]}],
       "dependencies":[{"name":"frost-core","kind":null,"optional":false}]},
     {"name":"frost-concurrent","features":{"default":["std"],"alloc":[],"std":[],"arc-swap-1":["dep:arc-swap"]},
@@ -562,7 +589,7 @@ SEEDS
       "std":["alloc","frost-core/std","frost-interval?/std","dep:frost-concurrent"],
       "serde-1":["alloc","frost-core/serde-1"],
       "interval":["alloc","dep:frost-interval"],
-      "chrono-0_4":["interval","frost-interval/chrono-0_4"],
+      "jiff-0_2":["interval","frost-interval/jiff-0_2"],
       "arc-swap-1":["std","frost-concurrent/arc-swap-1"]},
       "targets":[{"name":"frost","kind":["lib"]}],
       "dependencies":[
@@ -578,7 +605,7 @@ SEEDS
   FROST_TEST_METADATA='{"packages":[
     {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
       "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
-    {"name":"frost-interval","features":{"alloc":[],"std":[],"chrono-0_4":["dep:chrono"]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[],"jiff-0_2":["dep:jiff"]},
       "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
     {"name":"frost-collections","features":{
       "alloc":["frost-core/alloc"],
@@ -590,27 +617,27 @@ SEEDS
         {"name":"frost-interval","kind":null,"optional":true}]}]}' \
     run_make feature-forwarding
   [ "$status" -ne 0 ]
-  [[ "$output" == *'frost-collections does not declare chrono-0_4 of frost-interval'* ]]
+  [[ "$output" == *'frost-collections does not declare jiff-0_2 of frost-interval'* ]]
 }
 
 @test "feature forwarding fails when facade declares a feature as a no-op forward" {
   FROST_TEST_METADATA='{"packages":[
     {"name":"frost-core","features":{"alloc":[],"std":["alloc"]},
       "targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
-    {"name":"frost-interval","features":{"alloc":[],"std":[],"chrono-0_4":["dep:chrono"]},
+    {"name":"frost-interval","features":{"alloc":[],"std":[],"jiff-0_2":["dep:jiff"]},
       "targets":[{"name":"frost_interval","kind":["lib"]}],"dependencies":[]},
     {"name":"frost-collections","features":{
       "alloc":["frost-core/alloc"],
       "std":["alloc","frost-core/std","frost-interval?/std"],
       "interval":["alloc","dep:frost-interval"],
-      "chrono-0_4":["interval"]},
+      "jiff-0_2":["interval"]},
       "targets":[{"name":"frost","kind":["lib"]}],
       "dependencies":[
         {"name":"frost-core","kind":null,"optional":false},
         {"name":"frost-interval","kind":null,"optional":true}]}]}' \
     run_make feature-forwarding
   [ "$status" -ne 0 ]
-  [[ "$output" == *'frost-collections feature chrono-0_4 does not forward to frost-interval'* ]]
+  [[ "$output" == *'frost-collections feature jiff-0_2 does not forward to frost-interval'* ]]
 }
 
 @test "feature forwarding fails when an internal crate declares a no-op forward" {
@@ -714,12 +741,20 @@ STUB
 @test "embedded builds both Cortex-M targets across core alloc integer interval and temporal profiles" {
   run_make embedded
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 17 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv7em-none-eabihf>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <chrono-0_4> <--target> <thumbv6m-none-eabi>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2> <--target> <thumbv6m-none-eabi>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" != *'chrono-0_4'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL RUSTFLAGS=--cfg portable_atomic_unsafe_assume_single_core <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <time-0_3> <--target> <thumbv6m-none-eabi>'* ]]
+  rustflags_lines=0
+  while IFS= read -r call_line; do
+    if [[ $call_line == *'RUSTFLAGS='* ]]; then
+      rustflags_lines=$((rustflags_lines + 1))
+    fi
+  done <"$FROST_TEST_LOG"
+  [ "$rustflags_lines" -eq 1 ]
 }
 
 @test "semantic-index fails loudly with install hint when ck is absent" {

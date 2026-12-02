@@ -5,7 +5,10 @@
 - New package `frost-interval`: value domains with order-preserving
   encodings, `FrozenIntervalSet`, `FrozenIntervalMap` and `IntervalSet`.
   The facade re-exports it as `frost::interval` behind the new feature
-  `interval`; `chrono-0_4`, `jiff-0_2` and `time-0_3` add temporal domains.
+  `interval`; `jiff-0_2` and `time-0_3` add temporal domains (`chrono-0_4` was
+  dropped due to `RUSTSEC-2026-0543` marking `chrono 0.4.45` unmaintained on
+  `2026-09-14`, preserving strict `cargo audit --deny warnings` with zero
+  ignores).
   Design record: `docs/design/proposals/frozen-box.md`. No existing public
   item changed.
 
