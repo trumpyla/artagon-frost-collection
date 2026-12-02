@@ -39,7 +39,8 @@ remain separate from `make check` and `make verify`.
 
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
 `crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The
-isolated `crates/frost-collections-concurrent/verification/loom`,
+isolated `crates/frost-buf/verification/kani`,
+`crates/frost-collections-concurrent/verification/loom`,
 `crates/frost-collections-core/verification/kani`, and
 `crates/frost-collections/verification/int-key-downstream` packages need
 separate attention when their included production sources or dependency
@@ -189,7 +190,7 @@ collections:
       docs/design/algebra: Formal collection algebra specifications, value domains, rewrite contracts, and proof obligations.
       docs/maintainers: Maintainer workflow, implementation contracts, testing, benchmarks, build cache, and release rules.
       docs/research: Curated active research prompts, templates, cited reports, and sources.
-      crates: Per-crate READMEs, changelogs, and design docs (core, integer, concurrent, facade, test-support).
+      crates: Per-crate READMEs, changelogs, and design docs (domain, buf, core, integer, concurrent, interval, facade, test-support).
 ```
 
 Refresh and query read-only:
@@ -220,11 +221,11 @@ make tools-check
 
 Two repository rules enforce the `CR-BOUND-3` unsafe-code boundary:
 
-- `rust-unsafe-block-scope`: flags `unsafe { ... }` blocks in production source
-  outside `crates/*/src/adaptive/seq/buf.rs`.
+- `rust-unsafe-block-scope`: flags `unsafe { ... }` blocks anywhere under
+  `crates/` outside `crates/frost-buf/src/**`.
 - `rust-allow-unsafe-code-scope`: flags `allow`, `expect`, or `warn`
   `unsafe_code` lint overrides (including `cfg_attr` forms) anywhere under
-  `crates/` outside `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+  `crates/` outside `crates/frost-buf/src/**`.
 
 Fixture tests exercise each matcher against real matches and near misses in
 strings, comments, and stricter attributes (`forbid`/`deny`); scanning `crates`

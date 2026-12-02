@@ -26,7 +26,7 @@ NEXTEST_PROFILE ?= default
 BENCH ?= ordered_sets
 COVERAGE_TARGET_DIR ?= target/coverage
 COVERAGE_OUTPUT_DIR ?= target/coverage
-COVERAGE_IGNORE_REGEX ?= (^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/
+COVERAGE_IGNORE_REGEX ?= (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/
 COVERAGE_MIN_LINES ?= 77
 COVERAGE_MIN_FUNCTIONS ?= 70
 COVERAGE_MIN_REGIONS ?= 77
@@ -49,6 +49,8 @@ AB_HARNESS_DIR := verification/integer-optimizations/ab-harness
 # unification across workspace members.
 FACADE ?= frost-collections
 # The packages that own the test targets some lanes select by name.
+DOMAIN ?= frost-domain
+BUF ?= frost-buf
 CORE ?= frost-collections-core
 INTEGER ?= frost-collections-integer
 CONCURRENT ?= frost-collections-concurrent
@@ -243,15 +245,16 @@ feature-isolation:
 	    esac; \
 	  done; \
 	}; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '' 'std alloc' --no-default-features; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '' 'std' --no-default-features --features alloc; \
-	check_profile '$(FACADE) $(CORE) $(INTEGER) roaring' '$(FACADE) $(CORE) $(INTEGER) roaring fearless_simd libm' '' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) frost-interval' '$(FACADE) $(CORE) frost-interval' '' 'std' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) frost-interval jiff' '$(FACADE) $(CORE) frost-interval jiff jiff-core' '' 'std' --no-default-features --features jiff-0_2; \
-	check_profile '$(FACADE) $(CORE) frost-interval time' '$(FACADE) $(CORE) frost-interval time deranged num-conv powerfmt time-core' '' 'std' --no-default-features --features time-0_3; \
-	check_profile '$(FACADE) $(CORE) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
-	check_profile '$(FACADE) $(CORE) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
-	check_profile '$(FACADE) $(CORE) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN)' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) frost-interval' 'std alloc' --no-default-features --features domain; \
+	check_profile '$(FACADE) $(CORE) $(BUF)' '$(FACADE) $(CORE) $(BUF)' '' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(BUF) $(INTEGER) roaring' '$(FACADE) $(CORE) $(BUF) $(INTEGER) roaring fearless_simd libm' '' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(BUF) frost-interval' '$(FACADE) $(CORE) $(BUF) frost-interval' '' 'std' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) frost-interval' 'std alloc' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) frost-interval' 'std alloc' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) $(BUF) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) $(BUF) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -446,6 +449,7 @@ embedded:
 	@set -euo pipefail; \
 	for target in "$(EMBEDDED_NO_ATOMICS_TARGET)" "$(EMBEDDED_TARGET)"; do \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features domain --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features alloc --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features interval --target "$$target"; \
@@ -459,7 +463,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,jiff-0_2,time-0_3 \
+	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned
@@ -469,6 +473,10 @@ doctest-codes:
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --workspace --doc --all-features --locked
 
 miri: doctest-codes
+	MIRIFLAGS='-Zmiri-strict-provenance' \
+	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(BUF)" --locked --test inline_buf
+	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
+	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(BUF)" --locked --test inline_buf
 	MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(CORE)" --locked --test inline_safety --test families --test core_review -- --skip under_random_ops
 	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
@@ -526,6 +534,7 @@ bounded:
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CORE)" --locked --test exhaustive_collections --features fixedbitset-0_5
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(CONCURRENT)" --locked --test publication_model -- --nocapture
 	# Native property helpers; this does not execute a symbolic solver.
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections-core/verification/kani/Cargo.toml --locked
 
 loom:
@@ -533,6 +542,7 @@ loom:
 
 kani:
 	"$(CARGO)" kani --version
+	cd crates/frost-buf/verification/kani && "$(CARGO)" kani --lib
 	cd crates/frost-collections-core/verification/kani && "$(CARGO)" kani --lib
 
 # Fails when Verus is absent or is not the pinned release.
@@ -581,7 +591,7 @@ coverage-gate:
 	  rustflags_env="$${RUSTFLAGS:-}$${CARGO_ENCODED_RUSTFLAGS:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
-	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.1" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/" ]]; then \
+	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.1" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \
 	  else \
 	    ratchet_mode="portable_adoption_floor_only_cross_target"; \

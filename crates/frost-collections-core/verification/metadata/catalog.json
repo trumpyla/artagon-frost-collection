@@ -561,7 +561,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -584,7 +584,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -607,7 +607,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -630,7 +630,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -653,7 +653,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -676,7 +676,7 @@
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-WORKLOAD-FACTORY"
       ],
@@ -701,7 +701,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-ORDERED-SET-ALGEBRA",
         "C-FIRST-KEY-LAST-VALUE"
@@ -727,7 +727,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-FIRST-KEY-LAST-VALUE"
       ],
@@ -5957,69 +5957,6 @@
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "scaffold: proofs::dense padding does not create members",
-      "seed": "unreviewed",
-      "target": "verification/kani/src/lib.rs",
-      "cfg": "cfg (kani)",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-LIB-024",
-      "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::inline_prefix_preserved",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::inline prefix preserved",
-      "seed": "unreviewed",
-      "target": "verification/kani/src/lib.rs",
-      "cfg": "cfg (kani)",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-LIB-025",
-      "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::inline_transfer_drops_each_owner_once",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::inline transfer drops each owner once",
-      "seed": "unreviewed",
-      "target": "verification/kani/src/lib.rs",
-      "cfg": "cfg (kani)",
-      "cost": "unreviewed"
-    },
-    {
-      "id": "T-LIB-026",
-      "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::inline_zero_capacity",
-      "status": "unreviewed",
-      "tags": [
-        "unreviewed",
-        "integration"
-      ],
-      "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::inline zero capacity",
       "seed": "unreviewed",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",

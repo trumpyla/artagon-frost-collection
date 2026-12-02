@@ -69,12 +69,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "frost-buf"
+version = "0.4.0"
+
+[[package]]
 name = "frost-collections"
 version = "0.4.0"
 dependencies = [
  "frost-collections-concurrent",
  "frost-collections-core",
  "frost-collections-integer",
+ "frost-domain",
 ]
 
 [[package]]
@@ -90,6 +95,7 @@ name = "frost-collections-core"
 version = "0.4.0"
 dependencies = [
  "borsh",
+ "frost-buf",
  "indexmap",
  "roaring",
  "schemars",
@@ -101,6 +107,13 @@ version = "0.4.0"
 dependencies = [
  "frost-collections-core",
  "roaring",
+]
+
+[[package]]
+name = "frost-domain"
+version = "0.4.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

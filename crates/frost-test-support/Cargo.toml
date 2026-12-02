@@ -1,5 +1,5 @@
 [package]
-name = "frost-collections-test-support"
+name = "frost-test-support"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

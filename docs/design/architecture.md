@@ -277,8 +277,8 @@ nor a throughput claim based solely on being inline or adaptive.
 
 ### Panic and ownership guarantees
 
-Inline storage concentrates its unsafe implementation in the internal
-`adaptive::seq::buf` module. Its invariant is an initialized prefix with one
+Inline storage concentrates its unsafe implementation in the Tier 0
+`frost-buf` crate (`crates/frost-buf/src/buf.rs`). Its invariant is an initialized prefix with one
 owner per element; owning iteration tracks a remaining initialized range.
 Mutation outside that module uses safe operations. Checked reservation arithmetic
 rejects logical length overflow even for zero-sized elements, for which a native
@@ -297,7 +297,7 @@ Recoverable validation errors and allocation failures remain distinct from this
 unwinding guarantee.
 
 Sources: [adaptive architecture](../../crates/frost-collections-core/src/adaptive/mod.rs),
-[inline ownership](../../crates/frost-collections-core/src/adaptive/seq/buf.rs),
+[inline ownership](../../crates/frost-buf/src/buf.rs),
 [inline mutation](../../crates/frost-collections-core/src/adaptive/seq/mutable.rs),
 [adaptive hashing](../../crates/frost-collections-core/src/adaptive/hash_map/mutable.rs),
 [adaptive ordering](../../crates/frost-collections-core/src/adaptive/ordered_map/mutable.rs),

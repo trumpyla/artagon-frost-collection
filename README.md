@@ -19,17 +19,21 @@ Nothing is published to a registry.
 | Package | Directory | Role |
 | --- | --- | --- |
 | `frost-collections` | [`crates/frost-collections`](crates/frost-collections/README.md) | The library and the only supported entry point: re-exports of the packages below, feature forwarding, crate documentation, examples |
-| `frost-collections-core` | `crates/frost-collections-core` | Internal. Capability traits, plans, families, adaptive profiles, native backends, framework integrations |
+| `frost-domain` | [`crates/frost-domain`](crates/frost-domain/README.md) | Internal Tier 0 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]` leaf. Value domains, word codecs, cuts, and temporal domains (re-exported as `frost::domain` under feature `domain`) |
+| `frost-buf` | [`crates/frost-buf`](crates/frost-buf/README.md) | Internal Tier 0 `#![no_std]` + `alloc` leaf. Sole workspace crate permitted to contain `unsafe` (`src/buf.rs`) |
+| `frost-collections-core` | `crates/frost-collections-core` | Internal (`#![forbid(unsafe_code)]`). Capability traits, plans, families, adaptive profiles, native backends, framework integrations |
 | `frost-collections-integer` | `crates/frost-collections-integer` | Internal. The typed integer-set profile |
 | `frost-collections-concurrent` | `crates/frost-collections-concurrent` | Internal. Live guarded access and snapshot publication |
-| `frost-collections-test-support` | `crates/frost-collections-test-support` | Internal, dev-dependency only. Workload factories and benchmark timing helpers |
+| `frost-test-support` | `crates/frost-test-support` | Internal, dev-dependency only (`#![forbid(unsafe_code)]`, zero Frost deps). Workload factories and benchmark timing helpers |
 | `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Value domains with order-preserving encodings; interval sets and maps. Re-exported as `frost::interval` (feature `interval`) |
 
 The code was split into these internal packages under tracker epic
 `frost-wlt` (closed 2026-11-14; see the
-[crate split plan](docs/design/crate-split-plan.md)). Each package owns its
-tests, benchmarks, and isolated verification harnesses: fuzz under
-`crates/frost-collections-integer/fuzz`, Kani and Verus under
+[crate split plan](docs/design/crate-split-plan.md)) and is evolving under the
+`Layout F1a` ADR ([decisions](docs/design/decisions.md)). Each package owns its
+tests, benchmarks, and isolated verification harnesses: `InlineBuf` Kani under
+`crates/frost-buf/verification/kani`, fuzz under
+`crates/frost-collections-integer/fuzz`, core Kani and Verus under
 `crates/frost-collections-core/verification/`, Loom under
 `crates/frost-collections-concurrent/verification/`, and `int-key-downstream`
 under `crates/frost-collections/verification/` ([CRATES.md](CRATES.md)

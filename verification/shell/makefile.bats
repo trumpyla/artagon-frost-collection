@@ -103,13 +103,20 @@ if [[ $1 == tree ]]; then
         printf 'frost-collections v0.4.0 (/work/facade) []\n'
         printf 'frost-collections-core v0.4.0 (/work/core) []\n'
         ;;
+      domain)
+        printf 'frost-collections v0.4.0 (/work/facade) [domain]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) []\n'
+        printf 'frost-domain v0.4.0 (/work/domain) []\n'
+        ;;
       alloc)
         printf 'frost-collections v0.4.0 (/work/facade) [alloc]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         ;;
       int-set)
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,int-set]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc,int-set]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         printf 'frost-collections-integer v0.4.0 (/work/int) []\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc,int-set]%s\n' "$dup_suffix"
         printf 'roaring v0.12.0 []\n'
@@ -119,19 +126,20 @@ if [[ $1 == tree ]]; then
       interval)
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         printf 'frost-interval v0.4.0 (/work/interval) []\n'
         ;;
       jiff-0_2)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval,jiff-0_2]\n'
-        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) [jiff-0_2]\n'
+        printf 'frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) []\n'
+        printf 'frost-domain v0.4.0 (/work/domain) [jiff-0_2]\n'
         printf 'jiff v0.2.46 []\n'
         printf 'jiff-core v0.1.8 []\n'
         ;;
       time-0_3)
-        printf 'frost-collections v0.4.0 (/work/facade) [alloc,interval,time-0_3]\n'
-        printf 'frost-collections-core v0.4.0 (/work/core) [alloc]\n'
-        printf 'frost-interval v0.4.0 (/work/interval) [time-0_3]\n'
+        printf 'frost-collections v0.4.0 (/work/facade) [domain,time-0_3]\n'
+        printf 'frost-collections-core v0.4.0 (/work/core) []\n'
+        printf 'frost-domain v0.4.0 (/work/domain) [time-0_3]\n'
         printf 'time v0.3.55 []\n'
         printf 'deranged v0.5.9 [default]\n'
         printf 'num-conv v0.2.2 []\n'
@@ -142,17 +150,21 @@ if [[ $1 == tree ]]; then
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,fst-0_4,std]\n'
         printf 'frost-collections-concurrent v0.4.0 (/work/conc) []\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc,fst-0_4,std]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         printf 'fst v0.4.7 [default]\n'
         ;;
       roaring-0_12)
         printf 'frost-collections v0.4.0 (/work/facade) [alloc,roaring-0_12,std]\n'
         printf 'frost-collections-concurrent v0.4.0 (/work/conc) []\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [alloc,roaring-0_12,std]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         printf 'roaring v0.12.0 [std]\n'
         ;;
       all)
         printf 'frost-collections v0.4.0 (/work/facade) [all]\n'
         printf 'frost-collections-core v0.4.0 (/work/core) [all]%s\n' "$dup_suffix"
+        printf 'frost-domain v0.4.0 (/work/domain) [all]\n'
+        printf 'frost-buf v0.4.0 (/work/buf) []\n'
         printf 'frost-collections-integer v0.4.0 (/work/int) [std]\n'
         printf 'frost-collections-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
         printf 'frost-interval v0.4.0 (/work/interval) [jiff-0_2,std,time-0_3]\n'
@@ -487,8 +499,9 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <none> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
@@ -501,7 +514,7 @@ SEEDS
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
   while IFS= read -r call_line; do
     [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
   done <"$FROST_TEST_LOG"
@@ -510,6 +523,20 @@ SEEDS
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'unexpected cargo tree line'* ]]
+}
+
+@test "feature isolation fails when bare core or temporal profiles leak frost-buf" {
+  FROST_TEST_TREE_INJECT_PROFILE=bare \
+    FROST_TEST_TREE_INJECT='frost-buf v0.4.0 (/work/buf) []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-buf'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=jiff-0_2 \
+    FROST_TEST_TREE_INJECT='frost-interval v0.4.0 (/work/interval) []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-interval'* ]]
 }
 
 @test "feature isolation fails when a no-std profile resolves std" {
@@ -726,7 +753,7 @@ STUB
     .host_target == "aarch64-apple-darwin" and
     .toolchain_version == "1.99.1" and
     .tool_version == "cargo-llvm-cov 0.9.1" and
-    .ignore_filename_regex == "(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/"' \
+    .ignore_filename_regex == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/"' \
     "$frost_fixture/target/coverage/scope-metadata.json"
   [[ "$(<"$FROST_TEST_LOG")" == *'<llvm-cov> <--workspace> <--all-features> <--locked> <--json> <--summary-only> <--ignore-filename-regex>'* ]]
 }
@@ -738,10 +765,12 @@ STUB
   [ ! -e "$frost_fixture/target/coverage/source-summary.json" ]
 }
 
-@test "embedded builds both Cortex-M targets across core alloc integer interval and temporal profiles" {
+@test "embedded builds both Cortex-M targets across core domain alloc integer interval and temporal profiles" {
   run_make embedded
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 17 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'chrono-0_4'* ]]

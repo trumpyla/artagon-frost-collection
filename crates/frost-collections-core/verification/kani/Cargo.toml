@@ -13,6 +13,7 @@ description = "Bounded proof harnesses for the actual Frost implementation"
 frost = { package = "frost-collections-core", path = "../..", default-features = false, features = ["alloc", "fixedbitset-0_5"] }
 
 [lints.rust]
+unsafe_code = "forbid"
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [workspace.metadata.kani.flags]

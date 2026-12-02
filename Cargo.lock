@@ -296,12 +296,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "frost-buf"
+version = "0.4.0"
+
+[[package]]
 name = "frost-collections"
 version = "0.4.0"
 dependencies = [
  "frost-collections-concurrent",
  "frost-collections-core",
  "frost-collections-integer",
+ "frost-domain",
  "frost-interval",
  "serde_json",
 ]
@@ -315,7 +320,7 @@ dependencies = [
  "dashmap",
  "frost-collections-core",
  "frost-collections-integer",
- "frost-collections-test-support",
+ "frost-test-support",
  "scc",
 ]
 
@@ -330,7 +335,8 @@ dependencies = [
  "dashmap",
  "exhaust",
  "fixedbitset",
- "frost-collections-test-support",
+ "frost-buf",
+ "frost-test-support",
  "fst",
  "hashbrown 0.17.1",
  "imbl",
@@ -354,14 +360,22 @@ name = "frost-collections-integer"
 version = "0.4.0"
 dependencies = [
  "frost-collections-core",
- "frost-collections-test-support",
+ "frost-test-support",
  "proptest",
  "roaring",
 ]
 
 [[package]]
-name = "frost-collections-test-support"
+name = "frost-domain"
 version = "0.4.0"
+dependencies = [
+ "arbitrary",
+ "borsh",
+ "jiff",
+ "schemars",
+ "serde",
+ "time",
+]
 
 [[package]]
 name = "frost-interval"
@@ -371,6 +385,10 @@ dependencies = [
  "proptest",
  "time",
 ]
+
+[[package]]
+name = "frost-test-support"
+version = "0.4.0"
 
 [[package]]
 name = "fst"

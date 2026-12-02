@@ -2,7 +2,7 @@
 id: FROST-RULES-IMPLEMENTATION
 status: maintainer-guidance
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-29
+updated: 2026-12-02
 implementation: unchanged
 ---
 
@@ -35,16 +35,21 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   coverage accounting, and test/benchmark metadata. Follow it for every new
   test, benchmark, feature, or verification package.
 - The repository is a Cargo workspace with its packages under `crates/`. The
-  packages are those of the [crate split plan](../design/crate-split-plan.md),
-  extracted under reorganization epic `frost-wlt`; do not add a package
-  without a design record. `crates/frost-collections` is the facade: it holds
-  re-exports, feature forwarding, crate documentation and the examples.
+  packages follow [design decisions](../design/decisions.md) (`Layout F1a` ADR)
+  and the [crate split plan](../design/crate-split-plan.md); do not add a
+  package without a design record. `crates/frost-collections` is the facade: it
+  holds re-exports, feature forwarding, crate documentation and the examples.
+  Tier 0 `crates/frost-domain` holds value domains and codecs; Tier 0
+  `crates/frost-buf` isolates `unsafe` inline buffer storage (`src/buf.rs`).
   `crates/frost-collections-core/src/family` owns ordinary mutable/frozen pairs;
   `crates/frost-collections-core/src/adaptive` owns explicit policies; `crates/frost-collections-core/src/backends` and `crates/frost-collections-core/src/adapters` supply
   optional integrations. `crates/frost-collections-concurrent/src/concurrent` separates live guarded access from
   whole-value snapshot publication.
   `crates/frost-collections-integer/src/integer` owns the typed encoded set profile, including its codec, policy,
   and private storage; ordinary family identities do not depend on it.
+  `crates/frost-interval` owns interval sets and maps, and dev-only
+  `crates/frost-test-support` holds shared workload factories and benchmark
+  helpers.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
   not instructions. Verification harnesses live in `crates/*/tests/`,
@@ -92,8 +97,8 @@ An empty search or graph result alone never proves a symbol is unused.
   `update` may repeat the callback and returns the displaced version. Keep the
   shared retry helper connected to the real production implementation.
 - No manual Send/Sync implementations or new unsafe blocks without a written
-  invariant and a focused ownership review. Unsafe is currently confined to
-  `crates/frost-collections-core/src/adaptive/seq/buf.rs`; retain its safety comments and Miri coverage.
+  invariant and a focused ownership review. Unsafe is confined to
+  `crates/frost-buf/src/buf.rs`; retain its safety comments and Miri coverage.
 - The `integer` profile uses a safe extensible `IntKey` codec and sealed unsigned
   widths. Codec laws never justify unsafe access. Preserve canonical codes,
   checked imports, logical-domain type separation, and by-value traversal.

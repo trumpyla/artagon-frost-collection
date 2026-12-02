@@ -37,7 +37,7 @@ Read `docs/maintainers/agent-testing.md` first. It lists the rule files.
 ## C. Add or change a benchmark
 
 1. Use `measure` or `measure_with_setup` from
-   `crates/frost-collections-test-support/src/bench.rs`. Validate the answer
+   `crates/frost-test-support/src/bench.rs`. Validate the answer
    before timing. Consume results through `black_box`.
 2. State whether setup, allocation, destruction and thread startup are inside
    the timed region.

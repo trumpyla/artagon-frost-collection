@@ -7,10 +7,10 @@ use core::fmt;
 use core::hash::{Hash, Hasher};
 use core::ops::Deref;
 
-use super::buf::InlineBuf;
 use super::mutable::{InlineVec, IntoIter};
 use crate::read::{ElementType, Elements, Len};
 use crate::{FreezeWith, Frozen};
+use frost_buf::InlineBuf;
 
 /// Plan: freeze a sequence into [`InlineFrozenVec<T, N>`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

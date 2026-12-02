@@ -75,7 +75,7 @@ tests when they express the intended algorithmic complexity.
 ## Isolation from coverage, sanitizers, and policy thresholds
 
 - Frost benchmarks use custom `harness = false` executables backed by
-  [`crates/frost-collections-test-support/src/bench.rs`](../../crates/frost-collections-test-support/src/bench.rs) (not Criterion).
+  [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs) (not Criterion).
   Setting `FROST_BENCH_LIST=1` lists registered benchmark cases without timing
   loops so `make catalog-inventory` can verify every benchmark executable against
   its owning package's `<package>/verification/metadata/bench-inventory.json`
@@ -89,7 +89,7 @@ tests when they express the intended algorithmic complexity.
   Miri, or Loom, and never run benchmarks concurrently with `make check`,
   `make coverage`, `make mutants`, or `make fuzz-smoke`.
 - Keep answer validation outside the timed loop using `measure` and
-  `measure_with_setup` in [`crates/frost-collections-test-support/src/bench.rs`](../../crates/frost-collections-test-support/src/bench.rs).
+  `measure_with_setup` in [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
   State explicitly whether input construction, clone/thaw staging, result
   destruction, and worker-thread lifecycle are inside or outside the timed
   region.

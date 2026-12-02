@@ -7,12 +7,12 @@ use core::hash::{Hash, Hasher};
 use core::iter::FusedIterator;
 use core::ops::{Deref, DerefMut};
 
-use super::buf::{InlineBuf, InlineIntoIter};
 use super::frozen::{InlineFrozenVec, Repr as FrozenRepr};
 use crate::family::FrozenVec;
 use crate::read::{ElementType, Elements, Len};
 use crate::write::Push;
 use crate::{Compact, FreezeWith};
+use frost_buf::{InlineBuf, InlineIntoIter};
 
 pub(crate) enum Repr<T, const N: usize> {
     Inline(InlineBuf<T, N>),

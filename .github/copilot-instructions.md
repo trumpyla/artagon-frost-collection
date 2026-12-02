@@ -15,7 +15,7 @@ When the `hashline` MCP tools (`read`, `patch`, `write`, `find_block`,
 with `LINE:HASH` anchors and apply hash-anchored edits (`patch`) instead of
 repeating large old-text blocks (see [TOOLS.md](../TOOLS.md#hashline)). Fall
 back to native read and edit tools when `hashline` is absent. Keep all safety
-and ownership boundaries (`crates/frost-collections-core/src/adaptive/seq/buf.rs`
+and ownership boundaries (`crates/frost-buf/src/`
 and [AGENTS.md](../AGENTS.md)).
 
 ## When you review a pull request
@@ -23,7 +23,7 @@ and [AGENTS.md](../AGENTS.md)).
 Check these first, and say which file and line each finding is about:
 
 - New `unsafe` code, or a manual `Send` or `Sync` implementation, outside
-  `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+  `crates/frost-buf/src/`.
 - A Cargo feature that changes an existing type's representation, hasher,
   bounds or freeze/thaw partner, or a package that does not forward a feature
   of a package below it.

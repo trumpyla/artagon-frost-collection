@@ -66,7 +66,7 @@ checkout; record any fresh execution separately.
 | `crates/frost-collections-core/tests/inline_safety.rs` under Miri | Actual unsafe inline storage through public APIs | Concrete ownership, alignment, zero-sized-value, partial-iterator, and panic paths | Soundness for every safe caller or a complete model of Rust's semantics |
 | Three-operation inline test under Miri | Actual inline transitions and per-element ownership counters | All 7^3 traces at capacities 0 and 2; 686 traces total | The larger native five-operation domain, arbitrary capacities, or every unwind path |
 | `crates/frost-collections-concurrent/verification/loom` | The same production retry loop with Loom-instrumented synchronization | Two and three one-shot incrementing writers; no preemption, permutation, or duration truncation | arc-swap's pointer publication, reference counting, reclamation, or lock-free progress |
-| `crates/frost-collections-core/verification/kani` | Actual public collection APIs and the exact private `InlineBuf` source | Eleven bounded harnesses, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
+| `crates/frost-buf/verification/kani` and `crates/frost-collections-core/verification/kani` | Public `InlineBuf` (`frost-buf`) and collection APIs under `#![forbid(unsafe_code)]` | Eleven bounded harnesses (`3` in `frost-buf`, `8` in `frost-collections-core`), described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
 | `crates/frost-collections-core/tests/api_contracts.rs` | Public `MutableVec`, `MutableOrderedMap` entries/ranges/iterators, and generic `MapInsert`/`MapRemove`/`LookupRef` capabilities | Five initial vectors across all 16^3 three-step traces (20,480 traces); deterministic `usize::MAX` reservation overflow; 8-element non-`Clone` partial drain drop counters; explicit key-representative tags and lazy callback counters ([obligations](../verification/crate-standards-validation/api-contracts.md)) | Arbitrary trace lengths, allocator OOM behavior, panic unwinding, or unexercised families |
 | `crates/frost-collections-integer/fuzz` (`make fuzz-check`, `make fuzz-smoke`) | Public `MutableOrderedSet`, `FrozenOrderedSet`, `MutableOrderedMap`, `FrozenOrderedMap`, and `FrozenIntSet<i32>` across all five `IntSetPolicy` modes | Deterministic seed-corpus and boundary replay on stable 1.99.1 plus coverage-guided `libFuzzer` runs on `nightly-2026-11-08` against `BTreeMap`/`BTreeSet` and `Hasher` event-stream oracles | Exhaustive proof over unbounded inputs or non-instrumented target architectures |
 
@@ -187,7 +187,7 @@ under an atomic-store assumption. See the [Loom documentation][loom] and
 ## Unsafe storage under Miri
 
 The only runtime module allowed to use `unsafe` is
-[`crates/frost-collections-core/src/adaptive/seq/buf.rs`](../crates/frost-collections-core/src/adaptive/seq/buf.rs). Its invariant is that an
+[`crates/frost-buf/src/buf.rs`](../crates/frost-buf/src/buf.rs). Its invariant is that an
 inline buffer owns exactly the initialized prefix, and an owning iterator owns
 exactly its remaining contiguous range. Moving storage must transfer that
 ownership before any destructor can run.
@@ -279,10 +279,12 @@ execution. Neither target replaces isolated host feature checks.
 
 ## Optional Kani proofs
 
-The proof package calls Frost through a path dependency. For private storage it
-includes the exact `InlineBuf` source by path, so an implementation change changes
-the program submitted to the verifier. It does not stub the algorithms under
-test or substitute copied collection implementations.
+The proof packages (`crates/frost-buf/verification/kani` and
+`crates/frost-collections-core/verification/kani`) call `frost-buf` and
+`frost-collections-core` through path dependencies under `#![forbid(unsafe_code)]`,
+so an implementation change changes the program submitted to the verifier. They
+do not stub the algorithms under test or substitute copied collection
+implementations.
 
 | Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
@@ -414,7 +416,7 @@ That historical `6ab0918` measurement used
 `--ignore-filename-regex '(^|/)(tests|benches|examples|verification)/'`. The
 live workspace [`Makefile`](../Makefile) uses `--workspace` with
 `COVERAGE_IGNORE_REGEX` set to
-`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`,
+`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
 filtering `crates/*/src/**/*.rs` by file path. Both give a **file-scoped
 library-source denominator** that includes inline `#[cfg(test)]` modules inside
 `src/` (such as unit tests in `crates/frost-collections-integer/src/integer/**`),
@@ -446,7 +448,7 @@ not test-free production code. Custom `harness = false` benchmark targets in
 2. A **scoped exact non-regression ratchet** when the host target
    (`aarch64-apple-darwin`), compiler (`rustc 1.99.1`), coverage tool
    (`cargo-llvm-cov 0.9.1`), and live workspace exclusion regex
-   (`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`)
+   (`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`)
    all match the pinned ratchet scope, comparing against
    [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
 

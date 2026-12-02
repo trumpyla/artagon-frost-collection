@@ -1,0 +1,34 @@
+[package]
+name = "frost-domain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Value domains, order-preserving word codecs, canonical cuts, intervals, and temporal domains for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = []
+# `alloc` never enables `jiff?/alloc`, preserving zero-alloc `jiff-0_2` builds
+# on bare-metal targets such as `thumbv6m-none-eabi`.
+alloc = ["serde?/alloc"]
+std = ["alloc", "serde?/std", "borsh?/std", "schemars?/std"]
+jiff-0_2 = ["dep:jiff"]
+time-0_3 = ["dep:time"]
+serde-1 = ["dep:serde"]
+borsh-1 = ["alloc", "dep:borsh"]
+schemars-1 = ["alloc", "dep:schemars"]
+arbitrary-1 = ["std", "dep:arbitrary"]
+
+[dependencies]
+jiff = { workspace = true, optional = true }
+time = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+borsh = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+arbitrary = { workspace = true, optional = true }
+
+[lints]
+workspace = true

@@ -34,7 +34,7 @@ speed of a code path. It adds no rule of its own except under
 | has a small finite input domain | Exhaustive enumeration | `crates/frost-collections-core/tests/exhaustive_collections.rs` |
 | keeps state across operations | proptest-state-machine against a model | `crates/frost-collections-core/tests/formal_models/stateful.rs` |
 | publishes snapshots across threads | Deterministic barriers; the Loom lane only on request | `crates/frost-collections-concurrent/tests/publication_model.rs` |
-| touches `buf.rs` | The Miri lanes, only on request | `.claude/rules/unsafe-boundary.md` |
+| touches `crates/frost-buf/src/buf.rs` | The Miri lanes, only on request | `.claude/rules/unsafe-boundary.md` |
 | decodes integer codes | Seed replay with `make fuzz-check` | `crates/frost-collections-integer/fuzz` |
 
 ## Agent limits

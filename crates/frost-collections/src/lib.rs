@@ -2,8 +2,9 @@
 //!
 //! # Internal packages
 //!
-//! `frost` re-exports the internal packages `frost-collections-core`,
-//! `frost-collections-integer` and `frost-collections-concurrent`. Depend on
+//! `frost` re-exports the internal packages `frost-domain`, `frost-collections-core`,
+//! `frost-collections-integer`, `frost-collections-concurrent`, and `frost-interval`
+//! (with inline buffer storage isolated in `frost-buf`). Depend on
 //! `frost-collections` only. The hidden interface those packages share is not
 //! reachable from here:
 //!
@@ -25,6 +26,11 @@ pub use frost_collections_concurrent::concurrent;
 
 #[cfg(feature = "int-set")]
 pub use frost_collections_integer::integer;
+
+/// Value domains, order-preserving word codecs, canonical cuts, intervals,
+/// and temporal domains. This facade path is the supported entry point.
+#[cfg(feature = "domain")]
+pub use frost_domain as domain;
 
 /// Value domains with order-preserving encodings, and interval sets and maps
 /// over them. This facade path is the supported entry point.

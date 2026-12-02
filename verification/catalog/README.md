@@ -67,22 +67,21 @@ target feature inheritance and `cfg` must both be considered.
 Statuses are `curated` or `unreviewed`; scaffolding never establishes semantic
 coverage. Kinds are differential, exhaustive, property, regression, model,
 ownership, contract, benchmark, example, and unreviewed. Areas are family,
-adaptive, integer, interval, backends, adapters, concurrent, verification, and
-support. Seeds are none, fixed, proptest, factory, or unreviewed. Costs are
-fast, bounded, slow, timed, or unreviewed. Timing is operation,
-destructive-with-setup, or aggregate-readers. Curated cases require an oracle,
-scenario, and contract.
+adaptive, buf, domain, integer, interval, backends, adapters, concurrent,
+verification, and support. Seeds are none, fixed, proptest, factory, or
+unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
+operation, destructive-with-setup, or aggregate-readers. Curated cases require
+an oracle, scenario, and contract.
 
-Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `integer`,
-`interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, and
-`backends` identify the affected family, profile, storage, or access area;
-`freeze-thaw`,
-`map-entry`, `iterator`, `ownership`, and the algebra tags below name contract topics;
-`factory` and `catalog` identify verification machinery; `native-control`
-identifies a native comparison; `integration`, `benchmark`, and
-`root-contract` identify the kind of work; `unreviewed` signals structural
-metadata awaiting semantic review. These labels do not assert execution or
-coverage.
+Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+`domain`, `integer`, `interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`,
+`adapters`, and `backends` identify the affected family, profile, storage, or
+access area; `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
+and the algebra tags below name contract topics; `factory` and `catalog`
+identify verification machinery; `native-control` identifies a native
+comparison; `integration`, `benchmark`, and `root-contract` identify the kind
+of work; `unreviewed` signals structural metadata awaiting semantic review.
+These labels do not assert execution or coverage.
 
 ### Collection algebra tags
 

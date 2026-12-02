@@ -15,7 +15,7 @@ or renaming its public API. Epic `frost-wlt` migrated the repository on
 [crate split plan](../crate-split-plan.md): facade `frost-collections`
 (library `frost`), internal `frost-collections-core`,
 `frost-collections-integer`, and `frost-collections-concurrent`, and dev-only
-`frost-collections-test-support`.
+`frost-test-support`.
 
 ## Preserve existing capability boundaries
 
@@ -102,7 +102,7 @@ and memory safety are separate proof obligations.
 | Bags / multimaps / BiMaps | Unimplemented; future family owners, with their own domain operations |
 | Live access and sealed snapshot publication | `crates/frost-collections-concurrent/src/concurrent` (`frost-collections-concurrent`) |
 | Curated public entry point | `crates/frost-collections` (library `frost`; only supported entry point) |
-| Shared workload factories and benchmark timing helpers | `crates/frost-collections-test-support` (dev-only, `publish = false`) |
+| Shared workload factories and benchmark timing helpers | `crates/frost-test-support` (dev-only, `publish = false`) |
 | Durable indexing, credential verification, policy or symbolic semantics | Separate engine/adapter layer |
 
 A separate expression crate does NOT require moving current inherent methods.

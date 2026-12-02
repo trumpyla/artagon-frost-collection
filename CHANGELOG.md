@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased — `Layout F1a` Tier 0 leaves (`T11`)
+
+- Scaffolded Tier 0 leaf crate `crates/frost-domain` (`#![no_std]`, zero-`alloc`
+  default, `#![forbid(unsafe_code)]`, `exclude = ["verification/**"]`,
+  `alloc` never enabling `jiff?/alloc`, `arbitrary-1` gated on `std`, no
+  `rayon-1`, no `chrono-0_4` per `RUSTSEC-2026-0543`). Wired `domain` on
+  `frost-collections` (re-exporting `frost::domain`), hoisted `jiff` and `time`
+  to root `[workspace.dependencies]`, and decoupled facade `jiff-0_2`/`time-0_3`
+  so temporal features activate `domain` without pulling `alloc`, `frost-buf`,
+  or `frost-interval` (while weakly forwarding `frost-interval?/{jiff-0_2,time-0_3}`).
+- Extracted Tier 0 leaf crate `crates/frost-buf` (`#![no_std]` + `alloc`, zero
+  workspace/external dependencies) as the **sole** workspace crate permitted to
+  contain `unsafe` code (`CRATES.md` `CR-BOUND-3`), relocating
+  `crates/frost-collections-core/src/adaptive/seq/buf.rs` to
+  `crates/frost-buf/src/buf.rs` with all safety invariants intact, enabling
+  `#![forbid(unsafe_code)]` on `frost-collections-core`, adding
+  `#![forbid(unsafe_code)]` `frost-buf/tests/inline_buf.rs`, and relocating the
+  `InlineBuf` Kani proofs (`T-LIB-024..026`) into `#![forbid(unsafe_code)]`
+  `crates/frost-buf/verification/kani/`.
+- Renamed dev-only `crates/frost-collections-test-support` to
+  `crates/frost-test-support` (`publish = false`, `#![forbid(unsafe_code)]`,
+  zero Frost deps) across all workspace manifests, dev-dependencies, imports,
+  catalogs, and coverage exclusions.
+- Atomically updated `verification/ast-grep/rules/` (`crates/frost-buf/src/**`),
+  `Makefile` (`COVERAGE_IGNORE_REGEX`, ratchet guard, `miri`/`bounded`/`kani`,
+  `feature-isolation`, `embedded`), `verification/coverage/{coverage-policy.json,README.md}`,
+  `.github/workflows/verification.yml`, `verification/shell/makefile.bats`,
+  `TOOLS.md`, `CRATES.md`, `docs/maintainers/*`, and all synchronized multi-CLI
+  rule mirrors enumerated in `docs/maintainers/agent-clis.md`.
+- Registered first-use `CR-META-7` catalog vocabulary (`domain`, `buf`,
+  `zero-alloc`; `adapters` already registered) across
+  `verification/catalog/src/main.rs`, `verification/catalog/README.md`, and
+  `CRATES.md` §6.
+
 ## Unreleased — interval package
 
 - New package `frost-interval`: value domains with order-preserving

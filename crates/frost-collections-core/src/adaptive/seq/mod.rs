@@ -5,7 +5,6 @@
 //! frozen [`InlineFrozenVec`] share the inline buffer, so moving between them
 //! never allocates for the inline variant.
 
-mod buf;
 mod frozen;
 mod mutable;
 

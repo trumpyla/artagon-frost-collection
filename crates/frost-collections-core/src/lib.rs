@@ -7,6 +7,7 @@
 //! documentation. The examples in this package's documentation are written
 //! against `frost`.
 #![no_std]
+#![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 #[cfg(feature = "alloc")]

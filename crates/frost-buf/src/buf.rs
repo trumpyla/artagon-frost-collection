@@ -1,6 +1,7 @@
-//! Fixed-capacity inline storage shared by [`InlineVec`](super::InlineVec) and
-//! [`InlineFrozenVec`](super::InlineFrozenVec). The only module in the crate
-//! with `unsafe`; every block has a `SAFETY` comment and one operation.
+//! Fixed-capacity inline storage shared by Frost's inline sequence profiles
+//! (`InlineVec` and `InlineFrozenVec`). The only module in the workspace
+//! permitted to use `unsafe`; every block has a `SAFETY` comment and one
+//! operation.
 #![allow(unsafe_code)]
 
 use alloc::vec::Vec;
@@ -11,7 +12,7 @@ use core::mem::MaybeUninit;
 ///
 /// Invariant: `len <= N` and `buf[..len]` are initialized; `buf[len..]` are
 /// not. Every method preserves it; `Drop` relies on it.
-pub(crate) struct InlineBuf<T, const N: usize> {
+pub struct InlineBuf<T, const N: usize> {
     len: usize,
     buf: [MaybeUninit<T>; N],
 }
@@ -21,33 +22,50 @@ const fn uninit_array<T, const N: usize>() -> [MaybeUninit<T>; N] {
 }
 
 impl<T, const N: usize> InlineBuf<T, N> {
-    pub(crate) const fn new() -> Self {
+    /// Creates an empty inline buffer without allocating.
+    pub const fn new() -> Self {
         Self {
             len: 0,
             buf: uninit_array(),
         }
     }
 
+    /// Returns the number of initialized elements stored inline.
     #[inline]
-    pub(crate) const fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.len
     }
 
+    /// Returns `true` when the inline buffer holds no elements.
     #[inline]
-    pub(crate) const fn is_full(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    /// Returns `true` when `len() == N`.
+    #[inline]
+    pub const fn is_full(&self) -> bool {
         self.len == N
     }
 
     /// Safe append. Panics (index check) if full, leaving the invariant intact.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the buffer is already at inline capacity `N`.
     #[inline]
-    pub(crate) fn push(&mut self, value: T) {
+    pub fn push(&mut self, value: T) {
         self.buf[self.len].write(value);
         self.len += 1;
     }
 
     /// Append, or hand the value back when full.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err(value)` without modifying the buffer if `self.is_full()`.
     #[inline]
-    pub(crate) fn try_push(&mut self, value: T) -> Result<(), T> {
+    pub fn try_push(&mut self, value: T) -> Result<(), T> {
         if self.is_full() {
             Err(value)
         } else {
@@ -56,8 +74,9 @@ impl<T, const N: usize> InlineBuf<T, N> {
         }
     }
 
+    /// Removes and returns the last initialized element, or `None` if empty.
     #[inline]
-    pub(crate) fn pop(&mut self) -> Option<T> {
+    pub fn pop(&mut self) -> Option<T> {
         if self.len == 0 {
             return None;
         }
@@ -69,15 +88,17 @@ impl<T, const N: usize> InlineBuf<T, N> {
         Some(unsafe { self.buf[self.len].assume_init_read() })
     }
 
+    /// Borrows the initialized elements as a slice.
     #[inline]
-    pub(crate) fn as_slice(&self) -> &[T] {
+    pub fn as_slice(&self) -> &[T] {
         let init = &self.buf[..self.len];
         // SAFETY: `buf[..len]` is initialized; `MaybeUninit<T>` has `T`'s layout.
         unsafe { &*(core::ptr::from_ref::<[MaybeUninit<T>]>(init) as *const [T]) }
     }
 
+    /// Mutably borrows the initialized elements as a slice.
     #[inline]
-    pub(crate) fn as_mut_slice(&mut self) -> &mut [T] {
+    pub fn as_mut_slice(&mut self) -> &mut [T] {
         let init = &mut self.buf[..self.len];
         // SAFETY: as `as_slice`; the unique borrow of `self` makes it unique.
         unsafe { &mut *(core::ptr::from_mut::<[MaybeUninit<T>]>(init) as *mut [T]) }
@@ -85,7 +106,7 @@ impl<T, const N: usize> InlineBuf<T, N> {
 
     /// Drop elements from the back until `len <= new_len`. A panicking `Drop`
     /// leaves the remaining prefix owned and consistent.
-    pub(crate) fn truncate(&mut self, new_len: usize) {
+    pub fn truncate(&mut self, new_len: usize) {
         while self.len > new_len {
             drop(self.pop());
         }
@@ -93,7 +114,7 @@ impl<T, const N: usize> InlineBuf<T, N> {
 
     /// Move the elements into a new `Vec` with at least `capacity`, leaving
     /// `self` empty.
-    pub(crate) fn take_into_vec(&mut self, capacity: usize) -> Vec<T> {
+    pub fn take_into_vec(&mut self, capacity: usize) -> Vec<T> {
         let len = self.len;
         // May panic before any element moves: invariant intact.
         let mut v = Vec::with_capacity(capacity.max(len));
@@ -108,7 +129,7 @@ impl<T, const N: usize> InlineBuf<T, N> {
     }
 
     /// Owning iterator; `self` is left empty.
-    pub(crate) fn take_iter(&mut self) -> InlineIntoIter<T, N> {
+    pub fn take_iter(&mut self) -> InlineIntoIter<T, N> {
         let back = self.len;
         self.len = 0;
         InlineIntoIter {
@@ -116,6 +137,12 @@ impl<T, const N: usize> InlineBuf<T, N> {
             back,
             buf: core::mem::replace(&mut self.buf, uninit_array()),
         }
+    }
+}
+
+impl<T, const N: usize> Default for InlineBuf<T, N> {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -139,6 +166,12 @@ impl<T: Clone, const N: usize> Clone for InlineBuf<T, N> {
     }
 }
 
+impl<T: core::fmt::Debug, const N: usize> core::fmt::Debug for InlineBuf<T, N> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_list().entries(self.as_slice()).finish()
+    }
+}
+
 impl<T, const N: usize> FromIterator<T> for InlineBuf<T, N> {
     /// Panics if the iterator yields more than `N` items (callers check).
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
@@ -153,7 +186,7 @@ impl<T, const N: usize> FromIterator<T> for InlineBuf<T, N> {
 /// Owning iterator over an inline buffer.
 ///
 /// Invariant: `buf[front..back]` are initialized and owned by the iterator.
-pub(crate) struct InlineIntoIter<T, const N: usize> {
+pub struct InlineIntoIter<T, const N: usize> {
     front: usize,
     back: usize,
     buf: [MaybeUninit<T>; N],
@@ -161,7 +194,7 @@ pub(crate) struct InlineIntoIter<T, const N: usize> {
 
 impl<T, const N: usize> InlineIntoIter<T, N> {
     /// Mutable reference to the next element, without consuming it.
-    pub(crate) fn first_mut(&mut self) -> Option<&mut T> {
+    pub fn first_mut(&mut self) -> Option<&mut T> {
         if self.front == self.back {
             return None;
         }
@@ -171,7 +204,7 @@ impl<T, const N: usize> InlineIntoIter<T, N> {
     }
 
     /// Remaining elements as a slice.
-    pub(crate) fn as_slice(&self) -> &[T] {
+    pub fn as_slice(&self) -> &[T] {
         let rest = &self.buf[self.front..self.back];
         // SAFETY: `buf[front..back]` is initialized by the struct invariant.
         unsafe { &*(core::ptr::from_ref::<[MaybeUninit<T>]>(rest) as *const [T]) }

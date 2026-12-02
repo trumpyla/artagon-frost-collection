@@ -489,9 +489,10 @@ representation or selects a different hasher. Backends are reexported from
 | `imbl-7` | persistent vector, hash map/set, ordered map/set | `std` |
 | `roaring-0_12` | compressed `u32` and `u64` integer sets | `std` |
 | `int-set` | typed frozen integer profile with fixed Sorted/Dense/Roaring/Chunked candidates | `alloc` |
+| `domain` | value domains, order-preserving word codecs, canonical cuts, and temporal domains (`frost::domain`) | `core` (zero `alloc`); `alloc` and `std` add allocating and standard-library domains |
 | `interval` | value domains with order-preserving encodings; `FrozenIntervalSet`, `FrozenIntervalMap`, `IntervalSet` (`frost::interval`) | `alloc`; `std` adds the `SystemTime` and `Instant` domains |
-| `jiff-0_2` | jiff date, time, timestamp and duration domains for `interval` | `alloc`; targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
-| `time-0_3` | time-crate date, time and duration domains for `interval` | `alloc` |
+| `jiff-0_2` | jiff date, time, timestamp and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`, never enables `jiff/alloc`); targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
+| `time-0_3` | time-crate date, time and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`) |
 | `fixedbitset-0_5` | dense bitsets | `alloc` |
 | `slotmap-1` | generational slot maps | `alloc` |
 | `phf-0_14` | compile-time perfect-hash maps/sets, including declaration-order variants | `core` at runtime |

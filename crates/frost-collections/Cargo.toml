@@ -21,8 +21,8 @@ default = ["std"]
 # and the allocating families. `std` adds std::collections::{HashMap, HashSet}
 # and the hash families. Every feature is additive: enabling one never changes
 # the representation or bounds of an existing public type.
-alloc = ["frost-collections-core/alloc"]
-std = ["alloc", "frost-collections-core/std", "frost-collections-integer?/std", "frost-interval?/std", "dep:frost-collections-concurrent"]
+alloc = ["frost-collections-core/alloc", "frost-domain?/alloc"]
+std = ["alloc", "frost-collections-core/std", "frost-domain?/std", "frost-collections-integer?/std", "frost-interval?/std", "dep:frost-collections-concurrent"]
 # Public dependency features name compatibility lines. Supporting a future
 # incompatible line additively needs a separately named dependency and adapter.
 hashbrown-0_17 = ["alloc", "frost-collections-core/hashbrown-0_17"]
@@ -30,11 +30,11 @@ indexmap-2 = ["alloc", "frost-collections-core/indexmap-2"]
 
 # Framework adapters also name compatibility lines. Future incompatible
 # integrations need separately named dependencies to coexist additively.
-serde-1 = ["alloc", "frost-collections-core/serde-1"]
+serde-1 = ["alloc", "frost-collections-core/serde-1", "frost-domain?/serde-1"]
 rayon-1 = ["std", "frost-collections-core/rayon-1"]
-arbitrary-1 = ["std", "frost-collections-core/arbitrary-1"]
-borsh-1 = ["alloc", "frost-collections-core/borsh-1"]
-schemars-1 = ["alloc", "frost-collections-core/schemars-1"]
+arbitrary-1 = ["std", "frost-collections-core/arbitrary-1", "frost-domain?/arbitrary-1"]
+borsh-1 = ["alloc", "frost-collections-core/borsh-1", "frost-domain?/borsh-1"]
+schemars-1 = ["alloc", "frost-collections-core/schemars-1", "frost-domain?/schemars-1"]
 
 smallvec-1 = ["alloc", "frost-collections-core/smallvec-1"]
 arrayvec-0_7 = ["frost-collections-core/arrayvec-0_7"]
@@ -44,13 +44,14 @@ roaring-0_12 = ["std", "frost-collections-core/roaring-0_12"]
 # chunked candidates. Automatic construction does not select chunked storage.
 # Other integration features never change its representation alternatives.
 int-set = ["alloc", "frost-collections-core/int-set", "dep:frost-collections-integer", "frost-collections-concurrent?/int-set"]
-# Value domains with order-preserving encodings, and interval sets and maps
-# over them (package `frost-interval`, design record
-# `docs/design/proposals/frozen-box.md`). The temporal features add the
-# domains of one third-party compatibility line each.
+# Value domains with order-preserving encodings (`frost-domain`) and interval
+# sets and maps over them (`frost-interval`). Temporal features activate
+# `domain` without requiring `alloc` or `interval`, while weakly forwarding to
+# `frost-interval` when `interval` is also enabled.
+domain = ["dep:frost-domain"]
 interval = ["alloc", "dep:frost-interval"]
-jiff-0_2 = ["interval", "frost-interval/jiff-0_2"]
-time-0_3 = ["interval", "frost-interval/time-0_3"]
+jiff-0_2 = ["domain", "frost-domain/jiff-0_2", "frost-interval?/jiff-0_2"]
+time-0_3 = ["domain", "frost-domain/time-0_3", "frost-interval?/time-0_3"]
 fixedbitset-0_5 = ["alloc", "frost-collections-core/fixedbitset-0_5"]
 slotmap-1 = ["alloc", "frost-collections-core/slotmap-1"]
 phf-0_14 = ["frost-collections-core/phf-0_14"]
@@ -65,6 +66,7 @@ frameworks = ["serde-1", "rayon-1", "arbitrary-1", "borsh-1", "schemars-1"]
 
 [dependencies]
 frost-collections-core = { workspace = true }
+frost-domain = { workspace = true, optional = true }
 frost-collections-integer = { workspace = true, optional = true }
 frost-collections-concurrent = { workspace = true, optional = true }
 frost-interval = { workspace = true, optional = true }

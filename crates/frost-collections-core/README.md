@@ -23,8 +23,8 @@ This package is internal. Users depend on
 The hidden module `__private` is used by the other Frost packages. It is
 not public API.
 
-The workspace denies `unsafe_code`. The only exception is
-`src/adaptive/seq/buf.rs`.
+The crate enforces `#![forbid(unsafe_code)]`; inline buffer `unsafe` storage
+lives in the Tier 0 leaf crate [`frost-buf`](../frost-buf/README.md).
 
 ## Features
 

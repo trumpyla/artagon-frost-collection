@@ -9,7 +9,7 @@
 // The package under test, under the name its users import.
 extern crate frost_collections_concurrent as frost;
 
-use frost_collections_test_support::bench as support;
+use frost_test_support::bench as support;
 
 use frost::concurrent::SnapshotStore;
 use frost::family::FrozenVec;

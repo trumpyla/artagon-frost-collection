@@ -20,10 +20,9 @@ jiff-0_2 = ["dep:jiff"]
 time-0_3 = ["dep:time"]
 
 [dependencies]
-# Floors are the oldest releases that compile and pass this package's tests:
-# time 0.3.38 adds `UtcDateTime`.
-jiff = { version = "0.2.43", default-features = false, optional = true }
-time = { version = "0.3.38", default-features = false, optional = true }
+# Floors are hoisted to root [workspace.dependencies] (time 0.3.38 adds `UtcDateTime`).
+jiff = { workspace = true, optional = true }
+time = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest = "=1.12.0"

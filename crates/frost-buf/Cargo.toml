@@ -1,0 +1,20 @@
+[package]
+name = "frost-buf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Fixed-capacity inline buffer with explicit ownership invariants for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = []
+# Fixed-tier marker: this package always allocates (`no_std` + `alloc`).
+alloc = []
+
+[dependencies]
+
+[lints]
+workspace = true

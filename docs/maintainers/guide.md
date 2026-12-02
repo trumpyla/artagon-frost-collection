@@ -32,7 +32,7 @@ workflow tools, see [agent testing routing](agent-testing.md),
 | Ordered set kernels | `crates/frost-collections-core/src/family/ordered/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
 | Dense and compressed bitmaps | `crates/frost-collections-core/src/backends/bitmap.rs` | Natural cardinality width, logical universe, dirty-padding masks, empty/exhausted iteration |
 | Adaptive maps | `crates/frost-collections-core/src/adaptive/{hash_map,ordered_map}/` | Cache lookup only until representation changes; explicit promotion/demotion policy |
-| Inline storage | `crates/frost-collections-core/src/adaptive/seq/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |
+| Inline storage | `crates/frost-buf/src/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |
 | Integer profile | `crates/frost-collections-integer/src/integer/{key,policy,set,storage}.rs` and `storage/word.rs` | Canonical codecs, checked imports, wide counts/spans, compact pair outputs, retained minimum/left limits, canonical Hash events, policy-compatible root reuse |
 | Integer Dense/Chunked storage | `crates/frost-collections-integer/src/integer/{dense,chunked}.rs` | Absolute dense coordinates, immutable shared containers, sorted flat directory, unchanged old versions, partial cursors, bounded conversions |
 | Frameworks | `crates/frost-collections-core/src/adapters/` | Logical encoding, canonical strict decoding, deterministic winners only with defined encounter order |
@@ -115,7 +115,7 @@ make one benchmark win. Default Cargo profiles remain the baseline.
 
 Verification and coverage tools never become library dependencies; see the
 dependency rules in [CRATES.md](../../CRATES.md#3-dependency-placement-and-leakage).
-`crates/frost-collections-concurrent/verification/loom` and `crates/frost-collections-core/verification/kani` are isolated tooling packages.
+`crates/frost-buf/verification/kani`, `crates/frost-collections-concurrent/verification/loom`, and `crates/frost-collections-core/verification/kani` are isolated tooling packages.
 Resolve and record their tool/dependency versions before claiming their results.
 Each package's archive excludes verification and fuzz artifacts; the source
 distribution contains them. `make package` copies each workspace member's

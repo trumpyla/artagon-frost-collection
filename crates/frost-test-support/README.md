@@ -1,6 +1,6 @@
-# frost-collections-test-support
+# frost-test-support
 
-frost-collections-test-support holds support code shared by the tests and
+`frost-test-support` holds support code shared by the tests and
 benches of the other Frost packages. It has no dependencies, and it depends
 on no Frost package. It is only used as a dev-dependency. The package
 forbids unsafe code.

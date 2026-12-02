@@ -48,7 +48,7 @@ crossbeam-skiplist = { workspace = true, optional = true }
 arc-swap = { workspace = true, optional = true }
 
 [dev-dependencies]
-frost-collections-test-support = { workspace = true }
+frost-test-support = { workspace = true }
 
 # Match crate-level cfgs so Cargo skips empty integration test binaries.
 [[test]]

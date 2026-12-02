@@ -16,8 +16,8 @@ and the six targeted public-API contract tests added at the root are mapped in
    their lines are included in the file-scoped denominator; this is file-scoped
    library-source coverage, not a test-free production-code denominator.
 2. **Excluded non-library paths**:
-   `--ignore-filename-regex '(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/'`.
-   The fuzz package and the test-support package are harness code, not
+   `--ignore-filename-regex '(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/'`.
+   The fuzz package and the test-support package (`frost-test-support`) are harness code, not
    library source.
    Default `cargo llvm-cov --all-features --locked` runs unit, integration, and
    example test targets (`tests/`, `crates/frost-collections/examples/`); custom `harness = false`
@@ -36,8 +36,9 @@ and the six targeted public-API contract tests added at the root are mapped in
    - Do not add `#[coverage(off)]` to production functions to raise percentages.
      Any future exclusion must be listed in [`coverage-policy.json`](coverage-policy.json)
      with a concrete justification (`CR-WAIVE-2`).
-4. **Unsafe code coverage (`crates/frost-collections-core/src/adaptive/seq/buf.rs`)**:
-   - The sole runtime `unsafe` module is `crates/frost-collections-core/src/adaptive/seq/buf.rs` (observed
+4. **Unsafe code coverage (`crates/frost-buf/src/buf.rs`)**:
+   - The sole runtime `unsafe` module is `crates/frost-buf/src/buf.rs` (relocated
+     from `crates/frost-collections-core/src/adaptive/seq/buf.rs`; observed
      `aarch64-apple-darwin` `6ab0918` baseline: 19/22 functions = 86.364%,
      107/121 lines = 88.430%, 146/165 regions = 88.485%).
    - Line/region coverage in `buf.rs` is necessary but never sufficient: changes

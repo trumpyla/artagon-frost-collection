@@ -1,7 +1,7 @@
 ---
 paths:
   - "crates/*/benches/**/*.rs"
-  - "crates/frost-collections-test-support/src/bench.rs"
+  - "crates/frost-test-support/src/bench.rs"
 ---
 
 Benchmarks follow `docs/maintainers/benchmarks.md`. Validate the answer before

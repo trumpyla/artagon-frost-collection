@@ -42,7 +42,7 @@ frost-collections-core = { workspace = true, features = ["alloc", "int-set"] }
 roaring = { workspace = true }
 
 [dev-dependencies]
-frost-collections-test-support = { workspace = true }
+frost-test-support = { workspace = true }
 proptest = "1.12"
 
 # The package always provides the integer profile, so these targets need no

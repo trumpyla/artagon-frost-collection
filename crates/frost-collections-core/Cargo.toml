@@ -14,7 +14,7 @@ default = ["std"]
 # the allocating families. `std` adds std::collections::{HashMap, HashSet} and
 # the hash families. Every feature is additive: enabling one never changes the
 # representation or bounds of an existing public type.
-alloc = []
+alloc = ["dep:frost-buf"]
 std = ["alloc", "indexmap?/std", "borsh?/std", "schemars?/std", "roaring?/std"]
 # Public dependency features name compatibility lines. Supporting a future
 # incompatible line additively needs a separately named dependency and adapter.
@@ -46,6 +46,7 @@ scc-3 = ["std", "dep:scc"]
 crossbeam-skiplist-0_1 = ["std", "dep:crossbeam-skiplist"]
 
 [dependencies]
+frost-buf = { workspace = true, optional = true }
 hashbrown = { workspace = true, optional = true }
 indexmap = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
@@ -66,7 +67,7 @@ scc = { workspace = true, optional = true }
 crossbeam-skiplist = { workspace = true, optional = true }
 
 [dev-dependencies]
-frost-collections-test-support = { workspace = true }
+frost-test-support = { workspace = true }
 proptest = "1.12"
 proptest-state-machine = "0.9"
 exhaust = { version = "0.2.7", default-features = false, features = ["alloc"] }

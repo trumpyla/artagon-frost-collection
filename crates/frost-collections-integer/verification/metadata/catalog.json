@@ -547,7 +547,7 @@
         "int-set"
       ],
       "area": "integer",
-      "provenance": "crates/frost-collections-test-support/src/workload.rs module documentation",
+      "provenance": "crates/frost-test-support/src/workload.rs module documentation",
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
