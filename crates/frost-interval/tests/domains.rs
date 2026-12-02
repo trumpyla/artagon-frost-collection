@@ -68,12 +68,18 @@ fn min_max_cuts() {
     assert_eq!(Month::min_cut(), Cut::Below(m(1)));
     assert_eq!(Month::max_cut(), Cut::Above(m(12)));
     assert_eq!(String::min_cut(), Cut::Below(String::new()));
-    assert_eq!(String::max_cut(), Cut::AboveAll); // no greatest string
+    assert_eq!(String::max_cut(), Cut::Top); // no greatest string
     assert_eq!(Unit::min_cut(), Cut::Below(unit(0.0)));
     assert_eq!(Unit::max_cut(), Cut::Above(unit(1.0)));
-    assert_eq!(Month::min_cut().canonical(), Cut::BelowAll);
-    assert_eq!(Month::max_cut().canonical(), Cut::AboveAll);
-    const { assert!(<u64 as OrderedDomainExt>::DISCRETE && !<String as OrderedDomainExt>::DISCRETE) };
+    assert_eq!(Month::min_cut().canonicalize(), Cut::Bottom);
+    assert_eq!(Month::max_cut().canonicalize(), Cut::Top);
+    const {
+        assert!(
+            <u64 as OrderedDomainExt>::ZERO_SIDE_BITS
+                && <String as OrderedDomainExt>::ZERO_SIDE_BITS
+                && !<Unit as OrderedDomainExt>::ZERO_SIDE_BITS
+        );
+    };
 }
 
 #[test]
@@ -127,7 +133,7 @@ fn string_intervals_are_equal_exactly_when_they_hold_the_same_strings() {
         String::closed_open(s(""), s("a\0"))
     );
     assert_eq!(String::greater_than(s("a")), String::at_least(s("a\0")));
-    assert_eq!(s("a").upper_cover(), Some(s("a\0")));
+    assert_eq!(s("a").succ(), Some(s("a\0")));
 
     // Endpoints have at most two characters, so every difference between two
     // intervals has a witness of at most three: an endpoint or its cover.
@@ -232,7 +238,7 @@ fn f3_out_of_universe_index_panics() {
 // ----------------------------------- exhaustive interval algebra (Month)
 
 fn month_cuts() -> Vec<Cut<Month>> {
-    let mut v = vec![Cut::BelowAll, Cut::AboveAll];
+    let mut v = vec![Cut::Bottom, Cut::Top];
     for i in 1..=12 {
         v.push(Cut::Below(m(i)));
         v.push(Cut::Above(m(i)));
@@ -240,7 +246,7 @@ fn month_cuts() -> Vec<Cut<Month>> {
     v
 }
 
-fn mask_of(r: &Interval<Month>) -> u16 {
+fn mask_of(r: Interval<Month>) -> u16 {
     (1..=12)
         .filter(|&v| r.contains(&m(v)))
         .fold(0, |b, v| b | 1 << (v - 1))
@@ -260,7 +266,7 @@ fn month_interval_algebra_exhaustive() {
         .iter()
         .flat_map(|a| cuts.iter().map(move |b| Interval::new(*a, *b)))
         .collect();
-    let masks: Vec<u16> = intervals.iter().map(mask_of).collect();
+    let masks: Vec<u16> = intervals.iter().copied().map(mask_of).collect();
     for (a, &ma) in intervals.iter().zip(&masks) {
         assert_eq!(a.is_empty(), ma == 0);
         assert_eq!(
@@ -274,7 +280,7 @@ fn month_interval_algebra_exhaustive() {
         for (b, &mb) in intervals.iter().zip(&masks) {
             // One canonical form per set of members.
             assert_eq!(a == b, ma == mb, "{a:?} vs {b:?}");
-            assert_eq!(mask_of(&a.intersection(b)), ma & mb);
+            assert_eq!(mask_of(a.intersection(b)), ma & mb);
             assert_eq!(a.is_superset(b), mb & !ma == 0, "encloses {a:?} {b:?}");
             assert_eq!(
                 a.is_connected(b),
@@ -282,13 +288,13 @@ fn month_interval_algebra_exhaustive() {
                 "connected {a:?} {b:?}"
             );
             assert_eq!(a.is_connected(b), a.gap(b).is_empty());
-            let hull = mask_of(&a.hull(b));
+            let hull = mask_of(a.hull(b));
             assert!(is_interval(hull) && hull & (ma | mb) == (ma | mb));
             assert_eq!(
                 hull.count_ones() - (ma | mb).count_ones(),
-                mask_of(&a.gap(b)).count_ones()
+                mask_of(a.gap(b)).count_ones()
             );
-            assert_eq!(mask_of(&a.gap(b)), hull & !(ma | mb));
+            assert_eq!(mask_of(a.gap(b)), hull & !(ma | mb));
         }
     }
 }
@@ -609,11 +615,8 @@ mod unlawful {
             #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
             pub struct $name(pub u8);
             impl Domain for $name {}
-            impl OrderedDomain for $name {
-                type Density = Discrete;
+            impl WordCodec for $name {
                 type Word = u32;
-                const MIN: Option<Self> = Some($name(0));
-                const MAX: Option<Self> = Some($name(9));
                 fn encode(&self) -> u32 {
                     let $e = u32::from(self.0);
                     $encode
@@ -623,13 +626,30 @@ mod unlawful {
                     $pre.filter(|v: &u32| *v <= 9).map(|v| $name(v as u8))
                 }
             }
-            impl DiscreteDomain for $name {
+            impl OrderedDomain for $name {
+                type Density = Discrete;
+                type Lower = Least;
+                type Upper = Greatest;
+            }
+            impl CoveredDomain for $name {
                 #[allow(clippy::int_plus_one)]
                 fn succ(&self) -> Option<Self> {
                     (self.0 + $step <= 9).then(|| $name(self.0 + $step))
                 }
+            }
+            impl DiscreteDomain for $name {
                 fn pred(&self) -> Option<Self> {
                     self.0.checked_sub($step).map($name)
+                }
+            }
+            impl LowerBounded for $name {
+                fn least() -> Self {
+                    $name(0)
+                }
+            }
+            impl UpperBounded for $name {
+                fn greatest() -> Self {
+                    $name(9)
                 }
             }
         };
@@ -655,8 +675,15 @@ mod unlawful {
         step = 1
     );
     impl CoverPreserving for Doubled {} // wrong: the words have gaps
+    impl Ranked for Doubled {
+        type CardClass = Below64;
+        fn rank(&self) -> u128 {
+            u128::from(self.0)
+        }
+    }
     digit_domain!(BadRank, encode = |v| v, decode = |w| Some(w), step = 1);
     impl Ranked for BadRank {
+        type CardClass = Below64;
         fn rank(&self) -> u128 {
             u128::from(self.0) * 2
         }
@@ -665,10 +692,19 @@ mod unlawful {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     pub struct WrongMin(pub u8); // MIN is not the least value
     impl Domain for WrongMin {}
+    impl WordCodec for WrongMin {
+        identity_encoding!();
+    }
     impl OrderedDomain for WrongMin {
         type Density = Dense;
-        const MIN: Option<Self> = Some(WrongMin(5));
-        identity_encoding!();
+        type Lower = Least;
+        type Upper = NoGreatest;
+    }
+    impl DenseDomain for WrongMin {}
+    impl LowerBounded for WrongMin {
+        fn least() -> Self {
+            WrongMin(5)
+        }
     }
 
     #[test]
@@ -745,8 +781,8 @@ proptest! {
     fn u64_userid_i128_agree(a in prop::collection::vec(rng(), 0..8),
                              b in prop::collection::vec(rng(), 0..8)) {
         let (ra, rb) = (build(&a, |x| x), build(&b, |x| x));
-        let sa: FrozenIntervalSet<u64> = ra.iter().cloned().collect();
-        let sb: FrozenIntervalSet<u64> = rb.iter().cloned().collect();
+        let sa: FrozenIntervalSet<u64> = ra.iter().copied().collect();
+        let sb: FrozenIntervalSet<u64> = rb.iter().copied().collect();
         let xa: FrozenIntervalSet<UserId> = build(&a, UserId).into_iter().collect();
         let xb: FrozenIntervalSet<UserId> = build(&b, UserId).into_iter().collect();
         let wa: FrozenIntervalSet<i128> = build(&a, wide).into_iter().collect();

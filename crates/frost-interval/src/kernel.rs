@@ -14,15 +14,14 @@
 use alloc::collections::BinaryHeap;
 use alloc::{vec, vec::Vec};
 use core::cmp::Ordering;
+use core::marker::PhantomData;
+use frost_domain::__private::SideSlot;
+use frost_domain::{Cut, Density, IntervalKey, OrderedDomain, WordCodec};
 
 /// A position on the boundary line. Same names as the edge cuts.
 /// Derived `Ord` is correct: one variant carries data.
-#[allow(
-    unreachable_pub,
-    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
-)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum RawCut<B> {
+pub(crate) enum RawCut<B> {
     /// Below every boundary.
     BelowAll,
     /// At this boundary.
@@ -31,19 +30,49 @@ pub enum RawCut<B> {
     AboveAll,
 }
 
-/// Which side of a word a dense boundary sits on. `Below < Above`.
-#[allow(
-    unreachable_pub,
-    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
-)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// Which side of a word a dense/continuum boundary sits on. `Below < Above`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
-pub enum Side {
+pub(crate) enum Side {
     /// The boundary is just below the word.
+    #[default]
     Below = 0,
     /// The boundary is just above the word.
     Above = 1,
 }
+
+/// An owned boundary element for density slot `S` (`NoSideSlot` is zero-sized
+/// for `Discrete`/`Covered`; `WithSideSlot<Side>` stores the side bit for
+/// `Dense`/`Continuum`).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub(crate) struct RawBoundary<W, S> {
+    pub(crate) word: W,
+    pub(crate) side: S,
+}
+
+/// A borrowed boundary element (`Copy`, `Ord`).
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub(crate) struct RawBoundaryRef<'a, W> {
+    pub(crate) word: &'a W,
+    pub(crate) side: Side,
+}
+
+impl<W> Copy for RawBoundaryRef<'_, W> {}
+
+impl<W> Clone for RawBoundaryRef<'_, W> {
+    #[inline]
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+/// Boundary sequence type for an [`IntervalKey`] carrier `V`.
+pub(crate) type BoundariesOf<V> =
+    RawBoundaries<<V as WordCodec>::Word, <V as OrderedDomain>::Density>;
+
+/// Owned boundary element type for an [`IntervalKey`] carrier `V`.
+pub(crate) type BoundaryOf<V> =
+    RawBoundary<<V as WordCodec>::Word, <<V as OrderedDomain>::Density as Density>::__Slot<Side>>;
 
 /// A `(lower, upper)` pair of positions.
 pub(crate) type RawInterval<B> = (
@@ -52,11 +81,7 @@ pub(crate) type RawInterval<B> = (
 );
 
 /// A sorted sequence of boundaries.
-#[allow(
-    unreachable_pub,
-    reason = "pub-in-priv trait used by sealed Density supertrait; module kernel is pub(crate)"
-)]
-pub trait Boundaries: Clone + Eq {
+pub(crate) trait Boundaries: Clone + Eq {
     /// An owned boundary.
     type Owned: Ord + Clone;
     /// A borrowed boundary.
@@ -88,126 +113,188 @@ pub trait Boundaries: Clone + Eq {
     fn heap_bytes(&self) -> usize;
 }
 
-impl<I: Ord + Clone> Boundaries for Vec<I> {
-    type Owned = I;
-    type Ref<'a>
-        = &'a I
-    where
-        I: 'a;
+/// Boundary storage parameterized by word `W` and topology `D`:
+/// - `Discrete` / `Covered`: `sides` is `NoSideSlot` (zero bytes, zero branches).
+/// - `Dense` / `Continuum`: `sides` is `WithSideSlot<Vec<u64>>` (1 side bit per boundary).
+pub(crate) struct RawBoundaries<W, D: Density> {
+    pub(crate) words: Vec<W>,
+    pub(crate) sides: D::__Slot<Vec<u64>>,
+    _d: PhantomData<D>,
+}
 
-    fn with_capacity(n: usize) -> Self {
-        Vec::with_capacity(n)
-    }
-    #[inline]
-    fn len(&self) -> usize {
-        <[I]>::len(self)
-    }
-    #[inline]
-    fn get(&self, i: usize) -> &I {
-        &self[i]
-    }
-    #[inline]
-    fn push(&mut self, b: I) {
-        Vec::push(self, b);
-    }
-    #[inline]
-    fn push_ref(&mut self, b: &I) {
-        Vec::push(self, b.clone());
-    }
-    #[inline]
-    fn own(b: &I) -> I {
-        b.clone()
-    }
-    fn heap_bytes(&self) -> usize {
-        self.capacity() * size_of::<I>()
+impl<W: Clone, D: Density> Clone for RawBoundaries<W, D> {
+    fn clone(&self) -> Self {
+        Self {
+            words: self.words.clone(),
+            sides: self.sides.clone(),
+            _d: PhantomData,
+        }
     }
 }
 
-/// Number of discrete boundaries at or below the word `x`.
-#[inline]
-pub(crate) fn segment_of<I: Ord>(bounds: &[I], x: &I) -> usize {
-    bounds.partition_point(|b| b <= x)
+impl<W: core::fmt::Debug, D: Density> core::fmt::Debug for RawBoundaries<W, D> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("RawBoundaries")
+            .field("words", &self.words)
+            .field("sides", &self.sides)
+            .finish()
+    }
 }
 
-/// Dense layout, struct-of-arrays: words plus one side bit per boundary.
-#[allow(
-    unreachable_pub,
-    reason = "pub-in-priv type used by sealed Density supertrait; module kernel is pub(crate)"
-)]
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SideBitVec<I> {
-    words: Vec<I>,
-    sides: Vec<u64>, // bit i = 1: boundary i is Above(words[i])
+impl<W: PartialEq, D: Density> PartialEq for RawBoundaries<W, D> {
+    fn eq(&self, other: &Self) -> bool {
+        self.words == other.words && self.sides == other.sides
+    }
 }
 
-impl<I: Ord> SideBitVec<I> {
+impl<W: Eq, D: Density> Eq for RawBoundaries<W, D> {}
+
+impl<W: Ord, D: Density> RawBoundaries<W, D> {
     #[inline]
     fn side(&self, i: usize) -> Side {
-        if (self.sides[i >> 6] >> (i & 63)) & 1 == 1 {
-            Side::Above
-        } else {
-            Side::Below
+        match self.sides.as_ref() {
+            None => Side::Below,
+            Some(sides) => {
+                if (sides[i >> 6] >> (i & 63)) & 1 == 1 {
+                    Side::Above
+                } else {
+                    Side::Below
+                }
+            }
         }
     }
+
     #[inline]
     fn push_side(&mut self, s: Side) {
-        let i = self.words.len() - 1;
-        if i.is_multiple_of(64) {
-            self.sides.push(0);
+        if let Some(sides) = self.sides.as_mut() {
+            let i = self.words.len() - 1;
+            if i.is_multiple_of(64) {
+                sides.push(0);
+            }
+            sides[i >> 6] |= (s as u64) << (i & 63);
         }
-        self.sides[i >> 6] |= (s as u64) << (i & 63);
     }
-    /// Number of boundaries at or below `Below(x)`. It searches the words and
-    /// reads a side bit only on a tie.
+
+    /// Number of boundaries at or below `Below(word)`.
+    /// On zero-side-bit topologies this is a single partition point on `words`;
+    /// on side-bit topologies it reads one side bit only on a word tie.
     #[inline]
-    pub(crate) fn segment_of(&self, x: &I) -> usize {
-        let p = self.words.partition_point(|b| b < x);
-        if p < self.words.len() && self.words[p] == *x && self.side(p) == Side::Below {
-            p + 1
-        } else {
-            p
+    pub(crate) fn segment_of(&self, word: &W) -> usize {
+        match self.sides.as_ref() {
+            None => self.words.partition_point(|b| b <= word),
+            Some(sides) => {
+                let p = self.words.partition_point(|b| b < word);
+                if p < self.words.len()
+                    && self.words[p] == *word
+                    && ((sides[p >> 6] >> (p & 63)) & 1) == 0
+                {
+                    p + 1
+                } else {
+                    p
+                }
+            }
         }
     }
 }
 
-impl<I: Ord + Clone> Boundaries for SideBitVec<I> {
-    type Owned = (I, Side);
+impl<W: Ord + Clone, D: Density> Boundaries for RawBoundaries<W, D> {
+    type Owned = RawBoundary<W, D::__Slot<Side>>;
     type Ref<'a>
-        = (&'a I, Side)
+        = RawBoundaryRef<'a, W>
     where
-        I: 'a;
+        Self: 'a;
 
     fn with_capacity(n: usize) -> Self {
-        SideBitVec {
+        Self {
             words: Vec::with_capacity(n),
-            sides: Vec::with_capacity(n.div_ceil(64)),
+            sides: D::__Slot::<Vec<u64>>::from_fn(|| Vec::with_capacity(n.div_ceil(64))),
+            _d: PhantomData,
         }
     }
+
     #[inline]
     fn len(&self) -> usize {
         self.words.len()
     }
+
     #[inline]
-    fn get(&self, i: usize) -> (&I, Side) {
-        (&self.words[i], self.side(i))
+    fn get(&self, i: usize) -> RawBoundaryRef<'_, W> {
+        RawBoundaryRef {
+            word: &self.words[i],
+            side: self.side(i),
+        }
     }
+
     #[inline]
-    fn push(&mut self, (word, side): (I, Side)) {
-        self.words.push(word);
+    fn push(&mut self, b: Self::Owned) {
+        self.words.push(b.word);
+        let side = b.side.as_ref().copied().unwrap_or(Side::Below);
         self.push_side(side);
     }
+
     #[inline]
-    fn push_ref(&mut self, (word, side): (&I, Side)) {
-        self.words.push(word.clone());
-        self.push_side(side);
+    fn push_ref(&mut self, b: Self::Ref<'_>) {
+        self.words.push(b.word.clone());
+        self.push_side(b.side);
     }
+
     #[inline]
-    fn own((word, side): (&I, Side)) -> (I, Side) {
-        (word.clone(), side)
+    fn own(b: Self::Ref<'_>) -> Self::Owned {
+        RawBoundary {
+            word: b.word.clone(),
+            side: D::__Slot::<Side>::from_fn(|| b.side),
+        }
     }
+
     fn heap_bytes(&self) -> usize {
-        self.words.capacity() * size_of::<I>() + self.sides.capacity() * 8
+        self.words.capacity() * size_of::<W>() + self.sides.as_ref().map_or(0, |s| s.capacity() * 8)
     }
+}
+
+/// Converts any cut of `V` into a canonical [`RawCut`] boundary.
+#[inline]
+pub(crate) fn cut_to_boundary<V: IntervalKey>(c: Cut<V>) -> RawCut<BoundaryOf<V>> {
+    match c.canonicalize() {
+        Cut::Bottom => RawCut::BelowAll,
+        Cut::Top => RawCut::AboveAll,
+        Cut::Below(v) => RawCut::At(RawBoundary {
+            word: v.into_word(),
+            side: <<V::Density as Density>::__Slot<Side> as SideSlot<Side>>::from_fn(|| {
+                Side::Below
+            }),
+        }),
+        Cut::Above(v) => RawCut::At(RawBoundary {
+            word: v.into_word(),
+            side: <<V::Density as Density>::__Slot<Side> as SideSlot<Side>>::from_fn(|| {
+                Side::Above
+            }),
+        }),
+    }
+}
+
+/// Reconstructs a canonical [`Cut`] from a stored boundary reference.
+#[inline]
+pub(crate) fn boundary_to_cut<V: IntervalKey>(b: RawBoundaryRef<'_, V::Word>) -> Cut<V> {
+    let v = V::decode(b.word).expect("encoding law: decode(encode(v)) == Some(v)");
+    match b.side {
+        Side::Below => Cut::Below(v),
+        Side::Above => Cut::Above(v),
+    }
+}
+
+/// Zero-allocation segment lookup on frozen boundaries using `WordCodec::with_word`.
+#[inline]
+pub(crate) fn value_segment_of<V: IntervalKey>(bounds: &BoundariesOf<V>, x: &V) -> usize {
+    x.with_word(|w| bounds.segment_of(w))
+}
+
+/// Zero-allocation segment lookup on a mutable `BoundaryTree` using `WordCodec::with_word`.
+#[inline]
+pub(crate) fn tree_segment_of<V: IntervalKey>(
+    tree: &crate::tree::BoundaryTree<BoundaryOf<V>>,
+    x: &V,
+) -> usize {
+    x.with_word(|w| tree.rank_word(w))
 }
 
 // --------------------------------------------------------------------- set
@@ -639,6 +726,10 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use frost_domain::__private::WithSideSlot;
+    use frost_domain::Dense;
+
+    type SideBitVec<I> = RawBoundaries<I, Dense>;
 
     /// Verifies `SideBitVec` across every length `0..=513` (spanning all `u64`
     /// word seams at 63/64/65, 127/128/129, 255/256/257, 511/512/513), checking
@@ -666,13 +757,20 @@ mod tests {
                     };
                     (w, s)
                 };
-                sb.push((word, side));
+                sb.push(RawBoundary {
+                    word,
+                    side: WithSideSlot(side),
+                });
                 model.push((word, side));
             }
             assert_eq!(sb.len(), n);
-            assert_eq!(sb.sides.len(), n.div_ceil(64));
+            assert_eq!(sb.sides.0.len(), n.div_ceil(64));
             for (i, &(w, s)) in model.iter().enumerate() {
-                assert_eq!(sb.get(i), (&w, s), "mismatch at n={n}, i={i}");
+                assert_eq!(
+                    sb.get(i),
+                    RawBoundaryRef { word: &w, side: s },
+                    "mismatch at n={n}, i={i}"
+                );
             }
             // Spot-check every seam and representative interior probes against linear oracle.
             let mut probes = vec![0u32, 1];

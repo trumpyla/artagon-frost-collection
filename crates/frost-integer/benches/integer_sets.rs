@@ -328,13 +328,15 @@ fn native64(name: &str, left: &[u64], right: &[u64]) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct UserId(u64);
 
-impl IntKey for UserId {
+impl frost::domain::Domain for UserId {}
+
+impl frost::domain::WordCodec for UserId {
     type Word = u64;
-    fn encode(self) -> u64 {
+    fn encode(&self) -> u64 {
         self.0
     }
-    fn decode(word: u64) -> Option<Self> {
-        Some(Self(word))
+    fn decode(word: &u64) -> Option<Self> {
+        Some(Self(*word))
     }
 }
 

@@ -18,28 +18,29 @@ Nothing is published to a registry.
 
 | Package | Directory | Role |
 | --- | --- | --- |
-| `frost-collections` | [`crates/frost-collections`](crates/frost-collections/README.md) | The library and the only supported entry point: re-exports of the packages below, feature forwarding, crate documentation, examples |
-| `frost-domain` | [`crates/frost-domain`](crates/frost-domain/README.md) | Internal Tier 0 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]` leaf. Value domains, word codecs, cuts, and temporal domains (re-exported as `frost::domain` under feature `domain`) |
+| `frost-collections` | [`crates/frost-collections`](crates/frost-collections/README.md) | The library and the only supported entry point: explicit re-exports of the packages below, feature forwarding, crate documentation, cross-crate tests/benches, examples |
+| `frost-domain` | [`crates/frost-domain`](crates/frost-domain/README.md) | Internal Tier 0 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]` leaf. Unified value domains, order-preserving `WordCodec`, canonical cuts, intervals, Allen algebra, and temporal domains (re-exported as `frost::domain` under feature `domain`) |
 | `frost-buf` | [`crates/frost-buf`](crates/frost-buf/README.md) | Internal Tier 0 `#![no_std]` + `alloc` leaf. Sole workspace crate permitted to contain `unsafe` (`src/buf.rs`) |
-| `frost-collections-core` | `crates/frost-collections-core` | Internal (`#![forbid(unsafe_code)]`). Capability traits, plans, families, adaptive profiles, native backends, framework integrations |
-| `frost-collections-integer` | `crates/frost-collections-integer` | Internal. The typed integer-set profile |
-| `frost-collections-concurrent` | `crates/frost-collections-concurrent` | Internal. Live guarded access and snapshot publication |
-| `frost-test-support` | `crates/frost-test-support` | Internal, dev-dependency only (`#![forbid(unsafe_code)]`, zero Frost deps). Workload factories and benchmark timing helpers |
-| `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Value domains with order-preserving encodings; interval sets and maps. Re-exported as `frost::interval` (feature `interval`) |
+| `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
+| `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families, adaptive profiles, `Compact`/`Sorted` |
+| `frost-adapters` | [`crates/frost-adapters`](crates/frost-adapters/README.md) | Internal Tier 2 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers for the ten non-concurrent third-party backends |
+| `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Typed integer-set profile (`int-set`), blanket `IntKey`, policies, private storage |
+| `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2 `std` `#![forbid(unsafe_code)]`. Live guarded access and snapshot publication (`frost-core` sole workspace normal dep) |
+| `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Interval sets and maps over `frost-domain`. Re-exported as `frost::interval` (feature `interval`) |
+| `frost-test-support` | [`crates/frost-test-support`](crates/frost-test-support/README.md) | Internal, dev-dependency only (`#![forbid(unsafe_code)]`, zero Frost deps). Workload factories and benchmark timing helpers |
 
-The code was split into these internal packages under tracker epic
-`frost-wlt` (closed 2026-11-14; see the
-[crate split plan](docs/design/crate-split-plan.md)) and is evolving under the
-`Layout F1a` ADR ([decisions](docs/design/decisions.md)). Each package owns its
-tests, benchmarks, and isolated verification harnesses: `InlineBuf` Kani under
-`crates/frost-buf/verification/kani`, fuzz under
-`crates/frost-collections-integer/fuzz`, core Kani and Verus under
-`crates/frost-collections-core/verification/`, Loom under
-`crates/frost-collections-concurrent/verification/`, and `int-key-downstream`
-under `crates/frost-collections/verification/` ([CRATES.md](CRATES.md)
-CR-LAYOUT-6). Root `verification/` holds repository tooling
-(`verification/catalog`) and historical evidence. Depend on `frost-collections`
-only: the other packages are internal.
+The workspace follows the superseding `Layout F1a` ADR
+([decisions](docs/design/decisions.md); historical `frost-wlt` split record in
+[crate split plan](docs/design/crate-split-plan.md)). Each package owns its
+tests, benchmarks, and isolated verification harnesses: Kani harnesses under
+`crates/frost-{buf,domain,stored,adapters}/verification/kani`, Verus under
+`crates/frost-core/verification/verus`, fuzz under `crates/frost-integer/fuzz`,
+Loom under `crates/frost-concurrent/verification/loom`, and downstream
+coherence harnesses (`domain-downstream`, `int-key-downstream`) under
+`crates/frost-collections/verification/` ([CRATES.md](CRATES.md) CR-LAYOUT-6).
+Root `verification/` holds repository tooling (`verification/catalog`) and
+historical evidence. Depend on `frost-collections` only: the other packages are
+internal.
 
 ## Working in the repository
 

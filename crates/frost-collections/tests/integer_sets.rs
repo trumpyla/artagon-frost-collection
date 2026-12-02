@@ -43,13 +43,15 @@ fn snapshot_publication_retains_integer_profile_versions() {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct ConcurrentId(u64);
 
-impl IntKey for ConcurrentId {
+impl frost::domain::Domain for ConcurrentId {}
+
+impl frost::domain::WordCodec for ConcurrentId {
     type Word = u64;
-    fn encode(self) -> u64 {
+    fn encode(&self) -> u64 {
         self.0
     }
-    fn decode(word: u64) -> Option<Self> {
-        Some(Self(word))
+    fn decode(word: &u64) -> Option<Self> {
+        Some(Self(*word))
     }
 }
 

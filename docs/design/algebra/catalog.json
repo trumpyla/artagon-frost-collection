@@ -185,8 +185,8 @@
       "id": "DOM-CODE",
       "document": "docs/design/algebra/domains.md",
       "name": "Code injectivity",
-      "statement": "Key-code inverse on image; existing IntKey has stronger full-value laws",
-      "evidence": "proof obligation; current source mapping, no codec implementation executed",
+      "statement": "Key-code inverse on image; frost-domain WordCodec and blanket IntKey enforce canonical full-value round-trips",
+      "evidence": "proof obligation; unified frost-domain WordCodec and frost-integer blanket IntKey verified by domain/integer codec tests",
       "cases": []
     },
     {
@@ -499,19 +499,19 @@
     }
   ],
   "implementation_plan": "docs/design/algebra/rust-integration.md",
-  "package_decision": "frost-wlt approved and executed 2026-11-14 in docs/design/crate-split-plan.md; future algebra packages remain unapproved (open under Q-ALG-2)",
+  "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR in docs/design/decisions.md (Phase E1 core workspace packages active); future algebra collection packages remain unapproved beyond the ADR",
   "checks": {
-    "target": "crates/frost-collections-core/tests/formal_models/main.rs",
+    "target": "crates/frost-core/tests/formal_models/main.rs",
     "contract": "C-ALGEBRA-FORMAL-MODELS",
-    "catalog": "crates/frost-collections-core/verification/metadata/catalog.json",
+    "catalog": "crates/frost-core/verification/metadata/catalog.json",
     "unmapped_cases": [
       "T-FORMAL_MODELS-010",
       "T-FORMAL_MODELS-013",
       "T-FORMAL_MODELS-022",
       "T-FORMAL_MODELS-026"
     ],
-    "kani": "crates/frost-collections-core/verification/kani/src/lib.rs",
-    "verus": "crates/frost-collections-core/verification/verus/src/lib.rs"
+    "kani": "crates/frost-stored/verification/kani/src/lib.rs",
+    "verus": "crates/frost-core/verification/verus/src/lib.rs"
   },
   "historical_aliases": [
     {

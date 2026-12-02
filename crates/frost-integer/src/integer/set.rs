@@ -16,6 +16,7 @@ use crate::read::{Cardinality, ElementType, Elements, SetContains, ValueElements
 use crate::{Rejected, SnapshotValue};
 use frost_core::__private::{rejected, sealed};
 use frost_core::plan::TryFreezePlan;
+use frost_domain::IntWord as _;
 
 /// Smallest input for which a temporary bitmap replaces a comparison sort.
 const BITMAP_SORT_MIN: usize = 64;
@@ -124,7 +125,7 @@ impl<K: IntKey> FrozenIntSet<K> {
         let mut words = Vec::new();
         for (index, key) in input.into_iter().enumerate() {
             let word = key.encode();
-            let decoded = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+            let decoded = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if decoded != key || decoded.cmp(&key) != Ordering::Equal {
                 return Err(IntSetError::CodecRoundTrip { index });
             }
@@ -152,7 +153,7 @@ impl<K: IntKey> FrozenIntSet<K> {
     ) -> Result<Self, IntSetError> {
         let mut words = Vec::new();
         for (index, word) in input.into_iter().enumerate() {
-            let key = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+            let key = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if key.encode() != word {
                 return Err(IntSetError::NonCanonicalCode { index });
             }
@@ -189,7 +190,7 @@ impl<K: IntKey> FrozenIntSet<K> {
         }
         let mut previous = None;
         for (index, &word) in words.iter().enumerate() {
-            let key = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+            let key = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if key.encode() != word {
                 return Err(IntSetError::NonCanonicalCode { index });
             }
@@ -548,7 +549,7 @@ impl<K: IntKey> FrozenIntSet<K> {
 }
 
 fn decode<K: IntKey>(word: K::Word) -> K {
-    K::decode(word).expect("IntKey::decode rejected a previously validated code")
+    K::decode(&word).expect("WordCodec::decode rejected a previously validated code")
 }
 
 impl<K: IntKey> Default for FrozenIntSet<K> {

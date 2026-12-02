@@ -17,8 +17,8 @@ use support::laws;
 
 mod jiff_domains {
     use super::*;
-    use jiff::civil::{Date, DateTime, Time, date, time};
-    use jiff::{SignedDuration, Timestamp};
+    use frost_interval::backend::jiff::civil::{Date, DateTime, Time, date, time};
+    use frost_interval::backend::jiff::{SignedDuration, Timestamp};
 
     #[test]
     fn civil_date_exhaustive_walk() {

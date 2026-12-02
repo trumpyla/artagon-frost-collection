@@ -6,9 +6,15 @@ This package is internal. Users depend on [frost-collections](../frost-collectio
 
 ## Contents
 
-- The `integer` module (gated on `int-set`): `FrozenIntSet`, `IntKey`, `IntSetPolicy`, `IntSetLimits`, and private storage.
-- Local `SnapshotValue` implementation for `FrozenIntSet<K>` and plan-side `TryFreezePlan<S>` implementation for `IntSetPolicy`.
-- Re-exports `frost-core`'s root surface so tests and doctests use the same paths as `frost`.
+- The `integer` module (gated on `int-set`): `FrozenIntSet`, blanket
+  `IntKey: WordCodec<Word: IntWord> + Copy` (consuming Tier 0 `frost-domain`
+  codecs including `bool` and cross-target `usize`/`isize -> u64`, with
+  `#[diagnostic::on_unimplemented]` guidance), `IntSetPolicy`, `IntSetLimits`,
+  and private storage.
+- Local `SnapshotValue` implementation for `FrozenIntSet<K>` and plan-side
+  `TryFreezePlan<S>` implementation for `IntSetPolicy`.
+- Re-exports `frost-core`'s root surface and `frost_domain as domain` so tests
+  and doctests use the same paths as `frost`.
 
 ## Features
 

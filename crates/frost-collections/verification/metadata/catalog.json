@@ -732,6 +732,27 @@
       "target": "verification/domain-downstream/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-073",
+      "file": "verification/int-key-downstream/src/lib.rs",
+      "selector": "test:tests::sibling_order_only_and_128bit_carriers_work_in_domain_layer",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::sibling order only and 128bit carriers work in domain layer",
+      "seed": "unreviewed",
+      "target": "verification/int-key-downstream/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [

@@ -19,10 +19,10 @@ or test metadata, this file wins; fix the other document in the same change.
 
 | Scope | State | Where it is decided |
 | --- | --- | --- |
-| A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a` Phase E1 / `T12`).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
+| A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a` Phase E1 / `T11`–`T15`).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Full API obligation curation, branch/profile/Linux baselines, mutation baseline, high-target tests, dependency-isolation guard | **Open adoption work**: `frost-wou.6`–`.10` | Beads epic `frost-wou` |
-| `frost-collections-core`, `-integer` and `-concurrent` behind the facade `frost-collections`, plus the dev-only `frost-collections-test-support` | **Implemented** by `frost-wlt.8`–`.14`. The maintainer approved the names and boundaries on 2026-11-14; they may be revisited in the API refactor. An adaptive package is an open decision (`frost-adp`). | Reorganization epic `frost-wlt`; [crate split plan](docs/design/crate-split-plan.md) |
+| Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). An adaptive package remains an open decision (`frost-adp`). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADR: [decisions](docs/design/decisions.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
 ([decision](docs/design/decisions.md#crate-split-execution-2026-11-13)). Do
@@ -162,22 +162,24 @@ repository-wide changes, and everything from before the packages existed.
   operation scripts) and holds the dependency-free benchmark timing helpers.
   If it depended on a crate under test, that crate's unit tests could link two
   distinct copies of its types.
-- **CR-BOUND-2.** The facade package re-exports by name and forwards
-  features; it holds no algorithms and does not re-export a hidden module.
-  Public paths under `frost::` are part of the API contract. The integer and
-  concurrent packages mirror those paths at their own roots, by re-exporting
-  the core package and adding their module, so their code, tests and doctests
-  use the paths users write. Those roots, and `#[doc(hidden)]` items, are not
-  API.
+- **CR-BOUND-2.** The facade package (`frost-collections`) re-exports public
+  items from `frost-domain`, `frost-core`, `frost-stored`, `frost-adapters`,
+  `frost-integer`, `frost-concurrent`, and `frost-interval` explicitly by name
+  and forwards features; it holds no algorithms and never re-exports any
+  `__private` or `sealed` module. Public paths under `frost::` are part of the
+  API contract. Internal packages (`frost-stored`, `frost-integer`,
+  `frost-concurrent`) mirror `frost-core` paths at their roots so package-local
+  tests and doctests use the paths users write; those internal roots and
+  `#[doc(hidden)]` items are not public API.
 - **CR-BOUND-3.** Unsafe code stays in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`), with
   its safety comments, Miri coverage, and `#![forbid(unsafe_code)]` Kani
   harness. The workspace denies `unsafe_code`; `crates/frost-buf/src/buf.rs`
-  alone allows it, and every other crate (including `frost-core`,
+  alone allows it, and every other crate (`frost-domain`, `frost-core`,
   `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
-  `frost-domain`, `frost-collections`, `frost-test-support`, and all tests and verification
-  harnesses) forbids it. A new unsafe location needs a written invariant and
-  an ownership review first.
+  `frost-interval`, `frost-collections`, `frost-test-support`, and all tests
+  and verification harnesses) forbids it. A new unsafe location needs a written
+  invariant and an ownership review first.
 
 ## 3. Dependency placement and leakage
 
@@ -223,11 +225,16 @@ repository-wide changes, and everything from before the packages existed.
   inheritance ([Cargo workspaces][cargo-workspaces]). A member must not loosen an
   inherited lint without a recorded reason.
 
-Evidence on this checkout: `cargo tree --locked --no-default-features -e normal`
-lists only `frost-collections`; with `--features alloc,int-set` it adds only
-the existing `roaring` chain. The isolated catalog and fuzz packages enter
-neither tree ([standards evidence](verification/crate-standards-validation/README.md)).
-This is a manual observation; an automated guard is open task `frost-wou.10`.
+Evidence on this checkout: `make feature-isolation` checks resolved normal
+dependency graphs across workspace members: `--no-default-features` on
+`frost-collections` resolves only `frost-collections -> frost-core`;
+`--features domain` adds only Tier 0 `frost-domain` (zero `alloc`);
+`--features int-set` pulls `frost-integer` and `roaring` without `frost-buf`;
+`--features interval` pulls `frost-interval`, `frost-domain`, and `frost-core`
+without `frost-buf`; `frost-concurrent` has `frost-core` as its sole workspace
+normal dependency; and `Cargo.lock` contains zero `chrono` entries
+(`RUSTSEC-2026-0543`). The isolated catalog, Kani, Loom, and fuzz packages
+never enter any library normal tree.
 
 ## 4. Feature and target matrix
 
@@ -483,12 +490,12 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 513
-  discovered structural test and proof declarations and 536 case records (106
-  `curated`, 430 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
+- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 514
+  discovered structural test and proof declarations and 537 case records (106
+  `curated`, 431 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
   (25/145), `frost-adapters` 46 (0/46), `frost-buf` 9 (0/9), `frost-domain` 28
   (0/28), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
-  `frost-collections` 27 (0/27), `frost-interval` 71 (16/55), the support
+  `frost-collections` 28 (0/28), `frost-interval` 71 (16/55), the support
   package (`frost-test-support`) 1 (0/1), and 16 (0/16) in the root catalog.
   There are 14 contracts (`frost-core` 1, `frost-stored` 7, `frost-integer` 2,
   `frost-concurrent` 1, `frost-interval` 2, `frost-test-support` 1; none in the

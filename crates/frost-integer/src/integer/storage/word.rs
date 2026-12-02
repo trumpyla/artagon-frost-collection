@@ -1,9 +1,10 @@
 //! Width-specific native operations. No backend type escapes the public API.
 
 use alloc::vec::Vec;
-use core::{fmt, hash::Hash, ops::ControlFlow};
+use core::ops::ControlFlow;
 
 use super::Operation;
+use frost_domain::IntWord as DomainIntWord;
 
 /// Probe stride for run detection when a Roaring value is built from sorted
 /// codes: runs of at least `2 * RANGE_RUN - 1` consecutive codes are always
@@ -17,13 +18,12 @@ const RANGE_RUN: usize = 32;
 
 /// The only implementations are unsigned primitive widths. Codec laws never
 /// justify unchecked indexing, layout casts, or construction of Rust values.
-pub(crate) trait Word: Copy + Ord + Hash + fmt::Debug + 'static {
+pub(crate) trait Word: DomainIntWord {
     type Roaring: Clone + Eq + Send + Sync;
     type RoaringIter<'a>: Iterator<Item = Self> + Clone
     where
         Self: 'a;
 
-    fn to_u64(self) -> u64;
     fn try_from_u64(value: u64) -> Option<Self>;
     fn from_u64(value: u64) -> Self {
         Self::try_from_u64(value).expect("code fits the stored word width")
@@ -56,9 +56,6 @@ macro_rules! word {
             type Roaring = $backend;
             type RoaringIter<'a> = $iterator;
 
-            fn to_u64(self) -> u64 {
-                u64::from(self)
-            }
             fn try_from_u64(value: u64) -> Option<Self> {
                 Self::try_from(value).ok()
             }

@@ -5,7 +5,7 @@ use frost_interval::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct OrderId(u64);
-newtype_domain!(OrderId(u64): discrete, cover_preserving);
+newtype_domain!(OrderId(u64));
 
 fn common_part<R: Region>(rs: &[R]) -> R {
     rs.iter().fold(R::all(), |acc, r| acc.intersection(r))

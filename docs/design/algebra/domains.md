@@ -2,8 +2,8 @@
 id: FROST-ALG-DOMAINS
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
-implementation: unchanged
+updated: 2026-12-02
+implementation: partial (Tier 0 frost-domain and blanket IntKey unified in Phase E1)
 ---
 
 # Value domains, key domains and conversions
@@ -93,16 +93,26 @@ inverse on its image. Order-preserving merge additionally requires
 k1<k2 iff c(k1)<c(k2) in the admitted order. A membership bitmap needs neither
 stored references nor arbitrary-T decoding.
 
-Frost's implemented IntKey contract is stronger than a key-class-only codec:
-decode(encode(x)) reconstructs the complete original value, and accepted codes
-are canonical. Preserve that contract; do not reinterpret it as permission to
-discard metadata ignored by Eq. Its sealed word widths remain u32/u64. Domain
-validity may leave holes in those words, so complement over all bit patterns is
-not generally complement over valid K.
+Frost's Tier 0 `frost-domain` crate (`frost::domain`) separates admission and
+coding from order structure through sibling traits under `Domain`:
+`WordCodec` encodes values into a sealed `MachineWord` (`u32`, `u64`, `u128`)
+with order-preserving canonical `decode(&encode(x)) == Some(x)` round-trips,
+while `OrderedDomain` adds a 4-way compiler-sealed `Density` (`Discrete`,
+`Covered`, `Dense`, `Continuum`) and sealed `ExtensionalDomain` marker.
 
-Runtime dictionaries must not be hidden inside the implemented IntKey codec,
-whose mapping is stable across calls, collections and time. Use raw typed codes
-plus a source-level dictionary binding/translation adapter for that profile.
+Frost's implemented `IntKey` trait in `frost-integer` is a blanket marker
+`IntKey: WordCodec<Word: IntWord> + Copy` (`u32`/`u64`, with `usize`/`isize`
+mapped deterministically to `u64` across target pointer widths and `bool`
+supplied by `frost-domain`). Its contract is stronger than a key-class-only
+codec: `decode(&encode(x))` reconstructs the complete original value, and
+accepted codes are canonical. Preserve that contract; do not reinterpret it as
+permission to discard metadata ignored by `Eq`. Domain validity may leave holes
+in those words, so complement over all bit patterns is not generally complement
+over valid `K`.
+
+Runtime dictionaries must not be hidden inside `WordCodec` or `IntKey`, whose
+mapping is stable across calls, collections, and time. Use raw typed codes plus
+a source-level dictionary binding/translation adapter for that profile.
 
 Independently assigned dictionary IDs require translation even if both tables
 use u32. A lossless semantic reindexing between dictionaries may still cost

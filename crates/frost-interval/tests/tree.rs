@@ -13,8 +13,9 @@
 mod support;
 
 use frost_interval::{
-    Dense, Discrete, DiscreteDomain, Domain, FrozenIntervalSet, IntervalSet, OrderedDomain,
-    OrderedDomainExt,
+    CoveredDomain, Dense, DenseDomain, Discrete, DiscreteDomain, Domain, FrozenIntervalSet,
+    Greatest, IntervalSet, Least, LowerBounded, NoGreatest, NoLeast, OrderedDomain,
+    OrderedDomainExt, UpperBounded, WordCodec,
 };
 use proptest::prelude::*;
 use proptest::test_runner::{Config as ProptestConfig, FileFailurePersistence, TestRunner};
@@ -535,11 +536,8 @@ fn public_tracker() -> UnwindTracker {
 struct PublicDisc(u16);
 
 impl Domain for PublicDisc {}
-impl OrderedDomain for PublicDisc {
-    type Density = Discrete;
+impl WordCodec for PublicDisc {
     type Word = PublicWord;
-    const MIN: Option<Self> = Some(PublicDisc(0));
-    const MAX: Option<Self> = Some(PublicDisc(511));
     fn encode(&self) -> PublicWord {
         public_tracker().new_word(self.0)
     }
@@ -547,18 +545,34 @@ impl OrderedDomain for PublicDisc {
         (word.v <= 511).then_some(PublicDisc(word.v))
     }
 }
-impl DiscreteDomain for PublicDisc {
+impl OrderedDomain for PublicDisc {
+    type Density = Discrete;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl CoveredDomain for PublicDisc {
     fn succ(&self) -> Option<Self> {
         (self.0 < 511).then_some(PublicDisc(self.0 + 1))
     }
+}
+impl DiscreteDomain for PublicDisc {
     fn pred(&self) -> Option<Self> {
         self.0.checked_sub(1).map(PublicDisc)
     }
 }
+impl LowerBounded for PublicDisc {
+    fn least() -> Self {
+        PublicDisc(0)
+    }
+}
+impl UpperBounded for PublicDisc {
+    fn greatest() -> Self {
+        PublicDisc(511)
+    }
+}
 
 impl Domain for PublicWord {}
-impl OrderedDomain for PublicWord {
-    type Density = Dense;
+impl WordCodec for PublicWord {
     type Word = Self;
     fn encode(&self) -> Self {
         self.clone()
@@ -573,6 +587,12 @@ impl OrderedDomain for PublicWord {
         f(self)
     }
 }
+impl OrderedDomain for PublicWord {
+    type Density = Dense;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+impl DenseDomain for PublicWord {}
 
 fn sweep_public_discrete(tracker: &UnwindTracker) {
     let snapshot = |s: &IntervalSet<PublicDisc>| -> (Vec<u16>, usize) {

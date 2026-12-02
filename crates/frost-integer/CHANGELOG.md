@@ -5,6 +5,14 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
+- Unified `IntKey` as a blanket trait `pub trait IntKey: WordCodec<Word: IntWord> + Copy`
+  over Tier 0 `frost-domain` (`T15`), keeping `usize`/`isize` mapped
+  deterministically to `Word = u64` across target pointer widths, deleting all
+  15 duplicate integer codec implementations while gaining `bool` via
+  `frost-domain`, adding `#[diagnostic::on_unimplemented]` guidance on `IntWord`
+  and `IntKey`, and migrating all external test, benchmark, example, doc, and
+  `int-key-downstream` consumers (`E0119`/`E0277` controls) to `Domain` +
+  `WordCodec` / `newtype_codec!`.
 - Renamed `frost-collections-integer` to `frost-integer` under Layout F1a (`T12`).
 - Replaced the legacy `frost-collections-core/int-set` dependency with direct
   granular `int-set = ["dep:roaring"]` on `frost-integer` (closing `frost-r0a`),

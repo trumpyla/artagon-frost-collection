@@ -472,6 +472,7 @@ embedded:
 doctest-codes:
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --workspace --doc --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
 
 miri: doctest-codes
 	MIRIFLAGS='-Zmiri-strict-provenance' \

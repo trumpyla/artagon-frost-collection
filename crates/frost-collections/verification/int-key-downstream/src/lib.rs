@@ -1,7 +1,8 @@
-//! A separately compiled caller implementing Frost's public codec contract.
+//! A separately compiled caller implementing Frost's unified `WordCodec`
+//! contract and exercising blanket `IntKey` admission and rejection firewalls.
 //!
 //! Distinct logical domains do not become interchangeable just because both use
-//! a u64 storage word:
+//! a `u64` storage word (`E0308`):
 //!
 //! ```compile_fail,E0308
 //! use frost::integer::FrozenIntSet;
@@ -10,45 +11,219 @@
 //! let orders: FrozenIntSet<_> = [OrderId(1)].into_iter().collect();
 //! let _ = users.union(&orders);
 //! ```
+//!
+//! Attempting a manual downstream `impl IntKey` fails with `E0119` because
+//! `IntKey` is blanket-implemented for `WordCodec<Word: IntWord> + Copy`:
+//!
+//! ```compile_fail,E0119
+//! use frost::domain::{Domain, WordCodec};
+//! use frost::integer::IntKey;
+//! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+//! struct ManualKey(u64);
+//! impl Domain for ManualKey {}
+//! impl WordCodec for ManualKey {
+//!     type Word = u64;
+//!     fn encode(&self) -> u64 { self.0 }
+//!     fn decode(word: &u64) -> Option<Self> { Some(Self(*word)) }
+//! }
+//! impl IntKey for ManualKey {}
+//! ```
+//!
+//! Positive sibling: opaque `SnowflakeId` (declared via `newtype_codec!`) is
+//! admitted to `FrozenIntSet` without implementing `OrderedDomain`:
+//!
+//! ```
+//! use frost::integer::FrozenIntSet;
+//! use frost_int_downstream::SnowflakeId;
+//! let ids: FrozenIntSet<SnowflakeId> = [SnowflakeId(9), SnowflakeId(2)].into_iter().collect();
+//! assert_eq!(ids.iter().collect::<Vec<_>>(), [SnowflakeId(2), SnowflakeId(9)]);
+//! ```
+//!
+//! Negative control: opaque `SnowflakeId` fails `IntervalKey` (`E0277`):
+//!
+//! ```compile_fail,E0277
+//! use frost::domain::IntervalKey;
+//! use frost_int_downstream::SnowflakeId;
+//! fn require_interval_key<K: IntervalKey>() {}
+//! require_interval_key::<SnowflakeId>();
+//! ```
+//!
+//! Positive sibling: order-only `BigRational` constructs `Interval<BigRational>`:
+//!
+//! ```
+//! use frost::domain::Interval;
+//! use frost_int_downstream::BigRational;
+//! let iv = Interval::closed(BigRational::new(1, 2), BigRational::new(3, 2));
+//! assert!(iv.contains(&BigRational::new(1, 1)));
+//! ```
+//!
+//! Negative control: order-only `BigRational` fails `IntKey` (`E0277`):
+//!
+//! ```compile_fail,E0277
+//! use frost::integer::FrozenIntSet;
+//! use frost_int_downstream::BigRational;
+//! let _ = FrozenIntSet::<BigRational>::new();
+//! ```
+//!
+//! Negative control: order-only `BigRational` fails `IntervalKey` (`E0277`):
+//!
+//! ```compile_fail,E0277
+//! use frost::domain::IntervalKey;
+//! use frost_int_downstream::BigRational;
+//! fn require_interval_key<K: IntervalKey>() {}
+//! require_interval_key::<BigRational>();
+//! ```
+//!
+//! Positive sibling: 128-bit `Tick(u128)` implements `WordCodec<Word = u128>`
+//! and `Ranked` without `E0119`:
+//!
+//! ```
+//! use frost::domain::{Interval, Ranked, WordCodec};
+//! use frost_int_downstream::Tick;
+//! assert_eq!(Tick(42).encode(), 42u128);
+//! assert_eq!(Tick(42).rank(), 42u128);
+//! assert_eq!(Interval::closed(Tick(10), Tick(19)).checked_count(), Some(10));
+//! ```
+//!
+//! Negative control: 128-bit `Tick(u128)` fails `IntKey` (`E0277`, `u128: !IntWord`):
+//!
+//! ```compile_fail,E0277
+//! use frost::integer::FrozenIntSet;
+//! use frost_int_downstream::Tick;
+//! let _ = FrozenIntSet::<Tick>::new();
+//! ```
 
+use core::cmp::Ordering;
+use frost::domain::{
+    CoveredDomain, Dense, DenseDomain, Discrete, DiscreteDomain, Domain, FullU128, Greatest, Least,
+    LowerBounded, NoGreatest, NoLeast, OrderedDomain, Ranked, UpperBounded, WordCodec,
+    newtype_codec,
+};
 use frost::integer::{FrozenIntSet, IntKey, IntSetPolicy};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UserId(pub u64);
 
-impl IntKey for UserId {
-    type Word = u64;
-    fn encode(self) -> u64 {
-        self.0
-    }
-    fn decode(word: u64) -> Option<Self> {
-        Some(Self(word))
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct OrderId(pub u64);
 
-impl IntKey for OrderId {
-    type Word = u64;
-    fn encode(self) -> u64 {
-        self.0
-    }
-    fn decode(word: u64) -> Option<Self> {
-        Some(Self(word))
-    }
-}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SnowflakeId(pub u64);
+
+newtype_codec!(UserId(u64), OrderId(u64), SnowflakeId(u64));
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Timestamp(pub i64);
 
-impl IntKey for Timestamp {
+impl Domain for Timestamp {}
+
+impl WordCodec for Timestamp {
     type Word = u64;
-    fn encode(self) -> u64 {
+    fn encode(&self) -> u64 {
         self.0.encode()
     }
-    fn decode(word: u64) -> Option<Self> {
+    fn decode(word: &u64) -> Option<Self> {
         i64::decode(word).map(Self)
+    }
+}
+
+/// Order-only dense carrier without a `WordCodec`.
+#[derive(Clone, Copy, Debug)]
+pub struct BigRational {
+    num: i64,
+    den: u64,
+}
+
+impl BigRational {
+    pub const fn new(num: i64, den: u64) -> Self {
+        assert!(den > 0, "denominator must be positive");
+        Self { num, den }
+    }
+}
+
+impl PartialEq for BigRational {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for BigRational {}
+
+impl PartialOrd for BigRational {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for BigRational {
+    fn cmp(&self, other: &Self) -> Ordering {
+        let lhs = i128::from(self.num) * i128::from(other.den);
+        let rhs = i128::from(other.num) * i128::from(self.den);
+        lhs.cmp(&rhs)
+    }
+}
+
+impl Domain for BigRational {}
+
+impl OrderedDomain for BigRational {
+    type Density = Dense;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+
+impl DenseDomain for BigRational {}
+
+/// 128-bit discrete carrier with an explicit `Ranked` implementation (no `E0119`)
+/// and `Word = u128` (rejected from `IntKey` with `E0277`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Tick(pub u128);
+
+impl Domain for Tick {}
+
+impl WordCodec for Tick {
+    type Word = u128;
+    fn encode(&self) -> u128 {
+        self.0
+    }
+    fn decode(word: &u128) -> Option<Self> {
+        Some(Self(*word))
+    }
+}
+
+impl OrderedDomain for Tick {
+    type Density = Discrete;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+
+impl CoveredDomain for Tick {
+    fn succ(&self) -> Option<Self> {
+        self.0.checked_add(1).map(Self)
+    }
+}
+
+impl DiscreteDomain for Tick {
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(Self)
+    }
+}
+
+impl LowerBounded for Tick {
+    fn least() -> Self {
+        Self(0)
+    }
+}
+
+impl UpperBounded for Tick {
+    fn greatest() -> Self {
+        Self(u128::MAX)
+    }
+}
+
+impl Ranked for Tick {
+    type CardClass = FullU128;
+    fn rank(&self) -> u128 {
+        self.0
     }
 }
 
@@ -66,6 +241,7 @@ pub fn generic_send_sync<K: IntKey + Send + Sync>() {
 mod tests {
     use super::*;
     use frost::TryFreezeWith;
+    use frost::domain::Interval;
     use frost::read::ValueElements;
 
     #[test]
@@ -81,8 +257,18 @@ mod tests {
             timestamps.values().collect::<Vec<_>>(),
             [Timestamp(i64::MIN), Timestamp(-1), Timestamp(i64::MAX)]
         );
+        let flakes = build([SnowflakeId(99), SnowflakeId(7), SnowflakeId(99)]);
+        assert_eq!(
+            flakes.iter().collect::<Vec<_>>(),
+            [SnowflakeId(7), SnowflakeId(99)]
+        );
+        let flags = build([true, false, true]);
+        assert_eq!(flags.iter().collect::<Vec<_>>(), [false, true]);
+        assert_eq!(flags.encoded_values().collect::<Vec<_>>(), [0_u32, 1]);
         generic_send_sync::<UserId>();
         generic_send_sync::<Timestamp>();
+        generic_send_sync::<SnowflakeId>();
+        generic_send_sync::<bool>();
     }
 
     #[test]
@@ -100,5 +286,14 @@ mod tests {
         assert_eq!(sorted, dense);
         assert_eq!(dense, roaring);
         assert_eq!(sorted.union(&roaring), dense);
+    }
+
+    #[test]
+    fn sibling_order_only_and_128bit_carriers_work_in_domain_layer() {
+        let rational = Interval::closed(BigRational::new(1, 4), BigRational::new(3, 4));
+        assert!(rational.contains(&BigRational::new(1, 2)));
+        assert!(!rational.contains(&BigRational::new(1, 1)));
+        assert_eq!(Tick(u128::MAX).rank(), u128::MAX);
+        assert_eq!(Interval::<Tick>::all().checked_count(), None);
     }
 }

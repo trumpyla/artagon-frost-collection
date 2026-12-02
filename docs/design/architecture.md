@@ -7,13 +7,14 @@ choice has an explicit contract and a documented way to recover owned data.
 
 This revision targets **Rust 1.99.1, edition 2024**. The compiler is pinned in
 [rust-toolchain.toml](../../rust-toolchain.toml), declared in [Cargo.toml](../../Cargo.toml),
-and used by required CI jobs. The facade `frost-collections`,
-`frost-collections-core`, and `frost-collections-integer` remain `#![no_std]`.
-The `alloc` feature enables allocating families. The default `std` feature adds
-standard hash families and enables the `std`-only `frost-collections-concurrent`
-package. Optional integrations that require the standard library enable `std`
-explicitly; enabling `std` alone does not activate them. Nightly checks are
-additional diagnostics, not a library requirement.
+and used by required CI jobs. The facade `frost-collections`, Tier 0
+`frost-domain`, Tier 1 `frost-core`, `frost-adapters`, and the `alloc`-tier
+packages (`frost-buf`, `frost-stored`, `frost-integer`, `frost-interval`)
+remain `#![no_std]`. The `alloc` feature enables allocating families. The
+default `std` feature adds standard hash families and enables the `std`-only
+`frost-concurrent` package. Optional integrations that require the standard
+library enable `std` explicitly; enabling `std` alone does not activate them.
+Nightly checks are additional diagnostics, not a library requirement.
 
 [Design decisions](decisions.md) explains the comparison that produced
 this combined design. This document describes the resulting architecture and
@@ -34,8 +35,9 @@ not an implemented change to the current API or kernels.
 
 The [collection algebra research synthesis](collection-algebra.md) extends the
 proposed semantic scope to maps, sequences, bags, multimaps, bimaps, and prefix
-indexes. The repository now uses the five-package `crates/frost-collections*`
-workspace layout ([crate split plan](crate-split-plan.md)), while the supplied
+indexes. The repository now uses the uniform `Layout F1a` `crates/frost-*`
+workspace layout ([decisions](decisions.md), [CRATES.md](../../CRATES.md), and
+the historical [crate split plan](crate-split-plan.md)), while the supplied
 reports' algebra-per-crate split and API sketches remain unimplemented.
 The [research corpus](../research/README.md) holds the curated reports, source
 catalog, templates, and prompts that motivate these proposals; research there

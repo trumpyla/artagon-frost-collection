@@ -30,19 +30,20 @@ speed of a code path. It adds no rule of its own except under
 
 | If the code under test… | Use | Example in this repository |
 | --- | --- | --- |
-| must agree with a standard collection | A differential property test with proptest | `crates/frost-collections-core/tests/ordered_set_ops.rs` |
-| has a small finite input domain | Exhaustive enumeration | `crates/frost-collections-core/tests/exhaustive_collections.rs` |
-| keeps state across operations | proptest-state-machine against a model | `crates/frost-collections-core/tests/formal_models/stateful.rs` |
-| publishes snapshots across threads | Deterministic barriers; the Loom lane only on request | `crates/frost-collections-concurrent/tests/publication_model.rs` |
+| must agree with a standard collection | A differential property test with proptest | `crates/frost-stored/tests/ordered_set_ops.rs` |
+| has a small finite input domain | Exhaustive enumeration | `crates/frost-stored/tests/exhaustive_collections.rs` |
+| keeps state across operations | proptest-state-machine against a model | `crates/frost-core/tests/formal_models/stateful.rs` |
+| publishes snapshots across threads | Deterministic barriers; the Loom lane only on request | `crates/frost-concurrent/tests/publication_model.rs` |
 | touches `crates/frost-buf/src/buf.rs` | The Miri lanes, only on request | `.claude/rules/unsafe-boundary.md` |
-| decodes integer codes | Seed replay with `make fuzz-check` | `crates/frost-collections-integer/fuzz` |
+| decodes integer codes | Seed replay with `make fuzz-check` | `crates/frost-integer/fuzz` |
 
 ## Agent limits
 
 - Add no test or benchmark dependency without a maintainer decision. rstest,
   rstest_reuse, divan, gungraun, criterion and linkme were proposed outside this
   repository; none is adopted. `proptest`, `proptest-state-machine` and `exhaust`
-  are already dev-dependencies of `frost-collections-core`.
+  are already workspace dev-dependencies (`frost-core`, `frost-stored`,
+  `frost-integer`, `frost-interval`).
 - Add no timing assertion, sleep or speed gate to a test or to CI.
 - Change no adaptive crossover or `IntSetPolicy` constant on one host's timings.
 - Run no Tier 2 or Tier 3 lane (`make miri`, `make kani`, `make mutants`,

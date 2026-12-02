@@ -1,36 +1,42 @@
 # frost-interval
 
-frost-interval provides value domains with order-preserving encodings, and
-interval sets and maps over them. A value type declares its domain at the type
-level: its extrema, its density, and an order-preserving encoding into a word.
-The sets and maps store words only, so every domain with the same word type
-shares one compiled kernel.
+`frost-interval` provides interval sets and maps (`FrozenIntervalSet`,
+`FrozenIntervalMap`, `IntervalSet`) over unified Tier 0
+[`frost-domain`](../frost-domain/README.md) value domains. A value type
+declares its domain at the type level: its extrema, its compiler-sealed
+4-way density (`Discrete`, `Covered`, `Dense`, `Continuum`), and an
+order-preserving `WordCodec`. The sets and maps store words only (with zero
+side-bit overhead on `Discrete` and `Covered` topologies), so every domain with
+the same word type shares one compiled kernel.
 
-The package is `no_std`, always uses `alloc`, and forbids unsafe code. It
-depends on no other Frost package. The facade re-exports it as
+The package is `#![no_std]`, always uses `alloc`, enforces
+`#![forbid(unsafe_code)]`, and depends on `frost-domain` and `frost-core`
+within the workspace (zero `frost-buf` dependency). The facade re-exports it as
 `frost::interval` behind the feature `interval`.
 
 ## Contents
 
-- Traits: `Domain`, `OrderedDomain`, `DiscreteDomain`, `CoverPreserving`,
-  `Ranked`, `CyclicDomain`, `FiniteDomain`, `PrefixDomain`, `Poset`,
-  `Lattice`, `BoundedLattice`.
-- `Cut` and `Interval`, with canonical cuts, and `IntoInterval` for every std
-  range form.
-- `FrozenIntervalSet`, `FrozenIntervalMap`, and the mutable `IntervalSet`.
-- `FiniteSet`, `DownSet`, `LatticeInterval`, `ProductRegion` and
-  `CyclicInterval`, with the `Region`, `Convex` and `BooleanRegion` traits.
-- Domains for the integer types, `NonZero`, `char`, `Ipv4Addr`, floats as
-  `NotNanF32` and `NotNanF64`, `Duration`, and, with `std`, `SystemTime` and
-  `Instant`. `newtype_domain!` gives a newtype the domain of its field.
+- Re-exported `frost-domain` traits and types: `Domain`, `WordCodec`,
+  `OrderedDomain`, `ExtensionalDomain`, `CoveredDomain`, `DiscreteDomain`,
+  `DenseDomain`, `CoverPreserving`, `Ranked`, `BoundedCardinality`,
+  `AffineDomain`, `CyclicDomain`, `FiniteDomain`, `PrefixDomain`, `Poset`,
+  `Lattice`, `BoundedLattice`, `Cut`, `Interval`, `IntoInterval`, `allen`,
+  `NotNanF32`/`NotNanF64`, `Lex`, `FiniteSet`, `DownSet`, `UpSet`,
+  `LatticeInterval`, `ProductRegion`, `CyclicInterval`, `Region`, `Convex`,
+  `BooleanRegion`, and hygienic `newtype_codec!`/`newtype_domain!`/
+  `bounded_domain!` macros.
+- Interval collections: `FrozenIntervalSet`, `FrozenIntervalMap`, mutable
+  two-phase deferred-`Drop` B+tree `IntervalSet`, and `CyclicIntervalExt`.
 
 ## Features
 
 | Feature | Adds |
 | --- | --- |
-| `std` (default) | The `SystemTime` and `Instant` domains |
-| `jiff-0_2` | jiff date, time, timestamp and duration domains |
-| `time-0_3` | time-crate date, time and duration domains |
+| `std` (default) | Forwards `std` to `frost-core` and `frost-domain` (`SystemTime` and `Instant` `Continuum` domains) |
+| `jiff-0_2` | Forwards `jiff-0_2` to `frost-domain` (jiff date, time, timestamp and duration domains) |
+| `time-0_3` | Forwards `time-0_3` to `frost-domain` (time-crate date, time and duration domains) |
+
+`chrono-0_4` is intentionally excluded (`RUSTSEC-2026-0543`).
 
 On bare-metal targets without native pointer-width CAS (such as
 `thumbv6m-none-eabi`), `jiff` pulls `portable-atomic`, which requires the
@@ -41,5 +47,6 @@ Targets with native pointer-width atomics (such as `thumbv7em-none-eabihf`) and
 
 ## Design
 
-The [design record](../../docs/design/proposals/frozen-box.md) gives the
-rules, the traits, the kernel, the evidence, and the open items.
+See [decisions.md](../../docs/design/decisions.md) (`Layout F1a` ADR) and the
+superseded historical prototype record
+[frozen-box.md](../../docs/design/proposals/frozen-box.md).

@@ -349,4 +349,59 @@ pub mod __private {
         type FitsU128 = T::FitsU128;
         const CARDINALITY: u128 = T::CARDINALITY;
     }
+
+    /// Pure-`core` zero-cost slot holding `T` on side-bit topologies (`Dense`,
+    /// `Continuum`) and collapsing to a zero-sized marker on zero-side-bit
+    /// topologies (`Discrete`, `Covered`).
+    pub trait SideSlot<T>:
+        Clone + core::fmt::Debug + PartialEq + Eq + PartialOrd + Ord + Default
+    {
+        /// Borrows the stored `T` iff this topology uses side bits.
+        fn as_ref(&self) -> Option<&T>;
+        /// Mutably borrows the stored `T` iff this topology uses side bits.
+        fn as_mut(&mut self) -> Option<&mut T>;
+        /// Constructs the slot, evaluating `f` only when side bits are active.
+        fn from_fn(f: impl FnOnce() -> T) -> Self;
+    }
+
+    /// Zero-sized side slot for `Discrete` and `Covered` topologies (`0` bytes).
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    pub struct NoSideSlot;
+
+    impl<T> SideSlot<T> for NoSideSlot {
+        #[inline]
+        fn as_ref(&self) -> Option<&T> {
+            None
+        }
+        #[inline]
+        fn as_mut(&mut self) -> Option<&mut T> {
+            None
+        }
+        #[inline]
+        fn from_fn(_f: impl FnOnce() -> T) -> Self {
+            Self
+        }
+    }
+
+    /// Transparent value-holding side slot for `Dense` and `Continuum` topologies.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    #[repr(transparent)]
+    pub struct WithSideSlot<T>(pub T);
+
+    impl<T: Clone + core::fmt::Debug + PartialEq + Eq + PartialOrd + Ord + Default> SideSlot<T>
+        for WithSideSlot<T>
+    {
+        #[inline]
+        fn as_ref(&self) -> Option<&T> {
+            Some(&self.0)
+        }
+        #[inline]
+        fn as_mut(&mut self) -> Option<&mut T> {
+            Some(&mut self.0)
+        }
+        #[inline]
+        fn from_fn(f: impl FnOnce() -> T) -> Self {
+            Self(f())
+        }
+    }
 }

@@ -5,10 +5,12 @@ and execution needs change. Build mutable values, freeze their structure,
 combine sets, and publish snapshots with explicit rules for representatives,
 traversal, ownership, and cost.
 
-The library provides mutable/frozen families, small capability traits, typed
-integer sets, adaptive storage, and optional native collection adapters.
-Families own their mutation and freeze contracts; native backends retain their
-specialized APIs. Concurrent collections use a separate access model.
+The library provides mutable/frozen families, small capability traits, value
+domains (`frost::domain`), interval collections (`frost::interval`), typed
+integer sets (`frost::integer`), adaptive storage, and optional native
+collection adapters. Families own their mutation and freeze contracts; native
+backends retain their specialized APIs. Concurrent collections use a separate
+access model.
 
 **Target:** **Rust 1.99.1, edition 2024**. `rust-toolchain.toml` pins 1.99.1;
 Cargo declares `rust-version = "1.99.1"`, and required CI jobs use that exact
@@ -522,11 +524,17 @@ This archive is not a claim that version 0.4.0 has been published to crates.io.
 ## Typed frozen integer sets
 
 Enable `int-set` for `FrozenIntSet<K>`, a separate profile for lossless integer
-codecs. `IntKey::Word` selects `u32` or `u64` at compile time. Built-in codecs cover
-`u8/u16/u32/u64`, `i8/i16/i32/i64`, `usize/isize`, `char`, and the corresponding
-fixed-width unsigned nonzero types. Applications can implement `IntKey` for their
-own domain types. Signed encodings preserve numeric order by changing their
-unsigned ordering coordinates; narrow and character decoders reject invalid codes.
+codecs built on `frost::domain::WordCodec`. `IntKey` is a blanket marker over
+`WordCodec<Word: IntWord> + Copy` (`IntWord` selects `u32` or `u64` at compile
+time, with `usize` and `isize` mapped deterministically to `u64` across target
+pointer widths). Built-in codecs cover `bool`, `u8/u16/u32/u64`,
+`i8/i16/i32/i64`, `usize/isize`, `char`, and the corresponding fixed-width
+unsigned nonzero types. Applications opt custom domain types into
+`FrozenIntSet` by implementing `frost::domain::Domain` and
+`frost::domain::WordCodec` (or via `frost::domain::newtype_codec!`) rather than
+implementing `IntKey` manually. Signed encodings preserve numeric order by
+changing their unsigned ordering coordinates; narrow and character decoders
+reject invalid codes.
 
 ```rust
 # #[cfg(feature = "int-set")]

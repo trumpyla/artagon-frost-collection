@@ -22,6 +22,7 @@ use super::chunked::{Chunked, ChunkedIter};
 use super::dense::{Dense, DenseIter, dense_bytes};
 use super::{IntSetBackend, IntSetError, IntSetPolicy, IntSetRepr};
 use frost_core::__private::set_ops;
+use frost_domain::IntWord as DomainIntWord;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Operation {
@@ -1045,7 +1046,7 @@ impl<W: Word> Storage<W> {
                     Ok(Self::chunked(Chunked::from_dense(dense.base, &dense.words)))
                 }
                 _ => Ok(Self::chunked(Chunked::from_ascending(
-                    self.iter().map(Word::to_u64),
+                    self.iter().map(DomainIntWord::to_u64),
                 ))),
             },
             IntSetBackend::Auto => unreachable!("result planning chooses a concrete backend"),
@@ -1599,7 +1600,9 @@ fn dense_roaring<W: Word>(
         },
         Operation::Difference if dense_left => {
             if strategy == DenseRoaring::IterateRoaring {
-                Storage::dense(dense.without_members(W::roaring_iter(roaring).map(Word::to_u64)))
+                Storage::dense(
+                    dense.without_members(W::roaring_iter(roaring).map(DomainIntWord::to_u64)),
+                )
             } else {
                 native(op)
             }
@@ -1626,7 +1629,7 @@ fn dense_roaring<W: Word>(
                 );
                 if accept_dense_result::<W>(window_bytes, dense_count + roaring_len, limit)
                     && let Some(value) = dense.with_members(
-                        W::roaring_iter(roaring).map(Word::to_u64),
+                        W::roaring_iter(roaring).map(DomainIntWord::to_u64),
                         low.to_u64(),
                         high.to_u64(),
                         matches!(op, Operation::SymmetricDifference),
@@ -1757,13 +1760,13 @@ fn chunked_sorted<W: Word>(
             chunks
                 .iter()
                 .filter(|word| sorted.binary_search(word).is_ok())
-                .map(Word::to_u64),
+                .map(DomainIntWord::to_u64),
         )),
         Operation::Difference if chunked_left => Storage::chunked(Chunked::from_ascending(
             chunks
                 .iter()
                 .filter(|word| sorted.binary_search(word).is_err())
-                .map(Word::to_u64),
+                .map(DomainIntWord::to_u64),
         )),
         Operation::Difference => Storage::sorted(
             sorted
@@ -1790,7 +1793,7 @@ fn chunked_roaring<W: Word>(
     chunked_left: bool,
 ) -> Storage<W> {
     if W::roaring_len(roaring) <= chunks.cardinality().saturating_mul(4) {
-        let promoted = Chunked::from_ascending(W::roaring_iter(roaring).map(Word::to_u64));
+        let promoted = Chunked::from_ascending(W::roaring_iter(roaring).map(DomainIntWord::to_u64));
         Storage::chunked(if chunked_left {
             chunks.binary(&promoted, op)
         } else {

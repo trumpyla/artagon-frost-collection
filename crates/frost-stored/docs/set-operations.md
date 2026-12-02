@@ -128,7 +128,7 @@ integer values and logical bitmap bounds. See
 gates; the historical `historical-verification.md` matrix is archived in git
 history.
 
-`crates/frost-collections-core/benches/set_operations.rs` compares direct kernels with ordinary membership
+`crates/frost-collections/benches/set_operations.rs` compares direct kernels with ordinary membership
 scans or materialize-then-count baselines. Build input outside the timed loop;
 warm up; report the median of five samples; verify equal results before timing.
 Run it with `cargo bench --bench set_operations --all-features --locked`.
@@ -137,7 +137,7 @@ Its results are local microbenchmarks, not workload-wide throughput guarantees.
 ### Historical measurements from the supplied 0.4.0 baseline
 
 The following results came with the original source. The current performance
-pass uses `crates/frost-collections-core/benches/performance_review.rs` and the `verification/performance-*`
+pass uses `crates/frost-collections/benches/performance_review.rs` and the `verification/performance-*`
 records, with direct native comparisons and a wider input-shape matrix. Run
 `cargo bench --bench performance_review --all-features --locked` for that harness.
 
@@ -165,5 +165,5 @@ The dense baseline iterates left members and probes right membership.
 These workloads use deterministic integer patterns, warm data and one host.
 They do not establish relative performance across all densities, overlap ratios,
 hashers, CPUs or application workloads. The source and raw output are included
-as `crates/frost-collections-core/benches/set_operations.rs`, `verification/history/set-operations-bench.log` and
+as `crates/frost-collections/benches/set_operations.rs`, `verification/history/set-operations-bench.log` and
 `verification/history/set-operations-environment.txt`.

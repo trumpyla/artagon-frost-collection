@@ -41,11 +41,10 @@ full:
 
 - The workspace packages follow the `Layout F1a` ADR in `docs/design/decisions.md`
   and `CRATES.md`: `frost-collections` (the facade and only supported entry
-  point), Tier 0 leaves `frost-domain` and `frost-buf`, internal
-  `frost-collections-core`, `frost-collections-integer`, and
-  `frost-collections-concurrent`, `frost-interval` (value domains and
-  intervals), and dev-only `frost-test-support`. Add or split a package only
-  with a design record.
+  point), Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`,
+  Tier 2 `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
+  and `frost-interval`, and dev-only `frost-test-support`. Add or split a
+  package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written

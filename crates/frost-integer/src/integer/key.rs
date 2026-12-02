@@ -1,40 +1,55 @@
-use core::fmt;
-use core::hash::Hash;
-use core::num::{NonZeroU8, NonZeroU16, NonZeroU32, NonZeroU64};
+use frost_domain::WordCodec;
 
-/// A supported unsigned storage word: exactly `u32` or `u64`.
+/// A supported unsigned storage word for encoded integer sets: strictly `u32`
+/// or `u64`.
 ///
-/// This trait is sealed by the private storage mapping. Applications implement
-/// [`IntKey`] and select a primitive word; they never implement backend machinery.
-/// The private bound keeps associated backend and iterator types out of the API.
+/// This trait extends [`frost_domain::IntWord`] with the crate-private storage
+/// mapping. Applications implement [`frost_domain::Domain`] and
+/// [`frost_domain::WordCodec`] (or invoke `newtype_codec!` / `newtype_domain!` /
+/// `bounded_domain!`) and select `u32` or `u64`; they never implement backend
+/// machinery.
+///
+/// 128-bit keys do not satisfy `IntWord` and are rejected from [`super::FrozenIntSet`]:
 ///
 /// ```compile_fail,E0277
 /// # extern crate frost_integer as frost;
-/// use frost::integer::IntKey;
+/// use frost::domain::{Domain, WordCodec};
+/// use frost::integer::FrozenIntSet;
 /// #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 /// struct TooWide(u128);
-/// impl IntKey for TooWide {
+/// impl Domain for TooWide {}
+/// impl WordCodec for TooWide {
 ///     type Word = u128;
-///     fn encode(self) -> u128 { self.0 }
-///     fn decode(word: u128) -> Option<Self> { Some(Self(word)) }
+///     fn encode(&self) -> u128 { self.0 }
+///     fn decode(word: &u128) -> Option<Self> { Some(Self(*word)) }
 /// }
+/// let _ = FrozenIntSet::<TooWide>::new();
 /// ```
 #[allow(private_bounds)] // Deliberate sealing boundary; storage types stay private.
-pub trait IntWord:
-    Copy + Ord + Hash + fmt::Debug + Send + Sync + 'static + super::storage::Word
-{
-}
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is not a supported `IntWord` storage width",
+    label = "only `u32` and `u64` implement `IntWord`",
+    note = "encode narrow integers into `u32` and 64-bit keys (`usize`/`isize`) into `u64`; 128-bit keys cannot use the `Encoded` integer profile"
+)]
+pub trait IntWord: frost_domain::IntWord + super::storage::Word {}
 
 impl IntWord for u32 {}
 impl IntWord for u64 {}
 
-/// A logical key with one canonical, lossless, order-preserving integer code.
+/// A `Copy` logical key with one canonical, lossless, order-preserving `u32` or
+/// `u64` word codec.
+///
+/// `IntKey` is blanket-implemented for every `K: WordCodec<Word: IntWord> + Copy`.
+/// Built-in codecs (including `bool`, `u8..=u64`, `i8..=i64`, `usize`, `isize`
+/// mapped deterministically to `u64`, `char`, `NonZeroU8..=NonZeroU64`,
+/// `NonZeroI8..=NonZeroI64`, `Ipv4Addr`, `NotNanF32`, `NotNanF64`, and
+/// temporal `u32`/`u64` carriers) come directly from `frost::domain::WordCodec`.
 ///
 /// # Laws
 ///
-/// - `decode(key.encode())` reconstructs the **complete original value**, not
+/// - `decode(&key.encode())` reconstructs the **complete original value**, not
 ///   merely a value considered equal by an `Eq` implementation that ignores data.
-/// - Every accepted code is canonical: `decode(word).map(Self::encode)` is
+/// - Every accepted code is canonical: `decode(&word).map(|k| k.encode())` is
 ///   `Some(word)` whenever decoding succeeds.
 /// - Comparing keys has the same result as comparing their encoded words.
 /// - Mapping is stable across calls, threads, collections, and time. Mutable
@@ -53,185 +68,42 @@ impl IntWord for u64 {}
 ///
 /// ```
 /// # extern crate frost_integer as frost;
-/// use frost::integer::{FrozenIntSet, IntKey};
+/// use frost::domain::{Domain, WordCodec};
+/// use frost::integer::FrozenIntSet;
 /// #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 /// struct UserId(u64);
-/// impl IntKey for UserId {
+/// impl Domain for UserId {}
+/// impl WordCodec for UserId {
 ///     type Word = u64;
-///     fn encode(self) -> u64 { self.0 }
-///     fn decode(word: u64) -> Option<Self> { Some(Self(word)) }
+///     fn encode(&self) -> u64 { self.0 }
+///     fn decode(word: &u64) -> Option<Self> { Some(Self(*word)) }
 /// }
 /// let ids: FrozenIntSet<UserId> = [UserId(7), UserId(2)].into_iter().collect();
 /// assert_eq!(ids.iter().collect::<Vec<_>>(), [UserId(2), UserId(7)]);
 /// ```
-pub trait IntKey: Copy + Ord {
-    /// Canonical unsigned width, selected at compile time.
-    type Word: IntWord;
-    /// Encode the complete logical value, preserving its ordering.
-    fn encode(self) -> Self::Word;
-    /// Decode a valid canonical member; reject invalid or reserved codes.
-    fn decode(word: Self::Word) -> Option<Self>;
-}
+///
+/// Because `IntKey` is blanket-implemented over `WordCodec<Word: IntWord> + Copy`,
+/// attempting a manual `impl IntKey` fails with `E0119`:
+///
+/// ```compile_fail,E0119
+/// # extern crate frost_integer as frost;
+/// use frost::domain::{Domain, WordCodec};
+/// use frost::integer::IntKey;
+/// #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+/// struct Manual(u64);
+/// impl Domain for Manual {}
+/// impl WordCodec for Manual {
+///     type Word = u64;
+///     fn encode(&self) -> u64 { self.0 }
+///     fn decode(word: &u64) -> Option<Self> { Some(Self(*word)) }
+/// }
+/// impl IntKey for Manual {}
+/// ```
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` does not implement `IntKey`",
+    label = "encoded integer sets require a `Copy` key implementing `WordCodec` with `Word = u32` or `Word = u64`",
+    note = "implement `Domain` and `WordCodec` (or use `newtype_codec!`, `newtype_domain!`, or `bounded_domain!`) with `Word = u32` or `Word = u64`; 128-bit and non-`Copy` keys belong in ordered or interval families"
+)]
+pub trait IntKey: WordCodec<Word: IntWord> + Copy {}
 
-macro_rules! unsigned_key {
-    ($word:ty) => {
-        impl IntKey for $word {
-            type Word = $word;
-            #[inline]
-            fn encode(self) -> Self::Word {
-                self
-            }
-            #[inline]
-            fn decode(word: Self::Word) -> Option<Self> {
-                Some(word)
-            }
-        }
-    };
-}
-
-macro_rules! signed_key {
-    ($key:ty, $word:ty, $sign:expr) => {
-        impl IntKey for $key {
-            type Word = $word;
-            #[inline]
-            #[allow(clippy::cast_sign_loss)] // Same-width two's-complement encoding.
-            fn encode(self) -> Self::Word {
-                (self as $word) ^ $sign
-            }
-            #[inline]
-            #[allow(clippy::cast_possible_wrap)] // Inverse of the same-width encoding.
-            fn decode(word: Self::Word) -> Option<Self> {
-                Some((word ^ $sign) as $key)
-            }
-        }
-    };
-}
-
-unsigned_key!(u32);
-unsigned_key!(u64);
-signed_key!(i32, u32, 1_u32 << 31);
-signed_key!(i64, u64, 1_u64 << 63);
-
-/// Narrow integers widen into `u32` codes; decoding rejects codes above the
-/// narrow range, so imported words outside the domain are errors.
-macro_rules! narrow_unsigned_key {
-    ($key:ty) => {
-        impl IntKey for $key {
-            type Word = u32;
-            #[inline]
-            fn encode(self) -> u32 {
-                u32::from(self)
-            }
-            #[inline]
-            fn decode(word: u32) -> Option<Self> {
-                Self::try_from(word).ok()
-            }
-        }
-    };
-}
-narrow_unsigned_key!(u8);
-narrow_unsigned_key!(u16);
-
-/// Narrow signed integers shift into the unsigned range of their width and
-/// then widen; order is preserved and the domain stays checked.
-macro_rules! narrow_signed_key {
-    ($key:ty, $unsigned:ty) => {
-        impl IntKey for $key {
-            type Word = u32;
-            #[inline]
-            #[allow(clippy::cast_sign_loss)] // Same-width two's-complement encoding.
-            fn encode(self) -> u32 {
-                u32::from((self as $unsigned) ^ (1 << (<$unsigned>::BITS - 1)))
-            }
-            #[inline]
-            #[allow(clippy::cast_possible_wrap)] // Inverse of the same-width encoding.
-            fn decode(word: u32) -> Option<Self> {
-                let narrow = <$unsigned>::try_from(word).ok()?;
-                Some((narrow ^ (1 << (<$unsigned>::BITS - 1))) as $key)
-            }
-        }
-    };
-}
-narrow_signed_key!(i8, u8);
-narrow_signed_key!(i16, u16);
-
-/// Characters encode as their scalar value; surrogate gaps are rejected codes.
-impl IntKey for char {
-    type Word = u32;
-    #[inline]
-    fn encode(self) -> u32 {
-        u32::from(self)
-    }
-    #[inline]
-    fn decode(word: u32) -> Option<Self> {
-        char::from_u32(word)
-    }
-}
-
-/// Address-sized integers use 64-bit codes on every target; decoding checks
-/// that a code fits the current target's address width.
-impl IntKey for usize {
-    type Word = u64;
-    #[inline]
-    fn encode(self) -> u64 {
-        self as u64
-    }
-    #[inline]
-    fn decode(word: u64) -> Option<Self> {
-        Self::try_from(word).ok()
-    }
-}
-
-impl IntKey for isize {
-    type Word = u64;
-    #[inline]
-    #[allow(clippy::cast_sign_loss)] // Sign-extended two's-complement encoding.
-    fn encode(self) -> u64 {
-        (self as i64 as u64) ^ (1_u64 << 63)
-    }
-    #[inline]
-    #[allow(clippy::cast_possible_wrap)] // Inverse of the sign-extended encoding.
-    fn decode(word: u64) -> Option<Self> {
-        Self::try_from((word ^ (1_u64 << 63)) as i64).ok()
-    }
-}
-
-impl IntKey for NonZeroU8 {
-    type Word = u32;
-    fn encode(self) -> u32 {
-        u32::from(self.get())
-    }
-    fn decode(word: u32) -> Option<Self> {
-        u8::try_from(word).ok().and_then(Self::new)
-    }
-}
-
-impl IntKey for NonZeroU16 {
-    type Word = u32;
-    fn encode(self) -> u32 {
-        u32::from(self.get())
-    }
-    fn decode(word: u32) -> Option<Self> {
-        u16::try_from(word).ok().and_then(Self::new)
-    }
-}
-
-impl IntKey for NonZeroU32 {
-    type Word = u32;
-    fn encode(self) -> Self::Word {
-        self.get()
-    }
-    fn decode(word: Self::Word) -> Option<Self> {
-        Self::new(word)
-    }
-}
-
-impl IntKey for NonZeroU64 {
-    type Word = u64;
-    fn encode(self) -> Self::Word {
-        self.get()
-    }
-    fn decode(word: Self::Word) -> Option<Self> {
-        Self::new(word)
-    }
-}
+impl<K> IntKey for K where K: WordCodec<Word: IntWord> + Copy {}

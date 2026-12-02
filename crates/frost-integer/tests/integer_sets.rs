@@ -8,6 +8,7 @@ use core::fmt::Debug;
 use core::iter::FusedIterator;
 use core::num::{NonZeroU8, NonZeroU16, NonZeroU32, NonZeroU64};
 use frost::TryFreezeWith;
+use frost::domain::{Domain, WordCodec};
 use frost::integer::{FrozenIntSet, IntKey, IntSetError, IntSetPolicy, IntSetRepr};
 use frost::read::{Cardinality, SetContains, ValueElements};
 use frost_stored::family::{FrozenOrderedSet, MutableOrderedSet};
@@ -151,9 +152,9 @@ fn every_pair<K: IntKey + Debug>(left: &[K], right: &[K]) {
 fn builtin_codecs_preserve_width_boundaries_order_and_round_trips() {
     let signed32 = [i32::MIN, i32::MIN + 1, -1, 0, 1, i32::MAX];
     let expected32 = [0, 1, 0x7fff_ffff, 0x8000_0000, 0x8000_0001, u32::MAX];
-    assert_eq!(signed32.map(IntKey::encode), expected32);
+    assert_eq!(signed32.map(WordCodec::into_word), expected32);
     for (value, word) in signed32.into_iter().zip(expected32) {
-        assert_eq!(i32::decode(word), Some(value));
+        assert_eq!(i32::decode(&word), Some(value));
     }
     let signed64 = [i64::MIN, i64::MIN + 1, -1, 0, 1, i64::MAX];
     let expected64 = [
@@ -164,9 +165,9 @@ fn builtin_codecs_preserve_width_boundaries_order_and_round_trips() {
         0x8000_0000_0000_0001,
         u64::MAX,
     ];
-    assert_eq!(signed64.map(IntKey::encode), expected64);
+    assert_eq!(signed64.map(WordCodec::into_word), expected64);
     for (value, word) in signed64.into_iter().zip(expected64) {
-        assert_eq!(i64::decode(word), Some(value));
+        assert_eq!(i64::decode(&word), Some(value));
     }
     for policy in [
         IntSetPolicy::sorted(),
@@ -194,7 +195,7 @@ fn forced_backends_and_iterators_preserve_typed_value_order() {
         let set = checked(&values, policy);
         assert_eq!(set.representation(), repr);
         assert_cursor(&set.iter(), &values);
-        assert_cursor(&set.encoded_values(), &values.map(IntKey::encode));
+        assert_cursor(&set.encoded_values(), &values.map(WordCodec::into_word));
         assert_eq!((&set).into_iter().collect::<Vec<_>>(), values);
         assert_eq!(set.clone(), set);
     }
@@ -454,16 +455,17 @@ enum Sparse {
     Last,
 }
 
-impl IntKey for Sparse {
+impl Domain for Sparse {}
+impl WordCodec for Sparse {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         match self {
             Self::First => 1,
             Self::Middle => 4,
             Self::Last => 7,
         }
     }
-    fn decode(word: u32) -> Option<Self> {
+    fn decode(word: &u32) -> Option<Self> {
         match word {
             1 => Some(Self::First),
             4 => Some(Self::Middle),
@@ -503,37 +505,40 @@ fn restricted_domains_reject_imported_gaps_and_algebra_only_selects_members() {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Collision(u32);
-impl IntKey for Collision {
+impl Domain for Collision {}
+impl WordCodec for Collision {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         self.0 & 1
     }
-    fn decode(word: u32) -> Option<Self> {
-        Some(Self(word))
+    fn decode(word: &u32) -> Option<Self> {
+        Some(Self(*word))
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Reverse(u32);
-impl IntKey for Reverse {
+impl Domain for Reverse {}
+impl WordCodec for Reverse {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         u32::MAX - self.0
     }
-    fn decode(word: u32) -> Option<Self> {
-        Some(Self(u32::MAX - word))
+    fn decode(word: &u32) -> Option<Self> {
+        Some(Self(u32::MAX - *word))
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct NonCanonical(u32);
-impl IntKey for NonCanonical {
+impl Domain for NonCanonical {}
+impl WordCodec for NonCanonical {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         self.0
     }
-    fn decode(word: u32) -> Option<Self> {
-        Some(Self(word & !1))
+    fn decode(word: &u32) -> Option<Self> {
+        Some(Self(*word & !1))
     }
 }
 
@@ -565,13 +570,14 @@ thread_local! {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Unstable(u32);
-impl IntKey for Unstable {
+impl Domain for Unstable {}
+impl WordCodec for Unstable {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         self.0
     }
-    fn decode(word: u32) -> Option<Self> {
-        DECODING_DISABLED.with(|disabled| (!disabled.get()).then_some(Self(word)))
+    fn decode(word: &u32) -> Option<Self> {
+        DECODING_DISABLED.with(|disabled| (!disabled.get()).then_some(Self(*word)))
     }
 }
 
@@ -600,13 +606,14 @@ impl Ord for Quirk {
         self.rank().cmp(&other.rank())
     }
 }
-impl IntKey for Quirk {
+impl Domain for Quirk {}
+impl WordCodec for Quirk {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         self.0
     }
-    fn decode(word: u32) -> Option<Self> {
-        match word {
+    fn decode(word: &u32) -> Option<Self> {
+        match *word {
             13 => None,
             21 => Some(Self(22)),
             other => Some(Self(other)),
@@ -626,7 +633,7 @@ fn reference_construction<K: IntKey>(
     if let Some(keys) = keys {
         for (index, &key) in keys.iter().enumerate() {
             let word = key.encode();
-            let decoded = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+            let decoded = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if decoded != key || decoded.cmp(&key) != core::cmp::Ordering::Equal {
                 return Err(IntSetError::CodecRoundTrip { index });
             }
@@ -637,7 +644,7 @@ fn reference_construction<K: IntKey>(
         }
     } else {
         for (index, &word) in codes.iter().enumerate() {
-            let key = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+            let key = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if key.encode() != word {
                 return Err(IntSetError::NonCanonicalCode { index });
             }
@@ -648,7 +655,7 @@ fn reference_construction<K: IntKey>(
     words.dedup();
     let mut previous: Option<K> = None;
     for (index, &word) in words.iter().enumerate() {
-        let key = K::decode(word).ok_or(IntSetError::InvalidCode { index })?;
+        let key = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
         if key.encode() != word {
             return Err(IntSetError::NonCanonicalCode { index });
         }
@@ -839,15 +846,16 @@ fn a_decoder_that_changes_after_construction_causes_a_checked_panic() {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Counted(u32);
-impl IntKey for Counted {
+impl Domain for Counted {}
+impl WordCodec for Counted {
     type Word = u32;
-    fn encode(self) -> u32 {
+    fn encode(&self) -> u32 {
         ENCODE_CALLS.set(ENCODE_CALLS.get() + 1);
         self.0
     }
-    fn decode(word: u32) -> Option<Self> {
+    fn decode(word: &u32) -> Option<Self> {
         DECODE_CALLS.set(DECODE_CALLS.get() + 1);
-        Some(Self(word))
+        Some(Self(*word))
     }
 }
 
@@ -1032,8 +1040,8 @@ proptest! {
     fn signed_encodings_preserve_generated_order(a in any::<i32>(), b in any::<i32>(), c in any::<i64>(), d in any::<i64>()) {
         prop_assert_eq!(a.cmp(&b), a.encode().cmp(&b.encode()));
         prop_assert_eq!(c.cmp(&d), c.encode().cmp(&d.encode()));
-        prop_assert_eq!(i32::decode(a.encode()), Some(a));
-        prop_assert_eq!(i64::decode(c.encode()), Some(c));
+        prop_assert_eq!(i32::decode(&a.encode()), Some(a));
+        prop_assert_eq!(i64::decode(&c.encode()), Some(c));
     }
 
     #[test]
@@ -1395,6 +1403,8 @@ fn narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes() {
         if let Some(set) = eligible(&signed_sizes, policy) {
             assert_members(&set, &signed_sizes);
         }
+        assert!(FrozenIntSet::<bool>::try_from_encoded([2], policy).is_err());
+        assert_members(&checked(&[true, false, true], policy), &[false, true]);
         assert!(FrozenIntSet::<u8>::try_from_encoded([256], policy).is_err());
         assert!(FrozenIntSet::<i8>::try_from_encoded([256], policy).is_err());
         assert!(FrozenIntSet::<u16>::try_from_encoded([65_536], policy).is_err());
@@ -1407,7 +1417,10 @@ fn narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes() {
             [1, 3]
         );
     }
-    assert_eq!(i8::decode(i8::MIN.encode()), Some(i8::MIN));
+    assert_eq!(bool::decode(&false.encode()), Some(false));
+    assert_eq!(bool::decode(&true.encode()), Some(true));
+    assert_eq!(bool::decode(&2), None);
+    assert_eq!(i8::decode(&i8::MIN.encode()), Some(i8::MIN));
     assert!(i8::MIN.encode() < 0_i8.encode() && 0_i8.encode() < i8::MAX.encode());
     assert!(isize::MIN.encode() < 0_isize.encode() && 0_isize.encode() < isize::MAX.encode());
 }

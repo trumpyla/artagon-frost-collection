@@ -19,30 +19,32 @@ mutable wrapper is introduced.
 ## Public type and encoding contracts
 
 ```rust
-pub trait IntKey: Copy + Ord {
-    type Word: IntWord;
-    fn encode(self) -> Self::Word;
-    fn decode(word: Self::Word) -> Option<Self>;
-}
+pub trait IntKey: WordCodec<Word: IntWord> + Copy {}
+impl<K> IntKey for K where K: WordCodec<Word: IntWord> + Copy {}
 ```
 
-`IntWord` is sealed to u32 and u64. Its private storage supertrait associates
-each width with its backend and iterator implementations. A narrow documented
-`private_bounds` allowance marks this sealing boundary. Applications implement
-the safe `IntKey` trait and select a primitive word; they do not implement
-backend machinery or name private representation types.
+`IntKey` is blanket-implemented over `frost::domain::WordCodec` for every `Copy`
+key whose canonical word implements `IntWord`. `IntWord` extends
+`frost::domain::IntWord` and is sealed to `u32` and `u64`. Its private storage
+supertrait associates each width with its backend and iterator implementations.
+A narrow documented `private_bounds` allowance marks this sealing boundary.
+Applications implement the safe `Domain` and `WordCodec` traits (or use
+`newtype_codec!`, `newtype_domain!`, or `bounded_domain!`) and select `u32` or
+`u64`; they never implement `IntKey` manually (`E0119`) or name private
+representation types.
 
 Names follow the existing crate vocabulary: `FrozenIntSet` names the immutable
-profile, `IntKey` names the logical codec, and `IntWord` names its supported
-primitive storage width. `IntSetPolicy` chooses construction or an explicit
-operation result; `IntSetLimits` records the retained Dense and Roaring limits.
-`IntSetBackend` describes the requested candidate and `IntSetRepr` reports the
-observed representation. Backend implementations remain private. These names
-avoid exposing a second generic parameter or inventing a mutable family for an
-input staging vector.
+profile, `IntKey` names the blanket encoded integer-key bound, and `IntWord`
+names its supported primitive storage width. `IntSetPolicy` chooses construction
+or an explicit operation result; `IntSetLimits` records the retained Dense and
+Roaring limits. `IntSetBackend` describes the requested candidate and
+`IntSetRepr` reports the observed representation. Backend implementations remain
+private. These names avoid exposing a second generic parameter or inventing a
+mutable family for an input staging vector.
 
 | Logical type | Word | Encoding |
 | --- | --- | --- |
+| bool | u32 | `false => 0`, `true => 1`; decoding rejects `>= 2` |
 | u8 / u16 | u32 | Widen value; decoding checks the original width |
 | i8 / i16 | u32 | Flip the sign bit at the original width, then widen; checked decoding |
 | u32 | u32 | Identity |
@@ -54,7 +56,8 @@ input staging vector.
 | char | u32 | Unicode scalar value; reject surrogate and out-of-range codes |
 | NonZeroU8 / NonZeroU16 / NonZeroU32 | u32 | Extract value; checked width and nonzero decoding |
 | NonZeroU64 | u64 | Extract value; checked nonzero decoding |
-| Application newtype | Associated u32 or u64 | Application-defined canonical codec |
+| NonZeroI8..=NonZeroI64, Ipv4Addr, NotNanF32, NotNanF64, temporal `u32`/`u64` carriers | u32 / u64 | Inherited automatically from `frost::domain::WordCodec` |
+| Application newtype | Associated u32 or u64 | Application-defined `Domain` + `WordCodec` (or `newtype_codec!`) |
 
 The signed mapping is a bijection that preserves numerical ordering. It maps
 the signed minimum to zero, negative one immediately below the sign-bit boundary,
@@ -64,15 +67,18 @@ changes ordering coordinates; it does not by itself compress anything.
 An application can preserve its domain in signatures:
 
 ```rust
-use frost::integer::{FrozenIntSet, IntKey};
+use frost::domain::{Domain, WordCodec};
+use frost::integer::FrozenIntSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct UserId(u64);
 
-impl IntKey for UserId {
+impl Domain for UserId {}
+
+impl WordCodec for UserId {
     type Word = u64;
-    fn encode(self) -> u64 { self.0 }
-    fn decode(word: u64) -> Option<Self> { Some(Self(word)) }
+    fn encode(&self) -> u64 { self.0 }
+    fn decode(word: &u64) -> Option<Self> { Some(Self(*word)) }
 }
 
 let users: FrozenIntSet<UserId> = [UserId(9), UserId(2)].into_iter().collect();

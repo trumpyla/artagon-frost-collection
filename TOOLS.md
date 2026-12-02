@@ -40,8 +40,12 @@ remain separate from `make check` and `make verify`.
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
 `crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The
 isolated `crates/frost-buf/verification/kani`,
-`crates/frost-collections-concurrent/verification/loom`,
-`crates/frost-collections-core/verification/kani`, and
+`crates/frost-domain/verification/kani`,
+`crates/frost-stored/verification/kani`,
+`crates/frost-adapters/verification/kani`,
+`crates/frost-concurrent/verification/loom`,
+`crates/frost-integer/fuzz`,
+`crates/frost-collections/verification/domain-downstream`, and
 `crates/frost-collections/verification/int-key-downstream` packages need
 separate attention when their included production sources or dependency
 contracts change.
@@ -190,7 +194,7 @@ collections:
       docs/design/algebra: Formal collection algebra specifications, value domains, rewrite contracts, and proof obligations.
       docs/maintainers: Maintainer workflow, implementation contracts, testing, benchmarks, build cache, and release rules.
       docs/research: Curated active research prompts, templates, cited reports, and sources.
-      crates: Per-crate READMEs, changelogs, and design docs (domain, buf, core, integer, concurrent, interval, facade, test-support).
+      crates: Per-crate READMEs, changelogs, and design docs (domain, buf, core, stored, adapters, integer, concurrent, interval, facade, test-support).
 ```
 
 Refresh and query read-only:
@@ -254,8 +258,8 @@ refused, so a stale edit cannot land.
 
 ```sh
 hashline --version
-hashline read crates/frost-collections-core/src/plan.rs
-hashline patch --dry-run crates/frost-collections-core/src/plan.rs 'SWAP 12:9f:
+hashline read crates/frost-core/src/plan.rs
+hashline patch --dry-run crates/frost-core/src/plan.rs 'SWAP 12:9f:
 +    let limit = 40;'
 hashline guide
 ```

@@ -1,22 +1,25 @@
-//! Value domains with order-preserving encodings, and interval sets and maps
-//! over them. The base trait is [`Domain`].
+//! Interval sets and maps over unified [`frost_domain`] value domains.
+//!
+//! All domain traits, seals, built-in carriers, temporal codecs, canonical cuts,
+//! intervals, Allen relations, and hygienic macros live in Tier 0 `frost-domain`
+//! and are re-exported here for callers using `frost::interval`.
 //!
 //! Three ideas carry the design:
 //!
-//! 1. **The domain is the type.** A value type declares its extrema, density,
-//!    and encoding as associated items. Collections hold no domain data.
-//! 2. **Collections work on words.** Every ordered domain has an order-preserving
-//!    encoding into a word type (`u64` for `i64`, `NotNanF64`, a newtype of
-//!    `u64`, ...). The crate-private set and map kernels see sorted words only,
-//!    so all domains with the same word share one copy of the kernel code.
-//! 3. **Capabilities are traits.** `count()` needs [`Ranked`]; member
-//!    iteration needs [`DiscreteDomain`]. The cost of a method is known from
-//!    its bounds.
-//!
-//! The design record is `docs/design/proposals/frozen-box.md` in the repository.
+//! 1. **The domain is the type.** A value type declares its topology, extrema,
+//!    and encoding via `frost-domain` traits. Collections hold no domain data.
+//! 2. **Collections work on words.** Every [`IntervalKey`] has an
+//!    order-preserving [`WordCodec`] into a word type (`u64` for `i64`,
+//!    `NotNanF64`, a newtype of `u64`, ...). The crate-private set and map
+//!    kernels see sorted words only, with zero side bits for `Discrete` and
+//!    `Covered` topologies.
+//! 3. **Capabilities are traits.** `checked_count()` needs [`Ranked`];
+//!    infallible `count()` needs [`BoundedCardinality`]; member iteration needs
+//!    [`DiscreteDomain`] + [`BoundedDomain`]; extensional equality and subset
+//!    checks need [`ExtensionalDomain`].
 //!
 //! ```
-//! use frost_interval::{FrozenIntervalSet, Interval, OrderedDomainExt, Cut};
+//! use frost_interval::{Cut, FrozenIntervalSet, Interval, OrderedDomainExt};
 //! let q: FrozenIntervalSet<u8> = FrozenIntervalSet::of(1..=3);
 //! // Complement stays inside the domain of the type, 0..=255.
 //! assert_eq!(q.complement().closed_intervals(), vec![(0, 0), (4, 255)]);
@@ -34,7 +37,7 @@
 //! use frost_interval::*;
 //! #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 //! struct UserId(u64);
-//! newtype_domain!(UserId(u64): discrete, cover_preserving);
+//! newtype_domain!(UserId(u64));
 //! let users: FrozenIntervalSet<UserId> = FrozenIntervalSet::of(UserId(10)..);
 //! let numbers: FrozenIntervalSet<u64> = FrozenIntervalSet::of(10..);
 //! let _ = users.union(&numbers);
@@ -50,8 +53,8 @@
 //! let _ = Color::closed(Color::Red, Color::Blue);
 //! ```
 //!
-//! A discrete domain cannot forget `succ`: `Density = Discrete` requires a
-//! `DiscreteDomain` impl.
+//! A discrete domain cannot forget `DiscreteDomain`: `Density = Discrete`
+//! requires `DiscreteDomain` via compiler-sealed `DensityFor<Self>`:
 //!
 //! ```compile_fail,E0277
 //! use frost_interval::*;
@@ -60,12 +63,13 @@
 //! impl Domain for Forgot {}
 //! impl OrderedDomain for Forgot {
 //!     type Density = Discrete;
-//!     identity_encoding!();
+//!     type Lower = NoLeast;
+//!     type Upper = NoGreatest;
 //! }
 //! ```
 //!
-//! Counting needs a rank. A discrete domain without one has no `count()`,
-//! so no call can walk every member by accident:
+//! Infallible `count()` requires [`BoundedCardinality`] (`CARDINALITY <= u128::MAX`);
+//! `i128` has `2^128` values so it offers `checked_count()` and rejects `count()`:
 //!
 //! ```compile_fail,E0599
 //! use frost_interval::FrozenIntervalSet;
@@ -73,24 +77,69 @@
 //! let _ = s.count();
 //! ```
 //!
-//! A member query on a domain with a missing extremum fails at build time:
+//! A member query on a domain with a missing extremum fails at type-check time:
 //!
-//! ```compile_fail,E0080
+//! ```compile_fail,E0599
 //! use frost_interval::*;
 //! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 //! struct NoMax(u32);
 //! impl Domain for NoMax {}
-//! impl OrderedDomain for NoMax {
-//!     type Density = Discrete;
-//!     const MIN: Option<Self> = Some(NoMax(0));
+//! impl WordCodec for NoMax {
 //!     identity_encoding!();
 //! }
-//! impl DiscreteDomain for NoMax {
+//! impl OrderedDomain for NoMax {
+//!     type Density = Discrete;
+//!     type Lower = Least;
+//!     type Upper = NoGreatest;
+//! }
+//! impl CoveredDomain for NoMax {
 //!     fn succ(&self) -> Option<Self> { self.0.checked_add(1).map(NoMax) }
+//! }
+//! impl DiscreteDomain for NoMax {
 //!     fn pred(&self) -> Option<Self> { self.0.checked_sub(1).map(NoMax) }
+//! }
+//! impl LowerBounded for NoMax {
+//!     fn least() -> Self { NoMax(0) }
 //! }
 //! let s: FrozenIntervalSet<NoMax> = FrozenIntervalSet::of(NoMax(5)..);
 //! let _ = s.closed_intervals();
+//! ```
+//!
+//! `Continuum` domains (`SystemTime`, `Instant`) reject extensional equality
+//! (`E0369`) and subset checks (`E0277`) on `FrozenIntervalSet`:
+//!
+//! ```compile_fail,E0369
+//! # #[cfg(feature = "std")]
+//! # {
+//! use frost_interval::FrozenIntervalSet;
+//! use std::time::SystemTime;
+//! let t = SystemTime::UNIX_EPOCH;
+//! let a: FrozenIntervalSet<SystemTime> = FrozenIntervalSet::of(t..=t);
+//! let _ = a == a;
+//! # }
+//! # #[cfg(not(feature = "std"))]
+//! # {
+//! #   struct NoEq;
+//! #   let _ = NoEq == NoEq;
+//! # }
+//! ```
+//!
+//! ```compile_fail,E0277
+//! # #[cfg(feature = "std")]
+//! # {
+//! use frost_interval::FrozenIntervalSet;
+//! use std::time::SystemTime;
+//! let t = SystemTime::UNIX_EPOCH;
+//! let a: FrozenIntervalSet<SystemTime> = FrozenIntervalSet::of(t..=t);
+//! let _ = a.is_subset(&a);
+//! # }
+//! # #[cfg(not(feature = "std"))]
+//! # {
+//! #   fn need_ext<T: frost_interval::ExtensionalDomain>() {}
+//! #   need_ext::<u8>();
+//! #   struct NotExt;
+//! #   need_ext::<NotExt>();
+//! # }
 //! ```
 //!
 //! Internal storage kernels and the mutable boundary tree stay private to this
@@ -111,36 +160,44 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
-pub mod cut;
+pub mod backend {
+    //! Optional temporal backend re-exports from `frost-domain`.
+    #[cfg(feature = "jiff-0_2")]
+    pub use frost_domain::backend::jiff;
+    #[cfg(feature = "time-0_3")]
+    pub use frost_domain::backend::time;
+}
+
 pub mod domain;
-#[cfg(feature = "jiff-0_2")]
-mod ext_jiff;
-#[cfg(feature = "time-0_3")]
-mod ext_time;
-pub mod finite;
-pub mod float;
-pub mod interval;
 pub mod interval_set;
 pub(crate) mod kernel;
 pub mod map;
-pub mod order;
 pub mod region;
 pub mod set;
-mod std_domains;
-mod temporal;
 pub(crate) mod tree;
 
-pub use cut::Cut;
-pub use domain::{
-    BoundedLattice, CoverPreserving, CyclicDomain, Dense, Density, Discrete, DiscreteDomain,
-    Domain, Extrema, FiniteDomain, Lattice, MachineWord, OrderedDomain, OrderedDomainExt, Poset,
-    PrefixDomain, Ranked,
+#[cfg(feature = "std")]
+pub use frost_domain::EpochNanosError;
+pub use frost_domain::{
+    Above64, AffineDomain, Below64, BoundedCardinality, BoundedDomain, BoundedLattice, ByBounds,
+    ByEndpointBounds, CardClass, Continuum, CoverPreserving, Covered, CoveredDomain, Cut,
+    CyclicDomain, Dense, DenseDomain, Density, DensityFor, Discrete, DiscreteDomain, Domain,
+    DomainEndpoint, DomainQuery, EpochNanos, Exact64, Extensional, ExtensionalDomain, FiniteDomain,
+    FullU128, Greatest, IntWord, Interval, IntervalKey, IntoInterval, Lattice, Least, Lex,
+    LowerBounded, LowerEnd, MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast,
+    NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint, OrderedRange,
+    OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain, ProductCardSpec,
+    ProductRankSpec, ProductTable, QueryRange, Ranked, Relation, RelationSet, RelationSetIter,
+    ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded, UpperEnd, WordCodec, allen,
+    bounded_domain, by_bounds, by_endpoint_bounds, cut, duration_from_u128_nanos, float,
+    identity_encoding, interval, lex, macros, newtype_codec, newtype_domain, query, scoped,
+    temporal,
 };
-pub use finite::FiniteSet;
-pub use float::{NanError, NotNanF32, NotNanF64};
-pub use interval::{Interval, IntoInterval};
+
 pub use interval_set::IntervalSet;
 pub use map::FrozenIntervalMap;
-pub use order::DownSet;
-pub use region::{BooleanRegion, Convex, CyclicInterval, LatticeInterval, ProductRegion, Region};
+pub use region::{
+    BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, DownSet, FiniteSet, LatticeInterval,
+    ProductRegion, Region, UpSet,
+};
 pub use set::FrozenIntervalSet;

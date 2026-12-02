@@ -4,6 +4,17 @@ Changes to this package.
 
 ## Unreleased
 
+- Adapted `frost-interval` onto unified Tier 0 `frost-domain` (`T15`): deleted
+  the 9 duplicate domain, cut, float, finite, order, interval, and temporal
+  modules; wired `frost-domain` and `frost-core` (`alloc`, `domain`) workspace
+  dependencies and forwarded `std`/`jiff-0_2`/`time-0_3` cleanly; gated
+  extensional set equality and subset/disjoint predicates on
+  `ExtensionalDomain` (preserving constructible `Continuum` intervals and sets
+  for `SystemTime`/`Instant`); separated `checked_count()` (`Ranked`) from
+  infallible `count()` (`BoundedCardinality`); and unified `RawBoundaries` over
+  `Density::__Slot` so `Discrete`/`Covered` sets and maps carry zero side-bit
+  overhead while preserving all existing tests, `Direct` proptest replay,
+  unwind sweeps, and baseline catalog IDs.
 - Created from the prototype `frost-domain-proto` 0.7.0 (design record
   revision 8, `docs/design/proposals/frozen-box.md`).
 - Features `jiff` and `time` are now `jiff-0_2` and `time-0_3` (`chrono-0_4` was

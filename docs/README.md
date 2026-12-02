@@ -110,12 +110,13 @@ supplied attachments are archived in git history.
 | [Contributor guide](../CONTRIBUTING.md) | How to make and verify changes | Current |
 
 Planned work is tracked with the Beads issue tracker: reorganization epic
-`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14; standards epic
+`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14 and `frost-r0a`
+(`int-set` Roaring gate) closed under `Layout F1a` Phase `E1`; standards epic
 `frost-wou` remains in progress for adoption tasks `frost-wou.6`–`.10`; open
-follow-ups are `frost-adp` (adaptive-package decision), `frost-r0a` (`int-set`
-Roaring gate), `frost-k4n` (two non-finishing Kani harnesses), `frost-m8d`
-(eight uncaught mutants in `plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus
-run), and `frost-c7b` (workspace exact-ratchet coverage baseline). Tracker
+follow-ups are `frost-adp` (adaptive-package decision), `frost-k4n` (two
+non-finishing Kani harnesses), `frost-m8d` (eight uncaught mutants in
+`plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus run), and `frost-c7b`
+(workspace exact-ratchet coverage baseline). Tracker
 state lives under `.beads/`. The configuration and JSONL export are the
 portable records; the SQLite database files there are local and ignored by Git.
 Open research questions are tracked in the [research index](research/README.md) and focused prompts under `docs/research/prompts/`.

@@ -22,6 +22,9 @@ pub use frost_core::{
     TryFreezeWith, plan, read, write,
 };
 
+#[doc(no_inline)]
+pub use frost_domain as domain;
+
 #[cfg(feature = "int-set")]
 pub mod integer;
 

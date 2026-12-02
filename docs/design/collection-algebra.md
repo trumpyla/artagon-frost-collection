@@ -40,8 +40,11 @@ for map restriction. Neither spelling renames an existing public method.
 ## Package layout and naming
 
 Frost is a Cargo workspace. Users depend on `frost-collections`, imported as
-`frost`, which re-exports the internal packages `frost-collections-core`,
-`-integer` and `-concurrent` ([crate split plan](crate-split-plan.md)). Frost1
+`frost`, which re-exports the internal `Layout F1a` packages (`frost-domain`,
+`frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
+`frost-concurrent`, and `frost-interval`, with inline raw storage isolated in
+`frost-buf`; see [decisions](decisions.md), [CRATES.md](../../CRATES.md), and
+the historical [crate split plan](crate-split-plan.md)). Frost1
 assumed a different `crates/frost-*` split with a `frost-api` facade and
 packages per algebra; that crate list was not adopted. A new package for a
 proposed family needs its own design record. See

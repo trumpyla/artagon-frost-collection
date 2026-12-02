@@ -178,6 +178,11 @@ pub trait Density: sealed::Density + 'static {
     /// Whether canonical cuts require a `Below`/`Above` side bit (`true` for
     /// [`Dense`] and [`Continuum`]; `false` for [`Discrete`] and [`Covered`]).
     const USES_SIDE_BITS: bool;
+
+    /// Internal zero-cost storage slot selector (`NoSideSlot` for zero-side-bit
+    /// topologies, `WithSideSlot<T>` for side-bit topologies).
+    #[doc(hidden)]
+    type __Slot<T: Clone + Debug + PartialEq + Eq + PartialOrd + Ord + Default>: crate::__private::SideSlot<T>;
 }
 
 /// Discrete topology: every non-maximal value has a unique `succ`, and every
@@ -205,21 +210,29 @@ pub enum Continuum {}
 impl sealed::Density for Discrete {}
 impl Density for Discrete {
     const USES_SIDE_BITS: bool = false;
+    type __Slot<T: Clone + Debug + PartialEq + Eq + PartialOrd + Ord + Default> =
+        crate::__private::NoSideSlot;
 }
 
 impl sealed::Density for Covered {}
 impl Density for Covered {
     const USES_SIDE_BITS: bool = false;
+    type __Slot<T: Clone + Debug + PartialEq + Eq + PartialOrd + Ord + Default> =
+        crate::__private::NoSideSlot;
 }
 
 impl sealed::Density for Dense {}
 impl Density for Dense {
     const USES_SIDE_BITS: bool = true;
+    type __Slot<T: Clone + Debug + PartialEq + Eq + PartialOrd + Ord + Default> =
+        crate::__private::WithSideSlot<T>;
 }
 
 impl sealed::Density for Continuum {}
 impl Density for Continuum {
     const USES_SIDE_BITS: bool = true;
+    type __Slot<T: Clone + Debug + PartialEq + Eq + PartialOrd + Ord + Default> =
+        crate::__private::WithSideSlot<T>;
 }
 
 /// Sealed marker satisfied by extensional topologies ([`Discrete`],

@@ -25,3 +25,7 @@ Changes to this package. Repository-wide entries live in the
   non-wrapping `Duration::MAX` `AffineDomain` bounds, split `temporal_jiff` and
   `temporal_time` test targets, and straight-line `#![forbid(unsafe_code)]`
   `verification/kani/` proof helpers (`T14`).
+- Added `#[doc(hidden)]` pure-`core` `Density::__Slot` (`NoSideSlot` /
+  `WithSideSlot`) storage hook so `frost-interval` achieves zero-overhead
+  side-bit elision on `Discrete` and `Covered` domains with only `V: IntervalKey`
+  (`T15`).

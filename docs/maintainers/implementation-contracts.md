@@ -38,22 +38,28 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   packages follow [design decisions](../design/decisions.md) (`Layout F1a` ADR)
   and the [crate split plan](../design/crate-split-plan.md); do not add a
   package without a design record. `crates/frost-collections` is the facade: it
-  holds re-exports, feature forwarding, crate documentation and the examples.
-  Tier 0 `crates/frost-domain` holds value domains and codecs; Tier 0
+  holds re-exports, feature forwarding, crate documentation, cross-crate tests
+  and benches, and the examples. Tier 0 `crates/frost-domain` holds value
+  domains, word codecs, canonical cuts, intervals, and temporal codecs
+  (`#![no_std]`, zero-`alloc` default, `#![forbid(unsafe_code)]`); Tier 0
   `crates/frost-buf` isolates `unsafe` inline buffer storage (`src/buf.rs`).
-  `crates/frost-collections-core/src/family` owns ordinary mutable/frozen pairs;
-  `crates/frost-collections-core/src/adaptive` owns explicit policies; `crates/frost-collections-core/src/backends` and `crates/frost-collections-core/src/adapters` supply
-  optional integrations. `crates/frost-collections-concurrent/src/concurrent` separates live guarded access from
-  whole-value snapshot publication.
-  `crates/frost-collections-integer/src/integer` owns the typed encoded set profile, including its codec, policy,
-  and private storage; ordinary family identities do not depend on it.
-  `crates/frost-interval` owns interval sets and maps, and dev-only
-  `crates/frost-test-support` holds shared workload factories and benchmark
-  helpers.
+  Tier 1 `crates/frost-core` (`#![forbid(unsafe_code)]`, zero 3p collection
+  deps) owns capability traits, freeze plans (`Retain`, `Shrink`, `ExactLen`),
+  `Frozen<B>`, workspace seals (`Eligible`, `SnapshotValue`, etc.), and stdlib
+  backends. Tier 2 `crates/frost-stored` owns ordinary mutable/frozen families,
+  adaptive profiles, and `Compact`/`Sorted`; `crates/frost-adapters` provides
+  safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers
+  for the ten non-concurrent third-party crates; `crates/frost-concurrent`
+  (`frost-core` sole workspace normal dep) separates live guarded access from
+  whole-value snapshot publication; `crates/frost-integer` owns the typed
+  encoded set profile (`int-set`), blanket `IntKey`, policy, and private
+  storage; `crates/frost-interval` owns interval sets and maps over
+  `frost-domain`; and dev-only `crates/frost-test-support` holds shared
+  workload factories and benchmark helpers.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
   not instructions. Verification harnesses live in `crates/*/tests/`,
-  `crates/*/verification/`, `crates/frost-collections-integer/fuzz/`, and root
+  `crates/*/verification/`, `crates/frost-integer/fuzz/`, and root
   `verification/`.
 - Optional verification packages are isolated from the library dependency
   graph. Do not add model-checking tools to normal builds or to core-only users.
@@ -99,9 +105,12 @@ An empty search or graph result alone never proves a symbol is unused.
 - No manual Send/Sync implementations or new unsafe blocks without a written
   invariant and a focused ownership review. Unsafe is confined to
   `crates/frost-buf/src/buf.rs`; retain its safety comments and Miri coverage.
-- The `integer` profile uses a safe extensible `IntKey` codec and sealed unsigned
-  widths. Codec laws never justify unsafe access. Preserve canonical codes,
-  checked imports, logical-domain type separation, and by-value traversal.
+- The `integer` profile uses a safe blanket `IntKey: WordCodec<Word: IntWord> + Copy`
+  bound over Tier 0 `frost-domain` and sealed unsigned widths (`u32`/`u64`,
+  mapping `usize`/`isize` deterministically to `u64` across target pointer
+  widths, with `bool` supplied by `frost-domain`). Codec laws never justify
+  unsafe access. Preserve canonical codes, checked imports, logical-domain type
+  separation, and by-value traversal.
   Dense offsets use absolute aligned coordinates; span arithmetic uses `u128`.
   Count queries and materialized algebra must not decode every member. The
   complete `int-set` feature has fixed Sorted, Dense, Roaring, and Chunked

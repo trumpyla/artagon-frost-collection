@@ -191,6 +191,10 @@ dependencies = [
 [[package]]
 name = "frost-interval"
 version = "0.4.0"
+dependencies = [
+ "frost-core",
+ "frost-domain",
+]
 
 [[package]]
 name = "frost-stored"

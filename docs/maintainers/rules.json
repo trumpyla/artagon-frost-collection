@@ -32,7 +32,7 @@
   ],
   "non_goals": [
     "no unapproved package addition or split",
-    "no new public production types",
+    "no undocumented public API break without design record, changelog, rustdoc, and catalog updates",
     "no automatic publication",
     "no replacement verification dispatcher"
   ]

@@ -2,7 +2,7 @@
 paths:
   - "crates/frost-buf/src/**/*.rs"
   - "crates/frost-buf/tests/**/*.rs"
-  - "crates/frost-collections-core/tests/inline_safety.rs"
+  - "crates/frost-stored/tests/inline_safety.rs"
 ---
 
 All unsafe code in this repository is in

@@ -17,7 +17,9 @@ use support::laws;
 
 mod time_domains {
     use super::*;
-    use time::{Date, Duration, Month, PrimitiveDateTime, Time, UtcDateTime};
+    use frost_interval::backend::time::{
+        Date, Duration, Month, PrimitiveDateTime, Time, UtcDateTime,
+    };
 
     #[test]
     fn date_exhaustive_walk() {

@@ -5,15 +5,17 @@
 use core::fmt::Debug;
 use frost_interval::cut::Cut;
 use frost_interval::domain::{
-    CoverPreserving, DiscreteDomain, Extrema, FiniteDomain, Lattice, MachineWord, OrderedDomain,
-    OrderedDomainExt, Poset, Ranked,
+    BoundedDomain, CoverPreserving, DensityFor, DiscreteDomain, FiniteDomain, IntervalKey, Lattice,
+    LowerEnd, MachineWord, OrderedDomainExt, Poset, Ranked, UpperEnd,
 };
 use frost_interval::interval::Interval;
 use frost_interval::region::{BooleanRegion, Convex, Region};
 
 /// Order, extrema, the encoding, canonical cuts, and interval membership
 /// over `samples`.
-pub fn check_ordered<V: OrderedDomain + Debug>(samples: &[V]) {
+pub fn check_ordered<V: IntervalKey + Debug>(samples: &[V]) {
+    let min = <V::Lower as LowerEnd<V>>::least();
+    let max = <V::Upper as UpperEnd<V>>::greatest();
     for v in samples {
         let word = v.encode();
         assert_eq!(
@@ -36,13 +38,13 @@ pub fn check_ordered<V: OrderedDomain + Debug>(samples: &[V]) {
                 "encoding order of {v:?} and {w:?}"
             );
         }
-        if let Some(m) = V::MIN {
-            assert!(m <= *v, "MIN law: {v:?} is below MIN {m:?}");
+        if let Some(m) = &min {
+            assert!(m <= v, "MIN law: {v:?} is below MIN {m:?}");
         }
-        if let Some(m) = V::MAX {
-            assert!(*v <= m, "MAX law: {v:?} is above MAX {m:?}");
+        if let Some(m) = &max {
+            assert!(v <= m, "MAX law: {v:?} is above MAX {m:?}");
         }
-        if let Some(c) = v.upper_cover() {
+        if let Some(c) = <V::Density as DensityFor<V>>::upper_cover(v) {
             assert!(*v < c, "upper_cover law: {c:?} is not above {v:?}");
             for w in samples {
                 assert!(
@@ -52,31 +54,31 @@ pub fn check_ordered<V: OrderedDomain + Debug>(samples: &[V]) {
             }
         }
         for c in [Cut::Below(v.clone()), Cut::Above(v.clone())] {
-            let k = c.clone().canonical();
+            let k = c.clone().canonicalize();
             assert_eq!(
-                k.clone().canonical(),
+                k.clone().canonicalize(),
                 k,
-                "canonical is not idempotent for {c:?}"
+                "canonicalize is not idempotent for {c:?}"
             );
             // A canonical cut keeps the position: the same samples lie below it.
             for x in samples {
                 assert_eq!(
                     c.le_below(x),
                     k.le_below(x),
-                    "canonical moved {c:?} across {x:?}"
+                    "canonicalize moved {c:?} across {x:?}"
                 );
             }
         }
     }
     assert_eq!(
-        V::min_cut().canonical(),
-        Cut::BelowAll,
-        "min_cut must canonicalize to BelowAll"
+        V::min_cut().canonicalize(),
+        Cut::Bottom,
+        "min_cut must canonicalize to Bottom"
     );
     assert_eq!(
-        V::max_cut().canonical(),
-        Cut::AboveAll,
-        "max_cut must canonicalize to AboveAll"
+        V::max_cut().canonicalize(),
+        Cut::Top,
+        "max_cut must canonicalize to Top"
     );
     for a in samples {
         for b in samples {
@@ -103,12 +105,14 @@ pub fn check_ordered<V: OrderedDomain + Debug>(samples: &[V]) {
 
 /// `succ`/`pred` laws over `samples`.
 pub fn check_discrete<V: DiscreteDomain + Debug>(samples: &[V]) {
+    let min = <V::Lower as LowerEnd<V>>::least();
+    let max = <V::Upper as UpperEnd<V>>::greatest();
     for v in samples {
         match v.succ() {
             Some(s) => {
                 assert!(s > *v, "succ law: succ({v:?}) = {s:?} is not greater");
                 assert_eq!(s.pred().as_ref(), Some(v), "pred(succ({v:?})) != {v:?}");
-                assert_ne!(V::MAX.as_ref(), Some(v), "succ(MAX) must be None");
+                assert_ne!(max.as_ref(), Some(v), "succ(MAX) must be None");
                 for x in samples {
                     assert!(
                         !(v < x && *x < s),
@@ -117,7 +121,7 @@ pub fn check_discrete<V: DiscreteDomain + Debug>(samples: &[V]) {
                 }
             }
             None => assert_eq!(
-                V::MAX.as_ref(),
+                max.as_ref(),
                 Some(v),
                 "succ({v:?}) is None but {v:?} is not MAX"
             ),
@@ -126,10 +130,10 @@ pub fn check_discrete<V: DiscreteDomain + Debug>(samples: &[V]) {
             Some(p) => {
                 assert!(p < *v, "pred law: pred({v:?}) = {p:?} is not less");
                 assert_eq!(p.succ().as_ref(), Some(v), "succ(pred({v:?})) != {v:?}");
-                assert_ne!(V::MIN.as_ref(), Some(v), "pred(MIN) must be None");
+                assert_ne!(min.as_ref(), Some(v), "pred(MIN) must be None");
             }
             None => assert_eq!(
-                V::MIN.as_ref(),
+                min.as_ref(),
                 Some(v),
                 "pred({v:?}) is None but {v:?} is not MIN"
             ),
@@ -143,9 +147,10 @@ pub fn check_discrete<V: DiscreteDomain + Debug>(samples: &[V]) {
 /// (they must encode no value). Returns the last value and the number visited.
 pub fn check_walk<V>(start: V, steps: usize) -> (V, usize)
 where
-    V: DiscreteDomain + Copy + Debug,
+    V: DiscreteDomain + IntervalKey + Copy + Debug,
     V::Word: MachineWord,
 {
+    let max = <V::Upper as UpperEnd<V>>::greatest();
     let mut prev = start;
     assert_eq!(
         V::decode(&prev.encode()),
@@ -157,7 +162,7 @@ where
         let Some(v) = prev.succ() else {
             assert_eq!(
                 Some(prev),
-                V::MAX,
+                max,
                 "succ({prev:?}) is None but {prev:?} is not MAX"
             );
             break;
@@ -188,14 +193,14 @@ where
     (prev, count)
 }
 
-/// Walks the whole domain from `MIN` (at most `limit` values) with
+/// Walks the whole domain from `least()` (at most `limit` values) with
 /// [`check_walk`], and checks both ends. Returns the number of values.
 pub fn check_exhaustive<V>(limit: usize) -> usize
 where
-    V: DiscreteDomain + Copy + Debug,
+    V: DiscreteDomain + BoundedDomain + IntervalKey + Copy + Debug,
     V::Word: MachineWord,
 {
-    let (min, max) = (Extrema::<V>::MIN, Extrema::<V>::MAX);
+    let (min, max) = (V::least(), V::greatest());
     assert_eq!(min.pred(), None, "pred(MIN) must be None");
     assert_eq!(max.succ(), None, "succ(MAX) must be None");
     let (last, count) = check_walk(min, limit);
@@ -205,10 +210,10 @@ where
 }
 
 /// `check_ordered` and `check_discrete` on the samples, plus a walk of
-/// `2 * steps` values around `MIN`, `MAX`, and each sample.
+/// `2 * steps` values around `least()`, `greatest()`, and each sample.
 pub fn check_sampled<V>(samples: &[V], steps: usize)
 where
-    V: DiscreteDomain + Copy + Debug,
+    V: DiscreteDomain + BoundedDomain + IntervalKey + Copy + Debug,
     V::Word: MachineWord,
 {
     check_ordered(samples);
@@ -218,10 +223,12 @@ where
     }
 }
 
-fn walk_starts<V: DiscreteDomain + Copy>(samples: &[V], steps: usize) -> Vec<V> {
+fn walk_starts<V: DiscreteDomain + BoundedDomain + Copy>(samples: &[V], steps: usize) -> Vec<V> {
+    let min = V::least();
+    let max = V::greatest();
     samples
         .iter()
-        .chain([&Extrema::<V>::MIN, &Extrema::<V>::MAX])
+        .chain([&min, &max])
         .map(|&s| {
             (0..steps)
                 .try_fold(s, |v, _| v.pred().ok_or(v))
@@ -249,10 +256,10 @@ where
     }
 }
 
-/// The laws of [`Ranked`]: `rank(MIN) == 0` and `rank(succ v) == rank(v) + 1`,
+/// The laws of [`Ranked`]: `rank(least()) == 0` and `rank(succ v) == rank(v) + 1`,
 /// for `steps` values from `start`.
 pub fn check_ranked<V: Ranked + Debug>(start: V, steps: usize) {
-    assert_eq!(Extrema::<V>::MIN.rank(), 0, "rank(MIN) must be 0");
+    assert_eq!(V::least().rank(), 0, "rank(MIN) must be 0");
     let mut prev = start;
     for _ in 0..steps {
         let Some(v) = prev.succ() else { break };
@@ -269,7 +276,7 @@ pub fn check_ranked<V: Ranked + Debug>(start: V, steps: usize) {
 /// samples and both ends.
 pub fn check_cover_preserving_sampled<V>(samples: &[V], steps: usize)
 where
-    V: CoverPreserving + Debug,
+    V: CoverPreserving + Ranked + Debug,
     V::Word: MachineWord,
 {
     check_sampled(samples, steps);
@@ -283,13 +290,13 @@ where
 /// whole domain. Returns the number of values.
 pub fn check_cover_preserving_exhaustive<V>(limit: usize) -> usize
 where
-    V: CoverPreserving + Debug,
+    V: CoverPreserving + Ranked + Debug,
     V::Word: MachineWord,
 {
     let count = check_exhaustive::<V>(limit);
-    check_cover_preserving(Extrema::<V>::MIN, limit);
-    check_ranked(Extrema::<V>::MIN, limit);
-    let span = Extrema::<V>::MAX.encode().to_u128() - Extrema::<V>::MIN.encode().to_u128() + 1;
+    check_cover_preserving(V::least(), limit);
+    check_ranked(V::least(), limit);
+    let span = V::greatest().encode().to_u128() - V::least().encode().to_u128() + 1;
     assert_eq!(
         span, count as u128,
         "the words of the domain are not an interval"

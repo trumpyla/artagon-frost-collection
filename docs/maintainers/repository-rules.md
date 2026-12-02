@@ -14,9 +14,9 @@ or the preserved [implementation contracts](implementation-contracts.md).
 1. **Scope and layout.** A Cargo workspace with its packages under `crates/`.
    `frost-collections`, Rust import `frost`, is the library and the only
    supported entry point. Active internal packages are Tier 0 `frost-domain`
-   and `frost-buf`, `frost-collections-core`, `frost-collections-integer`,
-   `frost-collections-concurrent`, `frost-interval`, and dev-only
-   `frost-test-support` ([decisions](../design/decisions.md),
+   and `frost-buf`, Tier 1 `frost-core`, Tier 2 `frost-stored`,
+   `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`,
+   and dev-only `frost-test-support` ([decisions](../design/decisions.md),
    [crate split plan](../design/crate-split-plan.md)). Do not create unapproved
    packages or copy historical research layouts without a design record.
 2. **Code.** Keep features additive and preserve the semantic contracts:

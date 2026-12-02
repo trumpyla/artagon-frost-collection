@@ -3,20 +3,23 @@
 //! Run with `cargo run --example integer_sets --features int-set`.
 
 use frost::TryFreezeWith;
-use frost::integer::{FrozenIntSet, IntKey, IntSetPolicy};
+use frost::domain::{Domain, WordCodec};
+use frost::integer::{FrozenIntSet, IntSetPolicy};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct UserId(u64);
 
-impl IntKey for UserId {
+impl Domain for UserId {}
+
+impl WordCodec for UserId {
     type Word = u64;
 
-    fn encode(self) -> u64 {
+    fn encode(&self) -> u64 {
         self.0
     }
 
-    fn decode(word: u64) -> Option<Self> {
-        Some(Self(word))
+    fn decode(word: &u64) -> Option<Self> {
+        Some(Self(*word))
     }
 }
 

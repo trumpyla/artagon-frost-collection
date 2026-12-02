@@ -15,6 +15,6 @@ applyTo: "**/*.rs,**/Cargo.toml"
 - A new test or benchmark needs its record in that package's
   `verification/metadata/` in the same change. Existing catalog IDs are kept.
 - `frost-collections` is the only supported entry point. `frost-domain`,
-  `frost-buf`, `-core`, `-integer`, `-concurrent`, `frost-interval`, and
-  dev-only `frost-test-support` are internal workspace packages, and every
-  package sets `publish = false`.
+  `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
+  `frost-concurrent`, `frost-interval`, and dev-only `frost-test-support` are
+  internal workspace packages, and every package sets `publish = false`.

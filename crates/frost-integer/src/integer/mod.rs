@@ -22,13 +22,15 @@
 //!
 //! ```compile_fail,E0308
 //! # extern crate frost_integer as frost;
-//! use frost::integer::{FrozenIntSet, IntKey};
+//! use frost::domain::{Domain, WordCodec};
+//! use frost::integer::FrozenIntSet;
 //! #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 //! struct UserId(u64);
-//! impl IntKey for UserId {
+//! impl Domain for UserId {}
+//! impl WordCodec for UserId {
 //!     type Word = u64;
-//!     fn encode(self) -> u64 { self.0 }
-//!     fn decode(word: u64) -> Option<Self> { Some(Self(word)) }
+//!     fn encode(&self) -> u64 { self.0 }
+//!     fn decode(word: &u64) -> Option<Self> { Some(Self(*word)) }
 //! }
 //! let users: FrozenIntSet<UserId> = [UserId(1)].into_iter().collect();
 //! let numbers: FrozenIntSet<u64> = [1].into_iter().collect();

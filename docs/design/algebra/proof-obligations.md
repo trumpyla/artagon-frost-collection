@@ -102,7 +102,7 @@ not cause memory unsafety, regardless of the mathematical assumption.
 ## Current executable evidence
 
 The finite models are the Rust test target
-[`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs): 58 cases, one
+[`crates/frost-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs): 58 cases, one
 module per chapter, a second for the computed-sets chapter, and one for
 operation sequences, run by `make check` and
 recorded in the verification catalog under `C-ALGEBRA-FORMAL-MODELS`. Finite

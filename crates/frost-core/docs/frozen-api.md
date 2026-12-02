@@ -28,7 +28,7 @@ four distinct kinds of frozen value, each with its own contract.
 | Exact-backend wrapper | `Frozen<B>` for an audited backend `B` | The native backend `B` | `into_inner()`, which returns `B` |
 | Ordinary frozen family | `FrozenVec`, `FrozenHashMap`, `FrozenOrderedMap`, `FrozenHashSet`, `FrozenOrderedSet` | Frost's family contract | `thaw()` to the fixed mutable partner, or native extraction |
 | Adaptive frozen profile | `InlineFrozenVec<T, N>`, `AdaptiveFrozenHashMap<K, V, S>` | Frost's family contract plus an explicit policy | `thaw()` on both; `AdaptiveFrozenHashMap` also offers `thaw_with(policy)` to restore a chosen growth policy |
-| Typed integer profile | `FrozenIntSet<K>` (`int-set`) | The `IntKey` codec laws | No consuming exit or thaw: `iter()` borrows the set and yields decoded keys to collect elsewhere |
+| Typed integer profile | `FrozenIntSet<K>` (`int-set`) | Unified `frost::domain::WordCodec` / blanket `IntKey` laws | No consuming exit or thaw: `iter()` borrows the set and yields decoded keys to collect elsewhere |
 
 The frozen ordered map is shared by the ordinary and adaptive ordered families.
 `FrozenOrderedMap::thaw()` always returns `MutableOrderedMap`;
@@ -64,7 +64,7 @@ behavior, not the family's first-key rule.
 
 Sources: [`Eligible` and `Frozen`](../src/frozen.rs),
 [FST eligibility](../../frost-adapters/src/fst.rs). The compile-fail doctests in
-`crates/frost-collections-core/src/frozen.rs` and the README check the missing `Deref`, mutable access, and
+`crates/frost-core/src/frozen.rs` and the README check the missing `Deref`, mutable access, and
 private construction.
 
 ### Ordinary families and fixed partners

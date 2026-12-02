@@ -8,8 +8,8 @@
 
 These proofs are about the reference definitions. Nothing here links to Frost,
 and no Frost type is shown to implement a law by them. The links to real code
-are the bounded Kani harnesses in [`crates/frost-collections-core/verification/kani`](../../../frost-stored/verification/kani/src/set_laws.rs)
-and the finite models in [`crates/frost-collections-core/tests/formal_models`](../../tests/formal_models/main.rs).
+are the bounded Kani harnesses in [`crates/frost-stored/verification/kani`](../../../frost-stored/verification/kani/src/set_laws.rs)
+and the finite models in [`crates/frost-core/tests/formal_models`](../../tests/formal_models/main.rs).
 
 | Law | Proof |
 | --- | --- |

@@ -23,6 +23,22 @@ The maintainer approved this plan as executed on 2026-11-14
 boundaries may be redrawn in the API refactor. Decisions D2–D16 below began as
 the author's defaults; section 1.1 says what each costs to undo.
 
+> **Superseding `Layout F1a` update (2026-12-02, Phase `E1`):** The
+> `frost-collections-*` package names and 5-package split recorded below are
+> historical execution evidence for `frost-wlt`. The superseding `Layout F1a`
+> ADR in [decisions.md](decisions.md) and the live workspace standard in
+> [CRATES.md](../../CRATES.md) now govern the repository. Active Phase `E1`
+> workspace packages under `crates/` are: Tier 0 leaves `frost-domain`
+> (`#![no_std]`, zero-`alloc`, `#![forbid(unsafe_code)]`) and `frost-buf`
+> (`#![no_std]` + `alloc`, sole `unsafe` crate in `src/buf.rs`); Tier 1
+> `frost-core` (`#![no_std]`, zero-`alloc`, zero 3p collection deps,
+> `#![forbid(unsafe_code)]`); Tier 2 `frost-stored`, `frost-adapters`,
+> `frost-integer`, `frost-concurrent` (`frost-core` sole workspace normal dep),
+> and `frost-interval` (consuming `frost-domain` and `frost-core`); the facade
+> `frost-collections` (library `frost`, sole supported entry point); and
+> dev-only `frost-test-support`. Defect `frost-r0a` is closed (`frost-adp`
+> remains open). Historical `frost-wlt` sections below are preserved verbatim.
+
 ## 1. Decisions
 
 | # | Decision | Reason | Answers |
