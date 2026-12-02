@@ -414,15 +414,11 @@ mod std_temporal {
                     .map_err(|_| EpochNanosError),
                 Err(err) => {
                     let before = err.duration().as_nanos();
-                    if before == (1u128 << 127) {
-                        Ok(Self(i128::MIN))
-                    } else {
-                        i128::try_from(before)
-                            .ok()
-                            .and_then(i128::checked_neg)
-                            .map(Self)
-                            .ok_or(EpochNanosError)
-                    }
+                    i128::try_from(before)
+                        .ok()
+                        .and_then(i128::checked_neg)
+                        .map(Self)
+                        .ok_or(EpochNanosError)
                 }
             }
         }

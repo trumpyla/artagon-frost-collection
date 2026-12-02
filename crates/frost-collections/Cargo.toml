@@ -90,7 +90,7 @@ frost-interval = { workspace = true, optional = true }
 [dev-dependencies]
 frost-test-support = { workspace = true }
 serde_json = "1"
-stats_alloc = "0.1.10"
+stats_alloc = "=0.1.10"
 
 [lints]
 workspace = true

@@ -20,6 +20,7 @@ mod sealed {
     pub trait MachineWord {}
     pub trait IntWord {}
     pub trait Density {}
+    pub trait HasCover {}
     pub trait LowerEnd<V> {}
     pub trait UpperEnd<V> {}
     pub trait DensityFor<V> {}
@@ -248,6 +249,22 @@ impl Extensional for Discrete {}
 impl Extensional for Covered {}
 impl Extensional for Dense {}
 
+/// Sealed marker satisfied by zero-side-bit topologies with an immediate upper
+/// cover ([`Discrete`] and [`Covered`]), and deliberately withheld from
+/// [`Dense`] and [`Continuum`].
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` does not have immediate upper covers",
+    label = "`CoveredDomain` requires a zero-side-bit topology (`Discrete` or `Covered`)",
+    note = "set `type Density = Discrete` or `type Density = Covered` on `OrderedDomain`"
+)]
+pub trait HasCover: sealed::HasCover + Density {}
+
+impl sealed::HasCover for Discrete {}
+impl HasCover for Discrete {}
+
+impl sealed::HasCover for Covered {}
+impl HasCover for Covered {}
+
 /// Generic per-carrier seal binding a [`Density`] marker to a carrier `V`.
 ///
 /// Sealing per `(marker, V)` prevents any downstream crate from forging a
@@ -256,6 +273,11 @@ pub trait DensityFor<V>: Density + sealed::DensityFor<V> {
     /// Returns the immediate upper cover of `v`, if the topology has covers and
     /// `v` is not maximal.
     fn upper_cover(v: &V) -> Option<V>;
+
+    /// Returns `true` iff `v` has no predecessor on a [`Discrete`] topology
+    /// (`v.pred().is_none()`), allowing [`Cut::canonicalize`](crate::Cut::canonicalize)
+    /// to collapse `Cut::Below(min)` to `Cut::Bottom` even when `Lower = NoLeast`.
+    fn is_minimal(v: &V) -> bool;
 }
 
 impl<V: DiscreteDomain> sealed::DensityFor<V> for Discrete {}
@@ -263,6 +285,11 @@ impl<V: DiscreteDomain> DensityFor<V> for Discrete {
     #[inline]
     fn upper_cover(v: &V) -> Option<V> {
         v.succ()
+    }
+
+    #[inline]
+    fn is_minimal(v: &V) -> bool {
+        v.pred().is_none()
     }
 }
 
@@ -272,6 +299,11 @@ impl<V: CoveredDomain> DensityFor<V> for Covered {
     fn upper_cover(v: &V) -> Option<V> {
         v.succ()
     }
+
+    #[inline]
+    fn is_minimal(_v: &V) -> bool {
+        false
+    }
 }
 
 impl<V: DenseDomain> sealed::DensityFor<V> for Dense {}
@@ -280,6 +312,11 @@ impl<V: DenseDomain> DensityFor<V> for Dense {
     fn upper_cover(_v: &V) -> Option<V> {
         None
     }
+
+    #[inline]
+    fn is_minimal(_v: &V) -> bool {
+        false
+    }
 }
 
 impl<V: OrderedDomain> sealed::DensityFor<V> for Continuum {}
@@ -287,6 +324,11 @@ impl<V: OrderedDomain> DensityFor<V> for Continuum {
     #[inline]
     fn upper_cover(_v: &V) -> Option<V> {
         None
+    }
+
+    #[inline]
+    fn is_minimal(_v: &V) -> bool {
+        false
     }
 }
 
@@ -391,24 +433,24 @@ pub trait OrderedDomain: Domain + Ord {
 }
 
 /// Ordered domain whose non-maximal values have a unique immediate upper cover
-/// (`[DOM-COVER]`).
-pub trait CoveredDomain: OrderedDomain {
+/// (`[DOM-COVER]`, requiring `Density: HasCover` — [`Discrete`] or [`Covered`]).
+pub trait CoveredDomain: OrderedDomain<Density: HasCover> {
     /// Returns the unique least value strictly greater than `self`, or `None`
     /// if `self` is maximal.
     fn succ(&self) -> Option<Self>;
 }
 
 /// Discrete ordered domain with mutually inverse `succ` and `pred`
-/// (`[DOM-STEP]`).
-pub trait DiscreteDomain: CoveredDomain {
+/// (`[DOM-STEP]`, requiring `Density = Discrete`).
+pub trait DiscreteDomain: CoveredDomain + OrderedDomain<Density = Discrete> {
     /// Returns the unique greatest value strictly less than `self`, or `None`
     /// if `self` is minimal.
     fn pred(&self) -> Option<Self>;
 }
 
 /// Dense ordered domain: strictly between any `a < b` lies a witness `a < z < b`
-/// (`[DOM-DENSITY]`).
-pub trait DenseDomain: OrderedDomain {}
+/// (`[DOM-DENSITY]`, requiring `Density = Dense`).
+pub trait DenseDomain: OrderedDomain<Density = Dense> {}
 
 /// Ordered domain with a single declared least value (`Lower = Least`).
 #[diagnostic::on_unimplemented(
@@ -519,6 +561,14 @@ impl CardClass for FullU128 {}
 
 /// Type-level proof that the Cartesian product of two [`CardClass`]es has
 /// total cardinality `<= 2^128`, so every rank fits in `0..=u128::MAX`.
+///
+/// The 5-class stable-Rust table (`Singleton`, `Below64`, `Exact64`, `Above64`,
+/// `FullU128`) is intentionally sound and conservative without requiring
+/// `generic_const_exprs`: `Below64 x Below64` promotes to `Above64`, so every
+/// admitted product is guaranteed to fit in `u128`, while nested products such
+/// as `Lex<(Lex<(u8, u8)>, u8)>` or mixed `Above64` products such as
+/// `Lex<(bool, Duration)>` are conservatively rejected rather than risking
+/// overflow.
 pub trait ProductRankSpec<CA: CardClass, CB: CardClass> {
     /// Cardinality class of the product `A x B`.
     type Product: CardClass;
@@ -530,6 +580,10 @@ pub trait ProductRankSpec<CA: CardClass, CB: CardClass> {
 
 /// Type-level proof that the Cartesian product of two [`CardClass`]es has
 /// total cardinality `<= u128::MAX` (`2^128 - 1`), admitting [`BoundedCardinality`].
+///
+/// Uses the same conservative 5-class table as [`ProductRankSpec`], withholding
+/// `BoundedCardinality` from `Exact64 x Exact64` (`2^128`), `Singleton x FullU128`,
+/// `FullU128 x Singleton`, and any pair whose class product can exceed `u128::MAX`.
 pub trait ProductCardSpec<CA: CardClass, CB: CardClass>: ProductRankSpec<CA, CB> {}
 
 /// Sealed marker type owning the concrete 5x5 product-class tables.

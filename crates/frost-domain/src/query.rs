@@ -4,7 +4,7 @@
 
 use crate::cut::Cut;
 use crate::interval::Interval;
-use crate::traits::{Density, IntervalKey};
+use crate::traits::{Density, DensityFor, IntervalKey, LowerEnd, UpperEnd};
 use core::borrow::Borrow;
 use core::cmp::Ordering;
 use core::marker::PhantomData;
@@ -24,10 +24,18 @@ pub trait DomainQuery<Q: ?Sized + Ord>: IntervalKey {
     /// Compares a stored encoded word against a borrowed query `query`.
     fn cmp_word(word: &Self::Word, query: &Q) -> Ordering;
 
-    /// Returns `true` iff `query` represents the declared least value of `Self`.
+    /// Returns `true` iff no value of `Self` lies strictly below `query` —
+    /// i.e., `query` is the declared least value (`LowerBounded`) or a minimal
+    /// value on a `Discrete` `NoLeast` carrier (`pred(query).is_none()`), so
+    /// `(Bound::Unbounded, Bound::Excluded(query))` normalizes to empty matching
+    /// [`Cut::canonicalize`].
     fn is_min_query(query: &Q) -> bool;
 
-    /// Returns `true` iff `query` represents the declared greatest value of `Self`.
+    /// Returns `true` iff no value of `Self` lies strictly above `query` —
+    /// i.e., `query` is the declared greatest value (`UpperBounded`) or a
+    /// maximal value on a zero-side-bit `NoGreatest` carrier
+    /// (`succ(query).is_none()`), so `(Bound::Excluded(query), Bound::Unbounded)`
+    /// normalizes to empty matching [`Cut::canonicalize`].
     fn is_max_query(query: &Q) -> bool;
 
     /// Returns `true` iff `word` is the immediate upper cover of `query`
@@ -83,10 +91,15 @@ impl<V: DomainQuery<V>> DomainEndpoint<V> for V {
     #[inline]
     fn is_min_endpoint(endpoint: &V) -> bool {
         <V as DomainQuery<V>>::is_min_query(endpoint)
+            || <V::Lower as LowerEnd<V>>::is_least(endpoint)
+            || <V::Density as DensityFor<V>>::is_minimal(endpoint)
     }
     #[inline]
     fn is_max_endpoint(endpoint: &V) -> bool {
         <V as DomainQuery<V>>::is_max_query(endpoint)
+            || <V::Upper as UpperEnd<V>>::is_greatest(endpoint)
+            || (!<V::Density as Density>::USES_SIDE_BITS
+                && <V::Density as DensityFor<V>>::upper_cover(endpoint).is_none())
     }
     #[inline]
     fn is_cover_word(word: &Self::Word, endpoint: &V) -> bool {
@@ -111,10 +124,15 @@ impl<'e, V: DomainQuery<V>> DomainEndpoint<&'e V> for V {
     #[inline]
     fn is_min_endpoint(endpoint: &&'e V) -> bool {
         <V as DomainQuery<V>>::is_min_query(endpoint)
+            || <V::Lower as LowerEnd<V>>::is_least(endpoint)
+            || <V::Density as DensityFor<V>>::is_minimal(endpoint)
     }
     #[inline]
     fn is_max_endpoint(endpoint: &&'e V) -> bool {
         <V as DomainQuery<V>>::is_max_query(endpoint)
+            || <V::Upper as UpperEnd<V>>::is_greatest(endpoint)
+            || (!<V::Density as Density>::USES_SIDE_BITS
+                && <V::Density as DensityFor<V>>::upper_cover(endpoint).is_none())
     }
     #[inline]
     fn is_cover_word(word: &Self::Word, endpoint: &&'e V) -> bool {

@@ -108,17 +108,27 @@ macro_rules! newtype_codec {
 /// `CoverPreserving`, `BoundedCardinality`, and `DomainQuery`) for one or more
 /// whole-carrier single-field tuple newtypes (`[DOM-NEWTYPE]`).
 ///
-/// Forms:
+/// Forms and carrier requirements:
 /// - `newtype_domain!(OrderId(u64), MyChar(char))` — discrete bounded carriers
-///   (gates `CoverPreserving` and `BoundedCardinality` via internal
+///   (`Density = Discrete`, `Lower = Least`, `Upper = Greatest`). Requires the
+///   newtype to implement `Copy` (for [`CoverPreserving`](crate::CoverPreserving)'s
+///   supertrait check) in addition to `Clone + Eq + Ord`, and gates
+///   `CoverPreserving` and `BoundedCardinality` via internal
 ///   `__private::{CoverSpec, BoundedSpec}` tags so `MyChar: CoverPreserving`
 ///   and `MyU128: BoundedCardinality` fail with `E0271`, while `OrderId` gets
-///   infallible `Interval::<OrderId>::all().count()`).
+///   infallible `Interval::<OrderId>::all().count()`.
 /// - `newtype_domain!(Label(String): covered)` — covered lower-bounded carriers
-///   (such as `String` and `Vec<u8>`), delegating zero-allocation `into_word`,
-///   `with_word`, `CoveredDomain`, `LowerBounded`, and `DomainQuery`.
-/// - `newtype_domain!(MyDense(DenseCarrier): dense)` — dense carriers.
-/// - `newtype_domain!(MyInstant(SystemTime): continuum)` — continuum carriers.
+///   (`Density: HasCover`, `Lower = Least`, `Upper = NoGreatest`, such as
+///   `String` and `Vec<u8>`), delegating zero-allocation `into_word`,
+///   `with_word`, `CoveredDomain`, `LowerBounded`, and `DomainQuery`. Does not
+///   emit `UpperBounded`; carriers with `Upper = Greatest` should implement the
+///   traits manually or use the discrete bounded form.
+/// - `newtype_domain!(MyDense(DenseCarrier): dense)` — unbounded dense carriers
+///   (`Density = Dense`, `Lower = NoLeast`, `Upper = NoGreatest`). Emits
+///   `DenseDomain` and no `LowerBounded`/`UpperBounded` impls.
+/// - `newtype_domain!(MyInstant(SystemTime): continuum)` — unbounded continuum
+///   carriers (`Lower = NoLeast`, `Upper = NoGreatest`, such as `SystemTime`
+///   and `Instant`). Emits no `LowerBounded`/`UpperBounded` impls.
 ///
 /// Works under `#![no_std]` and `#![no_implicit_prelude]` with a renamed
 /// facade crate.
@@ -317,18 +327,77 @@ macro_rules! newtype_domain {
 /// Defines a bounded primitive-integer newtype with a **private** inner field,
 /// compile-time `LO <= HI` assertion, clamped `new`/`decode`/`succ`/`pred`,
 /// negative signed bound support, full `u128` range safety (zero `E0600`/`E0080`),
-/// and `BoundedSpec`-gated [`BoundedCardinality`](crate::BoundedCardinality)
-/// (`E0271` on `2^128`-element universes) (`[DOM-NEWTYPE]`).
+/// forwarded `#[cfg(...)]` attributes across the struct and all generated
+/// `impl` blocks, and `BoundedSpec`-gated
+/// [`BoundedCardinality`](crate::BoundedCardinality) (`E0271` on
+/// `2^128`-element universes) (`[DOM-NEWTYPE]`).
 ///
 /// Works under `#![no_std]` and `#![no_implicit_prelude]` with a renamed
 /// facade crate.
 #[macro_export]
 macro_rules! bounded_domain {
     (
-        $(#[$meta:meta])*
+        @split_attrs
+        cfg = [$($cfg:tt)*],
+        other = [$($other:tt)*],
+        #[cfg($($c:tt)*)]
+        $($rest:tt)*
+    ) => {
+        $crate::bounded_domain!(
+            @split_attrs
+            cfg = [$($cfg)* #[cfg($($c)*)]],
+            other = [$($other)*],
+            $($rest)*
+        );
+    };
+    (
+        @split_attrs
+        cfg = [$($cfg:tt)*],
+        other = [$($other:tt)*],
+        #[$attr:meta]
+        $($rest:tt)*
+    ) => {
+        $crate::bounded_domain!(
+            @split_attrs
+            cfg = [$($cfg)*],
+            other = [$($other)* #[$attr]],
+            $($rest)*
+        );
+    };
+    (
+        @split_attrs
+        cfg = [$(#[$cfg:meta])*],
+        other = [$(#[$other:meta])*],
+        $vis:vis struct $name:ident($inner:ty) in $range:expr
+    ) => {
+        $crate::bounded_domain!(
+            @emit
+            cfg = [$(#[$cfg])*],
+            other = [$(#[$other])*],
+            $vis $name($inner) in $range
+        );
+    };
+    (
+        @split_attrs
+        cfg = [$(#[$cfg:meta])*],
+        other = [$(#[$other:meta])*],
         $vis:vis $name:ident($inner:ty) in $range:expr
     ) => {
-        $(#[$meta])*
+        $crate::bounded_domain!(
+            @emit
+            cfg = [$(#[$cfg])*],
+            other = [$(#[$other])*],
+            $vis $name($inner) in $range
+        );
+    };
+    (
+        @emit
+        cfg = [$(#[$cfg:meta])*],
+        other = [$(#[$other:meta])*],
+        $vis:vis $name:ident($inner:ty) in $range:expr
+    ) => {
+        $(#[$cfg])*
+        $(#[$other])*
         #[derive(
             ::core::clone::Clone,
             ::core::marker::Copy,
@@ -342,6 +411,7 @@ macro_rules! bounded_domain {
         #[repr(transparent)]
         $vis struct $name($inner);
 
+        $(#[$cfg])*
         impl $name {
             const __RANGE: ::core::ops::RangeInclusive<$inner> = $range;
             const __LO: $inner = *Self::__RANGE.start();
@@ -398,6 +468,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl ::core::convert::TryFrom<$inner> for $name {
             type Error = $crate::OutOfRange<$inner>;
 
@@ -414,6 +485,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl ::core::convert::From<$name> for $inner {
             #[inline]
             fn from(value: $name) -> $inner {
@@ -421,8 +493,10 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::Domain for $name {}
 
+        $(#[$cfg])*
         impl $crate::WordCodec for $name {
             type Word = <$inner as $crate::WordCodec>::Word;
 
@@ -450,12 +524,14 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::OrderedDomain for $name {
             type Density = $crate::Discrete;
             type Lower = $crate::Least;
             type Upper = $crate::Greatest;
         }
 
+        $(#[$cfg])*
         impl $crate::CoveredDomain for $name {
             #[inline]
             fn succ(&self) -> ::core::option::Option<Self> {
@@ -470,6 +546,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::DiscreteDomain for $name {
             #[inline]
             fn pred(&self) -> ::core::option::Option<Self> {
@@ -484,6 +561,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::LowerBounded for $name {
             #[inline]
             fn least() -> Self {
@@ -491,6 +569,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::UpperBounded for $name {
             #[inline]
             fn greatest() -> Self {
@@ -498,8 +577,10 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::CoverPreserving for $name {}
 
+        $(#[$cfg])*
         impl $crate::Ranked for $name {
             type CardClass = <() as $crate::__private::CardClassFromKind<{ Self::__CARD_KIND }>>::Class;
 
@@ -513,15 +594,18 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::__private::CoverSpec for $name {
             type Tag = $crate::__private::True;
         }
 
+        $(#[$cfg])*
         impl $crate::__private::BoundedSpec for $name {
             type FitsU128 = $crate::__private::BoolTag<{ Self::__FITS_U128 }>;
             const CARDINALITY: u128 = Self::__CARDINALITY;
         }
 
+        $(#[$cfg])*
         impl $crate::BoundedCardinality for $name
         where
             for<'__frost> &'__frost Self:
@@ -530,6 +614,7 @@ macro_rules! bounded_domain {
             const CARDINALITY: u128 = Self::__CARDINALITY;
         }
 
+        $(#[$cfg])*
         impl $crate::DomainQuery<Self> for $name {
             #[inline]
             fn cmp_word(word: &Self::Word, query: &Self) -> ::core::cmp::Ordering {
@@ -559,6 +644,7 @@ macro_rules! bounded_domain {
             }
         }
 
+        $(#[$cfg])*
         impl $crate::AffineDomain for $name {
             type Delta = u128;
 
@@ -588,10 +674,7 @@ macro_rules! bounded_domain {
             }
         }
     };
-    (
-        $(#[$meta:meta])*
-        $vis:vis struct $name:ident($inner:ty) in $range:expr
-    ) => {
-        $crate::bounded_domain!($(#[$meta])* $vis $name($inner) in $range);
+    ($($tt:tt)+) => {
+        $crate::bounded_domain!(@split_attrs cfg = [], other = [], $($tt)+);
     };
 }

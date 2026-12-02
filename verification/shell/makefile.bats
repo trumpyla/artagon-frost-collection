@@ -982,3 +982,30 @@ STUB
   [[ "$output" == *'ck: UNAVAILABLE'* ]]
   [[ "$output" == *'qmd: UNAVAILABLE'* ]]
 }
+
+@test "zero-alloc runs zero_alloc_queries in both debug and release modes" {
+  run_make zero-alloc
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
+}
+
+@test "temporal runs isolated release jiff, time, and EpochNanos boundary checks" {
+  run_make temporal
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 3 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <jiff-0_2> <--release> <--test> <temporal_jiff>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <time-0_3> <--release> <--test> <temporal_time>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--all-features> <--release> <--test> <domains_and_intervals> <core_duration_and_epoch_nanos_affine_duration_max_boundary>'* ]]
+}
+
+@test "doctest-codes checks workspace and both downstream crates including no-default-features" {
+  run_make doctest-codes
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/int-key-downstream/Cargo.toml> <--locked>'* ]]
+}

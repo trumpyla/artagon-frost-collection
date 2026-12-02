@@ -648,6 +648,72 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-014",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:bounded_domain_forwards_cfg_attributes_to_all_impls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bounded domain forwards cfg attributes to all impls",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-015",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: cut canonicalize protects unbounded discrete minimal and borrowed query parity",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-016",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:product_region_is_all_handles_empty_universe_factors",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: product region is all handles empty universe factors",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [

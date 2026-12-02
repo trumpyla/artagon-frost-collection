@@ -70,7 +70,11 @@ impl<T: Ord> Cut<T> {
 impl<V: OrderedDomain> Cut<V> {
     /// Normalizes a cut into canonical form for `V` (`[IV-CANON]`).
     ///
-    /// 1. `Below(v)` where `v` is the declared least value becomes `Bottom`.
+    /// 1. `Below(v)` becomes `Bottom` when `v` is the declared least value
+    ///    (`LowerEnd::is_least`) or is minimal on a `Discrete` topology
+    ///    (`DensityFor::is_minimal`, i.e., `v.pred().is_none()`), preserving
+    ///    minimal-element canonicalization even on `!LowerBounded` discrete
+    ///    carriers.
     /// 2. `Above(v)` where `v` is the declared greatest value becomes `Top`.
     /// 3. On zero-side-bit topologies (`Discrete` and `Covered`), any remaining
     ///    `Above(v)` maps to `Below(next)` when `upper_cover(&v) == Some(next)`
@@ -83,7 +87,9 @@ impl<V: OrderedDomain> Cut<V> {
             Self::Bottom => Self::Bottom,
             Self::Top => Self::Top,
             Self::Below(v) => {
-                if <V::Lower as LowerEnd<V>>::is_least(&v) {
+                if <V::Lower as LowerEnd<V>>::is_least(&v)
+                    || <V::Density as DensityFor<V>>::is_minimal(&v)
+                {
                     Self::Bottom
                 } else {
                     Self::Below(v)

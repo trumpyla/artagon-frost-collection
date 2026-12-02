@@ -83,12 +83,19 @@ impl<A: FiniteDomain, B: FiniteDomain> FiniteDomain for (A, B) {
 ///   (supporting order-only components without [`WordCodec`]).
 /// - [`WordCodec`] requires only `A: WordCodec, B: WordCodec` (`Word = (A::Word, B::Word)`).
 /// - [`Ranked`] uses the stable 5-class [`CardClass`](crate::CardClass) table
-///   [`ProductRankSpec`], admitting products whose ranks fit in `u128::MAX`
-///   (including `Lex<((), u128)>`, `Lex<(u128, ())>`, and `Lex<(u64, u64)>`)
-///   while rejecting `Lex<(NonZeroU128, NonZeroU128)>` and `Lex<(u128, u128)>`.
+///   [`ProductRankSpec`], admitting products whose class guarantees ranks fit
+///   in `u128::MAX` (including `Lex<((), u128)>`, `Lex<(u128, ())>`, and
+///   `Lex<(u64, u64)>`) while rejecting `Lex<(NonZeroU128, NonZeroU128)>` and
+///   `Lex<(u128, u128)>`. Because the 5-class table is intentionally
+///   conservative on stable Rust without `generic_const_exprs`
+///   (`Below64 x Below64 -> Above64`), nested products such as
+///   `Lex<(Lex<(u8, u8)>, u8)>` or mixed `Above64` products such as
+///   `Lex<(bool, Duration)>` are also conservatively rejected rather than
+///   risking overflow.
 /// - [`BoundedCardinality`] uses [`ProductCardSpec`], admitting products whose
-///   exact cardinality fits in `u128::MAX` and rejecting `Lex<(u64, u64)>`,
-///   `Lex<((), u128)>`, `Lex<(NonZeroU128, NonZeroU128)>`, and `Lex<(u128, u128)>`.
+///   exact cardinality is guaranteed `<= u128::MAX` and rejecting
+///   `Lex<(u64, u64)>`, `Lex<((), u128)>`, `Lex<(NonZeroU128, NonZeroU128)>`,
+///   and `Lex<(u128, u128)>`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
 pub struct Lex<T>(pub T);
@@ -239,8 +246,17 @@ where
         }
         // Guaranteed by ProductRankSpec: both A and B are Below64 or Exact64,
         // so |B| <= 2^64 fits in u128 and a.rank() * |B| + b.rank() <= u128::MAX.
-        let b_card = B::greatest().rank() + 1;
-        self.0.0.rank() * b_card + self.0.1.rank()
+        // Checked arithmetic still guards against unlawful downstream CardClass claims.
+        let b_card = B::greatest()
+            .rank()
+            .checked_add(1)
+            .expect("ProductRankSpec guarantees |B| <= 2^64 when both factors are non-singleton");
+        self.0
+            .0
+            .rank()
+            .checked_mul(b_card)
+            .and_then(|hi| hi.checked_add(self.0.1.rank()))
+            .expect("ProductRankSpec guarantees lexicographic rank fits in u128")
     }
 }
 
@@ -250,5 +266,7 @@ where
     B: BoundedCardinality,
     ProductTable: ProductCardSpec<A::CardClass, B::CardClass>,
 {
-    const CARDINALITY: u128 = A::CARDINALITY * B::CARDINALITY;
+    const CARDINALITY: u128 = A::CARDINALITY
+        .checked_mul(B::CARDINALITY)
+        .expect("ProductCardSpec guarantees lexicographic cardinality fits in u128");
 }

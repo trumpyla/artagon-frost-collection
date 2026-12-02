@@ -61,7 +61,7 @@ PACKAGE_CHECK_DIR ?= target/package-check
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 
 .PHONY: all build help check verify fmt fmt-check doc-links clippy docs test \
-	test-examples profiles feature-isolation feature-forwarding features integers examples package embedded miri \
+	test-examples zero-alloc temporal profiles feature-isolation feature-forwarding features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
@@ -99,8 +99,10 @@ help:
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
 	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
-	  'make check        Formatting, links, Clippy, rustdoc, tests, examples, catalog' \
+	  'make check        Formatting, links, Clippy, rustdoc, tests, examples, zero-alloc, catalog' \
 	  'make verify       All host verification scopes (no Miri/proof solver)' \
+	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
+	  'make temporal     Isolated release temporal Duration::MAX / +1ns boundary checks' \
 	  'make profiles     Core-only, alloc-only, and default profiles' \
 	  'make features     Check each optional feature independently (requires jq)' \
 	  'make integers     Debug/release integer tests and downstream codec crate' \
@@ -129,10 +131,10 @@ help:
 	  'make semantic-index Refresh the local ck semantic code index' \
 	  'make fmt|clean    Format Rust sources or remove Cargo build artifacts'
 
-check: fmt-check doc-links clippy docs test test-examples catalog catalog-inventory
+check: fmt-check doc-links clippy docs test test-examples zero-alloc catalog catalog-inventory
 
 # Independent prerequisites may run with -j; Cargo coordinates its build locks.
-verify: check profiles features integers examples package
+verify: check profiles features integers temporal examples package
 
 fmt:
 	"$(CARGO)" fmt --all
@@ -155,6 +157,15 @@ test:
 
 test-examples:
 	"$(CARGO)" test -p "$(FACADE)" --examples --all-features --locked
+
+zero-alloc:
+	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --locked
+	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --release --locked
+
+temporal:
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(DOMAIN)" --locked --no-default-features --features jiff-0_2 --release --test temporal_jiff
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(DOMAIN)" --locked --no-default-features --features time-0_3 --release --test temporal_time
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(DOMAIN)" --locked --all-features --release --test domains_and_intervals core_duration_and_epoch_nanos_affine_duration_max_boundary
 
 # Keep metadata discovery in recipes: make help/-n never executes Cargo.
 # GNU Make 3.81 ignores .SHELLFLAGS, so compound recipes set strict options too.
@@ -535,6 +546,7 @@ embedded:
 # reason such as an unresolved import.
 doctest-codes:
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --workspace --doc --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
 

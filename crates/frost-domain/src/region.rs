@@ -869,7 +869,8 @@ impl<A: Region, B: Region> Region for ProductRegion<A, B> {
 
     #[inline]
     fn is_all(&self) -> bool {
-        self.0.is_all() && self.1.is_all()
+        (self.0.is_all() && self.1.is_all())
+            || (self.is_empty() && (A::all().is_empty() || B::all().is_empty()))
     }
 
     #[inline]

@@ -79,6 +79,51 @@
 //! }
 //! ```
 //!
+//! Bidirectional topology bounds also prevent claiming `DiscreteDomain` or
+//! `CoveredDomain` on a `Dense` carrier (`E0271` / `E0277`):
+//!
+//! ```compile_fail,E0271
+//! use frost_domain::{
+//!     CoveredDomain, Dense, DenseDomain, DiscreteDomain, Domain, NoGreatest, NoLeast,
+//!     OrderedDomain,
+//! };
+//!
+//! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+//! struct ContradictoryDense(u32);
+//!
+//! impl Domain for ContradictoryDense {}
+//! impl OrderedDomain for ContradictoryDense {
+//!     type Density = Dense;
+//!     type Lower = NoLeast;
+//!     type Upper = NoGreatest;
+//! }
+//! impl DenseDomain for ContradictoryDense {}
+//! impl CoveredDomain for ContradictoryDense {
+//!     fn succ(&self) -> Option<Self> { self.0.checked_add(1).map(Self) }
+//! }
+//! impl DiscreteDomain for ContradictoryDense {
+//!     fn pred(&self) -> Option<Self> { self.0.checked_sub(1).map(Self) }
+//! }
+//! ```
+//!
+//! ```compile_fail,E0277
+//! use frost_domain::{CoveredDomain, Dense, DenseDomain, Domain, NoGreatest, NoLeast, OrderedDomain};
+//!
+//! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+//! struct DenseNotCovered(u32);
+//!
+//! impl Domain for DenseNotCovered {}
+//! impl OrderedDomain for DenseNotCovered {
+//!     type Density = Dense;
+//!     type Lower = NoLeast;
+//!     type Upper = NoGreatest;
+//! }
+//! impl DenseDomain for DenseNotCovered {}
+//! impl CoveredDomain for DenseNotCovered {
+//!     fn succ(&self) -> Option<Self> { self.0.checked_add(1).map(Self) }
+//! }
+//! ```
+//!
 //! `Interval<SystemTime>` (`Continuum`) supports `contains` and `intersects`
 //! while rejecting `is_subset` (`E0277`) and `==` (`E0369`):
 //!
@@ -258,15 +303,19 @@ pub use traits::{
     Above64, AffineDomain, Below64, BoundedCardinality, BoundedDomain, BoundedLattice, CardClass,
     Continuum, CoverPreserving, Covered, CoveredDomain, CyclicDomain, Dense, DenseDomain, Density,
     DensityFor, Discrete, DiscreteDomain, Domain, Exact64, Extensional, ExtensionalDomain,
-    FiniteDomain, FullU128, Greatest, IntWord, IntervalKey, Lattice, Least, LowerBounded, LowerEnd,
-    MachineWord, NoGreatest, NoLeast, OrderedDomain, OrderedDomainExt, Poset, PrefixDomain,
-    ProductCardSpec, ProductRankSpec, ProductTable, Ranked, Singleton, UpperBounded, UpperEnd,
-    WordCodec,
+    FiniteDomain, FullU128, Greatest, HasCover, IntWord, IntervalKey, Lattice, Least, LowerBounded,
+    LowerEnd, MachineWord, NoGreatest, NoLeast, OrderedDomain, OrderedDomainExt, Poset,
+    PrefixDomain, ProductCardSpec, ProductRankSpec, ProductTable, Ranked, Singleton, UpperBounded,
+    UpperEnd, WordCodec,
 };
 
-/// Internal macro-support tags used by `newtype_domain!` and `bounded_domain!`.
+/// Internal macro-support tags and side-slot storage helpers used by
+/// `newtype_domain!`, `bounded_domain!`, and `frost-interval`.
 ///
-/// Never re-exported through the `frost` facade (`E0433`).
+/// Never re-exported directly through the `frost` facade (`E0433`). Note that
+/// the `#[doc(hidden)]` GAT projection [`Density::__Slot`] references the
+/// internal side-slot markers here to achieve zero-side-bit storage layouts and
+/// is not part of the public API.
 #[doc(hidden)]
 pub mod __private {
     use crate::traits::{Above64, Below64, CardClass, Exact64, FullU128, Singleton};

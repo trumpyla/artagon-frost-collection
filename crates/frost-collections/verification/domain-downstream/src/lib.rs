@@ -166,6 +166,48 @@
 //! forge::<Discrete>();
 //! ```
 //!
+//! Negative check: bidirectional topology rejects `Dense` + `DiscreteDomain` (`E0271`):
+//! ```compile_fail,E0271
+//! use my_frost::domain::{
+//!     CoveredDomain, Dense, DenseDomain, DiscreteDomain, Domain, NoGreatest, NoLeast,
+//!     OrderedDomain,
+//! };
+//!
+//! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+//! struct BadDenseDiscrete(u32);
+//! impl Domain for BadDenseDiscrete {}
+//! impl OrderedDomain for BadDenseDiscrete {
+//!     type Density = Dense;
+//!     type Lower = NoLeast;
+//!     type Upper = NoGreatest;
+//! }
+//! impl DenseDomain for BadDenseDiscrete {}
+//! impl CoveredDomain for BadDenseDiscrete {
+//!     fn succ(&self) -> Option<Self> { self.0.checked_add(1).map(Self) }
+//! }
+//! impl DiscreteDomain for BadDenseDiscrete {
+//!     fn pred(&self) -> Option<Self> { self.0.checked_sub(1).map(Self) }
+//! }
+//! ```
+//!
+//! Negative check: bidirectional topology rejects `Dense` + `CoveredDomain` (`E0277`):
+//! ```compile_fail,E0277
+//! use my_frost::domain::{CoveredDomain, Dense, DenseDomain, Domain, NoGreatest, NoLeast, OrderedDomain};
+//!
+//! #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+//! struct BadDenseCovered(u32);
+//! impl Domain for BadDenseCovered {}
+//! impl OrderedDomain for BadDenseCovered {
+//!     type Density = Dense;
+//!     type Lower = NoLeast;
+//!     type Upper = NoGreatest;
+//! }
+//! impl DenseDomain for BadDenseCovered {}
+//! impl CoveredDomain for BadDenseCovered {
+//!     fn succ(&self) -> Option<Self> { self.0.checked_add(1).map(Self) }
+//! }
+//! ```
+//!
 //! # Sibling `WordCodec` vs `OrderedDomain` (`E0277` + positive siblings)
 //!
 //! Positive control: `SnowflakeId` satisfies `WordCodec<Word = u64>` and `BigRational` satisfies `OrderedDomain`:
@@ -410,6 +452,16 @@ my_frost::domain::newtype_domain!(OrderId(u64), MyChar(char), MyU128(u128));
 my_frost::domain::bounded_domain!(pub Celsius(i16) in -40..=125);
 my_frost::domain::bounded_domain!(pub FullU128(u128) in 0..=u128::MAX);
 my_frost::domain::bounded_domain!(pub SubU128(u128) in 1..=u128::MAX);
+my_frost::domain::bounded_domain!(
+    /// Enabled `#[cfg]` bounded domain under `#![no_implicit_prelude]`.
+    #[cfg(all())]
+    pub CfgGauge(i8) in -2..=2
+);
+my_frost::domain::bounded_domain!(
+    #[cfg(any())]
+    /// Disabled `#[cfg]` bounded domain under `#![no_implicit_prelude]`.
+    pub DisabledGauge(u8) in 0..=10
+);
 
 /// Local `Continuum` domain verifying downstream cannot opt into `ExtensionalDomain`.
 #[derive(
@@ -699,8 +751,8 @@ impl my_frost::domain::ScopeId for TenantScope {}
 #[cfg(test)]
 mod tests {
     use super::{
-        Celsius, FullU128, LocalContinuum, ManualTick, MyChar, OrderId, OrderOnlyA, OrderOnlyB,
-        SnowflakeId, SubRange, SubU128, TenantScope,
+        Celsius, CfgGauge, FullU128, LocalContinuum, ManualTick, MyChar, OrderId, OrderOnlyA,
+        OrderOnlyB, SnowflakeId, SubRange, SubU128, TenantScope,
     };
     use ::core::assert;
     use ::core::assert_eq;
@@ -714,6 +766,7 @@ mod tests {
     fn renamed_no_std_no_implicit_prelude_macros_and_bounds() {
         assert_eq!(Interval::<OrderId>::all().count(), 1u128 << 64);
         assert_eq!(Interval::<Celsius>::all().count(), 166);
+        assert_eq!(Interval::<CfgGauge>::all().count(), 5);
         assert_eq!(Interval::<MyChar>::all().count(), 0x10_F800);
         assert_eq!(Interval::<FullU128>::all().checked_count(), None);
         assert_eq!(Interval::<SubU128>::all().count(), u128::MAX);

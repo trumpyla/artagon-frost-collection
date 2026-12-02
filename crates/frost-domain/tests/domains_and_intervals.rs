@@ -11,22 +11,19 @@ use core::net::{Ipv4Addr, Ipv6Addr};
 use core::num::{
     NonZeroI8, NonZeroI32, NonZeroI64, NonZeroI128, NonZeroU8, NonZeroU64, NonZeroU128,
 };
-#[cfg(feature = "alloc")]
 use core::ops::Bound;
 use core::time::Duration;
 #[cfg(any(feature = "alloc", feature = "std"))]
 use frost_domain::OrderedRange;
 use frost_domain::{
     AffineDomain, BoundedCardinality, BoundedLattice, Convex, CoverPreserving, CoveredDomain, Cut,
-    CyclicDomain, CyclicInterval, Discrete, DiscreteDomain, Domain, EpochNanos, FiniteDomain,
-    FiniteSet, IntWord, Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded,
-    MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NotNanF32, NotNanF64, OrderedDomain,
-    OutOfUniverse, Pieces, Poset, ProductRegion, QueryRange, Ranked, Region, Relation, RelationSet,
-    ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain, duration_from_u128_nanos,
-    newtype_codec, newtype_domain,
+    CyclicDomain, CyclicInterval, Discrete, DiscreteDomain, Domain, DomainQuery, EpochNanos,
+    FiniteDomain, FiniteSet, IntWord, Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded,
+    MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast, NotNanF32, NotNanF64,
+    OrderedDomain, OutOfUniverse, Pieces, Poset, ProductRegion, QueryRange, Ranked, Region,
+    Relation, RelationSet, ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain, by_bounds,
+    by_endpoint_bounds, duration_from_u128_nanos, newtype_codec, newtype_domain,
 };
-#[cfg(feature = "alloc")]
-use frost_domain::{by_bounds, by_endpoint_bounds};
 
 #[test]
 fn usize_isize_deterministically_encode_to_u64() {
@@ -965,4 +962,255 @@ fn std_continuum_and_paths_and_epoch_nanos_roundtrip() {
         &(lo_c.as_c_str()..hi_c.as_c_str()),
         &cs
     ));
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct UnboundedEndDiscrete(u8);
+
+impl Domain for UnboundedEndDiscrete {}
+
+impl WordCodec for UnboundedEndDiscrete {
+    frost_domain::identity_encoding!();
+}
+
+impl OrderedDomain for UnboundedEndDiscrete {
+    type Density = Discrete;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+
+impl CoveredDomain for UnboundedEndDiscrete {
+    fn succ(&self) -> Option<Self> {
+        (self.0 < 10).then_some(Self(self.0 + 1))
+    }
+}
+
+impl DiscreteDomain for UnboundedEndDiscrete {
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(Self)
+    }
+}
+
+impl DomainQuery<Self> for UnboundedEndDiscrete {
+    fn cmp_word(word: &Self, query: &Self) -> core::cmp::Ordering {
+        word.cmp(query)
+    }
+
+    fn is_min_query(query: &Self) -> bool {
+        query.pred().is_none()
+    }
+
+    fn is_max_query(query: &Self) -> bool {
+        query.succ().is_none()
+    }
+
+    fn is_cover_word(word: &Self, query: &Self) -> bool {
+        query.succ() == Some(*word)
+    }
+
+    fn is_cover_query(lo: &Self, hi: &Self) -> bool {
+        lo.succ() == Some(*hi)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct NaiveQueryEndDiscrete(u8);
+
+impl Domain for NaiveQueryEndDiscrete {}
+
+impl WordCodec for NaiveQueryEndDiscrete {
+    frost_domain::identity_encoding!();
+}
+
+impl OrderedDomain for NaiveQueryEndDiscrete {
+    type Density = Discrete;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+
+impl CoveredDomain for NaiveQueryEndDiscrete {
+    fn succ(&self) -> Option<Self> {
+        (self.0 < 10).then_some(Self(self.0 + 1))
+    }
+}
+
+impl DiscreteDomain for NaiveQueryEndDiscrete {
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(Self)
+    }
+}
+
+// Intentionally returns `false` for `is_min_query`/`is_max_query` (as a caller
+// reading `NoLeast`/`NoGreatest` naively might), verifying `DomainEndpoint`
+// still canonicalizes minimal/maximal endpoints via `DensityFor`.
+impl DomainQuery<Self> for NaiveQueryEndDiscrete {
+    fn cmp_word(word: &Self, query: &Self) -> core::cmp::Ordering {
+        word.cmp(query)
+    }
+
+    fn is_min_query(_query: &Self) -> bool {
+        false
+    }
+
+    fn is_max_query(_query: &Self) -> bool {
+        false
+    }
+
+    fn is_cover_word(word: &Self, query: &Self) -> bool {
+        query.succ() == Some(*word)
+    }
+
+    fn is_cover_query(lo: &Self, hi: &Self) -> bool {
+        lo.succ() == Some(*hi)
+    }
+}
+
+#[test]
+fn cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity() {
+    assert_eq!(
+        Cut::Below(UnboundedEndDiscrete(0)).canonicalize(),
+        Cut::Bottom
+    );
+    assert_eq!(
+        Cut::Above(UnboundedEndDiscrete(10)).canonicalize(),
+        Cut::Top
+    );
+    assert!(Interval::less_than(UnboundedEndDiscrete(0)).is_empty());
+    assert!(Interval::greater_than(UnboundedEndDiscrete(10)).is_empty());
+    assert_eq!(Interval::at_least(UnboundedEndDiscrete(0)), Interval::all());
+    assert_eq!(Interval::at_most(UnboundedEndDiscrete(10)), Interval::all());
+    assert_eq!(
+        Interval::closed(UnboundedEndDiscrete(0), UnboundedEndDiscrete(10)),
+        Interval::all()
+    );
+
+    let bounds = [
+        Bound::Unbounded,
+        Bound::Included(UnboundedEndDiscrete(0)),
+        Bound::Excluded(UnboundedEndDiscrete(0)),
+        Bound::Included(UnboundedEndDiscrete(5)),
+        Bound::Excluded(UnboundedEndDiscrete(5)),
+        Bound::Included(UnboundedEndDiscrete(10)),
+        Bound::Excluded(UnboundedEndDiscrete(10)),
+    ];
+    let probe_intervals = [
+        Interval::empty(),
+        Interval::all(),
+        Interval::singleton(UnboundedEndDiscrete(0)),
+        Interval::singleton(UnboundedEndDiscrete(5)),
+        Interval::singleton(UnboundedEndDiscrete(10)),
+        Interval::closed(UnboundedEndDiscrete(2), UnboundedEndDiscrete(8)),
+    ];
+
+    for lo in bounds {
+        for hi in bounds {
+            let owned = Interval::from_bounds((lo, hi));
+            let pair = (lo, hi);
+            let wrapped = by_bounds::<UnboundedEndDiscrete, _>(pair);
+            let endpoint_wrapped = by_endpoint_bounds(pair);
+
+            assert_eq!(
+                <(_, _) as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&pair),
+                owned.is_empty(),
+                "pair empty mismatch for ({lo:?}, {hi:?})"
+            );
+            assert_eq!(
+                <frost_domain::ByBounds<'_, _, _> as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&wrapped),
+                owned.is_empty(),
+                "by_bounds empty mismatch for ({lo:?}, {hi:?})"
+            );
+            assert_eq!(
+                <frost_domain::ByEndpointBounds<'_, _, _> as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&endpoint_wrapped),
+                owned.is_empty(),
+                "by_endpoint_bounds empty mismatch for ({lo:?}, {hi:?})"
+            );
+            for iv in &probe_intervals {
+                assert_eq!(
+                    iv.intersects_query(&pair),
+                    iv.intersects(&owned),
+                    "pair intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+                assert_eq!(
+                    iv.intersects_query(&wrapped),
+                    iv.intersects(&owned),
+                    "by_bounds intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+                assert_eq!(
+                    iv.intersects_query(&endpoint_wrapped),
+                    iv.intersects(&owned),
+                    "by_endpoint_bounds intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+            }
+        }
+    }
+
+    // Even with a naive DomainQuery returning `false` for is_min_query/is_max_query,
+    // DomainEndpoint enforces minimal/maximal parity with Cut::canonicalize.
+    let all_naive = Interval::<NaiveQueryEndDiscrete>::all();
+    assert!(
+        !all_naive
+            .intersects_query(&(Bound::Excluded(NaiveQueryEndDiscrete(10)), Bound::Unbounded))
+    );
+    assert!(
+        !all_naive.intersects_query(&(Bound::Unbounded, Bound::Excluded(NaiveQueryEndDiscrete(0))))
+    );
+    assert!(
+        all_naive.intersects_query(&(Bound::Excluded(NaiveQueryEndDiscrete(9)), Bound::Unbounded))
+    );
+    assert!(
+        all_naive.intersects_query(&(Bound::Unbounded, Bound::Excluded(NaiveQueryEndDiscrete(1))))
+    );
+}
+
+#[test]
+fn product_region_is_all_handles_empty_universe_factors() {
+    let left_empty: ProductRegion<FiniteSet<Infallible>, FiniteSet<bool>> = ProductRegion::all();
+    assert!(left_empty.is_empty());
+    assert!(left_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<Infallible>, FiniteSet<bool>>::empty().is_all());
+
+    let right_empty: ProductRegion<FiniteSet<bool>, FiniteSet<Infallible>> = ProductRegion::all();
+    assert!(right_empty.is_empty());
+    assert!(right_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<bool>, FiniteSet<Infallible>>::empty().is_all());
+
+    let both_empty: ProductRegion<FiniteSet<Infallible>, FiniteSet<Infallible>> =
+        ProductRegion::all();
+    assert!(both_empty.is_empty());
+    assert!(both_empty.is_all());
+
+    let nonempty_universe_empty: ProductRegion<FiniteSet<bool>, FiniteSet<bool>> =
+        ProductRegion::empty();
+    assert!(nonempty_universe_empty.is_empty());
+    assert!(!nonempty_universe_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<bool>, FiniteSet<bool>>::all().is_all());
+}
+
+#[test]
+fn bounded_domain_forwards_cfg_attributes_to_all_impls() {
+    frost_domain::bounded_domain!(
+        /// Enabled bounded domain with doc comment before `#[cfg]`.
+        #[cfg(all())]
+        #[allow(dead_code)]
+        CfgEnabled(i8) in -5..=5
+    );
+    frost_domain::bounded_domain!(
+        #[cfg(any())]
+        /// Disabled bounded domain whose impls must also be compiled out.
+        CfgDisabled(u8) in 0..=10
+    );
+    frost_domain::bounded_domain!(
+        /// Enabled bounded domain using `struct` keyword form.
+        #[cfg(all())]
+        struct CfgEnabledStruct(u8) in 1..=3
+    );
+    frost_domain::bounded_domain!(
+        #[cfg(any())]
+        struct CfgDisabledStruct(u8) in 1..=3
+    );
+
+    assert_eq!(CfgEnabled::MIN.get(), -5);
+    assert_eq!(CfgEnabled::MAX.get(), 5);
+    assert_eq!(Interval::<CfgEnabled>::all().count(), 11);
+    assert_eq!(Interval::<CfgEnabledStruct>::all().count(), 3);
 }
