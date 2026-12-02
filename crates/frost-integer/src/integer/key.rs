@@ -3,11 +3,16 @@ use frost_domain::WordCodec;
 /// A supported unsigned storage word for encoded integer sets: strictly `u32`
 /// or `u64`.
 ///
-/// This trait extends [`frost_domain::IntWord`] with the crate-private storage
-/// mapping. Applications implement [`frost_domain::Domain`] and
-/// [`frost_domain::WordCodec`] (or invoke `newtype_codec!` / `newtype_domain!` /
-/// `bounded_domain!`) and select `u32` or `u64`; they never implement backend
-/// machinery.
+/// `frost::integer::IntWord` is the encoded-set subtrait of
+/// [`frost_domain::IntWord`] (`frost::domain::IntWord`) that attaches the
+/// crate-private integer-storage backend (`u32` and `u64` only). Both traits
+/// are sealed to the exact same two primitive types (`u32` and `u64`):
+/// `frost::domain::IntWord` carries width-level codec invariants in Tier 0
+/// `frost-domain`, while `frost::integer::IntWord` binds those widths to
+/// `frost-integer`'s private storage kernels. Applications implement
+/// [`frost_domain::Domain`] and [`frost_domain::WordCodec`] (or invoke
+/// `newtype_codec!` / `newtype_domain!` / `bounded_domain!`) with `Word = u32`
+/// or `Word = u64`; they never implement either `IntWord` trait directly.
 ///
 /// 128-bit keys do not satisfy `IntWord` and are rejected from [`super::FrozenIntSet`]:
 ///

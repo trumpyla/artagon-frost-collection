@@ -501,7 +501,7 @@ impl my_frost::domain::OrderedDomain for Evil {
     type Upper = my_frost::domain::NoGreatest;
 }
 
-/// Order-only dense domain without `WordCodec`.
+/// Order-only continuum domain without `WordCodec`.
 #[derive(
     ::core::clone::Clone,
     ::core::marker::Copy,
@@ -515,11 +515,10 @@ pub struct BigRational(pub i64);
 
 impl my_frost::domain::Domain for BigRational {}
 impl my_frost::domain::OrderedDomain for BigRational {
-    type Density = my_frost::domain::Dense;
+    type Density = my_frost::domain::Continuum;
     type Lower = my_frost::domain::NoLeast;
     type Upper = my_frost::domain::NoGreatest;
 }
-impl my_frost::domain::DenseDomain for BigRational {}
 
 /// Dense carrier used to verify `Lex<(u8, DenseUnit)>` rejection.
 #[derive(

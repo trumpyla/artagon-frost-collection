@@ -95,7 +95,7 @@
 
 use core::cmp::Ordering;
 use frost::domain::{
-    CoveredDomain, Dense, DenseDomain, Discrete, DiscreteDomain, Domain, FullU128, Greatest, Least,
+    Continuum, CoveredDomain, Discrete, DiscreteDomain, Domain, FullU128, Greatest, Least,
     LowerBounded, NoGreatest, NoLeast, OrderedDomain, Ranked, UpperBounded, WordCodec,
     newtype_codec,
 };
@@ -127,7 +127,11 @@ impl WordCodec for Timestamp {
     }
 }
 
-/// Order-only dense carrier without a `WordCodec`.
+/// Order-only continuum carrier without a `WordCodec`.
+///
+/// Uses `Continuum` rather than `Dense` because a fixed-width `(i64, u64)`
+/// ratio representation is finite and has adjacent elements (`0` and
+/// `1 / u64::MAX`), so claiming density would violate the `DenseDomain` law.
 #[derive(Clone, Copy, Debug)]
 pub struct BigRational {
     num: i64,
@@ -166,12 +170,10 @@ impl Ord for BigRational {
 impl Domain for BigRational {}
 
 impl OrderedDomain for BigRational {
-    type Density = Dense;
+    type Density = Continuum;
     type Lower = NoLeast;
     type Upper = NoGreatest;
 }
-
-impl DenseDomain for BigRational {}
 
 /// 128-bit discrete carrier with an explicit `Ranked` implementation (no `E0119`)
 /// and `Word = u128` (rejected from `IntKey` with `E0277`).

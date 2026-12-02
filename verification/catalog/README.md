@@ -9,7 +9,7 @@ cargo test --locked --manifest-path verification/catalog/Cargo.toml
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- check --root .
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- scaffold --root .
 FROST_BENCH_LIST=1 cargo bench --locked --all-features --bench ordered_sets > /tmp/ordered_sets.inventory
-cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-collections-core
+cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-stored
 ```
 
 Repeat the listing and `inventory` for all seven benchmark targets. Listing

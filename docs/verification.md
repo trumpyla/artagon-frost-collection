@@ -279,24 +279,29 @@ execution. Neither target replaces isolated host feature checks.
 
 ## Optional Kani proofs
 
-The proof packages (`crates/frost-buf/verification/kani` and
-`crates/frost-collections-core/verification/kani`) call `frost-buf` and
-`frost-collections-core` through path dependencies under `#![forbid(unsafe_code)]`,
-so an implementation change changes the program submitted to the verifier. They
-do not stub the algorithms under test or substitute copied collection
-implementations.
+The four isolated proof packages (`crates/frost-buf/verification/kani`,
+`crates/frost-domain/verification/kani`,
+`crates/frost-stored/verification/kani`, and
+`crates/frost-adapters/verification/kani`) call `frost-buf`, `frost-domain`,
+`frost-stored`, and `frost-adapters` through path dependencies under
+`#![forbid(unsafe_code)]`, so an implementation change changes the program
+submitted to the verifier. They do not stub the algorithms under test or
+substitute copied collection implementations.
 
-| Harness | Symbolic domain | Assertions and checks | Unwind limit |
+| Package / Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
-| `ordered_set_algebra` | Every pair of subsets of four ordered values | Four set operations, counts, and three relations agree with bit membership | 16 |
-| `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
-| `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
-| `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
-| `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
-| `dense_padding_does_not_create_members` | Lengths 0 through 6; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 32 |
-| `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
-| `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
-| `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
+| `frost-stored`: `ordered_set_algebra` | Every pair of subsets of four ordered values | Four set operations, counts, and three relations agree with bit membership | 16 |
+| `frost-stored`: `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
+| `frost-buf`: `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
+| `frost-buf`: `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
+| `frost-buf`: `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
+| `frost-adapters`: `dense_padding_does_not_create_members` | Lengths 0 through 6; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 32 |
+| `frost-stored`: `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
+| `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
+| `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
+| `frost-domain`: `signed_i32_word_codec`, `nonzero_i8_word_codec`, `not_nan_f32_codec` (three harnesses) | Symbolic `i32`, `NonZeroI8`, and non-NaN `f32` values | Order-preserving `WordCodec` round-trip, canonical decode, and `-0.0 -> 0.0` normalization | 1 |
+| `frost-domain`: `cut_canonicalize_subrange` | Symbolic bounded-subrange cuts | Lower/upper canonicalization to `Bottom`/`Top` on `Discrete` `NoLeast`/`NoGreatest` carriers | 4 |
+| `frost-domain`: `interval_u8_allen_laws`, `temporal_duration_max_boundary`, `scoped_empty_mismatch` (three harnesses) | Symbolic `u8` intervals, `Duration::MAX`/`+1ns` boundaries, and `Scoped` pairs | Allen converse/symmetry laws, non-wrapping `AffineDomain` bounds, and pre-shortcut scope mismatch rejection | 1 |
 
 Kani also checks the supported classes of memory errors, panics, and arithmetic
 errors in the explored program. The inline destruction harness uses a bounded
@@ -315,7 +320,9 @@ make kani
 The first target includes a check that the property helpers compile and execute
 against the real implementations. It does not exercise `kani::any`, the proof
 attributes, or symbolic verification. A release must report the Kani target
-separately and require all eleven expected harnesses to be discovered and pass.
+separately and require all eighteen expected harnesses (`3` in `frost-buf`, `7`
+in `frost-domain`, `7` in `frost-stored`, `1` in `frost-adapters`) to be
+discovered and pass.
 
 As reviewed on 2026-11-09, Kani 0.68.0 is the published release and uses its own
 nightly compiler dated 2026-08-21. This crate requires Rust 1.99.1. Compatibility
@@ -347,8 +354,10 @@ seconds.
 | `set_laws::ordered_difference_refines_the_representative_rule` | Verified | 428 s | 4.3 GB |
 | `set_laws::nested_ordered_union_keeps_the_first_representative` | Verified | 129 s | 2.2 GB |
 
-On 2026-11-14, after the Kani package moved to
-`crates/frost-collections-core/verification/kani` and began depending on the
+On 2026-11-14, after the Kani package moved to the historical
+`crates/frost-collections-core/verification/kani` location (later split into
+`frost-buf`, `frost-stored`, and `frost-adapters` alongside `frost-domain`
+under `Layout F1a`) and began depending on the
 core package, the nine harnesses listed as verified were run again, one at a
 time on the same host, and all nine verified with the same check counts.
 The intersection and difference harnesses took 440 s and 478 s, about 12%
@@ -389,7 +398,7 @@ unwinding assertions to turn an incomplete analysis into a green result. See
 
 ## Spec-level Verus proofs
 
-[`crates/frost-collections-core/verification/verus`](../crates/frost-core/verification/verus/README.md) proves algebra laws for
+[`crates/frost-core/verification/verus`](../crates/frost-core/verification/verus/README.md) proves algebra laws for
 their reference definitions over vstd's finite `Set`, `Map` and `Seq` and over
 natural-number counts. It is not a Cargo package and does not link to Frost, so
 it says nothing about Frost code; the Kani `set_laws` harnesses are the bounded
@@ -419,7 +428,7 @@ live workspace [`Makefile`](../Makefile) uses `--workspace` with
 `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
 filtering `crates/*/src/**/*.rs` by file path. Both give a **file-scoped
 library-source denominator** that includes inline `#[cfg(test)]` modules inside
-`src/` (such as unit tests in `crates/frost-collections-integer/src/integer/**`),
+`src/` (such as unit tests in `crates/frost-integer/src/integer/**`),
 not test-free production code. Custom `harness = false` benchmark targets in
 `benches/` do not run during default `cargo llvm-cov` execution.
 
@@ -427,7 +436,7 @@ not test-free production code. Custom `harness = false` benchmark targets in
 - **Functions (`6ab0918` baseline)**: `1,343 / 1,894` (`70.908%`)
 - **Regions (`6ab0918` baseline)**: `11,067 / 14,230` (`77.772%`)
 - **Instantiations (`6ab0918` baseline)**: `5,434 / 8,602` (`63.171%`, report-only; not gated)
-- **Same-scope observation with `crates/frost-collections-core/tests/api_contracts.rs`**
+- **Same-scope observation with `crates/frost-stored/tests/api_contracts.rs`**
   ([`after-coverage.json`](../verification/crate-standards-validation/after-coverage.json)):
   `79.157%` lines (`7,269 / 9,183`), `73.759%` functions (`1,397 / 1,894`), and
   `79.431%` regions (`11,303 / 14,230`) on `aarch64-apple-darwin` (still below

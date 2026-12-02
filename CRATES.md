@@ -490,11 +490,11 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 514
-  discovered structural test and proof declarations and 537 case records (106
-  `curated`, 431 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
-  (25/145), `frost-adapters` 46 (0/46), `frost-buf` 9 (0/9), `frost-domain` 28
-  (0/28), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
+- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 519
+  discovered structural test and proof declarations and 542 case records (106
+  `curated`, 436 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
+  (25/145), `frost-adapters` 46 (0/46), `frost-buf` 11 (0/11), `frost-domain` 31
+  (0/31), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
   `frost-collections` 28 (0/28), `frost-interval` 71 (16/55), the support
   package (`frost-test-support`) 1 (0/1), and 16 (0/16) in the root catalog.
   There are 14 contracts (`frost-core` 1, `frost-stored` 7, `frost-integer` 2,

@@ -1,9 +1,11 @@
 # Integer and family optimizations: evidence
 
-This folder holds the comparison harness and the raw results for the series
-recorded in the
-[validation record](../../crates/frost-collections-integer/docs/integer-optimization-validation.md). Read that
-record first; it states what the figures support and what they do not.
+This folder holds the comparison harness and the raw results for the historical
+integer optimization series (whose narrative validation record
+`integer-optimization-validation.md` is archived in git history; see
+[integer-sets.md](../../crates/frost-integer/docs/integer-sets.md) for current
+contracts). Read that record before citing historical figures; it states what
+the measurements support and what they do not.
 
 ## Scope
 

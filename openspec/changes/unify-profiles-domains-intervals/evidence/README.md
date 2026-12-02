@@ -27,3 +27,11 @@ This directory stores sanitized, repository-portable research syntheses, crate e
 ## Maintenance & Refresh Protocol
 
 As each implementation phase (`E0`–`E6`) clears its exit gates (`G0`–`G9`), update this manifest to link production single-revision workspace test, catalog, `cargo tree`, Cortex-M embedded, and paired dual-host benchmark receipts (with raw samples and host metadata) bound to the release candidate commit.
+
+### Phase `E0`–`E1` Implementation Status (`2026-12-02`)
+
+- **Phase `E0` (`T01`–`T03`, `E0-DOCS`):** Completed on `main` (`1304e3b`): 3-way reconciliation, superseding `Layout F1a` ADR in `docs/design/decisions.md`, `frost-interval` packaging/seed/2-phase B+tree repair, `chrono-0_4` exclusion (`RUSTSEC-2026-0543`), and `CR-FEAT-4` / `CR-META-7` baseline updates.
+- **Phase `E1` (`T11`–`T15`, `E1-DOCS`):** Completed on `feat/phase-e1-layout-f1a-core` (host gates verified on `aarch64-apple-darwin`, Rust `1.99.1`):
+  - Active `Layout F1a` core workspace (`10` members: `frost-domain`, `frost-buf` [sole `unsafe` in `src/buf.rs`], `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent` [`frost-core` sole workspace normal dep], `frost-interval`, `frost-collections`, dev-only `frost-test-support`), `frost-r0a` closed, `0` `chrono` entries in `Cargo.lock`.
+  - Host gates verified exit `0`: `make check` (incl. `zero-alloc` debug+release, `catalog` [519 discovered, 542 cases, 14 contracts], `catalog-inventory` [922/922]), `make temporal` (`--release`), `make tools-check` (`ast-grep` confined strictly to `crates/frost-buf/src/buf.rs`), `make feature-forwarding`, `make feature-isolation` (15 profiles), `make package`, `make shell-check` (both default & `/bin/bash`, 85/85 Bats), `make bounded` (4/4 Kani helper crates, 18 total proofs), `make loom`, `make integers`, `make fuzz-check`, `examples/interval`, and `openspec validate --strict`.
+  - Pending non-host / CI / later-phase gates (full single-revision refresh scheduled at `E4-DOCS`/`T45` and `E6-DOCS`/`T65`): `make embedded` (`[spike-required]` — Cortex-M targets absent on host), `make doctest-codes` (CI pinned `nightly-2026-11-08`), and Tier 2/3 CI lanes (`make miri`, `make kani`, `make mutants`, `make fuzz-smoke`).
