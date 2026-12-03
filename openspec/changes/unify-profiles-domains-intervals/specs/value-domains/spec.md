@@ -21,7 +21,7 @@ Generic `LowerEnd<V>`, `UpperEnd<V>`, and `DensityFor<V>` seals and `Extensional
 - THEN continuum `contains`/`intersects` succeed, `LowerEnd`/`ExtensionalDomain` forgery and `is_subset` fail with `E0277`, `Interval`/`FrozenIntervalSet` `==` fails with `E0369`, and `SubRange(10)` remains contained after canonicalization
 
 ### Requirement: Separated Lex<(A, B)> order, codec, rank, and cardinality bounds
-`Lex<(A, B)>` SHALL implement `OrderedDomain`, `DiscreteDomain`, and `BoundedDomain` iff both `A` and `B` are `DiscreteDomain + BoundedDomain`, implement `WordCodec<Word = (A::Word, B::Word)>` iff components also implement `WordCodec`, implement `Ranked` via stable `CardClass` when product ranks fit `u128::MAX` (incl. `Singleton` x `FullU128`), and implement `BoundedCardinality` iff cardinality fits `u128::MAX`.
+`Lex<(A, B)>` SHALL implement `OrderedDomain`, `DiscreteDomain`, and `BoundedDomain` iff both `A` and `B` are `DiscreteDomain + BoundedDomain`, implement `WordCodec<Word = (A::Word, B::Word)>` iff both implement `WordCodec`, implement `Ranked` via the conservative 5-class `CardClass` table (`ProductRankSpec`) when class bounds guarantee ranks fit `u128::MAX` (incl. `Singleton` x `FullU128`), and implement `BoundedCardinality` when `ProductCardSpec` guarantees cardinality fits `u128::MAX`.
 
 #### Scenario: Lex handles order-only, singleton-full, dense rejection, and u64/NonZeroU128/u128 overflow
 - GIVEN bounded discrete order-only `(A, B)`, `Lex<(u8, u8)>`, `Lex<(u8, DenseUnit)>`, `Lex<((), u128)>`, `Lex<(u128, ())>`, `Lex<(u64, u64)>`, `Lex<(NonZeroU128, NonZeroU128)>`, and `Lex<(u128, u128)>`

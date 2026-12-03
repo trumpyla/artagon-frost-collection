@@ -299,3 +299,45 @@ mod tests {
         assert_eq!(Interval::<Tick>::all().checked_count(), None);
     }
 }
+
+#[cfg(frost_compile_fail_probe = "e0308_distinct_domains")]
+pub fn __probe_e0308_distinct_domains() {
+    let u: FrozenIntSet<_> = [UserId(1)].into_iter().collect();
+    let o: FrozenIntSet<_> = [OrderId(1)].into_iter().collect();
+    let _ = u.union(&o); //^ TARGET(e0308_distinct_domains)
+}
+
+#[cfg(frost_compile_fail_probe = "e0119_manual_int_key")]
+mod __probe_e0119_int {
+    use super::{Domain, IntKey, WordCodec};
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    struct ProbeManual(u64);
+    impl Domain for ProbeManual {}
+    impl WordCodec for ProbeManual {
+        type Word = u64;
+        fn encode(&self) -> u64 {
+            self.0
+        }
+        fn decode(w: &u64) -> Option<Self> {
+            Some(Self(*w))
+        }
+    }
+    #[rustfmt::skip]
+    impl IntKey for ProbeManual {} //^ TARGET(e0119_manual_int_key)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_snowflake_interval_key")]
+pub fn __probe_e0277_snowflake_interval_key() {
+    fn need_iv<K: frost::domain::IntervalKey>() {}
+    need_iv::<SnowflakeId>(); //^ TARGET(e0277_snowflake_interval_key)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_big_rational_int_key")]
+pub fn __probe_e0277_big_rational_int_key() {
+    let _ = FrozenIntSet::<BigRational>::new(); //^ TARGET(e0277_big_rational_int_key)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_tick_u128_int_key")]
+pub fn __probe_e0277_tick_u128_int_key() {
+    let _ = FrozenIntSet::<Tick>::new(); //^ TARGET(e0277_tick_u128_int_key)
+}

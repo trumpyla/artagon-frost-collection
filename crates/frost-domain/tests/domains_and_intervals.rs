@@ -1013,58 +1013,6 @@ impl DomainQuery<Self> for UnboundedEndDiscrete {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct NaiveQueryEndDiscrete(u8);
-
-impl Domain for NaiveQueryEndDiscrete {}
-
-impl WordCodec for NaiveQueryEndDiscrete {
-    frost_domain::identity_encoding!();
-}
-
-impl OrderedDomain for NaiveQueryEndDiscrete {
-    type Density = Discrete;
-    type Lower = NoLeast;
-    type Upper = NoGreatest;
-}
-
-impl CoveredDomain for NaiveQueryEndDiscrete {
-    fn succ(&self) -> Option<Self> {
-        (self.0 < 10).then_some(Self(self.0 + 1))
-    }
-}
-
-impl DiscreteDomain for NaiveQueryEndDiscrete {
-    fn pred(&self) -> Option<Self> {
-        self.0.checked_sub(1).map(Self)
-    }
-}
-
-// Intentionally returns `false` for `is_min_query`/`is_max_query` (as a caller
-// reading `NoLeast`/`NoGreatest` naively might), verifying `DomainEndpoint`
-// still canonicalizes minimal/maximal endpoints via `DensityFor`.
-impl DomainQuery<Self> for NaiveQueryEndDiscrete {
-    fn cmp_word(word: &Self, query: &Self) -> core::cmp::Ordering {
-        word.cmp(query)
-    }
-
-    fn is_min_query(_query: &Self) -> bool {
-        false
-    }
-
-    fn is_max_query(_query: &Self) -> bool {
-        false
-    }
-
-    fn is_cover_word(word: &Self, query: &Self) -> bool {
-        query.succ() == Some(*word)
-    }
-
-    fn is_cover_query(lo: &Self, hi: &Self) -> bool {
-        lo.succ() == Some(*hi)
-    }
-}
-
 #[test]
 fn cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity() {
     assert_eq!(
@@ -1083,6 +1031,36 @@ fn cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parit
         Interval::closed(UnboundedEndDiscrete(0), UnboundedEndDiscrete(10)),
         Interval::all()
     );
+
+    // Explicit `first()` / `last()` contrast between declared extrema (`Least`/`Greatest`)
+    // and undeclared extrema (`NoLeast`/`NoGreatest`) after `[IV-CANON]` boundary collapse.
+    assert_eq!(Interval::<u8>::empty().first(), None);
+    assert_eq!(Interval::<u8>::empty().last(), None);
+    assert_eq!(Interval::singleton(0u8).first(), Some(0));
+    assert_eq!(Interval::singleton(0u8).last(), Some(0));
+    assert_eq!(Interval::singleton(255u8).first(), Some(255));
+    assert_eq!(Interval::singleton(255u8).last(), Some(255));
+
+    assert_eq!(Interval::<UnboundedEndDiscrete>::empty().first(), None);
+    assert_eq!(Interval::<UnboundedEndDiscrete>::empty().last(), None);
+    assert_eq!(Interval::singleton(UnboundedEndDiscrete(0)).first(), None);
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(0)).last(),
+        Some(UnboundedEndDiscrete(0))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(5)).first(),
+        Some(UnboundedEndDiscrete(5))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(5)).last(),
+        Some(UnboundedEndDiscrete(5))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(10)).first(),
+        Some(UnboundedEndDiscrete(10))
+    );
+    assert_eq!(Interval::singleton(UnboundedEndDiscrete(10)).last(), None);
 
     let bounds = [
         Bound::Unbounded,
@@ -1143,23 +1121,6 @@ fn cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parit
             }
         }
     }
-
-    // Even with a naive DomainQuery returning `false` for is_min_query/is_max_query,
-    // DomainEndpoint enforces minimal/maximal parity with Cut::canonicalize.
-    let all_naive = Interval::<NaiveQueryEndDiscrete>::all();
-    assert!(
-        !all_naive
-            .intersects_query(&(Bound::Excluded(NaiveQueryEndDiscrete(10)), Bound::Unbounded))
-    );
-    assert!(
-        !all_naive.intersects_query(&(Bound::Unbounded, Bound::Excluded(NaiveQueryEndDiscrete(0))))
-    );
-    assert!(
-        all_naive.intersects_query(&(Bound::Excluded(NaiveQueryEndDiscrete(9)), Bound::Unbounded))
-    );
-    assert!(
-        all_naive.intersects_query(&(Bound::Unbounded, Bound::Excluded(NaiveQueryEndDiscrete(1))))
-    );
 }
 
 #[test]

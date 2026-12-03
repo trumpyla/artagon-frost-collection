@@ -1115,19 +1115,26 @@ RUST
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
 }
 
-@test "temporal runs isolated release jiff, time, and EpochNanos boundary checks" {
+@test "temporal runs isolated release exhaustive jiff, time, and alloc-only EpochNanos checks" {
   run_make temporal
   [ "$status" -eq 0 ]
   [ "$(wc -l <"$FROST_TEST_LOG")" -eq 3 ]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <jiff-0_2> <--release> <--test> <temporal_jiff>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <time-0_3> <--release> <--test> <temporal_time>'* ]]
-  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--all-features> <--release> <--test> <domains_and_intervals> <core_duration_and_epoch_nanos_affine_duration_max_boundary>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <jiff-0_2> <--release> <--test> <temporal_jiff> <--> <--include-ignored>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <time-0_3> <--release> <--test> <temporal_time> <--> <--include-ignored>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <alloc> <--release> <--test> <domains_and_intervals> <core_duration_and_epoch_nanos_affine_duration_max_boundary>'* ]]
 }
 
-@test "doctest-codes checks workspace and both downstream crates including no-default-features" {
+@test "doctest-codes runs compile-fail-check plus workspace and both downstream nightly doctests" {
+  cat >"$frost_fixture/scripts/check-compile-fail.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'CALL <check-compile-fail>\n' >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
   run_make doctest-codes
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 5 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <check-compile-fail>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--all-features> <--locked>'* ]]

@@ -335,6 +335,12 @@ impl<V: OrderedDomain> DensityFor<V> for Continuum {
 // ---------------------------------------------------------------- extrema
 
 /// Lower-extremum marker for domains with no declared least value.
+///
+/// Carriers that possess a true least value should declare `Lower = Least` and
+/// implement [`LowerBounded`]. In particular, [`Covered`] domains have no
+/// `pred()` operation to detect an undeclared minimum, and on [`Discrete`]
+/// domains `[IV-CANON]` collapses `Cut::Below(min)` to `Cut::Bottom` so
+/// [`Interval::first`] returns `None` at that boundary unless `Lower = Least`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NoLeast {}
 
@@ -343,6 +349,12 @@ pub enum NoLeast {}
 pub enum Least {}
 
 /// Upper-extremum marker for domains with no declared greatest value.
+///
+/// Carriers that possess a true greatest value should declare
+/// `Upper = Greatest` and implement [`UpperBounded`]. On zero-side-bit domains
+/// (`Discrete` / `Covered`), `[IV-CANON]` collapses `Cut::Above(max)` (where
+/// `succ(max).is_none()`) to `Cut::Top`, so [`Interval::last`] returns `None`
+/// at that boundary unless `Upper = Greatest`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NoGreatest {}
 
@@ -434,6 +446,11 @@ pub trait OrderedDomain: Domain + Ord {
 
 /// Ordered domain whose non-maximal values have a unique immediate upper cover
 /// (`[DOM-COVER]`, requiring `Density: HasCover` — [`Discrete`] or [`Covered`]).
+///
+/// Carriers with a least or greatest element should declare `Lower = Least`
+/// ([`LowerBounded`]) / `Upper = Greatest` ([`UpperBounded`]): [`Covered`]
+/// domains lack `pred()` to identify an undeclared minimum, and `[IV-CANON]`
+/// collapses `Cut::Above(max)` to `Cut::Top` whenever `succ(max).is_none()`.
 pub trait CoveredDomain: OrderedDomain<Density: HasCover> {
     /// Returns the unique least value strictly greater than `self`, or `None`
     /// if `self` is maximal.
@@ -442,6 +459,13 @@ pub trait CoveredDomain: OrderedDomain<Density: HasCover> {
 
 /// Discrete ordered domain with mutually inverse `succ` and `pred`
 /// (`[DOM-STEP]`, requiring `Density = Discrete`).
+///
+/// Carriers with a true minimum or maximum should declare `Lower = Least`
+/// ([`LowerBounded`]) / `Upper = Greatest` ([`UpperBounded`]): `[IV-CANON]`
+/// collapses `Cut::Below(min)` to `Cut::Bottom` (when `pred(min).is_none()`)
+/// and `Cut::Above(max)` to `Cut::Top` (when `succ(max).is_none()`), so
+/// [`Interval::first`] and [`Interval::last`] rely on `LowerBounded` /
+/// `UpperBounded` to recover endpoints at `Cut::Bottom` / `Cut::Top`.
 pub trait DiscreteDomain: CoveredDomain + OrderedDomain<Density = Discrete> {
     /// Returns the unique greatest value strictly less than `self`, or `None`
     /// if `self` is minimal.
@@ -535,7 +559,14 @@ pub enum Below64 {}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Exact64 {}
 
-/// Universe cardinality is in `2^64 + 1..=u128::MAX` (`2^128 - 1`).
+/// Conservative upper-bound class for universes with cardinality `<= u128::MAX`
+/// (`2^128 - 1`).
+///
+/// Built-in primitive carriers use `Above64` strictly for cardinalities in
+/// `2^64 + 1..=u128::MAX` (such as `NonZeroU128`, `Duration`, `EpochNanos`),
+/// while [`Lex<(A, B)>`](crate::Lex) conservatively promotes `Below64 x Below64`,
+/// `Below64 x Exact64`, and `Exact64 x Below64` into `Above64` on stable Rust
+/// without `generic_const_exprs`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Above64 {}
 

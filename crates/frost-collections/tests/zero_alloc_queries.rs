@@ -163,6 +163,51 @@ fn verify_string_interval_queries() {
             )
         );
     });
+
+    verify_string_excluded_bound_queries(&iv, &all);
+}
+
+fn verify_string_excluded_bound_queries(iv: &Interval<String>, all: &Interval<String>) {
+    // Regression guard (`E1-R2-NTM-01`): excluded lower/upper bounds over `String`
+    // and `&String` (both direct tuple bounds, `by_bounds`, and `by_endpoint_bounds`)
+    // MUST stay strictly zero-allocation (never calling `String::succ()`).
+    let s_beta = String::from("beta");
+    let s_empty = String::new();
+    let owned_excl_lo = (Bound::Excluded(String::from("beta")), Bound::Unbounded);
+    let owned_excl_hi = (Bound::Unbounded, Bound::Excluded(String::new()));
+    assert_zero_alloc(
+        "Interval<String>::intersects_query (Excluded(&String), Unbounded)",
+        || {
+            let r = (Bound::Excluded(black_box(&s_beta)), Bound::Unbounded);
+            assert!(iv.intersects_query(&r));
+        },
+    );
+    assert_zero_alloc(
+        "Interval<String>::intersects_query (Unbounded, Excluded(&String))",
+        || {
+            let r = (Bound::Unbounded, Bound::Excluded(black_box(&s_beta)));
+            assert!(iv.intersects_query(&r));
+            let empty_r = (Bound::Unbounded, Bound::Excluded(black_box(&s_empty)));
+            assert!(!all.intersects_query(&empty_r));
+        },
+    );
+    assert_zero_alloc(
+        "Interval<String>::intersects_query (owned Excluded(String) / by_bounds / by_endpoint_bounds)",
+        || {
+            assert!(iv.intersects_query(black_box(&owned_excl_lo)));
+            assert!(!all.intersects_query(black_box(&owned_excl_hi)));
+            let wb = by_bounds::<String, _>((
+                Bound::Excluded(black_box(&s_beta)),
+                Bound::Unbounded::<&String>,
+            ));
+            assert!(iv.intersects_query(&wb));
+            let we = by_endpoint_bounds::<&String, _>((
+                Bound::Excluded(black_box(&s_beta)),
+                Bound::Unbounded,
+            ));
+            assert!(iv.intersects_query(&we));
+        },
+    );
 }
 
 fn verify_bytes_interval_queries() {
@@ -206,6 +251,46 @@ fn verify_bytes_interval_queries() {
                 Bound::Excluded(black_box(b"b\0".as_slice())),
             );
             assert!(!all.intersects_query(&r));
+        },
+    );
+
+    // Regression guard (`E1-R2-NTM-01`): excluded lower/upper bounds over `Vec<u8>`
+    // and `&Vec<u8>` MUST stay strictly zero-allocation (never calling `Vec<u8>::succ()`).
+    let b_beta = b"beta".to_vec();
+    let b_empty = Vec::<u8>::new();
+    let owned_b_excl_lo = (Bound::Excluded(b"beta".to_vec()), Bound::Unbounded);
+    let owned_b_excl_hi = (Bound::Unbounded, Bound::Excluded(Vec::<u8>::new()));
+    assert_zero_alloc(
+        "Interval<Vec<u8>>::intersects_query (Excluded(&Vec<u8>), Unbounded)",
+        || {
+            let r = (Bound::Excluded(black_box(&b_beta)), Bound::Unbounded);
+            assert!(iv.intersects_query(&r));
+        },
+    );
+    assert_zero_alloc(
+        "Interval<Vec<u8>>::intersects_query (Unbounded, Excluded(&Vec<u8>))",
+        || {
+            let r = (Bound::Unbounded, Bound::Excluded(black_box(&b_beta)));
+            assert!(iv.intersects_query(&r));
+            let empty_r = (Bound::Unbounded, Bound::Excluded(black_box(&b_empty)));
+            assert!(!all.intersects_query(&empty_r));
+        },
+    );
+    assert_zero_alloc(
+        "Interval<Vec<u8>>::intersects_query (owned Excluded(Vec<u8>) / by_bounds / by_endpoint_bounds)",
+        || {
+            assert!(iv.intersects_query(black_box(&owned_b_excl_lo)));
+            assert!(!all.intersects_query(black_box(&owned_b_excl_hi)));
+            let wb = by_bounds::<Vec<u8>, _>((
+                Bound::Excluded(black_box(&b_beta)),
+                Bound::Unbounded::<&Vec<u8>>,
+            ));
+            assert!(iv.intersects_query(&wb));
+            let we = by_endpoint_bounds::<&Vec<u8>, _>((
+                Bound::Excluded(black_box(&b_beta)),
+                Bound::Unbounded,
+            ));
+            assert!(iv.intersects_query(&we));
         },
     );
 }

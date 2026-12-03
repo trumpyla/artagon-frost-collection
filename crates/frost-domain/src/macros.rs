@@ -118,11 +118,12 @@ macro_rules! newtype_codec {
 ///   and `MyU128: BoundedCardinality` fail with `E0271`, while `OrderId` gets
 ///   infallible `Interval::<OrderId>::all().count()`.
 /// - `newtype_domain!(Label(String): covered)` — covered lower-bounded carriers
-///   (`Density: HasCover`, `Lower = Least`, `Upper = NoGreatest`, such as
-///   `String` and `Vec<u8>`), delegating zero-allocation `into_word`,
-///   `with_word`, `CoveredDomain`, `LowerBounded`, and `DomainQuery`. Does not
-///   emit `UpperBounded`; carriers with `Upper = Greatest` should implement the
-///   traits manually or use the discrete bounded form.
+///   (`Density = Covered`, `Lower = Least`, `Upper = NoGreatest`, plus
+///   `WordCodec` and `DomainQuery<Inner>`, such as `String` and `Vec<u8>`),
+///   delegating zero-allocation `into_word`, `with_word`, `CoveredDomain`,
+///   `LowerBounded`, and `DomainQuery`. Does not emit `DiscreteDomain` or
+///   `UpperBounded`; discrete carriers (`Density = Discrete`) should use the
+///   default discrete form or implement the traits manually.
 /// - `newtype_domain!(MyDense(DenseCarrier): dense)` — unbounded dense carriers
 ///   (`Density = Dense`, `Lower = NoLeast`, `Upper = NoGreatest`). Emits
 ///   `DenseDomain` and no `LowerBounded`/`UpperBounded` impls.
@@ -334,6 +335,13 @@ macro_rules! newtype_domain {
 ///
 /// Works under `#![no_std]` and `#![no_implicit_prelude]` with a renamed
 /// facade crate.
+///
+/// Malformed invocations fail cleanly with `compile_error!` rather than hitting
+/// the macro recursion limit:
+///
+/// ```compile_fail
+/// frost_domain::bounded_domain!(Bad(u8));
+/// ```
 #[macro_export]
 macro_rules! bounded_domain {
     (
@@ -673,6 +681,16 @@ macro_rules! bounded_domain {
                 iv.checked_count()
             }
         }
+    };
+    (@split_attrs $($tt:tt)*) => {
+        ::core::compile_error!(
+            "invalid `bounded_domain!` syntax; expected `[#[attr]...] [vis] [struct] Name(InnerInt) in LO..=HI`"
+        );
+    };
+    (@emit $($tt:tt)*) => {
+        ::core::compile_error!(
+            "invalid `bounded_domain!` syntax; expected `[#[attr]...] [vis] [struct] Name(InnerInt) in LO..=HI`"
+        );
     };
     ($($tt:tt)+) => {
         $crate::bounded_domain!(@split_attrs cfg = [], other = [], $($tt)+);

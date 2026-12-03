@@ -477,9 +477,19 @@ impl<V: OrderedDomain> Interval<V> {
 }
 
 impl<V: DiscreteDomain> Interval<V> {
-    /// First (least) member of `self`, or `None` if empty or unbounded below.
+    /// First (least) member of `self`, or `None` if `self` is empty or its
+    /// lower cut is `Cut::Bottom` on a [`NoLeast`](crate::NoLeast) carrier.
+    ///
+    /// Because `[IV-CANON]` collapses `Cut::Below(min)` (where `min.pred().is_none()`)
+    /// to `Cut::Bottom`, carriers with a minimum value should declare
+    /// `Lower = Least` ([`LowerBounded`](crate::LowerBounded)) so `first()`
+    /// recovers `Some(V::least())` on intervals touching that minimum (including
+    /// `Interval::singleton(min)`).
     #[inline]
     pub fn first(&self) -> Option<V> {
+        if self.is_empty() {
+            return None;
+        }
         match &self.lo {
             Cut::Bottom => <V::Lower as LowerEnd<V>>::least(),
             Cut::Below(v) => Some(v.clone()),
@@ -487,7 +497,14 @@ impl<V: DiscreteDomain> Interval<V> {
         }
     }
 
-    /// Last (greatest) member of `self`, or `None` if empty or unbounded above.
+    /// Last (greatest) member of `self`, or `None` if `self` is empty or its
+    /// upper cut is `Cut::Top` on a [`NoGreatest`](crate::NoGreatest) carrier.
+    ///
+    /// Because `[IV-CANON]` collapses `Cut::Above(max)` (where `max.succ().is_none()`)
+    /// to `Cut::Top`, carriers with a maximum value should declare
+    /// `Upper = Greatest` ([`UpperBounded`](crate::UpperBounded)) so `last()`
+    /// recovers `Some(V::greatest())` on intervals touching that maximum
+    /// (including `Interval::singleton(max)`).
     #[inline]
     pub fn last(&self) -> Option<V> {
         if self.is_empty() {

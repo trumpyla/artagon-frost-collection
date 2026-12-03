@@ -829,3 +829,153 @@ mod tests {
         assert_eq!(left.try_is_disjoint(&right), Err(mismatch));
     }
 }
+
+#[cfg(frost_compile_fail_probe = "e0433_private_path")]
+pub fn __probe_e0433_private_path() {
+    let _ = ::core::any::type_name::<my_frost::domain::__private::True>(); //^ TARGET(e0433_private_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_continuum_is_subset")]
+pub fn __probe_e0277_continuum_is_subset() {
+    let a = my_frost::domain::Interval::closed(LocalContinuum(1), LocalContinuum(5));
+    let b = my_frost::domain::Interval::closed(LocalContinuum(0), LocalContinuum(10));
+    let _ = a.is_subset(&b); //^ TARGET(e0277_continuum_is_subset)
+}
+
+#[cfg(frost_compile_fail_probe = "e0369_continuum_eq")]
+pub fn __probe_e0369_continuum_eq() {
+    let a = my_frost::domain::Interval::closed(LocalContinuum(1), LocalContinuum(5));
+    let _ = a == a; //^ TARGET(e0369_continuum_eq)
+}
+
+#[cfg(frost_compile_fail_probe = "e0271_mychar_cover_preserving")]
+pub fn __probe_e0271_mychar_cover_preserving() {
+    fn need_cover<T: my_frost::domain::CoverPreserving>() {}
+    need_cover::<MyChar>(); //^ TARGET(e0271_mychar_cover_preserving)
+}
+
+#[cfg(frost_compile_fail_probe = "e0271_full_u128_count")]
+pub fn __probe_e0271_full_u128_count() {
+    let iv = my_frost::domain::Interval::<FullU128>::all();
+    let _ = iv.count(); //^ TARGET(e0271_full_u128_count)
+}
+
+#[cfg(frost_compile_fail_probe = "e0046_incomplete_domain_query")]
+mod __probe_e0046 {
+    use ::my_frost::domain::{
+        CoveredDomain, Discrete, DiscreteDomain, Domain, DomainQuery, Greatest, Least,
+        LowerBounded, OrderedDomain, UpperBounded, WordCodec,
+    };
+
+    #[derive(
+        ::core::clone::Clone,
+        ::core::marker::Copy,
+        ::core::cmp::PartialEq,
+        ::core::cmp::Eq,
+        ::core::cmp::PartialOrd,
+        ::core::cmp::Ord,
+    )]
+    struct ProbeKey(u8);
+    impl Domain for ProbeKey {}
+    impl WordCodec for ProbeKey {
+        type Word = u32;
+        fn encode(&self) -> u32 {
+            u32::from(self.0)
+        }
+        fn decode(w: &u32) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(::core::result::Result::ok(u8::try_from(*w)), Self)
+        }
+    }
+    impl OrderedDomain for ProbeKey {
+        type Density = Discrete;
+        type Lower = Least;
+        type Upper = Greatest;
+    }
+    impl CoveredDomain for ProbeKey {
+        fn succ(&self) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(self.0.checked_add(1), Self)
+        }
+    }
+    impl DiscreteDomain for ProbeKey {
+        fn pred(&self) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(self.0.checked_sub(1), Self)
+        }
+    }
+    impl LowerBounded for ProbeKey {
+        fn least() -> Self {
+            Self(0)
+        }
+    }
+    impl UpperBounded for ProbeKey {
+        fn greatest() -> Self {
+            Self(u8::MAX)
+        }
+    }
+    impl DomainQuery<u8> for ProbeKey {
+        //^ TARGET(e0046_incomplete_domain_query)
+        fn cmp_word(w: &u32, q: &u8) -> ::core::cmp::Ordering {
+            ::core::cmp::Ord::cmp(w, &u32::from(*q))
+        }
+        fn is_min_query(q: &u8) -> bool {
+            *q == 0
+        }
+        fn is_max_query(q: &u8) -> bool {
+            *q == u8::MAX
+        }
+        fn is_cover_word(w: &u32, q: &u8) -> bool {
+            ::core::option::Option::map(q.checked_add(1), u32::from)
+                == ::core::option::Option::Some(*w)
+        }
+    }
+}
+
+#[cfg(frost_compile_fail_probe = "e0119_manual_extensional")]
+mod __probe_e0119 {
+    use ::my_frost::domain::{
+        Continuum, Domain, ExtensionalDomain, NoGreatest, NoLeast, OrderedDomain,
+    };
+
+    #[derive(
+        ::core::clone::Clone,
+        ::core::marker::Copy,
+        ::core::cmp::PartialEq,
+        ::core::cmp::Eq,
+        ::core::cmp::PartialOrd,
+        ::core::cmp::Ord,
+    )]
+    struct ProbeCont(u64);
+    impl Domain for ProbeCont {}
+    impl OrderedDomain for ProbeCont {
+        type Density = Continuum;
+        type Lower = NoLeast;
+        type Upper = NoGreatest;
+    }
+    impl ExtensionalDomain for ProbeCont {} //^ TARGET(e0119_manual_extensional)
+}
+
+#[cfg(all(
+    feature = "std",
+    frost_compile_fail_probe = "e0277_std_system_time_is_subset"
+))]
+pub fn __probe_e0277_std_system_time_is_subset() {
+    extern crate std;
+    let t = std::time::SystemTime::UNIX_EPOCH;
+    let a = my_frost::domain::Interval::singleton(t);
+    let _ = a.is_subset(&a); //^ TARGET(e0277_std_system_time_is_subset)
+}
+
+#[cfg(all(feature = "std", frost_compile_fail_probe = "e0369_std_instant_eq"))]
+pub fn __probe_e0369_std_instant_eq() {
+    extern crate std;
+    let t = std::time::Instant::now();
+    let a = my_frost::domain::Interval::singleton(t);
+    let _ = a == a; //^ TARGET(e0369_std_instant_eq)
+}
+
+#[cfg(frost_compile_fail_probe = "decoy_wrong_span_e0277")]
+pub fn __probe_decoy_wrong_span_e0277() {
+    use ::my_frost::domain::{ExtensionalDomain, Interval};
+    fn need_ext<T: ExtensionalDomain>() {}
+    let _ok = Interval::singleton(LocalContinuum(1)); //^ TARGET(decoy_wrong_span_e0277)
+    need_ext::<LocalContinuum>();
+}
