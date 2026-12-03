@@ -4,7 +4,15 @@
 //! live in `frost-domain`; `frost-interval` consumes them directly without
 //! duplicating trait or carrier definitions.
 
-pub use frost_domain::traits::*;
+pub use frost_domain::traits::{
+    Above64, AffineDomain, Below64, BoundedCardinality, BoundedDomain, BoundedLattice, CardClass,
+    Continuum, CoverPreserving, Covered, CoveredDomain, CyclicDomain, Dense, DenseDomain, Density,
+    DensityFor, Discrete, DiscreteDomain, Domain, Exact64, Extensional, ExtensionalDomain,
+    FiniteDomain, FullU128, Greatest, HasCover, IntWord, IntervalKey, Lattice, Least, LowerBounded,
+    LowerEnd, MachineWord, NoGreatest, NoLeast, OrderedDomain, OrderedDomainExt, Poset,
+    PrefixDomain, ProductCardSpec, ProductRankSpec, ProductTable, Ranked, Singleton, UpperBounded,
+    UpperEnd, WordCodec,
+};
 
 #[cfg(test)]
 mod tests {

@@ -306,6 +306,7 @@ feature-isolation:
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features jiff-0_2; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features time-0_3; \
 	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval' 'std alloc' --no-default-features --features arrayvec-0_7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) frost-interval' '' --no-default-features --features imbl-7; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features; \

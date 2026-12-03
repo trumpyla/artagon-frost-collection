@@ -1,0 +1,16 @@
+id: rust-facade-no-glob-reexport
+language: Rust
+severity: error
+message: Avoid wildcard (`pub use ...::*`) re-exports in the frost-collections facade.
+note: CR-BOUND-2 requires explicit named re-exports in `crates/frost-collections/src/` so internal `__private` modules and workspace seals cannot leak across facade boundaries.
+files:
+  - crates/frost-collections/src/**/*.rs
+rule:
+  kind: use_declaration
+  all:
+    - has:
+        kind: visibility_modifier
+        regex: '^pub$'
+    - has:
+        kind: use_wildcard
+        stopBy: end

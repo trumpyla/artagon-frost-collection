@@ -164,6 +164,16 @@ if [[ $1 == tree ]]; then
         printf '2arrayvec v0.7.8 []\n'
         printf '2frost-core v0.4.0 (/work/core) []\n'
         ;;
+      imbl-7)
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,imbl-7,std]\n'
+        printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '3frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [std]\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [alloc,imbl-7,std]\n'
+        printf '2imbl v7.0.2 []\n'
+        ;;
       fst-0_4)
         printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,fst-0_4,std]\n'
         printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
@@ -550,7 +560,7 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 16 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
@@ -558,6 +568,7 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <arrayvec-0_7>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <imbl-7>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <fst-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <roaring-0_12>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--all-features>'* ]]
@@ -569,7 +580,7 @@ SEEDS
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 15 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 16 ]
   while IFS= read -r call_line; do
     [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
   done <"$FROST_TEST_LOG"
@@ -709,6 +720,32 @@ SEEDS
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-adapters'* ]]
+}
+
+@test "feature isolation rejects fst and roaring under isolated imbl-7 profile" {
+  FROST_TEST_TREE_INJECT_PROFILE=imbl-7 \
+    FROST_TEST_TREE_INJECT='2fst v0.4.7 [default]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves fst under unauthorized parent frost-adapters'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=imbl-7 \
+    FROST_TEST_TREE_INJECT=$'1frost-adapters v0.4.0 (/work/adapters) [alloc,fst-0_4,imbl-7,std]\n2fst v0.4.7 [default]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package fst'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=imbl-7 \
+    FROST_TEST_TREE_INJECT='2roaring v0.12.0 [std]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves roaring under unauthorized parent frost-adapters'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=imbl-7 \
+    FROST_TEST_TREE_INJECT=$'1frost-adapters v0.4.0 (/work/adapters) [alloc,imbl-7,roaring-0_12,std]\n2roaring v0.12.0 [std]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package roaring'* ]]
 }
 
 @test "feature forwarding passes under simplified CR-FEAT-4 with fixed-tier markers" {
@@ -1031,6 +1068,43 @@ RUST
   printf '%s\n' "$output" | jq -e '
     (map(.ruleId) | sort) == ["rust-allow-unsafe-code-scope", "rust-unsafe-block-scope"]
     and all(.[]; .file == "crates/frost-buf/src/sibling.rs")'
+}
+
+@test "ast-grep facade glob rule scopes strictly to crates/frost-collections/src" {
+  bats_require_minimum_version 1.5.0
+  frost_ast_grep=${AST_GREP:-ast-grep}
+  if ! command -v "$frost_ast_grep" >/dev/null 2>&1; then
+    skip "optional ast-grep binary is not installed on this host"
+  fi
+  sg_fixture="$BATS_TEST_TMPDIR/ast grep facade glob"
+  mkdir -p "$sg_fixture/verification/ast-grep" \
+    "$sg_fixture/crates/frost-collections/src" \
+    "$sg_fixture/crates/frost-core/src"
+  cp "$BATS_TEST_DIRNAME/../../sgconfig.yml" "$sg_fixture/sgconfig.yml"
+  cp -R "$BATS_TEST_DIRNAME/../../verification/ast-grep/rules" \
+    "$sg_fixture/verification/ast-grep/rules"
+  cat >"$sg_fixture/crates/frost-collections/src/lib.rs" <<'RUST'
+use frost_core::read::*;
+pub(crate) use frost_core::write::*;
+pub use frost_core::Frozen;
+pub use frost_core::prelude::*;
+pub use frost_core::{Retain, plan::*};
+RUST
+  cat >"$sg_fixture/crates/frost-core/src/lib.rs" <<'RUST'
+pub use crate::read::*;
+RUST
+
+  run --separate-stderr run_ast_grep_scan "$sg_fixture" "$frost_ast_grep" \
+    crates/frost-core/src/lib.rs
+  [ "$status" -eq 0 ]
+  printf '%s\n' "$output" | jq -e 'length == 0'
+
+  run --separate-stderr run_ast_grep_scan "$sg_fixture" "$frost_ast_grep" \
+    crates
+  [ "$status" -ne 0 ]
+  printf '%s\n' "$output" | jq -e '
+    length == 2
+    and all(.[]; .ruleId == "rust-facade-no-glob-reexport" and .file == "crates/frost-collections/src/lib.rs")'
 }
 
 @test "zero-alloc runs zero_alloc_queries in both debug and release modes" {

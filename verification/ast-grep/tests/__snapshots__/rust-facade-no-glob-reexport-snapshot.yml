@@ -1,0 +1,58 @@
+id: rust-facade-no-glob-reexport
+snapshots:
+  "pub mod prelude {\n    pub use frost_core::prelude::*;\n}\n":
+    labels:
+    - source: pub use frost_core::prelude::*;
+      style: primary
+      start: 22
+      end: 53
+    - source: pub
+      style: secondary
+      start: 22
+      end: 25
+    - source: frost_core::prelude::*
+      style: secondary
+      start: 30
+      end: 52
+  "pub use foo::*;":
+    labels:
+    - source: pub use foo::*;
+      style: primary
+      start: 0
+      end: 15
+    - source: pub
+      style: secondary
+      start: 0
+      end: 3
+    - source: foo::*
+      style: secondary
+      start: 8
+      end: 14
+  "pub use foo::{*};":
+    labels:
+    - source: pub use foo::{*};
+      style: primary
+      start: 0
+      end: 17
+    - source: pub
+      style: secondary
+      start: 0
+      end: 3
+    - source: "*"
+      style: secondary
+      start: 14
+      end: 15
+  "pub use foo::{a, b::*};":
+    labels:
+    - source: pub use foo::{a, b::*};
+      style: primary
+      start: 0
+      end: 23
+    - source: pub
+      style: secondary
+      start: 0
+      end: 3
+    - source: b::*
+      style: secondary
+      start: 17
+      end: 21
