@@ -2,14 +2,18 @@
 id: FROST-ALG-RUST
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
+phase_e1_source_revision: 0dd1799c7f934d5dc94c571b05483d420175dfbc
 updated: 2026-12-02
-implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket IntKey implemented; algebra collection families remain proposed)
+implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket IntKey implemented at phase_e1_source_revision; algebra collection families remain proposed)
 ---
 
 # Rust capabilities, type names and implementation placement
 
-This document maps the specification to inspected source, without implementing
-or renaming its public API. Epic `frost-wlt` migrated the repository on
+This document maps the specification to inspected source (`reviewed_base`
+`27b1439` for the original pre-refactor algebra audit, updated to Phase `E1`
+source revision `0dd1799` for `Layout F1a` crate placement, `frost-domain`, and
+blanket `IntKey`), without implementing or renaming the proposed algebra
+collection families. Epic `frost-wlt` migrated the repository on
 2026-11-14 to a Cargo workspace ([crate split plan](../crate-split-plan.md)),
 subsequently evolved under the superseding `Layout F1a` ADR
 ([decisions](../decisions.md), [CRATES.md](../../../CRATES.md)): facade
@@ -97,7 +101,7 @@ and memory safety are separate proof obligations.
 | Third-party non-concurrent adapters (`Adapter<T>`/`AdapterRef`) | `crates/frost-adapters` (`frost-adapters`) |
 | Value domains, order-preserving word codecs, canonical cuts, temporal codecs | `crates/frost-domain` (`frost-domain`) |
 | Existing binary family methods | The crate defining each family (`crates/frost-stored`, `crates/frost-integer`, `crates/frost-interval`) |
-| Generic sorted-slice kernels | `crates/frost-stored/src/family/ordered/set_ops.rs`; candidate `frost-set-kernels` |
+| Generic sorted-slice kernels | `crates/frost-core/src/set_ops.rs`; candidate `frost-set-kernels` |
 | Typed integer storage and blanket `IntKey` codecs | `crates/frost-integer/src/integer` (`frost-integer`) |
 | New composed set expressions | Unimplemented; candidate `frost-set-algebra`, depending downward on capabilities/kernels |
 | New map expressions and joins | Unimplemented; candidate `frost-map-algebra` |

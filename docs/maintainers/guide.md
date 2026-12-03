@@ -30,7 +30,7 @@ workflow tools, see [agent testing routing](agent-testing.md),
 | Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-core/src/read.rs`, `crates/frost-core/src/write.rs`, `crates/frost-core/src/plan.rs`, `crates/frost-core/src/frozen.rs` | Small capabilities, sealed eligibility, explicit ownership plans |
 | Value domains | `crates/frost-domain/src/` | Sibling `WordCodec`/`OrderedDomain`, compiler-sealed 4-way `Density`/`ExtensionalDomain`, canonical cuts, temporal codecs |
 | Ordinary families | `crates/frost-stored/src/family/` | Fixed pairings, representative policy, borrowed keys, owned iterator contracts |
-| Ordered set kernels | `crates/frost-stored/src/family/ordered/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
+| Ordered set kernels | `crates/frost-core/src/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
 | Dense and compressed bitmaps | `crates/frost-adapters/src/bitmap.rs` | Natural cardinality width, logical universe, dirty-padding masks, empty/exhausted iteration |
 | Adaptive maps | `crates/frost-stored/src/adaptive/{hash_map,ordered_map}/` | Cache lookup only until representation changes; explicit promotion/demotion policy |
 | Inline storage | `crates/frost-buf/src/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |

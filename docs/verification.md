@@ -300,7 +300,7 @@ substitute copied collection implementations.
 | `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
 | `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
 | `frost-domain`: `signed_i32_word_codec`, `nonzero_i8_word_codec`, `not_nan_f32_codec` (three harnesses) | Symbolic `i32`, `NonZeroI8`, and non-NaN `f32` values | Order-preserving `WordCodec` round-trip, canonical decode, and `-0.0 -> 0.0` normalization | 1 |
-| `frost-domain`: `cut_canonicalize_subrange` | Symbolic bounded-subrange cuts | Lower/upper canonicalization to `Bottom`/`Top` on `Discrete` `NoLeast`/`NoGreatest` carriers | 4 |
+| `frost-domain`: `cut_canonicalize_subrange` | Symbolic `SubRange(0..=10)` cuts (`Discrete`, `Lower = Least`, `Upper = NoGreatest`) | Maximal upper cut canonicalization (`Cut::Above(10) -> Cut::Top`), absence of `Cut::Above`, idempotence, `le_below`/`ge_above` comparison preservation, and `Interval::closed(0, 10)` membership | 4 |
 | `frost-domain`: `interval_u8_allen_laws`, `temporal_duration_max_boundary`, `scoped_empty_mismatch` (three harnesses) | Symbolic `u8` intervals, `Duration::MAX`/`+1ns` boundaries, and `Scoped` pairs | Allen converse/symmetry laws, non-wrapping `AffineDomain` bounds, and pre-shortcut scope mismatch rejection | 1 |
 
 Kani also checks the supported classes of memory errors, panics, and arithmetic
