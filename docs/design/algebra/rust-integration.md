@@ -2,7 +2,7 @@
 id: FROST-ALG-RUST
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-phase_e1_source_revision: 582e7b8644a61e2d1dace70b801017876a3347f4
+phase_e1_source_revision: 3d4c333b82549bb01cb8e86e37a8e7cc26999c07
 updated: 2026-12-02
 implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket IntKey implemented at phase_e1_source_revision; algebra collection families remain proposed)
 ---
@@ -11,7 +11,7 @@ implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket
 
 This document maps the specification to inspected source (`reviewed_base`
 `27b1439` for the original pre-refactor algebra audit, updated to Phase `E1`
-source revision `582e7b8` for `Layout F1a` crate placement, `frost-domain`, and
+source revision `3d4c333` for `Layout F1a` crate placement, `frost-domain`, and
 blanket `IntKey`), without implementing or renaming the proposed algebra
 collection families. Epic `frost-wlt` migrated the repository on
 2026-11-14 to a Cargo workspace ([crate split plan](../crate-split-plan.md)),
