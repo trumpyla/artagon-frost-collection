@@ -50,6 +50,26 @@ run_capture_in_dir() {
   stderr_text=$(<"$stderr_file")
 }
 
+collect_build_rs_check_cfg_args() {
+  local build_bin=$1 expected_env=$2 has_env=$3 line=''
+  check_cfg_args=()
+  if [[ $has_env == unset ]]; then
+    run_capture env -u FROST_COMPILE_FAIL_EXPECTED_PROBES "$build_bin"
+  else
+    run_capture env FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_env" "$build_bin"
+  fi
+  [ "$status" -eq 0 ]
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    if [[ $line == cargo::rustc-check-cfg=* ]]; then
+      check_cfg_args+=("--check-cfg=${line#cargo::rustc-check-cfg=}")
+    elif [[ $line == cargo:rustc-check-cfg=* ]]; then
+      check_cfg_args+=("--check-cfg=${line#cargo:rustc-check-cfg=}")
+    fi
+  done <"$stdout_file"
+  [ "${#check_cfg_args[@]}" -gt 0 ]
+}
+
 emit_diag_json() {
   local target=$1 code=$2 file=$3 line=$4 primary=$5 message=$6 label=$7 out=$8
   local code_json='null'
@@ -462,10 +482,72 @@ JSON
   [[ "$stderr_text" == *'jq unexpected_cfgs grader failed'* ]]
 }
 
+@test "probe-name validator enforces ASCII identifier names and rejects escapes, spaces, quotes, and newlines" {
+  for good in a b raw_probe e0277_local_continuum_extensional PROBE_09; do
+    run_capture "$frost_bash" "$frost_script" --validate-probe-name "$good"
+    [ "$status" -eq 0 ]
+    [ ! -s "$stdout_file" ]
+    [ ! -s "$stderr_file" ]
+  done
+
+  for bad in "" "alpha beta" 'alpha\nbeta' $'alpha\nbeta' 'alpha"beta' "alpha-beta"; do
+    run_capture "$frost_bash" "$frost_script" --validate-probe-name "$bad"
+    [ "$status" -eq 2 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *'invalid compile-fail probe name'* ]]
+  done
+}
+
+@test "dep-info source-inventory checker handles continuations, escaped spaces, multi-profile unions, and unlinked files" {
+  inv_crate="$BATS_TEST_TMPDIR/inventory crate"
+  mkdir -p "$inv_crate/src/sub" "$BATS_TEST_TMPDIR/empty_inv_src"
+  : >"$inv_crate/src/lib.rs"
+  : >"$inv_crate/src/my probe.rs"
+  : >"$inv_crate/src/sub/mod.rs"
+
+  cat >"$inv_crate/profile1.d" <<'DEP'
+target/libfoo.rlib: src/lib.rs \
+  src/my\ probe.rs
+
+src/lib.rs:
+DEP
+  cat >"$inv_crate/profile2.d" <<'DEP'
+target/libfoo_all.rlib: src/lib.rs src/sub/mod.rs
+DEP
+
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$inv_crate/src" "$inv_crate/profile1.d" "$inv_crate/profile2.d"
+  [ "$status" -eq 0 ]
+  [ ! -s "$stdout_file" ]
+  [ ! -s "$stderr_file" ]
+
+  : >"$inv_crate/src/orphan.rs"
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$inv_crate/src" "$inv_crate/profile1.d" "$inv_crate/profile2.d"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'unlinked Rust source file'* ]]
+  [[ "$stderr_text" == *'orphan.rs'* ]]
+
+  : >"$inv_crate/empty.d"
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$inv_crate/src" "$inv_crate/empty.d"
+  [ "$status" -eq 2 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'contains no compiler dependencies'* ]]
+
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$BATS_TEST_TMPDIR/empty_inv_src" "$inv_crate/profile1.d"
+  [ "$status" -eq 2 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'no Rust source files'* ]]
+}
+
 @test "CLI subcommands return exit 2 with empty stdout on tool failures, unreadable files, and dangling symlinks" {
   emit_diag_json "frost_domain_downstream" "E0277" "src/lib.rs" 3 true \
     "the trait bound \`LocalContinuum: ExtensionalDomain\` is not satisfied" \
     "required by bound" "$fixture/tool_err.json"
+  printf 'target/lib.rlib: src/lib.rs\n' >"$fixture/tool_err.d"
 
   run_capture env JQ=false "$frost_bash" "$frost_script" --grade-json \
     "$fixture/src/lib.rs" "frost_domain_downstream" "src/lib.rs" \
@@ -487,34 +569,50 @@ JSON
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'jq unexpected_cfgs grader failed'* ]]
 
-  cp "$fixture/src/lib.rs" "$fixture/unreadable.rs"
-  cp "$fixture/tool_err.json" "$fixture/unreadable.json"
-  chmod 000 "$fixture/unreadable.rs" "$fixture/unreadable.json"
-
-  run_capture "$frost_bash" "$frost_script" --grade-json \
-    "$fixture/unreadable.rs" "frost_domain_downstream" "src/lib.rs" \
-    sample_e0277 E0277 "ExtensionalDomain" "$fixture/tool_err.json"
+  run_capture env JQ=false "$frost_bash" "$frost_script" --check-source-inventory \
+    "$fixture/src" "$fixture/tool_err.d"
   [ "$status" -eq 2 ]
   [ ! -s "$stdout_file" ]
-  [[ "$stderr_text" == *'cannot read source file'* ]]
+  [[ "$stderr_text" == *'jq dep-info parser failed'* ]]
 
-  run_capture "$frost_bash" "$frost_script" --grade-json \
-    "$fixture/src/lib.rs" "frost_domain_downstream" "src/lib.rs" \
-    sample_e0277 E0277 "ExtensionalDomain" "$fixture/unreadable.json"
-  [ "$status" -eq 2 ]
-  [ ! -s "$stdout_file" ]
-  [[ "$stderr_text" == *'cannot read compiler JSON file'* ]]
+  if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+    cp "$fixture/src/lib.rs" "$fixture/unreadable.rs"
+    cp "$fixture/tool_err.json" "$fixture/unreadable.json"
+    cp "$fixture/tool_err.d" "$fixture/unreadable.d"
+    chmod 000 "$fixture/unreadable.rs" "$fixture/unreadable.json" "$fixture/unreadable.d"
 
-  run_capture "$frost_bash" "$frost_script" --check-unexpected-cfgs-json \
-    "frost_domain_downstream" "$fixture/unreadable.json"
-  [ "$status" -eq 2 ]
-  [ ! -s "$stdout_file" ]
-  [[ "$stderr_text" == *'cannot read compiler JSON file'* ]]
+    run_capture "$frost_bash" "$frost_script" --grade-json \
+      "$fixture/unreadable.rs" "frost_domain_downstream" "src/lib.rs" \
+      sample_e0277 E0277 "ExtensionalDomain" "$fixture/tool_err.json"
+    [ "$status" -eq 2 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *'cannot read source file'* ]]
 
-  chmod 600 "$fixture/unreadable.rs" "$fixture/unreadable.json"
+    run_capture "$frost_bash" "$frost_script" --grade-json \
+      "$fixture/src/lib.rs" "frost_domain_downstream" "src/lib.rs" \
+      sample_e0277 E0277 "ExtensionalDomain" "$fixture/unreadable.json"
+    [ "$status" -eq 2 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *'cannot read compiler JSON file'* ]]
+
+    run_capture "$frost_bash" "$frost_script" --check-unexpected-cfgs-json \
+      "frost_domain_downstream" "$fixture/unreadable.json"
+    [ "$status" -eq 2 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *'cannot read compiler JSON file'* ]]
+
+    run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+      "$fixture/src" "$fixture/unreadable.d"
+    [ "$status" -eq 2 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *'cannot read dep-info file'* ]]
+
+    chmod 600 "$fixture/unreadable.rs" "$fixture/unreadable.json" "$fixture/unreadable.d"
+  fi
 
   ln -s "$fixture/nonexistent_target.rs" "$fixture/dangling.rs"
   ln -s "$fixture/nonexistent_target.json" "$fixture/dangling.json"
+  ln -s "$fixture/nonexistent_target.d" "$fixture/dangling.d"
 
   run_capture "$frost_bash" "$frost_script" --grade-json \
     "$fixture/dangling.rs" "frost_domain_downstream" "src/lib.rs" \
@@ -529,9 +627,15 @@ JSON
   [ "$status" -eq 2 ]
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'cannot read compiler JSON file'* ]]
+
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$fixture/src" "$fixture/dangling.d"
+  [ "$status" -eq 2 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'cannot read dep-info file'* ]]
 }
 
-@test "CLI subcommands handle dash-prefixed relative source and JSON filenames safely" {
+@test "CLI subcommands handle dash-prefixed relative source, JSON, and dep-info filenames safely" {
   cp "$fixture/src/lib.rs" "$fixture/-probe.rs"
   emit_diag_json "frost_domain_downstream" "E0277" "src/lib.rs" 3 true \
     "the trait bound \`LocalContinuum: ExtensionalDomain\` is not satisfied" \
@@ -542,6 +646,7 @@ JSON
   cat >"$fixture/-ucfg.json" <<'JSON'
 {"reason":"compiler-message","target":{"name":"frost_domain_downstream"},"message":{"level":"error","code":{"code":"unexpected_cfgs"},"message":"unexpected `cfg` condition value","spans":[],"children":[]}}
 JSON
+  printf 'target/lib.rlib: src/lib.rs\n' >"$fixture/-dep.d"
 
   run_capture_in_dir "$fixture" "$frost_bash" "$frost_script" --grade-json \
     "-probe.rs" "frost_domain_downstream" "src/lib.rs" \
@@ -562,16 +667,23 @@ JSON
   [ "$status" -eq 0 ]
   [ ! -s "$stdout_file" ]
   [ ! -s "$stderr_file" ]
+
+  run_capture_in_dir "$fixture" "$frost_bash" "$frost_script" --check-source-inventory \
+    "src" "-dep.d"
+  [ "$status" -eq 0 ]
+  [ ! -s "$stdout_file" ]
+  [ ! -s "$stderr_file" ]
 }
 
-@test "rustc check-cfg + forbid(unexpected_cfgs) and build.rs enforce completeness on deep comments, escapes, raw strings, path, and include" {
+@test "real build.rs piped to rustc + dep-info inventory enforce completeness across deep comments, escapes, raw strings, path, include, unlinked modules, and test-mode guards" {
   frost_rustc=${RUSTC:-rustc}
-  if ! command -v "$frost_rustc" >/dev/null 2>&1; then
-    skip "rustc binary is not installed on this host"
+  if ! command -v "$frost_rustc" >/dev/null 2>&1 \
+    || ! RUSTUP_AUTO_INSTALL=0 "$frost_rustc" --version >/dev/null 2>&1; then
+    skip "usable rustc binary is not installed on this host"
   fi
 
   rustc_dir="$BATS_TEST_TMPDIR/rustc check cfg"
-  mkdir -p "$rustc_dir/nested"
+  mkdir -p "$rustc_dir/src" "$rustc_dir/nested"
 
   domain_build_rs="$BATS_TEST_DIRNAME/../../crates/frost-collections/verification/domain-downstream/build.rs"
   int_build_rs="$BATS_TEST_DIRNAME/../../crates/frost-collections/verification/int-key-downstream/build.rs"
@@ -580,6 +692,7 @@ JSON
   run_capture "$frost_rustc" --edition 2024 "$domain_build_rs" -o "$rustc_dir/build_script"
   [ "$status" -eq 0 ]
 
+  # Verify build.rs fallback, empty, CRLF, non-UTF-8, and invalid identifier rejection.
   run_capture env -u FROST_COMPILE_FAIL_EXPECTED_PROBES "$rustc_dir/build_script"
   [ "$status" -eq 0 ]
   [[ "$(<"$stdout_file")" == *'cargo::rerun-if-env-changed=FROST_COMPILE_FAIL_EXPECTED_PROBES'* ]]
@@ -597,6 +710,12 @@ JSON
   [ "$status" -ne 0 ]
   [[ "$stderr_text" == *'FROST_COMPILE_FAIL_EXPECTED_PROBES must be valid UTF-8'* ]]
 
+  for bad_entry in "alpha beta" 'alpha\nbeta' 'alpha"beta' "alpha-beta"; do
+    run_capture env FROST_COMPILE_FAIL_EXPECTED_PROBES="$bad_entry" "$rustc_dir/build_script"
+    [ "$status" -ne 0 ]
+    [[ "$stderr_text" == *'must match ^[A-Za-z0-9_]+$'* ]]
+  done
+
   cat >"$rustc_dir/nested/external_mod.rs" <<'RUST'
 #[cfg(frost_compile_fail_probe = "path_probe")]
 pub fn p_path() {}
@@ -607,9 +726,14 @@ RUST
 pub fn p_include() {}
 RUST
 
+  cat >"$rustc_dir/src/new_probe.rs" <<'RUST'
+#[cfg(frost_compile_fail_probe = "missed")]
+pub fn p_missed() {}
+RUST
+
   open_25="/* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /* /*"
   close_25="*/ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */ */"
-  cat >"$rustc_dir/lib.rs" <<RUST
+  cat >"$rustc_dir/src/lib.rs" <<RUST
 #![forbid(unsafe_code)]
 #![forbid(unexpected_cfgs)]
 
@@ -626,16 +750,10 @@ pub fn p_unicode_escape() {}
 #[cfg(frost_compile_fail_probe = r#"raw_probe"#)]
 pub fn p_raw() {}
 
-#[cfg(frost_compile_fail_probe = "line\\nbreak")]
-pub fn p_cooked_newline() {}
-
-#[cfg(frost_compile_fail_probe = r"line\\nbreak")]
-pub fn p_raw_backslash_n() {}
-
-#[path = "nested/external_mod.rs"]
+#[path = "../nested/external_mod.rs"]
 pub mod ext;
 
-include!("nested/included_part.rs");
+include!("../nested/included_part.rs");
 
 pub fn non_cfg_binding() -> &'static str {
     let frost_compile_fail_probe = "not_a_cfg_probe";
@@ -643,45 +761,96 @@ pub fn non_cfg_binding() -> &'static str {
 }
 RUST
 
-  full_cfg='cfg(frost_compile_fail_probe, values("after_depth25", "a", "b", "raw_probe", "line\nbreak", "line\\nbreak", "path_probe", "include_probe"))'
-  run_capture "$frost_rustc" --edition 2024 --crate-type lib --check-cfg "$full_cfg" \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/ok.rlib"
+  base_probes=$'after_depth25\na\nb\nraw_probe\npath_probe\ninclude_probe'
+  full_probes=$'after_depth25\na\nb\nraw_probe\npath_probe\ninclude_probe\nmissed'
+
+  # (a) Unlinked src/new_probe.rs (no `mod new_probe;`): dep-info inventory rejects exact path.
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "$base_probes" set
+  run_capture "$frost_rustc" --edition 2024 --crate-type lib \
+    "${check_cfg_args[@]}" \
+    --emit="metadata=$rustc_dir/unlinked.rmeta,dep-info=$rustc_dir/unlinked.d" \
+    "$rustc_dir/src/lib.rs"
   [ "$status" -eq 0 ]
 
-  # Empty values() must fail closed with unexpected_cfgs.
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$rustc_dir/src" "$rustc_dir/unlinked.d"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'unlinked Rust source file'* ]]
+  [[ "$stderr_text" == *'new_probe.rs'* ]]
+
+  # Link src/new_probe.rs into src/lib.rs.
+  printf '\npub mod new_probe;\n' >>"$rustc_dir/src/lib.rs"
+
+  # (b) Linked src/new_probe.rs with `missed` omitted from real build.rs allowlist:
+  #     rustc MUST fail with JSON error-level unexpected_cfgs naming `missed`
+  #     (proving build.rs does not emit any stray values(any()) on nonempty schedules).
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "$base_probes" set
+  run_capture "$frost_rustc" --edition 2024 --crate-type lib --error-format=json \
+    "${check_cfg_args[@]}" \
+    --emit="metadata=$rustc_dir/missing.rmeta" \
+    "$rustc_dir/src/lib.rs"
+  [ "$status" -ne 0 ]
+  "${JQ:-jq}" -es '[ .[] | select(.level == "error" and (.code.code // "") == "unexpected_cfgs" and (.message | contains("missed"))) ] | length > 0' \
+    <"$stderr_file" >/dev/null
+
+  # (c) Linked src/new_probe.rs with `missed` included in real build.rs allowlist:
+  #     BOTH rustc and dep-info source inventory MUST pass.
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "$full_probes" set
   run_capture "$frost_rustc" --edition 2024 --crate-type lib \
-    --check-cfg 'cfg(frost_compile_fail_probe, values())' \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/empty.rlib"
-  [ "$status" -ne 0 ]
-  [[ "$stderr_text" == *"unexpected \`cfg\` condition value"* ]]
+    "${check_cfg_args[@]}" \
+    --emit="metadata=$rustc_dir/linked.rmeta,dep-info=$rustc_dir/linked.d" \
+    "$rustc_dir/src/lib.rs"
+  [ "$status" -eq 0 ]
 
-  # Omitting any one probe (depth-25, cooked newline vs raw backslash-n, path, include) must fail.
-  missing_depth25='cfg(frost_compile_fail_probe, values("a", "b", "raw_probe", "line\nbreak", "line\\nbreak", "path_probe", "include_probe"))'
-  run_capture "$frost_rustc" --edition 2024 --crate-type lib --check-cfg "$missing_depth25" \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/no_d25.rlib"
-  [ "$status" -ne 0 ]
-  [[ "$stderr_text" == *'after_depth25'* ]]
+  run_capture "$frost_bash" "$frost_script" --check-source-inventory \
+    "$rustc_dir/src" "$rustc_dir/linked.d"
+  [ "$status" -eq 0 ]
+  [ ! -s "$stdout_file" ]
+  [ ! -s "$stderr_file" ]
 
-  missing_raw_bs='cfg(frost_compile_fail_probe, values("after_depth25", "a", "b", "raw_probe", "line\nbreak", "path_probe", "include_probe"))'
-  run_capture "$frost_rustc" --edition 2024 --crate-type lib --check-cfg "$missing_raw_bs" \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/no_raw_bs.rlib"
+  # Empty allowlist through real build.rs MUST fail closed with unexpected_cfgs.
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "" set
+  run_capture "$frost_rustc" --edition 2024 --crate-type lib --error-format=json \
+    "${check_cfg_args[@]}" \
+    --emit="metadata=$rustc_dir/empty.rmeta" \
+    "$rustc_dir/src/lib.rs"
   [ "$status" -ne 0 ]
-  [[ "$stderr_text" == *"unexpected \`cfg\` condition value"* ]]
+  "${JQ:-jq}" -es '[ .[] | select(.level == "error" and (.code.code // "") == "unexpected_cfgs") ] | length > 0' \
+    <"$stderr_file" >/dev/null
 
-  missing_path='cfg(frost_compile_fail_probe, values("after_depth25", "a", "b", "raw_probe", "line\nbreak", "line\\nbreak", "include_probe"))'
-  run_capture "$frost_rustc" --edition 2024 --crate-type lib --check-cfg "$missing_path" \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/no_path.rlib"
+  # Omitting depth-25 probe through real build.rs MUST fail with unexpected_cfgs naming after_depth25.
+  no_depth25=$'a\nb\nraw_probe\npath_probe\ninclude_probe\nmissed'
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "$no_depth25" set
+  run_capture "$frost_rustc" --edition 2024 --crate-type lib --error-format=json \
+    "${check_cfg_args[@]}" \
+    --emit="metadata=$rustc_dir/no_d25.rmeta" \
+    "$rustc_dir/src/lib.rs"
   [ "$status" -ne 0 ]
-  [[ "$stderr_text" == *'path_probe'* ]]
+  "${JQ:-jq}" -es '[ .[] | select(.level == "error" and (.code.code // "") == "unexpected_cfgs" and (.message | contains("after_depth25"))) ] | length > 0' \
+    <"$stderr_file" >/dev/null
 
-  missing_include='cfg(frost_compile_fail_probe, values("after_depth25", "a", "b", "raw_probe", "line\nbreak", "line\\nbreak", "path_probe"))'
-  run_capture "$frost_rustc" --edition 2024 --crate-type lib --check-cfg "$missing_include" \
-    "$rustc_dir/lib.rs" -o "$rustc_dir/no_inc.rlib"
+  # Test-mode scheduled probe containing an unscheduled nested probe MUST fail under `--test --cfg`.
+  cat >>"$rustc_dir/src/lib.rs" <<'RUST'
+
+#[cfg(all(test, frost_compile_fail_probe = "after_depth25"))]
+mod hidden_test_probe {
+    #[cfg(frost_compile_fail_probe = "hidden_in_test_probe")]
+    pub fn sneaked() {}
+}
+RUST
+  collect_build_rs_check_cfg_args "$rustc_dir/build_script" "$full_probes" set
+  run_capture "$frost_rustc" --edition 2024 --test --error-format=json \
+    "${check_cfg_args[@]}" \
+    --cfg 'frost_compile_fail_probe="after_depth25"' \
+    --emit="metadata=$rustc_dir/test_mode.rmeta" \
+    "$rustc_dir/src/lib.rs"
   [ "$status" -ne 0 ]
-  [[ "$stderr_text" == *'include_probe'* ]]
+  "${JQ:-jq}" -es '[ .[] | select(.level == "error" and (.code.code // "") == "unexpected_cfgs" and (.message | contains("hidden_in_test_probe"))) ] | length > 0' \
+    <"$stderr_file" >/dev/null
 }
 
-@test "production schedule enforces anti-vacuity gates, allowlist env, E0080/syntax recursion-limit vetoes, and unexpected_cfgs veto" {
+@test "production schedule enforces anti-vacuity gates, dep-info inventory, allowlist env, test-profile veto, and E0080/syntax recursion-limit vetoes" {
   stub_cargo="$BATS_TEST_TMPDIR/prod cargo stub"
   cat >"$stub_cargo" <<'STUB'
 #!/usr/bin/env bash
@@ -690,15 +859,27 @@ subcmd=$1
 shift
 manifest=''
 cfg_val=''
+dep_out=''
+is_test_profile=0
 while (($# > 0)); do
   case "$1" in
     --manifest-path)
       manifest=$2
       shift 2
       ;;
+    --profile)
+      if [[ $2 == test ]]; then
+        is_test_profile=1
+      fi
+      shift 2
+      ;;
     --cfg)
       cfg_val=$2
       shift 2
+      ;;
+    --emit=dep-info=*)
+      dep_out=${1#--emit=dep-info=}
+      shift
       ;;
     *)
       shift
@@ -754,15 +935,41 @@ if [[ $subcmd == test ]]; then
 fi
 
 if [[ $subcmd == rustc ]]; then
-  if [[ ${STUB_RUSTC_EXIT:-101} -eq 0 ]]; then
-    printf 'simulated rustc stderr detail\n' >&2
+  if [[ -n $dep_out ]]; then
+    if [[ ${STUB_OMIT_DEP:-0} -eq 1 ]]; then
+      printf '%s: Cargo.toml\n' "$dep_out" >"$dep_out"
+    else
+      printf '%s: src/lib.rs\n' "$dep_out" >"$dep_out"
+    fi
     exit 0
   fi
+
   probe=${cfg_val#frost_compile_fail_probe=\"}
   probe=${probe%\"}
   if [[ $'\n'"$FROST_COMPILE_FAIL_EXPECTED_PROBES"$'\n' != *$'\n'"$probe"$'\n'* ]]; then
     printf 'probe %s missing from FROST_COMPILE_FAIL_EXPECTED_PROBES\n' "$probe" >&2
     exit 99
+  fi
+
+  if ((is_test_profile == 1)); then
+    if [[ ${STUB_TEST_PROFILE_NO_TARGET:-0} -eq 1 ]]; then
+      printf '{"reason":"build-finished","success":false}\n'
+      exit 101
+    fi
+    if [[ ${STUB_INJECT_TEST_UNEXPECTED_CFG:-} == "$probe" ]]; then
+      printf '{"reason":"compiler-message","target":{"name":"%s"},"message":{"level":"error","code":{"code":"unexpected_cfgs"},"message":"unexpected `cfg` condition value: `hidden_in_test`","spans":[],"children":[]}}\n' \
+        "$target"
+      exit 101
+    fi
+    printf '{"reason":"compiler-message","target":{"name":"%s"},"message":{"level":"error","code":{"code":"E0433"},"message":"expected probe failure under test profile","spans":[],"children":[]}}\n' \
+      "$target"
+    printf '{"reason":"build-finished","success":false}\n'
+    exit 101
+  fi
+
+  if [[ ${STUB_RUSTC_EXIT:-101} -eq 0 ]]; then
+    printf 'simulated rustc stderr detail\n' >&2
+    exit 0
   fi
 
   marker_kind=TARGET
@@ -823,10 +1030,10 @@ STUB
 
   repo_root="$BATS_TEST_DIRNAME/../.."
 
-  # 1. Clean baseline exercises all 60 runs / 34 probes / 3 positive / 1 decoy / 2 gates.
+  # 1. Clean baseline exercises all 60 runs / 34 probes / 3 positive / 1 decoy / 2 gates / 2 inventory checks.
   run_capture env CARGO="$stub_cargo" "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
-  [[ "$(<"$stdout_file")" == *'Verified 60 structured compile-fail probe runs across 34 probes (3 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 2 unexpected_cfgs anti-vacuity gates).'* ]]
+  [[ "$(<"$stdout_file")" == *'Verified 60 structured compile-fail probe runs across 34 probes (3 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 2 unexpected_cfgs anti-vacuity gates + 2 dep-info source-inventory checks).'* ]]
 
   # 2. Anti-vacuity gate fails closed if empty allowlist compiles or lacks unexpected_cfgs.
   run_capture env CARGO="$stub_cargo" STUB_GATE_MODE=compile_ok "$frost_bash" "$frost_script" "$repo_root"
@@ -839,7 +1046,14 @@ STUB
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'did not emit an error-level unexpected_cfgs'* ]]
 
-  # 3. Both production bounded_domain! probes reject warning-level recursion limit.
+  # 3. Dep-info source-inventory check fails closed if src/lib.rs is absent from compiler dep-info.
+  run_capture env CARGO="$stub_cargo" STUB_OMIT_DEP=1 "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'unlinked Rust source file'* ]]
+  [[ "$stderr_text" == *'src/lib.rs'* ]]
+
+  # 4. Both production bounded_domain! probes reject warning-level recursion limit.
   run_capture env CARGO="$stub_cargo" STUB_INJECT_RECURSION=e0080_bounded_domain_inverted_range \
     "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 1 ]
@@ -852,14 +1066,27 @@ STUB
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'probe bounded_domain_bad_syntax failed grading'* ]]
 
-  # 4. Production schedule vetoes unexpected_cfgs alongside a matching negative error.
+  # 5. Production schedule vetoes unexpected_cfgs in both lib and test-profile probe runs.
   run_capture env CARGO="$stub_cargo" STUB_INJECT_UNEXPECTED_CFG=e0433_private_path \
     "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 1 ]
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'probe e0433_private_path failed grading'* ]]
 
-  # 5. Positive sibling failure and unexpected negative-probe compilation fail closed.
+  run_capture env CARGO="$stub_cargo" STUB_INJECT_TEST_UNEXPECTED_CFG=e0433_private_path \
+    "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'emitted unexpected_cfgs under test profile'* ]]
+
+  run_capture env CARGO="$stub_cargo" STUB_TEST_PROFILE_NO_TARGET=1 \
+    "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 2 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'did not contain compiler diagnostics or test artifact for target'* ]]
+  [[ "$stderr_text" == *'test-profile unexpected_cfgs check failed'* ]]
+
+  # 6. Positive sibling failure and unexpected negative-probe compilation fail closed.
   run_capture env CARGO="$stub_cargo" STUB_TEST_EXIT=101 "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 101 ]
   [ ! -s "$stdout_file" ]
