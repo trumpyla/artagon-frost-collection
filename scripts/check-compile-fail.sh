@@ -4,7 +4,13 @@
 # primary span line (`//^ TARGET(<probe>)`), offending diagnostic text (plus
 # optional forbidden substring), executing positive sibling tests, fail-closed
 # wrong-span decoy verification (`//^ ACTUAL(<probe>)` + `//^ TARGET(<probe>)`),
-# and declared-probe exhaustiveness checks.
+# and Rust-lexer-aware declared-probe exhaustiveness checks across `src/**/*.rs`.
+#
+# Exit codes for CLI subcommands (--grade-json, --grade-decoy-json,
+# --verify-declared-probes):
+#   0: check passed (stdout empty)
+#   1: clean grading failure / mismatch or unexercised probe (stdout empty, stderr diagnostic)
+#   2: usage, source/marker, parse, I/O, or tool error (stdout empty, stderr diagnostic)
 set -euo pipefail
 export LC_ALL=C
 
@@ -165,9 +171,13 @@ grade_json_file() {
 
   printf 'error: probe %s could not be graded at %s:%s [%s] (grader error %s)\n' \
     "$probe" "$rel_file" "$marker_line" "$marker_kind" "$rc" >&2
-  return "$rc"
+  return 2
 }
 
+# Grades a fail-closed wrong-span decoy probe:
+#   0: ACTUAL matched expected error AND TARGET cleanly did not match
+#   1: ACTUAL failed to match expected error OR TARGET unexpectedly matched
+#   2: source/marker error (including coincident ACTUAL == TARGET) or jq/parse/I/O error
 grade_decoy_json_file() {
   local source_file=$1 target_name=$2 rel_file=$3 probe=$4
   local expected_code=$5 expected_text=$6 json_file=$7
@@ -180,7 +190,7 @@ grade_decoy_json_file() {
   if ((actual_line == target_line)); then
     printf 'error: decoy probe %s ACTUAL and TARGET markers resolve to the same line (%s)\n' \
       "$probe" "$actual_line" >&2
-    return 1
+    return 2
   fi
 
   if eval_grade_json "$target_name" "$rel_file" "$actual_line" \
@@ -196,7 +206,7 @@ grade_decoy_json_file() {
   elif ((rc != 0)); then
     printf 'error: decoy probe %s ACTUAL check failed with grader error (%s) at %s:%s\n' \
       "$probe" "$rc" "$rel_file" "$actual_line" >&2
-    return "$rc"
+    return 2
   fi
 
   if eval_grade_json "$target_name" "$rel_file" "$target_line" \
@@ -212,47 +222,166 @@ grade_decoy_json_file() {
   elif ((rc != 1)); then
     printf 'error: decoy probe %s TARGET check failed with grader error (%s) at %s:%s\n' \
       "$probe" "$rc" "$rel_file" "$target_line" >&2
-    return "$rc"
+    return 2
   fi
 
   return 0
 }
 
-verify_declared_probes_exercised() {
-  local source_file=$1 target_name=$2
-  local line remaining=$'\n' matched declared key missing=0
-  local comment_re='^[[:space:]]*//'
-  local probe_re='[^[:alnum:]_]frost_compile_fail_probe[[:space:]]*=[[:space:]]*"([^"]+)"'
+# Extracts declared `frost_compile_fail_probe = "..."` / `r#*"..."#*` values
+# from one Rust source file using a Rust-lexer-aware jq filter:
+# - Strips `//` line/doc comments and nested `/* ... */` block comments as
+#   token-separating whitespace (quotes inside comments do not suppress `*/`).
+# - Masks normal, byte, C, and raw strings (`"..."`, `b"..."`, `c"..."`,
+#   `r#*"..."#*`, `br#*"..."#*`, `cr#*"..."#*`) as well as char/byte-char
+#   literals and lifetimes (`'a`, `'r#ident`) so comments or fake attributes
+#   inside literals are never confused with active `cfg` predicates.
+# Emits one `probe:<value>` line per match to stdout; returns 2 on I/O or jq error.
+extract_declared_probes_from_file() {
+  local source_file=$1
+  # shellcheck disable=SC2016 # jq bindings inside single-quoted filter
+  local jq_filter='
+    def unescape_rust_str:
+      if contains("\\") then
+        gsub("(?<e>\\\\(?:\\r?\\n[ \\t\\r\\n]*|n|r|t|0|\\\\|\"|\u0027))";
+          .e
+          | if . == "\\n" then "\n"
+            elif . == "\\r" then "\r"
+            elif . == "\\t" then "\t"
+            elif . == "\\0" then "\u0000"
+            elif . == "\\\\" then "\\"
+            elif . == "\\\"" then "\""
+            elif . == "\\\u0027" then "\u0027"
+            else ""
+            end
+        )
+      else .
+      end;
+    def strip_and_mask:
+      gsub(
+        "(?<lc>//[^\\n]*)"
+        + "|(?<bc>/\\*(?>(?:[^/*]++|/(?!\\*)|\\*(?!/)|\\g<bc>)*)\\*/)"
+        + "|(?<ubc>/\\*[\\s\\S]*)"
+        + "|(?<![A-Za-z0-9_])(?<bcr>[bc]r(?<bh>(?>#*))\"[\\s\\S]*?\"\\k<bh>)"
+        + "|(?<![A-Za-z0-9_])r(?<rh>(?>#*))\"(?<rval>[\\s\\S]*?)\"\\k<rh>"
+        + "|(?<![A-Za-z0-9_])(?<bcs>[bc]\"(?>(?:\\\\[\\s\\S]|[^\"\\\\]+)*)\")"
+        + "|\"(?<sval>(?>(?:\\\\[\\s\\S]|[^\"\\\\]+)*))\""
+        + "|(?<chr>(?:(?<![A-Za-z0-9_])b)?\u0027(?:\\\\(?:x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]+\\}|[\\s\\S])|[^\u0027\\\\\\n\\r])\u0027)"
+        + "|(?<lt>\u0027(?:r#)?[A-Za-z_][A-Za-z0-9_]*)"
+        + "|(?<ctrl>[\u0001\u0002])";
+        if .lc != null or .bc != null or .ubc != null then " "
+        elif .rval != null then " \u0001" + (.rval | @base64) + "\u0002 "
+        elif .sval != null then " \u0001" + (.sval | unescape_rust_str | @base64) + "\u0002 "
+        else " @ "
+        end
+      );
+    strip_and_mask
+    | [ match("(?<![A-Za-z0-9_])(?:r#)?frost_compile_fail_probe\\s*=\\s*\u0001([A-Za-z0-9+/=]*)\u0002"; "g")
+        | .captures[0].string
+        | @base64d
+        | gsub("\\x00"; "\\0")
+        | gsub("\\r"; "\\r")
+        | gsub("\\n"; "\\n")
+        | "probe:" + .
+      ]
+    | .[]
+  '
 
   if [[ ! -f $source_file || ! -r $source_file ]]; then
     printf 'error: cannot read source file %s\n' "$source_file" >&2
-    return 1
+    return 2
   fi
 
-  while IFS= read -r line || [[ -n $line ]]; do
-    line=${line%$'\r'}
-    if [[ $line =~ $comment_re ]]; then
+  local jq_rc=0
+  if "$JQ_BIN" -Rsr "$jq_filter" "$source_file"; then
+    jq_rc=0
+  else
+    jq_rc=$?
+  fi
+  if ((jq_rc != 0)); then
+    printf 'error: jq probe extraction failed on %s (exit %s)\n' "$source_file" "$jq_rc" >&2
+    return 2
+  fi
+}
+
+# Audits all declared probes in a single `.rs` file or recursively across all
+# `*.rs` files under a directory (deterministic C-locale sorted order).
+# Returns:
+#   0: every declared probe/decoy was exercised
+#   1: one or more declared probes/decoys were not exercised
+#   2: missing/unreadable path, discovery error, empty directory, or jq error
+verify_declared_probes_exercised() {
+  local source_path=$1 target_name=$2
+  local -a files=()
+  local list_file='' file='' extracted='' line='' declared='' key=''
+  local missing=0 i=0 j=0 key_path=''
+
+  if [[ -f $source_path ]]; then
+    if [[ ! -r $source_path ]]; then
+      printf 'error: cannot read source file %s\n' "$source_path" >&2
+      return 2
+    fi
+    files=("$source_path")
+  elif [[ -d $source_path ]]; then
+    if [[ ! -r $source_path || ! -x $source_path ]]; then
+      printf 'error: cannot read source directory %s\n' "$source_path" >&2
+      return 2
+    fi
+    list_file=$(mktemp "${TMPDIR:-/tmp}/frost-probe-files.XXXXXX") || return 2
+    if ! find "$source_path" \( -type f -o -type l \) -name '*.rs' -print0 >"$list_file"; then
+      rm -f -- "$list_file"
+      printf 'error: failed to discover Rust source files under %s\n' "$source_path" >&2
+      return 2
+    fi
+    while IFS= read -r -d '' file; do
+      files+=("$file")
+    done <"$list_file"
+    rm -f -- "$list_file"
+    if ((${#files[@]} == 0)); then
+      printf 'error: no Rust source files (*.rs) found under %s\n' "$source_path" >&2
+      return 2
+    fi
+    for ((i = 1; i < ${#files[@]}; i++)); do
+      key_path=${files[i]}
+      j=$((i - 1))
+      while ((j >= 0)) && [[ ${files[j]} > $key_path ]]; do
+        files[j + 1]=${files[j]}
+        j=$((j - 1))
+      done
+      files[j + 1]=$key_path
+    done
+  else
+    printf 'error: cannot read source path %s\n' "$source_path" >&2
+    return 2
+  fi
+
+  for file in "${files[@]}"; do
+    if ! extracted=$(extract_declared_probes_from_file "$file"); then
+      return 2
+    fi
+    if [[ -z $extracted ]]; then
       continue
     fi
-    remaining+="${line}"$'\n'
-  done <"$source_file"
-
-  while [[ $remaining =~ $probe_re ]]; do
-    matched=${BASH_REMATCH[0]}
-    declared=${BASH_REMATCH[1]}
-    remaining=$'\n'${remaining#*"$matched"}
-    key="${target_name}:${declared}"
-    if [[ $declared == decoy_* ]]; then
-      if [[ $exercised_decoys != *$'\n'"$key"$'\n'* ]]; then
-        printf 'error: declared decoy probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
-        missing=1
+    while IFS= read -r line; do
+      line=${line%$'\r'}
+      if [[ $line != probe:* ]]; then
+        printf 'error: unexpected probe extractor output for %s: %s\n' "$file" "$line" >&2
+        return 2
       fi
-    else
-      if [[ $exercised_probes != *$'\n'"$key"$'\n'* ]]; then
-        printf 'error: declared compile-fail probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
-        missing=1
+      declared=${line#probe:}
+      key="${target_name}:${declared}"
+      if [[ $declared == decoy_* ]]; then
+        if [[ $exercised_decoys != *$'\n'"$key"$'\n'* ]]; then
+          printf 'error: declared decoy probe %s in %s was not exercised\n' "$declared" "$file" >&2
+          missing=1
+        fi
+      else
+        if [[ $exercised_probes != *$'\n'"$key"$'\n'* ]]; then
+          printf 'error: declared compile-fail probe %s in %s was not exercised\n' "${declared:-<empty>}" "$file" >&2
+          missing=1
+        fi
       fi
-    fi
+    done <<<"$extracted"
   done
 
   if ((missing != 0)); then
@@ -280,7 +409,7 @@ fi
 
 if [[ ${1:-} == --verify-declared-probes ]]; then
   if (($# < 3)); then
-    printf 'Usage: %s --verify-declared-probes <source> <target> [probe ...]\n' "$0" >&2
+    printf 'Usage: %s --verify-declared-probes <source-file-or-dir> <target> [probe ...]\n' "$0" >&2
     exit 2
   fi
   verify_source=$2
@@ -357,7 +486,7 @@ run_negative_probe() {
   local out_file="$temporary/${target_name}_${probe}_${profile}.json"
   local err_file="$temporary/${target_name}_${probe}_${profile}.stderr"
   local cfg_arg="frost_compile_fail_probe=\"$probe\""
-  local status=0
+  local status=0 rc=0
 
   set +e
   case "$profile" in
@@ -392,12 +521,17 @@ run_negative_probe() {
   fi
 
   if [[ $expect_mode == reject ]]; then
-    if ! grade_decoy_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
+    if grade_decoy_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
       "$code" "$needle" "$out_file"; then
+      rc=0
+    else
+      rc=$?
+    fi
+    if ((rc != 0)); then
       if [[ -s $err_file ]]; then
         cat "$err_file" >&2
       fi
-      return 1
+      return "$rc"
     fi
     if [[ $exercised_decoys != *$'\n'"${target_name}:${probe}"$'\n'* ]]; then
       unique_decoys=$((unique_decoys + 1))
@@ -406,12 +540,17 @@ run_negative_probe() {
     return 0
   fi
 
-  if ! grade_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
+  if grade_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
     "$code" "$needle" "$out_file" "$forbid_text" TARGET; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if ((rc != 0)); then
     if [[ -s $err_file ]]; then
       cat "$err_file" >&2
     fi
-    return 1
+    return "$rc"
   fi
   if [[ $exercised_probes != *$'\n'"${target_name}:${probe}"$'\n'* ]]; then
     unique_probes=$((unique_probes + 1))
@@ -420,10 +559,12 @@ run_negative_probe() {
 }
 
 domain_manifest="$root/crates/frost-collections/verification/domain-downstream/Cargo.toml"
-domain_source="$root/crates/frost-collections/verification/domain-downstream/src/lib.rs"
+domain_src_dir="$root/crates/frost-collections/verification/domain-downstream/src"
+domain_source="$domain_src_dir/lib.rs"
 domain_target="frost_domain_downstream"
 int_manifest="$root/crates/frost-collections/verification/int-key-downstream/Cargo.toml"
-int_source="$root/crates/frost-collections/verification/int-key-downstream/src/lib.rs"
+int_src_dir="$root/crates/frost-collections/verification/int-key-downstream/src"
+int_source="$int_src_dir/lib.rs"
 int_target="frost_int_downstream"
 
 # 1. Execute positive sibling unit test suites under matching feature profiles.
@@ -508,7 +649,7 @@ for profile in no-default all; do
     e0046_incomplete_domain_query E0046 "is_cover_query" accept
   checked=$((checked + 1))
   run_negative_probe "$domain_manifest" "$domain_source" "$domain_target" "src/lib.rs" "$profile" \
-    e0080_bounded_domain_inverted_range E0080 "bounded_domain! lower bound must be <= upper bound" accept
+    e0080_bounded_domain_inverted_range E0080 "bounded_domain! lower bound must be <= upper bound" accept "recursion limit"
   checked=$((checked + 1))
   run_negative_probe "$domain_manifest" "$domain_source" "$domain_target" "src/lib.rs" "$profile" \
     bounded_domain_bad_syntax "" "invalid \`bounded_domain!\` syntax" accept "recursion limit"
@@ -545,9 +686,9 @@ checked=$((checked + 1))
 run_negative_probe "$domain_manifest" "$domain_source" "$domain_target" "src/lib.rs" no-default \
   decoy_wrong_span_e0277 E0277 "ExtensionalDomain" reject
 
-# 4. Fail closed if any declared downstream probe was skipped.
-verify_declared_probes_exercised "$domain_source" "$domain_target"
-verify_declared_probes_exercised "$int_source" "$int_target"
+# 4. Fail closed if any declared downstream probe was skipped across `src/**/*.rs`.
+verify_declared_probes_exercised "$domain_src_dir" "$domain_target"
+verify_declared_probes_exercised "$int_src_dir" "$int_target"
 
 printf 'Verified %s structured compile-fail probe runs across %s probes (%s positive sibling test runs + %s fail-closed wrong-span decoy rejected).\n' \
   "$checked" "$unique_probes" "$positive_runs" "$unique_decoys"
