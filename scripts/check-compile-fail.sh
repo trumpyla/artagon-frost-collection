@@ -16,8 +16,18 @@ fi
 CARGO_BIN=${CARGO:-cargo}
 JQ_BIN=${JQ:-jq}
 
+exercised_probes=$'\n'
+exercised_decoys=$'\n'
+unique_probes=0
+unique_decoys=0
+positive_runs=0
+
 find_marker_line() {
   local source_file=$1 marker_kind=$2 probe=$3 marker line_no=0 found=0 line prefix trimmed
+  if [[ ! -f $source_file || ! -r $source_file ]]; then
+    printf 'error: cannot read source file %s\n' "$source_file" >&2
+    return 1
+  fi
   marker="//^ ${marker_kind}(${probe})"
   while IFS= read -r line || [[ -n $line ]]; do
     line=${line%$'\r'}
@@ -49,34 +59,42 @@ find_marker_line() {
   marker_line=$found
 }
 
-grade_json_file() {
-  local source_file=$1 target_name=$2 rel_file=$3 probe=$4
-  local expected_code=$5 expected_text=$6 json_file=$7
-  local forbid_text=${8:-} marker_kind=${9:-TARGET}
-  local marker_line=0
-  find_marker_line "$source_file" "$marker_kind" "$probe" || return 1
+# Evaluates the structured rustc JSON grader against a resolved line number.
+# Returns:
+#   0: matched (jq exited 0 and emitted "true")
+#   1: clean non-match on valid JSON (jq exited 1 and emitted "false")
+#   2: jq/tool/parse/I/O error (diagnostic written to stderr)
+eval_grade_json() {
+  local target_name=$1 rel_file=$2 line_no=$3
+  local expected_code=$4 expected_text=$5 json_file=$6 forbid_text=$7
+  local jq_out='' jq_rc=0
+
+  if [[ ! -f $json_file || ! -r $json_file ]]; then
+    printf 'error: cannot read compiler JSON file %s\n' "$json_file" >&2
+    return 2
+  fi
 
   # shellcheck disable=SC2016 # jq bindings inside single-quoted filter
-  if "$JQ_BIN" -es \
+  if jq_out=$("$JQ_BIN" -es \
     --arg target_name "$target_name" \
     --arg code "$expected_code" \
     --arg rel_file "$rel_file" \
     --arg needle "$expected_text" \
     --arg forbid "$forbid_text" \
-    --argjson line "$marker_line" \
-    '[ .[] | select(.reason == "compiler-message" and .message.level == "error") ] as $errors
+    --argjson line "$line_no" \
+    'def diag_text:
+       (.message // "")
+       + "\n"
+       + ((.spans // []) | map(.label // "") | join("\n"))
+       + "\n"
+       + ((.children // []) | map(diag_text) | join("\n"));
+     [ .[] | select(.reason == "compiler-message") ] as $messages
+     | [ $messages[] | select(.message.level == "error") ] as $errors
      | (
          $forbid == ""
          or (
-           any($errors[];
-             (
-               (.message.message // "")
-               + "\n"
-               + ((.message.spans // []) | map(.label // "") | join("\n"))
-               + "\n"
-               + ((.message.children // []) | map(.message // "") | join("\n"))
-             ) | contains($forbid)
-           ) | not
+           any($messages[]; (.message | diag_text) | contains($forbid))
+           | not
          )
        )
      and (
@@ -97,29 +115,67 @@ grade_json_file() {
                and (
                  ([while(. != null; .expansion.span)] | last) as $callsite
                  | (((($callsite.file_name // "") | gsub("\\\\"; "/")) == $rel_file))
+                 and ($callsite.line_start | type == "number")
+                 and ($callsite.line_end | type == "number")
                  and ($callsite.line_start <= $line and $line <= $callsite.line_end)
                )
              )
            )
          | select($diag_text | contains($needle))
        ] | length > 0
-     )' "$json_file" >/dev/null 2>&1; then
-    return 0
+     )' "$json_file"); then
+    jq_rc=0
+  else
+    jq_rc=$?
   fi
 
-  printf 'error: probe %s failed grading (expected target=%s code=%s containing %s at %s:%s [%s])\n' \
-    "$probe" "$target_name" "${expected_code:-<none>}" "$expected_text" "$rel_file" "$marker_line" "$marker_kind" >&2
-  return 1
+  jq_out=${jq_out%$'\r'}
+
+  if ((jq_rc == 0)) && [[ $jq_out == true ]]; then
+    return 0
+  fi
+  if ((jq_rc == 1)) && [[ $jq_out == false ]]; then
+    return 1
+  fi
+
+  printf 'error: jq grader failed on %s (exit %s)\n' "$json_file" "$jq_rc" >&2
+  return 2
+}
+
+grade_json_file() {
+  local source_file=$1 target_name=$2 rel_file=$3 probe=$4
+  local expected_code=$5 expected_text=$6 json_file=$7
+  local forbid_text=${8:-} marker_kind=${9:-TARGET}
+  local marker_line=0 rc=0
+
+  find_marker_line "$source_file" "$marker_kind" "$probe" || return 2
+
+  if eval_grade_json "$target_name" "$rel_file" "$marker_line" \
+    "$expected_code" "$expected_text" "$json_file" "$forbid_text"; then
+    return 0
+  else
+    rc=$?
+  fi
+
+  if ((rc == 1)); then
+    printf 'error: probe %s failed grading (expected target=%s code=%s containing %s at %s:%s [%s])\n' \
+      "$probe" "$target_name" "${expected_code:-<none>}" "$expected_text" "$rel_file" "$marker_line" "$marker_kind" >&2
+    return 1
+  fi
+
+  printf 'error: probe %s could not be graded at %s:%s [%s] (grader error %s)\n' \
+    "$probe" "$rel_file" "$marker_line" "$marker_kind" "$rc" >&2
+  return "$rc"
 }
 
 grade_decoy_json_file() {
   local source_file=$1 target_name=$2 rel_file=$3 probe=$4
   local expected_code=$5 expected_text=$6 json_file=$7
-  local marker_line=0 actual_line=0 target_line=0
+  local marker_line=0 actual_line=0 target_line=0 rc=0
 
-  find_marker_line "$source_file" ACTUAL "$probe" || return 1
+  find_marker_line "$source_file" ACTUAL "$probe" || return 2
   actual_line=$marker_line
-  find_marker_line "$source_file" TARGET "$probe" || return 1
+  find_marker_line "$source_file" TARGET "$probe" || return 2
   target_line=$marker_line
   if ((actual_line == target_line)); then
     printf 'error: decoy probe %s ACTUAL and TARGET markers resolve to the same line (%s)\n' \
@@ -127,21 +183,81 @@ grade_decoy_json_file() {
     return 1
   fi
 
-  if ! grade_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
-    "$expected_code" "$expected_text" "$json_file" "" ACTUAL; then
+  if eval_grade_json "$target_name" "$rel_file" "$actual_line" \
+    "$expected_code" "$expected_text" "$json_file" ""; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if ((rc == 1)); then
     printf 'error: decoy probe %s did not fail with expected %s (%s) at ACTUAL marker (%s:%s)\n' \
       "$probe" "${expected_code:-<none>}" "$expected_text" "$rel_file" "$actual_line" >&2
     return 1
+  elif ((rc != 0)); then
+    printf 'error: decoy probe %s ACTUAL check failed with grader error (%s) at %s:%s\n' \
+      "$probe" "$rc" "$rel_file" "$actual_line" >&2
+    return "$rc"
   fi
 
-  if grade_json_file "$source_file" "$target_name" "$rel_file" "$probe" \
-    "$expected_code" "$expected_text" "$json_file" "" TARGET 2>/dev/null; then
+  if eval_grade_json "$target_name" "$rel_file" "$target_line" \
+    "$expected_code" "$expected_text" "$json_file" ""; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if ((rc == 0)); then
     printf 'error: wrong-span decoy probe %s unexpectedly passed grader at TARGET marker (%s:%s)\n' \
       "$probe" "$rel_file" "$target_line" >&2
     return 1
+  elif ((rc != 1)); then
+    printf 'error: decoy probe %s TARGET check failed with grader error (%s) at %s:%s\n' \
+      "$probe" "$rc" "$rel_file" "$target_line" >&2
+    return "$rc"
   fi
 
   return 0
+}
+
+verify_declared_probes_exercised() {
+  local source_file=$1 target_name=$2
+  local line remaining=$'\n' matched declared key missing=0
+  local comment_re='^[[:space:]]*//'
+  local probe_re='[^[:alnum:]_]frost_compile_fail_probe[[:space:]]*=[[:space:]]*"([^"]+)"'
+
+  if [[ ! -f $source_file || ! -r $source_file ]]; then
+    printf 'error: cannot read source file %s\n' "$source_file" >&2
+    return 1
+  fi
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    if [[ $line =~ $comment_re ]]; then
+      continue
+    fi
+    remaining+="${line}"$'\n'
+  done <"$source_file"
+
+  while [[ $remaining =~ $probe_re ]]; do
+    matched=${BASH_REMATCH[0]}
+    declared=${BASH_REMATCH[1]}
+    remaining=$'\n'${remaining#*"$matched"}
+    key="${target_name}:${declared}"
+    if [[ $declared == decoy_* ]]; then
+      if [[ $exercised_decoys != *$'\n'"$key"$'\n'* ]]; then
+        printf 'error: declared decoy probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
+        missing=1
+      fi
+    else
+      if [[ $exercised_probes != *$'\n'"$key"$'\n'* ]]; then
+        printf 'error: declared compile-fail probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
+        missing=1
+      fi
+    fi
+  done
+
+  if ((missing != 0)); then
+    return 1
+  fi
 }
 
 if [[ ${1:-} == --grade-json ]]; then
@@ -159,6 +275,27 @@ if [[ ${1:-} == --grade-decoy-json ]]; then
     exit 2
   fi
   grade_decoy_json_file "$2" "$3" "$4" "$5" "$6" "$7" "$8"
+  exit $?
+fi
+
+if [[ ${1:-} == --verify-declared-probes ]]; then
+  if (($# < 3)); then
+    printf 'Usage: %s --verify-declared-probes <source> <target> [probe ...]\n' "$0" >&2
+    exit 2
+  fi
+  verify_source=$2
+  verify_target=$3
+  shift 3
+  while (($# > 0)); do
+    verify_probe=$1
+    shift
+    if [[ $verify_probe == decoy_* ]]; then
+      exercised_decoys+="${verify_target}:${verify_probe}"$'\n'
+    else
+      exercised_probes+="${verify_target}:${verify_probe}"$'\n'
+    fi
+  done
+  verify_declared_probes_exercised "$verify_source" "$verify_target"
   exit $?
 fi
 
@@ -210,10 +347,8 @@ run_positive_sibling() {
     fi
     return "$status"
   fi
+  positive_runs=$((positive_runs + 1))
 }
-
-exercised_probes=$'\n'
-exercised_decoys=$'\n'
 
 run_negative_probe() {
   local manifest=$1 source_file=$2 target_name=$3 rel_file=$4
@@ -264,7 +399,10 @@ run_negative_probe() {
       fi
       return 1
     fi
-    exercised_decoys+="${target_name}:${probe}"$'\n'
+    if [[ $exercised_decoys != *$'\n'"${target_name}:${probe}"$'\n'* ]]; then
+      unique_decoys=$((unique_decoys + 1))
+      exercised_decoys+="${target_name}:${probe}"$'\n'
+    fi
     return 0
   fi
 
@@ -275,35 +413,9 @@ run_negative_probe() {
     fi
     return 1
   fi
-  exercised_probes+="${target_name}:${probe}"$'\n'
-}
-
-verify_declared_probes_exercised() {
-  local source_file=$1 target_name=$2
-  local line declared key missing=0
-  local probe_re='frost_compile_fail_probe[[:space:]]*=[[:space:]]*"([^"]+)"'
-
-  while IFS= read -r line || [[ -n $line ]]; do
-    line=${line%$'\r'}
-    if [[ $line =~ $probe_re ]]; then
-      declared=${BASH_REMATCH[1]}
-      key="${target_name}:${declared}"
-      if [[ $declared == decoy_* ]]; then
-        if [[ $exercised_decoys != *$'\n'"$key"$'\n'* ]]; then
-          printf 'error: declared decoy probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
-          missing=1
-        fi
-      else
-        if [[ $exercised_probes != *$'\n'"$key"$'\n'* ]]; then
-          printf 'error: declared compile-fail probe %s in %s was not exercised\n' "$declared" "$source_file" >&2
-          missing=1
-        fi
-      fi
-    fi
-  done <"$source_file"
-
-  if ((missing != 0)); then
-    return 1
+  if [[ $exercised_probes != *$'\n'"${target_name}:${probe}"$'\n'* ]]; then
+    unique_probes=$((unique_probes + 1))
+    exercised_probes+="${target_name}:${probe}"$'\n'
   fi
 }
 
@@ -320,7 +432,7 @@ run_positive_sibling "$domain_manifest" "$domain_target" all
 run_positive_sibling "$int_manifest" "$int_target" default
 
 # 2. Negative compile-fail probes with exact target, exact file, primary-span,
-#    error-code, and offending trait/path/syntax checks across all 34 probes.
+#    error-code, and offending trait/path/syntax checks across all probes.
 checked=0
 for profile in no-default all; do
   run_negative_probe "$domain_manifest" "$domain_source" "$domain_target" "src/lib.rs" "$profile" \
@@ -437,4 +549,5 @@ run_negative_probe "$domain_manifest" "$domain_source" "$domain_target" "src/lib
 verify_declared_probes_exercised "$domain_source" "$domain_target"
 verify_declared_probes_exercised "$int_source" "$int_target"
 
-printf 'Verified %s structured compile-fail probe runs across 34 probes (3 positive sibling test runs + 1 fail-closed wrong-span decoy rejected).\n' "$checked"
+printf 'Verified %s structured compile-fail probe runs across %s probes (%s positive sibling test runs + %s fail-closed wrong-span decoy rejected).\n' \
+  "$checked" "$unique_probes" "$positive_runs" "$unique_decoys"
