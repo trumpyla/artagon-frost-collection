@@ -224,7 +224,8 @@ make tools-check
 ```
 
 Three repository rules enforce `CR-BOUND-3` (unsafe-code boundary) and
-`CR-BOUND-2` (facade explicit re-exports):
+`CR-BOUND-2` (facade explicit re-exports) when run via `make tools-check`
+(separate from `make check`):
 
 - `rust-unsafe-block-scope`: flags `unsafe { ... }` blocks anywhere under
   `crates/` outside `crates/frost-buf/src/buf.rs`.

@@ -563,7 +563,7 @@ pub enum Exact64 {}
 /// (`2^128 - 1`).
 ///
 /// Built-in primitive carriers use `Above64` strictly for cardinalities in
-/// `2^64 + 1..=u128::MAX` (such as `NonZeroU128`, `Duration`, `EpochNanos`),
+/// `2^64 + 1..=u128::MAX` (such as `NonZeroU128`, `Duration`),
 /// while [`Lex<(A, B)>`](crate::Lex) conservatively promotes `Below64 x Below64`,
 /// `Below64 x Exact64`, and `Exact64 x Below64` into `Above64` on stable Rust
 /// without `generic_const_exprs`.

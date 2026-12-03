@@ -337,6 +337,12 @@ pub fn __probe_e0277_big_rational_int_key() {
     let _ = FrozenIntSet::<BigRational>::new(); //^ TARGET(e0277_big_rational_int_key)
 }
 
+#[cfg(frost_compile_fail_probe = "e0277_big_rational_interval_key")]
+pub fn __probe_e0277_big_rational_interval_key() {
+    fn need_iv<K: frost::domain::IntervalKey>() {}
+    need_iv::<BigRational>(); //^ TARGET(e0277_big_rational_interval_key)
+}
+
 #[cfg(frost_compile_fail_probe = "e0277_tick_u128_int_key")]
 pub fn __probe_e0277_tick_u128_int_key() {
     let _ = FrozenIntSet::<Tick>::new(); //^ TARGET(e0277_tick_u128_int_key)

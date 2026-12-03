@@ -797,6 +797,24 @@ mod tests {
         assert!(c1.contains(&LocalContinuum(20)));
         assert!(c1.intersects(&c2));
         assert!(!c1.intersects(&c3));
+
+        #[cfg(feature = "std")]
+        {
+            extern crate std;
+            let t0 = std::time::SystemTime::UNIX_EPOCH;
+            let t1 = t0 + ::core::time::Duration::from_secs(10);
+            let t2 = t0 + ::core::time::Duration::from_secs(20);
+            let st1 = Interval::closed(t0, t1);
+            let st2 = Interval::closed(t1, t2);
+            assert!(st1.contains(&t0));
+            assert!(st1.intersects(&st2));
+
+            let i0 = std::time::Instant::now();
+            let i1 = i0 + ::core::time::Duration::from_millis(5);
+            let iv_i = Interval::closed(i0, i1);
+            assert!(iv_i.contains(&i0));
+            assert!(iv_i.intersects(&iv_i));
+        }
     }
 
     #[test]
@@ -972,10 +990,175 @@ pub fn __probe_e0369_std_instant_eq() {
     let _ = a == a; //^ TARGET(e0369_std_instant_eq)
 }
 
+#[cfg(frost_compile_fail_probe = "e0433_traits_private_path")]
+pub fn __probe_e0433_traits_private_path() {
+    let _ = ::core::any::type_name::<my_frost::domain::traits::__private::True>(); //^ TARGET(e0433_traits_private_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_local_continuum_extensional")]
+pub fn __probe_e0277_local_continuum_extensional() {
+    fn need_ext<T: my_frost::domain::ExtensionalDomain>() {}
+    need_ext::<LocalContinuum>(); //^ TARGET(e0277_local_continuum_extensional)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lower_end_evil")]
+pub fn __probe_e0277_lower_end_evil() {
+    fn forge<L: my_frost::domain::LowerEnd<Evil>>() {}
+    forge::<my_frost::domain::Least>(); //^ TARGET(e0277_lower_end_evil)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_upper_end_evil")]
+pub fn __probe_e0277_upper_end_evil() {
+    fn forge<U: my_frost::domain::UpperEnd<Evil>>() {}
+    forge::<my_frost::domain::Greatest>(); //^ TARGET(e0277_upper_end_evil)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_density_for_evil")]
+pub fn __probe_e0277_density_for_evil() {
+    fn forge<D: my_frost::domain::DensityFor<Evil>>() {}
+    forge::<my_frost::domain::Discrete>(); //^ TARGET(e0277_density_for_evil)
+}
+
+#[cfg(frost_compile_fail_probe = "e0271_dense_discrete")]
+mod __probe_e0271_dense_discrete {
+    use ::my_frost::domain::{
+        CoveredDomain, Dense, DenseDomain, DiscreteDomain, Domain, NoGreatest, NoLeast,
+        OrderedDomain,
+    };
+
+    #[derive(
+        ::core::clone::Clone,
+        ::core::marker::Copy,
+        ::core::cmp::PartialEq,
+        ::core::cmp::Eq,
+        ::core::cmp::PartialOrd,
+        ::core::cmp::Ord,
+    )]
+    struct BadDenseDiscrete(u32);
+    impl Domain for BadDenseDiscrete {}
+    impl OrderedDomain for BadDenseDiscrete {
+        type Density = Dense;
+        type Lower = NoLeast;
+        type Upper = NoGreatest;
+    }
+    impl DenseDomain for BadDenseDiscrete {}
+    impl CoveredDomain for BadDenseDiscrete {
+        fn succ(&self) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(self.0.checked_add(1), Self)
+        }
+    }
+    impl DiscreteDomain for BadDenseDiscrete {
+        //^ TARGET(e0271_dense_discrete)
+        fn pred(&self) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(self.0.checked_sub(1), Self)
+        }
+    }
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_dense_covered")]
+mod __probe_e0277_dense_covered {
+    use ::my_frost::domain::{
+        CoveredDomain, Dense, DenseDomain, Domain, NoGreatest, NoLeast, OrderedDomain,
+    };
+
+    #[derive(
+        ::core::clone::Clone,
+        ::core::marker::Copy,
+        ::core::cmp::PartialEq,
+        ::core::cmp::Eq,
+        ::core::cmp::PartialOrd,
+        ::core::cmp::Ord,
+    )]
+    struct BadDenseCovered(u32);
+    impl Domain for BadDenseCovered {}
+    impl OrderedDomain for BadDenseCovered {
+        type Density = Dense;
+        type Lower = NoLeast;
+        type Upper = NoGreatest;
+    }
+    impl DenseDomain for BadDenseCovered {}
+    impl CoveredDomain for BadDenseCovered {
+        //^ TARGET(e0277_dense_covered)
+        fn succ(&self) -> ::core::option::Option<Self> {
+            ::core::option::Option::map(self.0.checked_add(1), Self)
+        }
+    }
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_snowflake_interval_key")]
+pub fn __probe_e0277_snowflake_interval_key() {
+    fn need_iv<V: my_frost::domain::IntervalKey>() {}
+    need_iv::<SnowflakeId>(); //^ TARGET(e0277_snowflake_interval_key)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_big_rational_word_codec")]
+pub fn __probe_e0277_big_rational_word_codec() {
+    fn need_codec<V: my_frost::domain::WordCodec>() {}
+    need_codec::<BigRational>(); //^ TARGET(e0277_big_rational_word_codec)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_order_only_word_codec")]
+pub fn __probe_e0277_lex_order_only_word_codec() {
+    fn need_codec<V: my_frost::domain::WordCodec>() {}
+    need_codec::<my_frost::domain::Lex<(OrderOnlyA, OrderOnlyB)>>(); //^ TARGET(e0277_lex_order_only_word_codec)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_dense_ordered")]
+pub fn __probe_e0277_lex_dense_ordered() {
+    fn need_ordered<V: my_frost::domain::OrderedDomain>() {}
+    need_ordered::<my_frost::domain::Lex<(u8, DenseUnit)>>(); //^ TARGET(e0277_lex_dense_ordered)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_unit_u128_bounded")]
+pub fn __probe_e0277_lex_unit_u128_bounded() {
+    fn need_bounded<V: my_frost::domain::BoundedCardinality>() {}
+    need_bounded::<my_frost::domain::Lex<((), u128)>>(); //^ TARGET(e0277_lex_unit_u128_bounded)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_u128_unit_bounded")]
+pub fn __probe_e0277_lex_u128_unit_bounded() {
+    fn need_bounded<V: my_frost::domain::BoundedCardinality>() {}
+    need_bounded::<my_frost::domain::Lex<(u128, ())>>(); //^ TARGET(e0277_lex_u128_unit_bounded)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_u64_u64_bounded")]
+pub fn __probe_e0277_lex_u64_u64_bounded() {
+    fn need_bounded<V: my_frost::domain::BoundedCardinality>() {}
+    need_bounded::<my_frost::domain::Lex<(u64, u64)>>(); //^ TARGET(e0277_lex_u64_u64_bounded)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_nz128_nz128_ranked")]
+pub fn __probe_e0277_lex_nz128_nz128_ranked() {
+    fn need_ranked<V: my_frost::domain::Ranked>() {}
+    need_ranked::<my_frost::domain::Lex<(::core::num::NonZeroU128, ::core::num::NonZeroU128)>>(); //^ TARGET(e0277_lex_nz128_nz128_ranked)
+}
+
+#[cfg(frost_compile_fail_probe = "e0277_lex_u128_u128_ranked")]
+pub fn __probe_e0277_lex_u128_u128_ranked() {
+    fn need_ranked<V: my_frost::domain::Ranked>() {}
+    need_ranked::<my_frost::domain::Lex<(u128, u128)>>(); //^ TARGET(e0277_lex_u128_u128_ranked)
+}
+
+#[cfg(frost_compile_fail_probe = "e0271_myu128_bounded_cardinality")]
+pub fn __probe_e0271_myu128_bounded_cardinality() {
+    fn need_bounded<T: my_frost::domain::BoundedCardinality>() {}
+    need_bounded::<MyU128>(); //^ TARGET(e0271_myu128_bounded_cardinality)
+}
+
+#[cfg(frost_compile_fail_probe = "e0080_bounded_domain_inverted_range")]
+mod __probe_e0080_inverted {
+    ::my_frost::domain::bounded_domain!(pub InvertedProbe(i16) in 10..=-10); //^ TARGET(e0080_bounded_domain_inverted_range)
+}
+
+#[cfg(frost_compile_fail_probe = "bounded_domain_bad_syntax")]
+mod __probe_bounded_domain_bad_syntax {
+    ::my_frost::domain::bounded_domain!(BadSyntax(u8)); //^ TARGET(bounded_domain_bad_syntax)
+}
+
 #[cfg(frost_compile_fail_probe = "decoy_wrong_span_e0277")]
 pub fn __probe_decoy_wrong_span_e0277() {
     use ::my_frost::domain::{ExtensionalDomain, Interval};
     fn need_ext<T: ExtensionalDomain>() {}
     let _ok = Interval::singleton(LocalContinuum(1)); //^ TARGET(decoy_wrong_span_e0277)
-    need_ext::<LocalContinuum>();
+    need_ext::<LocalContinuum>(); //^ ACTUAL(decoy_wrong_span_e0277)
 }

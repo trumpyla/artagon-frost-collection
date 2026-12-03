@@ -168,13 +168,30 @@ fn verify_string_interval_queries() {
 }
 
 fn verify_string_excluded_bound_queries(iv: &Interval<String>, all: &Interval<String>) {
-    // Regression guard (`E1-R2-NTM-01`): excluded lower/upper bounds over `String`
-    // and `&String` (both direct tuple bounds, `by_bounds`, and `by_endpoint_bounds`)
-    // MUST stay strictly zero-allocation (never calling `String::succ()`).
+    // Regression guard (`E1-R2-NTM-01` / `E1-R3-NTM-06`): excluded lower/upper bounds
+    // over `&String` and owned `String` (direct tuples, `by_bounds`, and
+    // `by_endpoint_bounds`) MUST stay strictly zero-allocation (never calling
+    // `String::succ()`).
     let s_beta = String::from("beta");
     let s_empty = String::new();
     let owned_excl_lo = (Bound::Excluded(String::from("beta")), Bound::Unbounded);
     let owned_excl_hi = (Bound::Unbounded, Bound::Excluded(String::new()));
+    let bounds_owned_lo = by_bounds::<String, _>((
+        Bound::Excluded(String::from("beta")),
+        Bound::Unbounded::<String>,
+    ));
+    let bounds_owned_hi = by_bounds::<String, _>((
+        Bound::Unbounded::<String>,
+        Bound::Excluded(String::from("beta")),
+    ));
+    let bounds_owned_hi_empty =
+        by_bounds::<String, _>((Bound::Unbounded::<String>, Bound::Excluded(String::new())));
+    let endpoint_owned_lo =
+        by_endpoint_bounds::<String, _>((Bound::Excluded(String::from("beta")), Bound::Unbounded));
+    let endpoint_owned_hi =
+        by_endpoint_bounds::<String, _>((Bound::Unbounded, Bound::Excluded(String::from("beta"))));
+    let endpoint_owned_hi_empty =
+        by_endpoint_bounds::<String, _>((Bound::Unbounded, Bound::Excluded(String::new())));
     assert_zero_alloc(
         "Interval<String>::intersects_query (Excluded(&String), Unbounded)",
         || {
@@ -192,20 +209,51 @@ fn verify_string_excluded_bound_queries(iv: &Interval<String>, all: &Interval<St
         },
     );
     assert_zero_alloc(
+        "Interval<String>::intersects_query (borrowed by_bounds / by_endpoint_bounds)",
+        || {
+            let bounds_lo = by_bounds::<String, _>((
+                Bound::Excluded(black_box(&s_beta)),
+                Bound::Unbounded::<&String>,
+            ));
+            assert!(iv.intersects_query(&bounds_lo));
+            let bounds_hi = by_bounds::<String, _>((
+                Bound::Unbounded::<&String>,
+                Bound::Excluded(black_box(&s_beta)),
+            ));
+            assert!(iv.intersects_query(&bounds_hi));
+            let bounds_hi_empty = by_bounds::<String, _>((
+                Bound::Unbounded::<&String>,
+                Bound::Excluded(black_box(&s_empty)),
+            ));
+            assert!(!all.intersects_query(&bounds_hi_empty));
+            let endpoint_lo = by_endpoint_bounds::<&String, _>((
+                Bound::Excluded(black_box(&s_beta)),
+                Bound::Unbounded,
+            ));
+            assert!(iv.intersects_query(&endpoint_lo));
+            let endpoint_hi = by_endpoint_bounds::<&String, _>((
+                Bound::Unbounded,
+                Bound::Excluded(black_box(&s_beta)),
+            ));
+            assert!(iv.intersects_query(&endpoint_hi));
+            let endpoint_hi_empty = by_endpoint_bounds::<&String, _>((
+                Bound::Unbounded,
+                Bound::Excluded(black_box(&s_empty)),
+            ));
+            assert!(!all.intersects_query(&endpoint_hi_empty));
+        },
+    );
+    assert_zero_alloc(
         "Interval<String>::intersects_query (owned Excluded(String) / by_bounds / by_endpoint_bounds)",
         || {
             assert!(iv.intersects_query(black_box(&owned_excl_lo)));
             assert!(!all.intersects_query(black_box(&owned_excl_hi)));
-            let wb = by_bounds::<String, _>((
-                Bound::Excluded(black_box(&s_beta)),
-                Bound::Unbounded::<&String>,
-            ));
-            assert!(iv.intersects_query(&wb));
-            let we = by_endpoint_bounds::<&String, _>((
-                Bound::Excluded(black_box(&s_beta)),
-                Bound::Unbounded,
-            ));
-            assert!(iv.intersects_query(&we));
+            assert!(iv.intersects_query(black_box(&bounds_owned_lo)));
+            assert!(iv.intersects_query(black_box(&bounds_owned_hi)));
+            assert!(!all.intersects_query(black_box(&bounds_owned_hi_empty)));
+            assert!(iv.intersects_query(black_box(&endpoint_owned_lo)));
+            assert!(iv.intersects_query(black_box(&endpoint_owned_hi)));
+            assert!(!all.intersects_query(black_box(&endpoint_owned_hi_empty)));
         },
     );
 }
@@ -253,13 +301,34 @@ fn verify_bytes_interval_queries() {
             assert!(!all.intersects_query(&r));
         },
     );
+    verify_bytes_excluded_bound_queries(&iv, &all);
+}
 
-    // Regression guard (`E1-R2-NTM-01`): excluded lower/upper bounds over `Vec<u8>`
-    // and `&Vec<u8>` MUST stay strictly zero-allocation (never calling `Vec<u8>::succ()`).
+fn verify_bytes_excluded_bound_queries(iv: &Interval<Vec<u8>>, all: &Interval<Vec<u8>>) {
+    // Regression guard (`E1-R2-NTM-01` / `E1-R3-NTM-06`): excluded lower/upper bounds
+    // over `&Vec<u8>` and owned `Vec<u8>` (direct tuples, `by_bounds`, and
+    // `by_endpoint_bounds`) MUST stay strictly zero-allocation (never calling
+    // `Vec<u8>::succ()`).
     let b_beta = b"beta".to_vec();
     let b_empty = Vec::<u8>::new();
     let owned_b_excl_lo = (Bound::Excluded(b"beta".to_vec()), Bound::Unbounded);
     let owned_b_excl_hi = (Bound::Unbounded, Bound::Excluded(Vec::<u8>::new()));
+    let bounds_owned_lo = by_bounds::<Vec<u8>, _>((
+        Bound::Excluded(b"beta".to_vec()),
+        Bound::Unbounded::<Vec<u8>>,
+    ));
+    let bounds_owned_hi = by_bounds::<Vec<u8>, _>((
+        Bound::Unbounded::<Vec<u8>>,
+        Bound::Excluded(b"beta".to_vec()),
+    ));
+    let bounds_owned_hi_empty =
+        by_bounds::<Vec<u8>, _>((Bound::Unbounded::<Vec<u8>>, Bound::Excluded(Vec::new())));
+    let endpoint_owned_lo =
+        by_endpoint_bounds::<Vec<u8>, _>((Bound::Excluded(b"beta".to_vec()), Bound::Unbounded));
+    let endpoint_owned_hi =
+        by_endpoint_bounds::<Vec<u8>, _>((Bound::Unbounded, Bound::Excluded(b"beta".to_vec())));
+    let endpoint_owned_hi_empty =
+        by_endpoint_bounds::<Vec<u8>, _>((Bound::Unbounded, Bound::Excluded(Vec::new())));
     assert_zero_alloc(
         "Interval<Vec<u8>>::intersects_query (Excluded(&Vec<u8>), Unbounded)",
         || {
@@ -277,20 +346,51 @@ fn verify_bytes_interval_queries() {
         },
     );
     assert_zero_alloc(
+        "Interval<Vec<u8>>::intersects_query (borrowed by_bounds / by_endpoint_bounds)",
+        || {
+            let bounds_lo = by_bounds::<Vec<u8>, _>((
+                Bound::Excluded(black_box(&b_beta)),
+                Bound::Unbounded::<&Vec<u8>>,
+            ));
+            assert!(iv.intersects_query(&bounds_lo));
+            let bounds_hi = by_bounds::<Vec<u8>, _>((
+                Bound::Unbounded::<&Vec<u8>>,
+                Bound::Excluded(black_box(&b_beta)),
+            ));
+            assert!(iv.intersects_query(&bounds_hi));
+            let bounds_hi_empty = by_bounds::<Vec<u8>, _>((
+                Bound::Unbounded::<&Vec<u8>>,
+                Bound::Excluded(black_box(&b_empty)),
+            ));
+            assert!(!all.intersects_query(&bounds_hi_empty));
+            let endpoint_lo = by_endpoint_bounds::<&Vec<u8>, _>((
+                Bound::Excluded(black_box(&b_beta)),
+                Bound::Unbounded,
+            ));
+            assert!(iv.intersects_query(&endpoint_lo));
+            let endpoint_hi = by_endpoint_bounds::<&Vec<u8>, _>((
+                Bound::Unbounded,
+                Bound::Excluded(black_box(&b_beta)),
+            ));
+            assert!(iv.intersects_query(&endpoint_hi));
+            let endpoint_hi_empty = by_endpoint_bounds::<&Vec<u8>, _>((
+                Bound::Unbounded,
+                Bound::Excluded(black_box(&b_empty)),
+            ));
+            assert!(!all.intersects_query(&endpoint_hi_empty));
+        },
+    );
+    assert_zero_alloc(
         "Interval<Vec<u8>>::intersects_query (owned Excluded(Vec<u8>) / by_bounds / by_endpoint_bounds)",
         || {
             assert!(iv.intersects_query(black_box(&owned_b_excl_lo)));
             assert!(!all.intersects_query(black_box(&owned_b_excl_hi)));
-            let wb = by_bounds::<Vec<u8>, _>((
-                Bound::Excluded(black_box(&b_beta)),
-                Bound::Unbounded::<&Vec<u8>>,
-            ));
-            assert!(iv.intersects_query(&wb));
-            let we = by_endpoint_bounds::<&Vec<u8>, _>((
-                Bound::Excluded(black_box(&b_beta)),
-                Bound::Unbounded,
-            ));
-            assert!(iv.intersects_query(&we));
+            assert!(iv.intersects_query(black_box(&bounds_owned_lo)));
+            assert!(iv.intersects_query(black_box(&bounds_owned_hi)));
+            assert!(!all.intersects_query(black_box(&bounds_owned_hi_empty)));
+            assert!(iv.intersects_query(black_box(&endpoint_owned_lo)));
+            assert!(iv.intersects_query(black_box(&endpoint_owned_hi)));
+            assert!(!all.intersects_query(black_box(&endpoint_owned_hi_empty)));
         },
     );
 }
