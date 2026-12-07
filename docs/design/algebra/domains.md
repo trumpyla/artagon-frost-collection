@@ -96,10 +96,16 @@ stored references nor arbitrary-T decoding.
 
 Frost's Tier 0 `frost-domain` crate (`frost::domain`) separates admission and
 coding from order structure through sibling traits under `Domain`:
-`WordCodec` encodes values into a sealed `MachineWord` (`u32`, `u64`, `u128`)
-with order-preserving canonical `decode(&encode(x)) == Some(x)` round-trips,
-while `OrderedDomain` adds a 4-way compiler-sealed `Density` (`Discrete`,
-`Covered`, `Dense`, `Continuum`) and sealed `ExtensionalDomain` marker.
+`WordCodec` encodes values into an `Ord + Clone` `Word` representation
+(supporting identity encodings such as `String`/`Vec<u8>`, tuple encodings such
+as `Lex<(A, B)>`, and fixed-width numeric encodings targeting sealed
+`MachineWord` types `u32`, `u64`, `u128`) with order-preserving canonical
+`decode(&encode(x)) == Some(x)` round-trips. `OrderedDomain` adds a 4-way
+compiler-sealed `Density` (`Discrete`, `Covered`, `Dense`, `Continuum`), while
+the density-sealed `ExtensionalDomain` marker applies only when
+`Density: Extensional` (`Discrete`, `Covered`, or `Dense`) and is intentionally
+withheld from `Continuum` domains (`SystemTime`, `Instant`), which omit
+extensional equality, subset checks, and Allen relations.
 
 Frost's implemented `IntKey` trait in `frost-integer` is a blanket marker
 `IntKey: WordCodec<Word: IntWord> + Copy` (`u32`/`u64`, with `usize`/`isize`
