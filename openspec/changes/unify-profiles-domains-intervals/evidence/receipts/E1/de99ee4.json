@@ -1,0 +1,96 @@
+{
+  "schema": "frost-receipt/v1",
+  "change": "unify-profiles-domains-intervals",
+  "phase": "E1",
+  "round": "R7",
+  "tested_commit": "de99ee45fa1d56383ee94b9e46fa5219472598f3",
+  "captured_at": "2026-12-03T06:43:47Z",
+  "host": "aarch64-apple-darwin",
+  "rustc": "1.99.1",
+  "gates": [
+    {
+      "target": "make check",
+      "exit": 0,
+      "summary": "fmt-check, doc-links (950), clippy -D warnings, docs -D warnings, workspace tests/doctests (468 passed, 3 ignored + zero_alloc_queries; 89 doctests), test-examples (12/12 incl. interval_readme_scenario), zero-alloc debug+release, compile-fail-check (60 probe runs / 34 probes / 3 positive / 1 decoy / 2 unexpected_cfgs anti-vacuity / 2 dep-info source-inventory checks), catalog (16/16 unit tests; 519 discovered, 542 cases: 106 curated / 436 unreviewed, 14 contracts), catalog-inventory (7/7 targets, 922/922)"
+    },
+    {
+      "target": "make tools-check",
+      "exit": 0,
+      "summary": "ast-grep 3/3 rule tests, 0 findings across 203 scanned files (unsafe confined to crates/frost-buf/src/buf.rs; rust-facade-no-glob-reexport clean)"
+    },
+    {
+      "target": "make shell-check",
+      "exit": 0,
+      "summary": "shellcheck --severity=info, shfmt, 109/109 Bats tests"
+    },
+    {
+      "target": "make SHELL=/bin/bash shell-check",
+      "exit": 0,
+      "summary": "Bash 3.2 shellcheck, shfmt, 109/109 Bats tests"
+    },
+    {
+      "target": "make SHELL=/bin/bash compile-fail-check",
+      "exit": 0,
+      "summary": "Bash 3.2 compile-fail grader: 60 probe runs / 34 probes / 3 positive / 1 decoy / 2 unexpected_cfgs anti-vacuity / 2 dep-info checks"
+    },
+    {
+      "target": "make integers",
+      "exit": 0,
+      "summary": "debug/release integer tests and int-key-downstream codec crate"
+    },
+    {
+      "target": "make package",
+      "exit": 0,
+      "summary": "packaged scratch workspace build and all-features test suite"
+    },
+    {
+      "target": "openspec validate unify-profiles-domains-intervals --strict --json",
+      "exit": 0,
+      "summary": "valid: true, issues: []"
+    },
+    {
+      "target": "make temporal",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): temporal_jiff 3/3, temporal_time 3/3, Duration::MAX/+1ns"
+    },
+    {
+      "target": "make feature-forwarding",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): CR-FEAT-4 forwarding across facade and internal packages"
+    },
+    {
+      "target": "CARGO_TERM_COLOR=always make feature-isolation",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): 16/16 profiles incl. isolated imbl-7 and chrono forbidden"
+    },
+    {
+      "target": "make bounded",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): 4/4 Kani helper crates, 18 total proofs"
+    },
+    {
+      "target": "make loom",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): 2/2 Loom models"
+    },
+    {
+      "target": "make fuzz-check",
+      "exit": 0,
+      "tested_commit": "582e7b8",
+      "summary": "verified on identical workspace library crates and Cargo.lock at 582e7b8 (unchanged through de99ee4): 4/4 fuzz-oracle regressions"
+    }
+  ],
+  "pending_ci": [
+    "make embedded (spike-required: Cortex-M targets thumbv7em-none-eabihf and thumbv6m-none-eabi absent on host)",
+    "make doctest-codes (CI pinned nightly-2026-11-08 absent on host; installed +nightly verified frost-domain, domain-downstream, and int-key-downstream doctests alongside stable make compile-fail-check)",
+    "make miri (Tier 2 CI lane)",
+    "make kani (Tier 2 CI lane)",
+    "make mutants (Tier 3 full configured scope; note .github/workflows/verification.yml nightly-mutation runs a 3-file subset — crates/frost-buf/src/buf.rs, crates/frost-concurrent/src/concurrent/publication.rs, crates/frost-core/src/set_ops.rs — and does not substitute for full make mutants)",
+    "make fuzz-smoke (Tier 3 CI lane)"
+  ]
+}

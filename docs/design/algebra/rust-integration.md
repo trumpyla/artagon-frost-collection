@@ -15,7 +15,7 @@ This document maps the specification to inspected source (`reviewed_base`
 see the [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 and machine-generated `frost-receipt/v1` receipts under
 `openspec/changes/unify-profiles-domains-intervals/evidence/receipts/`, starting
-with the [Phase E1 evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)),
+with the [Phase E1 receipt](../../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E1/de99ee4.json)),
 without implementing or renaming the proposed algebra collection families. Epic
 `frost-wlt` migrated the repository on 2026-11-14 to a Cargo workspace
 ([crate split plan](../crate-split-plan.md)), subsequently evolved under the
