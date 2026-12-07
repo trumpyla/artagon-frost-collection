@@ -1161,55 +1161,54 @@ STUB
   local kache_stub="$BATS_TEST_TMPDIR/kache stub"
   printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
   chmod +x "$kache_stub"
-  export FROST_TEST_LOG_KACHE=1
 
   # Auto-enabled when KACHE resolves.
-  run_make build "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 run_make build "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *"WRAPPER=$kache_stub KACHE_DISABLED=<unset>"* ]]
 
   # Degrades cleanly when KACHE is absent (CR-DEP-3).
   : >"$FROST_TEST_LOG"
-  run_make build "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  FROST_TEST_LOG_KACHE=1 run_make build "KACHE=$BATS_TEST_TMPDIR/missing-kache"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<unset> KACHE_DISABLED=<unset>'* ]]
 
   # Respects caller RUSTC_WRAPPER (both custom and explicit empty).
   : >"$FROST_TEST_LOG"
-  RUSTC_WRAPPER=/custom/wrapper run_make build "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER=/custom/wrapper run_make build "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=/custom/wrapper KACHE_DISABLED=<unset>'* ]]
 
   : >"$FROST_TEST_LOG"
-  RUSTC_WRAPPER='' run_make build "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER='' run_make build "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=<unset>'* ]]
 
   # Respects KACHE_DISABLED=1 in auto mode.
   : >"$FROST_TEST_LOG"
-  KACHE_DISABLED=1 run_make build "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 KACHE_DISABLED=1 run_make build "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<unset> KACHE_DISABLED=1'* ]]
 
   # FROST_KACHE=0 explicitly disables caching even when RUSTC_WRAPPER is passed on the Make CLI.
   : >"$FROST_TEST_LOG"
-  run_make build FROST_KACHE=0 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=0 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1'* ]]
 
   # FROST_KACHE=1 requires kache (fails loudly if missing; overrides CLI RUSTC_WRAPPER/KACHE_DISABLED).
   : >"$FROST_TEST_LOG"
-  run_make build FROST_KACHE=1 "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=1 "KACHE=$BATS_TEST_TMPDIR/missing-kache"
   [ "$status" -ne 0 ]
   [[ "$output" == *'brew install artagon/aitools/kache'* ]]
 
   : >"$FROST_TEST_LOG"
-  run_make build FROST_KACHE=1 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper KACHE_DISABLED=1
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=1 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper KACHE_DISABLED=1
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *"WRAPPER=$kache_stub KACHE_DISABLED=<unset>"* ]]
 
   # Invalid FROST_KACHE fails loudly.
-  run_make build FROST_KACHE=maybe
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=maybe
   [ "$status" -ne 0 ]
   [[ "$output" == *'FROST_KACHE must be auto, 1/on/true, or 0/off/false'* ]]
 }
@@ -1224,19 +1223,18 @@ STUB
     "$frost_fixture/crates/frost-buf/verification/kani" \
     "$frost_fixture/crates/frost-stored/verification/kani" \
     "$frost_fixture/crates/frost-adapters/verification/kani"
-  export FROST_TEST_LOG_KACHE=1
 
-  run_make miri-survey-0-32-0 "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 run_make miri-survey-0-32-0 "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <+nightly-2026-11-08> <miri> <test>'* ]]
 
   : >"$FROST_TEST_LOG"
-  run_make kani "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 run_make kani "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <kani> <--lib>'* ]]
 
   : >"$FROST_TEST_LOG"
-  RUSTC="$frost_rustc" run_make coverage "KACHE=$kache_stub"
+  FROST_TEST_LOG_KACHE=1 RUSTC="$frost_rustc" run_make coverage "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <llvm-cov> <--workspace>'* ]]
 }
