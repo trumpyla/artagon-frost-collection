@@ -39,11 +39,16 @@ rejected rewrites, including changes in definedness, errors or representatives.
   proposals must not claim to have changed a production API.
 - Formal proposal: domain chapter, operation table, cross-domain conversions,
   law ledger and affected README/index entries. Keep the current source mapping.
-- Names: `SeqMultiMap`, `SetMultiMap`, `BagMultiMap`, the existing capability
-  names, and the distinct integer proposal names are the current selections. A
-  rename is allowed, but only through a recorded decision that updates the
-  naming dispositions; a research import never renames by itself. Mark new
-  candidates as such.
+- Names: the [2026-12-01 ADR](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
+  governs current public naming (`FrozenMultimap`/`MutableMultimap`,
+  `FrozenSetMultimap`/`MutableSetMultimap`, `FrozenBimap`,
+  `MutableOrderedBimap`/`MutableHashBimap`, `IntervalSet`/`IntervalMap`/`IntervalTree`,
+  and `FrozenList`/`MutableList`), superseding the earlier 2026-11-09 research
+  selections (`SeqMultiMap`/`SetMultiMap`, `MutableBiMap`/`FrozenBiMap`;
+  `BagMultiMap` remains deferred). Existing capability names and distinct integer
+  proposal names remain authoritative. A rename is allowed only through a
+  recorded decision that updates the design decisions; a research import never
+  renames by itself. Mark new candidates as such.
 - Ownership: distinguish frozen, materialized, shared, persistent, borrowed and
   revision-bound. Do not claim materialized references are lifetime-independent.
 - Crate layout: the `Layout F1a` Cargo workspace is governed by
@@ -64,10 +69,34 @@ Use the existing [research prompt](../research/templates/research-prompt.md),
 produce specific follow-up questions, assumptions, evidence gaps and acceptance
 criteria; a child report links back and feeds decisions into its parent.
 
+### Two-tier primary-source registry
+
+Frost separates repository-wide external bibliography from change-scoped
+research syntheses so primary sources stay auditable without duplicating raw
+tables:
+
+1. **Tier 1 — Canonical external source registry ([`docs/research/SOURCES.md`](../research/SOURCES.md)):**
+   Holds stable `SRC-*` identifiers for repository-wide external papers,
+   specifications, standards, dependency source audits, and curated research
+   surveys. Every entry records the exact version or section, access date,
+   verification level, supported claim scope, and limits. Curated reports and
+   formal chapters cite `SRC-*` IDs rather than ad hoc links.
+2. **Tier 2 — Change-scoped promoted research syntheses (`openspec/changes/<change>/evidence/research/*.md`):**
+   Holds primary-source syntheses and audits tied to active OpenSpec
+   capabilities, such as the primary crate-ecosystem audit in
+   [`openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md`](../../openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md)
+   (56 queried Rust crates verified from crates.io sparse-index and `.crate`
+   tarball metadata). When a Tier 2 synthesis supplies primary external
+   evidence relied on by design decisions, ADRs, or multiple documents, add a
+   curated cross-reference `SRC-*` entry in `docs/research/SOURCES.md` pointing
+   to that synthesis and stating its scope, verification date, and checked vs.
+   unchecked boundaries.
+
 Register curated derivatives, sources, versions, retrieval dates, conflicts,
 and missing artifacts in `docs/research/README.md` and `docs/research/SOURCES.md`
 (keep archived historical verification runs verbatim under
-`verification/archive/` per amended `CR-LAYOUT-8`,
+`verification/archive/` per amended `CR-LAYOUT-8` and
+[ADR-0016](../design/adr/0016-verification-archive-and-doc-guardrails.md),
 indexed in [verification/archive/README.md](../../verification/archive/README.md),
 and archive raw supplied
 attachments outside the active corpus or rely on git history). No opaque chat
@@ -79,8 +108,8 @@ into an accepted design.
 ## Document front matter
 
 Every maintained Markdown document under `front_matter.enforce_roots` in
-[rules.json](rules.json) (`docs`, `crates/*/docs`, and
-`openspec/changes/*/evidence/research`; excluding `TEMPLATE.md` and
+[rules.json](rules.json) (`docs`, `crates/*/docs`, `openspec/changes/*/design`,
+and `openspec/changes/*/evidence/research`; excluding `TEMPLATE.md` and
 `docs/research/templates/`) MUST open with a closed YAML front-matter block
 (`---` ... `---`) checked by `make doc-check` (`scripts/check-doc-meta.sh`).
 Top-level keys must be unique within each file, and required values must be
@@ -90,9 +119,9 @@ unquoted plain scalars (no surrounding quotes or YAML escape sequences).
 | --- | --- |
 | `id` | Globally unique document ID across all enforced roots. Use uppercase `FROST-*` prefixes for new design, ADR, proposal, OpenSpec, crate, and maintainer documents; retain existing lowercase `frost-research-*` IDs under `docs/research/` unchanged. |
 | `kind` | One of `contract`, `adr`, `proposal`, `spec`, `research`, `guide`, or `archive` (`front_matter.kinds` in `rules.json`). |
-| `status` | One of `draft`, `proposed`, `active`, `partial`, `superseded`, or `historical` (`front_matter.statuses` in `rules.json`). Use `partial` when a document combines active binding rules or implemented behavior with either superseded rows or still-proposed work. |
+| `status` | One of `draft`, `proposed`, `active`, `partial`, `superseded`, or `historical` (`front_matter.statuses` in `rules.json`). Use `partial` when a document combines active binding rules or implemented behavior with either superseded rows (e.g. `ADR-0005`, `ADR-0013`, `ADR-0014`) or still-proposed work. |
 | `owner_crate` | `"workspace"` or one of the `Layout F1a` crate names listed in `front_matter.allowed_owner_crates` in `rules.json` (matching [CRATES.md](../../CRATES.md)). |
-| `superseded_by` | `null` unless superseded. When `status` is `superseded`, MUST be a non-null existing repository-root-relative file path (e.g. `docs/design/decisions.md`). When non-null on `partial`, must likewise resolve to an existing repository-root-relative file path. |
+| `superseded_by` | `null` unless superseded. When `status` is `superseded`, MUST be a non-null existing repository-root-relative file path (e.g. `docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md`). When non-null on `partial`, must likewise resolve to an existing repository-root-relative file path. |
 | `updated` | ISO-8601 calendar date in `YYYY-MM-DD` format. |
 
 ## Review and validation

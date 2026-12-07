@@ -15,7 +15,7 @@ This package is internal. Application crates should depend on [frost-collections
 ## Documentation
 
 - [docs/set-operations.md](docs/set-operations.md) — set operations across ordered, hash, and bitmap families.
-- [docs/set-algebra.md](docs/set-algebra.md) — general set-algebra semantics and design.
+- [docs/design/proposals/set-algebra.md](../../docs/design/proposals/set-algebra.md) — general set-algebra semantics and design (proposal).
 
 ## Verification
 

@@ -40,10 +40,13 @@ The root `Makefile` is the only build and verification entry point. Run `make he
 
 ## Documents
 
-- [integer-roadmap.md](docs/integer-roadmap.md): Integer collection roadmap and admission criteria
 - [integer-sets.md](docs/integer-sets.md): Frozen integer profile
-- [integer-views.md](docs/integer-views.md): Borrowed integer expressions
-- [persistent-integer-storage.md](docs/persistent-integer-storage.md): Persistent integer storage: an adversarial design
+
+Design proposals:
+
+- [integer-roadmap.md](../../docs/design/proposals/integer-roadmap.md): Integer collection roadmap and admission criteria
+- [integer-views.md](../../docs/design/proposals/integer-views.md): Borrowed integer expressions
+- [persistent-integer-storage.md](../../docs/design/proposals/persistent-integer-storage.md): Persistent integer storage: an adversarial design
 
 Repository documents:
 

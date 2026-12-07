@@ -51,7 +51,7 @@ child_report_id: frost-research-report-algebraic-foundations
 mode: deep-dive
 output_path: docs/research/reports/algebraic-foundations.md
 inherited_assumptions:
-  - "Membership-equivalent rewrites do not preserve representatives or order: confirmed (finite oracle, crates/frost-collections-core/docs/set-algebra.md section 3)"
+  - "Membership-equivalent rewrites do not preserve representatives or order: confirmed (finite oracle, crates/frost-collections-core/docs/set-algebra.md section 3, now docs/design/proposals/set-algebra.md)"
   - "Bag sum and max-union are distinct operations with different laws: working (input reports; literature not yet audited)"
   - "Ordinary bimap union is not closed over partial bijections: confirmed by construction (counterexample in the survey)"
   - "Relational/semiring provenance is relevant to explanations: working (no source audited yet)"

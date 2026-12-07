@@ -16,8 +16,11 @@ on the operand representations and keeps its inner work on encoded values.
 
 Enable `int-set` to obtain the complete profile with `no_std + alloc`. The
 optional `std` feature forwards Roaring's std support and runtime CPU dispatch.
-The native Roaring reexports and adapters remain available with either
-`int-set` or `roaring-0_12`; the latter retains its existing std requirement.
+The native Roaring re-exports and adapters (`frost::backend::roaring`,
+`frost::RoaringSetOps`) are gated strictly behind `roaring-0_12` (which
+requires `std` and `frost-adapters`), not `int-set`; `int-set` keeps its
+internal Roaring dependency private (`frost-r0a` closed in `Layout F1a`
+Phase `E1`).
 Immutable storage uses `Arc` where pointer-width atomics exist and `Rc`
 otherwise, so the allocating profile remains available on both target kinds.
 Normal pointer auto traits apply; there are no manual Send/Sync implementations.
@@ -387,7 +390,7 @@ even when one small chunk changes. Old versions keep their reachable allocations
 alive. Dropping the final owner can release all newly unreachable containers and
 is not a constant-time operation. These costs and candidate limits distinguish
 the current mechanism from the future tree-directory proposal in
-[persistent storage](persistent-integer-storage.md).
+[persistent storage](../../../docs/design/proposals/persistent-integer-storage.md).
 
 ### Equality, ordering and hashing
 
@@ -453,5 +456,5 @@ and mixed-algebra contracts. See [design decisions](../../../docs/design/decisio
 and [verification scope](../../../docs/verification.md) for the recorded decisions
 and current verification gates; earlier integer design, output, and revision-2
 integration reviews and validation/benchmark reports are archived in git history
-as historical evidence. The [roadmap](integer-roadmap.md) records the proposed
+as historical evidence. The [roadmap](../../../docs/design/proposals/integer-roadmap.md) records the proposed
 future families and their measurement and verification gates.

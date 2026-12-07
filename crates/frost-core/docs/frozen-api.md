@@ -329,9 +329,9 @@ current crate, and nothing here is a usage example.
 
 | Proposal | Design document |
 | --- | --- |
-| Typed borrowed set views over families, wrappers, bitmaps, and FST streams | [General set algebra](../../frost-stored/docs/set-algebra.md) |
-| Borrowed integer expressions (`IntSetExpr`) | [Integer views](../../frost-integer/docs/integer-views.md) |
-| Persistent tree directories; a separate persistent integer family | [Persistent integer storage](../../frost-integer/docs/persistent-integer-storage.md) |
+| Typed borrowed set views over families, wrappers, bitmaps, and FST streams | [General set algebra](../../../docs/design/proposals/set-algebra.md) |
+| Borrowed integer expressions (`IntSetExpr`) | [Integer views](../../../docs/design/proposals/integer-views.md) |
+| Persistent tree directories; a separate persistent integer family | [Persistent integer storage](../../../docs/design/proposals/persistent-integer-storage.md) |
 | Map merge and join, bags, multimaps, bimaps, sequence algebra, prefix indexes | [Collection algebra](../../../docs/design/collection-algebra.md) |
 | Computed sets over durable or revisioned sources | [Computed-source model](../../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../../docs/research/prompts/computed-sets-and-durable-execution.md) |
 

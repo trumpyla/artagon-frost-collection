@@ -33,7 +33,7 @@ remain separate from `make check` and `make verify`.
 | Find an entry point, callers, callees, or likely impact | `ripwire` | Syntax-derived graph; ambiguous edges are candidates and counts are lower bounds. |
 | Repeat regex queries across a stable tree | `tgrep` | Local index is a snapshot; refresh with `make search-index` before trusting results. |
 | Find Rust code by concept when exact names are unknown | `ck` | Local semantic/hybrid index in `.ck/`; refresh with `make semantic-index` after edits. |
-| Search Frost design, maintainer, and crate Markdown docs | `qmd` | Read-only host collection `frost-docs` (`-c frost-docs`); refresh after doc edits with `qmd update`. |
+| Search Frost design, maintainer, OpenSpec, and crate Markdown docs | `qmd` | Read-only host collection `frost-docs` (`-c frost-docs`); refresh after doc edits with `qmd update`. |
 | Find Rust syntax shapes, lint rules, or preview a rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
 | Search text, current edits, feature declarations, CI, or prose | `rtk rg` | Reads current files; respect exit 1 for no match and exit 2 for errors. |
 | Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the native edit tool when absent. |
@@ -163,8 +163,9 @@ minimal.
 
 ## Documentation search (qmd)
 
-`qmd` indexes Frost's canonical Markdown corpus (`docs/` and `crates/*/docs/`)
-at host scope without adding any index files or MCP stanzas to the repository.
+`qmd` indexes Frost's canonical Markdown corpus (`docs/`, `crates/*/docs/`,
+`openspec/`, and active verification policy READMEs) at host scope without
+adding any index files or MCP stanzas to the repository.
 
 Register `frost-docs` in `~/.config/qmd/index.yml` with `includeByDefault: false`
 so broad cross-project queries stay clean while `-c frost-docs` targets Frost:
@@ -197,12 +198,15 @@ collections:
       - verification/integer-optimizations/**
       - verification/shell/**
     context:
-      /: Frost Rust collections repository documentation, architecture, design decisions, and crate contracts.
-      docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, and ADRs.
+      /: Frost Rust collections repository documentation, architecture, design decisions, OpenSpec changes, and crate contracts.
+      docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, proposals (`docs/design/proposals/`), and ADRs (`docs/design/adr/`).
       docs/design/algebra: Formal collection algebra specifications, value domains, rewrite contracts, and proof obligations.
       docs/maintainers: Maintainer workflow, implementation contracts, testing, benchmarks, build cache, and release rules.
-      docs/research: Curated active research prompts, templates, cited reports, and sources.
-      crates: Per-crate READMEs, changelogs, and design docs (domain, buf, core, stored, adapters, integer, concurrent, interval, facade, test-support).
+      docs/research: Curated active research prompts, templates, cited reports, and canonical primary-source registry (`SOURCES.md`).
+      openspec: OpenSpec configuration, canonical archived capability specs, and active change specifications (`/openspec`).
+      openspec/changes: Active phased OpenSpec proposals, modular designs, capability deltas, tasks, and promoted evidence (`/openspec/changes`).
+      crates: Layout F1a per-crate READMEs, changelogs, and implemented contract docs (`frost-collections` sole facade; Tier 0 `frost-domain`/`frost-buf`; Tier 1 `frost-core`; Tier 2 `frost-stored`/`frost-adapters`/`frost-integer`/`frost-concurrent`/`frost-interval`; dev-only `frost-test-support`).
+      verification: Active verification catalog, coverage, and mutation policy READMEs (historical runs live under `verification/archive/` and are ignored).
 ```
 
 Refresh and query read-only:

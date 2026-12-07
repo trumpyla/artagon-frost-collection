@@ -11,10 +11,16 @@ updated: 2026-12-07
 
 Start with the [crate README](../crates/frost-collections/README.md) for the rationale, semantic laws,
 API examples, and features. This index lists every maintained document by
-category. Status labels: **current** describes implemented behavior;
-**proposal** describes design with no production API; **research** is curated
-input to design, not accepted design; **historical** is dated evidence that
-does not validate later changes.
+category. Status labels (aligned with front-matter statuses in
+[documentation rules](maintainers/documentation-rules.md#document-front-matter)):
+**current** describes implemented behavior; **active** marks live binding
+change specifications and trackers; **partial** combines implemented behavior
+or active rules with superseded rows or unimplemented proposals; **proposal**
+describes design with no production API; **research** is curated input to
+design, not accepted design; **superseded** marks a record replaced by a newer
+decision or specification; **historical** (including **dated record** and
+**archive index** entries) is point-in-time evidence that does not validate
+later changes.
 
 ## Current design and contracts
 
@@ -23,23 +29,42 @@ does not validate later changes.
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
 | [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
-| [Design decisions](design/decisions.md) | Why the architecture was selected, and later integration decisions | Current |
+| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0016`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
 | [Crate standard](../CRATES.md) | Package layout, dependency placement, feature/target matrix, API obligations, coverage accounting, test and benchmark metadata | Current standard |
 
+## Active change specifications (OpenSpec)
+
+Active multi-phase change specifications live under `openspec/changes/` and
+archive into `openspec/specs/` when complete. Authoritative workspace rules live
+in [openspec/config.yaml](../openspec/config.yaml) and
+[rules.json](maintainers/rules.json).
+
+| Document | Purpose | Status |
+| --- | --- | --- |
+| [Unify profiles, domains, and intervals](../openspec/changes/unify-profiles-domains-intervals/README.md) | Active change index (`Layout F1a` 12+1 workspace, Option A profiles, `frost-domain`, intervals, exotic engines, and `13` capability specs) | Active (`E0`–`E1` implemented; `E2`–`E6` planned) |
+| [Change proposal](../openspec/changes/unify-profiles-domains-intervals/proposal.md) | Motivation, capability list, impact, non-goals, and ADR triggers | Active |
+| [Architecture design](../openspec/changes/unify-profiles-domains-intervals/design.md) | Overview and `5` modular chapters (`design/`): `Layout F1a` topology, seal inventory, profile algebra, exotic engines, and `G0`–`G9` gate table | Active |
+| [Phased task checklist](../openspec/changes/unify-profiles-domains-intervals/tasks.md) | `E0`–`E6` tasks (`T01`–`T65`, `E0-DOCS`–`E6-DOCS`) mirrored 1:1 with Beads slots | Active |
+| [Promoted evidence and receipts](../openspec/changes/unify-profiles-domains-intervals/evidence/README.md) | Promoted research syntheses, prototype probe/benchmark summaries, and `frost-receipt/v1` machine receipts | Active |
+
 ## Proposals
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [General set algebra](../crates/frost-stored/docs/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal |
+| [General set algebra](design/proposals/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal |
 | [Collection algebra](design/collection-algebra.md) | Maps, sequences, bags, multimaps, bimaps, and prefix indexes; [naming dispositions](design/collection-algebra.md#naming-dispositions) and corrections | Proposal |
-| [Borrowed integer expressions](../crates/frost-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
-| [Persistent integer storage](../crates/frost-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
-| [Integer roadmap](../crates/frost-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
+| [Borrowed integer expressions](design/proposals/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
+| [Persistent integer storage](design/proposals/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Partial (chunks current; tree/family proposal) |
+| [Integer roadmap](design/proposals/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
 | [FrozenBox value domains](design/proposals/frozen-box.md) | Revision 8 `Domain` and interval proposal, superseded by the [2026-12-01 ADR](design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01) and `unify-profiles-domains-intervals` | Superseded |
-| [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Approved and executed (2026-11-14) |
+| [Crate split plan](design/crate-split-plan.md) | Historical execution record for five-package epic `frost-wlt` (2026-11-14), superseded by `Layout F1a` | Superseded (historical record) |
+
+Templates for new design records and proposals:
+[ADR template](design/adr/TEMPLATE.md) and
+[proposal template](design/proposals/TEMPLATE.md).
 
 ## Formal models and domain-specific algebra
 
@@ -58,7 +83,6 @@ remain authoritative for implemented behavior.
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
 | [Rust integration](design/algebra/rust-integration.md), [terminology](design/algebra/terminology.md) | Existing capability names, selected proposals and future placement |
 | [Proof obligations](design/algebra/proof-obligations.md) | Arguments, finite checks and unexecuted implementation gates |
-| [Prior-art survey](research/reports/value-domain-algebra-prior-art.md) | Established theory and similar implementations per construct, what was reread, corrections, and the four laws added from it |
 
 ## Research corpus
 
@@ -92,7 +116,7 @@ supplied attachments are archived in git history.
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [Verification archive index](../verification/archive/README.md) | Index of the 10 verbatim `R100` archived historical verification directories (`CR-LAYOUT-8`) | Archive index |
+| [Verification archive index](../verification/archive/README.md) | Index of the 10 verbatim `R100` archived historical verification directories (`CR-LAYOUT-8`, `ADR-0016`) | Archive index |
 | [Standards implementation evidence](../verification/crate-standards-validation/README.md) | Same-scope coverage before and after the standards change, local gate results, and adoption limits | Dated record |
 | [GitHub import and Make checks](../verification/archive/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
 | [Attachment integration](../verification/archive/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
@@ -111,26 +135,20 @@ supplied attachments are archived in git history.
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
 | [Agent testing routing](maintainers/agent-testing.md) | Routes test, benchmark, and slowdown tasks to rules and skills | Current |
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |
-| [Crate standard](../CRATES.md) | Layout, dependency, API obligation, coverage, and metadata rules | Current |
 | [Verification catalog](../verification/catalog/README.md) | Catalog and benchmark-inventory schemas, structural discovery, and its limits | Current |
 | [Coverage policy](../verification/coverage/README.md), [mutation policy](../verification/mutation/README.md), [fuzz harness](../crates/frost-integer/fuzz/README.md) | Denominators and gates, survivor triage, and isolated fuzz targets | Current |
-| [Rust verification strategy](research/reports/rust-verification-strategy.md) | Source-backed rationale for the tool choices | Research |
-| [Formal validation tools](research/reports/formal-validation-tools.md) | Established tools for the formal models and law proofs, 2026-11-13 | Research |
 | [GitHub workflow](maintainers/github-workflow.md) | Issue forms and pull requests as intake; tracker records as the work plan | Current |
 | [Agent CLI configuration](maintainers/agent-clis.md) | The repository files that adapt Claude Code, Codex, the Antigravity CLI and Copilot to the agent rules | Current |
 | [Contributor guide](../CONTRIBUTING.md) | How to make and verify changes | Current |
 
-Planned work is tracked with the Beads issue tracker: reorganization epic
-`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14 and `frost-r0a`
-(`int-set` Roaring gate) closed under `Layout F1a` Phase `E1`; standards epic
-`frost-wou` remains in progress for adoption tasks `frost-wou.6`–`.10`; open
-follow-ups are `frost-adp` (adaptive-package decision), `frost-k4n` (two
-non-finishing Kani harnesses), `frost-m8d` (eight uncaught mutants in
-`plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus run), and `frost-c7b`
-(workspace exact-ratchet coverage baseline). Tracker
-state lives under `.beads/`. The configuration and JSONL export are the
-portable records; the SQLite database files there are local and ignored by Git.
-Open research questions are tracked in the [research index](research/README.md) and focused prompts under `docs/research/prompts/`.
+Planned work, epic status, and task dependencies live in the Beads issue tracker
+rather than prose tables here: inspect [`.beads/issues.jsonl`](../.beads/issues.jsonl)
+or run `bd list` (and `bd --readonly status`) for live issue state, and read
+[phased tasks](../openspec/changes/unify-profiles-domains-intervals/tasks.md)
+for the 1:1 `slot:unified-v1:*` implementation checklist. Local Beads database
+files remain ignored by Git. Open research questions are tracked in the
+[research index](research/README.md) and focused prompts under
+`docs/research/prompts/`.
 
 ## Reading paths
 

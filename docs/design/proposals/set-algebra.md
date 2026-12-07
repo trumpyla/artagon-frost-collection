@@ -20,14 +20,14 @@ historical review artifacts are archived in git history).
 ## Formal-domain companion
 
 This detailed expression proposal is complemented by the
-[abstract refinement model](../../../docs/design/algebra/formal-model.md),
-[value and key domains](../../../docs/design/algebra/domains.md), and [set laws](../../../docs/design/algebra/sets.md).
+[abstract refinement model](../algebra/formal-model.md),
+[value and key domains](../algebra/domains.md), and [set laws](../algebra/sets.md).
 For runtime-bound sources, compatible dictionaries and revision contexts are
 additional preconditions, not consequences of a common Rust element type.
 Left-representative semantics are retained. The companion implements none of
 these views and adds no domain parameter; whether a refactor should is open
-under the [API compatibility decision](../../../docs/design/decisions.md#api-compatibility-is-not-a-constraint-2026-11-12).
-Its [rewrite rules](../../../docs/design/algebra/rewrite-contracts.md) separate membership from
+under the [API compatibility decision](../decisions.md#api-compatibility-is-not-a-constraint-2026-11-12).
+Its [rewrite rules](../algebra/rewrite-contracts.md) separate membership from
 representatives, order, effects, error behavior and completeness.
 
 ## 1. Recommended decision
@@ -58,7 +58,7 @@ storage or identical iterator item types.
 
 ### What changes relative to the integer proposal
 
-The existing [integer expression design](../../frost-integer/docs/integer-views.md) remains a valid
+The existing [integer expression design](integer-views.md) remains a valid
 specialized proposal. Its integer codecs, u128 universe arithmetic, encoded
 candidate covers, and word kernels cannot simply be generalized by replacing
 `K: IntKey` with `T`.
@@ -91,12 +91,12 @@ borrowed iterators. That behavior stays intact.
 | FST byte-string sets | Membership and lending streams | Stream algebra, explicit owned materialization, directional membership filters |
 | Live concurrent sets | Guard-scoped/live access | Capture a coherent snapshot or keep a separately documented live-filter API |
 
-Source entry points are [read capabilities](../../frost-core/src/read.rs),
-[ordinary set families](../src/family/sets.rs),
-[hash algebra](../src/family/hash_set_ops.rs),
-[ordered algebra](../../frost-core/src/set_ops.rs),
-[backend adapters](../../frost-core/src/backends/mod.rs), and
-[current operation contracts](set-operations.md).
+Source entry points are [read capabilities](../../../crates/frost-core/src/read.rs),
+[ordinary set families](../../../crates/frost-stored/src/family/sets.rs),
+[hash algebra](../../../crates/frost-stored/src/family/hash_set_ops.rs),
+[ordered algebra](../../../crates/frost-core/src/set_ops.rs),
+[backend adapters](../../../crates/frost-core/src/backends/mod.rs), and
+[current operation contracts](../../../crates/frost-stored/docs/set-operations.md).
 
 No current wrong-answer bug in the ordinary frozen kernels was established by
 this review. The problem is incomplete coverage and a missing general expression
@@ -593,7 +593,7 @@ be empty.
 Keep `FrozenIntSet<K>` and the proposed `IntSetExpr<K>` separate from ordinary
 reference-valued views. Preserve canonical codecs, logical K separation,
 encoded evaluation, wide counts, and current Dense/Roaring/Sorted result
-selection. The [integer proposal](../../frost-integer/docs/integer-views.md) already specifies a useful
+selection. The [integer proposal](integer-views.md) already specifies a useful
 candidate-cover and terminal-dispatch approach for this domain.
 
 A source that reconstructs values cannot implement ordinary borrowed
@@ -682,7 +682,7 @@ a generic optimizer framework as the public collection API.
 ## 13. Persistence for generic sets
 
 The research correctly separates lazy queries from sharing materialized data.
-The [persistent integer proposal](../../frost-integer/docs/persistent-integer-storage.md) targets numeric
+The [persistent integer proposal](persistent-integer-storage.md) targets numeric
 chunks. Arbitrary records generally need ordered tree nodes or hash-trie nodes,
 with their own representative and element-ownership contracts. imbl's hash and
 ordered structures provide existing controls for those experiments. [S4, S5]
@@ -791,8 +791,8 @@ bug reports were rerun in this pass.
 - **S4:** [imbl GenericHashSet](https://docs.rs/imbl/latest/imbl/hashset/struct.GenericHashSet.html), 7.0.2; corroborated against the cached 7.0.2 source and Frost's persistent adapter.
 - **S5:** [imbl GenericOrdSet](https://docs.rs/imbl/latest/imbl/ordset/struct.GenericOrdSet.html), 7.0.2: ordered persistent structure and stored-member lookup.
 - **S6:** [Rust Arc documentation](https://doc.rust-lang.org/std/sync/struct.Arc.html), Rust 1.99.1: sharing, clone-on-write, pointer identity, and auto-trait conditions.
-- **S7:** [Existing operation contract](set-operations.md) and [capabilities](../../frost-core/src/read.rs): repository facts (the historical generic set-algebra review ledger is archived in git history).
-- **S8:** [IndexSet documentation](https://docs.rs/indexmap/2.14.0/indexmap/set/struct.IndexSet.html), 2.14.0, and the [Frost indexmap adapter](../../frost-adapters/src/indexmap.rs): order and query contracts. The [hashbrown adapter](../../frost-adapters/src/hashbrown.rs) records its separate Equivalent relation.
+- **S7:** [Existing operation contract](../../../crates/frost-stored/docs/set-operations.md) and [capabilities](../../../crates/frost-core/src/read.rs): repository facts (the historical generic set-algebra review ledger is archived in git history).
+- **S8:** [IndexSet documentation](https://docs.rs/indexmap/2.14.0/indexmap/set/struct.IndexSet.html), 2.14.0, and the [Frost indexmap adapter](../../../crates/frost-adapters/src/indexmap.rs): order and query contracts. The [hashbrown adapter](../../../crates/frost-adapters/src/hashbrown.rs) records its separate Equivalent relation.
 - **S9:** [Rust Reference: implementation coherence](https://doc.rust-lang.org/reference/items/implementations.html#trait-implementation-coherence): overlapping implementations are rejected.
 - **S10:** [fst set OpBuilder](https://docs.rs/fst/latest/fst/set/struct.OpBuilder.html), 0.4.7: multi-input lexicographic stream algebra.
 - **S11:** [Finite representative model](../../../verification/archive/set-algebra/README.md): reproduced semantic counterexamples, scope, and raw results.

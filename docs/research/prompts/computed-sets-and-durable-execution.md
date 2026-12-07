@@ -50,7 +50,7 @@ output_path: docs/research/reports/computed-sets.md
 inherited_assumptions:
   - "Zanzibar composes usersets with union, intersection, and exclusion (section 2.3.1), evaluates checks at a consistent snapshot no earlier than a client token (sections 2.2 and 2.4.4), cancels subtrees (3.2.3), and Leopard merges a periodic base index with timestamped updates (3.2.4): confirmed by the other lane (Opus) against the PDF, pages 2-8 (SRC-ZANZIBAR-2019); confirm the page numbers in your own read"
   - "fst 0.4.7 n-ary stream operations are heap-based: confirmed by source inspection (SRC-FST-0_4_7-RAW-OPS)"
-  - "Lazy terminals avoid result containers but not scans, buffering, deduplication, or recursion: derived (crates/frost-collections-core/docs/set-algebra.md sections 7 and 8; lazy-views source audit)"
+  - "Lazy terminals avoid result containers but not scans, buffering, deduplication, or recursion: derived (crates/frost-collections-core/docs/set-algebra.md sections 7 and 8, now docs/design/proposals/set-algebra.md; lazy-views source audit)"
   - "Differential dataflow is a suitable later incremental engine: unverified (summary claim; source not audited)"
   - "OpenFGA and SpiceDB confirm computed-set semantics: SpiceDB schema operators confirmed (SRC-SPICEDB-SCHEMA); OpenFGA not audited"
 owning_module_or_crate: "docs/design proposals (including docs/design/algebra/execution-and-computed-sets.md); crates/frost-collections-integer/src/integer (encoded kernels), crates/frost-collections-concurrent/src/concurrent (snapshot boundary); 5-package workspace (crates/frost-collections*; see CRATES.md and docs/design/crate-split-plan.md)"

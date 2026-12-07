@@ -21,12 +21,12 @@ Disjoint interval sets SHALL satisfy Boolean algebra, nine-bound construction, `
 - THEN `try_from_disjoint` and `normalize()` equal `from_entries` retaining left representative `v1`, and overlapping input returns untouched with zero premature drops
 
 ### Requirement: Overlapping IntervalTree mutation, FrozenIntervalTree queries, and freeze-thaw stability
-Mutable `IntervalTree<V, T>` SHALL assign duplicate intervals distinct `EntryId`s, ignore empty inserts, and remove only the addressed ID. `FrozenIntervalTree<V, T>` SHALL preserve `(EntryId, interval, payload)` across freeze/thaw, reject inputs exceeding an injectable cap returning payloads intact with 0 drops, and run `stab`, `overlapping`, `contained_in`, and `containing` with 0 allocs within `design.md` §4.2 comparison bounds.
+Mutable `IntervalTree<V, T>` SHALL assign duplicate intervals distinct `EntryId`s, ignore empty inserts, and remove only the addressed ID. `FrozenIntervalTree<V, T>` SHALL preserve `(EntryId, interval, payload)` across freeze/thaw, reject inputs exceeding an injectable cap returning payloads intact with 0 drops, and run `stab`, `overlapping`, `contained_in`, and `containing` with 0 allocs within `design/03-domains-encoded-and-intervals.md` §4.2 comparison bounds.
 
 #### Scenario: IntervalTree IDs, injectable cap recovery, bounded comparisons, and zero-alloc queries
 - GIVEN an `IntervalTree` receiving duplicate intervals, an empty insert, a single remove-by-ID, non-`Clone` inputs exceeding a configured test cap, and `MeasuredKey` trees at `N = 1,000` and `N = 10,000`
 - WHEN frozen, thawed, and queried via `stab`, `overlapping`, `contained_in`, and `containing` including empty queries
-- THEN empty insert returns `None` unchanged, remove deletes only one ID, cap overflow returns inputs intact with 0 drops, `overlapping(∅)=∅`, `contained_in(∅)=∅`, `containing(∅)=all`, IDs survive freeze/thaw, queries allocate zero bytes, and comparisons satisfy `design.md` §4.2 bounds
+- THEN empty insert returns `None` unchanged, remove deletes only one ID, cap overflow returns inputs intact with 0 drops, `overlapping(∅)=∅`, `contained_in(∅)=∅`, `containing(∅)=all`, IDs survive freeze/thaw, queries allocate zero bytes, and comparisons satisfy `design/03-domains-encoded-and-intervals.md` §4.2 bounds
 
 ### Requirement: Allen 13-relation carrier classification, converse involution, and abstract composition
 `Interval::relate` SHALL return `None` on empty operands and exactly one of 13 `Relation` variants on every nonempty extensional carrier pair (distinguishing singleton `Meets` from point overlap and treating `Unbounded` equal to `Included(MIN)`/`Included(MAX)`). `Relation::converse` SHALL match reversal and be involutive; `Relation::compose` SHALL match an independent 6-endpoint abstract oracle across all 169 cells.

@@ -49,11 +49,12 @@
       },
       {
         "domain": "decisions-and-naming",
-        "canonical": "docs/design/decisions.md",
+        "canonical": "docs/design/adr/",
         "companions": [
+          "docs/design/decisions.md",
           "docs/design/algebra/terminology.md"
         ],
-        "rule": "Append-only decisions in docs/design/decisions.md govern selected public names until split into docs/design/adr/."
+        "rule": "Append-only ADRs under docs/design/adr/NNNN-*.md are the canonical ADR bodies; docs/design/decisions.md is the anchor-preserving index and router. The latest active ADR governs selected public names."
       },
       {
         "domain": "active-change-specs",
@@ -98,6 +99,8 @@
       }
     ],
     "templates": {
+      "adr": "docs/design/adr/TEMPLATE.md",
+      "proposal": "docs/design/proposals/TEMPLATE.md",
       "research_dir": "docs/research/templates/"
     },
     "front_matter": {
@@ -113,6 +116,7 @@
       "enforce_roots": [
         "docs",
         "crates/*/docs",
+        "openspec/changes/*/design",
         "openspec/changes/*/evidence/research"
       ],
       "exclude_basenames": [
@@ -219,8 +223,10 @@
         "openspec/changes/unify-profiles-domains-intervals/tasks.md"
       ],
       "historical_allowlist_prefixes": [
+        "docs/design/adr/",
         "docs/research/reports/",
         "docs/research/prompts/",
+        "openspec/changes/unify-profiles-domains-intervals/design/",
         "openspec/changes/unify-profiles-domains-intervals/evidence/research/"
       ],
       "historical_allowlist_basenames": [

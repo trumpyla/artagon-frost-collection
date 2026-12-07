@@ -25,10 +25,12 @@ API obligations it must cover, and the catalog record it needs. The
 `make catalog-inventory` run in `make check`; the
 [catalog README](../../verification/catalog/README.md) explains `scaffold`,
 `inventory-scaffold`, and the difference between `unreviewed` and `curated`
-records. The workspace is split into five packages under `crates/` (`frost-wlt`
-closed 2026-11-14; see the [crate split plan](../design/crate-split-plan.md)
-and [CRATES.md](../../CRATES.md) for the coherence, seal, and feature
-constraints that still apply). For focused runs and local
+records. The workspace follows the `Layout F1a` uniform `frost-*` package
+topology (`9` active core library crates plus dev-only `frost-test-support`,
+preparing the `12 + 1` topology; see [CRATES.md](../../CRATES.md) and the
+[2026-12-01 ADR](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01),
+which superseded the historical five-package
+[crate split plan](../design/crate-split-plan.md)). For focused runs and local
 workflow tools, see [agent testing routing](agent-testing.md),
 [build caching](build-cache.md), and `make test-group-list` / `make test-group`.
 
@@ -106,9 +108,9 @@ copying, reference-count traffic, retained memory, and final-owner release. Empt
 sets allocate a shared header; clone means a constant-time reference increment,
 not zero work. Payload diagnostics are not resident-memory bounds.
 
-The [integer expression proposal](../../crates/frost-integer/docs/integer-views.md) and the separate
+The [integer expression proposal](../design/proposals/integer-views.md) and the separate
 family/tree-directory parts of the
-[persistent-storage proposal](../../crates/frost-integer/docs/persistent-integer-storage.md) remain
+[persistent-storage proposal](../design/proposals/persistent-integer-storage.md) remain
 unimplemented. Keep their acceptance gates separate from current test totals.
 In view work, distinguish proven bounds from planner estimates, preserve mixed
 Boolean structure, and test partial cursor states. The earlier research and

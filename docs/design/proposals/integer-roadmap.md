@@ -17,8 +17,8 @@ profile now has fixed Sorted, Dense, Roaring, and explicit Chunked candidates,
 with shared immutable roots and shared Chunked payloads. Flat chunk-directory
 updates still copy directory metadata; persistent tree paths and a separate
 `PersistentIntSet` are not implemented. Generic and integer lazy views remain
-proposals. See the [integer design](integer-sets.md) and
-[verification scope](../../../docs/verification.md) for the current contracts and
+proposals. See the [integer design](../../../crates/frost-integer/docs/integer-sets.md) and
+[verification scope](../../verification.md) for the current contracts and
 gates (earlier revision-2 integration review and validation records are archived
 in git history). Earlier research and benchmark references are historical
 inputs, not merged-source measurements.

@@ -68,7 +68,13 @@ reports/               --inform----->   docs/design/ proposals (never self-appro
 A research report never approves a design; design proposals live under
 `docs/design/`, recorded choices live in
 [design decisions](../design/decisions.md), and implementation status comes
-only from source and tests.
+only from source and tests. Under the
+[two-tier primary-source registry](../maintainers/documentation-rules.md#two-tier-primary-source-registry),
+[SOURCES.md](SOURCES.md) is the canonical Tier 1 external bibliography, while
+change-scoped Tier 2 research syntheses under
+`openspec/changes/<change>/evidence/research/*.md` (such as the primary
+[crate ecosystem survey](../../openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md))
+are cross-referenced from `SOURCES.md` via stable `SRC-*` entries.
 
 ## Reading paths
 
@@ -86,7 +92,7 @@ the tests named in the source catalog (`SRC-FROST-TESTS`) →
 **Algebra or planner implementer.**
 [Set operations](../../crates/frost-stored/docs/set-operations.md)
 (implemented) →
-[general set algebra](../../crates/frost-stored/docs/set-algebra.md)
+[general set algebra](../design/proposals/set-algebra.md)
 (proposal) → [collection algebra](../design/collection-algebra.md) →
 [formal chapters](../design/algebra/README.md) and their
 [prior art](reports/value-domain-algebra-prior-art.md) →

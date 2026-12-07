@@ -3,7 +3,7 @@ id: FROST-CRATE-SPLIT-PLAN
 kind: archive
 status: superseded
 owner_crate: workspace
-superseded_by: docs/design/decisions.md
+superseded_by: docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md
 updated: 2026-12-07
 ---
 
@@ -171,7 +171,7 @@ Every tooling file keyed on today's layout is listed, with its line, in
 | CR-FEAT-4 | Isolated-feature lanes run per package | `.15` |
 | CR-API-1 | Sibling roots and hidden items are not obligations; `frost::` paths are | `.12` |
 | CR-COV-2, CR-WAIVE-2 | Coverage paths, baseline and denominator restated for the workspace | `.15` |
-| CR-MAKE-1, CR-MAKE-2, CR-MAKE-4 | Recipes select packages from `cargo metadata`; the evidence scripts under `verification/archive/results/crate-split/` are not build tooling | `.8`, `.15` |
+| CR-MAKE-1, CR-MAKE-2, CR-MAKE-4 | Recipes select packages from `cargo metadata`; the evidence scripts under `verification/results/crate-split/` are not build tooling | `.8`, `.15` |
 | CR-META-3, CR-META-5, catalog schema | Per-package catalogs, a root catalog, counts per package (D11) | `.8`, `.13` |
 
 ## 7. Migration table
@@ -218,7 +218,7 @@ and every edit to a moved test other than its alias line.
 | `.14` | The Kani package and the Verus proofs moved to `crates/frost-collections-core/verification/`; Loom to `crates/frost-collections-concurrent/verification/loom`; `int-key-downstream` to `crates/frost-collections/verification/`. Kani now depends on the core package (under the name `frost`) and includes `buf.rs` from its own package; Loom includes `publication.rs` from its own package. | CR-LAYOUT-6, CR-LAYOUT-7, D15. |
 | `.14` | The fuzz package moved whole to `crates/frost-collections-integer/fuzz` and depends on the integer package. It was not split by owner as first planned: its library is one module whose two targets share decoding and helper code, so a split would rewrite the harness. The integer package is the lowest package that depends on everything it uses. | CR-LAYOUT-9; review finding P12. |
 | `.14` | Catalog records of the moved harnesses live in the catalogs of their packages, each of which lists its isolated manifest; the root catalog keeps the catalog tool's own records. IDs are unchanged. | D11. |
-| `.14` | The nine Kani harnesses recorded as verified were re-run after the move and verify again. Normal dependency trees of the four library packages for the core-only, alloc and default profiles are saved under `verification/archive/results/crate-split/dep-trees/`; none contains a proof, model or fuzz tool. The support package excludes its metadata from its packaged file set. | `.14` acceptance. |
+| `.14` | The nine Kani harnesses recorded as verified were re-run after the move and verify again. Normal dependency trees of the four library packages for the core-only, alloc and default profiles are saved under `verification/results/crate-split/dep-trees/`; none contains a proof, model or fuzz tool. The support package excludes its metadata from its packaged file set. | `.14` acceptance. |
 | `.15` | `catalog-inventory` takes each bench target's path from Cargo metadata. The coverage scope also excludes `fuzz/` and the test-support package; the pinned scope of the exact ratchet and the coverage policy follow it, and the policy notes that the baseline must be re-recorded on the reference host. | `.15`; CR-COV-2. |
 | `.15` | `prepare-baseline.sh` extracts a baseline into `ab-harness/baseline-workspace`, renaming every package, and handles both layouts. The root workspace and the harness exclude that directory so the baseline finds its own root manifest. `make integer-ab` builds with `$(AB_LOCKED)`, `--locked` by default; the committed lockfile matches a workspace-layout baseline. | Cargo reuses an already-loaded outer workspace root for a nested checkout unless it is excluded. |
 | `.17` | Package-specific documents moved: nine integer design and evidence documents to `crates/frost-collections-integer/docs/`, `snapshots.md` to the concurrent package, `frozen-api.md`, `set-operations.md` and `set-algebra.md` to core. `docs/design/algebra/`, `collection-algebra.md`, architecture, philosophy, decisions, maintainer guides, research and reviews stay at the root as repository-wide documents. Each internal package has a README and a changelog. | CR-LAYOUT-9. |

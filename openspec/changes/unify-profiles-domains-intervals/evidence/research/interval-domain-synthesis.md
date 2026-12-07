@@ -50,8 +50,10 @@ Under `Layout F1a` (full specification in `evidence/research/crate-layout-f1a.md
 
 A key compiler discovery (`[verified]` in `evidence/tests/core-lab-probes.md`) showed that a single-parameter seal (`LowerEnd<V>: sealed::End`) can be bypassed downstream via `impl LowerEnd<Evil> for Least`. Sealing every `(marker, V)` pair generically closes this hole at compile time (`E0277`):
 
+> **Dated implementation note (`2026-12-07`, `[verified]`):** The snippet below preserves the pre-`E1` 5-seal research draft (`MachineWord` on `u32`/`u64`, `Density`, `LowerEnd<V>`, `UpperEnd<V>`, `DensityFor<V>`). During Phase `E1`, `mod sealed` expanded to **8 compiler-private seals** in [ADR-0015](../../../../../docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md) row (f) and `crates/frost-domain/src/traits.rs:19-28`: `MachineWord` (`u32`, `u64`, `u128`), `IntWord` (`u32`, `u64`), `Density`, `HasCover`, `LowerEnd<V>`, `UpperEnd<V>`, `DensityFor<V>`, and `CardClass`.
+
 ```rust
-// crates/frost-domain/src/lib.rs  [proposed; core seals & ties verified in lab]
+// crates/frost-domain/src/lib.rs  [pre-E1 5-seal draft; expanded to 8 seals in E1 at crates/frost-domain/src/traits.rs:19-28]
 
 pub trait Domain: Clone + Eq {}
 
@@ -70,7 +72,7 @@ pub trait MachineWord:
     fn to_u128(self) -> u128;
     fn to_u64(self) -> u64;
 }
-// Sealed strictly to `u32` and `u64`.
+// Pre-E1 draft restricted MachineWord to `u32` and `u64`; in E1, `MachineWord` covers `u32`/`u64`/`u128` while `IntWord` seals `u32`/`u64`.
 
 /// Sibling Rung 2a: lossless, canonical, strictly order-preserving word embedding ([DOM-CODE]).
 pub trait WordCodec: Domain + Ord {

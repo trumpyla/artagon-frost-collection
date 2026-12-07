@@ -124,7 +124,8 @@ repository-wide changes, and everything from before the packages existed.
   under `verification/archive/` (indexed in
   [verification/archive/README.md](verification/archive/README.md)), while
   active tooling, policies, and current validation records remain at root
-  `verification/`.
+  `verification/`
+  ([ADR-0016](docs/design/adr/0016-verification-archive-and-doc-guardrails.md)).
 - **CR-LAYOUT-9.** A package is self-contained. Everything that belongs to it
   lives under its directory: code, tests, benchmarks, examples, fuzz targets,
   Loom, Kani, and downstream harnesses, formal models, catalog and inventory
@@ -595,7 +596,7 @@ change does not claim that they have run on GitHub.
 | New feature | `Cargo.toml` entry, feature catalog in [README.md](crates/frost-collections/README.md), isolated and embedded matrix entries, tests compiled out when disabled |
 | New isolated verification package | Own manifest and lockfile; Make target with a tool-version check; exclusion from packaging; proof-scope statement |
 | Coverage denominator, floor, or waiver change | Before/after metric in the same scope; policy file and waiver fields |
-| Layout or package move (`frost-wlt` only) | Module mapping, preserved IDs and import paths, updated links, full matrix rerun |
+| Layout or package move (`Layout F1a` / `unified-v1` ADR-authorized only) | Design record, module mapping, preserved catalog IDs, updated links and rule mirrors, full matrix rerun |
 
 [cargo-dev-deps]: https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#development-dependencies
 [cargo-resolver]: https://doc.rust-lang.org/cargo/reference/resolver.html#resolver-versions

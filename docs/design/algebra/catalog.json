@@ -6,7 +6,7 @@
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
     "layout": "CRATES.md",
-    "current_names": "docs/design/collection-algebra.md#naming-dispositions (current selections; a recorded decision may change them)",
+    "current_names": "docs/design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01 (supersedes 2026-11-09 research selections in docs/design/collection-algebra.md#naming-dispositions)",
     "this_proposal": "docs/design/algebra/README.md",
     "api_compatibility": "docs/design/decisions.md#api-compatibility-is-not-a-constraint-2026-11-12"
   },
@@ -70,6 +70,10 @@
         "InlineVec",
         "InlineFrozenVec"
       ],
+      "selected_aliases": [
+        "MutableList",
+        "FrozenList"
+      ],
       "candidate": [
         "SequenceView"
       ]
@@ -90,16 +94,30 @@
       "name": "Multimap",
       "model": "finite-support fiber map",
       "selected_proposed_names": [
-        "SeqMultiMap",
-        "SetMultiMap",
+        "FrozenMultimap",
+        "MutableMultimap",
+        "FrozenSetMultimap",
+        "MutableSetMultimap"
+      ],
+      "deferred_names": [
         "BagMultiMap"
       ],
-      "lifecycle_partners": "not decided by this refinement"
+      "historical_research_names": [
+        "SeqMultiMap",
+        "SetMultiMap",
+        "ListMultiMap"
+      ],
+      "lifecycle_partners": "governed by 2026-12-01 ADR in docs/design/decisions.md"
     },
     {
       "name": "BiMap",
       "model": "finite partial bijection",
       "selected_proposed_names": [
+        "FrozenBimap",
+        "MutableOrderedBimap",
+        "MutableHashBimap"
+      ],
+      "historical_research_names": [
         "MutableBiMap",
         "FrozenBiMap"
       ]
@@ -113,7 +131,6 @@
       "not_introduced": [
         "FrozenValue",
         "FrozenCollection",
-        "FrozenList",
         "FrozenValueDomain"
       ]
     }
@@ -515,9 +532,14 @@
   },
   "historical_aliases": [
     {
-      "old": "ListMultiMap",
-      "current": "SeqMultiMap",
-      "reason": "selected on current main; no linked-list implication"
+      "old": "ListMultiMap / SeqMultiMap / SetMultiMap",
+      "current": "FrozenMultimap / MutableMultimap / FrozenSetMultimap / MutableSetMultimap",
+      "reason": "2026-12-01 ADR supersedes 2026-11-09 research selections; BagMultiMap remains deferred and no linked-list storage is implied"
+    },
+    {
+      "old": "MutableBiMap / FrozenBiMap",
+      "current": "MutableOrderedBimap / MutableHashBimap / FrozenBimap",
+      "reason": "2026-12-01 ADR adopts updated Bimap casing and concrete mutable partners"
     },
     {
       "old": "MapGet/Get for maps",

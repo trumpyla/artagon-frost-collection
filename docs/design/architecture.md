@@ -37,7 +37,7 @@ freeze/thaw pairings. [Set operations](../../crates/frost-stored/docs/set-operat
 borrowed family operations, direct scalar kernels, frozen bitmap results, and
 left-representative rule.
 
-The [general set-algebra proposal](../../crates/frost-stored/docs/set-algebra.md) broadens future expression
+The [general set-algebra proposal](proposals/set-algebra.md) broadens future expression
 composition to mutable/frozen families and compatible native backends, with
 separate borrowed, encoded-value, and lending-stream boundaries. It is a design,
 not an implemented change to the current API or kernels.

@@ -508,6 +508,7 @@ MD
     (.doc_authority.front_matter.required_keys == ["id", "kind", "status", "owner_crate", "superseded_by", "updated"])
     and (.doc_authority.front_matter.enforce_roots | index("docs") != null)
     and (.doc_authority.front_matter.enforce_roots | index("crates/*/docs") != null)
+    and (.doc_authority.front_matter.enforce_roots | index("openspec/changes/*/design") != null)
     and (.doc_authority.front_matter.enforce_roots | index("openspec/changes/*/evidence/research") != null)
     and (.doc_authority.front_matter.allowed_owner_crates | index("workspace") != null)
     and (.doc_authority.front_matter.allowed_owner_crates | index("frost-collections") != null)

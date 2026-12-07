@@ -29,7 +29,7 @@ work, not a recovered copy.
 Both reports recommend separating logical collection semantics from storage and
 execution. That fits the current [architecture](architecture.md),
 [Frozen API guide](../../crates/frost-core/docs/frozen-api.md), and
-[general set-algebra proposal](../../crates/frost-stored/docs/set-algebra.md).
+[general set-algebra proposal](proposals/set-algebra.md).
 
 ## Formal refinement added after the research integration
 
@@ -78,8 +78,8 @@ spellings below are historical alternatives, not additional public names.
 | Map lookup | Retain `LookupRef<Q>` instead of report names `MapGet<Q>` or `Get<Q>` | Returns the stored key and value; each implementation defines its query relation. |
 | Set lookup | Retain `SetContains<Q>` and `SetGet<Q>` instead of historical `Contains<Q>` and set `Get<Q>`, respectively | Membership does not promise a reference; retrieval returns the stored representative. |
 | Ordered map traversal | Retain `Entries` plus `OrderedEntries` instead of `SortedMapEntries` | Together they promise ascending key traversal; `OrderedEntries` also provides both endpoints. |
-| Multimap fibers | Propose distinct `SeqMultiMap`, `SetMultiMap`, and `BagMultiMap`; reject the historical `ListMultiMap` alternative | `SeqMultiMap` names ordered values with duplicates without implying linked-list storage. Proposed fiber semantics are now in [multimap algebra](algebra/multimaps.md); implementation remains open. |
-| Bimap lifecycle | Propose insertion on `MutableBiMap` or a builder; keep `FrozenBiMap` structurally immutable | Frozen algebra may produce a new value; conflict and failure contracts remain open. |
+| Multimap fibers | Adopt `FrozenMultimap`/`MutableMultimap` (sequence fibers) and `FrozenSetMultimap`/`MutableSetMultimap` (set fibers) per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research names `SeqMultiMap` and `SetMultiMap` (and rejecting `ListMultiMap`); `BagMultiMap` remains deferred | Sequence fibers preserve order and duplicates without implying linked-list storage. Proposed fiber semantics are in [multimap algebra](algebra/multimaps.md). |
+| Bimap lifecycle | Adopt `FrozenBimap` and concrete mutable partners `MutableOrderedBimap`/`MutableHashBimap` per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research spellings `MutableBiMap` and `FrozenBiMap` | `FrozenBimap` remains structurally immutable; conflict and failure contracts follow [bimap algebra](algebra/bimaps.md) and the active OpenSpec change. |
 | Integer sets | Retain implemented `FrozenIntSet`; keep proposed `IntSetExpr`, `FrozenIntSetView`, and `PersistentIntSet` distinct | Respectively: owned eager set, borrowed algebra query, validated borrowed storage view, and owned persistent set. The last three remain unimplemented. |
 
 Epic `frost-wlt` closed on 2026-11-14 with the approved

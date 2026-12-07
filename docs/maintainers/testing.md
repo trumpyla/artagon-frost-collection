@@ -10,7 +10,7 @@ updated: 2026-12-07
 # Testing and verification standards
 
 This guide defines the maintainer testing standards for the Frost workspace
-(`crates/frost-collections*`, split under closed epic `frost-wlt`) and
+(`Layout F1a` uniform `frost-*` crates under `crates/`; see [`CRATES.md`](../../CRATES.md)) and
 ongoing adoption epic `frost-wou` (`frost-wou.6`–`.10`). Every change must
 preserve Frost's semantic laws, keep optional verification tooling outside the
 library dependency graph, and separate measured baseline numbers from target
@@ -24,10 +24,9 @@ evaluation and rationale live in the
 
 ## 1. Crate-local target layout
 
-Across the five-package workspace (`frost-wlt` closed 2026-11-14), test and
-verification targets follow a strict crate-local layout
-([`CRATES.md`](../../CRATES.md) §1) so runtime dependencies stay separate from
-verification harnesses:
+Across the `Layout F1a` workspace ([`CRATES.md`](../../CRATES.md) §1), test and
+verification targets follow a strict crate-local layout so runtime dependencies
+stay separate from verification harnesses:
 
 | Path | Role | Dependency boundary |
 | --- | --- | --- |

@@ -12,10 +12,10 @@ In every build enabling `alloc`, `FrozenSet<K>`, `FrozenMap<K, V>`, `FrozenBag<K
 - WHEN each build constructs, converts via `Into`/`freeze_with`, and queries `FrozenSet<u32>` and `FrozenMap<String, u32>`
 - THEN every `alloc` build resolves identical concrete types, bounds, and thaw partners with zero inference ambiguity, `HashHolder` compiles unbounded under `std`, and `Hashed` fails in `alloc`-only (`E0412`/`E0432`)
 
-#### Scenario: Alloc-free isolated builds expose concrete engines without pulling frost-stored
-- GIVEN isolated builds enabling `--no-default-features --features {int-set,interval}` without `alloc`
+#### Scenario: Isolated builds without facade alloc expose concrete engines without pulling frost-stored or frost-buf
+- GIVEN isolated builds enabling `--no-default-features --features {int-set,interval}` (which activate internal `frost-core/alloc` and `frost-domain/alloc` without enabling the facade `alloc` feature)
 - WHEN consumers construct and query `FrozenIntSet<u32>` and `FrozenIntervalSet<u32>` via concrete types and `<P as SetProfile<K>>::Frozen`
-- THEN each build compiles cleanly without `frost-stored` or `frost-buf`, while `Stored`-defaulted aliases remain gated on `alloc`
+- THEN each build compiles cleanly without the facade `alloc` feature, `frost-stored`, or `frost-buf`, while `Stored`-defaulted aliases remain gated on facade `alloc`
 
 #### Scenario: Lifetime covariance across concrete Stored and Hashed profiles
 - GIVEN `FrozenSet<&'static str>`, `FrozenSet<&'static str, Hashed>`, `FrozenMap<&'static str, &'static str>`, `FrozenMap<&'static str, &'static str, Hashed>`, `FrozenMultimap<&'static str, &'static str>`, and `FrozenBimap<&'static str, &'static str>`
@@ -57,9 +57,9 @@ A downstream crate depending solely on `frost-collections` MUST fail with `E0277
 - THEN every call panics naming the method and both lengths with zero scalar evaluations and every sentinel slot unchanged
 
 ### Requirement: Zero-allocation borrowed ordered ranges with BTreeMap parity
-`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, return empty on invalid bounds of empty collections while panicking on non-empty ones, and satisfy the `design.md` §4.2 `range_mut` seek comparison ceiling.
+`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, return empty on invalid bounds of empty collections while panicking on non-empty ones, and satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 `range_mut` seek comparison ceiling.
 
 #### Scenario: Borrowed string ranges preserve static lifetimes, empty parity, and bounded range_mut seeks
 - GIVEN empty and populated `FrozenMap<String, u32>`, `FrozenMap<&'static str, u32>`, `FrozenSet<String>`, and `MutableOrderedMap<MeasuredKey<String>, u32>` at sizes `N = 1,000` and `N = 10,000`
 - WHEN queried with literals, a short-lived local prefix, inverted or `(Excluded("x"), Excluded("x"))` bounds, and double-ended `range_mut`
-- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and `range_mut` seeks satisfy the `design.md` §4.2 comparison bound
+- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and `range_mut` seeks satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 comparison bound
