@@ -75,10 +75,14 @@ and CI, and runs append-only git-ancestry phase receipt checks
   Phase `E1` (`feat/phase-e1-layout-f1a-core` -> `de99ee4.json`) — MUST merge
   into `main` via an ancestry-preserving merge commit (verifying
   `git merge-base --is-ancestor de99ee4 <main-tip>` exits `0`), not via
-  squash-merge or history-rewriting rebase-and-merge. If a branch's history
-  is rewritten, maintainers must re-run the required gates on the rewritten
-  commits and publish a fresh append-only receipt at the rewritten SHA rather
-  than mutating historical receipt SHAs.
+  squash-merge or history-rewriting rebase-and-merge. Because
+  `scripts/phase-receipt.sh` validates ancestry for every retained receipt and
+  append-only enforcement forbids deleting or modifying published receipts,
+  appending a fresh receipt does not repair ancestry after rewriting away a
+  cited commit. Maintainers MUST preserve every commit cited by any retained
+  receipt in branch ancestry (applying follow-up changes as additive commits
+  plus ancestry-preserving merges) and append fresh receipts at newer tested
+  SHAs alongside—never in place of—historical receipts.
 - **Safety and semantics:** Makes zero production Rust changes; preserves
   `CR-BOUND-3` (`unsafe` confined solely to `crates/frost-buf/src/buf.rs`),
   additive features (`CR-DEP-1`), and all semantic laws.
