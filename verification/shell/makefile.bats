@@ -16,6 +16,10 @@ setup() {
   unset RUSTFLAGS
   unset CARGO_TERM_COLOR
   unset FROST_MIRI_SURVEY_CASE
+  unset RUSTC_WRAPPER
+  unset KACHE_DISABLED
+  unset FROST_KACHE
+  export FROST_TEST_LOG_KACHE=
   mkdir -p "$frost_fixture/crates/member dir/src"
   touch "$frost_fixture/Cargo.toml" "$frost_fixture/Cargo.lock" \
     "$frost_fixture/rust-toolchain.toml" "$frost_fixture/crates/member dir/Cargo.toml" \
@@ -48,6 +52,18 @@ set -euo pipefail
   fi
   if [[ $1 == tree && -n ${CARGO_TERM_COLOR:-} ]]; then
     printf ' COLOR=%s' "$CARGO_TERM_COLOR"
+  fi
+  if [[ -n ${FROST_TEST_LOG_KACHE:-} ]]; then
+    if [[ ${RUSTC_WRAPPER+set} == set ]]; then
+      printf ' WRAPPER=%s' "${RUSTC_WRAPPER:-<empty>}"
+    else
+      printf ' WRAPPER=<unset>'
+    fi
+    if [[ ${KACHE_DISABLED+set} == set ]]; then
+      printf ' KACHE_DISABLED=%s' "${KACHE_DISABLED:-<empty>}"
+    else
+      printf ' KACHE_DISABLED=<unset>'
+    fi
   fi
   printf ' <%s>' "$@"
   printf '\n'
@@ -1139,4 +1155,226 @@ STUB
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/int-key-downstream/Cargo.toml> <--locked>'* ]]
+}
+
+@test "FROST_KACHE auto-detects kache, degrades when absent, and honors overrides and opt-out" {
+  local kache_stub="$BATS_TEST_TMPDIR/kache stub"
+  printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
+  chmod +x "$kache_stub"
+
+  # Auto-enabled when KACHE resolves.
+  FROST_TEST_LOG_KACHE=1 run_make build "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *"WRAPPER=$kache_stub KACHE_DISABLED=<unset>"* ]]
+
+  # Degrades cleanly when KACHE is absent (CR-DEP-3).
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make build "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<unset> KACHE_DISABLED=<unset>'* ]]
+
+  # Respects caller RUSTC_WRAPPER (both custom and explicit empty).
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER=/custom/wrapper run_make build "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=/custom/wrapper KACHE_DISABLED=<unset>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER='' run_make build "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=<unset>'* ]]
+
+  # Respects KACHE_DISABLED=1 in auto mode.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 KACHE_DISABLED=1 run_make build "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<unset> KACHE_DISABLED=1'* ]]
+
+  # FROST_KACHE=0 explicitly disables caching even when RUSTC_WRAPPER is passed on the Make CLI.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=0 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1'* ]]
+
+  # FROST_KACHE=1 requires kache (fails loudly if missing; overrides CLI RUSTC_WRAPPER/KACHE_DISABLED).
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=1 "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'brew install artagon/aitools/kache'* ]]
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=1 "KACHE=$kache_stub" RUSTC_WRAPPER=/custom/wrapper KACHE_DISABLED=1
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *"WRAPPER=$kache_stub KACHE_DISABLED=<unset>"* ]]
+
+  # Invalid FROST_KACHE fails loudly.
+  FROST_TEST_LOG_KACHE=1 run_make build FROST_KACHE=maybe
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'FROST_KACHE must be auto, 1/on/true, or 0/off/false'* ]]
+}
+
+@test "specialized verification and coverage lanes bypass kache even when auto-enabled" {
+  local kache_stub="$BATS_TEST_TMPDIR/kache stub"
+  local frost_rustc="$BATS_TEST_TMPDIR/rustc stub"
+  printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
+  printf '#!/usr/bin/env bash\nprintf "rustc 1.99.1\\nrelease: 1.99.1\\nhost: aarch64-apple-darwin\\n"\n' >"$frost_rustc"
+  chmod +x "$kache_stub" "$frost_rustc"
+  mkdir -p "$frost_fixture/crates/frost-domain/verification/kani" \
+    "$frost_fixture/crates/frost-buf/verification/kani" \
+    "$frost_fixture/crates/frost-stored/verification/kani" \
+    "$frost_fixture/crates/frost-adapters/verification/kani"
+
+  FROST_TEST_LOG_KACHE=1 run_make miri-survey-0-32-0 "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <+nightly-2026-11-08> <miri> <test>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make kani "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <kani> <--lib>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 RUSTC="$frost_rustc" run_make coverage "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <llvm-cov> <--workspace>'* ]]
+}
+
+@test "tools-check reports optional kache availability when present or absent" {
+  local frost_sg="$BATS_TEST_TMPDIR/ast-grep stub"
+  local kache_stub="$BATS_TEST_TMPDIR/kache stub"
+  printf '#!/usr/bin/env bash\nexit 0\n' >"$frost_sg"
+  printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
+  chmod +x "$frost_sg" "$kache_stub"
+
+  run_make tools-check "AST_GREP=$frost_sg" \
+    "CK=$BATS_TEST_TMPDIR/missing-ck" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" \
+    "KACHE=$kache_stub"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'kache: kache 2.3.1 (FROST_KACHE=auto; shared host store)'* ]]
+
+  run_make tools-check "AST_GREP=$frost_sg" \
+    "CK=$BATS_TEST_TMPDIR/missing-ck" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" \
+    "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'kache: UNAVAILABLE (optional; install with: brew install artagon/aitools/kache)'* ]]
+}
+
+@test "doc-check, receipt, receipt-check, check, and help expose guardrail targets cleanly" {
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make doc-links'* ]]
+  [[ "$output" == *'make doc-check'* ]]
+  [[ "$output" == *'make receipt '* ]]
+  [[ "$output" == *'make receipt-check'* ]]
+  [[ "$output" == *'report ck/qmd/kache status'* ]]
+
+  # Verify check target depends on doc-check (H1).
+  run_make -n check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'scripts/check-doc-links.sh'* ]]
+  [[ "$output" == *'scripts/check-doc-meta.sh'* ]]
+
+  cat >"$frost_fixture/scripts/check-doc-meta.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'DOC_META JQ=%s\n' "${JQ:-}" >>"$FROST_TEST_LOG"
+STUB
+  cat >"$frost_fixture/scripts/phase-receipt.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'RECEIPT ARGS=<%s> JQ=%s GIT=%s PHASE=%s ROUND=%s CHANGE=%s\n' \
+  "$*" "${JQ:-}" "${GIT:-}" "${PHASE:-}" "${ROUND:-}" "${CHANGE:-}" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_fixture/scripts/check-doc-meta.sh" "$frost_fixture/scripts/phase-receipt.sh"
+
+  run_make doc-check JQ=/custom/jq
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'DOC_META JQ=/custom/jq'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt PHASE=E2 ROUND=R1 CHANGE=demo-change JQ=/custom/jq GIT=/custom/git
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<write> JQ=/custom/jq GIT=/custom/git PHASE=E2 ROUND=R1 CHANGE=demo-change'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt-check JQ=/custom/jq GIT=/custom/git FROST_RECEIPT_BASE_REF=
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<check> JQ=/custom/jq GIT=/custom/git'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt-check JQ=/custom/jq GIT=/custom/git FROST_RECEIPT_BASE_REF=deadbee
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<check --base-ref deadbee> JQ=/custom/jq GIT=/custom/git'* ]]
+
+  local bats_stub="$BATS_TEST_TMPDIR/bats stub"
+  cat >"$bats_stub" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'BATS_STUB FROST_TEST_BATS=<%s> ARGS=<%s>\n' "${FROST_TEST_BATS:-}" "$*" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$bats_stub"
+
+  : >"$FROST_TEST_LOG"
+  run_make shell-test "BATS=$bats_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *"BATS_STUB FROST_TEST_BATS=<$bats_stub> ARGS=<verification/shell>"* ]]
+}
+
+@test "tools-check strictly parses ck --status-json top-level index_exists boolean without substring fallback" {
+  local frost_sg="$BATS_TEST_TMPDIR/ast-grep stub"
+  local ck_stub="$BATS_TEST_TMPDIR/ck stub"
+  printf '#!/usr/bin/env bash\nexit 0\n' >"$frost_sg"
+  cat >"$ck_stub" <<'STUB'
+#!/usr/bin/env bash
+if [[ ${1:-} == --version ]]; then
+  printf 'ck 0.8.1\n'
+elif [[ ${1:-} == --status-json ]]; then
+  printf '%s\n' "$FROST_TEST_CK_JSON"
+fi
+STUB
+  chmod +x "$frost_sg" "$ck_stub"
+
+  # Nested object decoy with top-level false must not register as present (M14).
+  FROST_TEST_CK_JSON='{"index_exists":false,"nested":{"index_exists":true}}' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (no local index; run: make semantic-index)'* ]]
+
+  # When jq is absent, nested object decoy must report unknown (never substring-match present).
+  FROST_TEST_CK_JSON='{"index_exists":false,"nested":{"index_exists":true}}' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "JQ=$BATS_TEST_TMPDIR/missing-jq" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (index status unknown; install jq to inspect --status-json)'* ]]
+  [[ "$output" != *'index present'* ]]
+
+  # Malformed JSON or non-boolean index_exists or multi-object stream must report unknown.
+  FROST_TEST_CK_JSON='not-valid-json' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (index status unknown; invalid --status-json output)'* ]]
+
+  FROST_TEST_CK_JSON='{"index_exists":"true"}' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (index status unknown; invalid --status-json output)'* ]]
+
+  FROST_TEST_CK_JSON='{"index_exists":false}{"index_exists":true}' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (index status unknown; invalid --status-json output)'* ]]
+
+  # Valid top-level boolean true reports index present.
+  FROST_TEST_CK_JSON='{"index_exists":true}' \
+    run_make tools-check "AST_GREP=$frost_sg" "CK=$ck_stub" \
+    "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ck: ck 0.8.1 (index present)'* ]]
 }

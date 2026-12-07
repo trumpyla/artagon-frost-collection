@@ -5,9 +5,8 @@ level: not-applicable
 research_status: curated
 implementation_status: not-applicable
 source_validation: not-applicable
-input_files: [docs/reviews/supplied/frost-research-handoff.zip]
-input_members: [frost-research-handoff/templates/research-prompt.md]
-input_sha256: [605767df09f7a631f7c27951c38054216e63de8ece55f9ca4d3f6c7fc65ece0f]
+input_files: []
+input_sha256: []
 origin_created_at: unknown
 imported_at: 2026-11-09
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
@@ -74,17 +73,15 @@ before writing. State what you could not inspect.
 Do not copy these statements into the report; verify them at `repo_revision`
 and record what you found.
 
-- The implemented workspace has five Cargo packages under `crates/` (executed
-  under epic `frost-wlt`, approved 2026-11-14; see `CRATES.md` and
-  `docs/design/crate-split-plan.md`): the facade `frost-collections` (Rust
-  library name `frost`, the only supported entry point), internal packages
-  `frost-collections-core`, `frost-collections-integer`, and
-  `frost-collections-concurrent`, and dev-only `frost-collections-test-support`.
-  Record the actual package versions, features, and pinned toolchain from the
-  checkout. The supplied research's algebra-per-crate split (`frost-api`,
-  `frost-bags`, `frost-multimaps`, etc.) remains unadopted and unimplemented;
-  treat any new package boundary or API sketch as a proposal, not an
-  implemented API.
+- The workspace follows the `Layout F1a` uniform `frost-*` package topology
+  recorded in `CRATES.md`, `Cargo.toml`, and the `2026-12-01` ADR in
+  `docs/design/decisions.md` (with active change specs under
+  `openspec/changes/`). `frost-collections` (Rust library name `frost`) is the
+  sole supported public facade. Inspect `Cargo.toml`, `CRATES.md`, and
+  `cargo metadata --locked --no-deps --format-version 1` to record the live
+  workspace packages, features, and pinned toolchain at `repo_revision`; do not
+  assume a hardcoded package count. Treat any new package boundary or API
+  sketch outside accepted ADRs as a proposal, not an implemented API.
 - Public API compatibility is not a constraint (maintainer decision of
   2026-11-12 in `docs/design/decisions.md`): names, paths, signatures, bounds,
   and type parameters may change through a recorded design decision. Semantic
@@ -93,7 +90,8 @@ and record what you found.
   bounds; first-equivalent-key/last-value and left-representative rules; fixed
   mutable/frozen family pairs; structural (not deep) immutability; borrowed,
   decoded, and lending traversal kept distinct; additive features (`CR-DEP-1`);
-  and `unsafe` confined to `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+  and `unsafe` confined to `crates/frost-buf/src/` (specifically
+  `crates/frost-buf/src/buf.rs`, `CR-BOUND-3`).
 - Verification uses the root `Makefile` (including `make check`,
   `make test-group`, and `make test-group-list`). Record the commands that
   exist at the revision; do not copy historical scripts, an unpinned nightly,

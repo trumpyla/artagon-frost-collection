@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-PROFILE-TYPE-SYSTEM
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: Option A Profile Type System, Composable Bimaps, and Ranked Encoded Storage Decisions
 
 **Change:** `@change:unify-profiles-domains-intervals`  

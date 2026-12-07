@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-INTEGER-VIEWS
+kind: proposal
+status: proposed
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Borrowed integer expressions
 
 Status: **proposed API and execution design; not implemented**. Reviewed on
@@ -223,7 +232,7 @@ loose upper bounds need not have been tightened to each envelope's capacity.
 Overlapping envelopes alone do not establish any matching member. Compute
 inclusive widths and endpoint arithmetic in u128.
 
-The independent [bounds oracle](../../../verification/integer-views/README.md)
+The independent [bounds oracle](../../../verification/archive/integer-views/README.md)
 checks these mathematical rules over finite universes and wide boundary
 cases. It is not a test of a production expression implementation, which does
 not exist in this revision.

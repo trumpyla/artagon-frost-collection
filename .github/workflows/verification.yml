@@ -125,6 +125,9 @@ jobs:
           path: target/coverage/branch-summary.json
           if-no-files-found: warn
 
+  # Tier 2 (Nightly / Scheduled Gate): Focused 3-file mutation suite over
+  # priority algorithmic modules. This nightly subset does not replace full
+  # `make mutants` coverage over the complete `.config/mutants.toml` scope.
   nightly-mutation:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release'))
     runs-on: ubuntu-latest
@@ -170,8 +173,9 @@ jobs:
       - name: Diagnostic codes and ownership under both aliasing models
         run: make miri
 
-  # catalog-inventory), embedded targets, Miri, bounded/Loom models, fuzz-check,
-  # and coverage floor.
+  # Tier 3 (Release Candidate Gate): Full host verification (including
+  # doc-check, catalog, and catalog-inventory), committed receipt ancestry,
+  # embedded targets, Miri, bounded/Loom models, fuzz-check, and coverage floor.
   release-gate:
     if: github.event_name == 'workflow_dispatch' && inputs.tier == 'release'
     runs-on: ubuntu-latest
@@ -180,6 +184,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install pinned Rust 1.99.1, embedded targets, and Miri toolchain
         run: |
@@ -187,9 +192,10 @@ jobs:
           rustup toolchain install nightly-2026-11-08 --profile minimal --component miri,rust-src --target i686-unknown-linux-gnu
       - name: Install cargo-llvm-cov
         run: cargo install cargo-llvm-cov --locked --version 0.9.1
-      - name: Run complete host, embedded, Miri, and coverage verification gates
+      - name: Run complete host, receipt, embedded, Miri, and coverage verification gates
         run: |
           make verify
+          make receipt-check
           make embedded
           make miri
           make bounded

@@ -1,0 +1,14 @@
+# Ignored local files cloned into new worktrees by `git coworktree add` / `include`.
+# Uses .gitignore syntax; entries are cloned only when also ignored by Git.
+#
+# No ignored files are currently copied into new worktrees.
+#
+# Intentionally excluded:
+# - target/ and **/target/: active Cargo locks, path-bound incremental state,
+#   and transient benchmark/package guards. Cross-worktree build sharing is
+#   handled by kache's shared host store and APFS reflinks.
+# - .frost-kache/: live SQLite WAL/SHM cache index and daemon socket/state.
+# - .beads/*: embedded Dolt database and lock files (use .beads/redirect).
+# - .claude/settings.local.json: per-developer local Claude settings may contain
+#   host user-home paths or machine-local permissions and must not be cloned.
+# - .tgrep/, .ck/, .ntm/, .idea/, scratch/: rebuildable indexes and local state.

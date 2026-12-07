@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-CRATE-ECOSYSTEM-SURVEY
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: Rust Crate Ecosystem Audit for Exotic Frozen Structures
 
 **Change:** `@change:unify-profiles-domains-intervals`  

@@ -53,12 +53,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install shell validation tools
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y bats jq shellcheck shfmt
-      - run: make shell-check
+      - name: Check documentation authority metadata
+        run: make doc-check
+      - name: Check committed phase receipts and git ancestry
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base_ref=""
+          if [[ $EVENT_NAME == pull_request && -n $PR_BASE_SHA ]]; then
+            base_ref=$PR_BASE_SHA
+          elif [[ $EVENT_NAME == push && -n $PUSH_BEFORE_SHA && $PUSH_BEFORE_SHA != 0000000000000000000000000000000000000000 ]]; then
+            base_ref=$PUSH_BEFORE_SHA
+          fi
+          FROST_RECEIPT_BASE_REF="$base_ref" make receipt-check
+      - name: Shell static analysis and behavior tests
+        run: make shell-check
 
   feature-matrix:
     runs-on: ubuntu-latest

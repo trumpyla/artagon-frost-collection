@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-AGENT-CLIS
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Agent CLI configuration
 
 This repository is worked on with several agent CLIs. One file holds the rules
@@ -28,11 +37,13 @@ user trusts the folder.
 | Codex | `.codex/rules/frost.rules` | Asks before a slow lane or a push. Refuses `cargo publish` |
 | Codex | `.codex/agents/mechanical-edit.toml` | An agent role with low reasoning effort for mechanical file edits |
 | Codex | `.codex/config.toml` | Registers the `hashline` server and sets `approval_mode = "approve"` for its `read` and `write` tools |
+| Codex | `.codex/hooks.json` | Runs a `PreToolUse` shell-tool worktree guard via optional `git-coworktree-hook` when present on `PATH`; silent no-op when absent |
 | Antigravity CLI | `.agents/rules/repository.md` | Repeats the critical rules, including preferring `hashline` MCP tools, as an always-on rule |
 | Antigravity CLI | `.agents/agents/mechanical-edit/agent.md` | A subagent on the fast model for mechanical file edits |
 | Antigravity CLI | `.agents/skills/make-gates/SKILL.md` | `/make-gates`: run the gates for the change |
 | Antigravity CLI, Codex | `.agents/skills/frost-test-change/SKILL.md`, `.agents/skills/frost-perf-triage/SKILL.md` | The same two skills. Codex documents `.agents/skills/` as its repository skill folder; not run here |
 | Antigravity CLI | `.agents/mcp_config.json` | Registers the `hashline` stdio server (without a `type` key) |
+| Antigravity CLI | `.agents/hooks.json` | Runs a `PreToolUse` `run_command` worktree guard via optional `git-coworktree-hook` when present on `PATH`; emits `{"decision":"allow"}` when absent |
 | Copilot | `.github/copilot-instructions.md` | Points to the rules, instructs agents to prefer `hashline` when available, and says what a review checks first |
 | Copilot | `.github/copilot/settings.json` | Copilot CLI adds no `Co-authored-by` trailer |
 | Copilot | `.github/instructions/*.instructions.md` | Rules that load for Rust sources, benchmarks and workflow files |
@@ -57,8 +68,10 @@ CLI's format. Change them together.
 
 - Allow rules that run the fast gates without asking. They widen what a CLI
   may do, so they are the maintainer's choice.
-- Hooks for Codex, the Antigravity CLI and Copilot. Their input and blocking
-  contracts were not verified here, and a wrong hook can block every tool call.
+- Hooks for Copilot. Its input and blocking contracts were not verified here,
+  and a wrong hook can block every tool call. (`.codex/hooks.json` and
+  `.agents/hooks.json` only guard `git worktree` commands via optional
+  `git-coworktree-hook` and degrade to a no-op when the binary is absent.)
 - `copilot-setup-steps.yml` for the Copilot cloud agent. It adds a workflow,
   and its steps were not verified.
 - A session-start hook that installs ShellCheck, shfmt, Bats, cargo-nextest

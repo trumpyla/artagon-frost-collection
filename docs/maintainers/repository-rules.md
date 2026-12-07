@@ -1,8 +1,11 @@
 ---
 id: FROST-RULES-REPOSITORY
-status: maintainer-guidance
+kind: contract
+status: active
+owner_crate: workspace
+superseded_by: null
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-02
+updated: 2026-12-07
 implementation: unchanged
 ---
 

@@ -10,6 +10,12 @@ rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
 make check
 ```
 
+`make check` runs `doc-links` and `doc-check` (front matter, index coverage,
+stale-name scan, and `@spec:` validation) alongside Rust formatting, lints,
+rustdoc, tests, examples, and catalog checks. CI enforces both `make doc-check`
+and `make receipt-check` with full git ancestry; run `make receipt-check`
+locally when adding or updating phase receipts.
+
 Read [the design philosophy](docs/design/philosophy.md) before changing a public
 family or feature. Use [the maintainer guide](docs/maintainers/guide.md) to find
 the relevant implementation, invariants, and tests. [CRATES.md](CRATES.md)
@@ -43,12 +49,15 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | Command | Purpose |
 | --- | --- |
 | `make` or `make build` | Build the facade library and its default dependencies. Use `cargo build --workspace --locked` for every member. |
-| `make build-cached` | Build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using local `kache` ([build caching](docs/maintainers/build-cache.md)) |
+| `make build-cached` | Require `kache` explicitly and build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using `kache`'s shared host store ([build caching](docs/maintainers/build-cache.md)) |
 | `make bench-build-cache` | Measure plain, cold, and warm rebuilds with Hyperfine and `jq` ([build caching](docs/maintainers/build-cache.md)) |
 | `make bench-profile` | Record an optimized benchmark (`BENCH=ordered_sets` default) with `samply` and `jq` ([benchmark guidance](docs/maintainers/benchmarks.md)) |
 | `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
 | `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
-| `make check` | Formatting, lints, docs, all-feature tests and examples, catalog and benchmark-inventory validation |
+| `make check` | Formatting, `doc-links`, `doc-check`, lints, rustdoc, all-feature tests and examples, catalog and benchmark-inventory validation |
+| `make doc-links` | Check relative Markdown links and anchors across active docs |
+| `make doc-check` | Validate `rules.json`, YAML front matter, index coverage, stale crate names, and `@spec:` references (runs in `make check` and CI) |
+| `make receipt-check` | Validate committed `frost-receipt/v1` phase receipts and git ancestry (runs in CI with full git history) |
 | `make verify` | Complete host checks, profiles, features, integers, examples, and package |
 | `make profiles` | Core-only, alloc-only, and default profiles |
 | `make features` | Each optional integration independently |
@@ -88,8 +97,13 @@ artifact locks. Keep benchmark measurements serial.
 
 The Makefile delegates Rust freshness and compilation to Cargo. Command targets
 are phony, metadata discovery happens only inside recipes, and compound recipes
-stop on failures even with GNU Make 3.81. Override executable paths with
-`CARGO=...`, `JQ=...`, or `SHELL=...`; set `MIRI_TOOLCHAIN=...` and
+stop on failures even with GNU Make 3.81. When optional `kache` is installed on
+`PATH`, standard Make builds auto-enable it via `RUSTC_WRAPPER`
+(`FROST_KACHE=auto`, sharing the host store across git worktrees); set
+`FROST_KACHE=0` to disable caching or `FROST_KACHE=1` to require `kache`
+([build caching](docs/maintainers/build-cache.md)). Override executable paths
+with `CARGO=...`, `JQ=...`, `KACHE=...`, or `SHELL=...`; set
+`MIRI_TOOLCHAIN=...` and
 `EMBEDDED_TARGET=...` and `EMBEDDED_NO_ATOMICS_TARGET=...` explicitly for
 diagnostic variants. The default embedded scope requires both
 `thumbv7em-none-eabihf` and `thumbv6m-none-eabi`; install them with

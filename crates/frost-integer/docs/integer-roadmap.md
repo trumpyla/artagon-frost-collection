@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-INTEGER-ROADMAP
+kind: proposal
+status: proposed
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Integer collection roadmap and admission criteria
 
 ## Status and design boundary

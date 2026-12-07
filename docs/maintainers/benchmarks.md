@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-BENCHMARKS
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Benchmarking Frost
 
 Benchmarks are optimized executables with calibrated batches and retained raw
@@ -102,13 +111,13 @@ tests when they express the intended algorithmic complexity.
   [testing standards](testing.md), and the
   [verification strategy report](../research/reports/rust-verification-strategy.md).
 
-Historical results and their environment are under `verification/history/`
+Historical results and their environment are under `verification/archive/history/`
 (earlier narrative reviews and validation reports are archived in git history).
-The prior production candidate's results are under `verification/results/`;
-integer-profile results are under `verification/int-set/`. Historical
-output-policy comparisons are under `verification/integer-output/`, including
+The prior production candidate's results are under `verification/archive/results/`;
+integer-profile results are under `verification/archive/int-set/`. Historical
+output-policy comparisons are under `verification/archive/integer-output/`, including
 the explicitly preserved first pass, and revision-2 artifacts live under
-`verification/revision2-integration/`.
+`verification/archive/revision2-integration/`.
 
 ## Same-executable A/B comparisons
 
@@ -127,7 +136,7 @@ and the
 ### Historical: reviewed-main versus revision-2 integration
 
 The earlier revision-2 paired comparison remains archived in
-`verification/revision2-integration/ab-harness/`. Its checked-in baseline
+`verification/archive/revision2-integration/ab-harness/`. Its checked-in baseline
 fixture contains the reviewed pre-merge source with renamed Cargo
 package/library names so both implementations coexist under identical
 integer/std features and dependency versions (its narrative validation report

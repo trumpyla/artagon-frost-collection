@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-SNAPSHOTS
+kind: contract
+status: active
+owner_crate: frost-concurrent
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Snapshot publication contract
 
 `SnapshotStore<F>` is available with `arc-swap-1`. `F: SnapshotValue` is sealed

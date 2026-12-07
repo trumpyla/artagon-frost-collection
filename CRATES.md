@@ -66,7 +66,8 @@ Repository-level files stay at the root: `Makefile`, `rust-toolchain.toml`,
 `Cargo.lock`, the workspace manifest, licenses, policy files, `.config/` tool
 configuration, repository-wide documents under `docs/` (philosophy,
 architecture, decisions, maintainer guides, the research corpus), historical
-evidence under `verification/`, and repository tooling such as the catalog
+evidence under `verification/archive/`, active validation records under
+`verification/`, and repository tooling such as the catalog
 validator in `verification/catalog/`. The root
 [verification/metadata/](verification/metadata/catalog.json) catalog records
 repository tooling only. The root `docs/` holds repository-wide documents;
@@ -117,8 +118,13 @@ repository-wide changes, and everything from before the packages existed.
   Included files stay self-contained so the harness and the library compile
   the same text.
 - **CR-LAYOUT-8.** Historical logs, raw samples, and supplied inputs are
-  evidence. They stay where they were recorded and are not moved into a
-  package during the reorganization.
+  evidence. They are never moved into a library package during a workspace
+  reorganization, and their file bytes remain verbatim. Historical dated
+  `verification/` runs may be consolidated verbatim (`git` `R100` renames)
+  under `verification/archive/` (indexed in
+  [verification/archive/README.md](verification/archive/README.md)), while
+  active tooling, policies, and current validation records remain at root
+  `verification/`.
 - **CR-LAYOUT-9.** A package is self-contained. Everything that belongs to it
   lives under its directory: code, tests, benchmarks, examples, fuzz targets,
   Loom, Kani, and downstream harnesses, formal models, catalog and inventory
@@ -563,19 +569,21 @@ specification and seed, so a name replays its input.
   `--no-default-features` does not turn `std` off in a package that another
   member builds with it.
 - **CR-MAKE-5.** Scripts kept with recorded evidence, such as those under
-  `verification/results/crate-split/`, are not build tooling. No recipe calls
+  `verification/archive/results/crate-split/`, are not build tooling. No recipe calls
   them, and they may use Python.
 
-`make check` runs formatting, links, Clippy, rustdoc, tests, examples,
-`catalog`, and `catalog-inventory`. `make verify` adds profiles, isolated
-features, integers, examples, and the package test. The
+`make check` runs formatting, `doc-links`, `doc-check`, Clippy, rustdoc, tests,
+examples, `zero-alloc`, `compile-fail-check`, `catalog`, and `catalog-inventory`. `make verify` adds profiles,
+isolated features, integers, temporal, examples, and the package test. The
 [testing standard](docs/maintainers/testing.md#6-gate-tiers-and-make-commands)
 assigns every target to the pull-request, nightly, or release tier, and
 [CONTRIBUTING.md](CONTRIBUTING.md#verification-scopes) lists each command.
 
-[.github/workflows/verification.yml](.github/workflows/verification.yml) runs
-these targets in CI. It has been validated locally with `actionlint`; this
-change does not claim that it has run on GitHub.
+[.github/workflows/ci.yml](.github/workflows/ci.yml) and
+[.github/workflows/verification.yml](.github/workflows/verification.yml) run
+these targets in CI (including `make doc-check` and full-ancestry
+`make receipt-check`). They have been validated locally with `actionlint`; this
+change does not claim that they have run on GitHub.
 
 ## 9. Change checklist
 

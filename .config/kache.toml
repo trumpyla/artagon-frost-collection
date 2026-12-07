@@ -1,4 +1,7 @@
-# Loaded explicitly by the local build targets, including dependency builds.
+# Loaded explicitly by `make bench-build-cache` for isolated plain/cold/warm
+# timing measurements. Normal builds (`make ...` and `make build-cached`) use
+# kache's shared host store and defaults so git worktrees reuse cached artifacts
+# via zero-copy APFS reflinks and target seeding.
 [cache]
 local_only = true
 daemon_idle_timeout_secs = 60

@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-INTEGER-SETS
+kind: contract
+status: active
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frozen integer profile
 
 `FrozenIntSet<K>` is an explicit integer-domain profile. The key type chooses a
@@ -432,7 +441,7 @@ The [upstream README](https://github.com/RoaringBitmap/roaring-rs) documents tha
 behavior. This does not mean every operation or storage pair uses SIMD.
 
 `std::simd` is not enabled on Frost's stable compiler. The actual Rust 1.99.1
-[compile probe](../../../verification/int-set/portable-simd-probe.log) rejected it
+[compile probe](../../../verification/archive/int-set/portable-simd-probe.log) rejected it
 with E0658; the [standard-library documentation](https://doc.rust-lang.org/stable/std/simd/)
 also marks portable SIMD experimental. Fresh sorted SIMD kernels require
 independent correctness, CPU-dispatch and fallback tests plus measurements.

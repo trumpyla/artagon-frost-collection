@@ -1,3 +1,12 @@
+---
+id: frost-research-index
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frost research corpus
 
 This directory holds Frost's active research prompts, reusable research

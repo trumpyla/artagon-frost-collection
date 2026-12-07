@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-BUILD-WORKFLOW
+kind: proposal
+status: proposed
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Build cost, test selection, and runtime measurements
 
 Status: working implementation for maintainer review.
@@ -36,10 +45,13 @@ runs still discover 258 core cases and 26 concurrent cases.
 
 On an Apple M2 Pro with Rust and Cargo 1.99.1, fresh facade builds took
 0.84–1.44 s. The previous workspace build took 5.05–5.79 s. Each build used
-a fresh Cargo target and build directory. For the test comparison, the same
-primed target directory served `cargo test --locked -p frost-collections-core
---no-default-features --tests`. The six runs took 0.67–1.09 s with the
-manifest gates and 1.46–4.42 s before. Both commands ran the same two cases.
+a fresh Cargo target and build directory. For the `--no-default-features --tests` comparison against the pre-`Layout F1a`
+monolithic core package at snapshot `3313025` (whose targets now live across
+`frost-core`, `frost-stored`, and `frost-adapters` under `Layout F1a`), the
+same primed target directory ran `cargo test --locked --no-default-features
+--tests` against that historical package before and after adding manifest
+gates. The six runs took 0.67–1.09 s with the manifest gates and 1.46–4.42 s
+before. Both commands ran the same two cases.
 
 Both comparisons used a working-tree snapshot based on `3313025`, the workspace
 lockfile, offline Cargo, disabled incremental compilation and empty compiler
@@ -47,7 +59,7 @@ wrappers. These timings isolate target selection, before the changes to core
 test dependencies below. Hyperfine 2.0.0 ran each comparison in baseline, candidate,
 candidate, baseline order. The OS scheduled the processes. Each build block
 had one sample and each test block had three. See the
-[individual wall times](../../../verification/comparisons/cargo-target-selection.csv).
+[individual wall times](../../../verification/archive/comparisons/cargo-target-selection.csv).
 
 ## Build cache
 
@@ -65,8 +77,8 @@ on arm64 macOS. Both cold fills added time and both warm restores saved time.
 
 Reproduction and per-round data are in the
 [build cache guide](../../maintainers/build-cache.md),
-[facade results](../../../verification/build-cache/2026-11-29-facade/README.md),
-and [catalog results](../../../verification/build-cache/2026-11-29-catalog/README.md).
+[facade results](../../../verification/archive/build-cache/2026-11-29-facade/README.md),
+and [catalog results](../../../verification/archive/build-cache/2026-11-29-catalog/README.md).
 
 ## Test metadata and inputs
 
@@ -95,7 +107,7 @@ The all-feature core graph fell from 97 to 95. For integer tests the counts
 are 38 under defaults and 88 with all features. These counts include normal,
 build and dev dependencies.
 An explicit package-qualified feature can select an adapter test. For example,
-`make test-group TEST_ID=T-BITMAP_PERFORMANCE-001 TEST_FEATURES=frost-collections-core/fixedbitset-0_5`
+`make test-group TEST_ID=T-BITMAP_PERFORMANCE-001 TEST_FEATURES=frost-adapters/fixedbitset-0_5`
 runs the fixed-bitset boundary test.
 See the [catalog guide](../../../verification/catalog/README.md).
 

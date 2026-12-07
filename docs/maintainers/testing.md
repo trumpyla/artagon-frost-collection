@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-TESTING
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Testing and verification standards
 
 This guide defines the maintainer testing standards for the Frost workspace

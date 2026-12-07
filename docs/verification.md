@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-VERIFICATION
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Verification scope and reproducible checks
 
 Frost uses executable finite models, property tests, native concurrency tests,
@@ -29,24 +38,24 @@ successful verification result. Do not describe an unavailable, unsupported,
 timed-out, or partially explored check as passing.
 
 The shared-storage and explicit Chunked integration retains its raw execution
-evidence under `verification/revision2-integration/` (its standalone narrative
+evidence under `verification/archive/revision2-integration/` (its standalone narrative
 validation report `docs/revision2-integration-validation.md` is archived in git
 history). The subsequent
-[GitHub import and Make checks](../verification/revision2-integration/github-import-ci/README.md)
+[GitHub import and Make checks](../verification/archive/revision2-integration/github-import-ci/README.md)
 record the PR checkout's verification separately. Earlier integer validation
 reports (`integer-output-validation.md`, `integer-validation.md`, archived in
-git history) and logs under `verification/results/` remain historical evidence
+git history) and logs under `verification/archive/results/` remain historical evidence
 for their recorded source revisions.
 
 ### Historical optional-tool status
 
 The Kani package's ordinary helper test passed with Rust 1.99.1 on
 `x86_64-unknown-linux-gnu`; see the
-[native helper log](../verification/results/kani-native-smoke.log). Its isolated
+[native helper log](../verification/archive/results/kani-native-smoke.log). Its isolated
 lockfile records the tested dependency resolution. This is a native test result,
 not a Kani proof result. The verifier command was unavailable
-([log](../verification/results/kani-availability.log)), and offline resolution
-could not find Loom ([log](../verification/results/loom-availability.log)).
+([log](../verification/archive/results/kani-availability.log)), and offline resolution
+could not find Loom ([log](../verification/archive/results/loom-availability.log)).
 Therefore that review did not execute the six symbolic Kani proofs or the two
 Loom explorations. These historical logs do not establish a result for a later
 checkout; record any fresh execution separately.
@@ -212,14 +221,14 @@ alloc-only `int-set` on `i686-unknown-linux-gnu` with strict provenance. Its fou
 signed zero, `u64::MAX`, and distant dense windows. They verify checked rejection
 of a full-width dense allocation before narrowing to the 32-bit address size.
 They are not exhaustive over all 64-bit inputs. Historical revision-2 Miri
-evidence lives under `verification/revision2-integration/` (the standalone
+evidence lives under `verification/archive/revision2-integration/` (the standalone
 `docs/revision2-integration-validation.md` report is archived in git history);
 later Make-based results belong in the separate
-[GitHub import record](../verification/revision2-integration/github-import-ci/README.md).
+[GitHub import record](../verification/archive/revision2-integration/github-import-ci/README.md).
 
 The earlier integration review's complete `scripts/verify.sh miri` gate passed using the
 installed `nightly` alias for that dated toolchain; see the
-[historical Miri log](../verification/results/miri-current.log). Strict-provenance
+[historical Miri log](../verification/archive/results/miri-current.log). Strict-provenance
 Stacked Borrows passed 37 cases across `core_review`, `families`, and
 `inline_safety`, excluding two named random-operation cases. Strict-provenance
 Tree Borrows passed all 12 inline-safety cases again and the separately named

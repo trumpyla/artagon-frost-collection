@@ -1,10 +1,10 @@
 ---
 id: FROST-ALG-RUST
-status: proposed-contract
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-phase_e1_source_revision: de99ee45fa1d56383ee94b9e46fa5219472598f3
-updated: 2026-12-03
-implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket IntKey implemented at phase_e1_source_revision; algebra collection families remain proposed)
+kind: spec
+status: partial
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
 ---
 
 # Rust capabilities, type names and implementation placement

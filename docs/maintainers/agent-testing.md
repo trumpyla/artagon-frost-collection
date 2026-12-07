@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-AGENT-TESTING
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Testing and benchmark work for agents
 
 This file routes test, benchmark and performance tasks to the rules that

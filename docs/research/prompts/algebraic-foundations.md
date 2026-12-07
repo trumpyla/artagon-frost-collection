@@ -1,6 +1,11 @@
 ---
 id: frost-research-prompt-algebraic-foundations
-kind: prompt
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+research_artifact: prompt
 level: deep-dive
 research_status: curated
 implementation_status: not-applicable
@@ -141,7 +146,7 @@ semantics (`Q-AUTHZ-1`). Do not define a universal collection trait.
   bag-semantics papers if obtainable; Codd's relational model paper if a
   relational claim is made. Register each with a `SRC-…` id.
 - An independent finite oracle per domain, extending
-  `verification/set-algebra/set_semantics_oracle.py` in approach (not in
+  `verification/archive/set-algebra/set_semantics_oracle.py` in approach (not in
   code sharing), covering labelled representatives, resolver call counts, and
   bag multiplicities over small domains.
 - Counterexamples for each rejected identity, with inputs.

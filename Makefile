@@ -6,6 +6,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 
 CARGO ?= cargo
+GIT ?= git
 JQ ?= jq
 BATS ?= bats
 SHELLCHECK ?= shellcheck
@@ -13,6 +14,17 @@ SHFMT ?= shfmt
 AST_GREP ?= ast-grep
 CK ?= ck
 QMD ?= qmd
+KACHE ?= kache
+# Optional compiler cache wrapper for Cargo builds (CRATES.md CR-DEP-3).
+#   auto (default): use $(KACHE) when on PATH unless RUSTC_WRAPPER or KACHE_DISABLED is set
+#   1|on|true:      require $(KACHE) and fail loudly if absent
+#   0|off|false:    disable compiler caching (overrides host ~/.cargo/config.toml)
+# Uses kache's shared host store (~/Library/Caches/kache on macOS,
+# ${XDG_CACHE_HOME:-~/.cache}/kache on Linux) so git worktrees share cached
+# artifacts via zero-copy APFS reflinks without per-worktree stores or shared
+# CARGO_TARGET_DIR lock contention.
+FROST_KACHE ?= auto
+NO_KACHE_ENV := RUSTC_WRAPPER= KACHE_DISABLED=1
 # Verus release pinned in docs/verification.md; its own driver uses Rust 1.99.1.
 VERUS ?= verus
 VERUS_VERSION ?= 0.2026.11.02.8bf68ee
@@ -57,10 +69,57 @@ ADAPTERS ?= frost-adapters
 INTEGER ?= frost-integer
 CONCURRENT ?= frost-concurrent
 PACKAGE_CHECK_DIR ?= target/package-check
+CHANGE ?= unify-profiles-domains-intervals
+PHASE ?=
+ROUND ?=
+FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 
-.PHONY: all build help check verify fmt fmt-check doc-links clippy docs test \
+ifeq ($(FROST_KACHE),0)
+  FROST_KACHE_MODE := off
+else ifeq ($(FROST_KACHE),off)
+  FROST_KACHE_MODE := off
+else ifeq ($(FROST_KACHE),false)
+  FROST_KACHE_MODE := off
+else ifeq ($(FROST_KACHE),1)
+  FROST_KACHE_MODE := on
+else ifeq ($(FROST_KACHE),on)
+  FROST_KACHE_MODE := on
+else ifeq ($(FROST_KACHE),true)
+  FROST_KACHE_MODE := on
+else ifeq ($(FROST_KACHE),auto)
+  FROST_KACHE_MODE := auto
+else
+  $(error FROST_KACHE must be auto, 1/on/true, or 0/off/false (got: $(FROST_KACHE)))
+endif
+
+ifeq ($(FROST_KACHE_MODE),off)
+  override RUSTC_WRAPPER :=
+  export RUSTC_WRAPPER
+  override KACHE_DISABLED := 1
+  export KACHE_DISABLED
+else ifeq ($(FROST_KACHE_MODE),on)
+  KACHE_BIN := $(shell command -v "$(KACHE)" 2>/dev/null || true)
+  ifeq ($(strip $(KACHE_BIN)),)
+    $(error FROST_KACHE=$(FROST_KACHE) requires $(KACHE) on PATH; install with: brew install artagon/aitools/kache)
+  endif
+  override RUSTC_WRAPPER := $(KACHE_BIN)
+  export RUSTC_WRAPPER
+  override KACHE_DISABLED :=
+  unexport KACHE_DISABLED
+else
+  ifeq ($(origin RUSTC_WRAPPER),undefined)
+    ifeq ($(strip $(KACHE_DISABLED)),)
+      KACHE_BIN := $(shell command -v "$(KACHE)" 2>/dev/null || true)
+      ifneq ($(strip $(KACHE_BIN)),)
+        export RUSTC_WRAPPER := $(KACHE_BIN)
+      endif
+    endif
+  endif
+endif
+
+.PHONY: all build help check verify fmt fmt-check doc-links doc-check receipt receipt-check clippy docs test \
 	test-examples zero-alloc compile-fail-check temporal profiles feature-isolation feature-forwarding features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
@@ -73,7 +132,7 @@ all: build
 build:
 	"$(CARGO)" build --locked --lib -p "$(FACADE)"
 
-export CARGO JQ NEXTEST_PROFILE TEST_TAG TEST_KIND TEST_AREA TEST_COST TEST_ID TEST_FEATURES
+export CARGO JQ KACHE CATALOG_TARGET_DIR NEXTEST_PROFILE TEST_TAG TEST_KIND TEST_AREA TEST_COST TEST_ID TEST_FEATURES
 build-cached:
 	"$(SHELL)" scripts/kache-build.sh build
 
@@ -93,13 +152,14 @@ bench-profile:
 help:
 	@printf '%s\n' \
 	  'make [all|build]  Build the facade library with its default features' \
-	  'make build-cached  Build the facade with the int-set feature using local kache' \
+	  '  FROST_KACHE=auto|1|0  Auto-use kache when installed (default), require, or disable' \
+	  'make build-cached  Build the facade (int-set) or catalog via shared host kache' \
 	  'make bench-build-cache Measure fresh builds and cache restores with Hyperfine' \
 	  'make bench-profile BENCH=ordered_sets   Record a benchmark with samply' \
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
 	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
-	  'make check        Formatting, links, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
+	  'make check        Formatting, links, doc-check, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
 	  'make verify       All host verification scopes (no Miri/proof solver)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
@@ -125,14 +185,18 @@ help:
 	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
 	  'make catalog-inventory Verify benchmark FROST_BENCH_LIST inventory (requires jq)' \
+	  'make doc-links    Check repository-local Markdown links and #anchor fragments' \
+	  'make doc-check    Validate docs/maintainers/rules.json authority, @spec refs, and indexes (requires jq)' \
+	  'make receipt      Write append-only frost-receipt/v1 JSON (PHASE=E<n> ROUND=R<n> RECEIPT_GATES_JSON=...)' \
+	  'make receipt-check Validate committed frost-receipt/v1 receipts and git ancestry (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
-	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd status' \
+	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd/kache status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
 	  'make search-index Refresh the local tgrep index' \
 	  'make semantic-index Refresh the local ck semantic code index' \
 	  'make fmt|clean    Format Rust sources or remove Cargo build artifacts'
 
-check: fmt-check doc-links clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
+check: fmt-check doc-links doc-check clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
 
 # Independent prerequisites may run with -j; Cargo coordinates its build locks.
 verify: check profiles features integers temporal examples package
@@ -145,6 +209,16 @@ fmt-check:
 
 doc-links:
 	"$(SHELL)" scripts/check-doc-links.sh
+
+doc-check:
+	JQ="$(JQ)" "$(SHELL)" scripts/check-doc-meta.sh
+
+receipt:
+	JQ="$(JQ)" GIT="$(GIT)" PHASE="$(PHASE)" ROUND="$(ROUND)" CHANGE="$(CHANGE)" \
+	  "$(SHELL)" scripts/phase-receipt.sh write
+
+receipt-check:
+	JQ="$(JQ)" GIT="$(GIT)" "$(SHELL)" scripts/phase-receipt.sh check$(if $(strip $(FROST_RECEIPT_BASE_REF)), --base-ref "$(FROST_RECEIPT_BASE_REF)")
 
 clippy:
 	"$(CARGO)" clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -556,23 +630,23 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
 
 miri: doctest-codes
-	MIRIFLAGS='-Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(BUF)" --locked --test inline_buf
-	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(BUF)" --locked --test inline_buf
-	MIRIFLAGS='-Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test inline_safety --test families --test core_review -- --skip under_random_ops
-	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test inline_safety
-	MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test exhaustive_collections inline_ownership_exhausts_three_operation_traces
-	MIRIFLAGS='-Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --test integer_sets dense_ -- --test-threads=1
-	MIRIFLAGS='-Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --lib integer::storage::word::tests -- --test-threads=1
-	MIRIFLAGS='-Zmiri-strict-provenance' \
+	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --lib integer::storage::tests -- --test-threads=1 \
 	    --skip integer::storage::tests::early_survey_exit_selects_the_same_backend_as_a_complete_survey
@@ -584,7 +658,7 @@ miri: doctest-codes
 	  integer::chunked::tests::dense_promotion_splits_windows_on_container_boundaries \
 	  integer::dense::tests::deleting_from_an_empty_window_is_a_no_op \
 	  integer::dense::tests::dense_runs_preserve_word_edges_and_the_maximum_code; do \
-	  MIRIFLAGS='-Zmiri-strict-provenance' \
+	  $(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	    $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	      --target i686-unknown-linux-gnu --lib "$$case_name" -- --exact --test-threads=1; \
 	done
@@ -594,7 +668,7 @@ miri: doctest-codes
 	  equality_and_hash_ignore_dense_padding_and_construction_history \
 	  empty_operands_and_identity_shortcuts_do_not_bypass_limits \
 	  output_policy_overrides_are_checked_and_retained; do \
-	  MIRIFLAGS='-Zmiri-strict-provenance' \
+	  $(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	    $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	      --target i686-unknown-linux-gnu --test integer_output "$$case_name" -- --exact --test-threads=1; \
 	done
@@ -606,7 +680,7 @@ miri-survey:
 	+$(MAKE) -j$(MIRI_SURVEY_JOBS) $(MIRI_SURVEY_SHARDS)
 
 $(MIRI_SURVEY_SHARDS):
-	FROST_MIRI_SURVEY_CASE="$(patsubst miri-survey-%,%,$@)" \
+	$(NO_KACHE_ENV) FROST_MIRI_SURVEY_CASE="$(patsubst miri-survey-%,%,$@)" \
 	  MIRIFLAGS='-Zmiri-strict-provenance -Zmiri-env-forward=FROST_MIRI_SURVEY_CASE' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --lib \
@@ -630,10 +704,10 @@ loom:
 
 kani:
 	"$(CARGO)" kani --version
-	cd crates/frost-domain/verification/kani && "$(CARGO)" kani --lib
-	cd crates/frost-buf/verification/kani && "$(CARGO)" kani --lib
-	cd crates/frost-stored/verification/kani && "$(CARGO)" kani --lib
-	cd crates/frost-adapters/verification/kani && "$(CARGO)" kani --lib
+	cd crates/frost-domain/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	cd crates/frost-buf/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	cd crates/frost-stored/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	cd crates/frost-adapters/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
 
 # Fails when Verus is absent or is not the pinned release.
 verus:
@@ -664,7 +738,7 @@ coverage:
 	    --arg ignore "$(COVERAGE_IGNORE_REGEX)" \
 	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,features:"all-features",ignore_filename_regex:$$ignore,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
 	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"
-	CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
+	$(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
 	  "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
 	    --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
 	    --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"
@@ -696,7 +770,7 @@ coverage-gate:
 	    --arg mode "$$ratchet_mode" \
 	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,features:"all-features",ignore_filename_regex:$$ignore,portable_floor:{lines:$(COVERAGE_MIN_LINES),functions:$(COVERAGE_MIN_FUNCTIONS),regions:$(COVERAGE_MIN_REGIONS)},ratchet_mode:$$mode,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
 	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"; \
-	  CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
+	  $(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
 	    "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
 	      --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
 	      --fail-under-lines "$(COVERAGE_MIN_LINES)" \
@@ -712,7 +786,7 @@ coverage-gate:
 coverage-branch:
 	"$(CARGO)" llvm-cov --version
 	mkdir -p "$(COVERAGE_OUTPUT_DIR)"
-	CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
+	$(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
 	  "$(CARGO)" "+$(MIRI_TOOLCHAIN)" llvm-cov --branch --workspace --all-features --locked --json --summary-only \
 	    --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
 	    --output-path "$(COVERAGE_OUTPUT_DIR)/branch-summary.json"
@@ -728,7 +802,7 @@ fuzz-check:
 fuzz-smoke: fuzz-check
 	"$(CARGO)" fuzz --version
 	mkdir -p "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)"
-	"$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-integer/fuzz \
+	$(NO_KACHE_ENV) "$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-integer/fuzz \
 	  --target-dir "$(FUZZ_TARGET_DIR)" "$(FUZZ_TARGET)" \
 	  "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)" \
 	  "crates/frost-integer/fuzz/corpus/$(FUZZ_TARGET)" -- \
@@ -771,7 +845,7 @@ shell-check:
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.
@@ -789,8 +863,22 @@ tools-check:
 	@set -euo pipefail; \
 	if command -v "$(CK)" >/dev/null 2>&1; then \
 	  if ck_ver=$$("$(CK)" --version 2>/dev/null); then \
-	    if ck_status=$$("$(CK)" --status-json . 2>/dev/null) && [[ $$ck_status == *'"index_exists": true'* || $$ck_status == *'"index_exists":true'* ]]; then \
-	      printf 'ck: %s (index present)\n' "$$ck_ver"; \
+	    if ck_status=$$("$(CK)" --status-json . 2>/dev/null); then \
+	      if command -v "$(JQ)" >/dev/null 2>&1; then \
+	        if ck_exists=$$(printf '%s\n' "$$ck_status" | "$(JQ)" -ser \
+	          'if length == 1 and (.[0] | type == "object") and ((.[0].index_exists | type) == "boolean") then if .[0].index_exists then "true" else "false" end else error("invalid status json") end' 2>/dev/null); then \
+	          ck_exists=$${ck_exists%$$'\r'}; \
+	          if [[ $$ck_exists == true ]]; then \
+	            printf 'ck: %s (index present)\n' "$$ck_ver"; \
+	          else \
+	            printf 'ck: %s (no local index; run: make semantic-index)\n' "$$ck_ver"; \
+	          fi; \
+	        else \
+	          printf 'ck: %s (index status unknown; invalid --status-json output)\n' "$$ck_ver"; \
+	        fi; \
+	      else \
+	        printf 'ck: %s (index status unknown; install jq to inspect --status-json)\n' "$$ck_ver"; \
+	      fi; \
 	    else \
 	      printf 'ck: %s (no local index; run: make semantic-index)\n' "$$ck_ver"; \
 	    fi; \
@@ -812,6 +900,15 @@ tools-check:
 	  fi; \
 	else \
 	  printf 'qmd: UNAVAILABLE (optional; install with: brew install artagon/aitools/qmd)\n'; \
+	fi; \
+	if command -v "$(KACHE)" >/dev/null 2>&1; then \
+	  if kache_ver=$$("$(KACHE)" --version 2>/dev/null); then \
+	    printf 'kache: %s (FROST_KACHE=%s; shared host store)\n' "$$kache_ver" "$(FROST_KACHE)"; \
+	  else \
+	    printf 'kache: UNAVAILABLE (failed to run %s --version)\n' "$(KACHE)"; \
+	  fi; \
+	else \
+	  printf 'kache: UNAVAILABLE (optional; install with: brew install artagon/aitools/kache)\n'; \
 	fi
 
 search-index:

@@ -1,7 +1,5 @@
-# Exclude recorded runs and supplied source copies from default live-code searches.
+# Exclude recorded verification runs and historical evidence from default live-code searches.
 # These files remain versioned. Search a named evidence path with --no-ignore.
-/docs/reviews/supplied/
-/verification/history/
-/verification/results/
-/verification/int-set/
-/verification/integer-output/
+/verification/archive/
+/verification/crate-standards-validation/
+/verification/integer-optimizations/

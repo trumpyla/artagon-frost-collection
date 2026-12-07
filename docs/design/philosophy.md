@@ -1,3 +1,12 @@
+---
+id: FROST-DESIGN-PHILOSOPHY
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Design philosophy
 
 Frost makes collection semantics, ownership transitions, and access costs

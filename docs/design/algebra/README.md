@@ -1,9 +1,10 @@
 ---
 id: FROST-ALG-INDEX
-status: proposed-contract
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-02
-implementation: partial (frost-domain and unified IntKey implemented under Layout F1a; algebra collection families remain proposed)
+kind: spec
+status: partial
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
 ---
 
 # Value domains and collection algebra

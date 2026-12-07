@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-FROZEN-BOX
+kind: proposal
+status: superseded
+owner_crate: frost-interval
+superseded_by: docs/design/decisions.md
+updated: 2026-12-07
+---
+
 # Proposal: `Domain` value domains for interval collections
 
 Status: accepted, revision 8. The design is implemented as the workspace

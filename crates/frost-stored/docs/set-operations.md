@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-SET-OPERATIONS
+kind: contract
+status: active
+owner_crate: frost-stored
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frozen set operations
 
 Implemented in Frost **0.4.0**, on **Rust 1.99.1, edition 2024**.
@@ -165,5 +174,5 @@ The dense baseline iterates left members and probes right membership.
 These workloads use deterministic integer patterns, warm data and one host.
 They do not establish relative performance across all densities, overlap ratios,
 hashers, CPUs or application workloads. The source and raw output are included
-as `crates/frost-collections/benches/set_operations.rs`, `verification/history/set-operations-bench.log` and
-`verification/history/set-operations-environment.txt`.
+as `crates/frost-collections/benches/set_operations.rs`, `verification/archive/history/set-operations-bench.log` and
+`verification/archive/history/set-operations-environment.txt`.

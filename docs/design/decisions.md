@@ -1,3 +1,12 @@
+---
+id: FROST-DESIGN-DECISIONS
+kind: adr
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Selected design: Frost 0.3.0
 
 Decision date: 2026-11-08. Required compiler: **Rust 1.99.1**, edition **2024**.

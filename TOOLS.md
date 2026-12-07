@@ -6,8 +6,9 @@ remain separate from `make check` and `make verify`.
 
 ## Division of labor
 
-- **Canonical documentation:** Plain Markdown in `docs/` and `crates/*/docs/`,
-  edited directly or through `hashline` and verified by `make doc-links`.
+- **Canonical documentation:** Plain Markdown in `docs/`, `crates/*/docs/`, and
+  `openspec/`, edited directly or through `hashline` and verified by
+  `make doc-links` and `make doc-check`.
 - **Documentation search (read-only):** `qmd` via a host-local `frost-docs`
   collection (`-c frost-docs`); never create a repository-local `.qmd/` index.
 - **Conceptual code search:** `ck` CLI (`make semantic-index`, `ck --sem`,
@@ -36,6 +37,7 @@ remain separate from `make check` and `make verify`.
 | Find Rust syntax shapes, lint rules, or preview a rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
 | Search text, current edits, feature declarations, CI, or prose | `rtk rg` | Reads current files; respect exit 1 for no match and exit 2 for errors. |
 | Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the native edit tool when absent. |
+| Share compiled Rust artifacts across worktrees | `kache` | Optional `RUSTC_WRAPPER` auto-used by `Makefile` (`FROST_KACHE=auto`); degrades cleanly when absent. |
 
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
 `crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The
@@ -56,7 +58,7 @@ files. For historical evidence, name the path and bypass search ignores
 explicitly:
 
 ```sh
-rtk rg --no-ignore -n 'rustc' verification/results/environment.json
+rtk rg --no-ignore -n 'rustc' verification/archive/results/environment.json
 ```
 
 Do not use `target/`, archived source, or benchmark snapshots as evidence of
@@ -138,7 +140,9 @@ claiming indexed execution.
 `ck` provides semantic and hybrid code search over the live repository tree.
 [.gitignore](.gitignore) excludes `.ck/`; [.ckignore](.ckignore) extends
 `ck --print-default-ckignore` to skip `target/`, `.frost-kache/`, `.tgrep/`,
-`.beads/`, `scratch/`, and recorded evidence under `verification/`.
+`.beads/`, `scratch/`, and recorded evidence under `verification/archive/`
+(along with `verification/coverage/`, `verification/crate-standards-validation/`,
+and `verification/integer-optimizations/`).
 
 ```sh
 ck --version
@@ -187,7 +191,11 @@ collections:
       - .ntm/**
       - patches/**
       - scratch/**
-      - verification/**
+      - verification/archive/**
+      - verification/ast-grep/**
+      - verification/crate-standards-validation/**
+      - verification/integer-optimizations/**
+      - verification/shell/**
     context:
       /: Frost Rust collections repository documentation, architecture, design decisions, and crate contracts.
       docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, and ADRs.
@@ -249,10 +257,36 @@ apply only within the authorized edit scope. Rule snapshots are reviewable
 fixtures; update them only after inspecting changed diagnostic ranges.
 
 `make tools-check` runs the `ast-grep` rule tests and production scan (failing
-on errors) and reports optional `ck` and `qmd` availability. These checks are
-optional development aids, separate from `make check`. Configuration follows
-the upstream [project configuration reference](https://ast-grep.github.io/guide/project/project-config.html)
+on errors) and reports optional `ck`, `qmd`, and `kache` availability. These
+checks are optional development aids, separate from `make check`. Configuration
+follows the upstream
+[project configuration reference](https://ast-grep.github.io/guide/project/project-config.html)
 and [rule testing guide](https://ast-grep.github.io/guide/test-rule.html).
+
+## Compiler build cache (kache)
+
+`kache` is an optional content-addressed Rust compiler cache (`RUSTC_WRAPPER`)
+that shares compiled artifacts across git worktrees and isolated verification
+crates via a single host store (`~/Library/Caches/kache` on macOS,
+`${XDG_CACHE_HOME:-~/.cache}/kache` on Linux) and zero-copy APFS reflinks.
+`Makefile` enables it automatically when on `PATH` (`FROST_KACHE=auto`), degrades
+cleanly when absent (`CRATES.md` `CR-DEP-3`), supports strict opt-in
+(`FROST_KACHE=1`) and opt-out (`FROST_KACHE=0`), and bypasses it for Miri, Kani,
+LLVM coverage, and libFuzzer lanes.
+
+```sh
+kache --version
+kache doctor
+kache stats --last-build
+kache clean --orphans --dry-run
+```
+
+Run `kache init --no-service --no-shell` once on a developer host to also enable
+`kache` for direct `cargo` commands outside `make`. Frost does not commit
+`rustc-wrapper = "kache"` in `.cargo/config.toml` so hosts without `kache` never
+fail. See [build caching](docs/maintainers/build-cache.md) for worktree sharing,
+`.worktreeinclude` exclusions, and isolated Hyperfine benchmarking
+(`make bench-build-cache`).
 
 ## Hashline
 

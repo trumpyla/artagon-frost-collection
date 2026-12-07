@@ -1,9 +1,10 @@
 ---
 id: FROST-CRATE-SPLIT-PLAN
-status: approved
-epic: frost-wlt
-updated: 2026-11-14
-supersedes: docs/design/proposals/crate-split.md
+kind: archive
+status: superseded
+owner_crate: workspace
+superseded_by: docs/design/decisions.md
+updated: 2026-12-07
 ---
 
 # Crate split: execution plan for `frost-wlt`
@@ -46,7 +47,7 @@ the author's defaults; section 1.1 says what each costs to undo.
 | D1 | Split now, before the API refactor. | Maintainer instruction of 2026-11-13. The refactor may redraw these seams; that cost is accepted. | S11, S12 |
 | D2 | `frost-wlt` no longer waits for all of `frost-wou`. The parts that protect a move are pulled into `frost-wlt.7`. `frost-wou.6`–`.9` stay open and are re-based on the new layout; `frost-wou.10` (automated dependency-isolation check) stays open and is checked by hand in `.14`. | The instruction to execute. Every contract now has a curated case before its code moves. | S10 |
 | D3 | Nothing is published. Every package is `publish = false`. The facade is the only supported entry point; the other packages are internal. | No external consumer exists. Publishing needs its own decision on names, versions and order. | S02, S03, S05, S22 |
-| D4 | Package names: facade `frost-collections` (library `frost`); `frost-collections-core`, `frost-collections-integer`, `frost-collections-concurrent`, and `frost-collections-test-support`, each with its default library name. A package's directory is `crates/<package name>`. | `frost-core` exists on crates.io as an unrelated crate; the names chosen returned 404 from the index on 2026-11-13 ([receipt](../../verification/results/crate-split/crate-names.txt)). One rule: `frost-collections` plus a domain. The facade keeps the existing package name. Default library names avoid sharing `frost_core` with that crate. | S03, P11 |
+| D4 | Package names: facade `frost-collections` (library `frost`); `frost-collections-core`, `frost-collections-integer`, `frost-collections-concurrent`, and `frost-collections-test-support`, each with its default library name. A package's directory is `crates/<package name>`. | `frost-core` exists on crates.io as an unrelated crate; the names chosen returned 404 from the index on 2026-11-13 ([receipt](../../verification/archive/results/crate-split/crate-names.txt)). One rule: `frost-collections` plus a domain. The facade keeps the existing package name. Default library names avoid sharing `frost_core` with that crate. | S03, P11 |
 | D5 | Three code packages. The adaptive profiles stay in the core package. | Extracting them needs the serde seal `adapters::serde::private::Sealed` to be implemented from another crate, which opens it, and eleven adapter macros to be exported and rewritten. Opening a seal relaxes a contract, which only the maintainer can approve. It is tracked as `frost-adp`. | P07, T04, T06, S12 |
 | D6 | Layered roots. The integer and concurrent packages re-export the core package's public surface and add their own module at the `frost::` path it has today, as `std` does for `core`. Each defines `prelude` locally; the concurrent package also defines `backend`. Sibling globs are `#[doc(no_inline)]`. `ambiguous_glob_reexports` and `hidden_glob_reexports` are denied in the workspace lints. The facade names each re-export explicitly and does not re-export `__private`. | Tests and doctests can run in the owning package against its own surface with the `frost::` spelling kept. Explicit facade re-exports make its surface reviewable and keep hidden items out of it. | S07, S18, T03, T04, T11 |
 | D7 | A test or doctest in the integer or concurrent package names its package `frost` with `extern crate <library> as frost;` (hidden in doctests). Examples stay in the facade. The facade lists as dev-dependencies the optional crates its tests, benches and examples name directly, without default features. | Rendered documentation and test bodies keep the supported spelling. Examples document the supported entry point. | S07, T02, T09, P08 |
@@ -148,7 +149,7 @@ and, where one is committed, a refreshed lockfile; nothing else in them
 changes. Links inside records kept verbatim are changed only in their path.
 
 Every tooling file keyed on today's layout is listed, with its line, in
-[the layout inventory](../../verification/results/crate-split/layout-inventory.tsv).
+[the layout inventory](../../verification/archive/results/crate-split/layout-inventory.tsv).
 `.15` closes when no row's file still names a root-relative `src/`, `tests/`,
 `benches/` or `examples/` path.
 
@@ -170,7 +171,7 @@ Every tooling file keyed on today's layout is listed, with its line, in
 | CR-FEAT-4 | Isolated-feature lanes run per package | `.15` |
 | CR-API-1 | Sibling roots and hidden items are not obligations; `frost::` paths are | `.12` |
 | CR-COV-2, CR-WAIVE-2 | Coverage paths, baseline and denominator restated for the workspace | `.15` |
-| CR-MAKE-1, CR-MAKE-2, CR-MAKE-4 | Recipes select packages from `cargo metadata`; the evidence scripts under `verification/results/crate-split/` are not build tooling | `.8`, `.15` |
+| CR-MAKE-1, CR-MAKE-2, CR-MAKE-4 | Recipes select packages from `cargo metadata`; the evidence scripts under `verification/archive/results/crate-split/` are not build tooling | `.8`, `.15` |
 | CR-META-3, CR-META-5, catalog schema | Per-package catalogs, a root catalog, counts per package (D11) | `.8`, `.13` |
 
 ## 7. Migration table
@@ -217,7 +218,7 @@ and every edit to a moved test other than its alias line.
 | `.14` | The Kani package and the Verus proofs moved to `crates/frost-collections-core/verification/`; Loom to `crates/frost-collections-concurrent/verification/loom`; `int-key-downstream` to `crates/frost-collections/verification/`. Kani now depends on the core package (under the name `frost`) and includes `buf.rs` from its own package; Loom includes `publication.rs` from its own package. | CR-LAYOUT-6, CR-LAYOUT-7, D15. |
 | `.14` | The fuzz package moved whole to `crates/frost-collections-integer/fuzz` and depends on the integer package. It was not split by owner as first planned: its library is one module whose two targets share decoding and helper code, so a split would rewrite the harness. The integer package is the lowest package that depends on everything it uses. | CR-LAYOUT-9; review finding P12. |
 | `.14` | Catalog records of the moved harnesses live in the catalogs of their packages, each of which lists its isolated manifest; the root catalog keeps the catalog tool's own records. IDs are unchanged. | D11. |
-| `.14` | The nine Kani harnesses recorded as verified were re-run after the move and verify again. Normal dependency trees of the four library packages for the core-only, alloc and default profiles are saved under `verification/results/crate-split/dep-trees/`; none contains a proof, model or fuzz tool. The support package excludes its metadata from its packaged file set. | `.14` acceptance. |
+| `.14` | The nine Kani harnesses recorded as verified were re-run after the move and verify again. Normal dependency trees of the four library packages for the core-only, alloc and default profiles are saved under `verification/archive/results/crate-split/dep-trees/`; none contains a proof, model or fuzz tool. The support package excludes its metadata from its packaged file set. | `.14` acceptance. |
 | `.15` | `catalog-inventory` takes each bench target's path from Cargo metadata. The coverage scope also excludes `fuzz/` and the test-support package; the pinned scope of the exact ratchet and the coverage policy follow it, and the policy notes that the baseline must be re-recorded on the reference host. | `.15`; CR-COV-2. |
 | `.15` | `prepare-baseline.sh` extracts a baseline into `ab-harness/baseline-workspace`, renaming every package, and handles both layouts. The root workspace and the harness exclude that directory so the baseline finds its own root manifest. `make integer-ab` builds with `$(AB_LOCKED)`, `--locked` by default; the committed lockfile matches a workspace-layout baseline. | Cargo reuses an already-loaded outer workspace root for a nested checkout unless it is excluded. |
 | `.17` | Package-specific documents moved: nine integer design and evidence documents to `crates/frost-collections-integer/docs/`, `snapshots.md` to the concurrent package, `frozen-api.md`, `set-operations.md` and `set-algebra.md` to core. `docs/design/algebra/`, `collection-algebra.md`, architecture, philosophy, decisions, maintainer guides, research and reviews stay at the root as repository-wide documents. Each internal package has a README and a changelog. | CR-LAYOUT-9. |
@@ -258,7 +259,7 @@ Miri is not run in the execution session after 2026-11-14, by maintainer
 instruction ([decision](decisions.md#crate-split-execution-2026-11-13)). Its
 lanes are recorded as not run in each later task and remain for CI. CI ran
 `make miri` on the split layout; the
-[evidence record](../../verification/results/crate-split/README.md) lists the runs.
+[evidence record](../../verification/archive/results/crate-split/README.md) lists the runs.
 
 [Tracker](../../.beads/issues.jsonl) ·
 [Crate standard](../../CRATES.md) ·

@@ -8,7 +8,8 @@ setup() {
 }
 
 @test "checks root and nested links with encoded spaces, UTF-8, and fragments" {
-  touch "$frost_fixture/a file.md" "$frost_fixture/café.md"
+  printf '# Heading\n' >"$frost_fixture/a file.md"
+  touch "$frost_fixture/café.md"
   printf '%s\n' '[space](a%20file.md#heading)' '[utf8](caf%C3%A9.md?raw=1)' \
     '[directory](docs/)' >"$frost_fixture/README.md"
   printf '%s\n' '[parent](../a%20file.md)' >"$frost_fixture/docs/guide.md"
@@ -17,9 +18,9 @@ setup() {
   [ "$output" = 'Verified 4 repository-local documentation links.' ]
 }
 
-@test "ignores external URLs, anchors, queries, and supplied historical inputs" {
+@test "ignores external URLs, empty fragments, queries, and supplied historical inputs" {
   printf '%s\n' '[web](https://example.invalid/x)' '[mail](mailto:test@example.invalid)' \
-    '[network](//example.invalid/x)' '[anchor](#heading)' '[query](?raw=1)' \
+    '[network](//example.invalid/x)' '[empty](#)' '[query](?raw=1)' \
     >"$frost_fixture/README.md"
   printf '%s\n' '[old](missing.md)' >"$frost_fixture/docs/supplied/old.md"
   run "$frost_bash" "$frost_script" "$frost_fixture"

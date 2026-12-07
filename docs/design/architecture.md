@@ -1,3 +1,12 @@
+---
+id: FROST-DESIGN-ARCHITECTURE
+kind: contract
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frost 0.4.0 architecture
 
 Frost separates collection semantics, mutation state, storage policy, and access
@@ -331,7 +340,7 @@ difference keeps left limits. Identity reuse must satisfy those limits and any
 forced result representation. Canonical Hash events remain independent of
 physical storage and sharing. See [integer design](../../crates/frost-integer/docs/integer-sets.md)
 (the earlier revision-2 integration review and validation report are archived in
-git history, with raw logs retained under `verification/revision2-integration/`). Borrowed expression
+git history, with raw logs retained under `verification/archive/revision2-integration/`). Borrowed expression
 views and persistent tree directories remain proposed extensions.
 
 Native optional backends are reexported from `frost::backend` so specialized

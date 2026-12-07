@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-INDEX
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frost documentation
 
 Start with the [crate README](../crates/frost-collections/README.md) for the rationale, semantic laws,
@@ -29,6 +38,7 @@ does not validate later changes.
 | [Borrowed integer expressions](../crates/frost-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
 | [Persistent integer storage](../crates/frost-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
 | [Integer roadmap](../crates/frost-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
+| [FrozenBox value domains](design/proposals/frozen-box.md) | Revision 8 `Domain` and interval proposal, superseded by the [2026-12-01 ADR](design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01) and `unify-profiles-domains-intervals` | Superseded |
 | [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Approved and executed (2026-11-14) |
 
 ## Formal models and domain-specific algebra
@@ -82,11 +92,12 @@ supplied attachments are archived in git history.
 
 | Document | Purpose | Status |
 | --- | --- | --- |
+| [Verification archive index](../verification/archive/README.md) | Index of the 10 verbatim `R100` archived historical verification directories (`CR-LAYOUT-8`) | Archive index |
 | [Standards implementation evidence](../verification/crate-standards-validation/README.md) | Same-scope coverage before and after the standards change, local gate results, and adoption limits | Dated record |
-| [GitHub import and Make checks](../verification/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
-| [Attachment integration](../verification/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
-| [Expression bounds model](../verification/integer-views/README.md) | Executed finite mathematics checks; no production views implementation | Dated record |
-| [Generic algebra model](../verification/set-algebra/README.md) | Reproduced representative/order counterexamples; no production view implementation | Dated record |
+| [GitHub import and Make checks](../verification/archive/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
+| [Attachment integration](../verification/archive/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
+| [Expression bounds model](../verification/archive/integer-views/README.md) | Executed finite mathematics checks; no production views implementation | Dated record |
+| [Generic algebra model](../verification/archive/set-algebra/README.md) | Reproduced representative/order counterexamples; no production view implementation | Dated record |
 
 ## Maintenance
 
@@ -94,7 +105,7 @@ supplied attachments are archived in git history.
 | --- | --- | --- |
 | [Maintainer guide](maintainers/guide.md) | Code map, invariants, and change-specific checks | Current |
 | [Benchmarks](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
-| [Build caching](maintainers/build-cache.md) | Opt-in local `kache` wrapper and Hyperfine rebuild measurements | Current |
+| [Build caching](maintainers/build-cache.md) | Optional `kache` integration across Make/worktree builds and Hyperfine rebuild measurements | Current |
 | [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, and profiling decisions | For review |
 | [Verification](verification.md) | Executable models, proof bounds, and limitations | Current |
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
