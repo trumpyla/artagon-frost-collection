@@ -1,6 +1,11 @@
 ---
 id: frost-research-report-value-domain-algebra-prior-art
-kind: report
+kind: research
+status: partial
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+research_artifact: report
 level: landscape
 research_status: curated
 implementation_status: proposed

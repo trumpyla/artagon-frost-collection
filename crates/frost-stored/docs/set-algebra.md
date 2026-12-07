@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-SET-ALGEBRA
+kind: proposal
+status: proposed
+owner_crate: frost-stored
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Set algebra across all Frost set families
 
 Status: **design proposal, not an implemented API**. Review date: **2026-11-08,

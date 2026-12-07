@@ -3,7 +3,7 @@
   "scope": "repository",
   "path_base": "repository-root",
   "reviewed_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
-  "updated": "2026-12-02",
+  "updated": "2026-12-07",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {
     "path": "AGENTS.md",
@@ -35,5 +35,197 @@
     "no undocumented public API break without design record, changelog, rustdoc, and catalog updates",
     "no automatic publication",
     "no replacement verification dispatcher"
-  ]
+  ],
+  "doc_authority": {
+    "schema": "frost-doc-authority/v1",
+    "sources_of_truth": [
+      {
+        "domain": "workspace-layout",
+        "canonical": "CRATES.md",
+        "companions": [
+          "Cargo.toml"
+        ],
+        "rule": "Link to CRATES.md instead of repeating crate rosters or counts."
+      },
+      {
+        "domain": "decisions-and-naming",
+        "canonical": "docs/design/decisions.md",
+        "companions": [
+          "docs/design/algebra/terminology.md"
+        ],
+        "rule": "Append-only decisions in docs/design/decisions.md govern selected public names until split into docs/design/adr/."
+      },
+      {
+        "domain": "active-change-specs",
+        "canonical": "openspec/changes/",
+        "companions": [
+          "openspec/specs/",
+          "openspec/config.yaml"
+        ],
+        "rule": "Normative change specs live under openspec/changes/ until archived into openspec/specs/."
+      },
+      {
+        "domain": "formal-algebra",
+        "canonical": "docs/design/algebra/README.md",
+        "companions": [
+          "docs/design/algebra/catalog.json"
+        ],
+        "rule": "Pure formal law layer; do not pin mutable code SHAs in prose."
+      },
+      {
+        "domain": "research-sources",
+        "canonical": "docs/research/SOURCES.md",
+        "companions": [
+          "docs/research/README.md"
+        ],
+        "rule": "Primary external sources carry SRC-* IDs; reusable templates live under docs/research/templates/."
+      },
+      {
+        "domain": "work-tracking",
+        "canonical": ".beads/issues.jsonl",
+        "companions": [
+          "openspec/changes/unify-profiles-domains-intervals/tasks.md"
+        ],
+        "rule": "Query bd list or read .beads/issues.jsonl; do not hardcode mutable epic status tables in prose."
+      },
+      {
+        "domain": "verification-receipts",
+        "canonical": "openspec/changes/unify-profiles-domains-intervals/evidence/README.md",
+        "companions": [
+          "verification/catalog/README.md"
+        ],
+        "rule": "Machine-generated frost-receipt/v1 JSON receipts under openspec/changes/<change>/evidence/receipts/<phase>/<sha7>.json replace per-round prose SHA edits."
+      }
+    ],
+    "templates": {
+      "research_dir": "docs/research/templates/"
+    },
+    "front_matter": {
+      "required_keys": [
+        "id",
+        "kind",
+        "status",
+        "owner_crate",
+        "superseded_by",
+        "updated"
+      ],
+      "optional_keys": [],
+      "enforce_roots": [
+        "docs",
+        "crates/*/docs",
+        "openspec/changes/*/evidence/research"
+      ],
+      "exclude_basenames": [
+        "TEMPLATE.md"
+      ],
+      "exclude_prefixes": [
+        "docs/research/templates/"
+      ],
+      "allowed_owner_crates": [
+        "workspace",
+        "frost-collections",
+        "frost-domain",
+        "frost-buf",
+        "frost-core",
+        "frost-stored",
+        "frost-adapters",
+        "frost-integer",
+        "frost-concurrent",
+        "frost-interval",
+        "frost-test-support"
+      ],
+      "updated_format": "YYYY-MM-DD",
+      "superseded_by_rule": "Required existing repo-relative file path when status is superseded; optional existing repo-relative file path when status is partial; null otherwise.",
+      "kinds": [
+        "contract",
+        "adr",
+        "proposal",
+        "spec",
+        "research",
+        "guide",
+        "archive"
+      ],
+      "statuses": [
+        "draft",
+        "proposed",
+        "active",
+        "partial",
+        "superseded",
+        "historical"
+      ]
+    },
+    "openspec": {
+      "scan_root": "openspec",
+      "spec_roots": [
+        "openspec/changes/*/specs",
+        "openspec/specs"
+      ],
+      "receipt_schema": "frost-receipt/v1",
+      "receipt_glob": "openspec/changes/*/evidence/receipts/*/*.json"
+    },
+    "indexing": {
+      "index_files": [
+        "docs/README.md",
+        "docs/design/decisions.md",
+        "docs/design/algebra/README.md"
+      ],
+      "required_roots": [
+        "docs",
+        "crates/*/docs"
+      ],
+      "exclude_basenames": [
+        "README.md",
+        "TEMPLATE.md"
+      ],
+      "symlink_aliases": [
+        {
+          "link_path": "AGENTS.md",
+          "target_path": "docs/maintainers/agent-rules.md"
+        }
+      ]
+    },
+    "forbidden_patterns": {
+      "stale_pre_f1a_crates": [
+        "frost-collections-core",
+        "frost-collections-integer",
+        "frost-collections-concurrent",
+        "frost-collections-test-support"
+      ],
+      "dead_review_paths": [
+        "docs/reviews/"
+      ],
+      "scan_roots": [
+        "docs",
+        "crates/*/docs",
+        "openspec"
+      ],
+      "scan_root_files": [
+        "README.md",
+        "TOOLS.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md"
+      ],
+      "historical_allowlist_paths": [
+        "CHANGELOG.md",
+        "CRATES.md",
+        "docs/design/decisions.md",
+        "docs/design/crate-split-plan.md",
+        "docs/design/collection-algebra.md",
+        "docs/verification.md",
+        "docs/maintainers/benchmarks.md",
+        "docs/research/SOURCES.md",
+        "openspec/changes/unify-profiles-domains-intervals/proposal.md",
+        "openspec/changes/unify-profiles-domains-intervals/design.md",
+        "openspec/changes/unify-profiles-domains-intervals/tasks.md"
+      ],
+      "historical_allowlist_prefixes": [
+        "docs/research/reports/",
+        "docs/research/prompts/",
+        "openspec/changes/unify-profiles-domains-intervals/evidence/research/"
+      ],
+      "historical_allowlist_basenames": [
+        "CHANGELOG.md"
+      ]
+    }
+  }
 }

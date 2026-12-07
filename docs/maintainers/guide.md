@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-GUIDE
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Notes to maintainers
 
 Preserve the simple public story: one ordinary family, one frozen partner, and

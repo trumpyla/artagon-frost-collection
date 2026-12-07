@@ -1,6 +1,11 @@
 ---
 id: frost-research-report-rust-verification-strategy
-kind: report
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+research_artifact: report
 level: deep-dive
 research_status: curated
 implementation_status: mixed

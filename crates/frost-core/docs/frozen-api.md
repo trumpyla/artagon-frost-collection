@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-FROZEN-API
+kind: contract
+status: active
+owner_crate: frost-core
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frozen API guide
 
 Status: **editorial guide to implemented contracts**, inspected at source

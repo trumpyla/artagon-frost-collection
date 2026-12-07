@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-INTERVAL-DOMAIN
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: Value Domains, Intervals, Regions, and Algebra Synthesis
 
 **Change:** `@change:unify-profiles-domains-intervals`  

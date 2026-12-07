@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-INTEGER-SETS
+kind: contract
+status: active
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frozen integer profile
 
 `FrozenIntSet<K>` is an explicit integer-domain profile. The key type chooses a

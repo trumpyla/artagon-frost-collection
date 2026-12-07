@@ -572,16 +572,18 @@ specification and seed, so a name replays its input.
   `verification/archive/results/crate-split/`, are not build tooling. No recipe calls
   them, and they may use Python.
 
-`make check` runs formatting, links, Clippy, rustdoc, tests, examples,
-`catalog`, and `catalog-inventory`. `make verify` adds profiles, isolated
-features, integers, examples, and the package test. The
+`make check` runs formatting, `doc-links`, `doc-check`, Clippy, rustdoc, tests,
+examples, `zero-alloc`, `compile-fail-check`, `catalog`, and `catalog-inventory`. `make verify` adds profiles,
+isolated features, integers, temporal, examples, and the package test. The
 [testing standard](docs/maintainers/testing.md#6-gate-tiers-and-make-commands)
 assigns every target to the pull-request, nightly, or release tier, and
 [CONTRIBUTING.md](CONTRIBUTING.md#verification-scopes) lists each command.
 
-[.github/workflows/verification.yml](.github/workflows/verification.yml) runs
-these targets in CI. It has been validated locally with `actionlint`; this
-change does not claim that it has run on GitHub.
+[.github/workflows/ci.yml](.github/workflows/ci.yml) and
+[.github/workflows/verification.yml](.github/workflows/verification.yml) run
+these targets in CI (including `make doc-check` and full-ancestry
+`make receipt-check`). They have been validated locally with `actionlint`; this
+change does not claim that they have run on GitHub.
 
 ## 9. Change checklist
 

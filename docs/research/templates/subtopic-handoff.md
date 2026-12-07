@@ -5,9 +5,8 @@ level: not-applicable
 research_status: curated
 implementation_status: not-applicable
 source_validation: not-applicable
-input_files: [docs/reviews/supplied/frost-research-handoff.zip]
-input_members: [frost-research-handoff/templates/subtopic-handoff.md]
-input_sha256: [605767df09f7a631f7c27951c38054216e63de8ece55f9ca4d3f6c7fc65ece0f]
+input_files: []
+input_sha256: []
 origin_created_at: unknown
 imported_at: 2026-11-09
 repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca

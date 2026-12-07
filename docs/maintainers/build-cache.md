@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-BUILD-CACHE
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Build caching and build-time measurements
 
 Frost integrates [kache](https://github.com/kunobi-ninja/kache) (2.3.1 or

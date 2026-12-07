@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-AGENT-CLIS
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Agent CLI configuration
 
 This repository is worked on with several agent CLIs. One file holds the rules

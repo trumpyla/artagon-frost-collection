@@ -1,6 +1,11 @@
 ---
 id: frost-research-prompt-authorization-engine-integration
-kind: prompt
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+research_artifact: prompt
 level: deep-dive
 research_status: curated
 implementation_status: not-applicable

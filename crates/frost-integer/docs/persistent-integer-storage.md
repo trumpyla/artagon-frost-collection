@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-PERSISTENT-INTEGER-STORAGE
+kind: proposal
+status: partial
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Persistent integer storage: an adversarial design
 
 Status: **flat shared chunks are implemented; tree directories and a separate

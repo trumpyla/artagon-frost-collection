@@ -6,6 +6,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 
 CARGO ?= cargo
+GIT ?= git
 JQ ?= jq
 BATS ?= bats
 SHELLCHECK ?= shellcheck
@@ -68,6 +69,10 @@ ADAPTERS ?= frost-adapters
 INTEGER ?= frost-integer
 CONCURRENT ?= frost-concurrent
 PACKAGE_CHECK_DIR ?= target/package-check
+CHANGE ?= unify-profiles-domains-intervals
+PHASE ?=
+ROUND ?=
+FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 
@@ -114,7 +119,7 @@ else
   endif
 endif
 
-.PHONY: all build help check verify fmt fmt-check doc-links clippy docs test \
+.PHONY: all build help check verify fmt fmt-check doc-links doc-check receipt receipt-check clippy docs test \
 	test-examples zero-alloc compile-fail-check temporal profiles feature-isolation feature-forwarding features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
@@ -154,7 +159,7 @@ help:
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
 	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
-	  'make check        Formatting, links, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
+	  'make check        Formatting, links, doc-check, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
 	  'make verify       All host verification scopes (no Miri/proof solver)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
@@ -180,6 +185,10 @@ help:
 	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
 	  'make catalog-inventory Verify benchmark FROST_BENCH_LIST inventory (requires jq)' \
+	  'make doc-links    Check repository-local Markdown links and #anchor fragments' \
+	  'make doc-check    Validate docs/maintainers/rules.json authority, @spec refs, and indexes (requires jq)' \
+	  'make receipt      Write append-only frost-receipt/v1 JSON (PHASE=E<n> ROUND=R<n> RECEIPT_GATES_JSON=...)' \
+	  'make receipt-check Validate committed frost-receipt/v1 receipts and git ancestry (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
 	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd/kache status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
@@ -187,7 +196,7 @@ help:
 	  'make semantic-index Refresh the local ck semantic code index' \
 	  'make fmt|clean    Format Rust sources or remove Cargo build artifacts'
 
-check: fmt-check doc-links clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
+check: fmt-check doc-links doc-check clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
 
 # Independent prerequisites may run with -j; Cargo coordinates its build locks.
 verify: check profiles features integers temporal examples package
@@ -200,6 +209,16 @@ fmt-check:
 
 doc-links:
 	"$(SHELL)" scripts/check-doc-links.sh
+
+doc-check:
+	JQ="$(JQ)" "$(SHELL)" scripts/check-doc-meta.sh
+
+receipt:
+	JQ="$(JQ)" GIT="$(GIT)" PHASE="$(PHASE)" ROUND="$(ROUND)" CHANGE="$(CHANGE)" \
+	  "$(SHELL)" scripts/phase-receipt.sh write
+
+receipt-check:
+	JQ="$(JQ)" GIT="$(GIT)" "$(SHELL)" scripts/phase-receipt.sh check$(if $(strip $(FROST_RECEIPT_BASE_REF)), --base-ref "$(FROST_RECEIPT_BASE_REF)")
 
 clippy:
 	"$(CARGO)" clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -826,7 +845,7 @@ shell-check:
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.

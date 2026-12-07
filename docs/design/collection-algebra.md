@@ -1,3 +1,12 @@
+---
+id: FROST-DESIGN-COLLECTION-ALGEBRA
+kind: proposal
+status: proposed
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Collection algebra research integration
 
 Status: proposed contracts and implementation roadmap. No new collection family,

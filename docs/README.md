@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-INDEX
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frost documentation
 
 Start with the [crate README](../crates/frost-collections/README.md) for the rationale, semantic laws,
@@ -29,6 +38,7 @@ does not validate later changes.
 | [Borrowed integer expressions](../crates/frost-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
 | [Persistent integer storage](../crates/frost-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
 | [Integer roadmap](../crates/frost-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
+| [FrozenBox value domains](design/proposals/frozen-box.md) | Revision 8 `Domain` and interval proposal, superseded by the [2026-12-01 ADR](design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01) and `unify-profiles-domains-intervals` | Superseded |
 | [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Approved and executed (2026-11-14) |
 
 ## Formal models and domain-specific algebra

@@ -10,6 +10,12 @@ rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
 make check
 ```
 
+`make check` runs `doc-links` and `doc-check` (front matter, index coverage,
+stale-name scan, and `@spec:` validation) alongside Rust formatting, lints,
+rustdoc, tests, examples, and catalog checks. CI enforces both `make doc-check`
+and `make receipt-check` with full git ancestry; run `make receipt-check`
+locally when adding or updating phase receipts.
+
 Read [the design philosophy](docs/design/philosophy.md) before changing a public
 family or feature. Use [the maintainer guide](docs/maintainers/guide.md) to find
 the relevant implementation, invariants, and tests. [CRATES.md](CRATES.md)
@@ -48,7 +54,10 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make bench-profile` | Record an optimized benchmark (`BENCH=ordered_sets` default) with `samply` and `jq` ([benchmark guidance](docs/maintainers/benchmarks.md)) |
 | `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
 | `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
-| `make check` | Formatting, lints, docs, all-feature tests and examples, catalog and benchmark-inventory validation |
+| `make check` | Formatting, `doc-links`, `doc-check`, lints, rustdoc, all-feature tests and examples, catalog and benchmark-inventory validation |
+| `make doc-links` | Check relative Markdown links and anchors across active docs |
+| `make doc-check` | Validate `rules.json`, YAML front matter, index coverage, stale crate names, and `@spec:` references (runs in `make check` and CI) |
+| `make receipt-check` | Validate committed `frost-receipt/v1` phase receipts and git ancestry (runs in CI with full git history) |
 | `make verify` | Complete host checks, profiles, features, integers, examples, and package |
 | `make profiles` | Core-only, alloc-only, and default profiles |
 | `make features` | Each optional integration independently |

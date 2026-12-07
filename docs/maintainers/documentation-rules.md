@@ -1,8 +1,11 @@
 ---
 id: FROST-RULES-DOCUMENTATION
-status: maintainer-guidance
+kind: contract
+status: active
+owner_crate: workspace
+superseded_by: null
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-02
+updated: 2026-12-07
 implementation: unchanged
 ---
 
@@ -73,9 +76,29 @@ references, and label unverified mappings or newly authored replacements
 honestly. Never promote an illustrative snippet to a compiled API or a report
 into an accepted design.
 
+## Document front matter
+
+Every maintained Markdown document under `front_matter.enforce_roots` in
+[rules.json](rules.json) (`docs`, `crates/*/docs`, and
+`openspec/changes/*/evidence/research`; excluding `TEMPLATE.md` and
+`docs/research/templates/`) MUST open with a closed YAML front-matter block
+(`---` ... `---`) checked by `make doc-check` (`scripts/check-doc-meta.sh`).
+Top-level keys must be unique within each file, and required values must be
+unquoted plain scalars (no surrounding quotes or YAML escape sequences).
+
+| Key | Contract |
+| --- | --- |
+| `id` | Globally unique document ID across all enforced roots. Use uppercase `FROST-*` prefixes for new design, ADR, proposal, OpenSpec, crate, and maintainer documents; retain existing lowercase `frost-research-*` IDs under `docs/research/` unchanged. |
+| `kind` | One of `contract`, `adr`, `proposal`, `spec`, `research`, `guide`, or `archive` (`front_matter.kinds` in `rules.json`). |
+| `status` | One of `draft`, `proposed`, `active`, `partial`, `superseded`, or `historical` (`front_matter.statuses` in `rules.json`). Use `partial` when a document combines active binding rules or implemented behavior with either superseded rows or still-proposed work. |
+| `owner_crate` | `"workspace"` or one of the `Layout F1a` crate names listed in `front_matter.allowed_owner_crates` in `rules.json` (matching [CRATES.md](../../CRATES.md)). |
+| `superseded_by` | `null` unless superseded. When `status` is `superseded`, MUST be a non-null existing repository-root-relative file path (e.g. `docs/design/decisions.md`). When non-null on `partial`, must likewise resolve to an existing repository-root-relative file path. |
+| `updated` | ISO-8601 calendar date in `YYYY-MM-DD` format. |
+
 ## Review and validation
 
-Check local links/anchors, metadata, exact input hashes, naming drift, examples,
+Check local links/anchors (`make doc-links`), metadata (`make doc-check`),
+receipts (`make receipt-check`), exact input hashes, naming drift, examples,
 and scoped diff. Adversarial review must challenge quotient congruence, closure,
 partial-operation definedness, ownership, effects, overflow, source consistency,
 and counterexamples. State whether reviewers are independent; several passes by

@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-CONTRACT-SET-OPERATIONS
+kind: contract
+status: active
+owner_crate: frost-stored
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frozen set operations
 
 Implemented in Frost **0.4.0**, on **Rust 1.99.1, edition 2024**.

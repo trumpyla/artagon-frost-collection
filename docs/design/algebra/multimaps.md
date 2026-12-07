@@ -1,9 +1,10 @@
 ---
 id: FROST-ALG-MULTIMAPS
-status: proposed-contract
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
-implementation: unchanged
+kind: spec
+status: proposed
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
 ---
 
 # Multimap fibers and relation algebra

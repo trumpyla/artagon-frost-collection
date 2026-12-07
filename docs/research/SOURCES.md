@@ -1,3 +1,12 @@
+---
+id: frost-research-source-catalog
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Source catalog
 
 Every curated research document cites sources by the stable ids below. A

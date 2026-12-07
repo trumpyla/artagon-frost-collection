@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-EXOTIC-STRUCTURES
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: Additive Exotic Frozen Structures Architecture (`E5`–`E6`)
 
 **Change:** `@change:unify-profiles-domains-intervals`  

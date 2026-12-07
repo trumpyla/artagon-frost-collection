@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-VERIFICATION
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Verification scope and reproducible checks
 
 Frost uses executable finite models, property tests, native concurrency tests,

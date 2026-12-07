@@ -6,8 +6,9 @@ remain separate from `make check` and `make verify`.
 
 ## Division of labor
 
-- **Canonical documentation:** Plain Markdown in `docs/` and `crates/*/docs/`,
-  edited directly or through `hashline` and verified by `make doc-links`.
+- **Canonical documentation:** Plain Markdown in `docs/`, `crates/*/docs/`, and
+  `openspec/`, edited directly or through `hashline` and verified by
+  `make doc-links` and `make doc-check`.
 - **Documentation search (read-only):** `qmd` via a host-local `frost-docs`
   collection (`-c frost-docs`); never create a repository-local `.qmd/` index.
 - **Conceptual code search:** `ck` CLI (`make semantic-index`, `ck --sem`,

@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-GITHUB-WORKFLOW
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # GitHub intake and Beads
 
 GitHub issue forms collect public reports, proposals, and research or verification

@@ -1,3 +1,12 @@
+---
+id: FROST-DESIGN-ARCHITECTURE
+kind: contract
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Frost 0.4.0 architecture
 
 Frost separates collection semantics, mutation state, storage policy, and access

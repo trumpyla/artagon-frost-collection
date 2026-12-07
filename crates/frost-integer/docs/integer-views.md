@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-PROPOSAL-INTEGER-VIEWS
+kind: proposal
+status: proposed
+owner_crate: frost-integer
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Borrowed integer expressions
 
 Status: **proposed API and execution design; not implemented**. Reviewed on

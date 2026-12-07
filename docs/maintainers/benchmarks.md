@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-BENCHMARKS
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Benchmarking Frost
 
 Benchmarks are optimized executables with calibrated batches and retained raw

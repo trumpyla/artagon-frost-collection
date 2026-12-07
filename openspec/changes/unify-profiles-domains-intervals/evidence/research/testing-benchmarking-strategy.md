@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-TESTING-BENCHMARKING
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: Unified Testing, Verification & Benchmarking Strategy (`E0`–`E6`)
 
 **Change:** `@change:unify-profiles-domains-intervals`  

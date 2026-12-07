@@ -1,9 +1,10 @@
 ---
 id: FROST-CRATE-SPLIT-PLAN
-status: approved
-epic: frost-wlt
-updated: 2026-11-14
-supersedes: docs/design/proposals/crate-split.md
+kind: archive
+status: superseded
+owner_crate: workspace
+superseded_by: docs/design/decisions.md
+updated: 2026-12-07
 ---
 
 # Crate split: execution plan for `frost-wlt`

@@ -1263,6 +1263,67 @@ STUB
   [[ "$output" == *'kache: UNAVAILABLE (optional; install with: brew install artagon/aitools/kache)'* ]]
 }
 
+@test "doc-check, receipt, receipt-check, check, and help expose guardrail targets cleanly" {
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make doc-links'* ]]
+  [[ "$output" == *'make doc-check'* ]]
+  [[ "$output" == *'make receipt '* ]]
+  [[ "$output" == *'make receipt-check'* ]]
+  [[ "$output" == *'report ck/qmd/kache status'* ]]
+
+  # Verify check target depends on doc-check (H1).
+  run_make -n check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'scripts/check-doc-links.sh'* ]]
+  [[ "$output" == *'scripts/check-doc-meta.sh'* ]]
+
+  cat >"$frost_fixture/scripts/check-doc-meta.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'DOC_META JQ=%s\n' "${JQ:-}" >>"$FROST_TEST_LOG"
+STUB
+  cat >"$frost_fixture/scripts/phase-receipt.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'RECEIPT ARGS=<%s> JQ=%s GIT=%s PHASE=%s ROUND=%s CHANGE=%s\n' \
+  "$*" "${JQ:-}" "${GIT:-}" "${PHASE:-}" "${ROUND:-}" "${CHANGE:-}" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_fixture/scripts/check-doc-meta.sh" "$frost_fixture/scripts/phase-receipt.sh"
+
+  run_make doc-check JQ=/custom/jq
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'DOC_META JQ=/custom/jq'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt PHASE=E2 ROUND=R1 CHANGE=demo-change JQ=/custom/jq GIT=/custom/git
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<write> JQ=/custom/jq GIT=/custom/git PHASE=E2 ROUND=R1 CHANGE=demo-change'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt-check JQ=/custom/jq GIT=/custom/git FROST_RECEIPT_BASE_REF=
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<check> JQ=/custom/jq GIT=/custom/git'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make receipt-check JQ=/custom/jq GIT=/custom/git FROST_RECEIPT_BASE_REF=deadbee
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'RECEIPT ARGS=<check --base-ref deadbee> JQ=/custom/jq GIT=/custom/git'* ]]
+
+  local bats_stub="$BATS_TEST_TMPDIR/bats stub"
+  cat >"$bats_stub" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'BATS_STUB FROST_TEST_BATS=<%s> ARGS=<%s>\n' "${FROST_TEST_BATS:-}" "$*" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$bats_stub"
+
+  : >"$FROST_TEST_LOG"
+  run_make shell-test "BATS=$bats_stub"
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *"BATS_STUB FROST_TEST_BATS=<$bats_stub> ARGS=<verification/shell>"* ]]
+}
+
 @test "tools-check strictly parses ck --status-json top-level index_exists boolean without substring fallback" {
   local frost_sg="$BATS_TEST_TMPDIR/ast-grep stub"
   local ck_stub="$BATS_TEST_TMPDIR/ck stub"

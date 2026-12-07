@@ -23,6 +23,8 @@ Every file inside the 10 subdirectories below and `final-source-manifest.json` i
   `attachment-integration-2026-11-09/README.md`, `results/crate-split/README.md`,
   `build-cache/2026-11-29-facade/README.md`, and
   `build-cache/2026-11-29-catalog/README.md`.
+- `make doc-links` checks this index file (`verification/archive/README.md`) while
+  excluding verbatim archived subtrees under `verification/archive/*/`.
 
 ## Archived entries (path mapping)
 

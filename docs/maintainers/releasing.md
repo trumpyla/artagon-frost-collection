@@ -1,3 +1,12 @@
+---
+id: FROST-DOC-MAINTAINER-RELEASING
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Release procedure
 
 This revision prepares the workspace packages for release review; it does not

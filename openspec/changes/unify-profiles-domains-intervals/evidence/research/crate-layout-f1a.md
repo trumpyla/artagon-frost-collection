@@ -1,3 +1,12 @@
+---
+id: FROST-OPENSPEC-RESEARCH-CRATE-LAYOUT-F1A
+kind: research
+status: active
+owner_crate: workspace
+superseded_by: null
+updated: 2026-12-07
+---
+
 # Promoted Research: `Layout F1a` 12-Crate Uniform Workspace Architecture
 
 **Change:** `@change:unify-profiles-domains-intervals`  
