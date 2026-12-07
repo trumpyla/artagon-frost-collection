@@ -159,7 +159,7 @@ Even a representative-preserving rewrite can change traversal order. For
 `A intersection (B union C)` gives `[x,y]`; distributing it into
 `(A intersection B) union (A intersection C)` gives `[y,x]`.
 
-The [finite semantics oracle](../../../verification/set-algebra/README.md) checks
+The [finite semantics oracle](../../../verification/archive/set-algebra/README.md) checks
 these distinctions independently of the production implementation. The examples
 are design counterexamples, not claims that current binary kernels are wrong.
 
@@ -786,7 +786,7 @@ bug reports were rerun in this pass.
 - **S8:** [IndexSet documentation](https://docs.rs/indexmap/2.14.0/indexmap/set/struct.IndexSet.html), 2.14.0, and the [Frost indexmap adapter](../../frost-adapters/src/indexmap.rs): order and query contracts. The [hashbrown adapter](../../frost-adapters/src/hashbrown.rs) records its separate Equivalent relation.
 - **S9:** [Rust Reference: implementation coherence](https://doc.rust-lang.org/reference/items/implementations.html#trait-implementation-coherence): overlapping implementations are rejected.
 - **S10:** [fst set OpBuilder](https://docs.rs/fst/latest/fst/set/struct.OpBuilder.html), 0.4.7: multi-input lexicographic stream algebra.
-- **S11:** [Finite representative model](../../../verification/set-algebra/README.md): reproduced semantic counterexamples, scope, and raw results.
+- **S11:** [Finite representative model](../../../verification/archive/set-algebra/README.md): reproduced semantic counterexamples, scope, and raw results.
 
 The supplied report and previous audits retain their historical findings. This
 design adopts their separation of queries, materialization, and sharing, while

@@ -64,8 +64,8 @@ each round's compiler store and state along with the evidence. Failed samples
 also keep partial Cargo outputs. After the private daemon exits, remove an
 individual report directory to reclaim its space. The November catalog run
 used 84 MiB for two rounds. See the
-[facade measurements](../../verification/build-cache/2026-11-29-facade/README.md)
-and [catalog measurements](../../verification/build-cache/2026-11-29-catalog/README.md).
+[facade measurements](../../verification/archive/build-cache/2026-11-29-facade/README.md)
+and [catalog measurements](../../verification/archive/build-cache/2026-11-29-catalog/README.md).
 
 The host may already select kache in Cargo configuration. The plain control
 explicitly disables both compiler wrappers. A second ordinary Cargo build in

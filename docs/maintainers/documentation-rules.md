@@ -63,11 +63,15 @@ criteria; a child report links back and feeds decisions into its parent.
 
 Register curated derivatives, sources, versions, retrieval dates, conflicts,
 and missing artifacts in `docs/research/README.md` and `docs/research/SOURCES.md`
-(archive raw supplied attachments outside the active corpus or rely on git
-history). No opaque chat citations or session-local URLs in active guidance.
-Use portable primary references, and label unverified mappings or newly authored
-replacements honestly. Never promote an illustrative snippet to a compiled API
-or a report into an accepted design.
+(keep archived historical verification runs verbatim under
+`verification/archive/` per amended `CR-LAYOUT-8`,
+indexed in [verification/archive/README.md](../../verification/archive/README.md),
+and archive raw supplied
+attachments outside the active corpus or rely on git history). No opaque chat
+citations or session-local URLs in active guidance. Use portable primary
+references, and label unverified mappings or newly authored replacements
+honestly. Never promote an illustrative snippet to a compiled API or a report
+into an accepted design.
 
 ## Review and validation
 

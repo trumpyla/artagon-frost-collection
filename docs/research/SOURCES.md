@@ -87,8 +87,8 @@ to the current `crates/...` paths.
 | `SRC-FROST-DOC-VERIFICATION` | [`docs/verification.md`](../verification.md) | Make targets, finite models, snapshot retry model, Miri, embedded, Loom, Kani scope and limits. |
 | `SRC-FROST-DOC-LAZY-VIEWS-SOURCE-AUDIT` | `docs/reviews/lazy-views-source-audit.md` (archived in git history) | Earlier versioned checks of Rust `BTreeSet`, `fst` heap structure (F2), Lucene, Tantivy; the deduction that documented linear complexity is not independence from fan-in. |
 | `SRC-FROST-DOC-GENERIC-REVIEW` | `docs/reviews/generic-set-algebra-review.md` (archived in git history) | Findings on universal bounds, FST references, dyn compatibility, n-ary probes; executed baseline; existing executable contracts by test name. |
-| `SRC-FROST-VERIFICATION-SET-ALGEBRA` | [`verification/set-algebra/README.md`](../../verification/set-algebra/README.md) | Independent finite oracle reproducing representative and order counterexamples. |
-| `SRC-FROST-ATTACHMENT-RECORD` | [`verification/attachment-integration-2026-11-09/README.md`](../../verification/attachment-integration-2026-11-09/README.md) | Byte-exact preservation of Frost1/Frost2 and the checks executed on that earlier checkout. |
+| `SRC-FROST-VERIFICATION-SET-ALGEBRA` | [`verification/archive/set-algebra/README.md`](../../verification/archive/set-algebra/README.md) | Independent finite oracle reproducing representative and order counterexamples. |
+| `SRC-FROST-ATTACHMENT-RECORD` | [`verification/archive/attachment-integration-2026-11-09/README.md`](../../verification/archive/attachment-integration-2026-11-09/README.md) | Byte-exact preservation of Frost1/Frost2 and the checks executed on that earlier checkout. |
 
 ## Bibliography supplied by the inputs (not verified here)
 

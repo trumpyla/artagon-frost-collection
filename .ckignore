@@ -85,16 +85,7 @@ Cargo.lock
 *.profdata
 
 # Recorded verification runs and historical evidence
-verification/results/
-verification/revision2-integration/
-verification/int-set/
-verification/integer-output/
-verification/integer-optimizations/
-verification/integer-views/
-verification/set-algebra/
-verification/build-cache/
+verification/archive/
 verification/coverage/
-verification/comparisons/
 verification/crate-standards-validation/
-verification/attachment-integration-2026-11-09/
-verification/history/
+verification/integer-optimizations/

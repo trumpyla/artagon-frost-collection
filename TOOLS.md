@@ -56,7 +56,7 @@ files. For historical evidence, name the path and bypass search ignores
 explicitly:
 
 ```sh
-rtk rg --no-ignore -n 'rustc' verification/results/environment.json
+rtk rg --no-ignore -n 'rustc' verification/archive/results/environment.json
 ```
 
 Do not use `target/`, archived source, or benchmark snapshots as evidence of
@@ -138,7 +138,9 @@ claiming indexed execution.
 `ck` provides semantic and hybrid code search over the live repository tree.
 [.gitignore](.gitignore) excludes `.ck/`; [.ckignore](.ckignore) extends
 `ck --print-default-ckignore` to skip `target/`, `.frost-kache/`, `.tgrep/`,
-`.beads/`, `scratch/`, and recorded evidence under `verification/`.
+`.beads/`, `scratch/`, and recorded evidence under `verification/archive/`
+(along with `verification/coverage/`, `verification/crate-standards-validation/`,
+and `verification/integer-optimizations/`).
 
 ```sh
 ck --version
@@ -187,7 +189,11 @@ collections:
       - .ntm/**
       - patches/**
       - scratch/**
-      - verification/**
+      - verification/archive/**
+      - verification/ast-grep/**
+      - verification/crate-standards-validation/**
+      - verification/integer-optimizations/**
+      - verification/shell/**
     context:
       /: Frost Rust collections repository documentation, architecture, design decisions, and crate contracts.
       docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, and ADRs.

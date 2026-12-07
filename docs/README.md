@@ -82,11 +82,12 @@ supplied attachments are archived in git history.
 
 | Document | Purpose | Status |
 | --- | --- | --- |
+| [Verification archive index](../verification/archive/README.md) | Index of the 10 verbatim `R100` archived historical verification directories (`CR-LAYOUT-8`) | Archive index |
 | [Standards implementation evidence](../verification/crate-standards-validation/README.md) | Same-scope coverage before and after the standards change, local gate results, and adoption limits | Dated record |
-| [GitHub import and Make checks](../verification/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
-| [Attachment integration](../verification/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
-| [Expression bounds model](../verification/integer-views/README.md) | Executed finite mathematics checks; no production views implementation | Dated record |
-| [Generic algebra model](../verification/set-algebra/README.md) | Reproduced representative/order counterexamples; no production view implementation | Dated record |
+| [GitHub import and Make checks](../verification/archive/revision2-integration/github-import-ci/README.md) | Later PR checkout and build-tool adaptation, recorded separately from original integration evidence | Dated record |
+| [Attachment integration](../verification/archive/attachment-integration-2026-11-09/README.md) | Input digests, conflict resolutions, and checks run on that checkout | Dated record |
+| [Expression bounds model](../verification/archive/integer-views/README.md) | Executed finite mathematics checks; no production views implementation | Dated record |
+| [Generic algebra model](../verification/archive/set-algebra/README.md) | Reproduced representative/order counterexamples; no production view implementation | Dated record |
 
 ## Maintenance
 

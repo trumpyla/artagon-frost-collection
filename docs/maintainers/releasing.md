@@ -59,9 +59,9 @@ benchmark/test archive.
 
 Record each executed gate with its command, exit status, meaningful case count,
 log location, and known limits. Earlier revision-2 script-run evidence lives
-under `verification/revision2-integration/` (its standalone narrative report
+under `verification/archive/revision2-integration/` (its standalone narrative report
 is archived in git history), while the
-[GitHub import and Make checks](../../verification/revision2-integration/github-import-ci/README.md)
+[GitHub import and Make checks](../../verification/archive/revision2-integration/github-import-ci/README.md)
 describe the later PR checkout. Preserve those scopes when adding release
 evidence. Do not overwrite historical evidence or relabel earlier numbers as
 fresh results. Store the source fingerprint alongside benchmark and test output

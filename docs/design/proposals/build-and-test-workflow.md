@@ -47,7 +47,7 @@ wrappers. These timings isolate target selection, before the changes to core
 test dependencies below. Hyperfine 2.0.0 ran each comparison in baseline, candidate,
 candidate, baseline order. The OS scheduled the processes. Each build block
 had one sample and each test block had three. See the
-[individual wall times](../../../verification/comparisons/cargo-target-selection.csv).
+[individual wall times](../../../verification/archive/comparisons/cargo-target-selection.csv).
 
 ## Build cache
 
@@ -65,8 +65,8 @@ on arm64 macOS. Both cold fills added time and both warm restores saved time.
 
 Reproduction and per-round data are in the
 [build cache guide](../../maintainers/build-cache.md),
-[facade results](../../../verification/build-cache/2026-11-29-facade/README.md),
-and [catalog results](../../../verification/build-cache/2026-11-29-catalog/README.md).
+[facade results](../../../verification/archive/build-cache/2026-11-29-facade/README.md),
+and [catalog results](../../../verification/archive/build-cache/2026-11-29-catalog/README.md).
 
 ## Test metadata and inputs
 

@@ -161,7 +161,7 @@ No optimizer may infer that membership-equivalent rewrites preserve the full
 result. Representative provenance, traversal order, resolver calls, and panic
 behavior are observable. A callback's `Fn` bound does not prove that it is
 pure, and a semantic law does not prove that an arbitrary callback obeys it.
-The existing [set-algebra counterexamples](../../verification/set-algebra/README.md)
+The existing [set-algebra counterexamples](../../verification/archive/set-algebra/README.md)
 (and the archived generic set-algebra review in git history) remain constraints
 on reassociation and cancellation. Multi-source joins also
 need an explicit compatibility contract for key equivalence and ordering.

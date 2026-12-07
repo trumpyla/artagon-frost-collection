@@ -134,5 +134,5 @@ platforms, and release policy. No publishing identity is assumed by this source
 bundle. Follow [the release procedure](releasing.md) and record fresh release
 validation from actual gate output rather than copying an earlier release's
 test count. Keep the
-[GitHub import and Make checks](../../verification/revision2-integration/github-import-ci/README.md)
+[GitHub import and Make checks](../../verification/archive/revision2-integration/github-import-ci/README.md)
 distinct from earlier historical evidence.

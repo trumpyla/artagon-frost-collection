@@ -257,7 +257,7 @@ models, finite exhaustive checks, and isolated proof harnesses remain available.
 [Verification scope](../../docs/verification.md) and
 [testing standard](../../docs/maintainers/testing.md) distinguish executed gates
 from remaining release requirements;
-[GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md)
+[GitHub import checks](../../verification/archive/revision2-integration/github-import-ci/README.md)
 record the subsequent Make and CI adaptation. Earlier revision-2 integration
 review, validation, and benchmark reports are archived in git history as
 historical evidence.
@@ -279,7 +279,7 @@ historical evidence.
 | Examples | [examples/](examples/) | Executable scenarios run as tests | Implemented; see feature requirements |
 | Verification | [Verification scope](../../docs/verification.md), [testing standard](../../docs/maintainers/testing.md), [benchmark method](../../docs/maintainers/benchmarks.md) | Model assumptions, bounds, gate tiers, and measurement rules | Current guidance |
 | Standards | [Crate standard](../../CRATES.md), [crate split plan](../../docs/design/crate-split-plan.md) | Package layout, dependency placement, API obligations, coverage accounting, test and benchmark metadata; executed split | Current standard; split executed |
-| Evidence | [Standards evidence](../../verification/crate-standards-validation/README.md), [GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md) | Executed check records (historical review/validation prose archived in git history) | Verification evidence |
+| Evidence | [Standards evidence](../../verification/crate-standards-validation/README.md), [GitHub import checks](../../verification/archive/revision2-integration/github-import-ci/README.md) | Executed check records (historical review/validation prose archived in git history) | Verification evidence |
 | Contributing | [Contributor guide](../../CONTRIBUTING.md), [maintainer guide](../../docs/maintainers/guide.md), [release procedure](../../docs/maintainers/releasing.md) | How to change, verify, and release | Current process |
 
 Reading paths:
@@ -798,7 +798,7 @@ See [the documentation index](../../docs/README.md),
 through the [AGENTS.md](../../AGENTS.md) entry point, record the
 same invariants and verification expectations for automated changes, and
 [CRATES.md](../../CRATES.md) defines the layout, coverage, and metadata standard.
-[GitHub import checks](../../verification/revision2-integration/github-import-ci/README.md)
+[GitHub import checks](../../verification/archive/revision2-integration/github-import-ci/README.md)
 record the PR checkout and Make workflow; historical revision-2 integration
 validation records are archived in git history.
 [Verification scope](../../docs/verification.md) states model assumptions and bounds.
