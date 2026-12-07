@@ -29,7 +29,7 @@ later changes.
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
 | [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
-| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0016`): why the architecture was selected, and later integration decisions | Current |
+| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0018`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
@@ -54,9 +54,9 @@ in [openspec/config.yaml](../openspec/config.yaml) and
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [General set algebra](design/proposals/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal |
+| [General set algebra](design/proposals/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal (deferred post-E4, `ADR-0017`) |
 | [Collection algebra](design/collection-algebra.md) | Maps, sequences, bags, multimaps, bimaps, and prefix indexes; [naming dispositions](design/collection-algebra.md#naming-dispositions) and corrections | Proposal |
-| [Borrowed integer expressions](design/proposals/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
+| [Borrowed integer expressions](design/proposals/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal (deferred post-E4, `ADR-0017`) |
 | [Persistent integer storage](design/proposals/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Partial (chunks current; tree/family proposal) |
 | [Integer roadmap](design/proposals/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
 | [FrozenBox value domains](design/proposals/frozen-box.md) | Revision 8 `Domain` and interval proposal, superseded by the [2026-12-01 ADR](design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01) and `unify-profiles-domains-intervals` | Superseded |
@@ -130,7 +130,7 @@ supplied attachments are archived in git history.
 | [Maintainer guide](maintainers/guide.md) | Code map, invariants, and change-specific checks | Current |
 | [Benchmarks](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
 | [Build caching](maintainers/build-cache.md) | Optional `kache` integration across Make/worktree builds and Hyperfine rebuild measurements | Current |
-| [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, and profiling decisions | For review |
+| [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, profiling, and `ADR-0018` workflow dispositions | Partial (local targets current; decisions in `ADR-0018`) |
 | [Verification](verification.md) | Executable models, proof bounds, and limitations | Current |
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
 | [Agent testing routing](maintainers/agent-testing.md) | Routes test, benchmark, and slowdown tasks to rules and skills | Current |

@@ -9,7 +9,11 @@ updated: 2026-12-07
 
 # Set algebra across all Frost set families
 
-Status: **design proposal, not an implemented API**. Review date: **2026-11-08,
+Status: **design proposal, not an implemented API** (deferred `2026-12-07` under
+[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) to post-`E4`
+backlog epic `frost-6am`; `T21`/`T22` preserve non-blocking capability and
+Option A profile compatibility without implementing `SetView`, `SetSource`,
+`PreparedSetExpr`, or consuming set algebra). Review date: **2026-11-08,
 America/New_York**. Target remains **Rust 1.99.1, edition 2024**.
 
 This iteration broadens the scope from integer expressions to all supported set

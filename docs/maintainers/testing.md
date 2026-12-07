@@ -38,10 +38,70 @@ stay separate from verification harnesses:
 | `crates/frost-{buf,domain,stored,adapters}/verification/kani` | Standalone `[workspace]` packages proving `#![forbid(unsafe_code)]` bounded harnesses over `frost-buf`, `frost-domain`, `frost-stored`, and `frost-adapters` | Isolated `Cargo.lock` files; native helper smoke runs in `make bounded` |
 | `crates/frost-core/verification/verus` | Spec-level algebra proofs over `vstd` types (not a Cargo package; does not link to Frost) | Pinned `VERUS_VERSION`; runs via `make verus` |
 | `crates/frost-integer/fuzz` | Standalone `[workspace]` (`cargo-fuzz` / `libfuzzer-sys 0.4.13`) with shared differential oracles in [`crates/frost-integer/fuzz/src/lib.rs`](../../crates/frost-integer/fuzz/src/lib.rs) | Isolated `Cargo.lock`; native corpus replay runs in `make fuzz-check` |
-| `crates/frost-collections/verification/{domain,int-key}-downstream` | Standalone downstream crates testing `frost::domain` macro hygiene/seals and `IntKey`/`WordCodec` coherence and compile-fail domain separation | Isolated `Cargo.lock` files; run in `make integers` / `make doctest-codes` |
+| `crates/frost-collections/verification/{domain,int-key}-downstream` | Standalone downstream crates testing `frost::domain` macro hygiene/seals and `IntKey`/`WordCodec` coherence and compile-fail domain separation | Isolated `Cargo.lock` files; run in `make integers` / `make compile-fail-check` / `make doctest-codes` |
+| [`scripts/check-compile-fail.sh`](../../scripts/check-compile-fail.sh) | Workspace-owned structured `rustc` JSON compile-fail probe grader (exact Cargo target, normalized relative path, error code, `//^ TARGET(<probe>)` outermost primary span, wrong-span decoy checks, `dep-info` source inventory across `src/**/*.rs`, and `build.rs` `forbid(unexpected_cfgs)` anti-vacuity gates; [ADR-0018](../design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)), covered by [`verification/shell/compile-fail-check.bats`](../../verification/shell/compile-fail-check.bats) and [`verification/shell/check-compile-fail.bats`](../../verification/shell/check-compile-fail.bats) | Runs via `make compile-fail-check` (in `make check`) and `make doctest-codes`; requires `cargo` and `jq` |
 | `verification/coverage` | Source-coverage policy ([`coverage-policy.json`](../../verification/coverage/coverage-policy.json)) and denominator documentation ([`README.md`](../../verification/coverage/README.md)) | Executed via `cargo-llvm-cov` (`make coverage`, `make coverage-gate`) |
 | `verification/mutation` | Mutation policy and survivor triage ledger ([`survivor-triage.json`](../../verification/mutation/survivor-triage.json), [`README.md`](../../verification/mutation/README.md)) | Executed via `cargo-mutants` and [`.config/mutants.toml`](../../.config/mutants.toml) (`make mutants`) |
 | `verification/catalog` | Structural test/proof metadata, contract references, and live benchmark inventory checks across the [root catalog](../../verification/metadata/catalog.json), per-package `<package>/verification/metadata/catalog.json` files, and the four per-package `bench-inventory.json` files ([stored](../../crates/frost-stored/verification/metadata/bench-inventory.json), [facade](../../crates/frost-collections/verification/metadata/bench-inventory.json), [integer](../../crates/frost-integer/verification/metadata/bench-inventory.json), [concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json)); semantic obligation coverage remains unmeasured | Executed via `make catalog` and `make catalog-inventory` |
+
+### Compile-fail probe grader inventory and contract
+
+[`scripts/check-compile-fail.sh`](../../scripts/check-compile-fail.sh) is
+workspace-owned verification tooling (Bash 3.2+, `LC_ALL=C`, `set -euo pipefail`,
+requiring only `cargo` and `jq`, zero Python; governed by
+[ADR-0018](../design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
+It gates `make compile-fail-check` (part of `make check`) and `make doctest-codes`.
+
+- **Downstream inventory and catalog boundary:** Exercises the isolated
+  downstream crates `crates/frost-collections/verification/domain-downstream`
+  (`frost_domain_downstream`: 28 unique probes across `no-default`/`all` plus 1
+  fail-closed wrong-span decoy `decoy_wrong_span_e0277`) and
+  `crates/frost-collections/verification/int-key-downstream`
+  (`frost_int_downstream`: 6 probes on `default`) — 60 scheduled compile-fail
+  probe runs across 34 unique probes, 3 positive sibling test runs, 1 wrong-span
+  decoy rejection, 2 live empty-allowlist `unexpected_cfgs` anti-vacuity gates,
+  and 2 compiler `dep-info` source-inventory checks. Positive sibling `#[test]`
+  cases live in [`crates/frost-collections/verification/metadata/catalog.json`](../../crates/frost-collections/verification/metadata/catalog.json)
+  via `isolated[]`, while `scripts/check-compile-fail.sh` and the downstream
+  `build.rs` + `[lints.rust] unexpected_cfgs = "forbid"` hooks own negative
+  compile-fail probe completeness outside `CR-META-4` `syn` discovery.
+- **Structured JSON grader and CLI exit contract:** Exposes `--grade-json`,
+  `--grade-decoy-json`, `--check-unexpected-cfgs-json`,
+  `--check-source-inventory`, and `--validate-probe-name`, plus default
+  full-schedule execution (`scripts/check-compile-fail.sh [project-root]`).
+  Subcommands return `0` on pass (empty stdout), `1` on clean grading, gate, or
+  inventory mismatch (empty stdout, stderr diagnostic), and `2` on usage,
+  probe-name validation, source/marker, JSON parse, I/O, or `jq` tool errors
+  (empty stdout, stderr diagnostic). Default full-schedule mode exits `0` on
+  success and non-zero otherwise, propagating raw non-zero `cargo` exit codes
+  (such as `42`, `101`, or `127`) from `dep-info` or positive-sibling runs.
+  Grading enforces exact Cargo `target.name`, normalized relative file path
+  (`\` to `/`), expected error code (or `null` for `compile_error!`), outermost
+  primary span line (`//^ TARGET(<probe>)` inline on the target line, or a
+  standalone `//^ TARGET(<probe>)` line marking the line above it, walking
+  `.expansion.span` to callsite), offending needle text in top-level message,
+  primary-message span labels, and direct `children[].message` entries (not
+  child span labels or grandchildren), optional forbidden substring vetoes
+  across recursive `diag_text` (e.g. `recursion limit`), unconditional
+  recursive `unexpected_cfgs` vetoes, fail-closed decoy rejection
+  (`//^ ACTUAL(<probe>)` matches and `//^ TARGET(<probe>)` cleanly fails),
+  compiler `dep-info` source inventory across `src/**/*.rs` (`find` runs
+  without `-L`, so symlinked directories under `src/` are not traversed), and
+  test-profile `--emit=metadata` `unexpected_cfgs` checks.
+- **Maintenance contract and Bats coverage:** Any addition, removal, or rename
+  of a compile-fail probe or downstream `src/**/*.rs` file must update
+  `schedule_probe` in `scripts/check-compile-fail.sh`, keep
+  `domain-downstream/build.rs` and `int-key-downstream/build.rs` identical,
+  keep the cargo stubs in
+  [`verification/shell/compile-fail-check.bats`](../../verification/shell/compile-fail-check.bats)
+  and [`verification/shell/check-compile-fail.bats`](../../verification/shell/check-compile-fail.bats)
+  synchronized, keep positive sibling catalog records valid, and pass both
+  `make compile-fail-check` and `make shell-check`. CI
+  (`.github/workflows/ci.yml` `shell-tooling`) runs both Bats suites via
+  `make shell-check` on `ubuntu-latest` (Bash 5.x) only; Bash 3.2 compatibility
+  is verified manually on macOS via `make SHELL=/bin/bash shell-check` (note
+  that the committed `E1` `R7` receipt `de99ee4.json` predates
+  `check-compile-fail.bats`).
 
 ## 2. Public API semantic obligations beyond percentages
 
@@ -199,6 +259,6 @@ Mutation testing runs via `make mutants` using
 
 | Tier | When to run | Make targets / workflows | Tooling failure policy |
 | --- | --- | --- | --- |
-| **Tier 1: PR / pre-review gate** | Every code or doc change before review; every pull request | `make check`, `make nextest`, `make fuzz-check`, `make coverage-gate` (use `make test-group-list` / `make test-group` for focused catalog development runs; CI runs [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) and [`.github/workflows/verification.yml`](../../.github/workflows/verification.yml)) | Missing required tools (`cargo`, `jq`, `cargo-nextest`, `cargo-llvm-cov` in coverage job) fail the command with a non-zero exit code. |
+| **Tier 1: PR / pre-review gate** | Every code or doc change before review; every pull request | `make check` (includes `compile-fail-check` via `scripts/check-compile-fail.sh`), `make shell-check` (runs `compile-fail-check.bats` and `check-compile-fail.bats` alongside shell lint/format checks), `make nextest`, `make fuzz-check`, `make coverage-gate` (use `make test-group-list` / `make test-group` for focused catalog development runs; CI runs [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) and [`.github/workflows/verification.yml`](../../.github/workflows/verification.yml)) | Missing required tools (`cargo`, `jq`, `cargo-nextest`, `cargo-llvm-cov` in coverage job) fail the command with a non-zero exit code. |
 | **Tier 2: Nightly / deep exploration** | Scheduled nightly CI or after touching set kernels, adaptive promotion, or integer storage | `make coverage-branch`, `make fuzz-smoke`, `PROPTEST_CASES=1024 make test`, `make bounded`, `make loom`, `make mutants`, `make miri` (includes `make doctest-codes` and `make miri-survey`; not on push or pull request) | Each optional Make target checks its tool version first (`"$(CARGO)" <tool> --version` or `"$(VERUS)" --version`) and exits non-zero if absent—never faking a skip or pass. |
 | **Tier 3: Release candidate gate** | Before tagging or completing a milestone ([`releasing.md`](releasing.md)) | `make verify`, `make embedded`, `make doctest-codes`, `make miri`, `make bounded`, `make loom`, `make coverage-gate`, `make fuzz-smoke`, `make shell-check`, `make tools-check`, `make verus`, and `make kani` ([`.github/workflows/proofs.yml`](../../.github/workflows/proofs.yml)) | Any unrun or blocked gate (such as `make kani`, where Kani 0.68.0 compiles Rust 1.99.1 edition 2024 but two harnesses exhaust host memory/time under open issue `frost-k4n`, or `make verus` when the pinned Verus binary is absent under open issue `frost-v3s`) must be recorded as an open gate, never a pass. |

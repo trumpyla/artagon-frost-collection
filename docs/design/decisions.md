@@ -17,7 +17,9 @@ this index and an ADR file disagree, the canonical ADR file under
 [the ADR template](adr/TEMPLATE.md). Workspace package layout and rules are
 governed by [CRATES.md](../../CRATES.md) and the latest active ADRs
 ([ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md),
-[ADR-0016](adr/0016-verification-archive-and-doc-guardrails.md)). Every
+[ADR-0016](adr/0016-verification-archive-and-doc-guardrails.md),
+[ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md),
+[ADR-0018](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)). Every
 historical section heading below is preserved verbatim so existing anchor links
 and verification catalog references remain valid.
 
@@ -39,6 +41,8 @@ and verification catalog references remain valid.
 | `ADR-0014` | 2026-11-16 | `partial` | `workspace` | [Interval package and project direction](adr/0014-interval-package-and-project-direction.md) (package/facade rows superseded by `ADR-0015`) |
 | `ADR-0015` | 2026-12-01 | `active` | `workspace` | [Unified Option A profiles, Layout F1a, and interval architecture](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md) |
 | `ADR-0016` | 2026-12-07 | `active` | `workspace` | [Verification archive consolidation and documentation guardrails](adr/0016-verification-archive-and-doc-guardrails.md) |
+| `ADR-0017` | 2026-12-07 | `active` | `workspace` | [Pre-E2 proposal scope and GAT map join ownership](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) |
+| `ADR-0018` | 2026-12-07 | `active` | `workspace` | [Build-and-test workflow dispositions and compile-fail probe inventory](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md) |
 
 ## Selected design: Frost 0.3.0
 
@@ -176,3 +180,13 @@ Decision date: 2026-12-01 (amended 2026-12-02). Canonical record:
 
 Decision date: 2026-12-07. Canonical record:
 [ADR-0016](adr/0016-verification-archive-and-doc-guardrails.md).
+
+## Pre-E2 proposal scope and GAT map join ownership, 2026-12-07
+
+Decision date: 2026-12-07. Canonical record:
+[ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md).
+
+## Build-and-test workflow dispositions and compile-fail inventory, 2026-12-07
+
+Decision date: 2026-12-07. Canonical record:
+[ADR-0018](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md).

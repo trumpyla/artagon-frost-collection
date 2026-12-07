@@ -9,7 +9,13 @@ updated: 2026-12-07
 
 # Borrowed integer expressions
 
-Status: **proposed API and execution design; not implemented**. Reviewed on
+Status: **proposed API and execution design; not implemented** (deferred
+`2026-12-07` under
+[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) to post-`E4`
+backlog epic `frost-6am`; `E3` (`T31`–`T34`, specifically `frost-integer`
+`T31`–`T33`) remains focused on the `Encoded` profile, roaring, and ranked
+storage without implementing `IntSetExpr<'a, K>`, `IntSetCardinalityBounds`,
+`count_wide`, or cursor/window execution). Reviewed on
 2026-11-09 against the corrected integer profile. The existing eager methods
 and the [integer-set contract](../../../crates/frost-integer/docs/integer-sets.md) remain unchanged. The historical
 lazy-views adversarial research review, source audit, and performance audit

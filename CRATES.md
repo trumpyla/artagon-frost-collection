@@ -161,6 +161,7 @@ repository-wide changes, and everything from before the packages existed.
 | Test and benchmark metadata | `<package>/verification/metadata/` (section 6) | Live only in comments or test names |
 | Formal models | `<package>/tests/formal_models/` (CR-LAYOUT-10) | Import production code into a reference definition, or run outside the Make gates |
 | Package design documents | `<package>/docs/` | Duplicate a repository-wide decision instead of linking it |
+| Compile-fail probe grading | [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh) (`make compile-fail-check`) + `crates/frost-collections/verification/{domain,int-key}-downstream` | Rely on unchecked `compile_fail` doctests alone or bypass `build.rs` `forbid(unexpected_cfgs)` / `dep-info` inventory |
 | Orchestration | Root `Makefile` | Hide failures, skip missing tools, or require Python |
 
 - **CR-BOUND-1.** The shared support package, `frost-test-support`,
@@ -312,7 +313,7 @@ gives the detailed test requirements for each.
 | Contract mapping | Each obligation names its documented contract (rustdoc, design document, or implementation-contracts rule) and the tests that check it |
 | Positive behavior | Results compared with an independent oracle: a standard-library collection, a finite model, or fixed expected values |
 | Negative behavior | Rejection, error, and returned-input paths; strict constructors return the rejected item |
-| Compile-fail | Forbidden mutation, capability, lifetime, and payload uses, as `compile_fail` doctests with error codes where stable |
+| Compile-fail | Forbidden mutation, capability, lifetime, and payload uses, as `compile_fail` doctests with error codes where stable (`make doctest-codes`) and structured JSON downstream probes graded by [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh) (`make compile-fail-check`) |
 | Representative identity | Keys whose equality ignores metadata, showing first key, last map value, and left representative |
 | Ownership and panic | Non-`Clone` and non-`Default` elements, drop counts, panicking user callbacks, partial iteration, `size_hint`, fusion |
 | Feature and target | The obligation is exercised in every profile where the item exists, plus the relevant embedded build |
@@ -497,6 +498,13 @@ specification and seed, so a name replays its input.
   source with `syn` and Cargo metadata. It does not expand macros, enumerate
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
+  Positive sibling `#[test]` items in
+  `crates/frost-collections/verification/{domain,int-key}-downstream` are
+  registered via `isolated[]` in
+  [`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json),
+  while negative compile-fail probes are inventoried and compiler-enforced by
+  [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
+  ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Counts are not coverage. On this checkout `check` reports 519
   discovered structural test and proof declarations and 542 case records (106
   `curated`, 436 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
@@ -532,6 +540,7 @@ specification and seed, so a name replays its input.
 | Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
 | Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
 | Catalog | `make catalog`, `make catalog-inventory` | Structural registration and metadata validity (section 6) |
+| Compile-fail probe grader ([`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)) | `make compile-fail-check` (in `make check`), `make doctest-codes`; shell behavior tested by [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats) and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats) (`make shell-check`) | Exact Cargo target, normalized relative path, error code, outermost primary span, diagnostic text, forbidden-substring and `unexpected_cfgs` vetoes, wrong-span decoy rejection, `dep-info` source inventory, and `build.rs` anti-vacuity completeness ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)); covers scheduled probes only, not arbitrary caller code |
 
 - **CR-TOOL-1.** A harness, workflow, or annotation is not a result. Record the
   command, versions, target, features, bounds, and output as described in
@@ -593,6 +602,7 @@ change does not claim that they have run on GitHub.
 | New or changed public item | Rustdoc with ownership, panic, complexity, feature, and concurrency notes; obligations; tests per category; curated catalog cases linked to a contract; changelog |
 | New or changed formal law | A model module in the owning package's `crates/frost-core/tests/formal_models/` with wrong-definition checks; the law in `docs/design/algebra/catalog.json` and the proof ledger; curated catalog cases |
 | New test or benchmark | Catalog case or inventory entry (scaffold, then curate when reviewed); features and `cfg`; benchmark control, timing, and seed; `make catalog` and `make catalog-inventory` pass |
+| New or changed compile-fail probe | Update `schedule_probe` in [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh), annotate `//^ TARGET(<probe>)` (and `//^ ACTUAL(<probe>)` for decoys), keep downstream `build.rs` scripts synchronized, and pass `make compile-fail-check` and `make shell-check` ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)) |
 | New feature | `Cargo.toml` entry, feature catalog in [README.md](crates/frost-collections/README.md), isolated and embedded matrix entries, tests compiled out when disabled |
 | New isolated verification package | Own manifest and lockfile; Make target with a tool-version check; exclusion from packaging; proof-scope statement |
 | Coverage denominator, floor, or waiver change | Before/after metric in the same scope; policy file and waiver fields |

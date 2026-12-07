@@ -337,6 +337,63 @@ restriction to this repository, so the CLI's own permission prompts are the
 control. The registered server sets `HASHLINE_NO_UPDATE_CHECK=1`, turning off
 its daily check for a new release, and writes no user-level CLI configuration.
 
+## Compile-fail probe grading
+
+[`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh) (workspace-owned
+verification tooling, Bash 3.2+, requires `cargo` and `jq`, zero Python;
+governed by [ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md))
+grades structured `rustc` JSON compile-fail probes for `make compile-fail-check`
+(included in `make check`) and `make doctest-codes`. It exercises the isolated
+downstream crates `crates/frost-collections/verification/domain-downstream`
+(`frost_domain_downstream`) and
+`crates/frost-collections/verification/int-key-downstream`
+(`frost_int_downstream`), whose manifests and positive sibling `#[test]` cases
+are registered via `isolated[]` in
+[`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json)
+while `scripts/check-compile-fail.sh` owns negative compile-fail probe
+completeness.
+
+- **Structured JSON grader contract:** Checks exact Cargo `target.name`,
+  normalized relative file path (`\` to `/`), expected error code (or `null` for
+  `compile_error!`), outermost primary span line (`//^ TARGET(<probe>)` inline
+  on the target line, or a standalone `//^ TARGET(<probe>)` line marking the
+  line above it, walking `.expansion.span`), offending diagnostic needle text
+  across top-level message, primary-message span labels, and direct
+  `children[].message` entries (not child span labels or grandchildren),
+  optional forbidden substring vetoes across recursive `diag_text` (e.g.
+  `recursion limit`), unconditional recursive `unexpected_cfgs` vetoes,
+  fail-closed wrong-span decoys (`//^ ACTUAL(<probe>)` vs.
+  `//^ TARGET(<probe>)`), test-profile `--emit=metadata` `unexpected_cfgs`
+  checks, compiler `dep-info` source inventory across `src/**/*.rs` (`find`
+  runs without `-L`, so regular files and file symlinks are discovered while
+  symlinked directories under `src/` are skipped), and live empty-allowlist
+  `build.rs` + `forbid(unexpected_cfgs)` anti-vacuity gates.
+- **CLI subcommands and exit codes:** Supports `--grade-json`,
+  `--grade-decoy-json`, `--check-unexpected-cfgs-json`,
+  `--check-source-inventory`, and `--validate-probe-name`, plus default
+  full-schedule mode (`scripts/check-compile-fail.sh [project-root]`).
+  Subcommands exit `0` on pass (empty stdout), `1` on clean grading/gate/inventory
+  mismatch (empty stdout, stderr diagnostic), and `2` on usage, probe-name
+  validation, source/marker, parse, I/O, or `jq` tool error (empty stdout,
+  stderr diagnostic). Default full-schedule mode exits `0` on success and
+  non-zero otherwise, propagating raw non-zero `cargo` exit codes (such as
+  `42`, `101`, or `127`) from `dep-info` or positive-sibling runs.
+- **Maintenance and Bats coverage:** Probe additions, renames, or removals — or
+  new downstream `src/` modules — must co-update the `schedule_probe` table in
+  `scripts/check-compile-fail.sh`, keep both downstream `build.rs` files
+  synchronized, keep the cargo stubs in
+  [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats)
+  and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats)
+  synchronized (both emit `src/lib.rs` dep-info and check
+  `FROST_COMPILE_FAIL_EXPECTED_PROBES`), and pass `make compile-fail-check` and
+  `make shell-check` (see
+  [testing standards](docs/maintainers/testing.md#compile-fail-probe-grader-inventory-and-contract)).
+  CI (`.github/workflows/ci.yml` `shell-tooling`) runs both Bats suites via
+  `make shell-check` on `ubuntu-latest` (Bash 5.x) only; Bash 3.2 compatibility
+  is verified manually on macOS via `make SHELL=/bin/bash shell-check` (note
+  that the committed `E1` `R7` receipt `de99ee4.json` predates
+  `check-compile-fail.bats`).
+
 ## Ripgrep and verification
 
 ```sh
