@@ -19,10 +19,10 @@ Read `docs/maintainers/agent-testing.md` first. It lists the rule files.
 
 ## B. Run the same set-operation checks on every set type
 
-1. Start from `crates/frost-collections-core/tests/ordered_set_ops.rs`. Its
+1. Start from `crates/frost-stored/tests/ordered_set_ops.rs`. Its
    `check_against_standard` compares each operation with `std::collections::BTreeSet`.
 2. Write the check once, generic over the capability the types share (the
-   traits in `crates/frost-collections-core/src/read.rs` and `write.rs`, or a
+   traits in `crates/frost-core/src/read.rs` and `write.rs`, or a
    small test-side adapter trait for inherent methods). Sort the output of
    unordered types in the adapter.
 3. Assert agreement with the standard set and the laws: union and intersection
@@ -37,7 +37,7 @@ Read `docs/maintainers/agent-testing.md` first. It lists the rule files.
 ## C. Add or change a benchmark
 
 1. Use `measure` or `measure_with_setup` from
-   `crates/frost-collections-test-support/src/bench.rs`. Validate the answer
+   `crates/frost-test-support/src/bench.rs`. Validate the answer
    before timing. Consume results through `black_box`.
 2. State whether setup, allocation, destruction and thread startup are inside
    the timed region.

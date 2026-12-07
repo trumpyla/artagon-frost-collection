@@ -1,0 +1,67 @@
+[package]
+name = "frost-adapters"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Safe #[repr(transparent)] adapters for ten non-concurrent third-party collection crates for Frost. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**"]
+
+[features]
+default = []
+alloc = ["frost-core/alloc", "serde?/alloc"]
+std = ["alloc", "frost-core/std", "indexmap?/std", "roaring?/std", "serde?/std", "borsh?/std", "schemars?/std"]
+
+# Core-tier adapters (no_std, zero alloc).
+arrayvec-0_7 = ["dep:arrayvec"]
+phf-0_14 = ["dep:phf"]
+
+# Alloc-tier adapters (no_std + alloc).
+hashbrown-0_17 = ["alloc", "dep:hashbrown"]
+indexmap-2 = ["alloc", "dep:indexmap"]
+smallvec-1 = ["alloc", "dep:smallvec"]
+fixedbitset-0_5 = ["alloc", "dep:fixedbitset"]
+slotmap-1 = ["alloc", "dep:slotmap"]
+
+# Std-tier adapters.
+imbl-7 = ["std", "dep:imbl"]
+roaring-0_12 = ["std", "dep:roaring"]
+fst-0_4 = ["std", "dep:fst"]
+
+# Optional framework trait forwarding for `Adapter<T>`.
+serde-1 = ["alloc", "frost-core/serde-1", "dep:serde", "serde/alloc"]
+rayon-1 = ["std", "frost-core/rayon-1", "dep:rayon"]
+arbitrary-1 = ["std", "frost-core/arbitrary-1", "dep:arbitrary"]
+borsh-1 = ["alloc", "frost-core/borsh-1", "dep:borsh"]
+schemars-1 = ["alloc", "frost-core/schemars-1", "dep:schemars"]
+
+[dependencies]
+frost-core = { workspace = true }
+hashbrown = { workspace = true, optional = true }
+indexmap = { workspace = true, optional = true }
+smallvec = { workspace = true, optional = true }
+arrayvec = { workspace = true, optional = true }
+imbl = { workspace = true, optional = true }
+roaring = { workspace = true, optional = true }
+fixedbitset = { workspace = true, optional = true }
+slotmap = { workspace = true, optional = true }
+phf = { workspace = true, optional = true }
+fst = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+arbitrary = { workspace = true, optional = true }
+borsh = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+frost-test-support = { workspace = true }
+proptest = "1.12"
+
+[[test]]
+name = "bitmap_performance"
+required-features = ["fixedbitset-0_5"]
+
+[lints]
+workspace = true

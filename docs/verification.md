@@ -55,20 +55,20 @@ checkout; record any fresh execution separately.
 
 | Target | What is executed | Domain or bound | What the result does not establish |
 | --- | --- | --- | --- |
-| `crates/frost-collections-core/tests/exhaustive_collections.rs`: ordered algebra | Actual public frozen-set constructors, iterators, folds, counts, and predicates | All 4,096 pairs of subsets of six ordered values; every consumed iterator prefix | Correctness for arbitrary sizes, arbitrary `Ord` implementations, or every galloping path |
+| `crates/frost-stored/tests/exhaustive_collections.rs`: ordered algebra | Actual public frozen-set constructors, iterators, folds, counts, and predicates | All 4,096 pairs of subsets of six ordered values; every consumed iterator prefix | Correctness for arbitrary sizes, arbitrary `Ord` implementations, or every galloping path |
 | Same file: dense algebra | Actual public bitmap operations and full-word kernels | Six membership positions at word boundaries; eight logical lengths; all valid masks; independent clean/all-one input padding | Every possible multiword bitmap, every padding pattern, or every architecture |
 | Same file: inline ownership | Actual `InlineVec` mutation, retention, spill, shrink, freeze, and thaw | All 7^5 operation traces at capacities 0 and 2; 33,614 traces total | Arbitrary capacities, arbitrary destructors, or panic behavior |
-| `crates/frost-collections-concurrent/tests/publication_model.rs` | The exact production `publication::update` loop | All modeled load/CAS orders for three one-shot writers, and a two-writer equal-value publication case | arc-swap internals, weak-memory behaviors inside a primitive, fairness, or unbounded writer progress |
-| `crates/frost-collections-integer/tests/integer_sets.rs` | Actual typed constructors, all 16 ordered storage pairs, all four materialized operations, counts, predicates, and cached bounds | All pairs of subsets of five boundary values for both unsigned widths: 32,768 input/representation combinations, plus generated, codec, sharing, and adversarial cases | Arbitrary codecs, every integer input, all allocations, or internals of the Roaring dependency |
-| `crates/frost-collections-integer/tests/integer_output.rs` and integer storage unit tests | Actual result planning, byte promotion, minimum/left limit inheritance, native equality, canonical Hash, policy-compatible sharing, and snapshot updates | All 16 input representation pairs and four forced outputs across four boundary windows; explicit budget/identity cases; endian/chunk regressions; exact Hasher event sequences | Minimal memory for every workload, bounded process memory, arbitrary codecs, or the complete dependency implementation |
+| `crates/frost-concurrent/tests/publication_model.rs` | The exact production `publication::update` loop | All modeled load/CAS orders for three one-shot writers, and a two-writer equal-value publication case | arc-swap internals, weak-memory behaviors inside a primitive, fairness, or unbounded writer progress |
+| `crates/frost-integer/tests/integer_sets.rs` | Actual typed constructors, all 16 ordered storage pairs, all four materialized operations, counts, predicates, and cached bounds | All pairs of subsets of five boundary values for both unsigned widths: 32,768 input/representation combinations, plus generated, codec, sharing, and adversarial cases | Arbitrary codecs, every integer input, all allocations, or internals of the Roaring dependency |
+| `crates/frost-integer/tests/integer_output.rs` and integer storage unit tests | Actual result planning, byte promotion, minimum/left limit inheritance, native equality, canonical Hash, policy-compatible sharing, and snapshot updates | All 16 input representation pairs and four forced outputs across four boundary windows; explicit budget/identity cases; endian/chunk regressions; exact Hasher event sequences | Minimal memory for every workload, bounded process memory, arbitrary codecs, or the complete dependency implementation |
 | Integer Dense/Chunked unit regressions | Actual shared containers, saved iterator cursors, conversion kernels, and run visitors | Empty and maximum-code boundaries, overlapping-container reuse, partial Array/Bitmap/Full folds, and early breaks; six bounded cases also selected by `make miri` | Persistent-tree complexity, every container size or cursor position, or all allocator behavior |
-| `crates/frost-collections-concurrent/tests/concurrent.rs` | Actual snapshot wrapper and dependency | Native regression histories, forced conflict/retry, and bounded concurrent writer workloads | Exhaustive operating-system schedules or a proof of the dependency |
-| `crates/frost-collections-core/tests/inline_safety.rs` under Miri | Actual unsafe inline storage through public APIs | Concrete ownership, alignment, zero-sized-value, partial-iterator, and panic paths | Soundness for every safe caller or a complete model of Rust's semantics |
+| `crates/frost-concurrent/tests/concurrent.rs` | Actual snapshot wrapper and dependency | Native regression histories, forced conflict/retry, and bounded concurrent writer workloads | Exhaustive operating-system schedules or a proof of the dependency |
+| `crates/frost-stored/tests/inline_safety.rs` and `crates/frost-buf/tests/inline_buf.rs` under Miri | Actual unsafe inline storage through public APIs | Concrete ownership, alignment, zero-sized-value, partial-iterator, and panic paths | Soundness for every safe caller or a complete model of Rust's semantics |
 | Three-operation inline test under Miri | Actual inline transitions and per-element ownership counters | All 7^3 traces at capacities 0 and 2; 686 traces total | The larger native five-operation domain, arbitrary capacities, or every unwind path |
-| `crates/frost-collections-concurrent/verification/loom` | The same production retry loop with Loom-instrumented synchronization | Two and three one-shot incrementing writers; no preemption, permutation, or duration truncation | arc-swap's pointer publication, reference counting, reclamation, or lock-free progress |
-| `crates/frost-collections-core/verification/kani` | Actual public collection APIs and the exact private `InlineBuf` source | Eleven bounded harnesses, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
-| `crates/frost-collections-core/tests/api_contracts.rs` | Public `MutableVec`, `MutableOrderedMap` entries/ranges/iterators, and generic `MapInsert`/`MapRemove`/`LookupRef` capabilities | Five initial vectors across all 16^3 three-step traces (20,480 traces); deterministic `usize::MAX` reservation overflow; 8-element non-`Clone` partial drain drop counters; explicit key-representative tags and lazy callback counters ([obligations](../verification/crate-standards-validation/api-contracts.md)) | Arbitrary trace lengths, allocator OOM behavior, panic unwinding, or unexercised families |
-| `crates/frost-collections-integer/fuzz` (`make fuzz-check`, `make fuzz-smoke`) | Public `MutableOrderedSet`, `FrozenOrderedSet`, `MutableOrderedMap`, `FrozenOrderedMap`, and `FrozenIntSet<i32>` across all five `IntSetPolicy` modes | Deterministic seed-corpus and boundary replay on stable 1.99.1 plus coverage-guided `libFuzzer` runs on `nightly-2026-11-08` against `BTreeMap`/`BTreeSet` and `Hasher` event-stream oracles | Exhaustive proof over unbounded inputs or non-instrumented target architectures |
+| `crates/frost-concurrent/verification/loom` | The same production retry loop with Loom-instrumented synchronization | Two and three one-shot incrementing writers; no preemption, permutation, or duration truncation | arc-swap's pointer publication, reference counting, reclamation, or lock-free progress |
+| `crates/frost-buf/verification/kani`, `crates/frost-domain/verification/kani`, `crates/frost-stored/verification/kani`, and `crates/frost-adapters/verification/kani` | Public `InlineBuf` (`frost-buf`), value domains (`frost-domain`), stored collections (`frost-stored`), and dense adapters (`frost-adapters`) under `#![forbid(unsafe_code)]` | Bounded harnesses across the isolated Kani packages, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
+| `crates/frost-stored/tests/api_contracts.rs` | Public `MutableVec`, `MutableOrderedMap` entries/ranges/iterators, and generic `MapInsert`/`MapRemove`/`LookupRef` capabilities | Five initial vectors across all 16^3 three-step traces (20,480 traces); deterministic `usize::MAX` reservation overflow; 8-element non-`Clone` partial drain drop counters; explicit key-representative tags and lazy callback counters ([obligations](../verification/crate-standards-validation/api-contracts.md)) | Arbitrary trace lengths, allocator OOM behavior, panic unwinding, or unexercised families |
+| `crates/frost-integer/fuzz` (`make fuzz-check`, `make fuzz-smoke`) | Public `MutableOrderedSet`, `FrozenOrderedSet`, `MutableOrderedMap`, `FrozenOrderedMap`, and `FrozenIntSet<i32>` across all five `IntSetPolicy` modes | Deterministic seed-corpus and boundary replay on stable 1.99.1 plus coverage-guided `libFuzzer` runs on `nightly-2026-11-08` against `BTreeMap`/`BTreeSet` and `Hasher` event-stream oracles | Exhaustive proof over unbounded inputs or non-instrumented target architectures |
 
 The ordinary tests and the standalone Kani property helpers are executable
 without installing Loom or Kani. The two optional packages are isolated from
@@ -115,7 +115,7 @@ all remaining owners. The separate panic regressions cover unwinding behavior.
 The retry model runs as part of `make bounded`.
 
 Both the real store and the model call
-[`crates/frost-collections-concurrent/src/concurrent/publication.rs`](../crates/frost-collections-concurrent/src/concurrent/publication.rs). The test
+[`crates/frost-concurrent/src/concurrent/publication.rs`](../crates/frost-concurrent/src/concurrent/publication.rs). The test
 includes that file directly; it does not maintain a second copy of the retry
 algorithm. Only the atomic store is replaced.
 
@@ -187,7 +187,7 @@ under an atomic-store assumption. See the [Loom documentation][loom] and
 ## Unsafe storage under Miri
 
 The only runtime module allowed to use `unsafe` is
-[`crates/frost-collections-core/src/adaptive/seq/buf.rs`](../crates/frost-collections-core/src/adaptive/seq/buf.rs). Its invariant is that an
+[`crates/frost-buf/src/buf.rs`](../crates/frost-buf/src/buf.rs). Its invariant is that an
 inline buffer owns exactly the initialized prefix, and an owning iterator owns
 exactly its remaining contiguous range. Moving storage must transfer that
 ownership before any destructor can run.
@@ -279,22 +279,29 @@ execution. Neither target replaces isolated host feature checks.
 
 ## Optional Kani proofs
 
-The proof package calls Frost through a path dependency. For private storage it
-includes the exact `InlineBuf` source by path, so an implementation change changes
-the program submitted to the verifier. It does not stub the algorithms under
-test or substitute copied collection implementations.
+The four isolated proof packages (`crates/frost-buf/verification/kani`,
+`crates/frost-domain/verification/kani`,
+`crates/frost-stored/verification/kani`, and
+`crates/frost-adapters/verification/kani`) call `frost-buf`, `frost-domain`,
+`frost-stored`, and `frost-adapters` through path dependencies under
+`#![forbid(unsafe_code)]`, so an implementation change changes the program
+submitted to the verifier. They do not stub the algorithms under test or
+substitute copied collection implementations.
 
-| Harness | Symbolic domain | Assertions and checks | Unwind limit |
+| Package / Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
-| `ordered_set_algebra` | Every pair of subsets of four ordered values | Four set operations, counts, and three relations agree with bit membership | 16 |
-| `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
-| `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
-| `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
-| `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
-| `dense_padding_does_not_create_members` | Lengths 0 through 6; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 32 |
-| `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
-| `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
-| `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
+| `frost-stored`: `ordered_set_algebra` | Every pair of subsets of four ordered values | Four set operations, counts, and three relations agree with bit membership | 16 |
+| `frost-stored`: `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
+| `frost-buf`: `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
+| `frost-buf`: `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
+| `frost-buf`: `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
+| `frost-adapters`: `dense_padding_does_not_create_members` | Lengths 0 through 6; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 32 |
+| `frost-stored`: `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
+| `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
+| `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
+| `frost-domain`: `signed_i32_word_codec`, `nonzero_i8_word_codec`, `not_nan_f32_codec` (three harnesses) | Symbolic `i32`, `NonZeroI8`, and non-NaN `f32` values | Order-preserving `WordCodec` round-trip, canonical decode, and `-0.0 -> 0.0` normalization | 1 |
+| `frost-domain`: `cut_canonicalize_subrange` | Symbolic `SubRange(0..=10)` cuts (`Discrete`, `Lower = Least`, `Upper = NoGreatest`) | Maximal upper cut canonicalization (`Cut::Above(10) -> Cut::Top`), absence of `Cut::Above`, idempotence, `le_below`/`ge_above` comparison preservation, and `Interval::closed(0, 10)` membership | 4 |
+| `frost-domain`: `interval_u8_allen_laws`, `temporal_duration_max_boundary`, `scoped_empty_mismatch` (three harnesses) | Symbolic `u8` intervals, `Duration::MAX`/`+1ns` boundaries, and `Scoped` pairs | Allen converse/symmetry laws, non-wrapping `AffineDomain` bounds, and pre-shortcut scope mismatch rejection | 1 |
 
 Kani also checks the supported classes of memory errors, panics, and arithmetic
 errors in the explored program. The inline destruction harness uses a bounded
@@ -313,7 +320,9 @@ make kani
 The first target includes a check that the property helpers compile and execute
 against the real implementations. It does not exercise `kani::any`, the proof
 attributes, or symbolic verification. A release must report the Kani target
-separately and require all eleven expected harnesses to be discovered and pass.
+separately and require all eighteen expected harnesses (`3` in `frost-buf`, `7`
+in `frost-domain`, `7` in `frost-stored`, `1` in `frost-adapters`) to be
+discovered and pass.
 
 As reviewed on 2026-11-09, Kani 0.68.0 is the published release and uses its own
 nightly compiler dated 2026-08-21. This crate requires Rust 1.99.1. Compatibility
@@ -345,8 +354,10 @@ seconds.
 | `set_laws::ordered_difference_refines_the_representative_rule` | Verified | 428 s | 4.3 GB |
 | `set_laws::nested_ordered_union_keeps_the_first_representative` | Verified | 129 s | 2.2 GB |
 
-On 2026-11-14, after the Kani package moved to
-`crates/frost-collections-core/verification/kani` and began depending on the
+On 2026-11-14, after the Kani package moved to the historical
+`crates/frost-collections-core/verification/kani` location (later split into
+`frost-buf`, `frost-stored`, and `frost-adapters` alongside `frost-domain`
+under `Layout F1a`) and began depending on the
 core package, the nine harnesses listed as verified were run again, one at a
 time on the same host, and all nine verified with the same check counts.
 The intersection and difference harnesses took 440 s and 478 s, about 12%
@@ -387,7 +398,7 @@ unwinding assertions to turn an incomplete analysis into a green result. See
 
 ## Spec-level Verus proofs
 
-[`crates/frost-collections-core/verification/verus`](../crates/frost-collections-core/verification/verus/README.md) proves algebra laws for
+[`crates/frost-core/verification/verus`](../crates/frost-core/verification/verus/README.md) proves algebra laws for
 their reference definitions over vstd's finite `Set`, `Map` and `Seq` and over
 natural-number counts. It is not a Cargo package and does not link to Frost, so
 it says nothing about Frost code; the Kani `set_laws` harnesses are the bounded
@@ -414,10 +425,10 @@ That historical `6ab0918` measurement used
 `--ignore-filename-regex '(^|/)(tests|benches|examples|verification)/'`. The
 live workspace [`Makefile`](../Makefile) uses `--workspace` with
 `COVERAGE_IGNORE_REGEX` set to
-`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`,
+`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
 filtering `crates/*/src/**/*.rs` by file path. Both give a **file-scoped
 library-source denominator** that includes inline `#[cfg(test)]` modules inside
-`src/` (such as unit tests in `crates/frost-collections-integer/src/integer/**`),
+`src/` (such as unit tests in `crates/frost-integer/src/integer/**`),
 not test-free production code. Custom `harness = false` benchmark targets in
 `benches/` do not run during default `cargo llvm-cov` execution.
 
@@ -425,7 +436,7 @@ not test-free production code. Custom `harness = false` benchmark targets in
 - **Functions (`6ab0918` baseline)**: `1,343 / 1,894` (`70.908%`)
 - **Regions (`6ab0918` baseline)**: `11,067 / 14,230` (`77.772%`)
 - **Instantiations (`6ab0918` baseline)**: `5,434 / 8,602` (`63.171%`, report-only; not gated)
-- **Same-scope observation with `crates/frost-collections-core/tests/api_contracts.rs`**
+- **Same-scope observation with `crates/frost-stored/tests/api_contracts.rs`**
   ([`after-coverage.json`](../verification/crate-standards-validation/after-coverage.json)):
   `79.157%` lines (`7,269 / 9,183`), `73.759%` functions (`1,397 / 1,894`), and
   `79.431%` regions (`11,303 / 14,230`) on `aarch64-apple-darwin` (still below
@@ -446,7 +457,7 @@ not test-free production code. Custom `harness = false` benchmark targets in
 2. A **scoped exact non-regression ratchet** when the host target
    (`aarch64-apple-darwin`), compiler (`rustc 1.99.1`), coverage tool
    (`cargo-llvm-cov 0.9.1`), and live workspace exclusion regex
-   (`(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`)
+   (`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`)
    all match the pinned ratchet scope, comparing against
    [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
 

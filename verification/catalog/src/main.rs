@@ -50,12 +50,14 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 29] = [
+const TAGS: [&str; 32] = [
     "ordered",
     "hash",
     "vec",
     "adaptive",
     "inline",
+    "buf",
+    "domain",
     "integer",
     "interval",
     "bitmap",
@@ -73,6 +75,7 @@ const TAGS: [&str; 29] = [
     "map-entry",
     "iterator",
     "ownership",
+    "zero-alloc",
     "factory",
     "catalog",
     "native-control",
@@ -81,9 +84,11 @@ const TAGS: [&str; 29] = [
     "root-contract",
     "unreviewed",
 ];
-const AREAS: [&str; 9] = [
+const AREAS: [&str; 11] = [
     "family",
     "adaptive",
+    "buf",
+    "domain",
     "integer",
     "interval",
     "backends",
@@ -1321,8 +1326,12 @@ fn area_of(file: &str) -> &'static str {
     let stem = file.to_ascii_lowercase();
     if stem.contains("integer") {
         "integer"
+    } else if stem.contains("domain") {
+        "domain"
     } else if stem.contains("interval") || stem.contains("temporal") {
         "interval"
+    } else if stem.contains("buf") {
+        "buf"
     } else if stem.contains("concurrent")
         || stem.contains("snapshot")
         || stem.contains("publication")
@@ -1682,13 +1691,23 @@ mod tests {
         assert_eq!((report.cases, report.curated, report.scaffolded), (6, 4, 2));
         assert!(report.contracts_without_curated_cases.is_empty());
 
-        // First-use CR-META-7 `interval` vocabulary (tag and area) is accepted.
+        // First-use CR-META-7 `interval`, `domain`, `buf`, `zero-alloc`, and
+        // `adapters` vocabulary (tags and areas) are accepted.
         let interval_catalog = valid_catalog().replace(
             "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
-            "\"tags\": [\"interval\", \"integration\"], \"features\": \"inherit\", \"area\": \"interval\"",
+            "\"tags\": [\"interval\", \"domain\", \"buf\", \"zero-alloc\", \"adapters\", \"integration\"], \"features\": \"inherit\", \"area\": \"interval\"",
         );
         let interval_report = errors_for(&fixture, &interval_catalog);
         assert_eq!(interval_report, Vec::<String>::new());
+        for area in ["domain", "buf", "adapters"] {
+            let area_catalog = valid_catalog().replace(
+                "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
+                &format!(
+                    "\"tags\": [\"{area}\", \"zero-alloc\", \"integration\"], \"features\": \"inherit\", \"area\": \"{area}\""
+                ),
+            );
+            assert_eq!(errors_for(&fixture, &area_catalog), Vec::<String>::new());
+        }
     }
 
     #[test]

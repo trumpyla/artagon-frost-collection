@@ -9,7 +9,7 @@ cargo test --locked --manifest-path verification/catalog/Cargo.toml
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- check --root .
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- scaffold --root .
 FROST_BENCH_LIST=1 cargo bench --locked --all-features --bench ordered_sets > /tmp/ordered_sets.inventory
-cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-collections-core
+cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-stored
 ```
 
 Repeat the listing and `inventory` for all seven benchmark targets. Listing
@@ -67,22 +67,21 @@ target feature inheritance and `cfg` must both be considered.
 Statuses are `curated` or `unreviewed`; scaffolding never establishes semantic
 coverage. Kinds are differential, exhaustive, property, regression, model,
 ownership, contract, benchmark, example, and unreviewed. Areas are family,
-adaptive, integer, interval, backends, adapters, concurrent, verification, and
-support. Seeds are none, fixed, proptest, factory, or unreviewed. Costs are
-fast, bounded, slow, timed, or unreviewed. Timing is operation,
-destructive-with-setup, or aggregate-readers. Curated cases require an oracle,
-scenario, and contract.
+adaptive, buf, domain, integer, interval, backends, adapters, concurrent,
+verification, and support. Seeds are none, fixed, proptest, factory, or
+unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
+operation, destructive-with-setup, or aggregate-readers. Curated cases require
+an oracle, scenario, and contract.
 
-Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `integer`,
-`interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, and
-`backends` identify the affected family, profile, storage, or access area;
-`freeze-thaw`,
-`map-entry`, `iterator`, `ownership`, and the algebra tags below name contract topics;
-`factory` and `catalog` identify verification machinery; `native-control`
-identifies a native comparison; `integration`, `benchmark`, and
-`root-contract` identify the kind of work; `unreviewed` signals structural
-metadata awaiting semantic review. These labels do not assert execution or
-coverage.
+Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+`domain`, `integer`, `interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`,
+`adapters`, and `backends` identify the affected family, profile, storage, or
+access area; `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
+and the algebra tags below name contract topics; `factory` and `catalog`
+identify verification machinery; `native-control` identifies a native
+comparison; `integration`, `benchmark`, and `root-contract` identify the kind
+of work; `unreviewed` signals structural metadata awaiting semantic review.
+These labels do not assert execution or coverage.
 
 ### Collection algebra tags
 
@@ -129,7 +128,7 @@ with that kind. Use `make catalog` to validate catalog edits.
 The run builds the selected workspace targets with all features by default.
 For a focused edit, `make test-group TEST_ID=T-HASH_SET_OPS-006 TEST_FEATURES=default`
 builds only the package's default features. To add features, pass a Cargo
-feature list such as `TEST_FEATURES=frost-collections-concurrent/arc-swap-1`.
+feature list such as `TEST_FEATURES=frost-concurrent/arc-swap-1`.
 Code behind disabled features is outside that run. Discovery and execution
 use the same features and `NEXTEST_PROFILE` (default `default`).
 The script compares package, target kind, binary and full test name before
@@ -141,8 +140,8 @@ the normal Cargo test gate.
 
 ## Benchmark inventory `frost-bench-inventory/1`
 
-Each package with benchmark targets (`frost-collections-core`,
-`frost-collections-integer`, and `frost-collections-concurrent`) keeps its own
+Each package with benchmark targets (`frost-stored`, `frost-collections`,
+`frost-integer`, and `frost-concurrent`) keeps its own
 `<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
 target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and

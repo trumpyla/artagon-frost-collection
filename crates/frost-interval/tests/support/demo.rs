@@ -3,8 +3,9 @@
 
 use core::cmp::Ordering;
 use frost_interval::domain::{
-    BoundedLattice, CoverPreserving, CyclicDomain, Dense, Discrete, DiscreteDomain, Domain,
-    FiniteDomain, Lattice, OrderedDomain, Poset, PrefixDomain, Ranked,
+    Below64, BoundedCardinality, BoundedLattice, CoverPreserving, CoveredDomain, CyclicDomain,
+    Dense, DenseDomain, Discrete, DiscreteDomain, Domain, FiniteDomain, Greatest, Lattice, Least,
+    LowerBounded, OrderedDomain, Poset, PrefixDomain, Ranked, UpperBounded, WordCodec,
 };
 use frost_interval::interval::Interval;
 use std::net::Ipv4Addr;
@@ -15,7 +16,7 @@ use std::net::Ipv4Addr;
 /// it the domain traits of its field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct UserId(pub u64);
-frost_interval::newtype_domain!(UserId(u64): discrete, cover_preserving);
+frost_interval::newtype_domain!(UserId(u64));
 
 // ----------------------------------------------------- BoundedU8 (Month)
 
@@ -40,11 +41,8 @@ impl<const LO: u8, const HI: u8> BoundedU8<LO, HI> {
 }
 
 impl<const LO: u8, const HI: u8> Domain for BoundedU8<LO, HI> {}
-impl<const LO: u8, const HI: u8> OrderedDomain for BoundedU8<LO, HI> {
-    type Density = Discrete;
+impl<const LO: u8, const HI: u8> WordCodec for BoundedU8<LO, HI> {
     type Word = u32;
-    const MIN: Option<Self> = Some(Self(LO));
-    const MAX: Option<Self> = Some(Self(HI));
     #[inline]
     fn encode(&self) -> u32 {
         u32::from(self.0)
@@ -54,17 +52,46 @@ impl<const LO: u8, const HI: u8> OrderedDomain for BoundedU8<LO, HI> {
         u8::try_from(*word).ok().and_then(Self::new)
     }
 }
-impl<const LO: u8, const HI: u8> DiscreteDomain for BoundedU8<LO, HI> {
+impl<const LO: u8, const HI: u8> OrderedDomain for BoundedU8<LO, HI> {
+    type Density = Discrete;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl<const LO: u8, const HI: u8> CoveredDomain for BoundedU8<LO, HI> {
     #[inline]
     fn succ(&self) -> Option<Self> {
         (self.0 < HI).then(|| Self(self.0 + 1))
     }
+}
+impl<const LO: u8, const HI: u8> DiscreteDomain for BoundedU8<LO, HI> {
     #[inline]
     fn pred(&self) -> Option<Self> {
         (self.0 > LO).then(|| Self(self.0 - 1))
     }
 }
+impl<const LO: u8, const HI: u8> LowerBounded for BoundedU8<LO, HI> {
+    #[inline]
+    fn least() -> Self {
+        Self(LO)
+    }
+}
+impl<const LO: u8, const HI: u8> UpperBounded for BoundedU8<LO, HI> {
+    #[inline]
+    fn greatest() -> Self {
+        Self(HI)
+    }
+}
 impl<const LO: u8, const HI: u8> CoverPreserving for BoundedU8<LO, HI> {}
+impl<const LO: u8, const HI: u8> Ranked for BoundedU8<LO, HI> {
+    type CardClass = Below64;
+    #[inline]
+    fn rank(&self) -> u128 {
+        u128::from(self.0 - LO)
+    }
+}
+impl<const LO: u8, const HI: u8> BoundedCardinality for BoundedU8<LO, HI> {
+    const CARDINALITY: u128 = (HI as u128) - (LO as u128) + 1;
+}
 
 /// Months 1..=12.
 pub type Month = BoundedU8<1, 12>;
@@ -81,11 +108,8 @@ pub enum Tier {
     Gold = 7,
 }
 impl Domain for Tier {}
-impl OrderedDomain for Tier {
-    type Density = Discrete;
+impl WordCodec for Tier {
     type Word = u32;
-    const MIN: Option<Self> = Some(Tier::Bronze);
-    const MAX: Option<Self> = Some(Tier::Gold);
     fn encode(&self) -> u32 {
         *self as u32
     }
@@ -98,7 +122,12 @@ impl OrderedDomain for Tier {
         }
     }
 }
-impl DiscreteDomain for Tier {
+impl OrderedDomain for Tier {
+    type Density = Discrete;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl CoveredDomain for Tier {
     fn succ(&self) -> Option<Self> {
         match self {
             Tier::Bronze => Some(Tier::Silver),
@@ -106,6 +135,8 @@ impl DiscreteDomain for Tier {
             Tier::Gold => None,
         }
     }
+}
+impl DiscreteDomain for Tier {
     fn pred(&self) -> Option<Self> {
         match self {
             Tier::Bronze => None,
@@ -114,7 +145,18 @@ impl DiscreteDomain for Tier {
         }
     }
 }
+impl LowerBounded for Tier {
+    fn least() -> Self {
+        Tier::Bronze
+    }
+}
+impl UpperBounded for Tier {
+    fn greatest() -> Self {
+        Tier::Gold
+    }
+}
 impl Ranked for Tier {
+    type CardClass = Below64;
     fn rank(&self) -> u128 {
         match self {
             Tier::Bronze => 0,
@@ -122,6 +164,9 @@ impl Ranked for Tier {
             Tier::Gold => 2,
         }
     }
+}
+impl BoundedCardinality for Tier {
+    const CARDINALITY: u128 = 3;
 }
 
 // ------------------------------------------------------- Weekday (cyclic)
@@ -150,11 +195,8 @@ impl Weekday {
     ];
 }
 impl Domain for Weekday {}
-impl OrderedDomain for Weekday {
-    type Density = Discrete;
+impl WordCodec for Weekday {
     type Word = u32;
-    const MIN: Option<Self> = Some(Weekday::Mon);
-    const MAX: Option<Self> = Some(Weekday::Sun);
     fn encode(&self) -> u32 {
         *self as u32
     }
@@ -162,15 +204,41 @@ impl OrderedDomain for Weekday {
         Weekday::ALL.get(*word as usize).copied()
     }
 }
-impl DiscreteDomain for Weekday {
+impl OrderedDomain for Weekday {
+    type Density = Discrete;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl CoveredDomain for Weekday {
     fn succ(&self) -> Option<Self> {
         Weekday::ALL.get(*self as usize + 1).copied()
     }
+}
+impl DiscreteDomain for Weekday {
     fn pred(&self) -> Option<Self> {
         (*self as usize).checked_sub(1).map(|i| Weekday::ALL[i])
     }
 }
+impl LowerBounded for Weekday {
+    fn least() -> Self {
+        Weekday::Mon
+    }
+}
+impl UpperBounded for Weekday {
+    fn greatest() -> Self {
+        Weekday::Sun
+    }
+}
 impl CoverPreserving for Weekday {}
+impl Ranked for Weekday {
+    type CardClass = Below64;
+    fn rank(&self) -> u128 {
+        *self as u128
+    }
+}
+impl BoundedCardinality for Weekday {
+    const CARDINALITY: u128 = 7;
+}
 impl CyclicDomain for Weekday {}
 
 // ------------------------------------------------- Color (finite, no order)
@@ -288,9 +356,22 @@ impl Ord for Unit {
     }
 }
 impl Domain for Unit {}
+impl WordCodec for Unit {
+    frost_interval::identity_encoding!();
+}
 impl OrderedDomain for Unit {
     type Density = Dense;
-    const MIN: Option<Self> = Some(Unit(0.0));
-    const MAX: Option<Self> = Some(Unit(1.0));
-    frost_interval::identity_encoding!();
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl DenseDomain for Unit {}
+impl LowerBounded for Unit {
+    fn least() -> Self {
+        Unit(0.0)
+    }
+}
+impl UpperBounded for Unit {
+    fn greatest() -> Self {
+        Unit(1.0)
+    }
 }

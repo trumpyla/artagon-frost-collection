@@ -1,0 +1,2775 @@
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/set_operations.rs": [
+      {
+        "name": "ordered.128.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.128.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.128.std_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.128.std_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.4096.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.4096.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.4096.std_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.4096.std_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.65536.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.65536.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.65536.std_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.65536.std_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.skew_65536_64.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.skew_65536_64.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.skew_65536_64.std_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.skew_65536_64.std_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "roaring.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "roaring"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case roaring.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "roaring.native_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "roaring",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case roaring.native_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.native_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.native_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      }
+    ],
+    "benches/performance_review.rs": [
+      {
+        "name": "ordered.balanced_128.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_128.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_128.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_4096.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_4096.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.balanced_65536.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.balanced_65536.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_1.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_head_64.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_head_64.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_tail_64.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.skew_spread_64.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_8.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_8.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_16.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_16.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.ratio_32.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.ratio_32.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.disjoint.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.disjoint.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.frost_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_reverse_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.frost_reverse_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.frost_iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_next",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.frost_next",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.std_btree_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.std_btree_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.probe_small_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.probe_small_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_subset",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case ordered.interleaved_miss.frost_subset",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.128.frost_iter_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.128.frost_iter_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.128.std_iter_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.128.std_iter_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.128.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.128.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.128.std_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.128.std_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.65536.frost_iter_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.65536.frost_iter_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.65536.std_iter_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.65536.std_iter_count",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.65536.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.65536.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "hash.65536.std_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case hash.65536.std_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.64_64.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.64_64.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_65.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_65.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.4096_4096.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.4096_4096.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262144_262144.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262144_262144.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_262147.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_262147.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.65_262147.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.65_262147.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.frost_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.frost_union",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.frost_difference",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.frost_difference",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.frost_symmetric",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.frost_symmetric",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "dense.262147_65.frost_materialize_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "bitmap"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case dense.262147_65.frost_materialize_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "adaptive.hash.8.entry_hit",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "adaptive"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case adaptive.hash.8.entry_hit",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "adaptive.ordered.8.entry_hit",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "adaptive"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case adaptive.ordered.8.entry_hit",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "adaptive.hash.64.entry_hit",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "adaptive"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case adaptive.hash.64.entry_hit",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "adaptive.ordered.64.entry_hit",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "adaptive"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case adaptive.ordered.64.entry_hit",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "roaring.frost_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "roaring"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case roaring.frost_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "roaring.native_intersection",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "roaring",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "benchmark case roaring.native_intersection",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      }
+    ]
+  }
+}

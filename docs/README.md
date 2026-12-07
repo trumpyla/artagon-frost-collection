@@ -13,22 +13,22 @@ does not validate later changes.
 | --- | --- | --- |
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
-| [Frozen API guide](../crates/frost-collections-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
+| [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
 | [Design decisions](design/decisions.md) | Why the architecture was selected, and later integration decisions | Current |
-| [Set operations](../crates/frost-collections-core/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
-| [Snapshot publication](../crates/frost-collections-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
-| [Typed integer profile](../crates/frost-collections-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
+| [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
+| [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
+| [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
 | [Crate standard](../CRATES.md) | Package layout, dependency placement, feature/target matrix, API obligations, coverage accounting, test and benchmark metadata | Current standard |
 
 ## Proposals
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [General set algebra](../crates/frost-collections-core/docs/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal |
+| [General set algebra](../crates/frost-stored/docs/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal |
 | [Collection algebra](design/collection-algebra.md) | Maps, sequences, bags, multimaps, bimaps, and prefix indexes; [naming dispositions](design/collection-algebra.md#naming-dispositions) and corrections | Proposal |
-| [Borrowed integer expressions](../crates/frost-collections-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
-| [Persistent integer storage](../crates/frost-collections-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
-| [Integer roadmap](../crates/frost-collections-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
+| [Borrowed integer expressions](../crates/frost-integer/docs/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal |
+| [Persistent integer storage](../crates/frost-integer/docs/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Current and proposal |
+| [Integer roadmap](../crates/frost-integer/docs/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
 | [Crate split plan](design/crate-split-plan.md) | Execution plan for epic `frost-wlt`: decisions, packages, module and feature maps, artifact owners, rules that change | Approved and executed (2026-11-14) |
 
 ## Formal models and domain-specific algebra
@@ -102,7 +102,7 @@ supplied attachments are archived in git history.
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |
 | [Crate standard](../CRATES.md) | Layout, dependency, API obligation, coverage, and metadata rules | Current |
 | [Verification catalog](../verification/catalog/README.md) | Catalog and benchmark-inventory schemas, structural discovery, and its limits | Current |
-| [Coverage policy](../verification/coverage/README.md), [mutation policy](../verification/mutation/README.md), [fuzz harness](../crates/frost-collections-integer/fuzz/README.md) | Denominators and gates, survivor triage, and isolated fuzz targets | Current |
+| [Coverage policy](../verification/coverage/README.md), [mutation policy](../verification/mutation/README.md), [fuzz harness](../crates/frost-integer/fuzz/README.md) | Denominators and gates, survivor triage, and isolated fuzz targets | Current |
 | [Rust verification strategy](research/reports/rust-verification-strategy.md) | Source-backed rationale for the tool choices | Research |
 | [Formal validation tools](research/reports/formal-validation-tools.md) | Established tools for the formal models and law proofs, 2026-11-13 | Research |
 | [GitHub workflow](maintainers/github-workflow.md) | Issue forms and pull requests as intake; tracker records as the work plan | Current |
@@ -110,12 +110,13 @@ supplied attachments are archived in git history.
 | [Contributor guide](../CONTRIBUTING.md) | How to make and verify changes | Current |
 
 Planned work is tracked with the Beads issue tracker: reorganization epic
-`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14; standards epic
+`frost-wlt` (`frost-wlt.1`–`.17`) closed on 2026-11-14 and `frost-r0a`
+(`int-set` Roaring gate) closed under `Layout F1a` Phase `E1`; standards epic
 `frost-wou` remains in progress for adoption tasks `frost-wou.6`–`.10`; open
-follow-ups are `frost-adp` (adaptive-package decision), `frost-r0a` (`int-set`
-Roaring gate), `frost-k4n` (two non-finishing Kani harnesses), `frost-m8d`
-(eight uncaught mutants in `plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus
-run), and `frost-c7b` (workspace exact-ratchet coverage baseline). Tracker
+follow-ups are `frost-adp` (adaptive-package decision), `frost-k4n` (two
+non-finishing Kani harnesses), `frost-m8d` (eight uncaught mutants in
+`plan.rs`/`policy.rs`), `frost-v3s` (pinned Verus run), and `frost-c7b`
+(workspace exact-ratchet coverage baseline). Tracker
 state lives under `.beads/`. The configuration and JSONL export are the
 portable records; the SQLite database files there are local and ignored by Git.
 Open research questions are tracked in the [research index](research/README.md) and focused prompts under `docs/research/prompts/`.

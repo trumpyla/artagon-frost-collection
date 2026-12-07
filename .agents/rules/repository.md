@@ -12,7 +12,8 @@ points below repeat the ones that must not be missed.
   review. Do not run `make miri`, `make kani`, `make mutants` or
   `make fuzz-smoke` unless the maintainer asks.
 - All unsafe code is in
-  `crates/frost-collections-core/src/adaptive/seq/buf.rs`. Add none elsewhere.
+  `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`). Add none
+  elsewhere.
 - Do not push, force-push or publish without the maintainer's explicit
   approval. Never push to `main`.
 - Add no agent or tool attribution to commits, pull requests, comments, code
@@ -23,4 +24,4 @@ points below repeat the ones that must not be missed.
   with `LINE:HASH` anchors and apply anchored edits (`patch`) instead of
   repeating large old-text blocks (`TOOLS.md`). Fall back to native read and
   edit tools when `hashline` is absent, and keep all safety and ownership
-  boundaries (`buf.rs`, `AGENTS.md`).
+  boundaries (`crates/frost-buf/src/`, `AGENTS.md`).

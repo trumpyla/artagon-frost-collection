@@ -13,17 +13,15 @@ default = ["std"]
 # This package always allocates. `alloc` is empty so that every lane can name
 # it in every package; no code here is gated on it.
 alloc = []
-# `std` adds the `SystemTime` and `Instant` domains.
-std = []
-# Third-party temporal domains, one compatibility line each.
-jiff-0_2 = ["dep:jiff"]
-time-0_3 = ["dep:time"]
+# `std` forwards `std` to `frost-core` and `frost-domain`.
+std = ["frost-core/std", "frost-domain/std"]
+# Third-party temporal domains forwarded to `frost-domain`.
+jiff-0_2 = ["frost-domain/jiff-0_2"]
+time-0_3 = ["frost-domain/time-0_3"]
 
 [dependencies]
-# Floors are the oldest releases that compile and pass this package's tests:
-# time 0.3.38 adds `UtcDateTime`.
-jiff = { version = "0.2.43", default-features = false, optional = true }
-time = { version = "0.3.38", default-features = false, optional = true }
+frost-core = { workspace = true, features = ["alloc", "domain"] }
+frost-domain = { workspace = true, features = ["alloc"] }
 
 [dev-dependencies]
 proptest = "=1.12.0"

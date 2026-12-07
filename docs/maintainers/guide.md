@@ -27,21 +27,23 @@ workflow tools, see [agent testing routing](agent-testing.md),
 
 | Area | Files | Invariants to review |
 | --- | --- | --- |
-| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-collections-core/src/read.rs`, `crates/frost-collections-core/src/write.rs`, `crates/frost-collections-core/src/plan.rs`, `crates/frost-collections-core/src/frozen.rs` | Small capabilities, sealed eligibility, explicit ownership plans |
-| Ordinary families | `crates/frost-collections-core/src/family/` | Fixed pairings, representative policy, borrowed keys, owned iterator contracts |
-| Ordered set kernels | `crates/frost-collections-core/src/family/ordered/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
-| Dense and compressed bitmaps | `crates/frost-collections-core/src/backends/bitmap.rs` | Natural cardinality width, logical universe, dirty-padding masks, empty/exhausted iteration |
-| Adaptive maps | `crates/frost-collections-core/src/adaptive/{hash_map,ordered_map}/` | Cache lookup only until representation changes; explicit promotion/demotion policy |
-| Inline storage | `crates/frost-collections-core/src/adaptive/seq/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |
-| Integer profile | `crates/frost-collections-integer/src/integer/{key,policy,set,storage}.rs` and `storage/word.rs` | Canonical codecs, checked imports, wide counts/spans, compact pair outputs, retained minimum/left limits, canonical Hash events, policy-compatible root reuse |
-| Integer Dense/Chunked storage | `crates/frost-collections-integer/src/integer/{dense,chunked}.rs` | Absolute dense coordinates, immutable shared containers, sorted flat directory, unchanged old versions, partial cursors, bounded conversions |
-| Frameworks | `crates/frost-collections-core/src/adapters/` | Logical encoding, canonical strict decoding, deterministic winners only with defined encounter order |
-| Live concurrency | `crates/frost-collections-concurrent/src/concurrent/{live,dashmap,scc,skiplist}.rs` | Guard scope, no escaping references, native reentrancy constraints |
-| Snapshots | `crates/frost-collections-concurrent/src/concurrent/{snapshot,publication}.rs` | Identity CAS, candidate ownership, exact displaced version, retry callback semantics |
+| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-core/src/read.rs`, `crates/frost-core/src/write.rs`, `crates/frost-core/src/plan.rs`, `crates/frost-core/src/frozen.rs` | Small capabilities, sealed eligibility, explicit ownership plans |
+| Value domains | `crates/frost-domain/src/` | Sibling `WordCodec`/`OrderedDomain`, compiler-sealed 4-way `Density`/`ExtensionalDomain`, canonical cuts, temporal codecs |
+| Ordinary families | `crates/frost-stored/src/family/` | Fixed pairings, representative policy, borrowed keys, owned iterator contracts |
+| Ordered set kernels | `crates/frost-core/src/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
+| Dense and compressed bitmaps | `crates/frost-adapters/src/bitmap.rs` | Natural cardinality width, logical universe, dirty-padding masks, empty/exhausted iteration |
+| Adaptive maps | `crates/frost-stored/src/adaptive/{hash_map,ordered_map}/` | Cache lookup only until representation changes; explicit promotion/demotion policy |
+| Inline storage | `crates/frost-buf/src/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |
+| Integer profile | `crates/frost-integer/src/integer/{key,policy,set,storage}.rs` and `storage/word.rs` | Blanket `IntKey`, canonical codecs, checked imports, wide counts/spans, compact pair outputs, retained minimum/left limits, canonical Hash events, policy-compatible root reuse |
+| Integer Dense/Chunked storage | `crates/frost-integer/src/integer/{dense,chunked}.rs` | Absolute dense coordinates, immutable shared containers, sorted flat directory, unchanged old versions, partial cursors, bounded conversions |
+| Interval collections | `crates/frost-interval/src/{kernel,tree,set,map,interval_set}.rs` | Zero-overhead `Discrete`/`Covered` side-bit elision, `ExtensionalDomain` gating, 2-phase deferred-`Drop` B+tree |
+| Frameworks & third-party adapters | `crates/frost-core/src/adapters/`, `crates/frost-stored/src/adapters/`, `crates/frost-adapters/src/` | Logical encoding, canonical strict decoding, safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` |
+| Live concurrency | `crates/frost-concurrent/src/concurrent/{live,dashmap,scc,skiplist}.rs` | Guard scope, no escaping references, native reentrancy constraints |
+| Snapshots | `crates/frost-concurrent/src/concurrent/{snapshot,publication}.rs` | Identity CAS, candidate ownership, exact displaced version, retry callback semantics |
 
 The internal file split does not rename the public `frost::concurrent` module or
 ordinary family paths. Integration tests are organized by contract; files under
-`crates/frost-collections-concurrent/tests/concurrent/` are submodules of the single Cargo target `concurrent`.
+`crates/frost-concurrent/tests/concurrent/` are submodules of the single Cargo target `concurrent`.
 
 ## Match verification to the risk
 
@@ -95,9 +97,9 @@ copying, reference-count traffic, retained memory, and final-owner release. Empt
 sets allocate a shared header; clone means a constant-time reference increment,
 not zero work. Payload diagnostics are not resident-memory bounds.
 
-The [integer expression proposal](../../crates/frost-collections-integer/docs/integer-views.md) and the separate
+The [integer expression proposal](../../crates/frost-integer/docs/integer-views.md) and the separate
 family/tree-directory parts of the
-[persistent-storage proposal](../../crates/frost-collections-integer/docs/persistent-integer-storage.md) remain
+[persistent-storage proposal](../../crates/frost-integer/docs/persistent-integer-storage.md) remain
 unimplemented. Keep their acceptance gates separate from current test totals.
 In view work, distinguish proven bounds from planner estimates, preserve mixed
 Boolean structure, and test partial cursor states. The earlier research and
@@ -115,7 +117,9 @@ make one benchmark win. Default Cargo profiles remain the baseline.
 
 Verification and coverage tools never become library dependencies; see the
 dependency rules in [CRATES.md](../../CRATES.md#3-dependency-placement-and-leakage).
-`crates/frost-collections-concurrent/verification/loom` and `crates/frost-collections-core/verification/kani` are isolated tooling packages.
+`crates/frost-buf/verification/kani`, `crates/frost-domain/verification/kani`,
+`crates/frost-stored/verification/kani`, `crates/frost-adapters/verification/kani`,
+and `crates/frost-concurrent/verification/loom` are isolated tooling packages.
 Resolve and record their tool/dependency versions before claiming their results.
 Each package's archive excludes verification and fuzz artifacts; the source
 distribution contains them. `make package` copies each workspace member's

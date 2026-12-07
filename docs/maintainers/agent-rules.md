@@ -6,7 +6,7 @@ canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Working on Frost
@@ -39,16 +39,17 @@ extraction is tracked under `frost-wlt` and follows `CRATES.md` and
 These rules hold for every change; the implementation contracts state them in
 full:
 
-- The packages are those of `docs/design/crate-split-plan.md`:
-  `frost-collections` (the facade and only supported entry point), the
-  internal `-core`, `-integer` and `-concurrent`, the dev-only
-  `-test-support`, and `frost-interval` (value domains and intervals). Add or
-  split a package only with a design record.
+- The workspace packages follow the `Layout F1a` ADR in `docs/design/decisions.md`
+  and `CRATES.md`: `frost-collections` (the facade and only supported entry
+  point), Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`,
+  Tier 2 `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
+  and `frost-interval`, and dev-only `frost-test-support`. Add or split a
+  package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written
   invariant and an ownership review. Unsafe stays in
-  `crates/frost-collections-core/src/adaptive/seq/buf.rs`.
+  `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`).
 - Run `make check` before review. A new test or benchmark needs its catalog or
   inventory record in the same change. Keep existing catalog IDs.
 - Add no agent or tool attribution: no `Co-authored-by` trailer for an AI
@@ -61,8 +62,7 @@ full:
   with `LINE:HASH` anchors and apply hash-anchored edits (`patch`) instead of
   repeating large old-text blocks (`TOOLS.md`). Fall back to native read and
   edit tools when `hashline` is absent. Keep all safety and ownership
-  boundaries (`crates/frost-collections-core/src/adaptive/seq/buf.rs` and the
-  rules above).
+  boundaries (`crates/frost-buf/src/` and the rules above).
 
 Use the root Makefile and pinned toolchain. Run required gates for the changed
 scope; report unavailable or failed checks honestly. Research mathematics is not

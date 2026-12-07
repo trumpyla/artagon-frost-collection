@@ -34,7 +34,7 @@ not support.
 algebra chapters are proposed contracts. Frost has no bag, multimap, BiMap,
 map-merge, computed-set or weighted-relation type. The implemented algebra is
 the set algebra of the ordered, hash, bitmap and integer families described in
-[set operations](../../../crates/frost-collections-core/docs/set-operations.md).
+[set operations](../../../crates/frost-stored/docs/set-operations.md).
 
 **Check levels.** A claim is *integration-checked* when the integrator read
 the cited passage on 2026-11-12, *survey-read* when only the survey read it,
@@ -67,7 +67,7 @@ sources carry the four laws: Lawson's primer for compatibility
 (`SRC-PRIOR-DATALOGO`), and one SpiceDB advisory for context in cache keys
 (`SRC-PRIOR-SPICEDB-CVE-2026-55866`). DBSP (`SRC-PRIOR-DBSP`) supports the
 separate signed-weight carrier. The
-[model tests](../../../crates/frost-collections-core/tests/formal_models/main.rs) check
+[model tests](../../../crates/frost-core/tests/formal_models/main.rs) check
 each law on small domains.
 
 **Result against the chapters.** The rereading found **no stated law of the
@@ -111,7 +111,7 @@ of two papers read as preprints.
 | `Frozen<B>` and named frozen partners | Frozen as a lifecycle refinement of every carrier |
 | `IntKey` full-value codec | Source-level dictionary and semantic bindings |
 | No bag, multimap, BiMap, map merge or relation composition | The carriers and laws in the algebra chapters |
-| One finite JavaScript model with a mutant run (historical at `89a80b6`; replaced on 2026-11-13/14 by Rust [`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-collections-core/tests/formal_models/main.rs)) | Rust law suites and a reference model under `CRATES.md` |
+| One finite JavaScript model with a mutant run (historical at `89a80b6`; replaced on 2026-11-13/14 by Rust [`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs)) | Rust law suites and a reference model under `CRATES.md` |
 
 ## Scope and non-goals
 
@@ -314,7 +314,7 @@ This report creates no crate, API or implementation status.
 | PA-02 | Compatibility is not transitive, so n-ary union needs every pair compatible | derived | Computed counterexample `CX-BIMAP-COMPAT-TRANSITIVE`; the primer states non-transitivity in general | Three keys, all triples | None |
 | PA-03 | (A5) holds for natural-number bag counts and fails in another m-semiring | documented-upstream | `SRC-PRIOR-SUCIU-DIFFERENCES`, section 4.3; checked on counts 0..6 and a three-element chain | High for `N`; the chain is this report's construction, not the paper's example | Compare with the paper's own example |
 | PA-04 | No finite set of identities yields every identity of natural-number monus arithmetic | documented-upstream | `SRC-PRIOR-SUCIU-DIFFERENCES`, Theorem 21 | As stated by the source; not re-proved | None planned |
-| PA-05 | Four set-difference identities fail for bag difference with sum and min | experiment-executed | [Model tests](../../../crates/frost-collections-core/tests/formal_models/bags.rs), `set_difference_identities_fail_for_bags` | Scalar counterexamples; each lifts to one-key bags | Extension in `Q-BAGID-1` |
+| PA-05 | Four set-difference identities fail for bag difference with sum and min | experiment-executed | [Model tests](../../../crates/frost-core/tests/formal_models/bags.rs), `set_difference_identities_fail_for_bags` | Scalar counterexamples; each lifts to one-key bags | Extension in `Q-BAGID-1` |
 | PA-06 | Recursive weighted composition converges for every program iff the weight semiring is stable; `N` is not stable | documented-upstream | `SRC-PRIOR-DATALOGO`, Theorem 1.2 | Theorem cited; instances checked on small bounds | The exact semi-naive conditions were not read |
 | PA-07 | Capping counts at `M` commutes with sum and product | experiment-executed | Supplementary checks, group `CLOSURE-STABLE` | Values 0..20, caps 1..5 | General proof belongs to `Q-STABLE-1` |
 | PA-08 | The `[L,U]` transfer rules are the strong three-valued connectives applied per key | experiment-executed | Supplementary checks, group `KNOW-BOUNDS as three-valued membership` | All intervals on two keys | No source read; attribution of the connectives is standard but uncited |

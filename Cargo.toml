@@ -19,11 +19,17 @@ publish = false
 # Members depend on each other by path with an exact version and share the
 # workspace version (plan decision D8).
 [workspace.dependencies]
-frost-collections-core = { path = "crates/frost-collections-core", version = "=0.4.0", default-features = false }
-frost-collections-integer = { path = "crates/frost-collections-integer", version = "=0.4.0", default-features = false }
-frost-collections-concurrent = { path = "crates/frost-collections-concurrent", version = "=0.4.0", default-features = false }
-frost-collections-test-support = { path = "crates/frost-collections-test-support", version = "=0.4.0" }
+frost-domain = { path = "crates/frost-domain", version = "=0.4.0", default-features = false }
+frost-buf = { path = "crates/frost-buf", version = "=0.4.0", default-features = false }
+frost-core = { path = "crates/frost-core", version = "=0.4.0", default-features = false }
+frost-stored = { path = "crates/frost-stored", version = "=0.4.0", default-features = false }
+frost-adapters = { path = "crates/frost-adapters", version = "=0.4.0", default-features = false }
+frost-integer = { path = "crates/frost-integer", version = "=0.4.0", default-features = false }
+frost-concurrent = { path = "crates/frost-concurrent", version = "=0.4.0", default-features = false }
+frost-test-support = { path = "crates/frost-test-support", version = "=0.4.0" }
 frost-interval = { path = "crates/frost-interval", version = "=0.4.0", default-features = false }
+jiff = { version = "0.2.43", default-features = false }
+time = { version = "0.3.38", default-features = false }
 hashbrown = { version = "0.17", default-features = false }
 indexmap = { version = "2.14", default-features = false }
 serde = { version = "1.0.219", default-features = false }
@@ -45,14 +51,13 @@ crossbeam-skiplist = { version = "0.1" }
 arc-swap = { version = "1.7" }
 
 [workspace.lints.rust]
-unsafe_code = "deny"            # allowed only in `adaptive::seq::buf`, with SAFETY comments
+unsafe_code = "deny"            # allowed only in `crates/frost-buf/src/`, with SAFETY comments
 unsafe_op_in_unsafe_fn = "deny"
 missing_docs = "warn"
 missing_debug_implementations = "warn"
 unreachable_pub = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }
-# Sibling packages re-export the core package with a glob. A name that two
-# globs export, or that a private item hides, must be an error, not a warning.
+# Prevent ambiguous or hidden glob re-exports across facade/internal crates.
 ambiguous_glob_reexports = "deny"
 hidden_glob_reexports = "deny"
 

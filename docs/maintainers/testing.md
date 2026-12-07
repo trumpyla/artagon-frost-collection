@@ -22,18 +22,18 @@ verification harnesses:
 
 | Path | Role | Dependency boundary |
 | --- | --- | --- |
-| `crates/*/src/**/*.rs` | Library implementations (`frost-collections`, `-core`, and `-integer` are `#![no_std]` with additive `alloc` and `std` features; `-concurrent` requires `std`); inline `#[cfg(test)]` modules only for private kernel invariants (such as `crates/frost-collections-integer/src/integer/**`) | Production dependencies only (`Cargo.toml` `[dependencies]`) |
-| `crates/*/tests/*.rs` | Public API contract, differential, property, exhaustive finite-domain, and concurrency integration suites (`crates/frost-collections-concurrent/tests/concurrent/*.rs` are submodules of `crates/frost-collections-concurrent/tests/concurrent.rs`) | Library public surface plus `[dev-dependencies]` (`proptest`, reference crates) |
+| `crates/*/src/**/*.rs` | Library implementations (`frost-collections`, `frost-domain`, `frost-core`, `frost-adapters`, `frost-buf`, `frost-stored`, `frost-integer`, and `frost-interval` are `#![no_std]` with additive `alloc` and `std` features; `frost-concurrent` requires `std`); inline `#[cfg(test)]` modules only for private kernel invariants (such as `crates/frost-integer/src/integer/**`) | Production dependencies only (`Cargo.toml` `[dependencies]`) |
+| `crates/*/tests/*.rs` | Public API contract, differential, property, exhaustive finite-domain, and concurrency integration suites (`crates/frost-concurrent/tests/concurrent/*.rs` are submodules of `crates/frost-concurrent/tests/concurrent.rs`) | Library public surface plus `[dev-dependencies]` (`proptest`, reference crates) |
 | `crates/frost-collections/examples/*.rs` | User-facing executable scenarios with `test = true` and explicit `required-features` | Library public surface |
-| `crates/*/benches/*.rs` | Calibrated `harness = false` wall-clock benchmarks sharing `crates/frost-collections-test-support/src/bench.rs` | Library public surface; never run as pass/fail CI speed gates |
-| `crates/frost-collections-concurrent/verification/loom` | Standalone `[workspace]` exploring `crates/frost-collections-concurrent/src/concurrent/publication.rs` via `#[path]` under `loom = "=0.7.3"` | Isolated `Cargo.lock`; zero impact on root `Cargo.toml` |
-| `crates/frost-collections-core/verification/kani` | Standalone `[workspace]` proving eleven bounded harnesses over public APIs and `#[path]`-included `crates/frost-collections-core/src/adaptive/seq/buf.rs` | Isolated `Cargo.lock`; native helper smoke runs in `make bounded` |
-| `crates/frost-collections-core/verification/verus` | Spec-level algebra proofs over `vstd` types (not a Cargo package; does not link to Frost) | Pinned `VERUS_VERSION`; runs via `make verus` |
-| `crates/frost-collections-integer/fuzz` | Standalone `[workspace]` (`cargo-fuzz` / `libfuzzer-sys 0.4.13`) with shared differential oracles in [`crates/frost-collections-integer/fuzz/src/lib.rs`](../../crates/frost-collections-integer/fuzz/src/lib.rs) | Isolated `Cargo.lock`; native corpus replay runs in `make fuzz-check` |
-| `crates/frost-collections/verification/int-key-downstream` | Standalone downstream crate testing `IntKey` coherence and compile-fail domain separation | Isolated `Cargo.lock`; runs in `make integers` |
+| `crates/*/benches/*.rs` | Calibrated `harness = false` wall-clock benchmarks sharing `crates/frost-test-support/src/bench.rs` | Library public surface; never run as pass/fail CI speed gates |
+| `crates/frost-concurrent/verification/loom` | Standalone `[workspace]` exploring `crates/frost-concurrent/src/concurrent/publication.rs` via `#[path]` under `loom = "=0.7.3"` | Isolated `Cargo.lock`; zero impact on root `Cargo.toml` |
+| `crates/frost-{buf,domain,stored,adapters}/verification/kani` | Standalone `[workspace]` packages proving `#![forbid(unsafe_code)]` bounded harnesses over `frost-buf`, `frost-domain`, `frost-stored`, and `frost-adapters` | Isolated `Cargo.lock` files; native helper smoke runs in `make bounded` |
+| `crates/frost-core/verification/verus` | Spec-level algebra proofs over `vstd` types (not a Cargo package; does not link to Frost) | Pinned `VERUS_VERSION`; runs via `make verus` |
+| `crates/frost-integer/fuzz` | Standalone `[workspace]` (`cargo-fuzz` / `libfuzzer-sys 0.4.13`) with shared differential oracles in [`crates/frost-integer/fuzz/src/lib.rs`](../../crates/frost-integer/fuzz/src/lib.rs) | Isolated `Cargo.lock`; native corpus replay runs in `make fuzz-check` |
+| `crates/frost-collections/verification/{domain,int-key}-downstream` | Standalone downstream crates testing `frost::domain` macro hygiene/seals and `IntKey`/`WordCodec` coherence and compile-fail domain separation | Isolated `Cargo.lock` files; run in `make integers` / `make doctest-codes` |
 | `verification/coverage` | Source-coverage policy ([`coverage-policy.json`](../../verification/coverage/coverage-policy.json)) and denominator documentation ([`README.md`](../../verification/coverage/README.md)) | Executed via `cargo-llvm-cov` (`make coverage`, `make coverage-gate`) |
 | `verification/mutation` | Mutation policy and survivor triage ledger ([`survivor-triage.json`](../../verification/mutation/survivor-triage.json), [`README.md`](../../verification/mutation/README.md)) | Executed via `cargo-mutants` and [`.config/mutants.toml`](../../.config/mutants.toml) (`make mutants`) |
-| `verification/catalog` | Structural test/proof metadata, contract references, and live benchmark inventory checks across the [root catalog](../../verification/metadata/catalog.json), per-package `<package>/verification/metadata/catalog.json` files, and the three per-package `bench-inventory.json` files ([core](../../crates/frost-collections-core/verification/metadata/bench-inventory.json), [integer](../../crates/frost-collections-integer/verification/metadata/bench-inventory.json), [concurrent](../../crates/frost-collections-concurrent/verification/metadata/bench-inventory.json)); semantic obligation coverage remains unmeasured | Executed via `make catalog` and `make catalog-inventory` |
+| `verification/catalog` | Structural test/proof metadata, contract references, and live benchmark inventory checks across the [root catalog](../../verification/metadata/catalog.json), per-package `<package>/verification/metadata/catalog.json` files, and the four per-package `bench-inventory.json` files ([stored](../../crates/frost-stored/verification/metadata/bench-inventory.json), [facade](../../crates/frost-collections/verification/metadata/bench-inventory.json), [integer](../../crates/frost-integer/verification/metadata/bench-inventory.json), [concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json)); semantic obligation coverage remains unmeasured | Executed via `make catalog` and `make catalog-inventory` |
 
 ## 2. Public API semantic obligations beyond percentages
 
@@ -49,8 +49,8 @@ obligations:
    - Set `union` and `intersection` retain the **left** representative.
    - Tests must use composite keys whose `Eq`/`Ord`/`Hash` inspect an identifier
      while carrying a distinct observable tag (as in
-     [`crates/frost-collections-core/tests/api_contracts.rs`](../../crates/frost-collections-core/tests/api_contracts.rs) and
-     [`crates/frost-collections-integer/fuzz/src/lib.rs`](../../crates/frost-collections-integer/fuzz/src/lib.rs)),
+     [`crates/frost-stored/tests/api_contracts.rs`](../../crates/frost-stored/tests/api_contracts.rs) and
+     [`crates/frost-integer/fuzz/src/lib.rs`](../../crates/frost-integer/fuzz/src/lib.rs)),
      never only primitive integers where all equal values are identical.
 2. **Ownership and drop accounting**:
    - Consuming transitions (`freeze`, `thaw`, `into_vec`, `into_map`, `into_set`,
@@ -87,19 +87,19 @@ Coverage is measured with `cargo-llvm-cov` (`0.9.1` validated on
 ```sh
 CARGO_TARGET_DIR=target/coverage cargo llvm-cov --workspace --all-features --locked \
   --json --summary-only \
-  --ignore-filename-regex '(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/' \
+  --ignore-filename-regex '(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/' \
   --output-path target/coverage/source-summary.json
 ```
 
 This exclusion regex is a **file-scoped library-source denominator** over
-`crates/*/src/**/*.rs` (excluding `fuzz/` and `frost-collections-test-support/`
+`crates/*/src/**/*.rs` (excluding `fuzz/` and `frost-test-support/`
 in addition to `tests/`, `benches/`, `examples/`, and `verification/`; the
 historical `6ab0918` pre-split baseline below used
 `(^|/)(tests|benches|examples|verification)/`)—not a test-free production-code
 denominator. Because `cargo llvm-cov --workspace --all-features --locked`
 compiles the library targets with `cfg(test)`, inline `#[cfg(test)]` modules
 inside `crates/*/src/**/*.rs` (such as unit test modules under
-`crates/frost-collections-integer/src/integer/**`) remain in the denominator
+`crates/frost-integer/src/integer/**`) remain in the denominator
 and numerator unless refactored or filtered separately. Default
 `cargo llvm-cov --workspace --all-features --locked` runs unit, integration,
 and example test targets; custom `harness = false` benchmark targets (`benches/`)
@@ -134,7 +134,7 @@ The authoritative pre-split `aarch64-apple-darwin` baseline at commit
   used across targets (including `ubuntu-latest` CI). When `make coverage-gate`
   runs on `aarch64-apple-darwin` with the matching compiler (`rustc 1.99.1`),
   tool (`cargo-llvm-cov 0.9.1`), target, and live workspace exclusion regex
-  `(^|/)(tests|benches|examples|verification|fuzz|frost-collections-test-support)/`,
+  `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
   it additionally enforces an exact `jq -e` non-regression comparison against
   [`verification/crate-standards-validation/baseline-coverage.json`](../../verification/crate-standards-validation/baseline-coverage.json).
   Reorganization epic `frost-wlt` closed on 2026-11-14; open issue `frost-c7b`
@@ -142,12 +142,12 @@ The authoritative pre-split `aarch64-apple-darwin` baseline at commit
   `aarch64-apple-darwin`. Follow-up Beads tasks `frost-wou.6` through
   `frost-wou.10` own raising the floor toward the `CRATES.md` §5 targets as
   subsystem tests land (beginning with
-  [`crates/frost-collections-core/tests/api_contracts.rs`](../../crates/frost-collections-core/tests/api_contracts.rs),
+  [`crates/frost-stored/tests/api_contracts.rs`](../../crates/frost-stored/tests/api_contracts.rs),
   mapped in
   [`verification/crate-standards-validation/api-contracts.md`](../../verification/crate-standards-validation/api-contracts.md)).
 - **Exclusions**: Never sprinkle `#[coverage(off)]` on production functions to
   inflate percentages. Target-specific branches (such as the non-atomic `Rc`
-  branch in `crates/frost-collections-integer/src/integer/mod.rs`) are verified by `make embedded`
+  branch in `crates/frost-integer/src/integer/mod.rs`) are verified by `make embedded`
   (`thumbv6m-none-eabi`) and documented in
   [`verification/coverage/README.md`](../../verification/coverage/README.md).
 
@@ -172,16 +172,16 @@ Mutation testing runs via `make mutants` using
 
 - **No timing assertions or sleeps**: Correctness tests must never call
   `thread::sleep` or assert wall-clock durations. Concurrency tests use explicit
-  barriers or deterministic schedule exploration ([`crates/frost-collections-concurrent/tests/publication_model.rs`](../../crates/frost-collections-concurrent/tests/publication_model.rs)
-  and [`crates/frost-collections-concurrent/verification/loom/src/lib.rs`](../../crates/frost-collections-concurrent/verification/loom/src/lib.rs)).
+  barriers or deterministic schedule exploration ([`crates/frost-concurrent/tests/publication_model.rs`](../../crates/frost-concurrent/tests/publication_model.rs)
+  and [`crates/frost-concurrent/verification/loom/src/lib.rs`](../../crates/frost-concurrent/verification/loom/src/lib.rs)).
 - **Nextest profile ([`.config/nextest.toml`](../../.config/nextest.toml))**:
   `retries = 0` is mandatory in all profiles (`default`, `ci`, `mutants`).
 - **Property tests (`proptest 1.12`)**:
-  Commit any `.proptest-regressions` file (such as `crates/frost-collections-integer/tests/integer_sets.proptest-regressions`)
+  Commit any `.proptest-regressions` file (such as `crates/frost-integer/tests/integer_sets.proptest-regressions` and `crates/frost-interval/tests/tree.proptest-regressions`)
   to Git so discovered counterexamples replay deterministically before random
   generation on every `make test` and `make nextest` run. Override case counts in
   deep nightly runs with `PROPTEST_CASES=1024`.
-- **Isolated fuzzing ([`crates/frost-collections-integer/fuzz`](../../crates/frost-collections-integer/fuzz/README.md))**:
+- **Isolated fuzzing ([`crates/frost-integer/fuzz`](../../crates/frost-integer/fuzz/README.md))**:
   `make fuzz-check` replays the checked-in seed corpus deterministically on
   stable Rust `1.99.1`. `make fuzz-smoke` runs bounded `libFuzzer` exploration
   on `nightly-2026-11-08` using an ephemeral working corpus directory

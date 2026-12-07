@@ -1,5 +1,134 @@
 # Changelog
 
+## Unreleased — Unified Value Domains, Blanket `IntKey`, `frost-interval` Adoption & Phase `E1` Docs (`T13`–`T15`, `E1-DOCS`)
+
+- Implemented unified Tier 0 `crates/frost-domain` (`#![no_std]`, zero-`alloc`
+  default, `#![forbid(unsafe_code)]`, re-exported as `frost::domain`):
+  sibling `WordCodec` (`MachineWord` `u32`/`u64`/`u128`, `IntWord` `u32`/`u64`,
+  cross-target `usize`/`isize -> u64`, `bool`, integers, `NonZero*`, `char`)
+  and `OrderedDomain` (4-way compiler-sealed `Density`: `Discrete`, `Covered`,
+  `Dense`, `Continuum`, plus sealed `ExtensionalDomain`), canonical `Cut<T>`
+  with maximal-element protection, `Interval<V>` (with `ExtensionalDomain`-gated
+  equality/subset/Allen `relate` and constructible `Continuum` intervals for
+  `SystemTime`/`Instant`), 13-relation Allen algebra, `DomainQuery<Q>` zero-alloc
+  borrowed queries (`with_word`, `QueryRange`, `OrderedEndpoint`/`OrderedRange`),
+  separated-bound `Lex<(A, B)>` with stable 5-class `CardClass` `Ranked`/
+  `BoundedCardinality` bounds, `NotNanF32`/`NotNanF64`, `CyclicInterval`/
+  `LatticeInterval`/`FiniteSet`/`ProductRegion`/`Scoped<C, S>`, hygienic
+  `#![no_implicit_prelude]`-verified `newtype_codec!`/`newtype_domain!`/
+  `bounded_domain!` macros, `EpochNanos` + exact 1ns `jiff-0_2`/`time-0_3`
+  codecs with non-wrapping `Duration::MAX` `AffineDomain` bounds (`chrono-0_4`
+  excluded per `RUSTSEC-2026-0543`), straight-line Kani helpers in
+  `crates/frost-domain/verification/kani/`, and `crates/frost-collections/tests/zero_alloc_queries.rs`
+  (`stats_alloc`) (`T13`, `T14`).
+- Unified `frost-integer`'s `IntKey` as a blanket trait
+  `pub trait IntKey: WordCodec<Word: IntWord> + Copy` with
+  `#[diagnostic::on_unimplemented]` guidance, deleted all 15 duplicate integer
+  codecs (`+ bool` gained via `frost-domain`), and updated all compiled
+  external sites, docs, and `int-key-downstream` (`E0119`/`E0277` controls) to
+  implement `Domain` + `WordCodec` / `newtype_codec!` (`T15`).
+- Adapted `crates/frost-interval` onto unified Tier 0 `frost-domain` (`T15`):
+  deleted the 9 duplicate domain/cut/float/finite/temporal modules, wired
+  `frost-domain` and `frost-core` (`alloc`, `domain`) workspace dependencies,
+  added pure-`core` `#[doc(hidden)]` `Density::__Slot` zero-overhead side-bit
+  elision on `Discrete`/`Covered`, gated extensional set equality/subset on
+  `ExtensionalDomain`, and preserved all existing tests, `Direct` proptest
+  replay, unwind sweeps, `examples/interval.rs`, and baseline catalog IDs.
+- Synchronized Phase `E1` target-architecture documentation across
+  `CRATES.md` (`CR-BOUND-2`, `CR-BOUND-3`, `CR-META-5` counts), `TOOLS.md`,
+  `docs/design/algebra/{README.md,domains.md,catalog.json}`,
+  `docs/design/{crate-split-plan,architecture,collection-algebra}.md`,
+  `docs/verification.md`, `docs/maintainers/*` + multi-CLI rule mirrors,
+  `crates/frost-collections/README.md`, and internal crate READMEs, changelogs,
+  and docs (`E1-DOCS`).
+
+## Unreleased — `Layout F1a` 3-Way Core Split & Crate Renames (`T12`)
+
+- Split `crates/frost-collections-core` into three `#![forbid(unsafe_code)]`
+  workspace crates under `Layout F1a`:
+  - `crates/frost-core`: `#![no_std]`, zero-`alloc` default, zero third-party
+    collection dependencies, optional `domain = ["dep:frost-domain"]`,
+    owning `read`/`write`/`plan`/`iter`, `ContiguousSlice`, `Shrink`,
+    `SealExt`, `TryFreezePlan`, `22` workspace-convention seals (including
+    `Eligible`, `SnapshotValue`, `SnapshotBimapSide`, `StrictEntries`,
+    `sorted_unique::Canonical`), `Frozen<B>`, stdlib backends,
+    `tests/formal_models/`, and `verification/verus/`.
+  - `crates/frost-stored`: `#![no_std]` + `alloc`, depending on `frost-core`,
+    `frost-domain`, and `frost-buf`; owns `Compact`/`Sorted`/`CompactExt::compact()`
+    with local RFC 2451 impls for all 14 stdlib / `Frozen<stdlib>` types,
+    mutable/frozen ordered/hash/vec/adaptive families, local `SnapshotValue`
+    impls, and `set_laws`/`ordered_set_algebra`/`sorted_validation` Kani
+    proofs in `#![forbid(unsafe_code)]` `crates/frost-stored/verification/kani/`.
+  - `crates/frost-adapters`: `#![no_std]` zero-`alloc` default, depending only
+    on `frost-core`; provides safe `#[repr(transparent)]` `Adapter<T>` and
+    `Copy + Clone` `AdapterRef<'a, T: ?Sized>` for all 10 non-concurrent
+    third-party backends (`arrayvec-0_7`, `phf-0_14`, `hashbrown-0_17`,
+    `indexmap-2`, `smallvec-1`, `fixedbitset-0_5`, `slotmap-1`, `imbl-7`,
+    `roaring-0_12`, `fst-0_4`), extension traits (`FstFrozenExt`,
+    `RoaringSetOps`, `FixedBitSetOps`, `SlotMapFrozenExt`, `SmallVecFrozenExt`,
+    `ArrayVecFrozenExt`, `IndexSetFrozenExt`), `ContiguousSlice` for
+    `SmallVecAdapter`/`ArrayVecAdapter`, in-place `FreezeWith<Shrink>` on
+    `Hashbrown*`/`Index*`/`SmallVecAdapter`, and the `dense_padding` Kani proof
+    in `#![forbid(unsafe_code)]` `crates/frost-adapters/verification/kani/`.
+- Renamed `crates/frost-collections-integer` to `crates/frost-integer`
+  (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, granular
+  `int-set = ["dep:roaring"]`, zero normal dependency on `frost-stored` or
+  `frost-buf`, local `SnapshotValue` impl for `FrozenIntSet<K>`, plan-side
+  `TryFreezePlan<S>` for `IntSetPolicy`).
+- Renamed `crates/frost-collections-concurrent` to `crates/frost-concurrent`
+  (`std`, `#![forbid(unsafe_code)]`, `frost-core` as its sole workspace normal
+  dependency, local `LiveMapTypes`/`LiveElementType` supertraits plus
+  `ConcurrentSetLookup::contains` for `dashmap-6`/`scc-3`/`crossbeam-skiplist-0_1`,
+  `SnapshotStore` gated on `arc-swap-1` using `frost_core::SnapshotValue`,
+  deleted legacy `frost-concurrent/int-set` and passthrough features, moved
+  cross-crate snapshot tests to `crates/frost-collections/tests/`).
+- Closed `frost-r0a` by removing legacy `int-set` from `frost-core`,
+  `frost-adapters`, and `frost-concurrent` so `frost::backend::roaring` is
+  exposed strictly under `roaring-0_12` (`frost-adp` remains open).
+- Updated `frost-collections` facade explicit re-exports, split cross-crate
+  benchmarks (`set_operations`, `performance_review`) to
+  `crates/frost-collections/benches/`, migrated all catalogs and benchmark
+  inventories preserving 100% of existing IDs (`482` tests, `504` cases, `14`
+  contracts, `922` benchmark inventory entries across `7` targets), removed
+  legacy passthrough exemptions from `make feature-forwarding`, expanded
+  `make feature-isolation` to enforce zero engine deps in `frost-concurrent`
+  and zero `frost-buf` in `int-set`/`interval`/`arrayvec-0_7`, and updated
+  `.github/workflows/verification.yml` and `verification/shell/makefile.bats`.
+
+## Unreleased — `Layout F1a` Tier 0 leaves (`T11`)
+
+- Scaffolded Tier 0 leaf crate `crates/frost-domain` (`#![no_std]`, zero-`alloc`
+  default, `#![forbid(unsafe_code)]`, `exclude = ["verification/**"]`,
+  `alloc` never enabling `jiff?/alloc`, `arbitrary-1` gated on `std`, no
+  `rayon-1`, no `chrono-0_4` per `RUSTSEC-2026-0543`). Wired `domain` on
+  `frost-collections` (re-exporting `frost::domain`), hoisted `jiff` and `time`
+  to root `[workspace.dependencies]`, and decoupled facade `jiff-0_2`/`time-0_3`
+  so temporal features activate `domain` without pulling `alloc`, `frost-buf`,
+  or `frost-interval` (while weakly forwarding `frost-interval?/{jiff-0_2,time-0_3}`).
+- Extracted Tier 0 leaf crate `crates/frost-buf` (`#![no_std]` + `alloc`, zero
+  workspace/external dependencies) as the **sole** workspace crate permitted to
+  contain `unsafe` code (`CRATES.md` `CR-BOUND-3`), relocating
+  `crates/frost-collections-core/src/adaptive/seq/buf.rs` to
+  `crates/frost-buf/src/buf.rs` with all safety invariants intact, enabling
+  `#![forbid(unsafe_code)]` on `frost-collections-core`, adding
+  `#![forbid(unsafe_code)]` `frost-buf/tests/inline_buf.rs`, and relocating the
+  `InlineBuf` Kani proofs (`T-LIB-024..026`) into `#![forbid(unsafe_code)]`
+  `crates/frost-buf/verification/kani/`.
+- Renamed dev-only `crates/frost-collections-test-support` to
+  `crates/frost-test-support` (`publish = false`, `#![forbid(unsafe_code)]`,
+  zero Frost deps) across all workspace manifests, dev-dependencies, imports,
+  catalogs, and coverage exclusions.
+- Atomically updated `verification/ast-grep/rules/` (`crates/frost-buf/src/**`),
+  `Makefile` (`COVERAGE_IGNORE_REGEX`, ratchet guard, `miri`/`bounded`/`kani`,
+  `feature-isolation`, `embedded`), `verification/coverage/{coverage-policy.json,README.md}`,
+  `.github/workflows/verification.yml`, `verification/shell/makefile.bats`,
+  `TOOLS.md`, `CRATES.md`, `docs/maintainers/*`, and all synchronized multi-CLI
+  rule mirrors enumerated in `docs/maintainers/agent-clis.md`.
+- Registered first-use `CR-META-7` catalog vocabulary (`domain`, `buf`,
+  `zero-alloc`; `adapters` already registered) across
+  `verification/catalog/src/main.rs`, `verification/catalog/README.md`, and
+  `CRATES.md` §6.
+
 ## Unreleased — interval package
 
 - New package `frost-interval`: value domains with order-preserving
@@ -233,7 +362,7 @@ edition 2024 toolchain are unchanged.
 - Add a doctested README example of representative rules with hand-written
   `PartialEq`, `Eq`, and `Hash`, correcting the supplied report's derived-trait
   sketch.
-- Add the [Frozen API guide](crates/frost-collections-core/docs/frozen-api.md): frozen value kinds,
+- Add the [Frozen API guide](crates/frost-core/docs/frozen-api.md): frozen value kinds,
   plans, error recovery, representative laws, access models, costs, the integer
   profile, snapshot admission, and a separate proposal section.
 - Add the curated research corpus under `docs/research/`: index, manifest,

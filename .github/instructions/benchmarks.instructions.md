@@ -1,5 +1,5 @@
 ---
-applyTo: "crates/*/benches/**/*.rs,crates/frost-collections-test-support/src/bench.rs"
+applyTo: "crates/*/benches/**/*.rs,crates/frost-test-support/src/bench.rs"
 ---
 
 - Benchmarks follow `docs/maintainers/benchmarks.md`. Flag a benchmark that

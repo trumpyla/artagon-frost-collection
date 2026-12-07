@@ -19,8 +19,8 @@ work, not a recovered copy.
 
 Both reports recommend separating logical collection semantics from storage and
 execution. That fits the current [architecture](architecture.md),
-[Frozen API guide](../../crates/frost-collections-core/docs/frozen-api.md), and
-[general set-algebra proposal](../../crates/frost-collections-core/docs/set-algebra.md).
+[Frozen API guide](../../crates/frost-core/docs/frozen-api.md), and
+[general set-algebra proposal](../../crates/frost-stored/docs/set-algebra.md).
 
 ## Formal refinement added after the research integration
 
@@ -40,8 +40,11 @@ for map restriction. Neither spelling renames an existing public method.
 ## Package layout and naming
 
 Frost is a Cargo workspace. Users depend on `frost-collections`, imported as
-`frost`, which re-exports the internal packages `frost-collections-core`,
-`-integer` and `-concurrent` ([crate split plan](crate-split-plan.md)). Frost1
+`frost`, which re-exports the internal `Layout F1a` packages (`frost-domain`,
+`frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
+`frost-concurrent`, and `frost-interval`, with inline raw storage isolated in
+`frost-buf`; see [decisions](decisions.md), [CRATES.md](../../CRATES.md), and
+the historical [crate split plan](crate-split-plan.md)). Frost1
 assumed a different `crates/frost-*` split with a `frost-api` facade and
 packages per algebra; that crate list was not adopted. A new package for a
 proposed family needs its own design record. See
@@ -129,7 +132,7 @@ the value. Stable insertion order does not authorize a sorted merge. Borrowed
 lookup must remain available without imposing `Clone` or `Default` on elements.
 
 The reports invent capability names. Proposals must map them to the existing
-traits in [`read`](../../crates/frost-collections-core/src/read.rs) rather than silently renaming public APIs:
+traits in [`read`](../../crates/frost-core/src/read.rs) rather than silently renaming public APIs:
 
 | Report name | Existing Frost capability | Note |
 | --- | --- | --- |
@@ -148,7 +151,7 @@ bimap contracts must state representative selection independently of equality
 and order. Tests should use keys with observable metadata ignored by equality.
 
 Borrowed entries, decoded integer values, and lending byte-key streams remain
-separate access models. The implemented [integer profile](../../crates/frost-collections-integer/docs/integer-sets.md)
+separate access models. The implemented [integer profile](../../crates/frost-integer/docs/integer-sets.md)
 reconstructs values; it cannot fabricate stored references. Its shared storage
 and explicit Chunked policy do not implement lazy collection expressions. Typed
 integer domains stay separate, and identifiers from independently versioned
@@ -170,7 +173,7 @@ not copy them.
 
 | Supplied sketch | Problem | Disposition |
 | --- | --- | --- |
-| Frost1 `FrozenBiMap::try_insert(&mut self, ...)` | Mutation on a frozen type contradicts frozen semantics | Put insertion on `MutableBiMap` or a builder; frozen algebra consumes or borrows and returns a new value. See the [Frozen API guide](../../crates/frost-collections-core/docs/frozen-api.md#11-proposals-not-current-api). |
+| Frost1 `FrozenBiMap::try_insert(&mut self, ...)` | Mutation on a frozen type contradicts frozen semantics | Put insertion on `MutableBiMap` or a builder; frozen algebra consumes or borrows and returns a new value. See the [Frozen API guide](../../crates/frost-core/docs/frozen-api.md#11-proposals-not-current-api). |
 | Frost1 `#[derive(Hash, Eq, PartialEq)]` key whose equality "depends only on `logical_id`" | Derived traits compare and hash every field, including `display` | Write `PartialEq`, `Eq`, and `Hash` by hand over the same fields. The README's [representative example](../../crates/frost-collections/README.md#contracts-that-matter) is a compiled doctest. |
 | Lookup traits over unconstrained `Q` (`MapGet<Q>`, `get_by_left<Q>`, `get_left<Q: ?Sized>`) | No relation ties `Q` to the stored key, so an implementation cannot look anything up correctly | Keep the relation on each implementation, as `LookupRef` does. Do not add a blanket `Borrow` bound that excludes `Equivalent`-style backends. |
 | Frost1 `model_inner_join(a: &BTreeMap, b: &BTreeMap) -> Vec<(&K, &A, &B)>` | Two reference inputs and no `self`: lifetime elision fails, so the sketch does not compile | Name the lifetimes explicitly. Treat every report snippet as a sketch until compiled. |
@@ -216,7 +219,7 @@ Frost must not transfer the upstream bound to its own algorithms. A Frost n-ary
 plan states its own variables: source count, comparison cost, workspace,
 decoding, and I/O. Binary sorted merges over in-memory families remain
 `O(n + m)` comparisons; the existing ordered kernel's seeking strategy is
-documented in [set operations](../../crates/frost-collections-core/docs/set-operations.md).
+documented in [set operations](../../crates/frost-stored/docs/set-operations.md).
 
 ## Execution and ownership boundaries
 
@@ -232,7 +235,7 @@ Consuming operations may reuse owned storage when a backend permits it, with
 documented representative, drop, and panic behavior. Persistence and concurrency
 are separate choices: immutable sharing must preserve every retained version;
 live per-key access does not establish a coherent whole-collection snapshot.
-The existing [snapshot publication contract](../../crates/frost-collections-concurrent/docs/snapshots.md) continues to govern
+The existing [snapshot publication contract](../../crates/frost-concurrent/docs/snapshots.md) continues to govern
 whole-value publication and retry callbacks.
 
 Encoded integer maps, rank/select, FST streams, and radix/prefix indexes remain

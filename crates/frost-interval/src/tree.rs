@@ -548,6 +548,7 @@ impl<E: Ord + Clone, const L: usize, const F: usize> BoundaryTree<E, L, F> {
     }
 
     /// Number of boundaries `<= key`.
+    #[cfg(test)]
     #[inline]
     pub(crate) fn rank_le(&self, key: &E) -> usize {
         self.rank_by(|e| e <= key)
@@ -1997,11 +1998,20 @@ fn node_heap_bytes<E>(node: &Node<E>) -> usize {
     }
 }
 
-impl<W: Ord + Clone, const L: usize, const F: usize> BoundaryTree<(W, crate::kernel::Side), L, F> {
-    /// Dense layout: number of boundaries at or below `Below(word)`.
+impl<W, S, const L: usize, const F: usize> BoundaryTree<crate::kernel::RawBoundary<W, S>, L, F>
+where
+    W: Ord + Clone,
+    S: frost_domain::__private::SideSlot<crate::kernel::Side>,
+{
+    /// Number of boundaries at or below `Below(word)`.
     #[inline]
-    pub(crate) fn rank_below(&self, word: &W) -> usize {
-        self.rank_by(|(w, side)| w < word || (w == word && *side == crate::kernel::Side::Below))
+    pub(crate) fn rank_word(&self, word: &W) -> usize {
+        self.rank_by(|entry| match entry.side.as_ref() {
+            None => &entry.word <= word,
+            Some(side) => {
+                &entry.word < word || (&entry.word == word && *side == crate::kernel::Side::Below)
+            }
+        })
     }
 }
 

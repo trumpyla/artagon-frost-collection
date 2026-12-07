@@ -75,21 +75,21 @@ tests when they express the intended algorithmic complexity.
 ## Isolation from coverage, sanitizers, and policy thresholds
 
 - Frost benchmarks use custom `harness = false` executables backed by
-  [`crates/frost-collections-test-support/src/bench.rs`](../../crates/frost-collections-test-support/src/bench.rs) (not Criterion).
+  [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs) (not Criterion).
   Setting `FROST_BENCH_LIST=1` lists registered benchmark cases without timing
   loops so `make catalog-inventory` can verify every benchmark executable against
   its owning package's `<package>/verification/metadata/bench-inventory.json`
-  ([core](../../crates/frost-collections-core/verification/metadata/bench-inventory.json),
-  [integer](../../crates/frost-collections-integer/verification/metadata/bench-inventory.json),
+  ([core](../../crates/frost-stored/verification/metadata/bench-inventory.json),
+  [integer](../../crates/frost-integer/verification/metadata/bench-inventory.json),
   and
-  [concurrent](../../crates/frost-collections-concurrent/verification/metadata/bench-inventory.json))
+  [concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),
   Miri, or Loom, and never run benchmarks concurrently with `make check`,
   `make coverage`, `make mutants`, or `make fuzz-smoke`.
 - Keep answer validation outside the timed loop using `measure` and
-  `measure_with_setup` in [`crates/frost-collections-test-support/src/bench.rs`](../../crates/frost-collections-test-support/src/bench.rs).
+  `measure_with_setup` in [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
   State explicitly whether input construction, clone/thaw staging, result
   destruction, and worker-thread lifecycle are inside or outside the timed
   region.

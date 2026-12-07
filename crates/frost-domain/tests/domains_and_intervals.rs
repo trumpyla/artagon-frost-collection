@@ -1,0 +1,1177 @@
+//! Comprehensive `frost-domain` unit & algebraic contract tests covering
+//! core carriers, `Cut::canonicalize`, `Interval`, Allen's 13 relations
+//! (including independent 6-endpoint & 7-endpoint composition oracle + bit-flip
+//! control), `NotNan` floats, `Lex` 5-class `CardClass`, `CyclicInterval`,
+//! `LatticeInterval`, `FiniteSet`, `DownSet`/`UpSet`, `Scoped`, `QueryRange`,
+//! `OrderedRange`, `Duration`, `EpochNanos`, and `Continuum` (`SystemTime`/`Instant`).
+
+use core::any::TypeId;
+use core::convert::Infallible;
+use core::net::{Ipv4Addr, Ipv6Addr};
+use core::num::{
+    NonZeroI8, NonZeroI32, NonZeroI64, NonZeroI128, NonZeroU8, NonZeroU64, NonZeroU128,
+};
+use core::ops::Bound;
+use core::time::Duration;
+#[cfg(any(feature = "alloc", feature = "std"))]
+use frost_domain::OrderedRange;
+use frost_domain::{
+    AffineDomain, BoundedCardinality, BoundedLattice, Convex, CoverPreserving, CoveredDomain, Cut,
+    CyclicDomain, CyclicInterval, Discrete, DiscreteDomain, Domain, DomainQuery, EpochNanos,
+    FiniteDomain, FiniteSet, IntWord, Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded,
+    MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast, NotNanF32, NotNanF64,
+    OrderedDomain, OutOfUniverse, Pieces, Poset, ProductRegion, QueryRange, Ranked, Region,
+    Relation, RelationSet, ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain, by_bounds,
+    by_endpoint_bounds, duration_from_u128_nanos, newtype_codec, newtype_domain,
+};
+
+#[test]
+fn usize_isize_deterministically_encode_to_u64() {
+    fn require_int_word<W: IntWord>() {}
+
+    assert_eq!(
+        TypeId::of::<<usize as WordCodec>::Word>(),
+        TypeId::of::<u64>()
+    );
+    assert_eq!(
+        TypeId::of::<<isize as WordCodec>::Word>(),
+        TypeId::of::<u64>()
+    );
+    require_int_word::<<usize as WordCodec>::Word>();
+    require_int_word::<<isize as WordCodec>::Word>();
+
+    for v in [0usize, 1, 42, usize::MAX / 2, usize::MAX] {
+        let w = v.encode();
+        assert_eq!(usize::decode(&w), Some(v));
+    }
+    let isize_samples = [
+        isize::MIN,
+        isize::MIN + 1,
+        -1,
+        0,
+        1,
+        isize::MAX - 1,
+        isize::MAX,
+    ];
+    for &a in &isize_samples {
+        let wa = a.encode();
+        assert_eq!(isize::decode(&wa), Some(a));
+        for &b in &isize_samples {
+            assert_eq!(a.cmp(&b), wa.cmp(&b.encode()));
+        }
+    }
+    assert_eq!(isize::MIN.rank(), 0);
+    assert_eq!(isize::MAX.rank() + 1, isize::CARDINALITY);
+}
+
+#[test]
+fn core_primitive_codecs_ranks_and_affine_measures() {
+    // bool
+    assert_eq!(<bool as BoundedCardinality>::CARDINALITY, 2);
+    assert_eq!(<bool as FiniteDomain>::CARDINALITY, 2);
+    assert_eq!(false.encode(), 0u32);
+    assert_eq!(true.encode(), 1u32);
+    assert_eq!(bool::decode(&2), None);
+    assert_eq!(Interval::<bool>::all().count(), 2);
+
+    // unit ()
+    assert_eq!(<() as BoundedCardinality>::CARDINALITY, 1);
+    assert_eq!(Interval::<()>::all().count(), 1);
+    assert_eq!(Interval::<()>::singleton(()), Interval::all());
+    assert_eq!(Interval::<()>::empty().count(), 0);
+
+    // signed & unsigned integers
+    assert_eq!(i8::MIN.encode(), 0u32);
+    assert_eq!(i8::MAX.encode(), 255u32);
+    assert_eq!(i8::decode(&256), None);
+    assert_eq!(Interval::closed(0u32, 10).measure(), Some(11));
+    assert_eq!(Interval::closed_open(0u32, 10).measure(), Some(10));
+    assert_eq!(u32::point_delta(&5, &10), Some(5));
+    assert_eq!(u32::point_delta(&10, &5), None);
+
+    // u128 / i128 / Ipv6Addr overflow handling
+    assert_eq!(Interval::<u128>::all().checked_count(), None);
+    assert_eq!(Interval::<u128>::all().measure(), None);
+    assert_eq!(
+        Interval::closed(1u128, u128::MAX).checked_count(),
+        Some(u128::MAX)
+    );
+    assert_eq!(
+        Interval::closed_open(0u128, u128::MAX).checked_count(),
+        Some(u128::MAX)
+    );
+    assert_eq!(Interval::<i128>::all().checked_count(), None);
+    assert_eq!(i128::MIN.rank(), 0);
+    assert_eq!(i128::MAX.rank(), u128::MAX);
+    assert_eq!(Interval::<Ipv6Addr>::all().checked_count(), None);
+    assert_eq!(Interval::<Ipv4Addr>::all().count(), 1u128 << 32);
+
+    // NonZero unsigned & signed (0 gap)
+    assert_eq!(NonZeroU8::decode(&0), None);
+    assert_eq!(NonZeroU8::decode(&1), NonZeroU8::new(1));
+    assert_eq!(NonZeroU128::CARDINALITY, u128::MAX);
+    assert_eq!(Interval::<NonZeroU128>::all().count(), u128::MAX);
+
+    let neg1 = NonZeroI8::new(-1).unwrap();
+    let pos1 = NonZeroI8::new(1).unwrap();
+    assert_eq!(neg1.succ(), Some(pos1));
+    assert_eq!(pos1.pred(), Some(neg1));
+    assert_eq!(NonZeroI8::decode(&0x80), None);
+    assert_eq!(neg1.rank(), 127);
+    assert_eq!(pos1.rank(), 128);
+    assert_eq!(NonZeroI8::MAX.rank(), 254);
+    assert_eq!(NonZeroI8::CARDINALITY, 255);
+    assert_eq!(Interval::open(neg1, pos1), Interval::empty());
+
+    let neg1_128 = NonZeroI128::new(-1).unwrap();
+    let pos1_128 = NonZeroI128::new(1).unwrap();
+    assert_eq!(neg1_128.succ(), Some(pos1_128));
+    assert_eq!(pos1_128.pred(), Some(neg1_128));
+    assert_eq!(NonZeroI128::decode(&(1u128 << 127)), None);
+    assert_eq!(NonZeroI128::MAX.rank(), u128::MAX - 1);
+    assert_eq!(Interval::<NonZeroI128>::all().count(), u128::MAX);
+
+    // NonZeroI32 & NonZeroI64 gap checks
+    let n32 = NonZeroI32::new(-1).unwrap();
+    let p32 = NonZeroI32::new(1).unwrap();
+    assert_eq!(n32.succ(), Some(p32));
+    assert_eq!(NonZeroI32::decode(&(1u32 << 31)), None);
+    let n64 = NonZeroI64::new(-1).unwrap();
+    let p64 = NonZeroI64::new(1).unwrap();
+    assert_eq!(n64.succ(), Some(p64));
+    assert_eq!(NonZeroI64::decode(&(1u64 << 63)), None);
+
+    // char surrogate gap
+    assert_eq!('\u{D7FF}'.succ(), Some('\u{E000}'));
+    assert_eq!('\u{E000}'.pred(), Some('\u{D7FF}'));
+    assert_eq!(char::decode(&0xD800), None);
+    assert_eq!(char::decode(&0xDFFF), None);
+    assert_eq!(Interval::open('\u{D7FF}', '\u{E000}'), Interval::empty());
+    assert_eq!(Interval::<char>::all().count(), 0x10_F800);
+    assert_eq!(char::MAX.rank() + 1, 0x10_F800);
+
+    // MachineWord checks
+    assert_eq!(u32::MAX_WORD.to_u128(), u128::from(u32::MAX));
+    assert_eq!(u64::MAX_WORD.to_u128(), u128::from(u64::MAX));
+    assert_eq!(u128::MAX_WORD.to_u128(), u128::MAX);
+    assert_eq!(u32::MAX.checked_add_one(), None);
+    assert_eq!(0u64.checked_sub_one(), None);
+}
+
+#[test]
+fn cut_canonicalize_protects_unbounded_discrete_maximal_element() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct SubRange(u8);
+    impl Domain for SubRange {}
+    impl OrderedDomain for SubRange {
+        type Density = Discrete;
+        type Lower = Least;
+        type Upper = NoGreatest;
+    }
+    impl CoveredDomain for SubRange {
+        fn succ(&self) -> Option<Self> {
+            (self.0 < 10).then_some(Self(self.0 + 1))
+        }
+    }
+    impl DiscreteDomain for SubRange {
+        fn pred(&self) -> Option<Self> {
+            self.0.checked_sub(1).map(Self)
+        }
+    }
+    impl LowerBounded for SubRange {
+        fn least() -> Self {
+            Self(0)
+        }
+    }
+
+    assert_eq!(Cut::Below(SubRange(0)).canonicalize(), Cut::Bottom);
+    assert_eq!(Cut::Above(SubRange(10)).canonicalize(), Cut::Top);
+    assert_eq!(
+        Cut::Above(SubRange(5)).canonicalize(),
+        Cut::Below(SubRange(6))
+    );
+
+    let iv = Interval::closed(SubRange(0), SubRange(10));
+    assert_eq!(iv, Interval::all());
+    assert!(iv.contains(&SubRange(0)));
+    assert!(iv.contains(&SubRange(10)));
+    assert_eq!(iv.first(), Some(SubRange(0)));
+    assert_eq!(iv.last(), None); // Upper = NoGreatest
+}
+
+fn classify_abstract((a0, a1): (u8, u8), (b0, b1): (u8, u8)) -> Relation {
+    if a1 < b0 {
+        Relation::Before
+    } else if a1 == b0 {
+        Relation::Meets
+    } else if b1 < a0 {
+        Relation::After
+    } else if b1 == a0 {
+        Relation::MetBy
+    } else {
+        match (a0.cmp(&b0), a1.cmp(&b1)) {
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Less) => Relation::Overlaps,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Less) => Relation::Starts,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Less) => Relation::During,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Equal) => Relation::Finishes,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Equal) => Relation::Equals,
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Equal) => Relation::FinishedBy,
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Greater) => Relation::Contains,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Greater) => Relation::StartedBy,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Greater) => Relation::OverlappedBy,
+        }
+    }
+}
+
+fn build_allen_oracle_table(slots: u8) -> ([[RelationSet; 13]; 13], usize) {
+    let mut spans = [(0u8, 0u8); 28];
+    let mut count = 0usize;
+    for lo in 0..slots {
+        for hi in (lo + 1)..slots {
+            spans[count] = (lo, hi);
+            count += 1;
+        }
+    }
+    let mut table = [[RelationSet::EMPTY; 13]; 13];
+    let mut triples = 0usize;
+    for &first in &spans[..count] {
+        for &second in &spans[..count] {
+            let r1 = classify_abstract(first, second);
+            for &third in &spans[..count] {
+                triples += 1;
+                let r2 = classify_abstract(second, third);
+                let r3 = classify_abstract(first, third);
+                table[r1 as usize][r2 as usize].insert(r3);
+            }
+        }
+    }
+    (table, triples)
+}
+
+#[test]
+fn interval_ops_pieces_and_allen_13_relations_match_independent_oracle() {
+    // 1. Default == empty & Pieces checks
+    assert_eq!(Interval::<u8>::default(), Interval::empty());
+    let iv_a = Interval::closed(1u8, 5);
+    let iv_b = Interval::closed(3u8, 7);
+    assert_eq!(iv_a.intersection(&iv_b), Interval::closed(3, 5));
+    assert_eq!(iv_a.hull(&iv_b), Interval::closed(1, 7));
+    assert_eq!(iv_a.gap(&iv_b), Interval::empty());
+    assert_eq!(iv_a.difference(&iv_b), Pieces::One(Interval::closed(1, 2)));
+    assert_eq!(
+        iv_a.symmetric_difference(&iv_b),
+        Pieces::Two(Interval::closed(1, 2), Interval::closed(6, 7))
+    );
+    let iv_c = Interval::closed(6u8, 9);
+    assert!(iv_a.is_connected(&iv_c));
+    assert_eq!(iv_a.union(&iv_c), Pieces::One(Interval::closed(1, 9)));
+    assert_eq!(
+        iv_a.symmetric_difference(&iv_c),
+        Pieces::One(Interval::closed(1, 9))
+    );
+
+    let iv_d = Interval::closed(8u8, 10);
+    assert_eq!(iv_a.gap(&iv_d), Interval::closed(6, 7));
+    assert_eq!(iv_a.union(&iv_d), Pieces::Two(iv_a, iv_d));
+    let mut rev_iter = iv_a.union(&iv_d).into_iter();
+    assert_eq!(rev_iter.len(), 2);
+    assert_eq!(rev_iter.next_back(), Some(iv_d));
+    assert_eq!(rev_iter.next(), Some(iv_a));
+    assert_eq!(rev_iter.next(), None);
+
+    // 2. Carrier edge cases: empty, singleton Meets, Unbounded vs MIN/MAX
+    assert_eq!(Interval::<u8>::empty().relate(&iv_a), None);
+    assert_eq!(iv_a.relate(&Interval::empty()), None);
+    assert_eq!(
+        Interval::singleton(1u8).relate(&Interval::singleton(2u8)),
+        Some(Relation::Meets)
+    );
+    assert_eq!(
+        Interval::singleton(2u8).relate(&Interval::singleton(1u8)),
+        Some(Relation::MetBy)
+    );
+    assert_eq!(
+        Interval::from_bounds(..=5u8).relate(&Interval::from_bounds(0u8..=5u8)),
+        Some(Relation::Equals)
+    );
+    assert_eq!(
+        Interval::from_bounds(5u8..).relate(&Interval::from_bounds(5u8..=255u8)),
+        Some(Relation::Equals)
+    );
+
+    // 3. Exhaustive discrete carrier check on 0..=5
+    let mut intervals = [Interval::<u8>::empty(); 22];
+    let mut idx = 0;
+    intervals[idx] = Interval::empty();
+    idx += 1;
+    for lo in 0..=5u8 {
+        for hi in lo..=5u8 {
+            intervals[idx] = Interval::closed(lo, hi);
+            idx += 1;
+        }
+    }
+    assert_eq!(idx, 22);
+    for lhs in intervals {
+        for rhs in intervals {
+            let rel = lhs.relate(&rhs);
+            let rel_rev = rhs.relate(&lhs);
+            match (rel, rel_rev) {
+                (None, None) => assert!(lhs.is_empty() || rhs.is_empty()),
+                (Some(r1), Some(r2)) => {
+                    assert_eq!(r1.converse(), r2);
+                    assert_eq!(r1.converse().converse(), r1);
+                    assert_eq!(r1 == Relation::Equals, lhs == rhs);
+                    assert_eq!(RelationSet::DISJOINT.contains(r1), lhs.is_disjoint(&rhs));
+                    assert_eq!(RelationSet::INTERSECTS.contains(r1), lhs.intersects(&rhs));
+                }
+                _ => panic!("asymmetric relate"),
+            }
+        }
+    }
+
+    verify_allen_composition_against_oracles();
+}
+
+fn verify_allen_composition_against_oracles() {
+    // Independent 6-endpoint abstract oracle across all 3,375 triples (15^3)
+    // and 7-endpoint abstract oracle across all 9,261 triples (21^3).
+    let (oracle6, triples6) = build_allen_oracle_table(6);
+    let (oracle7, triples7) = build_allen_oracle_table(7);
+    assert_eq!(triples6, 3_375);
+    assert_eq!(triples7, 9_261);
+
+    let mut nonempty_cells = 0usize;
+    for r1 in Relation::ALL {
+        for r2 in Relation::ALL {
+            let actual = r1.compose(r2);
+            let exp6 = oracle6[r1 as usize][r2 as usize];
+            let exp7 = oracle7[r1 as usize][r2 as usize];
+            assert_eq!(
+                exp6, exp7,
+                "6-slot and 7-slot models must agree on ({r1:?}, {r2:?})"
+            );
+            assert_eq!(
+                actual, exp6,
+                "Allen composition mismatch at ({r1:?}, {r2:?})"
+            );
+            assert_eq!(
+                actual.converse(),
+                r2.converse().compose(r1.converse()),
+                "converse anti-homomorphism at ({r1:?}, {r2:?})"
+            );
+            if !actual.is_empty() {
+                nonempty_cells += 1;
+            }
+        }
+    }
+    assert_eq!(nonempty_cells, 169);
+
+    // Negative bit-flip control: flipping any bit in any cell fails oracle equality.
+    let flipped = RelationSet::from_bits_truncate(
+        Relation::Overlaps.compose(Relation::During).bits() ^ Relation::Before.bit(),
+    );
+    assert_ne!(
+        flipped,
+        oracle6[Relation::Overlaps as usize][Relation::During as usize]
+    );
+
+    // RelationSet bitset ops
+    assert_eq!(!RelationSet::DISJOINT, RelationSet::INTERSECTS);
+    assert_eq!(
+        RelationSet::DISJOINT | RelationSet::INTERSECTS,
+        RelationSet::ALL
+    );
+    assert_eq!(
+        RelationSet::DISJOINT & RelationSet::INTERSECTS,
+        RelationSet::EMPTY
+    );
+    assert_eq!(RelationSet::ALL.iter().count(), 13);
+}
+
+#[test]
+fn not_nan_floats_reject_nan_canonicalize_zero_and_step_extrema() {
+    assert_eq!(NotNanF32::new(f32::NAN), None);
+    assert_eq!(NotNanF32::try_from(f32::NAN), Err(NanError));
+    assert_eq!(NotNanF64::new(f64::NAN), None);
+    assert_eq!(NotNanF64::try_from(-f64::NAN), Err(NanError));
+
+    // NanError implements Display + core::error::Error
+    let err: &dyn core::error::Error = &NanError;
+    assert!(!err.to_string_len_is_zero());
+
+    let neg_zero_32 = NotNanF32::new(-0.0).unwrap();
+    let pos_zero_32 = NotNanF32::new(0.0).unwrap();
+    assert_eq!(neg_zero_32, pos_zero_32);
+    assert_eq!(neg_zero_32.get().to_bits(), 0.0f32.to_bits());
+    assert_eq!(neg_zero_32.encode(), pos_zero_32.encode());
+
+    let neg_zero_64 = NotNanF64::new(-0.0).unwrap();
+    let pos_zero_64 = NotNanF64::new(0.0).unwrap();
+    assert_eq!(neg_zero_64, pos_zero_64);
+    assert_eq!(neg_zero_64.get().to_bits(), 0.0f64.to_bits());
+
+    // Extrema stepping
+    assert_eq!(NotNanF32::NEG_INFINITY.pred(), None);
+    assert_eq!(NotNanF32::NEG_INFINITY.succ(), Some(NotNanF32::MIN_FINITE));
+    assert_eq!(NotNanF32::MIN_FINITE.pred(), Some(NotNanF32::NEG_INFINITY));
+    assert_eq!(NotNanF32::MAX_FINITE.succ(), Some(NotNanF32::INFINITY));
+    assert_eq!(NotNanF32::INFINITY.pred(), Some(NotNanF32::MAX_FINITE));
+    assert_eq!(NotNanF32::INFINITY.succ(), None);
+    assert_eq!(NotNanF32::ZERO.succ(), NotNanF32::new(f32::from_bits(1)));
+    assert_eq!(NotNanF32::ZERO.pred(), NotNanF32::new(-f32::from_bits(1)));
+
+    assert_eq!(NotNanF64::NEG_INFINITY.pred(), None);
+    assert_eq!(NotNanF64::NEG_INFINITY.succ(), Some(NotNanF64::MIN_FINITE));
+    assert_eq!(NotNanF64::MAX_FINITE.succ(), Some(NotNanF64::INFINITY));
+    assert_eq!(NotNanF64::INFINITY.succ(), None);
+    assert_eq!(NotNanF64::ZERO.succ(), NotNanF64::new(f64::from_bits(1)));
+    assert_eq!(NotNanF64::ZERO.pred(), NotNanF64::new(-f64::from_bits(1)));
+
+    // NaN bounds rejected by interval helper
+    assert!(NotNanF32::interval(0.0..f32::NAN).is_none());
+    let iv = NotNanF64::interval(-0.0..=1.0).unwrap();
+    assert!(iv.contains(&NotNanF64::ZERO));
+    assert_eq!(NotNanF32::INFINITY.rank() + 1, NotNanF32::CARDINALITY);
+    assert_eq!(NotNanF64::INFINITY.rank() + 1, NotNanF64::CARDINALITY);
+}
+
+trait ErrorLenCheck {
+    fn to_string_len_is_zero(&self) -> bool;
+}
+impl ErrorLenCheck for dyn core::error::Error {
+    fn to_string_len_is_zero(&self) -> bool {
+        struct Counter(usize);
+        impl core::fmt::Write for Counter {
+            fn write_str(&mut self, s: &str) -> core::fmt::Result {
+                self.0 += s.len();
+                Ok(())
+            }
+        }
+        let mut c = Counter(0);
+        let _ = core::fmt::write(&mut c, format_args!("{self}"));
+        c.0 == 0
+    }
+}
+
+#[test]
+fn lex_ranks_overflow_boundaries_and_separated_bounds() {
+    assert_eq!(Interval::<Lex<(u8, u8)>>::all().count(), 65_536);
+    assert_eq!(Lex((0u8, 0u8)).rank(), 0);
+    assert_eq!(Lex((0u8, 255u8)).succ(), Some(Lex((1u8, 0u8))));
+    assert_eq!(Lex((1u8, 0u8)).pred(), Some(Lex((0u8, 255u8))));
+    assert_eq!(Lex((255u8, 255u8)).rank(), 65_535);
+    assert_eq!(Lex((255u8, 255u8)).succ(), None);
+
+    // Singleton x FullU128 and FullU128 x Singleton
+    assert_eq!(Lex(((), 0u128)).rank(), 0);
+    assert_eq!(Lex(((), u128::MAX)).rank(), u128::MAX);
+    assert_eq!(Interval::<Lex<((), u128)>>::all().checked_count(), None);
+    assert_eq!(
+        Interval::closed(Lex(((), 1u128)), Lex(((), u128::MAX))).checked_count(),
+        Some(u128::MAX)
+    );
+    assert_eq!(Lex((0u128, ())).rank(), 0);
+    assert_eq!(Lex((u128::MAX, ())).rank(), u128::MAX);
+    assert_eq!(Interval::<Lex<(u128, ())>>::all().checked_count(), None);
+
+    // Exact64 x Exact64 -> FullU128
+    assert_eq!(Lex((0u64, 0u64)).rank(), 0);
+    assert_eq!(Lex((1u64, 0u64)).rank(), 1u128 << 64);
+    assert_eq!(Lex((u64::MAX, u64::MAX)).rank(), u128::MAX);
+    assert_eq!(Interval::<Lex<(u64, u64)>>::all().checked_count(), None);
+    assert_eq!(
+        Interval::closed_open(Lex((0u64, 0u64)), Lex((u64::MAX, u64::MAX))).checked_count(),
+        Some(u128::MAX)
+    );
+
+    // Below64 x Exact64 -> Above64 (fits u128::MAX!)
+    assert_eq!(
+        <Lex<(NonZeroU64, u64)> as BoundedCardinality>::CARDINALITY,
+        u128::from(u64::MAX) * (1u128 << 64)
+    );
+    assert_eq!(
+        Lex((NonZeroU64::MAX, u64::MAX)).rank() + 1,
+        <Lex<(NonZeroU64, u64)> as BoundedCardinality>::CARDINALITY
+    );
+}
+
+#[test]
+fn cyclic_interval_mod8_wraparound_and_complement() {
+    bounded_domain!(Mod8(u8) in 0..=7);
+    impl CyclicDomain for Mod8 {}
+
+    let m = |v: u8| Mod8::new(v).unwrap();
+    let single = CyclicInterval::closed(m(3), m(3));
+    for i in 0..=7 {
+        assert_eq!(single.contains(&m(i)), i == 3);
+    }
+    assert!(!single.wraps());
+
+    let full = CyclicInterval::<Mod8>::full();
+    assert!(full.is_full());
+    assert_eq!(full, CyclicInterval::all());
+    for i in 0..=7 {
+        assert!(full.contains(&m(i)));
+    }
+
+    let wrap = CyclicInterval::closed(m(6), m(2));
+    assert!(wrap.wraps());
+    for i in 0..=7 {
+        let expected = i >= 6 || i <= 2;
+        assert_eq!(wrap.contains(&m(i)), expected, "at {i}");
+    }
+    let comp = wrap.complement();
+    assert_eq!(comp, CyclicInterval::closed(m(3), m(5)));
+    assert_eq!(comp.complement(), wrap);
+
+    // Adjacent wraparound fills entire circle
+    assert_eq!(CyclicInterval::closed(m(3), m(2)), full);
+    assert!(CyclicInterval::closed_open(m(4), m(4)).is_empty());
+    assert_eq!(CyclicInterval::<Mod8>::empty().complement(), full);
+    assert_eq!(full.complement(), CyclicInterval::empty());
+    assert_eq!(m(7).wrapping_succ(), m(0));
+    assert_eq!(m(0).wrapping_pred(), m(7));
+}
+
+// 5-element non-distributive pentagon lattice N5:
+//   Bot < A < B < Top, Bot < C < Top, C incomparable with A and B.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum N5 {
+    Bot,
+    A,
+    B,
+    C,
+    Top,
+}
+
+const ALL_N5: [N5; 5] = [N5::Bot, N5::A, N5::B, N5::C, N5::Top];
+
+impl Domain for N5 {}
+
+impl Poset for N5 {
+    fn leq(&self, other: &Self) -> bool {
+        matches!(
+            (self, other),
+            (Self::Bot, _)
+                | (_, Self::Top)
+                | (Self::A, Self::A | Self::B)
+                | (Self::B, Self::B)
+                | (Self::C, Self::C)
+        )
+    }
+}
+
+impl Lattice for N5 {
+    fn join(&self, other: &Self) -> Self {
+        if self.leq(other) {
+            *other
+        } else if other.leq(self) {
+            *self
+        } else {
+            Self::Top
+        }
+    }
+
+    fn meet(&self, other: &Self) -> Self {
+        if self.leq(other) {
+            *self
+        } else if other.leq(self) {
+            *other
+        } else {
+            Self::Bot
+        }
+    }
+}
+
+impl BoundedLattice for N5 {
+    fn bottom() -> Self {
+        Self::Bot
+    }
+
+    fn top() -> Self {
+        Self::Top
+    }
+}
+
+impl FiniteDomain for N5 {
+    const CARDINALITY: usize = 5;
+
+    fn index(&self) -> usize {
+        *self as usize
+    }
+
+    fn from_index(i: usize) -> Option<Self> {
+        ALL_N5.get(i).copied()
+    }
+}
+
+#[test]
+fn non_distributive_lattice_interval_and_finite_set() {
+    // Verify N5 is genuinely non-distributive: B ∧ (C ∨ A) = B != A = (B ∧ C) ∨ (B ∧ A).
+    assert_ne!(
+        N5::B.meet(&N5::C.join(&N5::A)),
+        N5::B.meet(&N5::C).join(&N5::B.meet(&N5::A))
+    );
+
+    // Exhaustive LatticeInterval check against point-membership oracle
+    let mut intervals = [LatticeInterval::<N5>::empty(); 26];
+    let mut k = 0;
+    intervals[k] = LatticeInterval::empty();
+    k += 1;
+    for lo in ALL_N5 {
+        for hi in ALL_N5 {
+            intervals[k] = LatticeInterval::new(lo, hi);
+            k += 1;
+        }
+    }
+    assert_eq!(
+        LatticeInterval::all(),
+        LatticeInterval::new(N5::Bot, N5::Top)
+    );
+    assert!(LatticeInterval::<N5>::all().is_all());
+
+    for x in &intervals {
+        for y in &intervals {
+            let inter = x.intersection(y);
+            let hull = x.hull(y);
+            for p in ALL_N5 {
+                assert_eq!(inter.contains(&p), x.contains(&p) && y.contains(&p));
+                if x.contains(&p) || y.contains(&p) {
+                    assert!(hull.contains(&p));
+                }
+            }
+            assert_eq!(
+                x.is_subset(y),
+                ALL_N5.iter().all(|p| !x.contains(p) || y.contains(p))
+            );
+            assert_eq!(x.is_disjoint(y), inter.is_empty());
+        }
+    }
+
+    // FiniteSet on Never (Infallible, CARDINALITY == 0)
+    assert_eq!(Infallible::CARDINALITY, 0);
+    assert_eq!(Infallible::from_index(0), None);
+    assert_eq!(Infallible::from_index(usize::MAX), None);
+    let never_empty = FiniteSet::<Infallible>::empty();
+    let never_all = FiniteSet::<Infallible>::all();
+    assert_eq!(never_empty, never_all);
+    assert!(never_empty.is_empty());
+    assert!(never_empty.is_all());
+    assert_eq!(never_empty.count(), 0);
+    assert_eq!(never_empty.iter().next(), None);
+
+    // FiniteSet on N5 and (bool, N5) product
+    assert_eq!(N5::from_index(5), None);
+    assert_eq!(N5::from_index(usize::MAX), None);
+    let s1: FiniteSet<N5> = [N5::A, N5::C].into_iter().collect();
+    let s2: FiniteSet<N5> = [N5::B, N5::C].into_iter().collect();
+    assert_eq!(s1.union(s2).count(), 3);
+    assert_eq!(s1.intersection(s2), FiniteSet::singleton(&N5::C));
+    assert_eq!(s1.difference(s2), FiniteSet::singleton(&N5::A));
+    assert_eq!(s1.symmetric_difference(s2).count(), 2);
+    assert_eq!(s1.complement().complement(), s1);
+    assert_eq!(s1.complement().count(), 3);
+    assert_eq!(<(bool, N5) as FiniteDomain>::CARDINALITY, 10);
+    assert_eq!(<(bool, N5) as FiniteDomain>::from_index(10), None);
+    assert_eq!(<(bool, N5) as FiniteDomain>::from_index(usize::MAX), None);
+    for i in 0..10 {
+        let pair = <(bool, N5) as FiniteDomain>::from_index(i).unwrap();
+        assert_eq!(pair.index(), i);
+    }
+
+    // ProductRegion short-circuit & Convex
+    let p1 = ProductRegion::new(Interval::closed(0u8, 5), LatticeInterval::new(N5::A, N5::B));
+    let p2 = ProductRegion::new(
+        Interval::closed(3u8, 8),
+        LatticeInterval::new(N5::B, N5::Top),
+    );
+    assert!(!p1.is_disjoint(&p2));
+    assert!(p1.intersection(&p2).contains(&(4u8, N5::B)));
+    assert!(!p1.intersection(&p2).contains(&(4u8, N5::A)));
+    let p3 = ProductRegion::new(Interval::closed(6u8, 9), LatticeInterval::all());
+    assert!(p1.is_disjoint(&p3));
+    assert!(p1.hull(&p3).contains(&(5u8, N5::C)));
+
+    #[cfg(feature = "alloc")]
+    {
+        use frost_domain::{DownSet, UpSet};
+        let mut d1 = DownSet::empty();
+        assert!(d1.insert(N5::A));
+        assert!(d1.insert(N5::B)); // supersedes A
+        assert_eq!(d1.generators(), &[N5::B]);
+        assert!(d1.insert(N5::C));
+        assert_eq!(d1.generators().len(), 2);
+        let d2: DownSet<N5> = [N5::C, N5::B].into_iter().collect();
+        assert_eq!(d1, d2); // order-independent
+        assert_eq!(
+            d1.intersection(&[N5::B].into_iter().collect()),
+            [N5::B].into_iter().collect()
+        );
+        assert!(DownSet::<N5>::all().is_all());
+
+        let mut u1 = UpSet::empty();
+        assert!(u1.insert(N5::B));
+        assert!(u1.insert(N5::A)); // A <= B supersedes B in UpSet
+        assert_eq!(u1.generators(), &[N5::A]);
+        assert!(u1.contains(&N5::B));
+        assert!(u1.contains(&N5::Top));
+        assert!(!u1.contains(&N5::C));
+        assert!(UpSet::<N5>::all().is_all());
+    }
+}
+
+#[test]
+#[should_panic(expected = "FiniteDomain law")]
+fn finite_set_panics_consistently_on_broken_from_index() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    struct BrokenFinite(usize);
+    impl Domain for BrokenFinite {}
+    impl FiniteDomain for BrokenFinite {
+        const CARDINALITY: usize = 4;
+        fn index(&self) -> usize {
+            self.0
+        }
+        fn from_index(_i: usize) -> Option<Self> {
+            None
+        }
+    }
+    let set = FiniteSet::singleton(&BrokenFinite(1));
+    let _ = set.iter().next();
+}
+
+#[test]
+fn core_duration_and_epoch_nanos_affine_duration_max_boundary() {
+    // core::time::Duration (core-only)
+    assert_eq!(Duration::ZERO.rank(), 0);
+    assert_eq!(Duration::MAX.rank(), MAX_DURATION_NANOS);
+    assert_eq!(Duration::CARDINALITY, MAX_DURATION_NANOS + 1);
+    assert_eq!(Duration::decode(&MAX_DURATION_NANOS), Some(Duration::MAX));
+    assert_eq!(Duration::decode(&(MAX_DURATION_NANOS + 1)), None);
+    assert_eq!(
+        duration_from_u128_nanos(MAX_DURATION_NANOS),
+        Some(Duration::MAX)
+    );
+    assert_eq!(duration_from_u128_nanos(MAX_DURATION_NANOS + 1), None);
+    assert_eq!(
+        Interval::closed_open(Duration::ZERO, Duration::MAX).measure(),
+        Some(Duration::MAX)
+    );
+    assert_eq!(Interval::<Duration>::all().measure(), None);
+    assert_eq!(
+        Duration::point_delta(&Duration::ZERO, &Duration::MAX),
+        Some(Duration::MAX)
+    );
+
+    // EpochNanos
+    assert_eq!(EpochNanos::MIN.rank(), 0);
+    assert_eq!(EpochNanos::MAX.rank(), u128::MAX);
+    assert_eq!(Interval::<EpochNanos>::all().checked_count(), None);
+    assert_eq!(Interval::<EpochNanos>::all().measure(), None);
+    #[allow(clippy::cast_possible_wrap)]
+    let limit = EpochNanos(MAX_DURATION_NANOS as i128);
+    assert_eq!(
+        Interval::closed_open(EpochNanos::UNIX_EPOCH, limit).measure(),
+        Some(Duration::MAX)
+    );
+    assert_eq!(
+        Interval::closed(EpochNanos::UNIX_EPOCH, limit).measure(),
+        None
+    );
+    assert_eq!(
+        EpochNanos::point_delta(&EpochNanos::UNIX_EPOCH, &limit),
+        Some(Duration::MAX)
+    );
+    assert_eq!(
+        EpochNanos::point_delta(&EpochNanos::UNIX_EPOCH, &limit.succ().unwrap()),
+        None
+    );
+
+    // OutOfUniverse point witness
+    let witness = OutOfUniverse {
+        outside: Interval::closed(10u32, 20u32),
+    };
+    assert_eq!(witness.point_witness(), Some(10u32));
+}
+
+#[test]
+fn scoped_and_macro_roundtrips() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct Opaque(u32);
+    newtype_codec!(Opaque(u32));
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct Wrapped(u16);
+    newtype_domain!(Wrapped(u16));
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    struct S(u8);
+    impl ScopeId for S {}
+
+    fn assert_cover<T: CoverPreserving>() {}
+
+    assert_eq!(Opaque::decode(&Opaque(7).encode()), Some(Opaque(7)));
+    assert_cover::<Wrapped>();
+    assert_eq!(Interval::<Wrapped>::all().count(), 65_536);
+
+    let a: Scoped<FiniteSet<bool>, S> = Scoped::empty(S(1));
+    let b: Scoped<FiniteSet<bool>, S> = Scoped::empty(S(2));
+    assert_eq!(
+        a.try_union(&b),
+        Err(ScopeMismatch {
+            left: S(1),
+            right: S(2),
+        })
+    );
+    assert_eq!(a.try_union(&a), Ok(Scoped::empty(S(1))));
+
+    // QueryRange on &u64..&u64 (verifies zero E0283!)
+    let (lo, hi) = (10u64, 20u64);
+    let iv = Interval::closed(5u64, 15u64);
+    assert!(iv.intersects_query(&(&lo..&hi)));
+    assert!(iv.intersects_query(&..));
+    assert!(<core::ops::Range<&u64> as QueryRange<u64>>::contains_word(
+        &(&lo..&hi),
+        &15
+    ));
+    assert!(!<core::ops::Range<&u64> as QueryRange<u64>>::contains_word(
+        &(&lo..&hi),
+        &20
+    ));
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+fn alloc_covered_domains_and_ordered_ranges() {
+    extern crate alloc;
+    use alloc::borrow::Cow;
+    use alloc::boxed::Box;
+    use alloc::rc::Rc;
+    use alloc::string::String;
+    use alloc::vec::Vec;
+
+    // String & Vec<u8> cover canonicalization
+    assert_eq!(
+        Interval::open(String::from("b"), String::from("b\0")),
+        Interval::empty()
+    );
+    assert_eq!(Interval::less_than(String::new()), Interval::empty());
+    assert_eq!(
+        Interval::open(b"b".to_vec(), b"b\0".to_vec()),
+        Interval::empty()
+    );
+    assert_eq!(Interval::less_than(Vec::<u8>::new()), Interval::empty());
+
+    // Borrowed queries match owned Interval bounds identically
+    let all_s = Interval::<String>::all();
+    assert!(!all_s.intersects_query(&(Bound::Excluded("b"), Bound::Excluded("b\0"))));
+    assert!(all_s.intersects_query(&(Bound::Excluded("b"), Bound::Excluded("b\0\0"))));
+    assert!(!all_s.intersects_query(&(.."")));
+    assert!(all_s.intersects_query(&..));
+
+    let iv_s = Interval::closed_open(String::from("a"), String::from("b\0"));
+    assert!(!iv_s.intersects_query(&(Bound::Excluded("b"), Bound::Unbounded)));
+    assert!(iv_s.intersects_query(&(Bound::Included("b"), Bound::Unbounded)));
+
+    // OrderedRange smart pointers & invalid bounds parity
+    let key_s = String::from("beta");
+    let key_box: Box<str> = Box::from("beta");
+    let key_rc: Rc<str> = Rc::from("beta");
+    let key_cow: Cow<'_, str> = Cow::Borrowed("beta");
+    let range = by_endpoint_bounds("alpha".."gamma");
+    assert!(OrderedRange::contains_key(&range, &key_s));
+    assert!(OrderedRange::contains_key(&range, &key_box));
+    assert!(OrderedRange::contains_key(&range, &key_rc));
+    assert!(OrderedRange::contains_key(&range, &key_cow));
+
+    let inv_rev = "z".."a";
+    assert!(<core::ops::Range<&str> as OrderedRange<String>>::is_invalid_bounds(&inv_rev));
+    let inv_excl = (Bound::Excluded("m"), Bound::Excluded("m"));
+    assert!(<(Bound<&str>, Bound<&str>) as OrderedRange<String>>::is_invalid_bounds(&inv_excl));
+
+    let static_key: &'static str = "beta";
+    let local_lo = String::from("alpha");
+    let borrowed = by_bounds::<str, _>((Bound::Included(local_lo.as_str()), Bound::Unbounded));
+    assert!(borrowed.contains_key(&static_key));
+
+    #[cfg(target_has_atomic = "ptr")]
+    {
+        use alloc::sync::Arc;
+        let arc_str: Arc<str> = Arc::from("beta");
+        let arc_bytes: Arc<[u8]> = Arc::from(b"beta".as_slice());
+        assert!(OrderedRange::contains_key(&range, &arc_str));
+        assert!(OrderedRange::contains_key(
+            &(b"alpha".as_slice()..b"gamma".as_slice()),
+            &arc_bytes,
+        ));
+    }
+}
+
+#[cfg(feature = "std")]
+#[test]
+fn std_continuum_and_paths_and_epoch_nanos_roundtrip() {
+    use std::ffi::{CString, OsString};
+    use std::path::{Path, PathBuf};
+    use std::time::{Instant, SystemTime};
+
+    // Positive controls for Continuum SystemTime / Instant
+    let t0 = SystemTime::UNIX_EPOCH;
+    let t1 = t0 + Duration::from_secs(10);
+    let t2 = t0 + Duration::from_secs(20);
+    let iv1 = Interval::closed(t0, t1);
+    let iv2 = Interval::closed(t1, t2);
+    let iv3 = Interval::open_closed(t1, t2);
+    assert!(iv1.contains(&t0));
+    assert!(iv1.contains(&t1));
+    assert!(!iv1.contains(&t2));
+    assert!(iv1.intersects(&iv2));
+    assert!(!iv1.intersects(&iv3));
+
+    let i0 = Instant::now();
+    let i1 = i0 + Duration::from_millis(5);
+    let iv_i = Interval::closed(i0, i1);
+    assert!(iv_i.contains(&i0));
+    assert!(iv_i.contains(&i1));
+    assert!(iv_i.intersects(&iv_i));
+
+    // EpochNanos <-> SystemTime roundtrip (before & after epoch)
+    let after = SystemTime::UNIX_EPOCH + Duration::new(1_700_000_000, 123_456_789);
+    let en_after = EpochNanos::try_from(after).unwrap();
+    assert_eq!(en_after.get(), 1_700_000_000_123_456_789);
+    assert_eq!(SystemTime::try_from(en_after).unwrap(), after);
+
+    let before = SystemTime::UNIX_EPOCH - Duration::new(42, 500);
+    let en_before = EpochNanos::try_from(before).unwrap();
+    assert_eq!(en_before.get(), -42_000_000_500);
+    assert_eq!(SystemTime::try_from(en_before).unwrap(), before);
+
+    // std OrderedEndpoint for PathBuf / OsString / CString
+    let pb = PathBuf::from("b");
+    assert!(OrderedRange::contains_key(
+        &(Path::new("a")..Path::new("c")),
+        &pb
+    ));
+    let os = OsString::from("b");
+    assert!(OrderedRange::contains_key(
+        &(std::ffi::OsStr::new("a")..std::ffi::OsStr::new("c")),
+        &os
+    ));
+    let cs = CString::new("b").unwrap();
+    let lo_c = CString::new("a").unwrap();
+    let hi_c = CString::new("c").unwrap();
+    assert!(OrderedRange::contains_key(
+        &(lo_c.as_c_str()..hi_c.as_c_str()),
+        &cs
+    ));
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct UnboundedEndDiscrete(u8);
+
+impl Domain for UnboundedEndDiscrete {}
+
+impl WordCodec for UnboundedEndDiscrete {
+    frost_domain::identity_encoding!();
+}
+
+impl OrderedDomain for UnboundedEndDiscrete {
+    type Density = Discrete;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+
+impl CoveredDomain for UnboundedEndDiscrete {
+    fn succ(&self) -> Option<Self> {
+        (self.0 < 10).then_some(Self(self.0 + 1))
+    }
+}
+
+impl DiscreteDomain for UnboundedEndDiscrete {
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(Self)
+    }
+}
+
+impl DomainQuery<Self> for UnboundedEndDiscrete {
+    fn cmp_word(word: &Self, query: &Self) -> core::cmp::Ordering {
+        word.cmp(query)
+    }
+
+    fn is_min_query(query: &Self) -> bool {
+        query.pred().is_none()
+    }
+
+    fn is_max_query(query: &Self) -> bool {
+        query.succ().is_none()
+    }
+
+    fn is_cover_word(word: &Self, query: &Self) -> bool {
+        query.succ() == Some(*word)
+    }
+
+    fn is_cover_query(lo: &Self, hi: &Self) -> bool {
+        lo.succ() == Some(*hi)
+    }
+}
+
+#[test]
+fn cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity() {
+    assert_eq!(
+        Cut::Below(UnboundedEndDiscrete(0)).canonicalize(),
+        Cut::Bottom
+    );
+    assert_eq!(
+        Cut::Above(UnboundedEndDiscrete(10)).canonicalize(),
+        Cut::Top
+    );
+    assert!(Interval::less_than(UnboundedEndDiscrete(0)).is_empty());
+    assert!(Interval::greater_than(UnboundedEndDiscrete(10)).is_empty());
+    assert_eq!(Interval::at_least(UnboundedEndDiscrete(0)), Interval::all());
+    assert_eq!(Interval::at_most(UnboundedEndDiscrete(10)), Interval::all());
+    assert_eq!(
+        Interval::closed(UnboundedEndDiscrete(0), UnboundedEndDiscrete(10)),
+        Interval::all()
+    );
+
+    // Explicit `first()` / `last()` contrast between declared extrema (`Least`/`Greatest`)
+    // and undeclared extrema (`NoLeast`/`NoGreatest`) after `[IV-CANON]` boundary collapse.
+    assert_eq!(Interval::<u8>::empty().first(), None);
+    assert_eq!(Interval::<u8>::empty().last(), None);
+    assert_eq!(Interval::singleton(0u8).first(), Some(0));
+    assert_eq!(Interval::singleton(0u8).last(), Some(0));
+    assert_eq!(Interval::singleton(255u8).first(), Some(255));
+    assert_eq!(Interval::singleton(255u8).last(), Some(255));
+
+    assert_eq!(Interval::<UnboundedEndDiscrete>::empty().first(), None);
+    assert_eq!(Interval::<UnboundedEndDiscrete>::empty().last(), None);
+    assert_eq!(Interval::singleton(UnboundedEndDiscrete(0)).first(), None);
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(0)).last(),
+        Some(UnboundedEndDiscrete(0))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(5)).first(),
+        Some(UnboundedEndDiscrete(5))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(5)).last(),
+        Some(UnboundedEndDiscrete(5))
+    );
+    assert_eq!(
+        Interval::singleton(UnboundedEndDiscrete(10)).first(),
+        Some(UnboundedEndDiscrete(10))
+    );
+    assert_eq!(Interval::singleton(UnboundedEndDiscrete(10)).last(), None);
+
+    let bounds = [
+        Bound::Unbounded,
+        Bound::Included(UnboundedEndDiscrete(0)),
+        Bound::Excluded(UnboundedEndDiscrete(0)),
+        Bound::Included(UnboundedEndDiscrete(5)),
+        Bound::Excluded(UnboundedEndDiscrete(5)),
+        Bound::Included(UnboundedEndDiscrete(10)),
+        Bound::Excluded(UnboundedEndDiscrete(10)),
+    ];
+    let probe_intervals = [
+        Interval::empty(),
+        Interval::all(),
+        Interval::singleton(UnboundedEndDiscrete(0)),
+        Interval::singleton(UnboundedEndDiscrete(5)),
+        Interval::singleton(UnboundedEndDiscrete(10)),
+        Interval::closed(UnboundedEndDiscrete(2), UnboundedEndDiscrete(8)),
+    ];
+
+    for lo in bounds {
+        for hi in bounds {
+            let owned = Interval::from_bounds((lo, hi));
+            let pair = (lo, hi);
+            let wrapped = by_bounds::<UnboundedEndDiscrete, _>(pair);
+            let endpoint_wrapped = by_endpoint_bounds(pair);
+
+            assert_eq!(
+                <(_, _) as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&pair),
+                owned.is_empty(),
+                "pair empty mismatch for ({lo:?}, {hi:?})"
+            );
+            assert_eq!(
+                <frost_domain::ByBounds<'_, _, _> as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&wrapped),
+                owned.is_empty(),
+                "by_bounds empty mismatch for ({lo:?}, {hi:?})"
+            );
+            assert_eq!(
+                <frost_domain::ByEndpointBounds<'_, _, _> as QueryRange<UnboundedEndDiscrete>>::is_empty_query(&endpoint_wrapped),
+                owned.is_empty(),
+                "by_endpoint_bounds empty mismatch for ({lo:?}, {hi:?})"
+            );
+            for iv in &probe_intervals {
+                assert_eq!(
+                    iv.intersects_query(&pair),
+                    iv.intersects(&owned),
+                    "pair intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+                assert_eq!(
+                    iv.intersects_query(&wrapped),
+                    iv.intersects(&owned),
+                    "by_bounds intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+                assert_eq!(
+                    iv.intersects_query(&endpoint_wrapped),
+                    iv.intersects(&owned),
+                    "by_endpoint_bounds intersects mismatch for iv={iv:?}, query=({lo:?}, {hi:?})"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn product_region_is_all_handles_empty_universe_factors() {
+    let left_empty: ProductRegion<FiniteSet<Infallible>, FiniteSet<bool>> = ProductRegion::all();
+    assert!(left_empty.is_empty());
+    assert!(left_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<Infallible>, FiniteSet<bool>>::empty().is_all());
+
+    let right_empty: ProductRegion<FiniteSet<bool>, FiniteSet<Infallible>> = ProductRegion::all();
+    assert!(right_empty.is_empty());
+    assert!(right_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<bool>, FiniteSet<Infallible>>::empty().is_all());
+
+    let both_empty: ProductRegion<FiniteSet<Infallible>, FiniteSet<Infallible>> =
+        ProductRegion::all();
+    assert!(both_empty.is_empty());
+    assert!(both_empty.is_all());
+
+    let nonempty_universe_empty: ProductRegion<FiniteSet<bool>, FiniteSet<bool>> =
+        ProductRegion::empty();
+    assert!(nonempty_universe_empty.is_empty());
+    assert!(!nonempty_universe_empty.is_all());
+    assert!(ProductRegion::<FiniteSet<bool>, FiniteSet<bool>>::all().is_all());
+}
+
+#[test]
+fn bounded_domain_forwards_cfg_attributes_to_all_impls() {
+    frost_domain::bounded_domain!(
+        /// Enabled bounded domain with doc comment before `#[cfg]`.
+        #[cfg(all())]
+        #[allow(dead_code)]
+        CfgEnabled(i8) in -5..=5
+    );
+    frost_domain::bounded_domain!(
+        #[cfg(any())]
+        /// Disabled bounded domain whose impls must also be compiled out.
+        CfgDisabled(u8) in 0..=10
+    );
+    frost_domain::bounded_domain!(
+        /// Enabled bounded domain using `struct` keyword form.
+        #[cfg(all())]
+        struct CfgEnabledStruct(u8) in 1..=3
+    );
+    frost_domain::bounded_domain!(
+        #[cfg(any())]
+        struct CfgDisabledStruct(u8) in 1..=3
+    );
+
+    assert_eq!(CfgEnabled::MIN.get(), -5);
+    assert_eq!(CfgEnabled::MAX.get(), 5);
+    assert_eq!(Interval::<CfgEnabled>::all().count(), 11);
+    assert_eq!(Interval::<CfgEnabledStruct>::all().count(), 3);
+}

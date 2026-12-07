@@ -2,8 +2,8 @@
 id: FROST-ALG-INDEX
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-29
-implementation: unchanged
+updated: 2026-12-02
+implementation: partial (frost-domain and unified IntKey implemented under Layout F1a; algebra collection families remain proposed)
 ---
 
 # Value domains and collection algebra
@@ -11,10 +11,13 @@ implementation: unchanged
 This is a formal-first refinement of the research corpus and prior review
 artifacts, reconciled with main at the revision in this document's metadata
 (its historical research supplement is archived in git history under
-`docs/research/formal-models/`). Epic `frost-wlt` completed the five-package workspace split on
-2026-11-14 ([crate split plan](../crate-split-plan.md)). This specification
-defines future contracts; it adds no production types and approves no new
-algebra package.
+`docs/research/formal-models/`). Epic `frost-wlt` completed the initial
+five-package workspace split on 2026-11-14 ([crate split plan](../crate-split-plan.md));
+Phase `E1` of the superseding `Layout F1a` ADR ([decisions](../decisions.md))
+activated the uniform `frost-*` core workspace packages, including Tier 0
+`frost-domain` (re-exported as `frost::domain`) and unified `WordCodec`/blanket
+`IntKey` codecs. The proposed collection-algebra families (`Bag`, `Multimap`,
+`BiMap`, expression plans) remain future contracts outside Phase `E1`.
 
 These chapters were written under an API-compatibility constraint that no longer
 applies: the [decision of 2026-11-12](../decisions.md#api-compatibility-is-not-a-constraint-2026-11-12)
@@ -40,7 +43,7 @@ and benchmarks.
 | Prior art | [Prior-art survey](../../research/reports/value-domain-algebra-prior-art.md), [aliases](terminology.md#established-terms-recorded-as-aliases) | Which established theory does each construct match, and which sources were reread? |
 
 The executable finite models live in
-[`crates/frost-collections-core/tests/formal_models`](../../../crates/frost-collections-core/tests/formal_models/main.rs),
+[`crates/frost-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs),
 and the [contract catalog](catalog.json) registers stable names and law IDs
 (earlier supplement inventories and review records are archived in git history).
 Use the [collection algebra tags](../../../verification/catalog/README.md#collection-algebra-tags)
@@ -77,7 +80,7 @@ For implemented behavior, the source, rustdoc, and actual tests at the pinned
 revision remain authoritative. Within this proposed refinement, this index and
 catalog name the domain-specific contracts. The existing
 [collection integration guide](../collection-algebra.md) retains its research
-history and selected names; [general set algebra](../../../crates/frost-collections-core/docs/set-algebra.md) retains its
+history and selected names; [general set algebra](../../../crates/frost-stored/docs/set-algebra.md) retains its
 more detailed expression proposal. Conflicts are recorded, not silently solved
 by renaming an implemented type.
 

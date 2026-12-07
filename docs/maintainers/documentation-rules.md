@@ -2,7 +2,7 @@
 id: FROST-RULES-DOCUMENTATION
 status: maintainer-guidance
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-29
+updated: 2026-12-02
 implementation: unchanged
 ---
 
@@ -43,12 +43,14 @@ rejected rewrites, including changes in definedness, errors or representatives.
   candidates as such.
 - Ownership: distinguish frozen, materialized, shared, persistent, borrowed and
   revision-bound. Do not claim materialized references are lifetime-independent.
-- Crate layout: the five-package workspace is governed by
-  [CRATES.md](../../CRATES.md) and the approved
-  [crate split plan](../design/crate-split-plan.md) (`frost-wlt` closed
-  2026-11-14). Add or split a package only with a recorded design decision that
-  updates `CRATES.md` and the affected documents; do not treat algebra ownership
-  as approval to move inherent methods.
+- Crate layout: the `Layout F1a` Cargo workspace is governed by
+  [CRATES.md](../../CRATES.md) and the superseding `Layout F1a` ADR in
+  [decisions.md](../design/decisions.md) (superseding the historical
+  `frost-wlt` five-package split recorded in
+  [crate split plan](../design/crate-split-plan.md)). Add or split a package
+  only with a recorded design decision that updates `CRATES.md` and the
+  affected documents; do not treat algebra ownership as approval to move
+  inherent methods.
 
 ## Research workflow
 

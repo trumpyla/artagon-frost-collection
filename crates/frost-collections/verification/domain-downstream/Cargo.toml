@@ -1,0 +1,21 @@
+[package]
+name = "frost-domain-downstream"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated #![no_std] #![no_implicit_prelude] renamed-facade downstream verification harness for frost-domain"
+
+[workspace]
+
+[features]
+default = ["std"]
+std = ["my_frost/std"]
+
+[dependencies]
+my_frost = { package = "frost-collections", path = "../..", default-features = false, features = ["domain"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = "forbid"

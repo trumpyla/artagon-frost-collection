@@ -27,7 +27,7 @@ algebraic-foundations deep dive described in the historical integration audit
 **Post-2026-11-09 update (2026-11-29):** Subsequent work added the proposed
 formal chapters under [`docs/design/algebra/`](../../design/algebra/README.md),
 the Rust finite-model suite in
-[`crates/frost-collections-core/tests/formal_models/`](../../../crates/frost-collections-core/tests/formal_models/main.rs),
+[`crates/frost-collections-core/tests/formal_models/`](../../../crates/frost-core/tests/formal_models/main.rs),
 and the implementation-design swarm brief `Q-ALG-2`
 ([collection algebra implementation swarm](collection-algebra-implementation-swarm.md)).
 Epic `frost-wlt` split the repository into five workspace packages on 2026-11-14

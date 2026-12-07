@@ -2,10 +2,11 @@
 //!
 //! # Internal packages
 //!
-//! `frost` re-exports the internal packages `frost-collections-core`,
-//! `frost-collections-integer` and `frost-collections-concurrent`. Depend on
-//! `frost-collections` only. The hidden interface those packages share is not
-//! reachable from here:
+//! `frost` re-exports the internal packages `frost-domain`, `frost-core`,
+//! `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and
+//! `frost-interval` (with inline buffer storage isolated in `frost-buf`).
+//! Depend on `frost-collections` only. The hidden interface those packages
+//! share is not reachable from here:
 //!
 //! ```compile_fail,E0432
 //! use frost::__private;
@@ -14,51 +15,274 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-// The facade holds no algorithm. It names every re-export and does not
-// re-export the core package's hidden `__private` module.
-pub use frost_collections_core::{adapters, plan, read, write};
+// The facade holds no algorithm. It names every re-export explicitly and never
+// exposes `frost_core::__private` or any workspace seal.
+
+pub use frost_core::{read, write};
+
+/// Freeze plans (`Retain`, `Shrink`, `ExactLen<N>`, and under `alloc`,
+/// `Compact` and `Sorted`) and conversion traits.
+pub mod plan {
+    pub use frost_core::plan::{
+        DuplicateElement, DuplicateKey, ExactLen, FreezeWith, LengthMismatch, NotSortedUnique,
+        Rejected, Retain, SealExt, Shrink, TryFreezePlan, TryFreezeWith,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::plan::{Compact, CompactExt, Sorted};
+}
+
+/// Framework adapters (`serde` strict decoding) and safe `#[repr(transparent)]`
+/// adapters for the ten non-concurrent third-party collection crates.
+pub mod adapters {
+    #[cfg(feature = "serde-1")]
+    pub use frost_core::adapters::serde;
+
+    #[cfg(any(
+        feature = "arrayvec-0_7",
+        feature = "phf-0_14",
+        feature = "hashbrown-0_17",
+        feature = "indexmap-2",
+        feature = "smallvec-1",
+        feature = "fixedbitset-0_5",
+        feature = "slotmap-1",
+        feature = "imbl-7",
+        feature = "roaring-0_12",
+        feature = "fst-0_4",
+    ))]
+    pub use frost_adapters::{Adapter, AdapterRef};
+
+    #[cfg(feature = "arrayvec-0_7")]
+    pub use frost_adapters::{ArrayStringAdapter, ArrayVecAdapter, ArrayVecFrozenExt};
+    #[cfg(feature = "slotmap-1")]
+    pub use frost_adapters::{
+        DenseSlotMapAdapter, SecondaryMapAdapter, SlotMapAdapter, SlotMapFrozenExt,
+    };
+    #[cfg(feature = "fixedbitset-0_5")]
+    pub use frost_adapters::{FixedBitSetAdapter, FixedBitSetOps, FixedBitSetValues};
+    #[cfg(feature = "fst-0_4")]
+    pub use frost_adapters::{FstFrozenExt, FstMap, FstSet};
+    #[cfg(feature = "hashbrown-0_17")]
+    pub use frost_adapters::{HashbrownMap, HashbrownSet};
+    #[cfg(feature = "imbl-7")]
+    pub use frost_adapters::{ImblMap, ImblOrdMap, ImblOrdSet, ImblSet, ImblVector};
+    #[cfg(feature = "indexmap-2")]
+    pub use frost_adapters::{IndexMapAdapter, IndexSetAdapter, IndexSetFrozenExt};
+    #[cfg(feature = "phf-0_14")]
+    pub use frost_adapters::{PhfMap, PhfOrderedMap, PhfOrderedSet, PhfSet};
+    #[cfg(feature = "roaring-0_12")]
+    pub use frost_adapters::{RoaringBitmapAdapter, RoaringSetOps, RoaringTreemapAdapter};
+    #[cfg(feature = "smallvec-1")]
+    pub use frost_adapters::{SmallVecAdapter, SmallVecFrozenExt};
+}
+
+#[cfg(not(feature = "alloc"))]
+pub use frost_core::iter;
 #[cfg(feature = "alloc")]
-pub use frost_collections_core::{adaptive, family, iter, mutable};
+pub use frost_stored::{adaptive, family, iter, mutable};
 
 #[cfg(feature = "std")]
-pub use frost_collections_concurrent::concurrent;
+#[cfg_attr(
+    feature = "arc-swap-1",
+    doc = r"
+Mutable families and profiles must be frozen before snapshot publication:
+
+```compile_fail,E0277
+use frost::concurrent::SnapshotStore;
+use frost::family::MutableVec;
+let _store = SnapshotStore::new(MutableVec::<u8>::new());
+```
+
+```compile_fail,E0277
+use frost::concurrent::SnapshotStore;
+use frost::adaptive::InlineVec;
+let _store = SnapshotStore::new(InlineVec::<u8, 4>::new());
+```
+
+```compile_fail,E0277
+use frost::concurrent::SnapshotStore;
+use frost::adaptive::AdaptiveHashMap;
+let _store = SnapshotStore::new(AdaptiveHashMap::<u8, u8>::new());
+```
+
+```compile_fail,E0277
+use frost::concurrent::SnapshotStore;
+use frost::adaptive::AdaptiveOrderedMap;
+let _store = SnapshotStore::new(AdaptiveOrderedMap::<u8, u8>::new());
+```
+"
+)]
+pub use frost_concurrent::concurrent;
 
 #[cfg(feature = "int-set")]
-pub use frost_collections_integer::integer;
+pub use frost_integer::integer;
+
+/// Value domains, order-preserving word codecs, canonical cuts, intervals,
+/// Allen interval algebra, borrowed ranges, and temporal domains. This facade
+/// path is the supported entry point; internal macro support stays hidden:
+///
+/// ```compile_fail,E0433
+/// # #[cfg(feature = "domain")]
+/// # {
+/// let _ = core::any::type_name::<frost::domain::__private::True>();
+/// # }
+/// # #[cfg(not(feature = "domain"))]
+/// # {
+/// #   let _ = nonexistent_mod::Item;
+/// # }
+/// ```
+#[cfg(feature = "domain")]
+pub mod domain {
+    #[cfg(feature = "std")]
+    pub use frost_domain::EpochNanosError;
+    pub use frost_domain::{
+        Above64, AffineDomain, Below64, BooleanRegion, BoundedCardinality, BoundedDomain,
+        BoundedLattice, ByBounds, ByEndpointBounds, CardClass, Continuum, Convex, CoverPreserving,
+        Covered, CoveredDomain, Cut, CyclicDomain, CyclicInterval, Dense, DenseDomain, Density,
+        DensityFor, Discrete, DiscreteDomain, Domain, DomainEndpoint, DomainQuery, EpochNanos,
+        Exact64, Extensional, ExtensionalDomain, FiniteDomain, FiniteSet, FullU128, Greatest,
+        HasCover, IntWord, Interval, IntervalKey, IntoInterval, Lattice, LatticeInterval, Least,
+        Lex, LowerBounded, LowerEnd, MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest,
+        NoLeast, NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint,
+        OrderedRange, OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain,
+        ProductCardSpec, ProductRankSpec, ProductRegion, ProductTable, QueryRange, Ranked, Region,
+        Relation, RelationSet, RelationSetIter, ScopeId, ScopeMismatch, Scoped, Singleton,
+        UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds, by_endpoint_bounds,
+        cut, duration_from_u128_nanos, float, identity_encoding, interval, lex, macros,
+        newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_domain::{DownSet, UpSet};
+}
 
 /// Value domains with order-preserving encodings, and interval sets and maps
 /// over them. This facade path is the supported entry point.
 #[cfg(feature = "interval")]
 pub use frost_interval as interval;
 
-pub use frost_collections_core::{Compact, ExactLen, Retain};
-pub use frost_collections_core::{Eligible, Frozen};
-pub use frost_collections_core::{FreezeExt, FreezeWith, Rejected, TryFreezeWith};
+pub use frost_core::{
+    DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
+    NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
+    TryFreezePlan, TryFreezeWith,
+};
+#[cfg(feature = "alloc")]
+pub use frost_stored::{Compact, CompactExt, Sorted};
 
 /// Public backend and framework dependencies, gated by versioned features.
 ///
-/// Use these reexports to ensure that the native collection and its Frost
-/// adapter use the same dependency version. Frozen bitmap adapters also expose
-/// set algebra and result-free count queries. Specialized operations, such as
-/// FST automata and native concurrent entry APIs, remain available on the native
-/// backend. Their synchronization and ordering
-/// contracts are documented by the corresponding upstream crate.
+/// Use these re-exports to ensure that the native collection and its Frost
+/// adapter use the same dependency version. `roaring` is exposed here strictly
+/// under `roaring-0_12` (never under `int-set`).
 pub mod backend {
+    #[cfg(feature = "arbitrary-1")]
+    pub use frost_core::backend::arbitrary;
+    #[cfg(feature = "borsh-1")]
+    pub use frost_core::backend::borsh;
+    #[cfg(feature = "rayon-1")]
+    pub use frost_core::backend::rayon;
+    #[cfg(feature = "schemars-1")]
+    pub use frost_core::backend::schemars;
+    #[cfg(feature = "serde-1")]
+    pub use frost_core::backend::serde;
+
+    #[cfg(feature = "arrayvec-0_7")]
+    pub use frost_adapters::backend::arrayvec;
+    #[cfg(feature = "fst-0_4")]
+    pub use frost_adapters::backend::fst;
+    #[cfg(feature = "hashbrown-0_17")]
+    pub use frost_adapters::backend::hashbrown;
+    #[cfg(feature = "imbl-7")]
+    pub use frost_adapters::backend::imbl;
+    #[cfg(feature = "indexmap-2")]
+    pub use frost_adapters::backend::indexmap;
+    #[cfg(feature = "phf-0_14")]
+    pub use frost_adapters::backend::phf;
+    #[cfg(feature = "roaring-0_12")]
+    pub use frost_adapters::backend::roaring;
+    #[cfg(feature = "slotmap-1")]
+    pub use frost_adapters::backend::slotmap;
+    #[cfg(feature = "smallvec-1")]
+    pub use frost_adapters::backend::smallvec;
+    #[cfg(feature = "fixedbitset-0_5")]
+    pub use frost_adapters::backend::{FixedBitSetValues, fixedbitset};
+
     #[cfg(feature = "arc-swap-1")]
-    pub use frost_collections_concurrent::backend::arc_swap;
-    #[doc(inline)]
-    #[allow(
-        unused_imports,
-        unreachable_pub,
-        reason = "the glob is empty when no backend or framework feature is enabled"
-    )]
-    pub use frost_collections_core::backend::*;
+    pub use frost_concurrent::backend::arc_swap;
+    #[cfg(feature = "crossbeam-skiplist-0_1")]
+    pub use frost_concurrent::backend::crossbeam_skiplist;
+    #[cfg(feature = "dashmap-6")]
+    pub use frost_concurrent::backend::dashmap;
+    #[cfg(feature = "scc-3")]
+    pub use frost_concurrent::backend::scc;
+
+    #[cfg(feature = "jiff-0_2")]
+    pub use frost_domain::backend::jiff;
+    #[cfg(feature = "time-0_3")]
+    pub use frost_domain::backend::time;
 }
 
 /// Glob-importable names for everyday use.
 pub mod prelude {
-    #[doc(inline)]
-    pub use frost_collections_core::prelude::*;
+    pub use frost_core::read::{
+        Cardinality, ContiguousSlice, DequeRead, ElementType, Elements, Entries, IndexOf,
+        IndexedEntries, Len, LookupRef, LookupValue, MapTypes, OrderedElements, OrderedEntries,
+        PriorityRead, RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements,
+        ValueRef,
+    };
+    pub use frost_core::{
+        Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,
+        TryFreezeWith,
+    };
+
+    #[cfg(feature = "std")]
+    pub use frost_stored::adaptive::{AdaptiveFrozenHashMap, AdaptiveHash, AdaptiveHashMap};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::adaptive::{
+        AdaptiveOrdered, AdaptiveOrderedMap, Inline, InlineFrozenVec, InlineVec,
+    };
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::{FrozenHashMap, FrozenHashSet, MutableHashMap, MutableHashSet};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::family::{
+        FrozenOrderedMap, FrozenOrderedSet, FrozenVec, MutableOrderedMap, MutableOrderedSet,
+        MutableVec,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::plan::{Compact, CompactExt, Sorted};
+
+    #[cfg(feature = "arrayvec-0_7")]
+    pub use frost_adapters::ArrayVecFrozenExt;
+    #[cfg(feature = "fixedbitset-0_5")]
+    pub use frost_adapters::FixedBitSetOps;
+    #[cfg(feature = "fst-0_4")]
+    pub use frost_adapters::FstFrozenExt;
+    #[cfg(feature = "indexmap-2")]
+    pub use frost_adapters::IndexSetFrozenExt;
+    #[cfg(feature = "roaring-0_12")]
+    pub use frost_adapters::RoaringSetOps;
+    #[cfg(feature = "slotmap-1")]
+    pub use frost_adapters::SlotMapFrozenExt;
+    #[cfg(feature = "smallvec-1")]
+    pub use frost_adapters::SmallVecFrozenExt;
+    #[cfg(any(
+        feature = "arrayvec-0_7",
+        feature = "phf-0_14",
+        feature = "hashbrown-0_17",
+        feature = "indexmap-2",
+        feature = "smallvec-1",
+        feature = "fixedbitset-0_5",
+        feature = "slotmap-1",
+        feature = "imbl-7",
+        feature = "roaring-0_12",
+        feature = "fst-0_4",
+    ))]
+    pub use frost_adapters::{Adapter, AdapterRef};
+
+    #[cfg(feature = "std")]
+    pub use frost_concurrent::concurrent::{
+        ConcurrentLookup, ConcurrentSetLookup, ConcurrentUpdate, LiveElementType, LiveMapTypes,
+    };
+    #[cfg(feature = "arc-swap-1")]
+    pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore};
 
     #[cfg(feature = "int-set")]
     pub use crate::integer::{FrozenIntSet, IntKey, IntSetPolicy};

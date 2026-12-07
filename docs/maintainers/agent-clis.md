@@ -21,7 +21,7 @@ user trusts the folder.
 | Claude Code | `.claude/settings.json` | No attribution lines. Asks before a slow lane, a force-push, a push to `main` or a workflow edit. Refuses `cargo publish` |
 | Claude Code, Copilot CLI, Kimi CLI | `.mcp.json` | Registers the `hashline` stdio server for hash-anchored edits ([TOOLS.md](../../TOOLS.md#hashline)) |
 | Claude Code | `.claude/agents/mechanical-edit.md` | A subagent on the smallest model for mechanical file edits |
-| Claude Code | `.claude/rules/unsafe-boundary.md` | Loads the unsafe rule when a file beside `buf.rs` is opened |
+| Claude Code | `.claude/rules/unsafe-boundary.md` | Loads the unsafe rule when a file under `crates/frost-buf/` or inline safety tests is opened |
 | Claude Code | `.claude/skills/make-gates/SKILL.md` | `/make-gates`: run the gates for the change |
 | Claude Code | `.claude/skills/frost-test-change/SKILL.md`, `.claude/skills/frost-perf-triage/SKILL.md` | Load for test or benchmark work and for a slowdown ([agent-testing.md](agent-testing.md)) |
 | Claude Code | `.claude/rules/benchmarks.md` | Loads the benchmark rules when a benchmark file is opened |

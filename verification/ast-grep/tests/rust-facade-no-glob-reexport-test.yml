@@ -1,0 +1,20 @@
+id: rust-facade-no-glob-reexport
+valid:
+  - 'use foo::*;'
+  - 'pub(crate) use foo::*;'
+  - 'pub(super) use foo::{a, b::*};'
+  - 'pub use foo::Bar;'
+  - 'pub use foo::{Bar, baz::Qux};'
+  - |
+    // Comment near miss: pub use foo::*;
+    pub use foo::Bar;
+  - |
+    const EXAMPLE: &str = "pub use foo::*;";
+invalid:
+  - 'pub use foo::*;'
+  - 'pub use foo::{a, b::*};'
+  - 'pub use foo::{*};'
+  - |
+    pub mod prelude {
+        pub use frost_core::prelude::*;
+    }

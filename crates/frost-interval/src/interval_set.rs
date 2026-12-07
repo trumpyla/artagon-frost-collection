@@ -1,4 +1,4 @@
-//! `IntervalSet<V>`: a mutable set of values of an [`OrderedDomain`].
+//! `IntervalSet<V>`: a mutable set of values of an [`crate::OrderedDomain`].
 //!
 //! It is the mutable counterpart of [`FrozenIntervalSet`]. It stores the same
 //! canonical boundaries in a crate-private B+tree, so one insert or remove
@@ -10,63 +10,64 @@
 //! allocations) before Phase 2 commits both cuts and defers dropping displaced
 //! boundaries until all tree invariants and flags are updated.
 
-use crate::cut::Cut;
-use crate::domain::{BoundariesOf, OrderedDomain, sealed};
-use crate::kernel::Boundaries;
+use crate::kernel::{BoundaryOf, cut_to_boundary, tree_segment_of};
 use crate::set::FrozenIntervalSet;
 use crate::tree::RawTreeSet;
 use core::marker::PhantomData;
-
-/// The owned boundary type of a domain: its word, or its word and a side bit.
-pub(crate) type BoundaryOf<V> = <BoundariesOf<V> as Boundaries>::Owned;
+use frost_domain::{Cut, ExtensionalDomain, IntervalKey};
 
 /// A mutable set of values of a totally ordered domain, stored as disjoint intervals.
 ///
 /// It keeps the canonical boundaries of `FrozenIntervalSet` in a B+tree, so a
 /// single-value insert or remove costs `O(log n)` in the number of boundaries.
-pub struct IntervalSet<V: OrderedDomain> {
+pub struct IntervalSet<V: IntervalKey> {
     raw: RawTreeSet<BoundaryOf<V>>,
     _v: PhantomData<V>,
 }
 
-impl<V: OrderedDomain> Clone for IntervalSet<V> {
+impl<V: IntervalKey> Clone for IntervalSet<V> {
     fn clone(&self) -> Self {
-        IntervalSet {
+        Self {
             raw: self.raw.clone(),
             _v: PhantomData,
         }
     }
 }
-impl<V: OrderedDomain> Default for IntervalSet<V> {
+
+impl<V: IntervalKey> Default for IntervalSet<V> {
     fn default() -> Self {
         Self::empty()
     }
 }
-impl<V: OrderedDomain> PartialEq for IntervalSet<V> {
+
+impl<V: IntervalKey + ExtensionalDomain> PartialEq for IntervalSet<V> {
     fn eq(&self, o: &Self) -> bool {
         self.raw.starts_inside == o.raw.starts_inside
             && self.raw.tree.len() == o.raw.tree.len()
             && self.raw.tree.to_vec() == o.raw.tree.to_vec()
     }
 }
-impl<V: OrderedDomain> Eq for IntervalSet<V> {}
-impl<V: OrderedDomain + core::fmt::Debug> core::fmt::Debug for IntervalSet<V> {
+
+impl<V: IntervalKey + ExtensionalDomain> Eq for IntervalSet<V> {}
+
+impl<V: IntervalKey + core::fmt::Debug> core::fmt::Debug for IntervalSet<V> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         self.freeze().fmt(f)
     }
 }
 
-impl<V: OrderedDomain> IntervalSet<V> {
+impl<V: IntervalKey> IntervalSet<V> {
     /// The empty set.
     pub fn empty() -> Self {
-        IntervalSet {
+        Self {
             raw: RawTreeSet::empty(),
             _v: PhantomData,
         }
     }
+
     /// The whole declared domain.
     pub fn all() -> Self {
-        IntervalSet {
+        Self {
             raw: RawTreeSet::all(),
             _v: PhantomData,
         }
@@ -75,11 +76,7 @@ impl<V: OrderedDomain> IntervalSet<V> {
     /// One descent of the tree.
     #[inline]
     pub fn contains(&self, x: &V) -> bool {
-        self.raw
-            .inside(<V::Density as sealed::Density<V>>::tree_segment_of(
-                &self.raw.tree,
-                x,
-            ))
+        self.raw.inside(tree_segment_of::<V>(&self.raw.tree, x))
     }
 
     /// Adds `v`. Returns `false` if it was already a member.
@@ -103,8 +100,8 @@ impl<V: OrderedDomain> IntervalSet<V> {
     /// Symmetric difference with `{v}`: toggles the cuts below and above `v`
     /// atomically via a joint 2-phase deferred-`Drop` commit.
     fn toggle_value(&mut self, v: V) {
-        let below = <V::Density as sealed::Density<V>>::boundary(Cut::Below(v.clone()).canonical());
-        let above = <V::Density as sealed::Density<V>>::boundary(Cut::Above(v).canonical());
+        let below = cut_to_boundary::<V>(Cut::Below(v.clone()));
+        let above = cut_to_boundary::<V>(Cut::Above(v));
         self.raw.toggle_pair(below, above);
     }
 
@@ -119,18 +116,22 @@ impl<V: OrderedDomain> IntervalSet<V> {
     pub fn is_empty(&self) -> bool {
         self.raw.is_empty()
     }
+
     /// `true` if every value of the domain is a member.
     pub fn is_all(&self) -> bool {
         self.raw.is_all()
     }
+
     /// The number of stored boundaries.
     pub fn boundary_count(&self) -> usize {
         self.raw.tree.len()
     }
+
     /// The number of maximal disjoint intervals.
     pub fn interval_count(&self) -> usize {
         self.raw.interval_count()
     }
+
     /// The heap memory that the tree uses, in bytes.
     pub fn heap_bytes(&self) -> usize {
         self.raw.tree.heap_bytes()
@@ -147,29 +148,31 @@ impl<V: OrderedDomain> IntervalSet<V> {
     }
 }
 
-impl<V: OrderedDomain> From<&FrozenIntervalSet<V>> for IntervalSet<V> {
+impl<V: IntervalKey> From<&FrozenIntervalSet<V>> for IntervalSet<V> {
     /// O(n): the boundaries are already sorted.
     fn from(s: &FrozenIntervalSet<V>) -> Self {
-        IntervalSet {
+        Self {
             raw: RawTreeSet::from_raw_set(&s.raw),
             _v: PhantomData,
         }
     }
 }
-impl<V: OrderedDomain> From<FrozenIntervalSet<V>> for IntervalSet<V> {
+
+impl<V: IntervalKey> From<FrozenIntervalSet<V>> for IntervalSet<V> {
     fn from(s: FrozenIntervalSet<V>) -> Self {
         Self::from(&s)
     }
 }
 
-impl<V: OrderedDomain> Extend<V> for IntervalSet<V> {
+impl<V: IntervalKey> Extend<V> for IntervalSet<V> {
     fn extend<I: IntoIterator<Item = V>>(&mut self, it: I) {
         for v in it {
             self.insert(v);
         }
     }
 }
-impl<V: OrderedDomain> FromIterator<V> for IntervalSet<V> {
+
+impl<V: IntervalKey> FromIterator<V> for IntervalSet<V> {
     fn from_iter<I: IntoIterator<Item = V>>(it: I) -> Self {
         let mut s = Self::empty();
         s.extend(it);
@@ -182,9 +185,12 @@ mod tests {
     extern crate std;
 
     use super::*;
-    use crate::domain::{Dense, Discrete, DiscreteDomain, Domain};
     use alloc::vec::Vec;
     use core::cmp::Ordering;
+    use frost_domain::{
+        CoveredDomain, Dense, DenseDomain, Discrete, DiscreteDomain, Domain, Greatest, Least,
+        LowerBounded, NoGreatest, NoLeast, OrderedDomain, UpperBounded, WordCodec,
+    };
     use std::cell::RefCell;
     use std::collections::BTreeMap;
     use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -321,11 +327,8 @@ mod tests {
     struct TrackedDisc(u16);
 
     impl Domain for TrackedDisc {}
-    impl OrderedDomain for TrackedDisc {
-        type Density = Discrete;
+    impl WordCodec for TrackedDisc {
         type Word = TrackedWord;
-        const MIN: Option<Self> = Some(TrackedDisc(0));
-        const MAX: Option<Self> = Some(TrackedDisc(511));
         fn encode(&self) -> TrackedWord {
             current_tracker().new_word(self.0)
         }
@@ -333,19 +336,35 @@ mod tests {
             (word.v <= 511).then_some(TrackedDisc(word.v))
         }
     }
-    impl DiscreteDomain for TrackedDisc {
+    impl OrderedDomain for TrackedDisc {
+        type Density = Discrete;
+        type Lower = Least;
+        type Upper = Greatest;
+    }
+    impl CoveredDomain for TrackedDisc {
         fn succ(&self) -> Option<Self> {
             (self.0 < 511).then_some(TrackedDisc(self.0 + 1))
         }
+    }
+    impl DiscreteDomain for TrackedDisc {
         fn pred(&self) -> Option<Self> {
             self.0.checked_sub(1).map(TrackedDisc)
+        }
+    }
+    impl LowerBounded for TrackedDisc {
+        fn least() -> Self {
+            TrackedDisc(0)
+        }
+    }
+    impl UpperBounded for TrackedDisc {
+        fn greatest() -> Self {
+            TrackedDisc(511)
         }
     }
 
     /// Unbounded dense domain whose `Word = Self = TrackedWord` (`identity_encoding!`).
     impl Domain for TrackedWord {}
-    impl OrderedDomain for TrackedWord {
-        type Density = Dense;
+    impl WordCodec for TrackedWord {
         type Word = Self;
         fn encode(&self) -> Self {
             self.clone()
@@ -360,6 +379,12 @@ mod tests {
             f(self)
         }
     }
+    impl OrderedDomain for TrackedWord {
+        type Density = Dense;
+        type Lower = NoLeast;
+        type Upper = NoGreatest;
+    }
+    impl DenseDomain for TrackedWord {}
 
     fn disc_members(set: &IntervalSet<TrackedDisc>) -> Vec<u16> {
         (0..=511u16)

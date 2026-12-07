@@ -195,7 +195,7 @@ fn std_time_domains() {
     let st: FrozenIntervalSet<SystemTime> = [t(10)..t(20), t(20)..t(30)].into_iter().collect();
     assert_eq!(st.interval_count(), 1);
     assert!(st.contains(&t(20)) && !st.contains(&t(30)));
-    assert_eq!(SystemTime::min_cut(), Cut::BelowAll);
+    assert_eq!(SystemTime::min_cut(), Cut::Bottom);
     let now = std::time::Instant::now();
     let i = |secs| now + s(secs);
     laws::check_ordered(&[i(0), i(1), i(5)]);
@@ -254,16 +254,16 @@ fn encoding_lifts_to_sets() {
 fn newtype_domains_take_one_line() {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct OrderId(u64);
-    newtype_domain!(OrderId(u64): discrete, cover_preserving);
+    newtype_domain!(OrderId(u64));
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Celsius(NotNanF64);
-    newtype_domain!(Celsius(NotNanF64): discrete, cover_preserving);
+    newtype_domain!(Celsius(NotNanF64));
     #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Name(String);
-    newtype_domain!(Name(String): dense, extrema(Some(Name(String::new())), None));
+    newtype_domain!(Name(String): covered);
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Wide(i128);
-    newtype_domain!(Wide(i128): discrete);
+    newtype_domain!(Wide(i128));
 
     laws::check_cover_preserving_sampled(&[OrderId(0), OrderId(7), OrderId(u64::MAX)], 20);
     let c = |x| Celsius(f(x));
@@ -298,10 +298,15 @@ mod counted {
         }
     }
     impl Domain for Counted {}
-    impl OrderedDomain for Counted {
-        type Density = Dense;
+    impl WordCodec for Counted {
         identity_encoding!();
     }
+    impl OrderedDomain for Counted {
+        type Density = Dense;
+        type Lower = NoLeast;
+        type Upper = NoGreatest;
+    }
+    impl DenseDomain for Counted {}
 }
 
 #[test]
@@ -482,11 +487,7 @@ fn region_laws_for_every_family() {
     let some_colors = [csets[0], csets[15], csets[5], csets[6]];
     let boxes: Vec<ProductRegion<Interval<Month>, FiniteSet<Color>>> = some_intervals
         .iter()
-        .flat_map(|r| {
-            some_colors
-                .iter()
-                .map(move |c| ProductRegion::new(r.clone(), *c))
-        })
+        .flat_map(|r| some_colors.iter().map(move |c| ProductRegion::new(*r, *c)))
         .collect();
     let pairs: Vec<(Month, Color)> = months()
         .into_iter()
@@ -495,11 +496,7 @@ fn region_laws_for_every_family() {
     laws::check_region(&boxes, &pairs);
     let cboxes: Vec<ProductRegion<Interval<Month>, LatticeInterval<Perms>>> = some_intervals
         .iter()
-        .flat_map(|r| {
-            ivs[..12]
-                .iter()
-                .map(move |i| ProductRegion::new(r.clone(), i.clone()))
-        })
+        .flat_map(|r| ivs[..12].iter().map(move |i| ProductRegion::new(*r, *i)))
         .collect();
     let cpairs: Vec<(Month, Perms)> = months()
         .into_iter()

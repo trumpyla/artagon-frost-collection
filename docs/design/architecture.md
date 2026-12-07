@@ -7,35 +7,37 @@ choice has an explicit contract and a documented way to recover owned data.
 
 This revision targets **Rust 1.99.1, edition 2024**. The compiler is pinned in
 [rust-toolchain.toml](../../rust-toolchain.toml), declared in [Cargo.toml](../../Cargo.toml),
-and used by required CI jobs. The facade `frost-collections`,
-`frost-collections-core`, and `frost-collections-integer` remain `#![no_std]`.
-The `alloc` feature enables allocating families. The default `std` feature adds
-standard hash families and enables the `std`-only `frost-collections-concurrent`
-package. Optional integrations that require the standard library enable `std`
-explicitly; enabling `std` alone does not activate them. Nightly checks are
-additional diagnostics, not a library requirement.
+and used by required CI jobs. The facade `frost-collections`, Tier 0
+`frost-domain`, Tier 1 `frost-core`, `frost-adapters`, and the `alloc`-tier
+packages (`frost-buf`, `frost-stored`, `frost-integer`, `frost-interval`)
+remain `#![no_std]`. The `alloc` feature enables allocating families. The
+default `std` feature adds standard hash families and enables the `std`-only
+`frost-concurrent` package. Optional integrations that require the standard
+library enable `std` explicitly; enabling `std` alone does not activate them.
+Nightly checks are additional diagnostics, not a library requirement.
 
 [Design decisions](decisions.md) explains the comparison that produced
 this combined design. This document describes the resulting architecture and
 its boundaries. [README.md](../../crates/frost-collections/README.md) contains the rationale, the
 user-facing feature catalog, and tested introductory examples. The
-[Frozen API guide](../../crates/frost-collections-core/docs/frozen-api.md) gathers the frozen-value contracts from
+[Frozen API guide](../../crates/frost-core/docs/frozen-api.md) gathers the frozen-value contracts from
 sections 1, 3, 5, and 6 below into one reference with source and test links.
 
 Version 0.4.0 adds frozen set algebra without changing the family identities or
-freeze/thaw pairings. [Set operations](../../crates/frost-collections-core/docs/set-operations.md) records the lazy
+freeze/thaw pairings. [Set operations](../../crates/frost-stored/docs/set-operations.md) records the lazy
 borrowed family operations, direct scalar kernels, frozen bitmap results, and
 left-representative rule.
 
-The [general set-algebra proposal](../../crates/frost-collections-core/docs/set-algebra.md) broadens future expression
+The [general set-algebra proposal](../../crates/frost-stored/docs/set-algebra.md) broadens future expression
 composition to mutable/frozen families and compatible native backends, with
 separate borrowed, encoded-value, and lending-stream boundaries. It is a design,
 not an implemented change to the current API or kernels.
 
 The [collection algebra research synthesis](collection-algebra.md) extends the
 proposed semantic scope to maps, sequences, bags, multimaps, bimaps, and prefix
-indexes. The repository now uses the five-package `crates/frost-collections*`
-workspace layout ([crate split plan](crate-split-plan.md)), while the supplied
+indexes. The repository now uses the uniform `Layout F1a` `crates/frost-*`
+workspace layout ([decisions](decisions.md), [CRATES.md](../../CRATES.md), and
+the historical [crate split plan](crate-split-plan.md)), while the supplied
 reports' algebra-per-crate split and API sketches remain unimplemented.
 The [research corpus](../research/README.md) holds the curated reports, source
 catalog, templates, and prompts that motivate these proposals; research there
@@ -88,7 +90,7 @@ maintenance cost by defining a stable semantic API. There is also no universal
 map enum that imposes ordering bounds on hash-map callers or combines ascending
 and insertion-order traversal into an ambiguous contract.
 
-Sources: [family modules](../../crates/frost-collections-core/src/family/mod.rs), [mutable reexports](../../crates/frost-collections-core/src/mutable.rs),
+Sources: [family modules](../../crates/frost-stored/src/family/mod.rs), [mutable reexports](../../crates/frost-stored/src/mutable.rs),
 [public exports](../../crates/frost-collections/src/lib.rs).
 
 ### Entries, iterators, and mutation access
@@ -111,9 +113,9 @@ Maps and sets do not dereference to a native mutable backend. Frozen sequences
 can dereference to `[T]`, but never to `&mut [T]`. Owning iteration consumes a
 frozen value and returns owned elements, ending the frozen state explicitly.
 
-Sources: [iterator wrappers](../../crates/frost-collections-core/src/iter.rs),
-[hash-map entries](../../crates/frost-collections-core/src/family/hash_map/mutable.rs),
-[ordered-map entries](../../crates/frost-collections-core/src/family/ordered/mutable.rs).
+Sources: [iterator wrappers](../../crates/frost-stored/src/iter.rs),
+[hash-map entries](../../crates/frost-stored/src/family/hash_map/mutable.rs),
+[ordered-map entries](../../crates/frost-stored/src/family/ordered/mutable.rs).
 
 ## 2. Semantic laws and trait coherence
 
@@ -168,9 +170,9 @@ normal coherence rules. Downstream code cannot use an open capability impl to
 declare a backend eligible for the crate's exact frozen wrapper or snapshot
 store; those two eligibility boundaries are sealed.
 
-Sources: [read capabilities](../../crates/frost-collections-core/src/read.rs), [write capabilities](../../crates/frost-collections-core/src/write.rs),
-[duplicate errors](../../crates/frost-collections-core/src/family/mod.rs),
-[ordered validation](../../crates/frost-collections-core/src/family/ordered/frozen.rs).
+Sources: [read capabilities](../../crates/frost-core/src/read.rs), [write capabilities](../../crates/frost-core/src/write.rs),
+[duplicate errors](../../crates/frost-stored/src/family/mod.rs),
+[ordered validation](../../crates/frost-stored/src/family/ordered/frozen.rs).
 
 ## 3. Exact freezing and explicit plans
 
@@ -219,8 +221,8 @@ access is exposed while the value remains frozen. Stored cells, atomics, locks,
 or shared pointers retain their own interior-mutability behavior. Frozen values
 are not deeply immutable and are not pinned.
 
-Sources: [exact wrapper and eligibility](../../crates/frost-collections-core/src/frozen.rs),
-[plan definitions](../../crates/frost-collections-core/src/plan.rs), [native adapters](../../crates/frost-collections-core/src/backends/mod.rs).
+Sources: [exact wrapper and eligibility](../../crates/frost-core/src/frozen.rs),
+[plan definitions](../../crates/frost-core/src/plan.rs), [native adapters](../../crates/frost-core/src/backends/mod.rs).
 
 ## 4. Adaptive profiles, policy, and cost
 
@@ -277,8 +279,8 @@ nor a throughput claim based solely on being inline or adaptive.
 
 ### Panic and ownership guarantees
 
-Inline storage concentrates its unsafe implementation in the internal
-`adaptive::seq::buf` module. Its invariant is an initialized prefix with one
+Inline storage concentrates its unsafe implementation in the Tier 0
+`frost-buf` crate (`crates/frost-buf/src/buf.rs`). Its invariant is an initialized prefix with one
 owner per element; owning iteration tracks a remaining initialized range.
 Mutation outside that module uses safe operations. Checked reservation arithmetic
 rejects logical length overflow even for zero-sized elements, for which a native
@@ -296,17 +298,17 @@ mutation callbacks likewise do not undo mutations performed before a panic.
 Recoverable validation errors and allocation failures remain distinct from this
 unwinding guarantee.
 
-Sources: [adaptive architecture](../../crates/frost-collections-core/src/adaptive/mod.rs),
-[inline ownership](../../crates/frost-collections-core/src/adaptive/seq/buf.rs),
-[inline mutation](../../crates/frost-collections-core/src/adaptive/seq/mutable.rs),
-[adaptive hashing](../../crates/frost-collections-core/src/adaptive/hash_map/mutable.rs),
-[adaptive ordering](../../crates/frost-collections-core/src/adaptive/ordered_map/mutable.rs),
-[core regressions](../../crates/frost-collections-core/tests/core_review.rs), [ownership regressions](../../crates/frost-collections-core/tests/inline_safety.rs).
+Sources: [adaptive architecture](../../crates/frost-stored/src/adaptive/mod.rs),
+[inline ownership](../../crates/frost-buf/src/buf.rs),
+[inline mutation](../../crates/frost-stored/src/adaptive/seq/mutable.rs),
+[adaptive hashing](../../crates/frost-stored/src/adaptive/hash_map/mutable.rs),
+[adaptive ordering](../../crates/frost-stored/src/adaptive/ordered_map/mutable.rs),
+[core regressions](../../crates/frost-stored/tests/core_review.rs), [ownership regressions](../../crates/frost-stored/tests/inline_safety.rs).
 
 ## 5. Advanced storage gets honest capabilities
 
 The explicit `int-set` feature adds the typed integer profile in
-[`frost::integer`](../../crates/frost-collections-integer/src/integer/mod.rs). `FrozenIntSet<K>` preserves the
+[`frost::integer`](../../crates/frost-integer/src/integer/mod.rs). `FrozenIntSet<K>` preserves the
 logical key domain while `IntKey::Word` selects sealed `u32` or `u64` machinery.
 Its fixed private candidates are sorted codes, aligned dense windows,
 width-specific Roaring containers, and explicitly selected shared Chunked
@@ -327,7 +329,7 @@ The merged public API retains `IntSetLimits`, `limits()`, and all four
 `*_with_policy` operations. Commutative algebra takes the smaller limits;
 difference keeps left limits. Identity reuse must satisfy those limits and any
 forced result representation. Canonical Hash events remain independent of
-physical storage and sharing. See [integer design](../../crates/frost-collections-integer/docs/integer-sets.md)
+physical storage and sharing. See [integer design](../../crates/frost-integer/docs/integer-sets.md)
 (the earlier revision-2 integration review and validation report are archived in
 git history, with raw logs retained under `verification/revision2-integration/`). Borrowed expression
 views and persistent tree directories remain proposed extensions.
@@ -353,9 +355,9 @@ or extracting the native backend does not rewrite those blocks. Exact FST
 freezing is restricted to audited immutable byte-storage types; an arbitrary
 user-defined `AsRef<[u8]>` is not enough to establish structural immutability.
 
-Sources: [backend exports](../../crates/frost-collections-core/src/backend.rs), [bitsets](../../crates/frost-collections-core/src/backends/bitmap.rs),
-[slot maps](../../crates/frost-collections-core/src/backends/slotmap.rs), [FST](../../crates/frost-collections-core/src/backends/fst.rs),
-[persistent collections](../../crates/frost-collections-core/src/backends/persistent.rs).
+Sources: [backend exports](../../crates/frost-core/src/backend.rs), [bitsets](../../crates/frost-adapters/src/bitmap.rs),
+[slot maps](../../crates/frost-adapters/src/slotmap.rs), [FST](../../crates/frost-adapters/src/fst.rs),
+[persistent collections](../../crates/frost-adapters/src/persistent.rs).
 
 ## 6. Live concurrency and whole-version publication
 
@@ -405,10 +407,10 @@ primitive to retry derivation after conflicts and returns the displaced version.
 Its callback may repeat; the operation has no fairness or bounded-retry promise.
 `Send` and `Sync` follow the payload's actual auto traits. The store preserves
 structural versions; it does not deep-freeze elements or shared interior state.
-See [the complete snapshot contract](../../crates/frost-collections-concurrent/docs/snapshots.md) and
+See [the complete snapshot contract](../../crates/frost-concurrent/docs/snapshots.md) and
 [verification scope](../verification.md) for the linearization and model boundary.
 
-Source: [concurrent access and snapshot publication](../../crates/frost-collections-concurrent/src/concurrent/mod.rs).
+Source: [concurrent access and snapshot publication](../../crates/frost-concurrent/src/concurrent/mod.rs).
 
 ## 7. Five framework contracts
 
@@ -477,9 +479,9 @@ sequence, map, or set schema. They do not describe private enum tags, native tab
 layout, capacity, hasher state, or adaptive thresholds. Schema generation adds
 no implication that the internal representation or runtime policy will round-trip.
 
-Sources: [framework overview](../../crates/frost-collections-core/src/adapters/mod.rs), [Serde](../../crates/frost-collections-core/src/adapters/serde.rs),
-[Borsh](../../crates/frost-collections-core/src/adapters/borsh.rs), [Rayon](../../crates/frost-collections-core/src/adapters/rayon.rs),
-[Arbitrary](../../crates/frost-collections-core/src/adapters/arbitrary.rs), [Schemars](../../crates/frost-collections-core/src/adapters/schemars.rs).
+Sources: [framework overview](../../crates/frost-stored/src/adapters/mod.rs), [Serde](../../crates/frost-stored/src/adapters/serde.rs),
+[Borsh](../../crates/frost-stored/src/adapters/borsh.rs), [Rayon](../../crates/frost-stored/src/adapters/rayon.rs),
+[Arbitrary](../../crates/frost-stored/src/adapters/arbitrary.rs), [Schemars](../../crates/frost-stored/src/adapters/schemars.rs).
 
 ## 8. Evolution and verification boundaries
 

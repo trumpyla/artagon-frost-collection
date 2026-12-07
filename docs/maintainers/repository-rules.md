@@ -2,7 +2,7 @@
 id: FROST-RULES-REPOSITORY
 status: maintainer-guidance
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-12
+updated: 2026-12-02
 implementation: unchanged
 ---
 
@@ -13,16 +13,18 @@ or the preserved [implementation contracts](implementation-contracts.md).
 
 1. **Scope and layout.** A Cargo workspace with its packages under `crates/`.
    `frost-collections`, Rust import `frost`, is the library and the only
-   supported entry point. It re-exports the internal packages
-   `frost-collections-core`, `-integer` and `-concurrent`
-   ([crate split plan](../design/crate-split-plan.md)). Do not create empty
-   packages or adopt a different crate list by copying historical research.
+   supported entry point. Active internal packages are Tier 0 `frost-domain`
+   and `frost-buf`, Tier 1 `frost-core`, Tier 2 `frost-stored`,
+   `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`,
+   and dev-only `frost-test-support` ([decisions](../design/decisions.md),
+   [crate split plan](../design/crate-split-plan.md)). Do not create unapproved
+   packages or copy historical research layouts without a design record.
 2. **Code.** Keep features additive and preserve the semantic contracts:
    representatives, borrowed queries, iterator contracts, recovery and panic/drop
    behavior. Public API shape (names, paths, signatures, bounds, type parameters,
    freeze partners) may change in a refactor when the change records its design
-   decision, changelog entry, tests and catalog updates. Follow the existing
-   unsafe boundary and ownership review rules.
+   decision, changelog entry, tests and catalog updates. Keep all `unsafe`
+   confined to `crates/frost-buf/src/` and follow the ownership review rules.
 3. **Navigation.** Read [TOOLS.md](../../TOOLS.md); confirm approximate search
    evidence in live source. A failed/missing tool or empty search is not proof.
 4. **Tests.** Use independent semantic oracles and regression cases; preserve

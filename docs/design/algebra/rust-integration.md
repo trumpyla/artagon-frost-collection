@@ -2,20 +2,24 @@
 id: FROST-ALG-RUST
 status: proposed-contract
 reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-11-29
-implementation: unchanged
+phase_e1_source_revision: de99ee45fa1d56383ee94b9e46fa5219472598f3
+updated: 2026-12-03
+implementation: partial (Layout F1a Phase E1 packages, frost-domain, and blanket IntKey implemented at phase_e1_source_revision; algebra collection families remain proposed)
 ---
 
 # Rust capabilities, type names and implementation placement
 
-This document maps the specification to inspected source, without implementing
-or renaming its public API. Epic `frost-wlt` migrated the repository on
-2026-11-14 to a five-package Cargo workspace under
-[CRATES.md](../../../CRATES.md) and the
-[crate split plan](../crate-split-plan.md): facade `frost-collections`
-(library `frost`), internal `frost-collections-core`,
-`frost-collections-integer`, and `frost-collections-concurrent`, and dev-only
-`frost-collections-test-support`.
+This document maps the specification to inspected source (`reviewed_base`
+`27b1439` for the original pre-refactor algebra audit, updated to Phase `E1`
+source revision `de99ee4` for `Layout F1a` crate placement, `frost-domain`, and
+blanket `IntKey`), without implementing or renaming the proposed algebra
+collection families. Epic `frost-wlt` migrated the repository on
+2026-11-14 to a Cargo workspace ([crate split plan](../crate-split-plan.md)),
+subsequently evolved under the superseding `Layout F1a` ADR
+([decisions](../decisions.md), [CRATES.md](../../../CRATES.md)): facade
+`frost-collections` (library `frost`), Tier 0 `frost-domain` and `frost-buf`,
+Tier 1 `frost-core`, Tier 2 `frost-stored`, `frost-adapters`, `frost-integer`,
+`frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support`.
 
 ## Preserve existing capability boundaries
 
@@ -32,9 +36,9 @@ or renaming its public API. Epic `frost-wlt` migrated the repository on
 | FreezeWith / TryFreezeWith | Source/plan-specific typed transitions | Universal thaw or zero allocation |
 | Eligible / SnapshotValue | Sealed admission under an owner | User-extensible safety proof from a domain marker |
 
-See inspected [read capabilities](../../../crates/frost-collections-core/src/read.rs),
-[plans](../../../crates/frost-collections-core/src/plan.rs), [wrapper](../../../crates/frost-collections-core/src/frozen.rs), and
-[integer codec](../../../crates/frost-collections-integer/src/integer/key.rs). Query compatibility belongs on
+See inspected [read capabilities](../../../crates/frost-core/src/read.rs),
+[plans](../../../crates/frost-core/src/plan.rs), [wrapper](../../../crates/frost-core/src/frozen.rs), and
+[integer codec](../../../crates/frost-integer/src/integer/key.rs). Query compatibility belongs on
 implementations: Borrow, Equivalent-style queries, ordered comparison or a
 specific explicit relation. Do not impose Borrow globally and exclude lawful
 backends that supply a different equivalent-query protocol.
@@ -92,17 +96,20 @@ and memory safety are separate proof obligations.
 
 | Responsibility | Current workspace owner / unapproved future candidate |
 | --- | --- |
-| Existing traits, exact wrappers, ordinary/adaptive families and their native/framework impls | `crates/frost-collections-core` (`frost-collections-core`) |
-| Existing binary family methods | The crate defining each family (`crates/frost-collections-core`, `crates/frost-collections-integer`) |
-| Generic sorted-slice kernels | `crates/frost-collections-core/src/family/ordered/set_ops.rs`; candidate `frost-set-kernels` |
-| Typed integer storage and full-value codecs | `crates/frost-collections-integer/src/integer` (`frost-collections-integer`) |
+| Existing traits, exact wrappers, stdlib backends, seals | `crates/frost-core` (`frost-core`) |
+| Ordinary/adaptive families and `Compact`/`Sorted` | `crates/frost-stored` (`frost-stored`) |
+| Third-party non-concurrent adapters (`Adapter<T>`/`AdapterRef`) | `crates/frost-adapters` (`frost-adapters`) |
+| Value domains, order-preserving word codecs, canonical cuts, temporal codecs | `crates/frost-domain` (`frost-domain`) |
+| Existing binary family methods | The crate defining each family (`crates/frost-stored`, `crates/frost-integer`, `crates/frost-interval`) |
+| Generic sorted-slice kernels | `crates/frost-core/src/set_ops.rs`; candidate `frost-set-kernels` |
+| Typed integer storage and blanket `IntKey` codecs | `crates/frost-integer/src/integer` (`frost-integer`) |
 | New composed set expressions | Unimplemented; candidate `frost-set-algebra`, depending downward on capabilities/kernels |
 | New map expressions and joins | Unimplemented; candidate `frost-map-algebra` |
 | Sequence expression composition | Unimplemented; candidate `frost-sequence-algebra`; do not move `Vec` storage merely for the name |
 | Bags / multimaps / BiMaps | Unimplemented; future family owners, with their own domain operations |
-| Live access and sealed snapshot publication | `crates/frost-collections-concurrent/src/concurrent` (`frost-collections-concurrent`) |
+| Live access and sealed snapshot publication | `crates/frost-concurrent/src/concurrent` (`frost-concurrent`) |
 | Curated public entry point | `crates/frost-collections` (library `frost`; only supported entry point) |
-| Shared workload factories and benchmark timing helpers | `crates/frost-collections-test-support` (dev-only, `publish = false`) |
+| Shared workload factories and benchmark timing helpers | `crates/frost-test-support` (dev-only, `publish = false`) |
 | Durable indexing, credential verification, policy or symbolic semantics | Separate engine/adapter layer |
 
 A separate expression crate does NOT require moving current inherent methods.
