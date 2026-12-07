@@ -22,7 +22,7 @@
 # extern crate frost_core as frost;
 use frost::prelude::*;
 let h = std::collections::BinaryHeap::from([3, 1, 2]);
-let _ = h.freeze_with(Shrink);
+let _ = FreezeWith::<Shrink>::freeze_with(h, Shrink);
 ```
 "
 )]
