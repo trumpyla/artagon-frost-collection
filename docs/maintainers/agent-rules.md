@@ -69,3 +69,14 @@ scope; report unavailable or failed checks honestly. Research mathematics is not
 Rust test evidence, Miri, formal proof, coverage, or a performance measurement.
 Do not mutate remote branches, publish packages, or claim a push without explicit
 authorization and verification. Preserve unrelated work and raw evidence.
+
+## Worktrees
+- Create worktrees with `git coworktree add` instead of `git worktree add`.
+  It takes the same options and prints the same output, and where the filesystem supports it, the new worktree shares disk blocks with this one.
+- `git coworktree add` also places the ignored files that `.worktreeinclude` lists (e.g. .env, node_modules/), so do not copy them by hand.
+- For a worktree created another way, run `git coworktree include <path>` to place them.
+
+Don't create a worktree:
+- for a question, a one-file fix, or anything that finishes within the current task (work in the current checkout);
+- to check out a branch that another worktree already has (create a new branch, or use --detach; never --force);
+- when the disk is nearly full (without CoW, each worktree costs full size).

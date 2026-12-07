@@ -1,0 +1,17 @@
+{
+  "coworktree-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v git-coworktree-hook >/dev/null 2>&1; then exec git-coworktree-hook agenthooks run --provider=antigravity --event=PreToolUse; else printf '{\"decision\":\"allow\"}\\n'; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

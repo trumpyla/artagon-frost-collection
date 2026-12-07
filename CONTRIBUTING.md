@@ -43,7 +43,7 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | Command | Purpose |
 | --- | --- |
 | `make` or `make build` | Build the facade library and its default dependencies. Use `cargo build --workspace --locked` for every member. |
-| `make build-cached` | Build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using local `kache` ([build caching](docs/maintainers/build-cache.md)) |
+| `make build-cached` | Require `kache` explicitly and build the facade with `int-set` (or the catalog with `FROST_BUILD_WORKLOAD=catalog`) using `kache`'s shared host store ([build caching](docs/maintainers/build-cache.md)) |
 | `make bench-build-cache` | Measure plain, cold, and warm rebuilds with Hyperfine and `jq` ([build caching](docs/maintainers/build-cache.md)) |
 | `make bench-profile` | Record an optimized benchmark (`BENCH=ordered_sets` default) with `samply` and `jq` ([benchmark guidance](docs/maintainers/benchmarks.md)) |
 | `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
@@ -88,8 +88,13 @@ artifact locks. Keep benchmark measurements serial.
 
 The Makefile delegates Rust freshness and compilation to Cargo. Command targets
 are phony, metadata discovery happens only inside recipes, and compound recipes
-stop on failures even with GNU Make 3.81. Override executable paths with
-`CARGO=...`, `JQ=...`, or `SHELL=...`; set `MIRI_TOOLCHAIN=...` and
+stop on failures even with GNU Make 3.81. When optional `kache` is installed on
+`PATH`, standard Make builds auto-enable it via `RUSTC_WRAPPER`
+(`FROST_KACHE=auto`, sharing the host store across git worktrees); set
+`FROST_KACHE=0` to disable caching or `FROST_KACHE=1` to require `kache`
+([build caching](docs/maintainers/build-cache.md)). Override executable paths
+with `CARGO=...`, `JQ=...`, `KACHE=...`, or `SHELL=...`; set
+`MIRI_TOOLCHAIN=...` and
 `EMBEDDED_TARGET=...` and `EMBEDDED_NO_ATOMICS_TARGET=...` explicitly for
 diagnostic variants. The default embedded scope requires both
 `thumbv7em-none-eabihf` and `thumbv6m-none-eabi`; install them with

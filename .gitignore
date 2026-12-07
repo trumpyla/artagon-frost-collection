@@ -28,3 +28,9 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Local multi-agent review scratch, worktrees, and per-developer Claude settings
+.ntm/
+scratch/
+.claude/worktrees/
+.claude/settings.local.json

@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Run from the root Makefile. The comparison uses fresh Cargo outputs per sample.
+# Run from the root Makefile. `build` uses kache's shared host store so git
+# worktrees reuse cached artifacts; `bench` uses fresh isolated stores and
+# Cargo outputs per sample.
 set -euo pipefail
 umask 077
 
 cd "$(dirname "$0")/.."
 root=$(pwd -P)
 cargo_bin=${CARGO:-cargo}
+workload=${FROST_BUILD_WORKLOAD:-facade}
 build=("$cargo_bin" build --locked)
-case ${FROST_BUILD_WORKLOAD:-facade} in
+case $workload in
   facade)
     build+=(--lib -p frost-collections --features int-set)
     lockfile=Cargo.lock
@@ -21,13 +24,33 @@ case ${FROST_BUILD_WORKLOAD:-facade} in
     exit 2
     ;;
 esac
-kache_bin=$(command -v kache) || {
-  echo "Install kache to run this optional target." >&2
+kache_bin=$(command -v "${KACHE:-kache}") || {
+  echo "Install kache to run this optional target (brew install artagon/aitools/kache)." >&2
   exit 1
 }
 
-# Start with the dedicated file. In particular, an inherited socket path can
-# otherwise connect the local-only wrapper to an already running remote daemon.
+case ${1:-} in
+  build)
+    # Reuse kache's shared host store across git worktrees instead of creating a
+    # per-worktree .frost-kache store. Stay local-only by default unless the
+    # caller explicitly overrides KACHE_LOCAL_ONLY.
+    unset KACHE_DISABLED
+    export RUSTC_WRAPPER="$kache_bin"
+    export KACHE_LOCAL_ONLY="${KACHE_LOCAL_ONLY:-1}"
+    if [[ $workload == catalog && -z ${CARGO_TARGET_DIR:-} ]]; then
+      build+=(--target-dir "${CATALOG_TARGET_DIR:-$root/target/catalog}")
+    fi
+    exec "${build[@]}"
+    ;;
+  bench) ;;
+  *)
+    echo "Usage: $0 build|bench" >&2
+    exit 2
+    ;;
+esac
+
+# Benchmark mode isolates its store and config completely so host cache state,
+# target seeding, and any configured remote never affect plain/cold/warm timings.
 for var in "${!KACHE_@}"; do
   unset "$var"
 done
@@ -39,20 +62,6 @@ use_store() {
   export KACHE_LOG_FILE_PATH="$1/kache.log"
   mkdir -p "$KACHE_RUNTIME_DIR" "$KACHE_CACHE_DIR"
 }
-
-case ${1:-} in
-  build)
-    use_store "$root/.frost-kache"
-    export RUSTC_WRAPPER="$kache_bin"
-    export CARGO_TARGET_DIR="$root/target/frost-kache/cargo" CARGO_BUILD_BUILD_DIR="$root/target/frost-kache/cargo"
-    exec "${build[@]}"
-    ;;
-  bench) ;;
-  *)
-    echo "Usage: $0 build|bench" >&2
-    exit 2
-    ;;
-esac
 
 rounds=${FROST_BUILD_BENCH_ROUNDS:-2}
 [[ $rounds =~ ^[1-9][0-9]*$ ]] || {

@@ -1,0 +1,18 @@
+{
+  "description": "Guard raw git worktree commands with optional git-coworktree-hook",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|local_shell|shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v git-coworktree-hook >/dev/null 2>&1; then exec git-coworktree-hook agenthooks run --provider=codex; fi",
+            "timeout": 5,
+            "statusMessage": "Checking worktree command"
+          }
+        ]
+      }
+    ]
+  }
+}
