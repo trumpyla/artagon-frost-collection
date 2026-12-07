@@ -3,17 +3,20 @@ id: FROST-DOC-PROPOSAL-FROZEN-BOX
 kind: proposal
 status: superseded
 owner_crate: frost-interval
-superseded_by: docs/design/decisions.md
+superseded_by: docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md
 updated: 2026-12-07
 ---
 
 # Proposal: `Domain` value domains for interval collections
 
-Status: accepted, revision 8. The design is implemented as the workspace
-package [`frost-interval`](../../../crates/frost-interval/README.md), by the
-[decision of 2026-11-16](../decisions.md#interval-package-and-project-direction-2026-11-16).
-Revisions 1 to 7 were developed in a standalone prototype
-(`frost-domain-proto` 0.7.0); the package carries its code.
+Status: **superseded** by
+[ADR-0015](../adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md)
+(`2026-12-01`) and `openspec/changes/unify-profiles-domains-intervals/` (see
+[Supersession notice](#supersession-notice-2026-12-01)). Originally accepted as
+revision 8 and imported as [`frost-interval`](../../../crates/frost-interval/README.md)
+under [ADR-0014](../adr/0014-interval-package-and-project-direction.md);
+revisions 1 to 7 were developed in a standalone prototype
+(`frost-domain-proto` 0.7.0).
 
 "FrozenBox" is the name of this proposal. The base trait is `Domain`.
 Revision 4 rebuilt the design around one concept: every ordered domain has an

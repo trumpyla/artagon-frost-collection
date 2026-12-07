@@ -10,9 +10,11 @@ updated: 2026-12-07
 # Value domains and collection algebra
 
 This is a formal-first refinement of the research corpus and prior review
-artifacts, reconciled with main at the revision in this document's metadata
-(its historical research supplement is archived in git history under
-`docs/research/formal-models/`). Epic `frost-wlt` completed the initial
+artifacts, reconciled with `Layout F1a` Phase `E1` (see the
+[evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
+for tested commit receipts; the historical research supplement is archived in
+git history under `docs/research/formal-models/`). Epic `frost-wlt` completed
+the initial
 five-package workspace split on 2026-11-14 ([crate split plan](../crate-split-plan.md));
 Phase `E1` of the superseding `Layout F1a` ADR ([decisions](../decisions.md))
 activated the uniform `frost-*` core workspace packages, including Tier 0
@@ -81,14 +83,19 @@ For implemented behavior, the source, rustdoc, and actual tests at the pinned
 revision remain authoritative. Within this proposed refinement, this index and
 catalog name the domain-specific contracts. The existing
 [collection integration guide](../collection-algebra.md) retains its research
-history and selected names; [general set algebra](../../../crates/frost-stored/docs/set-algebra.md) retains its
+history and selected names; [general set algebra](../proposals/set-algebra.md) retains its
 more detailed expression proposal. Conflicts are recorded, not silently solved
 by renaming an implemented type.
 
-An earlier proposed `MutableSeqMultiMap` spelling is not imposed on
-main: main already selects `SeqMultiMap`, `SetMultiMap`, and `BagMultiMap`.
-Lifecycle partners beyond those settled names remain design questions. Research
-originals, archived patches, and historical logs are evidence, not instructions.
+Public naming and lifecycle partners are governed by the
+[2026-12-01 ADR](../decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
+(`FrozenMultimap`/`MutableMultimap`, `FrozenSetMultimap`/`MutableSetMultimap`,
+`FrozenBimap`, `MutableOrderedBimap`/`MutableHashBimap`, and
+`FrozenList`/`MutableList`), superseding the earlier 2026-11-09 research
+selections (`SeqMultiMap`, `SetMultiMap`, `MutableBiMap`, `FrozenBiMap`;
+`BagMultiMap` remains deferred and earlier `MutableSeqMultiMap` spellings
+remain historical). Research originals, archived patches, and historical logs
+are evidence, not instructions.
 
 A successful finite model is not a Lean/Kani proof, a Rust compilation result,
 a Miri ownership result, or a benchmark. This revision has no measured engine

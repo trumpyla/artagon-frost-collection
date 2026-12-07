@@ -1,6 +1,10 @@
 ---
 id: frost-research-template-landscape
-kind: template
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+research_artifact: template
 level: landscape
 research_status: curated
 implementation_status: not-applicable
@@ -9,7 +13,8 @@ input_files: []
 input_sha256: []
 origin_created_at: unknown
 imported_at: 2026-11-09
-repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
+updated: 2026-12-07
+repo_baseline: INSPECT_LIVE_CHECKOUT
 parent_ids: [frost-research-template-prompt]
 related_ids: [frost-research-template-deep-dive, frost-research-template-subtopic-handoff]
 supersedes: []
@@ -26,7 +31,12 @@ every `REPLACE`. Leave `unknown` where a value is genuinely unknown.
 
 ```yaml
 id: REPLACE
-kind: report
+kind: research
+status: draft                 # draft | proposed | active | partial | superseded | historical
+owner_crate: workspace
+superseded_by: null
+updated: ACTUAL_DATE
+research_artifact: report
 level: landscape
 research_status: draft        # draft | imported | curated | reviewed | superseded
 implementation_status: proposed   # proposed | implemented | mixed | not-applicable

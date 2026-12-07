@@ -9,6 +9,19 @@ updated: 2026-12-07
 
 # Map algebra
 
+Status: **proposed algebra contract; not an implemented API** (per
+[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md), `2026-12-07`,
+broader concrete stored-map algebra in this chapter — `merge_*`, `align_with`,
+`inner_join`, `left_join`, `full_join`, `intersection_by_key`,
+`difference_by_key`, partial resolver algebra, and `MapView` — is deferred to
+post-`E4` backlog epic `frost-6am`, leaving existing public
+`FrozenIntervalMap::{merge_with, overlay, intersection_with}` in
+`crates/frost-interval/src/map.rs` and `IMAP-*` interval laws unchanged; the
+separate normative GAT heterogeneous map `join` scenario in
+[profile-type-system/spec.md](../../../openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md#requirement-profile-honest-mutation-and-gat-map-combinators)
+is owned across `T21` (`frost-4br.1`), `T23` (`frost-4br.3`), and `T31`
+(`frost-cm5.1`)).
+
 Map(K,V) is a finite partial function, with absence written ⊥. A stored map adds
 a key representative ρ(k), payload access, and traversal guarantees. Payloads
 are values in V, not automatically key classes and not required to implement Eq.

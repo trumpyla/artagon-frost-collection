@@ -3,7 +3,7 @@ id: FROST-CRATE-SPLIT-PLAN
 kind: archive
 status: superseded
 owner_crate: workspace
-superseded_by: docs/design/decisions.md
+superseded_by: docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md
 updated: 2026-12-07
 ---
 

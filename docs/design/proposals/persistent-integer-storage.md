@@ -9,14 +9,14 @@ updated: 2026-12-07
 
 # Persistent integer storage: an adversarial design
 
-Status: **flat shared chunks are implemented; tree directories and a separate
-`PersistentIntSet` family remain proposals**. No new performance claim is made
-here. The upstream research below records checks from the earlier 2026-11-09
-review; issue/PR statuses were not refreshed for this integration.
+Status: **partial** — flat shared chunks are implemented; tree directories and
+a separate `PersistentIntSet` family remain proposals. No new performance claim
+is made here. The upstream research below records checks from the earlier
+2026-11-09 review; issue/PR statuses were not refreshed for this integration.
 
-The current [integer profile](integer-sets.md),
-[verification scope](../../../docs/verification.md), and
-[snapshot publication contract](../../frost-concurrent/docs/snapshots.md)
+The current [integer profile](../../../crates/frost-integer/docs/integer-sets.md),
+[verification scope](../../verification.md), and
+[snapshot publication contract](../../../crates/frost-concurrent/docs/snapshots.md)
 govern implemented behavior: `FrozenIntSet` supports O(1) root sharing and
 explicit Chunked storage with shared Array, Bitmap, and Full containers whose
 directory is flat and copied for changed results. This document retains the
@@ -287,7 +287,7 @@ advertised as universally fallible just because the public method starts with
 compares the allocation identity of the expected published value, not semantic
 equality or the identity of an internal shared tree root. A no-op edit may reuse
 an internal root while two outer publications remain distinct. Keep the
-[existing linearization and retry contract](../../frost-concurrent/docs/snapshots.md): callbacks may repeat,
+[existing linearization and retry contract](../../../crates/frost-concurrent/docs/snapshots.md): callbacks may repeat,
 failed candidates remain unpublished, and readers retain their chosen version.
 Persistence can reduce derivation work but cannot make a retrying callback
 exactly-once or guarantee fairness.

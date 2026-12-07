@@ -9,9 +9,13 @@ updated: 2026-12-07
 
 # Canonical concepts and naming scope
 
-Main's [naming dispositions](../collection-algebra.md#naming-dispositions) are
-preserved. [catalog.json](catalog.json) records this refinement's terminology
-and law IDs. It is metadata, not generated Rust declarations.
+Current public naming is governed by the
+[2026-12-01 ADR](../decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01),
+which supersedes the earlier 2026-11-09
+[naming dispositions](../collection-algebra.md#naming-dispositions) for multimap,
+bimap, and list alias casing. [catalog.json](catalog.json) records this
+refinement's terminology and law IDs. It is metadata, not generated Rust
+declarations.
 
 | Concept | Current name / chosen interpretation | Status |
 | --- | --- | --- |
@@ -26,18 +30,18 @@ and law IDs. It is metadata, not generated Rust declarations.
 | Integer query / storage view / persistent family | IntSetExpr / FrozenIntSetView / PersistentIntSet | Three distinct proposals |
 | Map families | MutableOrderedMap/FrozenOrderedMap; MutableHashMap/FrozenHashMap | Implemented |
 | Map composition | MapView | Proposed expression; no container rename |
-| Sequence / mathematical list | Seq(V); MutableVec/FrozenVec and inline profiles | Logical concept; existing container names retained |
-| Sequence-valued multimap | SeqMultiMap | Name selected on main; family not implemented |
-| Set-/bag-valued multimap | SetMultiMap / BagMultiMap | Names selected on main; families not implemented |
-| Bag | Bag(K); candidate MutableBag/FrozenBag/BagView | Formal model; concrete names remain candidates |
-| Bidirectional unique relation | BiMap(K,L); MutableBiMap / FrozenBiMap | Logical model and selected proposed lifecycle names |
+| Sequence / mathematical list | Seq(V); MutableVec/FrozenVec, InlineVec/InlineFrozenVec; aliases MutableList/FrozenList | Concrete vector types implemented; list aliases selected in 2026-12-01 ADR |
+| Sequence-valued multimap | FrozenMultimap / MutableMultimap (legacy research name: `SeqMultiMap`) | Selected in 2026-12-01 ADR; family not yet implemented |
+| Set-/bag-valued multimap | FrozenSetMultimap / MutableSetMultimap (legacy: `SetMultiMap`); `BagMultiMap` deferred | Set multimap selected in 2026-12-01 ADR; bag multimap deferred |
+| Bag | Bag(K); MutableBag/FrozenBag (candidate `BagView`) | Selected in 2026-12-01 ADR; concrete family not yet implemented |
+| Bidirectional unique relation | BiMap(K,L); FrozenBimap, MutableOrderedBimap/MutableHashBimap (legacy: `MutableBiMap`/`FrozenBiMap`) | Selected in 2026-12-01 ADR; concrete family not yet implemented |
 | Frozen wrapper | Frozen<B> | Implemented exact-backend type; no universal FrozenValue |
 
-Lists are not a promise of linked-list storage. Do not invent FrozenList.
-Older MutableSeqMultiMap/FrozenSeqMultiMap spellings in earlier unmerged patches are not
-substituted for the current main decision. Whether selected multimap names
-receive separate frozen partners is a future API design decision, not resolved
-by inserting prefixes in this corpus.
+Lists are not a promise of linked-list storage; `FrozenList`/`MutableList` are
+thin `P = Stored` family aliases authorized by the 2026-12-01 ADR over the
+concrete vector engines. Earlier research spellings (`SeqMultiMap`,
+`SetMultiMap`, `MutableSeqMultiMap`, `MutableBiMap`, `FrozenBiMap`) are
+retained strictly as historical references in the algebra chapters.
 
 ## Established terms recorded as aliases
 

@@ -37,10 +37,11 @@ coverage, and test metadata rules. Frost is a Cargo workspace: the library
 `frost-domain`, `frost-core`, `frost-stored`, `frost-adapters`,
 `frost-integer`, `frost-concurrent`, and `frost-interval` (with inline buffer
 `unsafe` isolated in `frost-buf`), alongside dev-only `frost-test-support`.
-The crate reorganization epic `frost-wlt` closed on 2026-11-14; extracting an
-adaptive package remains an open maintainer decision (`frost-adp`). The
-standards and testing epic `frost-wou` remains open for adoption tasks
-`frost-wou.6`–`.10`.
+Do not duplicate mutable epic or task status lists in prose; inspect
+[`.beads/issues.jsonl`](../../.beads/issues.jsonl) or run `bd list` (and
+`bd --readonly status`) for live Beads state, and see
+[`openspec/changes/unify-profiles-domains-intervals/tasks.md`](../../openspec/changes/unify-profiles-domains-intervals/tasks.md)
+for the active phased work checklist.
 
 PR descriptions should explain the concrete problem and behavior, scope, affected
 public APIs and feature or target profiles, contract and documentation changes,

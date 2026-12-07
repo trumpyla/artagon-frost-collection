@@ -3,7 +3,8 @@
 This directory preserves **589 verbatim historical verification files** (10 archived
 evidence directories plus [`final-source-manifest.json`](final-source-manifest.json))
 relocated intact (`R100` git renames) from the top-level `verification/` tree under the
-amended `CR-LAYOUT-8` policy in [CRATES.md](../../CRATES.md).
+amended `CR-LAYOUT-8` policy in [CRATES.md](../../CRATES.md) and
+[ADR-0016](../../docs/design/adr/0016-verification-archive-and-doc-guardrails.md).
 
 Active repository verification tooling and standards live directly under `verification/`
 (`catalog/`, `coverage/`, `crate-standards-validation/`, `integer-optimizations/`,

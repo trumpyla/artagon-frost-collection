@@ -1,32 +1,45 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Frost (`publish = false`, Rust 1.99.1, Edition 2024) is a `#![no_std]`-first
+  Rust library workspace following `Layout F1a` (`CRATES.md`,
+  `docs/design/adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md`,
+  indexed in `docs/design/decisions.md`).
+  - Public entry point: `frost-collections` (library name `frost`) with explicit
+    non-glob re-exports (`CR-BOUND-2`).
+  - Safety boundary: all `unsafe` stays inside `crates/frost-buf/src/buf.rs`
+    (`CR-BOUND-3`); every other crate, test, bench, example, and verification
+    target enforces `#![forbid(unsafe_code)]`.
+  - Features are additive (`CR-DEP-1`): enabling a feature never alters an
+    existing type's representation, hasher, bounds, or freeze/thaw partner.
+  - Public API compatibility is waived (`2026-11-12` ADR); breaking changes must
+    update design records, `CHANGELOG.md`, rustdoc, and `verification/metadata/`
+    catalogs in the same phase while keeping existing catalog IDs intact.
+  - Build and verification run exclusively through the root `Makefile`.
+  - Never add AI or agent attribution anywhere in specs, docs, code, or commits.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - State motivation, scope, capability list, impact, non-goals, and ADR triggers.
+    - Link to `CRATES.md`, `docs/design/adr/` (canonical ADR bodies), and `docs/design/decisions.md` (anchor-preserving index) instead of copying crate rosters.
+    - Do not hardcode mutable Beads issue status tables in prose.
+  design:
+    - Label claims explicitly as `[verified]`, `[proposed]`, or `[spike-required]`.
+    - Keep `frost-core` and `frost-domain` seal inventories synchronized with live source and canonical ADRs under `docs/design/adr/` (indexed in `docs/design/decisions.md`).
+    - Cite `frost-receipt/v1` machine receipts under `evidence/receipts/` instead of pinning review-round commit SHAs in prose.
+  specs:
+    - Express normative behavior with RFC 2119 keywords (`MUST`, `SHALL`, `SHOULD`) and testable `WHEN`/`THEN` scenarios.
+    - Use `Layout F1a` package names only; never introduce pre-`Layout F1a` crate names.
+  tasks:
+    - Align task IDs 1:1 with Beads slots (`slot:<change>:<TASK>`) and keep `E*-DOCS` inside the same phase rollback unit.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Capture phase verification receipts via `make receipt` (`frost-receipt/v1`) under `evidence/receipts/<phase>/<sha7>.json`.
+      - Update `.beads/` and `tasks.md` together when phases close or scope changes.
+      - Report unavailable or CI-only gates honestly; never mark unrun checks as passed.
+  archive:
+    guidance:
+      - Run `openspec validate --strict --json`, `make doc-links`, `make doc-check`, and `make receipt-check` before archiving into `openspec/specs/`.
+      - Summarize archived capabilities and any remaining deferred items concisely.

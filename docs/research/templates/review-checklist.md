@@ -1,6 +1,10 @@
 ---
 id: frost-research-template-review-checklist
-kind: template
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+research_artifact: template
 level: not-applicable
 research_status: curated
 implementation_status: not-applicable
@@ -9,7 +13,8 @@ input_files: []
 input_sha256: []
 origin_created_at: unknown
 imported_at: 2026-11-09
-repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
+updated: 2026-12-07
+repo_baseline: INSPECT_LIVE_CHECKOUT
 parent_ids: [frost-research-template-prompt]
 related_ids: []
 supersedes: []

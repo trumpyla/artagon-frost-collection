@@ -1,15 +1,20 @@
 ---
 id: FROST-DOC-PROPOSAL-BUILD-WORKFLOW
 kind: proposal
-status: proposed
+status: partial
 owner_crate: workspace
-superseded_by: null
+superseded_by: docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md
 updated: 2026-12-07
 ---
 
 # Build cost, test selection, and runtime measurements
 
-Status: working implementation for maintainer review.
+Status: **partial** — the local Makefile workflow entry points below are
+implemented, and the open review decisions are resolved by
+[ADR-0018](../adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)
+(`2026-12-07`); Linux CI `kache` benchmarking, live `samply` capture, Linux
+reproduction, and any optional Criterion pilot remain deferred to follow-up
+Beads tasks.
 
 The proposed workflow uses the existing Makefile and verification catalog.
 Developers can opt into compiler caching, select tests by their catalog
@@ -26,7 +31,9 @@ metadata, and compare collection operations against a named baseline.
 ## Cargo target selection
 
 `make build` builds the supported facade and its default dependencies. The
-previous command built all five workspace members. Use `cargo build --workspace
+previous command built every workspace member (five members at the time of the
+pre-`Layout F1a` comparison below; now the `Layout F1a` workspace in
+[`CRATES.md`](../../../CRATES.md)). Use `cargo build --workspace
 --locked` when developing every member. The workspace gate still tests them all.
 
 The core and concurrent manifests declare the features needed by entire test
@@ -131,7 +138,10 @@ mixed cases, the baseline-to-revision median ratios ranged from 2.96 to 9.60
 on Apple arm64. The 15 Dense/Dense control ratios ranged from 0.979 to 1.013.
 See the [runtime experiment](../../../verification/integer-optimizations/mixed-count/README.md).
 
-## Verification for this review
+## Verification snapshot (2026-11-30 review)
+
+Counts below reflect the pre-`Layout F1a` proposal review snapshot on
+`2026-11-30` (superseded by later `Layout F1a` workspace receipts):
 
 - The shell gate passed 53 checks. An additional Bats regression verified
   that a contending benchmark leaves the owner's guard intact. The catalog
@@ -150,15 +160,26 @@ See the [runtime experiment](../../../verification/integer-optimizations/mixed-c
   both the local registry cache and the network. A live samply capture and
   Linux reproduction also remain open.
 
-## Decisions for review
+## Decisions (resolved in `ADR-0018`)
 
-- **Cache rollout.** Start with explicit developer targets. Consider enabling
-  kache in CI after a Linux runner shows a benefit, including the cost to fill
-  and restore its cache.
-- **Benchmark framework.** Keep the current native controls and inventory.
-  If maintainers need statistical comparisons per named case, pilot Criterion
-  on one target with its native control and compare runtime, compile cost,
-  and raw-sample export before adopting a dependency.
-- **Test authoring.** Use named data fixtures and the existing proptest
-  dependency first. A parameterized-test dependency merits review when it can
-  produce independently discoverable cases without losing stable catalog IDs.
+Resolved on `2026-12-07` in
+[ADR-0018](../adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)
+(alongside formal `scripts/check-compile-fail.sh` inventory and Bats coverage;
+live `samply` capture and Linux runner reproduction remain `not checked` and
+tracked in a follow-up Beads task):
+
+- **Cache rollout (decided in `ADR-0018`).** Keep local host-shared `kache`
+  (`FROST_KACHE ?= auto`, `scripts/kache-build.sh`) for developer builds and
+  worktrees. Defer CI `kache` enablement to a follow-up task gated on a Linux
+  runner measurement proving net wall-time benefit including cache fill and
+  restore cost.
+- **Benchmark framework (decided in `ADR-0018`).** Keep Frost's native
+  `harness = false` benchmark harness, `make integer-ab`, and per-package
+  `<package>/verification/metadata/bench-inventory.json` inventories as
+  default. Defer any optional single-target Criterion pilot (comparing compile
+  cost, runtime, inventory compatibility, and raw-sample export beside its
+  native control) to a low-priority follow-up task.
+- **Test authoring (decided in `ADR-0018`).** Retain named data fixtures and
+  the existing `proptest` dev-dependency as standard. Do not add a
+  parameterized-test proc-macro dependency unless a future review proves
+  independently discoverable cases and preserved stable catalog IDs.

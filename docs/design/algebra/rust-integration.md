@@ -10,16 +10,20 @@ updated: 2026-12-07
 # Rust capabilities, type names and implementation placement
 
 This document maps the specification to inspected source (`reviewed_base`
-`27b1439` for the original pre-refactor algebra audit, updated to Phase `E1`
-source revision `de99ee4` for `Layout F1a` crate placement, `frost-domain`, and
-blanket `IntKey`), without implementing or renaming the proposed algebra
-collection families. Epic `frost-wlt` migrated the repository on
-2026-11-14 to a Cargo workspace ([crate split plan](../crate-split-plan.md)),
-subsequently evolved under the superseding `Layout F1a` ADR
-([decisions](../decisions.md), [CRATES.md](../../../CRATES.md)): facade
-`frost-collections` (library `frost`), Tier 0 `frost-domain` and `frost-buf`,
-Tier 1 `frost-core`, Tier 2 `frost-stored`, `frost-adapters`, `frost-integer`,
-`frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support`.
+`27b1439` for the original pre-refactor algebra audit, reconciled for
+`Layout F1a` Phase `E1` crate placement, `frost-domain`, and blanket `IntKey`;
+see the [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
+and machine-generated `frost-receipt/v1` receipts under
+`openspec/changes/unify-profiles-domains-intervals/evidence/receipts/`, starting
+with the [Phase E1 receipt](../../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E1/de99ee4.json)),
+without implementing or renaming the proposed algebra collection families. Epic
+`frost-wlt` migrated the repository on 2026-11-14 to a Cargo workspace
+([crate split plan](../crate-split-plan.md)), subsequently evolved under the
+superseding `Layout F1a` ADR ([decisions](../decisions.md),
+[CRATES.md](../../../CRATES.md)): facade `frost-collections` (library `frost`),
+Tier 0 `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2
+`frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and
+`frost-interval`, plus dev-only `frost-test-support`.
 
 ## Preserve existing capability boundaries
 

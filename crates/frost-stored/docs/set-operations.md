@@ -12,7 +12,7 @@ updated: 2026-12-07
 Implemented in Frost **0.4.0**, on **Rust 1.99.1, edition 2024**.
 
 For the proposed extension to mutable inputs, mixed backends, and composable
-generic expressions, see [general set algebra](set-algebra.md). That
+generic expressions, see [general set algebra](../../../docs/design/proposals/set-algebra.md). That
 proposal is not implemented; the contracts below describe current behavior.
 
 ## API and ownership

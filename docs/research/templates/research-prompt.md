@@ -1,6 +1,10 @@
 ---
 id: frost-research-template-prompt
-kind: template
+kind: guide
+status: active
+owner_crate: workspace
+superseded_by: null
+research_artifact: template
 level: not-applicable
 research_status: curated
 implementation_status: not-applicable
@@ -9,7 +13,8 @@ input_files: []
 input_sha256: []
 origin_created_at: unknown
 imported_at: 2026-11-09
-repo_baseline: 82becb998af5627cc1e58118ae01515d8a3559ca
+updated: 2026-12-07
+repo_baseline: INSPECT_LIVE_CHECKOUT
 parent_ids: []
 related_ids: [frost-research-template-landscape, frost-research-template-deep-dive, frost-research-template-subtopic-handoff, frost-research-template-review-checklist]
 supersedes: []
@@ -21,9 +26,7 @@ open_questions: []
 Use this prompt to launch one research task in one of three modes. It is
 self-contained: a researcher needs this file, the repository checkout named in
 the parameters, and the corpus index at `docs/research/README.md`. Nothing
-here depends on a chat transcript. The `input_sha256` above is the hash of the
-handoff archive that supplied the template starter, not of this adapted file;
-`input_members` names the member inside that archive.
+here depends on a chat transcript.
 
 ## Parameters
 

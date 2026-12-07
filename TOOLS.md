@@ -33,7 +33,7 @@ remain separate from `make check` and `make verify`.
 | Find an entry point, callers, callees, or likely impact | `ripwire` | Syntax-derived graph; ambiguous edges are candidates and counts are lower bounds. |
 | Repeat regex queries across a stable tree | `tgrep` | Local index is a snapshot; refresh with `make search-index` before trusting results. |
 | Find Rust code by concept when exact names are unknown | `ck` | Local semantic/hybrid index in `.ck/`; refresh with `make semantic-index` after edits. |
-| Search Frost design, maintainer, and crate Markdown docs | `qmd` | Read-only host collection `frost-docs` (`-c frost-docs`); refresh after doc edits with `qmd update`. |
+| Search Frost design, maintainer, OpenSpec, and crate Markdown docs | `qmd` | Read-only host collection `frost-docs` (`-c frost-docs`); refresh after doc edits with `qmd update`. |
 | Find Rust syntax shapes, lint rules, or preview a rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
 | Search text, current edits, feature declarations, CI, or prose | `rtk rg` | Reads current files; respect exit 1 for no match and exit 2 for errors. |
 | Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the native edit tool when absent. |
@@ -163,8 +163,9 @@ minimal.
 
 ## Documentation search (qmd)
 
-`qmd` indexes Frost's canonical Markdown corpus (`docs/` and `crates/*/docs/`)
-at host scope without adding any index files or MCP stanzas to the repository.
+`qmd` indexes Frost's canonical Markdown corpus (`docs/`, `crates/*/docs/`,
+`openspec/`, and active verification policy READMEs) at host scope without
+adding any index files or MCP stanzas to the repository.
 
 Register `frost-docs` in `~/.config/qmd/index.yml` with `includeByDefault: false`
 so broad cross-project queries stay clean while `-c frost-docs` targets Frost:
@@ -197,12 +198,15 @@ collections:
       - verification/integer-optimizations/**
       - verification/shell/**
     context:
-      /: Frost Rust collections repository documentation, architecture, design decisions, and crate contracts.
-      docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, and ADRs.
+      /: Frost Rust collections repository documentation, architecture, design decisions, OpenSpec changes, and crate contracts.
+      docs/design: Repository-wide architecture, philosophy, collection algebra, crate split plan, proposals (`docs/design/proposals/`), and ADRs (`docs/design/adr/`).
       docs/design/algebra: Formal collection algebra specifications, value domains, rewrite contracts, and proof obligations.
       docs/maintainers: Maintainer workflow, implementation contracts, testing, benchmarks, build cache, and release rules.
-      docs/research: Curated active research prompts, templates, cited reports, and sources.
-      crates: Per-crate READMEs, changelogs, and design docs (domain, buf, core, stored, adapters, integer, concurrent, interval, facade, test-support).
+      docs/research: Curated active research prompts, templates, cited reports, and canonical primary-source registry (`SOURCES.md`).
+      openspec: OpenSpec configuration, canonical archived capability specs, and active change specifications (`/openspec`).
+      openspec/changes: Active phased OpenSpec proposals, modular designs, capability deltas, tasks, and promoted evidence (`/openspec/changes`).
+      crates: Layout F1a per-crate READMEs, changelogs, and implemented contract docs (`frost-collections` sole facade; Tier 0 `frost-domain`/`frost-buf`; Tier 1 `frost-core`; Tier 2 `frost-stored`/`frost-adapters`/`frost-integer`/`frost-concurrent`/`frost-interval`; dev-only `frost-test-support`).
+      verification: Active verification catalog, coverage, and mutation policy READMEs (historical runs live under `verification/archive/` and are ignored).
 ```
 
 Refresh and query read-only:
@@ -332,6 +336,63 @@ of any package here. Its tools read and write the paths they are given, with no
 restriction to this repository, so the CLI's own permission prompts are the
 control. The registered server sets `HASHLINE_NO_UPDATE_CHECK=1`, turning off
 its daily check for a new release, and writes no user-level CLI configuration.
+
+## Compile-fail probe grading
+
+[`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh) (workspace-owned
+verification tooling, Bash 3.2+, requires `cargo` and `jq`, zero Python;
+governed by [ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md))
+grades structured `rustc` JSON compile-fail probes for `make compile-fail-check`
+(included in `make check`) and `make doctest-codes`. It exercises the isolated
+downstream crates `crates/frost-collections/verification/domain-downstream`
+(`frost_domain_downstream`) and
+`crates/frost-collections/verification/int-key-downstream`
+(`frost_int_downstream`), whose manifests and positive sibling `#[test]` cases
+are registered via `isolated[]` in
+[`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json)
+while `scripts/check-compile-fail.sh` owns negative compile-fail probe
+completeness.
+
+- **Structured JSON grader contract:** Checks exact Cargo `target.name`,
+  normalized relative file path (`\` to `/`), expected error code (or `null` for
+  `compile_error!`), outermost primary span line (`//^ TARGET(<probe>)` inline
+  on the target line, or a standalone `//^ TARGET(<probe>)` line marking the
+  line above it, walking `.expansion.span`), offending diagnostic needle text
+  across top-level message, primary-message span labels, and direct
+  `children[].message` entries (not child span labels or grandchildren),
+  optional forbidden substring vetoes across recursive `diag_text` (e.g.
+  `recursion limit`), unconditional recursive `unexpected_cfgs` vetoes,
+  fail-closed wrong-span decoys (`//^ ACTUAL(<probe>)` vs.
+  `//^ TARGET(<probe>)`), test-profile `--emit=metadata` `unexpected_cfgs`
+  checks, compiler `dep-info` source inventory across `src/**/*.rs` (`find`
+  runs without `-L`, so regular files and file symlinks are discovered while
+  symlinked directories under `src/` are skipped), and live empty-allowlist
+  `build.rs` + `forbid(unexpected_cfgs)` anti-vacuity gates.
+- **CLI subcommands and exit codes:** Supports `--grade-json`,
+  `--grade-decoy-json`, `--check-unexpected-cfgs-json`,
+  `--check-source-inventory`, and `--validate-probe-name`, plus default
+  full-schedule mode (`scripts/check-compile-fail.sh [project-root]`).
+  Subcommands exit `0` on pass (empty stdout), `1` on clean grading/gate/inventory
+  mismatch (empty stdout, stderr diagnostic), and `2` on usage, probe-name
+  validation, source/marker, parse, I/O, or `jq` tool error (empty stdout,
+  stderr diagnostic). Default full-schedule mode exits `0` on success and
+  non-zero otherwise, propagating raw non-zero `cargo` exit codes (such as
+  `42`, `101`, or `127`) from `dep-info` or positive-sibling runs.
+- **Maintenance and Bats coverage:** Probe additions, renames, or removals — or
+  new downstream `src/` modules — must co-update the `schedule_probe` table in
+  `scripts/check-compile-fail.sh`, keep both downstream `build.rs` files
+  synchronized, keep the cargo stubs in
+  [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats)
+  and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats)
+  synchronized (both emit `src/lib.rs` dep-info and check
+  `FROST_COMPILE_FAIL_EXPECTED_PROBES`), and pass `make compile-fail-check` and
+  `make shell-check` (see
+  [testing standards](docs/maintainers/testing.md#compile-fail-probe-grader-inventory-and-contract)).
+  CI (`.github/workflows/ci.yml` `shell-tooling`) runs both Bats suites via
+  `make shell-check` on `ubuntu-latest` (Bash 5.x) only; Bash 3.2 compatibility
+  is verified manually on macOS via `make SHELL=/bin/bash shell-check` (note
+  that the committed `E1` `R7` receipt `de99ee4.json` predates
+  `check-compile-fail.bats`).
 
 ## Ripgrep and verification
 

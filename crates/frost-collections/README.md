@@ -226,9 +226,9 @@ in-memory index alone does not prove that an authorization answer is fresh.
 | Lazy borrowed set algebra and scalar counts for ordered and hash sets; bitmap algebra | Implemented | [Set operations](../frost-stored/docs/set-operations.md) |
 | Typed integer profile with shared storage and an explicit Chunked policy | Implemented (`int-set`); its algebra is eager | [Integer design](../frost-integer/docs/integer-sets.md) |
 | Whole-value snapshot publication | Implemented (`arc-swap-1`) | [Snapshot contract](../frost-concurrent/docs/snapshots.md) |
-| Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../frost-stored/docs/set-algebra.md), [integer views](../frost-integer/docs/integer-views.md) |
+| Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../../docs/design/proposals/set-algebra.md), [integer views](../../docs/design/proposals/integer-views.md) |
 | Map merge and join, bags, multimaps, bimaps, sequence algebra, prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
-| Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../frost-integer/docs/persistent-integer-storage.md) |
+| Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../../docs/design/proposals/persistent-integer-storage.md) |
 | Computed sets over durable or indexed relations | Research | [Computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../docs/research/prompts/computed-sets-and-durable-execution.md) |
 | Internal packages `frost-domain`, `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval` behind this one | Implemented (`Layout F1a`); this package is the only supported entry point | [Crate split plan](../../docs/design/crate-split-plan.md), [design decisions](../../docs/design/decisions.md) |
 | Authorization or policy engine, solver, identity server, durable store, distributed consistency protocol | Outside scope | — |
@@ -271,9 +271,9 @@ historical evidence.
 | Principles | [Philosophy](../../docs/design/philosophy.md), [architecture](../../docs/design/architecture.md), [decisions](../../docs/design/decisions.md) | Durable principles, current architecture, and recorded choices | Current design |
 | Naming | [Naming dispositions](../../docs/design/collection-algebra.md#naming-dispositions) | Stable public capabilities and distinct proposed collection names | Current decision; future types marked |
 | Formal domains | [Formal model](../../docs/design/algebra/formal-model.md), [value domains](../../docs/design/algebra/domains.md), [domain chapters](../../docs/design/algebra/README.md) | Denotations, validity, closure, observations and refinement obligations | Proposed contracts; no production API |
-| Algebra | [Set operations](../frost-stored/docs/set-operations.md), [collection algebra](../../docs/design/collection-algebra.md), [general set algebra](../frost-stored/docs/set-algebra.md) | Implemented set contracts; proposed algebra for other collections | Implemented and proposal |
-| Integers | [Integer design](../frost-integer/docs/integer-sets.md), [integer views](../frost-integer/docs/integer-views.md), [roadmap](../frost-integer/docs/integer-roadmap.md) | Codecs, storage, policies; deferred expressions | Implemented and proposal |
-| Versions | [Snapshots](../frost-concurrent/docs/snapshots.md), [persistent storage](../frost-integer/docs/persistent-integer-storage.md) | Publication, retries, sharing, and retention | Implemented and proposal |
+| Algebra | [Set operations](../frost-stored/docs/set-operations.md), [collection algebra](../../docs/design/collection-algebra.md), [general set algebra](../../docs/design/proposals/set-algebra.md) | Implemented set contracts; proposed algebra for other collections | Implemented and proposal |
+| Integers | [Integer design](../frost-integer/docs/integer-sets.md), [integer views](../../docs/design/proposals/integer-views.md), [roadmap](../../docs/design/proposals/integer-roadmap.md) | Codecs, storage, policies; deferred expressions | Implemented and proposal |
+| Versions | [Snapshots](../frost-concurrent/docs/snapshots.md), [persistent storage](../../docs/design/proposals/persistent-integer-storage.md) | Publication, retries, sharing, and retention | Implemented and proposal |
 | Research | [Research index](../../docs/research/README.md), [sources](../../docs/research/SOURCES.md) | Active prompts, cited reports, and source evidence | Research; not accepted design |
 | Templates | [Research prompt](../../docs/research/templates/research-prompt.md) | Start a landscape, deep-dive, or validation study | Template |
 | Examples | [examples/](examples/) | Executable scenarios run as tests | Implemented; see feature requirements |
@@ -622,13 +622,13 @@ verification gates. Earlier revision-2 integration, output review, output
 validation, and comparative benchmark reports are archived in git history as
 historical evidence; their measurements are not results for this merged source.
 
-The [general set-algebra design](../frost-stored/docs/set-algebra.md) and
-[borrowed integer expressions](../frost-integer/docs/integer-views.md) remain proposals;
+The [general set-algebra design](../../docs/design/proposals/set-algebra.md) and
+[borrowed integer expressions](../../docs/design/proposals/integer-views.md) remain proposals;
 current integer algebra is eager. The
-[persistent-storage design](../frost-integer/docs/persistent-integer-storage.md) now
+[persistent-storage design](../../docs/design/proposals/persistent-integer-storage.md) now
 separates the implemented flat shared chunks from proposed persistent tree
 directories and a possible future `PersistentIntSet`. The
-[integer roadmap](../frost-integer/docs/integer-roadmap.md) records the remaining admission
+[integer roadmap](../../docs/design/proposals/integer-roadmap.md) records the remaining admission
 gates. No lazy expression engine or separate persistent family is implemented.
 
 ## Framework contracts

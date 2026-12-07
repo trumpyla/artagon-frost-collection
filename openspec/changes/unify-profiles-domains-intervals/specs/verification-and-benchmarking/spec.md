@@ -21,12 +21,12 @@ Every negative compile-fail fixture SHALL declare its exact expected error code 
 - THEN every positive control passes, every negative fixture matches its declared code and offending trait/path at the primary span on its target expression, and the grader rejects the wrong-span decoy
 
 ### Requirement: Normative deterministic space bounds, FPR calibration, and additive catalog parity
-`crates/frost-collections/tests/footprint_bounds.rs` and filter calibration SHALL enforce the binding numeric ceilings in `design.md` §6.2 (testing values below, at, and above chosen bounds) with zero false negatives on fixed seeds independent of `FilterPolicy.seed`. All new tests and `FROST_BENCH_LIST=1` benchmarks SHALL register additively in package catalogs and inventories without modifying any existing catalog ID.
+`crates/frost-collections/tests/footprint_bounds.rs` and filter calibration SHALL enforce the binding numeric ceilings in `design/05-verification-and-gates.md` §6.2 (testing values below, at, and above chosen bounds) with zero false negatives on fixed seeds independent of `FilterPolicy.seed`. All new tests and `FROST_BENCH_LIST=1` benchmarks SHALL register additively in package catalogs and inventories without modifying any existing catalog ID.
 
 #### Scenario: Binding footprint ceilings, fixed-seed FPR bounds, and additive catalog parity pass
 - GIVEN deterministic corpus seeds, boundary threshold checks, `make catalog`, and `make catalog-inventory` across all workspace packages
 - WHEN footprint, FPR calibration, and catalog validators execute
-- THEN every metric passes its binding ceiling in `design.md` §6.2 with 0 false negatives, zero existing IDs churn, and all new targets match `FROST_BENCH_LIST=1`
+- THEN every metric passes its binding ceiling in `design/05-verification-and-gates.md` §6.2 with 0 false negatives, zero existing IDs churn, and all new targets match `FROST_BENCH_LIST=1`
 
 ### Requirement: Roster-aware dependency audits and isolated SOTA benchmarking
 Resolved normal edges per production package and feature SHALL match an allowed roster (permitting `fst`/`roaring` solely on their declared crates/features while rejecting comparator-only crates and hard-excluded `pthash`, `qp-trie`, `clubcard`, `rart`, `sbbf-rs-safe`, and direct `bitvec`). Benchmarks SHALL isolate SOTA harnesses, check answers outside timing loops, keep raw samples/host metadata, and omit CI speed gates.
@@ -37,7 +37,7 @@ Resolved normal edges per production package and feature SHALL match an allowed 
 - THEN permitted `fst`/`roaring` profiles and `verification/sota-comparisons/` pass, the seeded comparator-only `boomphf` leak fails, and benchmarks validate answers outside timing loops with raw samples and host metadata
 
 ### Requirement: Documentation gates and multi-lane verification parity
-Every phase release gate SHALL verify target-architecture docs via `make docs`, `make doc-links`, and `make doctest-codes`, and SHALL run or honestly report status (`pass` / `[spike-required]` / `blocked`) for Miri (`88`-shard + 32-bit), Kani (`make bounded`/`kani`), Loom (`make loom`), stable fuzz replay (`make fuzz-check`), and Cortex-M builds (`make embedded`) per the normative gate table in `design.md` §7.
+Every phase release gate SHALL verify target-architecture docs via `make docs`, `make doc-links`, and `make doctest-codes`, and SHALL run or honestly report status (`pass` / `[spike-required]` / `blocked`) for Miri (`88`-shard + 32-bit), Kani (`make bounded`/`kani`), Loom (`make loom`), stable fuzz replay (`make fuzz-check`), and Cortex-M builds (`make embedded`) per the normative gate table in `design/05-verification-and-gates.md` §7.
 
 #### Scenario: Documentation gates and multi-lane verification suites run with honest status receipts
 - GIVEN a release-candidate revision executing `make docs doc-links doctest-codes` and the normative `G0`–`G9` verification lanes (`miri`, `bounded`, `kani`, `loom`, `fuzz-check`, `embedded`)

@@ -10,7 +10,7 @@ Define zero-false-negative approximate filters under `MayContain<Q: ?Sized>`, en
 #### Scenario: Filter edge cases, per-family calibration envelopes, and non-set E0277 firewall
 - GIVEN all 5 filter variants across behavioral edge cases (`N = 0`, `N_unique = 1`, duplicates), declared calibration corpora (`Xor8`/`Xor16` at `n = 4,000`; `BinaryFuse8`/`16` and `BlockedBloom` at `n = 100,000`), invalid `BlockedBloom` FPRs (`0.0`, `1.0`, `NaN`, `-0.1`, `1.5`), forced peeling retry exhaustion on non-`Clone` inputs, mismatched batch slices with sentinels, and per-cell compile-fail probes against all 6 forbidden traits
 - WHEN constructed, queried on inserted and fixed-seed absent keys, and compiled
-- THEN `N = 0` yields `false`/`FP == 0`, `N_unique = 1` has `FN == 0`, invalid FPRs fail, retry exhaustion returns inputs with 0 drops, batch mismatch panics pre-write, every declared calibration fixture meets `FN == 0` and its two-sided `design.md` §6.2 FPR envelope, and every forbidden trait probe fails `E0277`
+- THEN `N = 0` yields `false`/`FP == 0`, `N_unique = 1` has `FN == 0`, invalid FPRs fail, retry exhaustion returns inputs with 0 drops, batch mismatch panics pre-write, every declared calibration fixture meets `FN == 0` and its two-sided `design/05-verification-and-gates.md` §6.2 FPR envelope, and every forbidden trait probe fails `E0277`
 
 ### Requirement: Verified non-mutating Prefiltered exact recovery and recursive snapshots
 `Prefiltered<F, C>` constructors and short-circuiting exact queries SHALL require structurally immutable `C: SnapshotValue` (forbidding `&mut C`, `DerefMut`, `write::*`, and shared-handle mutation), build `F` from `C` or verify `F::may_contain(k)` on every key of `C` (rejecting any negative-probing key), expose `into_inner(self) -> (F, C)`, delegate unverified queries to `C`, and enforce recursive `SnapshotValue`.
@@ -26,4 +26,4 @@ Define zero-false-negative approximate filters under `MayContain<Q: ?Sized>`, en
 #### Scenario: Constant-Hash collision control, seed-independent calibration, and rustdoc security notice
 - GIVEN a constant-`Hash` `Eq` key type with distinct keys, a fixed-seed `random_u64` calibration run using independent build and query seeds, and crate rustdoc for `frost-filter` and `MayContain`
 - WHEN constructed, queried, and audited via rustdoc text/doctest checks
-- THEN constant-`Hash` inputs preserve `exact_len == distinct_keys` and `FN == 0`, seed-independent `random_u64` calibration meets `design.md` §6.2 bounds, and rustdoc explicitly warns against bare `MayContain` authorization
+- THEN constant-`Hash` inputs preserve `exact_len == distinct_keys` and `FN == 0`, seed-independent `random_u64` calibration meets `design/05-verification-and-gates.md` §6.2 bounds, and rustdoc explicitly warns against bare `MayContain` authorization

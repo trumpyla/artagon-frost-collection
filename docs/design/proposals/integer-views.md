@@ -9,9 +9,15 @@ updated: 2026-12-07
 
 # Borrowed integer expressions
 
-Status: **proposed API and execution design; not implemented**. Reviewed on
+Status: **proposed API and execution design; not implemented** (deferred
+`2026-12-07` under
+[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) to post-`E4`
+backlog epic `frost-6am`; `E3` (`T31`–`T34`, specifically `frost-integer`
+`T31`–`T33`) remains focused on the `Encoded` profile, roaring, and ranked
+storage without implementing `IntSetExpr<'a, K>`, `IntSetCardinalityBounds`,
+`count_wide`, or cursor/window execution). Reviewed on
 2026-11-09 against the corrected integer profile. The existing eager methods
-and the [integer-set contract](integer-sets.md) remain unchanged. The historical
+and the [integer-set contract](../../../crates/frost-integer/docs/integer-sets.md) remain unchanged. The historical
 lazy-views adversarial research review, source audit, and performance audit
 (archived in git history) explain the evidence behind this proposal. Structural
 sharing has its own [persistent-storage design](persistent-integer-storage.md).
@@ -25,7 +31,7 @@ calculation; a frozen set owns a fully valid result. A proposed
 `PersistentIntSet<K>` would own a fully valid, structurally shared result.
 Neither owned type is an expression history.
 
-The companion [general set-algebra proposal](../../frost-stored/docs/set-algebra.md) extends query
+The companion [general set-algebra proposal](set-algebra.md) extends query
 composition to ordinary stored objects and other set categories. This integer
 profile remains specialized: generic borrowed objects need representative
 provenance, and their XOR cannot inherit this profile's unrestricted parity
@@ -428,7 +434,7 @@ shape. Retain losing cases. Compare against the current eager profile and
 native controls under identical CPU flags. Do not use timing assertions as
 correctness tests or import a published threshold without Frost measurements.
 
-Current verification gates in [verification scope](../../../docs/verification.md)
+Current verification gates in [verification scope](../../verification.md)
 cover the eager integer implementation. The historical revision-2 integration
 validation and earlier integer output validation reports are archived in git
 history. Neither historical report's test counts or timings establish that these
