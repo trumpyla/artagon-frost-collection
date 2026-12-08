@@ -297,6 +297,22 @@ pub mod domain {
 #[cfg(feature = "interval")]
 pub use frost_interval as interval;
 
+/// Region algebra traits and carriers: domain regions from `frost-domain`, and
+/// under `interval`, cyclic sets, product sets, and runtime universes.
+#[cfg(feature = "domain")]
+pub mod region {
+    pub use frost_domain::region::{
+        BooleanRegion, Convex, CyclicInterval, FiniteSet, LatticeInterval, ProductRegion, Region,
+    };
+    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    pub use frost_domain::region::{DownSet, UpSet};
+    pub use frost_domain::{OutOfUniverse, ScopeId, Scoped};
+    #[cfg(feature = "interval")]
+    pub use frost_interval::region::{
+        CyclicIntervalExt, CyclicSet, ProductFiber, ProductSet, ScopedIntervalExt, Universe,
+    };
+}
+
 pub use frost_core::{
     DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
     NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
