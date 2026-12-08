@@ -5,6 +5,8 @@ Changes to this package. Repository-wide entries live in the
 
 ## Unreleased
 
+- Curated the existing inline buffer ownership and cleanup cases in the E4
+  verification catalog.
 - Extracted Tier 0 leaf crate `frost-buf` (`#![no_std]` + `alloc`, zero
   workspace or external dependencies, `exclude = ["verification/**"]`) under
   `Layout F1a` as the sole workspace crate permitted to contain `unsafe` code

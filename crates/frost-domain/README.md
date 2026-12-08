@@ -47,6 +47,9 @@ not applicable to value-domain definitions.
 
 - Contract tests live in `tests/domains_and_intervals.rs`,
   `tests/temporal_jiff.rs`, and `tests/temporal_time.rs`.
+  The `allen` cases check the 13 relations against independent carrier and
+  composition oracles, including dense endpoints. A compile-fail doctest
+  checks the `ExtensionalDomain` requirement on `Interval::relate`.
 - Straight-line `#![forbid(unsafe_code)]` Kani proof helpers live in
   `verification/kani/` (excluded from packaging via `exclude = ["verification/**"]`).
 - Test metadata lives in `verification/metadata/catalog.json` (excluded from

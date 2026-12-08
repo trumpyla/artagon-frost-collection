@@ -33,6 +33,10 @@ to the Frost workspace and follows the workspace version in the root `Cargo.toml
   admission for their frozen engines.
 - Batched membership, value lookups, and fiber reads. Ordered mutable map
   ranges seek before traversing in either direction.
+- Use the shared `frost_core::BagCountOverflow` for checked bag counts.
+  Ordered and hashed bimap sides support engine composition with encoded
+  sides through the facade.
+- Curated stored family assertions for the E4 verification catalog.
 - Fixed-size operands and stack result buffers in the ordered set algebra
   Kani harness (`frost-k4n`).
 

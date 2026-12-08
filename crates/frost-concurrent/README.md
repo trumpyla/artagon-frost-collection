@@ -7,7 +7,14 @@ This package is internal. Users depend on [frost-collections](../frost-collectio
 ## Contents
 
 - Live access traits: `LiveMapTypes`, `LiveElementType`, `ConcurrentLookup`, `ConcurrentUpdate`, and `ConcurrentSetLookup` (including `contains`), implemented directly on `dashmap`, `scc`, and `crossbeam-skiplist` types locally in this crate.
-- Snapshot publication: `SnapshotStore`, `SnapshotGuard`, and re-exported `frost_core::SnapshotValue`, gated on `arc-swap-1`.
+- Snapshot publication under `arc-swap-1` exposes `SnapshotStore`,
+  `SnapshotGuard`, and the sealed `SnapshotValue` trait. Conditional
+  publication compares allocation identity. A mismatch returns the original
+  value and observed version as `Err((input, observed))`, with zero candidate
+  payload drops and no `Clone` requirement.
+- `src/concurrent/publication.rs` shares the publication and retry policy.
+  The internal `VersionHandle` boundary connects the real ArcSwap store
+  and the Loom model to their respective publication primitives.
 
 ## Features
 
@@ -17,9 +24,16 @@ This package is internal. Users depend on [frost-collections](../frost-collectio
 
 ## Tests, benches and harnesses
 
-- `tests/` holds `concurrent` (`live` and `snapshot`) and `publication_model` (which includes `src/concurrent/publication.rs` by path). Cross-crate snapshot tests for `frost-stored` and `frost-integer` live in `crates/frost-collections/tests/`.
+- `tests/concurrent/snapshot.rs` uses the real ArcSwap backend.
+  `tests/publication_model.rs` checks the shared policy in isolation.
+  The facade's [snapshot tests](../frost-collections/tests/snapshots.rs)
+  verify admission across collection engines and retention of encoded
+  projections through publication and store drop.
 - `benches/snapshots.rs` is the snapshot benchmark (`required-features = ["arc-swap-1"]`).
-- `verification/loom` is the Loom package (`make loom`).
+- `make loom` runs the isolated `verification/loom` crate. The model uses
+  a Loom mutex and Loom Arc handles. Cases `T-LIB-109` through `T-LIB-112`
+  cover equal-value distinct allocations, racing conditional writers, reader
+  survival across store drop, and retry with the displaced version.
 - The test catalog is `verification/metadata/catalog.json`; the bench inventory is `verification/metadata/bench-inventory.json`.
 
 Run the package tests with:

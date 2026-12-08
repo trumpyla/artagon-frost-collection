@@ -26,6 +26,8 @@ only.
   invariants through `frost-buf`'s public API (`make bounded`, `make kani`).
 - `verification/metadata/catalog.json`: test and Kani metadata (excluded from
   packaging via `exclude = ["verification/**"]`).
+  The E4 catalog curates buffer ownership, panic cleanup, and inline storage
+  invariants alongside the isolated proofs.
 
 Repository documents:
 
