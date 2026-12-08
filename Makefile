@@ -719,8 +719,8 @@ examples:
 	done <<< "$$examples"
 
 integers:
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --no-default-features --features int-set --test integer_sets --test integer_output
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --release --test integer_sets --test integer_output
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --no-default-features --features int-set --test integer_sets --test integer_output --test ranked_storage --test ranked_map --test ranked_bag --test ranked_multimap --test policy_mutants
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --release --test integer_sets --test integer_output --test ranked_storage --test ranked_map --test ranked_bag --test ranked_multimap --test policy_mutants
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --locked --release --features int-set,arc-swap-1 --test integer_sets --test integer_output
 	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml
 

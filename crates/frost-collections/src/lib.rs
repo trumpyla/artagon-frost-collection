@@ -470,4 +470,7 @@ pub mod prelude {
         FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
         IntSetPolicy,
     };
+
+    #[cfg(feature = "interval")]
+    pub use crate::interval::{FrozenIntervalTree, IntervalTree};
 }
