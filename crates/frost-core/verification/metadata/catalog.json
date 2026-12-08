@@ -43,6 +43,11 @@
   ],
   "targets": [
     {
+      "path": "tests/exotic_reads.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
       "path": "tests/plan_mutants.rs",
       "kind": "test",
       "features": []
@@ -66,6 +71,69 @@
     }
   ],
   "cases": [
+    {
+      "id": "T-EXOTIC_READS-001",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:text_prefixes_borrow_the_query_through_frozen_dispatch",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Expected distinct counts, ordered matches and query pointer identity",
+      "scenario": "Empty and UTF-8 string keys, strict prefixes, and a longer query whose match outlives the frozen wrapper",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_READS-002",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:binary_map_distinguishes_ancestor_match_from_descendant_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Exact expected value slices, their lengths, and independent query and value addresses",
+      "scenario": "Binary keys with zero and 0xff bytes, an absent in-edge prefix and a miss",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_READS-003",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:strict_rank_and_zero_based_select_cover_empty_gaps_and_endpoints",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Expected zero-based indices, inverse rank/select pairs, inclusive neighbors and out-of-range None",
+      "scenario": "Empty, singleton and sparse sets spanning zero to u64::MAX via erased frozen reads",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
     {
       "id": "T-PLAN_MUTANTS-001",
       "file": "tests/plan_mutants.rs",
