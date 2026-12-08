@@ -1,5 +1,78 @@
 # Changelog
 
+## Unreleased — Phase E2 profiles, stored families, and interval regions
+
+### Breaking changes
+
+- Adopt `BimapEngine<LS, RS>` for frozen bidirectional maps and select
+  concrete sides through `frost::profile::FrozenBimap`. Use `get_by_left`
+  and `get_by_right` in place of `get_right` and `get_left`, respectively.
+  Match construction and algebra errors as `BimapError` in place of
+  `BimapConflict`. Import `BimapThaw` or use `From` to thaw into a matching
+  ordered or hashed mutable bimap. The explicit `frost::family` module
+  keeps `BimapSideBuild` and `BorrowedBimapSide` private.
+- Replace `frost_stored::family::multimap::SetFibers` with
+  `frost::read::MultimapSliceRef` (owned by `frost-core`). Use
+  `get_values` to borrow a fiber. An absent key returns an empty slice.
+- Ordered `range` and, on mutable maps, `range_mut` accept one range
+  parameter. This affects `FrozenOrderedMap`, `FrozenOrderedSet`,
+  `MutableOrderedMap`, `MutableOrderedSet`, and `AdaptiveOrderedMap`.
+  Use `range_by_bounds` and `range_mut_by_bounds` to specify the query type.
+- Canonical `FrozenIntervalMap` construction and operations that coalesce
+  results require `Eq` where they previously accepted `PartialEq`.
+  Use `RawIntervalMap` for custom equivalence or payloads without `Eq`.
+- `Scoped::all`, `Scoped::is_all`, and `Scoped::complement` require
+  `S: ScopeCarrier<C>`. The new `ScopeCarrier` trait names the values a scope
+  admits. The built-in identity tags (`()`, the integer types, and `String`)
+  admit the whole domain, so their results do not change. A checked universe
+  returns its own set from `all`, and `complement` returns the universe minus
+  the region, so the result stays inside the universe. A custom scope needs a
+  `ScopeCarrier` implementation to use these three methods.
+- `Scoped<C, S>` is a `SnapshotValue` only when both `C` and `S` are. The
+  built-in identity tags are now `SnapshotValue`. A custom scope that is only
+  `Clone + Eq` no longer passes the snapshot check.
+- `SortedBimapSide` has a required method, `sorted_pair`, with no default.
+  `Hash for BimapEngine` uses it, so a side cannot claim sorted order without
+  stating it. This trait is implemented only inside the Frost crates.
+
+### Added
+
+- Option A profiles `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, and
+  `Inline<N>`. The facade `frost::profile` exports the aliases
+  `FrozenSet`/`MutableSet`, `FrozenMap`/`MutableMap`,
+  `FrozenList`/`MutableList`, `FrozenBag`/`MutableBag`,
+  `FrozenMultimap`/`MutableMultimap`,
+  `FrozenSetMultimap`/`MutableSetMultimap`, and `FrozenBimap`.
+- `BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` borrowed
+  reads. All write-to-slice operations validate output length before lookups
+  or writes.
+- Ordered and hashed bags with checked multiplicities and totals, hardened so
+  entry removal and `clear` detach entries and update totals before running user
+  `Drop`s. Contiguous frozen sequence and set multimaps expose borrowed fibers
+  and set-fiber relation composition, with single-lookup last-fiber removal and
+  deferred drops. Ordered and hashed bimap sides support the shared frozen
+  engine and their own mutable builders.
+- Ordered range parity across `FrozenOrderedMap`, `FrozenOrderedSet`,
+  `MutableOrderedMap`, `MutableOrderedSet`, and `AdaptiveOrderedMap`, with
+  `ADR-0019` recording the binary-search seek ceiling for sorted-slice engines
+  and the B-tree seek ceiling for standard-tree mutable engines.
+- Zero-slack frozen interval sets and maps, `RawIntervalMap::normalize`,
+  transactional mutable `IntervalMap` updates, and interval profile and
+  snapshot implementations. Interval sets and maps retain storage
+  proportional to canonical boundaries.
+- `frost::region`, including `CyclicSet`, `ProductSet`, `ProductFiber`, and
+  shared `Universe` checks through `ScopedIntervalExt`. Checked construction
+  requires an extensional domain so every `OutOfUniverse` witness contains a value.
+- Bounded discrete integer conversion under `interval,int-set`. The
+  internal `word_runs` helper feeds `from_int_set` and
+  `FreezeWith<Intervals>`. The reverse conversion uses `try_to_int_set`,
+  `IntBridgePolicy`, and `IntBridgeError`.
+- The isolated facade `profile-downstream` consumer and interval fuzz
+  workspace. `make dep-isolation` checks dependency graphs, feature
+  forwarding, and harness isolation (`frost-wou.10`). Ordered set algebra
+  and dense padding Kani harnesses use bounded operand arrays and stack
+  result buffers (`frost-k4n`).
+
 ## Unreleased — Unified Value Domains, Blanket `IntKey`, `frost-interval` Adoption & Phase `E1` Docs (`T13`–`T15`, `E1-DOCS`)
 
 - Implemented unified Tier 0 `crates/frost-domain` (`#![no_std]`, zero-`alloc`

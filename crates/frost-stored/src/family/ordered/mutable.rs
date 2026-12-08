@@ -4,9 +4,12 @@ use core::fmt;
 use core::ops::{Index, IndexMut, RangeBounds};
 
 use super::FrozenOrderedMap;
+use super::range::{OrderedBounds, by_bounds};
 use crate::family::DuplicateKey;
 use crate::iter::wrap_iter;
-use crate::read::{Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries};
+use crate::read::{
+    BatchValueRef, Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries, ValueRef,
+};
 use crate::write::{MapInsert, MapRemove};
 use crate::{Compact, FreezeWith};
 
@@ -16,7 +19,8 @@ use crate::{Compact, FreezeWith};
 /// iterator and entry types only.
 ///
 /// Contract (shared with [`FrozenOrderedMap`]): `K: Borrow<Q> + Ord` lookup;
-/// ascending traversal; `range` as `BTreeMap::range`; `insert` keeps the
+/// ascending traversal; `range` rejects the bounds `BTreeMap::range` rejects,
+/// and never panics on an empty map; `insert` keeps the
 /// stored key; **construction from entries keeps the first key and the last
 /// value**, independently of the native backend's bulk construction policy.
 ///
@@ -378,25 +382,105 @@ impl<K: Ord, V> MutableOrderedMap<K, V> {
             m: self.m.split_off(key),
         }
     }
-    /// Entries in `range`.
+    /// Entries with keys in `range`, ascending; a double-ended iterator.
+    /// The seek is O(log n) and allocates nothing: the standard tree's seek,
+    /// at most `22 * ceil(log6(n + 1)) + 4` key comparisons (ADR-0019). The
+    /// frozen partner seeks by binary search, within
+    /// `2 * ceil(log2(n + 1)) + 4`.
+    ///
+    /// `range` is any [`OrderedBounds`] over `K`: `..`, a standard range of
+    /// keys, key references or borrowed endpoints (`"a".."f"` for `String`
+    /// keys), `by_bounds`, or `by_endpoint_bounds`. Each of these forms is
+    /// also accepted by the frozen partner, which needs only the
+    /// [`OrderedRange`](super::OrderedRange) predicates; a range type of your
+    /// own must implement [`OrderedBounds`] to be accepted here.
+    ///
+    /// ```
+    /// # extern crate frost_stored as frost;
+    /// use frost::family::MutableOrderedMap;
+    /// let mut m = MutableOrderedMap::new();
+    /// m.insert("a".to_owned(), 1);
+    /// m.insert("c".to_owned(), 3);
+    /// assert_eq!(m.range("a".."c").count(), 1);
+    /// assert_eq!(m.range(..).count(), 2);
+    /// ```
     ///
     /// # Panics
-    /// As `BTreeMap::range`.
-    pub fn range<Q: Ord + ?Sized, R: RangeBounds<Q>>(&self, range: R) -> Range<'_, K, V>
+    /// If the map is nonempty and `start > end`, or `start == end` with both
+    /// bounds excluded (as `BTreeMap::range`). An empty map never panics,
+    /// including one emptied by removal.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range<R>(&self, range: R) -> Range<'_, K, V>
     where
-        K: Borrow<Q>,
+        R: OrderedBounds<K>,
+        K: Borrow<R::Query>,
     {
-        Range(self.m.range(range))
+        // A std tree emptied by removal keeps its root and validates bounds;
+        // a new tree, and every other ordered family, does not.
+        if self.m.is_empty() {
+            return Range(self.m.range::<K, _>(..));
+        }
+        Range(
+            self.m
+                .range::<R::Query, _>((range.start_query(), range.end_query())),
+        )
     }
-    /// Entries in `range` with mutable values.
+
+    /// Entries with keys in `range` and mutable values, ascending; a
+    /// double-ended iterator. O(log n + k) for `k` yielded entries: the seek
+    /// of [`range`](Self::range), then steps that compare no keys.
     ///
     /// # Panics
-    /// As `BTreeMap::range_mut`.
-    pub fn range_mut<Q: Ord + ?Sized, R: RangeBounds<Q>>(&mut self, range: R) -> RangeMut<'_, K, V>
+    /// As [`range`](Self::range): only on rejected bounds of a nonempty map.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range_mut<R>(&mut self, range: R) -> RangeMut<'_, K, V>
+    where
+        R: OrderedBounds<K>,
+        K: Borrow<R::Query>,
+    {
+        if self.m.is_empty() {
+            return RangeMut(self.m.range_mut::<K, _>(..));
+        }
+        RangeMut(
+            self.m
+                .range_mut::<R::Query, _>((range.start_query(), range.end_query())),
+        )
+    }
+
+    /// Entries with keys in `range`, where the bounds are of the borrowed
+    /// query type `Q`. Equivalent to `range(by_bounds::<Q, _>(range))`.
+    ///
+    /// The query type and its lifetime are independent of `K`, so a map with
+    /// `&'static str` keys keeps `'static` keys under a short-lived bound.
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_by_bounds<Q, R>(&self, range: R) -> Range<'_, K, V>
     where
         K: Borrow<Q>,
+        Q: Ord + ?Sized,
+        R: RangeBounds<Q>,
     {
-        RangeMut(self.m.range_mut(range))
+        self.range(by_bounds::<Q, R>(range))
+    }
+
+    /// Mutable-value form of [`range_by_bounds`](Self::range_by_bounds).
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_mut_by_bounds<Q, R>(&mut self, range: R) -> RangeMut<'_, K, V>
+    where
+        K: Borrow<Q>,
+        Q: Ord + ?Sized,
+        R: RangeBounds<Q>,
+    {
+        self.range_mut(by_bounds::<Q, R>(range))
     }
 }
 
@@ -503,6 +587,24 @@ impl<K: Borrow<Q> + Ord, V, Q: Ord + ?Sized> LookupRef<Q> for MutableOrderedMap<
         self.m.get_key_value(query)
     }
 }
+impl<K, V, Q> ValueRef<Q> for MutableOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, Q> BatchValueRef<Q> for MutableOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+}
 impl<K, V> Entries for MutableOrderedMap<K, V> {
     type Iter<'a>
         = Iter<'a, K, V>
@@ -526,7 +628,7 @@ impl<K: Borrow<Q> + Ord, V, Q: Ord + ?Sized> RangeEntries<Q> for MutableOrderedM
     where
         Self: 'a;
     fn range_entries<R: RangeBounds<Q>>(&self, range: R) -> Self::Range<'_> {
-        self.range(range)
+        self.range_by_bounds(range)
     }
 }
 impl<K: Ord, V> MapInsert for MutableOrderedMap<K, V> {

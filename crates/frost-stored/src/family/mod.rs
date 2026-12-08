@@ -17,9 +17,22 @@
 //! | Ordered map | [`MutableOrderedMap`] | [`FrozenOrderedMap`] | [`ordered`] |
 //! | Ordered set | [`MutableOrderedSet`] | [`FrozenOrderedSet`] | [`ordered`] |
 //! | Hash set | `MutableHashSet` | `FrozenHashSet` | `hash_set` (`std`) |
+//! | Ordered bag | [`MutableOrderedBag`] | [`FrozenOrderedBag`] | [`bag`] |
+//! | Hash bag (`std`) | `MutableHashBag` | `FrozenHashBag` | [`bag`] |
+//! | Ordered multimap | [`MutableOrderedMultimap`] | [`FrozenOrderedMultimap`] | [`multimap`] |
+//! | Ordered set multimap | [`MutableOrderedSetMultimap`] | [`FrozenOrderedSetMultimap`] | [`multimap`] |
+//! | Hash multimap (`std`) | `MutableHashMultimap` | `FrozenHashMultimap` | [`multimap`] |
+//! | Hash set multimap (`std`) | `MutableHashSetMultimap` | `FrozenHashSetMultimap` | [`multimap`] |
+//!
+//! A bag counts each key with a checked `u64` multiplicity ([`bag`]). A
+//! multimap relates each key to a nonempty group of values ([`multimap`]).
+//! Their duplicate policies are the ones those modules state.
 
+pub mod bag;
+pub mod bimap;
 #[cfg(feature = "std")]
 pub mod hash_set;
+pub mod multimap;
 pub mod ordered;
 pub mod sets;
 pub mod vec;
@@ -27,8 +40,19 @@ pub mod vec;
 #[cfg(feature = "std")]
 pub mod hash_map;
 
+pub use bag::{BagCountOverflow, FrozenOrderedBag, MutableOrderedBag};
+#[cfg(feature = "std")]
+pub use bag::{FrozenHashBag, MutableHashBag};
 #[cfg(feature = "std")]
 pub use hash_set::{FrozenHashSet, MutableHashSet};
+#[cfg(feature = "std")]
+pub use multimap::{
+    FrozenHashMultimap, FrozenHashSetMultimap, MutableHashMultimap, MutableHashSetMultimap,
+};
+pub use multimap::{
+    FrozenOrderedMultimap, FrozenOrderedSetMultimap, MutableOrderedMultimap,
+    MutableOrderedSetMultimap,
+};
 pub use ordered::{FrozenOrderedMap, FrozenOrderedSet, MutableOrderedMap, NotSortedUnique};
 pub use sets::MutableOrderedSet;
 pub use vec::{FrozenVec, MutableVec};

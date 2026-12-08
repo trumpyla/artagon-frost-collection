@@ -38,7 +38,7 @@ std = [
 ]
 
 # Specialized profiles (no_std + alloc, zero frost-buf / frost-stored).
-int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/int-set"]
+int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/int-set", "frost-interval?/int-set"]
 interval = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval"]
 # Decoupled temporal features (zero alloc / zero frost-buf; forward weakly to frost-interval).
 jiff-0_2 = ["domain", "frost-domain/jiff-0_2", "frost-interval?/jiff-0_2"]
@@ -114,6 +114,11 @@ required-features = ["arc-swap-1"]
 name = "zero_alloc_queries"
 harness = false
 required-features = ["std", "domain"]
+
+[[test]]
+name = "interval_zero_alloc"
+harness = false
+required-features = ["interval"]
 
 [[bench]]
 name = "set_operations"

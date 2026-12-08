@@ -3,8 +3,9 @@ use alloc::collections::{BTreeSet, btree_set};
 use core::borrow::Borrow;
 
 use crate::family::FrozenOrderedSet;
+use crate::family::ordered::{OrderedBounds, by_bounds};
 use crate::read::{
-    ElementType, Elements, Len, OrderedElements, RangeElements, SetContains, SetGet,
+    BatchContains, ElementType, Elements, Len, OrderedElements, RangeElements, SetContains, SetGet,
 };
 use crate::write::{SetInsert, SetRemove};
 use crate::{Compact, CompactExt, FreezeWith};
@@ -267,17 +268,70 @@ impl<T: Ord> MutableOrderedSet<T> {
         self.inner.pop_last()
     }
 
-    /// Traverse the ascending members within a borrowed range.
+    /// Members in `range`, ascending; a double-ended iterator. The seek is
+    /// O(log n) and allocates nothing: the standard tree's seek, at most
+    /// `22 * ceil(log6(n + 1)) + 4` member comparisons (ADR-0019).
+    ///
+    /// `range` is any [`OrderedBounds`] over `T`, as for
+    /// [`MutableOrderedMap::range`](crate::family::MutableOrderedMap::range):
+    /// `..`, a standard range of members, member references or borrowed
+    /// endpoints (`"a".."f"` for `String` members), `by_bounds`, or
+    /// `by_endpoint_bounds`. Each of these forms is also accepted by
+    /// [`FrozenOrderedSet::range`], which needs only the
+    /// [`OrderedRange`](crate::family::ordered::OrderedRange) predicates; a
+    /// range type of your own must implement [`OrderedBounds`] to be accepted
+    /// here.
+    ///
+    /// ```
+    /// # extern crate frost_stored as frost;
+    /// use frost::family::MutableOrderedSet;
+    /// let mut s = MutableOrderedSet::new();
+    /// s.insert("a".to_owned());
+    /// s.insert("c".to_owned());
+    /// assert_eq!(s.range("a".."c").count(), 1);
+    /// assert_eq!(s.range(..).count(), 2);
+    /// ```
     ///
     /// # Panics
-    /// Panics for invalid bounds under the same rules as `BTreeSet::range`.
-    pub fn range<Q, R>(&self, range: R) -> OrderedSetRange<'_, T>
+    /// If the set is nonempty and `start > end`, or `start == end` with both
+    /// bounds excluded (as `BTreeSet::range`). An empty set never panics,
+    /// including one emptied by removal.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range<R>(&self, range: R) -> OrderedSetRange<'_, T>
+    where
+        R: OrderedBounds<T>,
+        T: Borrow<R::Query>,
+    {
+        // A std tree emptied by removal keeps its root and validates bounds;
+        // a new tree, and every other ordered family, does not.
+        if self.inner.is_empty() {
+            return OrderedSetRange::new(self.inner.range::<T, _>(..));
+        }
+        OrderedSetRange::new(
+            self.inner
+                .range::<R::Query, _>((range.start_query(), range.end_query())),
+        )
+    }
+
+    /// Members in `range`, where the bounds are of the borrowed query type
+    /// `Q`. Equivalent to `range(by_bounds::<Q, _>(range))`.
+    ///
+    /// The query type and its lifetime are independent of `T`, so a set of
+    /// `&'static str` members keeps `'static` members under a short-lived
+    /// bound.
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_by_bounds<Q, R>(&self, range: R) -> OrderedSetRange<'_, T>
     where
         T: Borrow<Q>,
         Q: Ord + ?Sized,
         R: core::ops::RangeBounds<Q>,
     {
-        OrderedSetRange::new(self.inner.range(range))
+        self.range(by_bounds::<Q, R>(range))
     }
 
     /// Insert a new member, retaining the first equivalent representative.
@@ -378,6 +432,9 @@ where
         self.contains(query)
     }
 }
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<T: Ord, Q: Ord + ?Sized> BatchContains<Q> for MutableOrderedSet<T> where T: Borrow<Q> {}
 impl<T: Ord, Q: Ord + ?Sized> SetGet<Q> for MutableOrderedSet<T>
 where
     T: Borrow<Q>,
@@ -403,7 +460,7 @@ where
     where
         Self: 'a;
     fn range_elements<R: core::ops::RangeBounds<Q>>(&self, range: R) -> Self::Range<'_> {
-        OrderedSetRange::new(self.inner.range(range))
+        self.range_by_bounds(range)
     }
 }
 impl<T: Ord> SetInsert for MutableOrderedSet<T> {
@@ -429,7 +486,7 @@ impl<T> FreezeWith<Compact> for MutableOrderedSet<T> {
 #[cfg(feature = "std")]
 mod hashed {
     use crate::family::FrozenHashSet;
-    use crate::read::{ElementType, Elements, Len, SetContains, SetGet};
+    use crate::read::{BatchContains, ElementType, Elements, Len, SetContains, SetGet};
     use crate::write::{SetInsert, SetRemove};
     use crate::{Compact, CompactExt, FreezeWith};
     use core::borrow::Borrow;
@@ -686,6 +743,12 @@ mod hashed {
         fn contains(&self, query: &Q) -> bool {
             self.contains(query)
         }
+    }
+    /// The provided batch methods: one length check, then one lookup per
+    /// query, in caller order.
+    impl<T: Eq + Hash, S: BuildHasher, Q: Eq + Hash + ?Sized> BatchContains<Q> for MutableHashSet<T, S> where
+        T: Borrow<Q>
+    {
     }
     impl<T: Eq + Hash, S: BuildHasher, Q: Eq + Hash + ?Sized> SetGet<Q> for MutableHashSet<T, S>
     where

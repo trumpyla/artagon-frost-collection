@@ -1885,6 +1885,27 @@
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_SETS-038",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: word runs u64 max singleton and trailing bitmap runs across all variants",
+      "seed": "unreviewed",
+      "target": "tests/integer_sets.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }

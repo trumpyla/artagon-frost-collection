@@ -1,0 +1,27 @@
+[package]
+name = "frost-profile-downstream"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated facade-only downstream compile-fail and feature-isolation harness for Frost Option A profiles"
+
+[workspace]
+
+[features]
+default = ["std", "int-set", "interval"]
+alloc = ["frost/alloc"]
+std = ["alloc", "frost/std"]
+int-set = ["frost/int-set"]
+interval = ["frost/interval"]
+jiff-0_2 = ["frost/jiff-0_2"]
+time-0_3 = ["frost/time-0_3"]
+serde-1 = ["frost/serde-1"]
+
+[dependencies]
+frost = { package = "frost-collections", path = "../..", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = "forbid"

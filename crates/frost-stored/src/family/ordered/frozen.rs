@@ -5,59 +5,19 @@ use core::borrow::Borrow;
 use core::cmp::Ordering;
 use core::fmt;
 use core::iter::FusedIterator;
-use core::ops::{Bound, Index, RangeBounds};
+use core::ops::{Index, RangeBounds};
 
 use super::MutableOrderedMap;
+use super::range::{OrderedRange, by_bounds, range_indices};
 use crate::Rejected;
 use crate::family::DuplicateKey;
 use crate::iter::{Keys, Values, wrap_iter};
 use crate::read::{
-    ElementType, Elements, Entries, Len, LookupRef, MapTypes, OrderedElements, OrderedEntries,
-    RangeElements, RangeEntries, SetContains, SetGet,
+    BatchContains, BatchValueRef, ElementType, Elements, Entries, Len, LookupRef, MapTypes,
+    OrderedElements, OrderedEntries, RangeElements, RangeEntries, SetContains, SetGet, ValueRef,
 };
 use frost_core::__private::{rejected, set_ops};
 pub use frost_core::plan::NotSortedUnique;
-
-/// `[start, end)` indices for `range` over a strictly ascending slice, with
-/// exactly `BTreeMap::range`'s bound validation (none when empty).
-pub(crate) fn range_indices<T, Q, R>(
-    items: &[T],
-    key: impl Fn(&T) -> &Q,
-    range: &R,
-) -> (usize, usize)
-where
-    Q: Ord + ?Sized,
-    R: RangeBounds<Q> + ?Sized,
-{
-    // `BTreeMap::range` on a new or cleared map returns an empty iterator
-    // without validating bounds (a tree emptied by removal still validates
-    // them). An empty slice never validates.
-    if items.is_empty() {
-        return (0, 0);
-    }
-    match (range.start_bound(), range.end_bound()) {
-        (Bound::Excluded(s), Bound::Excluded(e)) if s == e => {
-            panic!("range start and end are equal and excluded")
-        }
-        (Bound::Included(s) | Bound::Excluded(s), Bound::Included(e) | Bound::Excluded(e))
-            if s > e =>
-        {
-            panic!("range start is greater than range end")
-        }
-        _ => {}
-    }
-    let start = match range.start_bound() {
-        Bound::Included(s) => items.partition_point(|x| key(x) < s),
-        Bound::Excluded(s) => items.partition_point(|x| key(x) <= s),
-        Bound::Unbounded => 0,
-    };
-    let end = match range.end_bound() {
-        Bound::Included(e) => items.partition_point(|x| key(x) <= e),
-        Bound::Excluded(e) => items.partition_point(|x| key(x) < e),
-        Bound::Unbounded => items.len(),
-    };
-    (start, end.max(start))
-}
 
 /// First `i` where `items[i-1] >= items[i]`.
 fn first_unsorted<T>(items: &[T], cmp: impl Fn(&T, &T) -> Ordering) -> Option<usize> {
@@ -277,19 +237,55 @@ impl<K: Ord, V> FrozenOrderedMap<K, V> {
         self.search(key)
     }
 
-    /// Entries with keys in `range`, ascending. O(log n) to locate.
+    /// Entries with keys in `range`, ascending. O(log n) to locate: at most
+    /// `2 * ceil(log2(n + 1))` key comparisons, and no allocation.
+    ///
+    /// `range` is any [`OrderedRange`] over `K`: `..`, a standard range of
+    /// keys, key references or borrowed endpoints (`"a".."f"` for `String`
+    /// keys), [`by_bounds`], or `by_endpoint_bounds`. Each of these forms is
+    /// also accepted by the mutable partner, which requires the bounds of
+    /// [`OrderedBounds`](super::OrderedBounds) for its tree seek. A range
+    /// type of your own that has the predicates alone works here only.
+    ///
+    /// ```
+    /// # extern crate frost_stored as frost;
+    /// use frost::family::FrozenOrderedMap;
+    /// let m: FrozenOrderedMap<String, u32> =
+    ///     [("a", 1), ("c", 3), ("f", 6)].map(|(k, v)| (k.to_owned(), v)).into_iter().collect();
+    /// assert_eq!(m.range("a".."f").map(|(_, v)| *v).collect::<Vec<_>>(), [1, 3]);
+    /// assert_eq!(m.range(..).count(), 3);
+    /// ```
     ///
     /// # Panics
-    /// If `start > end`, or `start == end` with both bounds excluded (as
-    /// `BTreeMap::range`).
-    pub fn range<Q, R>(&self, range: R) -> SortedIter<'_, K, V>
+    /// If the map is nonempty and `start > end`, or `start == end` with both
+    /// bounds excluded (as `BTreeMap::range`). An empty map never panics.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range<R>(&self, range: R) -> SortedIter<'_, K, V>
+    where
+        R: OrderedRange<K>,
+    {
+        let (s, e) = range_indices(&self.entries, |(k, _)| k, &range);
+        SortedIter(self.entries[s..e].iter())
+    }
+
+    /// Entries with keys in `range`, where the bounds are of the borrowed
+    /// query type `Q`. Equivalent to `range(by_bounds::<Q, _>(range))`.
+    ///
+    /// The query type and its lifetime are independent of `K`, so a map with
+    /// `&'static str` keys keeps `'static` keys under a short-lived bound.
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_by_bounds<Q, R>(&self, range: R) -> SortedIter<'_, K, V>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
         R: RangeBounds<Q>,
     {
-        let (s, e) = range_indices(&self.entries, |(k, _)| k.borrow(), &range);
-        SortedIter(self.entries[s..e].iter())
+        self.range(by_bounds::<Q, R>(range))
     }
 }
 
@@ -416,6 +412,24 @@ where
         Self::get_key_value(self, query)
     }
 }
+impl<K, V, Q> ValueRef<Q> for FrozenOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, Q> BatchValueRef<Q> for FrozenOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+}
 impl<K, V> Entries for FrozenOrderedMap<K, V> {
     type Iter<'a>
         = SortedIter<'a, K, V>
@@ -443,7 +457,7 @@ where
     where
         Self: 'a;
     fn range_entries<R: RangeBounds<Q>>(&self, range: R) -> Self::Range<'_> {
-        self.range(range)
+        self.range_by_bounds(range)
     }
 }
 
@@ -690,18 +704,39 @@ impl<T: Ord> FrozenOrderedSet<T> {
         self.search(value).ok().map(|i| &self.items[i])
     }
 
-    /// Elements in `range`.
+    /// Elements in `range`, ascending. O(log n) to locate: at most
+    /// `2 * ceil(log2(n + 1))` comparisons, and no allocation.
+    ///
+    /// `range` is any [`OrderedRange`] over `T`, as for
+    /// [`FrozenOrderedMap::range`].
     ///
     /// # Panics
-    /// As `BTreeSet::range`.
-    pub fn range<Q, R>(&self, range: R) -> core::slice::Iter<'_, T>
+    /// If the set is nonempty and the bounds are those `BTreeSet::range`
+    /// rejects. An empty set never panics.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range<R>(&self, range: R) -> core::slice::Iter<'_, T>
+    where
+        R: OrderedRange<T>,
+    {
+        let (s, e) = range_indices(&self.items, |x| x, &range);
+        self.items[s..e].iter()
+    }
+
+    /// Elements in `range`, where the bounds are of the borrowed query type
+    /// `Q`. Equivalent to `range(by_bounds::<Q, _>(range))`.
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_by_bounds<Q, R>(&self, range: R) -> core::slice::Iter<'_, T>
     where
         T: Borrow<Q>,
         Q: Ord + ?Sized,
         R: RangeBounds<Q>,
     {
-        let (s, e) = range_indices(&self.items, |x| x.borrow(), &range);
-        self.items[s..e].iter()
+        self.range(by_bounds::<Q, R>(range))
     }
 
     /// Interop: a std `BTreeSet`. O(n) bulk build.
@@ -778,6 +813,14 @@ where
         Self::contains(self, query)
     }
 }
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<T, Q> BatchContains<Q> for FrozenOrderedSet<T>
+where
+    T: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+}
 impl<T, Q> SetGet<Q> for FrozenOrderedSet<T>
 where
     T: Borrow<Q> + Ord,
@@ -805,6 +848,6 @@ where
     where
         Self: 'a;
     fn range_elements<R: RangeBounds<Q>>(&self, range: R) -> Self::Range<'_> {
-        self.range(range)
+        self.range_by_bounds(range)
     }
 }

@@ -42,6 +42,11 @@
       "features": [
         "std"
       ]
+    },
+    {
+      "path": "tests/profile_protocols.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -1408,6 +1413,248 @@
       "seed": "unreviewed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-001",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:batches_match_scalar_lookups_in_caller_order",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batches match scalar lookups in caller order",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-002",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::builds_looks_up_and_inverts",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::builds looks up and inverts",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-003",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::capacity_errors_name_the_side",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::capacity errors name the side",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-004",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::conflicts_return_every_pair_in_order",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::conflicts return every pair in order",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-005",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::empty_bimap",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::empty bimap",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-006",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::equality_ignores_pair_order",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::equality ignores pair order",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-007",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::rejected_build_returns_non_clone_keys",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap::rejected build returns non clone keys",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-008",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:dyn_batches_accept_unsized_queries",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: dyn batches accept unsized queries",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-009",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:length_mismatch_panics_before_any_query_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: length mismatch panics before any query or write",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-010",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:mismatch_message_names_method_and_lengths",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mismatch message names method and lengths",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-011",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::union_keeps_left_keys_and_returns_both_inputs_on_conflict",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Union two test-side bimaps sharing an equal pair, then reject a crossed pair with a BothConflict witness and both inputs returned intact.",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
       "cost": "unreviewed"
     }
   ]

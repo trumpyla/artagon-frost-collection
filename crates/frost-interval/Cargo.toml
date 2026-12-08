@@ -6,15 +6,17 @@ rust-version.workspace = true
 description = "Value domains with order-preserving encodings, and interval sets and maps over them"
 license.workspace = true
 publish.workspace = true
-exclude = ["verification/**"]
+exclude = ["verification/**", "fuzz/**"]
 
 [features]
 default = ["std"]
 # This package always allocates. `alloc` is empty so that every lane can name
 # it in every package; no code here is gated on it.
 alloc = []
-# `std` forwards `std` to `frost-core` and `frost-domain`.
-std = ["frost-core/std", "frost-domain/std"]
+# `std` forwards `std` to `frost-core`, `frost-domain`, and optional `frost-integer`.
+std = ["frost-core/std", "frost-domain/std", "frost-integer?/std"]
+# Acyclic bounded-discrete integer-interval bridge (`CR-FEAT-4`).
+int-set = ["dep:frost-integer", "frost-integer/int-set"]
 # Third-party temporal domains forwarded to `frost-domain`.
 jiff-0_2 = ["frost-domain/jiff-0_2"]
 time-0_3 = ["frost-domain/time-0_3"]
@@ -22,9 +24,16 @@ time-0_3 = ["frost-domain/time-0_3"]
 [dependencies]
 frost-core = { workspace = true, features = ["alloc", "domain"] }
 frost-domain = { workspace = true, features = ["alloc"] }
+frost-integer = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest = "=1.12.0"
+stats_alloc = "=0.1.10"
+
+[[test]]
+name = "int_bridge"
+harness = false
+required-features = ["int-set"]
 
 [[test]]
 name = "temporal_jiff"

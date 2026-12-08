@@ -12,7 +12,7 @@ FROST_BENCH_LIST=1 cargo bench --locked --all-features --bench ordered_sets > /t
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-stored
 ```
 
-Repeat the listing and `inventory` for all seven benchmark targets. Listing
+Repeat the listing and `inventory` for each [benchmark target](../../CRATES.md#6-test-and-benchmark-metadata). Listing
 validates answers and emits names without timing; snapshots enumerate reader
 counts 1 through 4 without worker threads. Timed snapshots retain their normal
 host-dependent reader selection. `inventory` checks exact two-way name and
@@ -23,8 +23,12 @@ as unreviewed; it does not remove stale names.
 
 Cargo metadata supplies roots for every package of the root manifest (library,
 integration tests, examples, benches) and for each isolated package a catalog
-lists under `isolated[]`: today the catalog, fuzz, Kani, Loom and downstream
-packages.
+lists under `isolated[]`. See the [canonical harness roster](../../CRATES.md#6-test-and-benchmark-metadata)
+for the catalog tool, the integer and interval fuzz packages, the domain, buf,
+stored, and adapters Kani packages, the concurrency Loom package, and the
+`domain-downstream`, `int-key-downstream`, and `profile-downstream` consumers.
+Negative consumer probes are graded by `make compile-fail-check`. The catalog
+also discovers their registered positive test siblings.
 The parser follows inline and external modules, including `#[path]`, and uses
 fully qualified module names. It records `#[test]`, `#[kani::proof]`, proptest
 declarations, fuzz entry macros, and benchmark targets. Target roots without a
@@ -73,10 +77,12 @@ unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
 operation, destructive-with-setup, or aggregate-readers. Curated cases require
 an oracle, scenario, and contract.
 
-Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
-`domain`, `integer`, `interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`,
-`adapters`, and `backends` identify the affected family, profile, storage, or
-access area; `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
+The [crate standard](../../CRATES.md#6-test-and-benchmark-metadata) defines the
+controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+`domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`,
+`snapshot`, `adapters`, and `backends` identify the affected family, profile,
+storage, or access area (`profile` marks the Option A profile traits, markers,
+and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
 and the algebra tags below name contract topics; `factory` and `catalog`
 identify verification machinery; `native-control` identifies a native
 comparison; `integration`, `benchmark`, and `root-contract` identify the kind
@@ -94,13 +100,14 @@ resolve a binding for the same key belongs to `map-algebra`.
 | `set-algebra` | The assertion checks membership, set operations, or which representative an operation retains for an equal key. | `SET-BOOLEAN`, `SET-REP` |
 | `list-algebra` | The assertion observes a sequence of occurrences. Concatenation preserves order and duplicates, and zip pairs positions. List is the catalog spelling for the logical sequence `Seq(V)`. | `SEQ-MONOID`, `SEQ-EFFECT` |
 | `map-algebra` | The assertion observes a key's presence or bound value through lookup, merge, alignment, or join. A merge case specifies what happens when both maps bind the key. | `MAP-LIFT` |
+| `bag-algebra` | The assertion observes a key's multiplicity or the total count: pointwise sum, truncated difference, minimum or maximum of counts, the support, or a count that would exceed the width. | `BAG-LAWS`, `BAG-MONUS`, `BAG-SUPPORT` |
 | `multimap-algebra` | The assertion observes a group of values for a key or composes such groups. Name the fiber in the scenario. Set fibers deduplicate, bag fibers count occurrences, and sequence fibers preserve per-key order. | `MM-SUPPORT`, `REL-COMP`, `BAGREL-COMP` |
 | `bimap-algebra` | The assertion depends on uniqueness at both ends of a partial bijection, as in inversion, composition, or union that can fail on a key or value conflict. | `BIMAP-CLOSED`, `BIMAP-COMPAT` |
 
 A conversion can carry two family tags when its assertions check both families'
 contracts. Keep its stable case ID. Use the case's `scenario` and `oracle` to
 identify a model or a production API and the observation it checks. The
-MultiMap and BiMap groups currently exercise models of proposed collections.
+Multimap and bimap cases can exercise production engines or formal models.
 The [algebra chapters and law catalog](../../docs/design/algebra/README.md)
 define the laws and their scope.
 

@@ -156,6 +156,36 @@
       "path": "verification/domain-downstream/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/profile_gat_join.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/interval_gat_join.rs",
+      "kind": "test",
+      "features": [
+        "alloc",
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/interval_zero_alloc.rs",
+      "kind": "test",
+      "features": [
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/stored_e2_contracts.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "verification/profile-downstream/src/lib.rs",
+      "kind": "lib",
+      "features": []
     }
   ],
   "cases": [
@@ -630,6 +660,12 @@
       "tags": [
         "unreviewed",
         "domain",
+        "ordered",
+        "hash",
+        "adaptive",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
         "zero-alloc",
         "integration"
       ],
@@ -753,10 +789,692 @@
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-001",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:concrete_profiles_are_covariant",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: concrete profiles are covariant",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-002",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:encoded_set_alias_resolves_to_int_set",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: encoded set alias resolves to int set",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-003",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:hashed_aliases_and_holders",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashed aliases and holders",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-004",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:hashed_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashed gat heterogeneous map join",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-005",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:inference_freeze_thaw_and_canonical_profile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: inference freeze thaw and canonical profile",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-006",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_aliases_resolve_to_concrete_engines",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored aliases resolve to concrete engines",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-007",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored gat heterogeneous map join",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-008",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:every_frozen_family_alias_fits_an_unbounded_holder",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Hold all ten Stored and Hashed frozen family aliases in structs without bounds, and check Hashed bag, multimap and bimap alias identity.",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-009",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_collection_aliases_resolve_to_concrete_engines",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Resolve the Stored bag, multimap, set multimap and bimap aliases to their concrete engines and build each through the mutable alias and freeze.",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-001",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Four expected pointwise matches across the full u8 domain",
+      "scenario": "Join two disjoint interval maps with different payload types through the same profile",
+      "seed": "unreviewed",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-002",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_profile_batches_before_and_after_freeze",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Fixed membership, duplicate counts and snapshot capability checks",
+      "scenario": "Query mutable and frozen interval sets and maps through both batch input forms",
+      "seed": "unreviewed",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_ZERO_ALLOC-001",
+      "file": "tests/interval_zero_alloc.rs",
+      "selector": "target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Zero allocator deltas for scalar and batch reads with positive allocation and reallocation controls",
+      "scenario": "Measure point lookups on disjoint frozen sets and maps in debug and release",
+      "seed": "unreviewed",
+      "target": "tests/interval_zero_alloc.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-001",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:batch_contains_checks_lengths_before_any_evaluation_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "domain",
+        "set-algebra",
+        "bag-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch contains checks lengths before any evaluation or write",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-002",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:batch_multimap_slices_check_lengths_before_any_evaluation_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch multimap slices check lengths before any evaluation or write",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-003",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:batch_value_ref_checks_lengths_before_any_evaluation_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "adaptive",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch value ref checks lengths before any evaluation or write",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-004",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:compose_reads_any_multimap_as_the_relation_of_its_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: compose reads any multimap as the relation of its values",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-005",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:domain_regions_answer_membership_and_batches",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: domain regions answer membership and batches",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-006",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:domain_regions_are_snapshot_values_when_their_components_are",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: domain regions are snapshot values when their components are",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-007",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:erased_batch_contains_answers_str_queries_in_caller_order",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "domain",
+        "set-algebra",
+        "bag-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: erased batch contains answers str queries in caller order",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-008",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:erased_batch_multimap_slices_answer_str_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: erased batch multimap slices answer str queries",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-009",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:erased_batch_value_ref_serves_string_and_str_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "hash",
+        "adaptive",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: erased batch value ref serves string and str values",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-010",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:mutable_ordered_set_range_accepts_borrowed_bounds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable ordered set range accepts borrowed bounds",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-011",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:mutable_ordered_set_range_matches_the_ordered_families",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "ordered",
+        "native-control",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable ordered set range matches the ordered families",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-STORED_E2_CONTRACTS-012",
+      "file": "tests/stored_e2_contracts.rs",
+      "selector": "test:scoped_membership_is_per_collection_and_binary_operations_check_scopes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: scoped membership is per collection and binary operations check scopes",
+      "seed": "unreviewed",
+      "target": "tests/stored_e2_contracts.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-074",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::alloc_profile_siblings_and_covariance_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::alloc profile siblings and covariance compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-075",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::core_facade_public_siblings_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::core facade public siblings compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-076",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::isolated_int_set_works_with_or_without_facade_alloc",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integer",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::isolated int set works with or without facade alloc",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-077",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::isolated_interval_works_with_or_without_facade_alloc",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "interval",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::isolated interval works with or without facade alloc",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"interval\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-078",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::std_hashed_and_concurrent_public_siblings_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::std hashed and concurrent public siblings compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-003",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_batches_reject_mismatches_before_lookup_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/interval_gat_join.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Exact caller, message, unchanged slots and zero key evaluations on mismatch",
+      "scenario": "Compare short and long outputs on empty and populated interval maps, sets, cycles and products",
+      "seed": "none",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "fast"
     }
   ],
   "isolated": [
     "verification/domain-downstream/Cargo.toml",
-    "verification/int-key-downstream/Cargo.toml"
+    "verification/int-key-downstream/Cargo.toml",
+    "verification/profile-downstream/Cargo.toml"
   ]
 }

@@ -23,7 +23,7 @@ use std::hash::RandomState;
 
 use super::DuplicateElement;
 pub use crate::family::sets::{HashSetIntoIter, HashSetIter, MutableHashSet};
-use crate::read::{ElementType, Elements, Len, SetContains, SetGet};
+use crate::read::{BatchContains, ElementType, Elements, Len, SetContains, SetGet};
 
 /// Frozen hash set with an explicit, preserved hashing policy.
 ///
@@ -386,6 +386,16 @@ where
     fn contains(&self, query: &Q) -> bool {
         self.contains(query)
     }
+}
+
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<T, S, Q> BatchContains<Q> for FrozenHashSet<T, S>
+where
+    T: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
 }
 
 impl<T, S, Q> SetGet<Q> for FrozenHashSet<T, S>

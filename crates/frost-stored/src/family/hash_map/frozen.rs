@@ -7,7 +7,7 @@ use std::hash::RandomState;
 
 use super::{IntoIter, Iter, Keys, MutableHashMap, Values};
 use crate::family::DuplicateKey;
-use crate::read::{Entries, Len, LookupRef, MapTypes};
+use crate::read::{BatchValueRef, Entries, Len, LookupRef, MapTypes, ValueRef};
 
 /// Frozen hash map family. Representation: a shrunk std `HashMap<K, V, S>`
 /// (private; may change without a breaking release).
@@ -238,6 +238,27 @@ where
     fn get_key_value(&self, query: &Q) -> Option<(&K, &V)> {
         self.map.get_key_value(query)
     }
+}
+
+impl<K, V, S, Q> ValueRef<Q> for FrozenHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, S, Q> BatchValueRef<Q> for FrozenHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
 }
 
 impl<K, V, S> Entries for FrozenHashMap<K, V, S> {

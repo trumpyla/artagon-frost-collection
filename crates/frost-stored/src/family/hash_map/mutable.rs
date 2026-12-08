@@ -10,7 +10,7 @@ use super::FrozenHashMap;
 use crate::adaptive::{AdaptiveFrozenHashMap, AdaptiveHash};
 use crate::family::DuplicateKey;
 use crate::iter::wrap_iter;
-use crate::read::{Entries, Len, LookupRef, MapTypes};
+use crate::read::{BatchValueRef, Entries, Len, LookupRef, MapTypes, ValueRef};
 use crate::write::{MapInsert, MapRemove};
 use crate::{Compact, FreezeWith};
 
@@ -550,6 +550,26 @@ where
     fn get_key_value(&self, query: &Q) -> Option<(&K, &V)> {
         self.m.get_key_value(query)
     }
+}
+impl<K, V, S, Q> ValueRef<Q> for MutableHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, S, Q> BatchValueRef<Q> for MutableHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
 }
 impl<K, V, S> Entries for MutableHashMap<K, V, S> {
     type Iter<'a>

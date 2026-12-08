@@ -1,5 +1,8 @@
 {
   "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "fuzz/Cargo.toml"
+  ],
   "contracts": [
     {
       "id": "C-INTERVAL-DISJOINT-ALGEBRA",
@@ -8,6 +11,8 @@
       "obligations": [
         "IntervalSet",
         "FrozenIntervalSet",
+        "IntervalMap",
+        "RawIntervalMap",
         "FrozenIntervalMap",
         "OrderedDomain",
         "DiscreteDomain"
@@ -15,14 +20,34 @@
     },
     {
       "id": "C-BTREE-UNWIND-SAFETY",
-      "title": "Two-phase deferred-Drop BoundaryTree and IntervalSet mutations preserve pre-commit state on Ord/Eq/Clone panics and committed invariants with zero double drops on deferred Drop panics",
-      "source": "docs/design/decisions.md; crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs",
+      "title": "Two-phase tree mutations preserve pre-commit state on planning panics and committed contents on deferred Drop panics",
+      "source": "crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs; crates/frost-interval/src/interval_map.rs",
       "obligations": [
+        "IntervalMap",
         "IntervalSet",
         "IntervalSet::insert",
         "IntervalSet::remove",
         "IntervalSet::freeze",
         "IntervalSet::clone"
+      ]
+    },
+    {
+      "id": "C-INTERVAL-REGION-ALGEBRA",
+      "title": "Cyclic and product regions obey set laws, preserve rejected inputs, and return canonical universe witnesses",
+      "source": "docs/design/algebra/intervals.md; crates/frost-interval/src/region.rs",
+      "obligations": [
+        "CyclicSet",
+        "CyclicSet::arcs",
+        "ProductSet",
+        "ProductSet::try_from_disjoint",
+        "ProductFiber",
+        "SnapshotValue",
+        "DownSet",
+        "UpSet",
+        "FiniteSet",
+        "Universe",
+        "ScopedIntervalExt::try_in_universe",
+        "OutOfUniverse"
       ]
     }
   ],
@@ -35,6 +60,11 @@
     {
       "path": "src/lib.rs",
       "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/disjoint.rs",
+      "kind": "test",
       "features": []
     },
     {
@@ -65,6 +95,33 @@
       "path": "tests/tree.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/region_ops.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/int_bridge.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
     }
   ],
   "cases": [
@@ -1601,6 +1658,765 @@
       "target": "tests/tree.rs",
       "cfg": "none",
       "cost": "bounded"
+    },
+    {
+      "id": "T-DISJOINT-001",
+      "file": "tests/disjoint.rs",
+      "selector": "test:retain_collapses_one_hundred_thousand_inputs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: retain collapses one hundred thousand inputs",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-002",
+      "file": "tests/disjoint.rs",
+      "selector": "test:winner_tracks_latest_live_input_across_tied_events",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: winner tracks latest live input across tied events",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-003",
+      "file": "tests/disjoint.rs",
+      "selector": "test:moves_only_clone_winners_with_multiple_surviving_runs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: moves only clone winners with multiple surviving runs",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-004",
+      "file": "tests/disjoint.rs",
+      "selector": "test:disjoint_recovery_and_normalization_preserve_left_representatives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: disjoint recovery and normalization preserve left representatives",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-005",
+      "file": "tests/disjoint.rs",
+      "selector": "test:cursor_seeks_logarithmically_and_alternates_ends",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: cursor seeks logarithmically and alternates ends",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-006",
+      "file": "tests/disjoint.rs",
+      "selector": "test:arena_reclaims_branches_after_cross_leaf_removal",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arena reclaims branches after cross leaf removal",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-007",
+      "file": "tests/disjoint.rs",
+      "selector": "test:wide_cardinality_across_adjacent_distinct_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: wide cardinality across adjacent distinct values",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-008",
+      "file": "tests/disjoint.rs",
+      "selector": "test:mutable_range_updates_match_a_finite_point_model",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable range updates match a finite point model",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-009",
+      "file": "tests/disjoint.rs",
+      "selector": "test:every_planning_comparison_preserves_the_original_map",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every planning comparison preserves the original map",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-010",
+      "file": "tests/disjoint.rs",
+      "selector": "test:planning_and_deferred_drop_sweeps_have_distinct_commit_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: planning and deferred drop sweeps have distinct commit oracles",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-REGION_OPS-001",
+      "file": "tests/region_ops.rs",
+      "selector": "test:cyclic_arcs_match_modular_distance_with_all_endpoint_forms",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Modular forward distance over six points",
+      "scenario": "Check membership for all starts, ends, and open or closed endpoint combinations",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-002",
+      "file": "tests/region_ops.rs",
+      "selector": "test:cyclic_boolean_ops_exhaust_modular_subsets",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Bitmask operations and cyclic run starts on a six-point carrier",
+      "scenario": "Check all subset pairs and the canonical arc cover of each result",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-003",
+      "file": "tests/region_ops.rs",
+      "selector": "test:cyclic_dense_seam_coalesces_around_a_single_excluded_point",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "A dense circle with one excluded point",
+      "scenario": "Require a single wrapping arc and confirm it excludes exactly the seam gap",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-004",
+      "file": "tests/region_ops.rs",
+      "selector": "test:downsets_and_upsets_match_exhaustive_partial_order_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Finite subset lattice on two bits",
+      "scenario": "Check independently generated upper and lower closures, generators, and pairwise laws",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-005",
+      "file": "tests/region_ops.rs",
+      "selector": "test:finite_set_of_infallible_obeys_the_single_element_boolean_algebra",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "The single-element Boolean algebra over an uninhabited domain",
+      "scenario": "Check each operation and verify enumeration has no values",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-006",
+      "file": "tests/region_ops.rs",
+      "selector": "test:not_nan_universe_returns_the_gap_between_inclusive_tails",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "domain"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Open NotNanF64 interval computed from the tails' endpoints",
+      "scenario": "Check canonical discrete cuts and membership of an interior point",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-007",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_boolean_ops_match_pointwise_fibers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Pointwise Boolean masks with independent last-entry-wins lookup",
+      "scenario": "Generate overlapping and empty input ranges and compare all product operations",
+      "seed": "proptest",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-008",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_disjoint_elides_empty_fibers_and_keeps_the_left_representative",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Per-fiber drop counters and representative tags",
+      "scenario": "Omit empty entries and coalesce adjacent equal fibers using the left representative",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-009",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_disjoint_recovery_keeps_all_nonclone_inputs_in_original_order",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Per-fiber drop counters, original intervals, and input order",
+      "scenario": "Reject occupied overlap with the exact witness and every non-Clone fiber intact",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-010",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_with_uninhabited_fibers_is_both_empty_and_full",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Empty Boolean fiber carrier has no product members",
+      "scenario": "Check empty and full agree and construction stores no fiber",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-011",
+      "file": "tests/region_ops.rs",
+      "selector": "test:region_snapshots_accept_cyclic_sets_and_recursive_products",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Compile-time SnapshotValue bound on cyclic and nested product types",
+      "scenario": "Check marker admission and membership in a nested product",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-012",
+      "file": "tests/region_ops.rs",
+      "selector": "test:system_time_universe_returns_open_interval_witness_without_a_rank",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "domain"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Exact SystemTime endpoint cuts and point membership",
+      "scenario": "Check the continuum case without requiring rank or extensional equality",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-013",
+      "file": "tests/region_ops.rs",
+      "selector": "test:unbounded_dense_universe_returns_exact_open_interval_and_tail_witnesses",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "domain"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Exact open gap and unbounded tail in the dense word order",
+      "scenario": "Check endpoint inclusion and valid universe admission",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-014",
+      "file": "tests/region_ops.rs",
+      "selector": "test:universes_share_storage_compare_by_cuts_and_validate_scope_first",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "interval",
+        "domain"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Pointer identity, canonical equality, and a mismatched scope error",
+      "scenario": "Check shared clones, equal independent universes, and validation before empty identities",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-DISJOINT_INTERVAL_ALGEBRA-001",
+      "file": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_INTERVAL_BRIDGE-001",
+      "file": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-079",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::disjoint_interval_algebra_seed_corpus_and_nine_bound_edges",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::disjoint interval algebra seed corpus and nine bound edges",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-080",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::integer_interval_bridge_seed_corpus_and_all_policy_pairs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::integer interval bridge seed corpus and all policy pairs",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INT_BRIDGE-001",
+      "file": "tests/int_bridge.rs",
+      "selector": "target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: target",
+      "seed": "unreviewed",
+      "target": "tests/int_bridge.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-011",
+      "file": "tests/disjoint.rs",
+      "selector": "test:update_callback_panic_rolls_back_across_multiple_leaves",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "Unchanged point lookups across all 100 entries after each callback panic",
+      "scenario": "Sweep callback panics across an update spanning multiple leaves",
+      "seed": "none",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-015",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_recognizes_full_coverage_across_distinct_fiber_tags",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "All u8 points are covered across adjacent full fibers with distinct tags",
+      "scenario": "Distinguish complete first-coordinate coverage from a one-point gap",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-016",
+      "file": "tests/region_ops.rs",
+      "selector": "test:two_point_continuum_has_an_uninhabited_gap_between_cuts",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Both carrier points are present and neither belongs to the structural gap",
+      "scenario": "Inspect the cuts separating two adjacent continuum points",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-017",
+      "file": "tests/region_ops.rs",
+      "selector": "test:scoped_universe_complement_and_all_stay_inside_universe",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "interval",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Checked complement U \\ A on U = 2..=8 and A = 3..=5 equals [(2, 2), (6, 8)] and Scoped::all equals U",
+      "scenario": "Verify ScopeCarrier for Universe<u8> keeps Scoped::complement and Scoped::all inside the universe and admits SnapshotValue",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

@@ -67,11 +67,13 @@ build_stub_line_map() {
     BEGIN {
       emit_file("frost_domain_downstream", ARGV[1])
       emit_file("frost_int_downstream", ARGV[2])
+      emit_file("frost_profile_downstream", ARGV[3])
       exit 0
     }
   ' \
     "$repo_root/crates/frost-collections/verification/domain-downstream/src/lib.rs" \
     "$repo_root/crates/frost-collections/verification/int-key-downstream/src/lib.rs" \
+    "$repo_root/crates/frost-collections/verification/profile-downstream/src/lib.rs" \
     >"$out_file"
 }
 
@@ -91,11 +93,16 @@ shift
 manifest=''
 cfg_val=''
 dep_out=''
+feat_val=''
 is_test_profile=0
 while (($# > 0)); do
   case "$1" in
     --manifest-path)
       manifest=$2
+      shift 2
+      ;;
+    --features)
+      feat_val=$2
       shift 2
       ;;
     --profile)
@@ -121,6 +128,7 @@ done
 case "$manifest" in
   *domain-downstream/Cargo.toml) target="frost_domain_downstream" ;;
   *int-key-downstream/Cargo.toml) target="frost_int_downstream" ;;
+  *profile-downstream/Cargo.toml) target="frost_profile_downstream" ;;
   *)
     printf 'unexpected manifest %s\n' "$manifest" >&2
     exit 98
@@ -128,6 +136,18 @@ case "$manifest" in
 esac
 source_file="${manifest%/Cargo.toml}/src/lib.rs"
 [[ -f $source_file ]] || exit 96
+
+if [[ $subcmd == tree ]]; then
+  printf 'frost-profile-downstream v0.0.0\n'
+  printf 'frost-collections v0.4.0\n'
+  printf 'frost-core v0.4.0\n'
+  printf 'frost-domain v0.4.0\n'
+  case "$feat_val" in
+    int-set) printf 'frost-integer v0.4.0\n' ;;
+    interval) printf 'frost-interval v0.4.0\n' ;;
+  esac
+  exit 0
+fi
 
 if [[ $subcmd == check ]]; then
   if [[ ${FROST_COMPILE_FAIL_EXPECTED_PROBES+x} != x || -n $FROST_COMPILE_FAIL_EXPECTED_PROBES ]]; then
@@ -311,6 +331,70 @@ if [[ $subcmd == rustc ]]; then
     frost_int_downstream:e0277_tick_u128_int_key)
       code_json='{"code":"E0277"}'
       msg='the trait bound `IntWord` is not satisfied'
+      ;;
+    frost_profile_downstream:e0277_mutable_*_encoded)
+      code_json='{"code":"E0277"}'
+      msg='may be frozen-only: build through a fallible freeze plan'
+      ;;
+    frost_profile_downstream:e0119_forge_*)
+      code_json='{"code":"E0119"}'
+      msg='conflicting implementations of trait `SetProfile<LocalKey>`'
+      ;;
+    frost_profile_downstream:e0277_forge_encoded_set_profile | frost_profile_downstream:e0277_forge_local_marker_set_profile | frost_profile_downstream:e0277_forge_intervals_set_profile)
+      code_json='{"code":"E0277"}'
+      msg='sealed::SetProfile is not implemented'
+      ;;
+    frost_profile_downstream:e0277_forge_encoded_mutable_set_profile)
+      code_json='{"code":"E0277"}'
+      msg='sealed::MutableSetProfile is not implemented'
+      ;;
+    frost_profile_downstream:e0433_*_private)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `__private`'
+      ;;
+    frost_profile_downstream:e0433_*_sealed)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `sealed`'
+      ;;
+    frost_profile_downstream:e0603_bimap_side_build)
+      code_json='{"code":"E0603"}'
+      msg='trait import `BimapSideBuild` is private'
+      ;;
+    frost_profile_downstream:e0603_borrowed_bimap_side)
+      code_json='{"code":"E0603"}'
+      msg='trait import `BorrowedBimapSide` is private'
+      ;;
+    frost_profile_downstream:e0277_hashed_frozen_list)
+      code_json='{"code":"E0277"}'
+      msg='sequence profiles are `Stored` and `Inline<N>`'
+      ;;
+    frost_profile_downstream:e0277_intervals_bag)
+      code_json='{"code":"E0277"}'
+      msg='interval profiles do not provide bags'
+      ;;
+    frost_profile_downstream:e0277_intervals_multimap | frost_profile_downstream:e0277_intervals_set_multimap)
+      code_json='{"code":"E0277"}'
+      msg='use `FrozenIntervalTree<V, T>` for overlapping interval keys'
+      ;;
+    frost_profile_downstream:e0277_intervals_bimap)
+      code_json='{"code":"E0277"}'
+      msg='interval profiles do not provide bimap sides'
+      ;;
+    frost_profile_downstream:e0117_orphan_foreign_profile)
+      code_json='{"code":"E0117"}'
+      msg='only traits defined in the current crate can be implemented'
+      ;;
+    frost_profile_downstream:e0210_orphan_uncovered_param)
+      code_json='{"code":"E0210"}'
+      msg='type parameter `P` must be covered by another type'
+      ;;
+    frost_profile_downstream:e0432_hashed_alloc_only)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::profile::Hashed`'
+      ;;
+    frost_profile_downstream:e0432_stored_alias_without_alloc)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::profile::FrozenSet`'
       ;;
     *)
       printf 'unrecognized probe %s:%s\n' "$target" "$probe" >&2

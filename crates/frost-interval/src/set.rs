@@ -30,6 +30,17 @@ pub struct FrozenIntervalSet<V: IntervalKey> {
     _v: PhantomData<V>,
 }
 
+impl<V: IntervalKey> frost_core::read::SetContains<V> for FrozenIntervalSet<V> {
+    fn contains(&self, query: &V) -> bool {
+        self.contains(query)
+    }
+}
+
+impl<V: IntervalKey> frost_core::read::BatchContains<V> for FrozenIntervalSet<V> {}
+
+impl<V: IntervalKey> frost_core::__private::sealed::SnapshotValue for FrozenIntervalSet<V> {}
+impl<V: IntervalKey> frost_core::SnapshotValue for FrozenIntervalSet<V> {}
+
 impl<V: IntervalKey> Clone for FrozenIntervalSet<V> {
     fn clone(&self) -> Self {
         Self::from_raw(self.raw.clone())
@@ -186,12 +197,12 @@ impl<V: IntervalKey> FrozenIntervalSet<V> {
         self.raw.interval_count()
     }
 
-    /// The heap memory that the set uses, in bytes.
+    /// Bytes in the exact-length word and side-bit arrays, excluding word-owned storage.
     pub fn heap_bytes(&self) -> usize {
         self.raw.bounds.heap_bytes()
     }
 
-    fn cuts(&self) -> impl Iterator<Item = Cut<V>> + '_ {
+    pub(crate) fn cuts(&self) -> impl Iterator<Item = Cut<V>> + '_ {
         (0..self.raw.bounds.len()).map(|i| boundary_to_cut::<V>(self.raw.bounds.get(i)))
     }
 
@@ -238,7 +249,7 @@ impl<V: CoveredDomain + WordCodec> FrozenIntervalSet<V> {
 impl<V: DiscreteDomain + BoundedDomain + WordCodec> FrozenIntervalSet<V> {
     /// Intervals as `(first member, end)`. `end` is the first value above the
     /// interval, or `None` when the interval reaches the end of the domain.
-    fn spans(&self) -> impl Iterator<Item = (V, Option<V>)> + '_ {
+    pub(crate) fn spans(&self) -> impl Iterator<Item = (V, Option<V>)> + '_ {
         let mut cuts = self.cuts();
         let mut start = self.raw.starts_inside.then(V::least);
         core::iter::from_fn(move || {

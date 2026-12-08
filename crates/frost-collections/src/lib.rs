@@ -75,10 +75,148 @@ pub mod adapters {
     pub use frost_adapters::{SmallVecAdapter, SmallVecFrozenExt};
 }
 
+/// Option A profiles: sealed profile traits, profile markers, and family
+/// aliases that project a marker and a key type to a concrete engine.
+///
+/// `FrozenSet<K>` (with `alloc`) is `FrozenSet<K, Stored>`, the concrete
+/// `FrozenOrderedSet<K>`, in every feature combination. Specialized markers
+/// select other engines: `Hashed<S>` (`std`) hash sets and maps, and
+/// `Encoded` (`int-set`) `FrozenIntSet<K>`.
+///
+/// The profile traits are sealed. A crate that depends on `frost` cannot
+/// implement them, and the hidden workspace interface is unreachable:
+///
+/// ```compile_fail,E0433
+/// let _ = frost::profile::__private::sealed::SetProfile;
+/// ```
+#[cfg_attr(
+    all(feature = "alloc", feature = "int-set"),
+    doc = r"
+Frozen-only profiles have no mutable engine; build them with a fallible
+freeze plan instead:
+
+```compile_fail,E0277
+use frost::profile::{Encoded, MutableSet};
+let _: Option<MutableSet<u32, Encoded>> = None;
+```
+
+```compile_fail,E0277
+use frost::profile::{Encoded, MutableMap};
+let _: Option<MutableMap<u32, String, Encoded>> = None;
+```
+
+A facade-only crate cannot forge a profile impl for an upstream marker:
+
+```compile_fail,E0277
+use frost::profile::{Encoded, SetProfile};
+struct Local;
+impl SetProfile<Local> for Encoded {
+    type Frozen = ();
+}
+```
+"
+)]
+#[cfg_attr(
+    feature = "std",
+    doc = r"
+Markers whose impls cover every key, such as `Stored` and `Hashed<S>`,
+reject a forged impl as a conflicting implementation:
+
+```compile_fail,E0119
+use frost::profile::{Hashed, SetProfile};
+struct Local;
+struct LocalS;
+impl SetProfile<Local> for Hashed<LocalS> {
+    type Frozen = ();
+}
+```
+"
+)]
+pub mod profile {
+    pub use frost_core::profile::{
+        BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
+        MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
+        MutableSetProfile, SeqProfile, SetProfile,
+    };
+    #[cfg(feature = "int-set")]
+    pub use frost_integer::integer::Encoded;
+    #[cfg(feature = "interval")]
+    pub use frost_interval::Intervals;
+    #[cfg(feature = "std")]
+    pub use frost_stored::profile::{AdaptiveHashProfile, Hashed};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::profile::{
+        AdaptiveOrderedProfile, FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap,
+        FrozenSet, FrozenSetMultimap, Inline, MutableBag, MutableList, MutableMap, MutableMultimap,
+        MutableSet, MutableSetMultimap, Stored,
+    };
+}
+
+/// Frozen bimaps composed from two independently chosen sides.
+///
+/// The side construction protocols and the raw side constructors are
+/// internal; only the engine, its views, and its errors are public:
+///
+/// ```compile_fail,E0433
+/// let _ = frost::bimap::__private::sealed::BimapSideBuild;
+/// ```
+///
+/// ```compile_fail,E0433
+/// let _ = frost::bimap::__private::from_sides::<(), ()>;
+/// ```
+pub mod bimap {
+    pub use frost_core::bimap::{
+        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanError,
+    };
+}
+
 #[cfg(not(feature = "alloc"))]
 pub use frost_core::iter;
 #[cfg(feature = "alloc")]
-pub use frost_stored::{adaptive, family, iter, mutable};
+pub use frost_stored::{adaptive, iter, mutable};
+
+/// Family types: stable semantic names with a hidden representation and a
+/// crate-defined contract (duplicate policy, equality, order), in
+/// mutable/frozen pairs.
+///
+/// Every name is re-exported explicitly. The bimap side protocols are
+/// imported here privately, so naming them through this module fails with
+/// `E0603` rather than reaching a workspace seal:
+///
+/// ```compile_fail,E0603
+/// use frost::family::BimapSideBuild;
+/// ```
+///
+/// ```compile_fail,E0603
+/// use frost::family::BorrowedBimapSide;
+/// ```
+#[cfg(feature = "alloc")]
+pub mod family {
+    // Private imports: they make `frost::family::{BimapSideBuild,
+    // BorrowedBimapSide}` resolve to a private item (`E0603`) instead of a
+    // public seal-protected protocol.
+    #[allow(unused_imports)]
+    use frost_core::bimap::{BimapSideBuild, BorrowedBimapSide};
+
+    pub use frost_stored::family::bimap::{BimapThaw, MutableOrderedBimap, OrderedBimapSide};
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::bimap::{HashedBimapSide, MutableHashBimap};
+    pub use frost_stored::family::{
+        BagCountOverflow, DuplicateElement, DuplicateKey, FrozenOrderedBag, FrozenOrderedMap,
+        FrozenOrderedMultimap, FrozenOrderedSet, FrozenOrderedSetMultimap, FrozenVec,
+        MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap, MutableOrderedSet,
+        MutableOrderedSetMultimap, MutableVec, NotSortedUnique,
+    };
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::{
+        FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
+        MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet,
+        MutableHashSetMultimap,
+    };
+    pub use frost_stored::family::{bag, bimap, multimap, ordered, sets, vec};
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::{hash_map, hash_set};
+}
 
 #[cfg(feature = "std")]
 #[cfg_attr(
@@ -145,12 +283,14 @@ pub mod domain {
         NoLeast, NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint,
         OrderedRange, OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain,
         ProductCardSpec, ProductRankSpec, ProductRegion, ProductTable, QueryRange, Ranked, Region,
-        Relation, RelationSet, RelationSetIter, ScopeId, ScopeMismatch, Scoped, Singleton,
-        UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds, by_endpoint_bounds,
-        cut, duration_from_u128_nanos, float, identity_encoding, interval, lex, macros,
-        newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
+        Relation, RelationSet, RelationSetIter, ScopeCarrier, ScopeId, ScopeMismatch, Scoped,
+        Singleton, UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds,
+        by_endpoint_bounds, cut, duration_from_u128_nanos, float, identity_encoding, interval, lex,
+        macros, newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
     };
-    #[cfg(feature = "alloc")]
+    // `interval` and `int-set` enable `frost-domain/alloc` too, so these sets
+    // exist in every build that has `frost::region::{DownSet, UpSet}`.
+    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
     pub use frost_domain::{DownSet, UpSet};
 }
 
@@ -159,10 +299,31 @@ pub mod domain {
 #[cfg(feature = "interval")]
 pub use frost_interval as interval;
 
+/// Region algebra traits and carriers: domain regions from `frost-domain`, and
+/// under `interval`, cyclic sets, product sets, and runtime universes.
+#[cfg(feature = "domain")]
+pub mod region {
+    pub use frost_domain::region::{
+        BooleanRegion, Convex, CyclicInterval, FiniteSet, LatticeInterval, ProductRegion, Region,
+    };
+    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    pub use frost_domain::region::{DownSet, UpSet};
+    pub use frost_domain::{OutOfUniverse, ScopeCarrier, ScopeId, Scoped};
+    #[cfg(feature = "interval")]
+    pub use frost_interval::region::{
+        CyclicIntervalExt, CyclicSet, ProductFiber, ProductSet, ScopedIntervalExt, Universe,
+    };
+}
+
 pub use frost_core::{
     DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
     NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
     TryFreezePlan, TryFreezeWith,
+};
+#[cfg(feature = "alloc")]
+pub use frost_stored::profile::{
+    FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap, FrozenSet, FrozenSetMultimap,
+    MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet, MutableSetMultimap, Stored,
 };
 #[cfg(feature = "alloc")]
 pub use frost_stored::{Compact, CompactExt, Sorted};
@@ -223,10 +384,10 @@ pub mod backend {
 /// Glob-importable names for everyday use.
 pub mod prelude {
     pub use frost_core::read::{
-        Cardinality, ContiguousSlice, DequeRead, ElementType, Elements, Entries, IndexOf,
-        IndexedEntries, Len, LookupRef, LookupValue, MapTypes, OrderedElements, OrderedEntries,
-        PriorityRead, RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements,
-        ValueRef,
+        BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
+        DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
+        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead,
+        RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
     };
     pub use frost_core::{
         Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,
@@ -239,6 +400,8 @@ pub mod prelude {
     pub use frost_stored::adaptive::{
         AdaptiveOrdered, AdaptiveOrderedMap, Inline, InlineFrozenVec, InlineVec,
     };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::family::bimap::BimapThaw;
     #[cfg(feature = "std")]
     pub use frost_stored::family::{FrozenHashMap, FrozenHashSet, MutableHashMap, MutableHashSet};
     #[cfg(feature = "alloc")]
@@ -248,6 +411,12 @@ pub mod prelude {
     };
     #[cfg(feature = "alloc")]
     pub use frost_stored::plan::{Compact, CompactExt, Sorted};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::profile::{
+        FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap, FrozenSet,
+        FrozenSetMultimap, MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet,
+        MutableSetMultimap, Stored,
+    };
 
     #[cfg(feature = "arrayvec-0_7")]
     pub use frost_adapters::ArrayVecFrozenExt;

@@ -9,8 +9,24 @@
 
 use core::hint::black_box;
 use core::ops::Bound;
+use frost::adaptive::{AdaptiveFrozenHashMap, AdaptiveHashMap, AdaptiveOrderedMap};
+use frost::bimap::BimapEngine;
 use frost::domain::{
-    Interval, OrderedRange, QueryRange, WordCodec, by_bounds, by_endpoint_bounds, newtype_domain,
+    Interval, OrderedRange, ProductRegion, QueryRange, Scoped, WordCodec, by_bounds,
+    by_endpoint_bounds, newtype_domain,
+};
+use frost::family::bimap::{
+    HashedBimapSide, MutableHashBimap, MutableOrderedBimap, OrderedBimapSide,
+};
+use frost::family::{
+    FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
+    FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap, FrozenOrderedSet,
+    FrozenOrderedSetMultimap, MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet,
+    MutableHashSetMultimap, MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap,
+    MutableOrderedSet, MutableOrderedSetMultimap,
+};
+use frost::read::{
+    BatchContains, BatchMultimapSliceRef, BatchValueRef, MultimapSliceRef, SetContains, ValueRef,
 };
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, Stats, StatsAlloc};
 use std::alloc::System;
@@ -438,10 +454,622 @@ fn verify_ordered_range_static_zero_alloc() {
     });
 }
 
+fn assert_str_iter_eq<'a>(mut iter: impl Iterator<Item = &'a str>, expected: &[&str]) {
+    for &want in expected {
+        assert_eq!(iter.next(), Some(want));
+    }
+    assert_eq!(iter.next(), None);
+}
+
+fn assert_entry_iter_eq<'a>(
+    mut iter: impl Iterator<Item = (&'a str, u32)>,
+    expected: &[(&str, u32)],
+) {
+    for &want in expected {
+        assert_eq!(iter.next(), Some(want));
+    }
+    assert_eq!(iter.next(), None);
+}
+
+const RANGE_KEYS: [&str; 5] = ["a", "c", "e", "f", "h"];
+const RANGE_ENTRIES: [(&str, u32); 5] = [("a", 1), ("c", 2), ("e", 3), ("f", 4), ("h", 5)];
+
+macro_rules! ordered_set_range_queries {
+    ($($set:ident),+ $(,)?) => {$({
+        let set: $set<String> = RANGE_KEYS.into_iter().map(str::to_owned).collect();
+        assert_zero_alloc(concat!(stringify!($set), "::range(\"a\"..\"f\") fwd+rev"), || {
+            let r = black_box("a")..black_box("f");
+            assert_str_iter_eq(set.range(r.clone()).map(String::as_str), &["a", "c", "e"]);
+            assert_str_iter_eq(set.range(r).rev().map(String::as_str), &["e", "c", "a"]);
+        });
+        assert_zero_alloc(concat!(stringify!($set), "::range(..) fwd+rev"), || {
+            assert_str_iter_eq(set.range(..).map(String::as_str), &RANGE_KEYS);
+            assert_str_iter_eq(
+                set.range(..).rev().map(String::as_str),
+                &["h", "f", "e", "c", "a"],
+            );
+        });
+        assert_zero_alloc(concat!(stringify!($set), "::range(by_bounds) fwd+rev"), || {
+            let fwd = by_bounds::<str, _>((
+                Bound::Excluded(black_box("a")),
+                Bound::Included(black_box("f")),
+            ));
+            let rev = by_bounds::<str, _>((
+                Bound::Excluded(black_box("a")),
+                Bound::Included(black_box("f")),
+            ));
+            assert_str_iter_eq(set.range(fwd).map(String::as_str), &["c", "e", "f"]);
+            assert_str_iter_eq(
+                set.range(rev).rev().map(String::as_str),
+                &["f", "e", "c"],
+            );
+        });
+        assert_zero_alloc(
+            concat!(stringify!($set), "::range(by_endpoint_bounds) fwd+rev"),
+            || {
+                let bounds = by_endpoint_bounds(black_box("a")..=black_box("f"));
+                assert_str_iter_eq(
+                    set.range(bounds.clone()).map(String::as_str),
+                    &["a", "c", "e", "f"],
+                );
+                assert_str_iter_eq(
+                    set.range(bounds).rev().map(String::as_str),
+                    &["f", "e", "c", "a"],
+                );
+            },
+        );
+        assert_zero_alloc(concat!(stringify!($set), "::range_by_bounds fwd+rev"), || {
+            let bounds = (
+                Bound::Included(black_box("a")),
+                Bound::Excluded(black_box("f")),
+            );
+            assert_str_iter_eq(
+                set.range_by_bounds::<str, _>(bounds).map(String::as_str),
+                &["a", "c", "e"],
+            );
+            assert_str_iter_eq(
+                set.range_by_bounds::<str, _>(bounds)
+                    .rev()
+                    .map(String::as_str),
+                &["e", "c", "a"],
+            );
+        });
+    })+};
+}
+
+macro_rules! ordered_map_range_queries {
+    ($($map:ident),+ $(,)?) => {$({
+        let map: $map<String, u32> = RANGE_ENTRIES
+            .into_iter()
+            .map(|(k, v)| (k.to_owned(), v))
+            .collect();
+        assert_zero_alloc(concat!(stringify!($map), "::range(\"a\"..\"f\") fwd+rev"), || {
+            let r = black_box("a")..black_box("f");
+            assert_entry_iter_eq(
+                map.range(r.clone()).map(|(k, v)| (k.as_str(), *v)),
+                &[("a", 1), ("c", 2), ("e", 3)],
+            );
+            assert_entry_iter_eq(
+                map.range(r).rev().map(|(k, v)| (k.as_str(), *v)),
+                &[("e", 3), ("c", 2), ("a", 1)],
+            );
+        });
+        assert_zero_alloc(concat!(stringify!($map), "::range(..) fwd+rev"), || {
+            assert_entry_iter_eq(
+                map.range(..).map(|(k, v)| (k.as_str(), *v)),
+                &RANGE_ENTRIES,
+            );
+            assert_entry_iter_eq(
+                map.range(..).rev().map(|(k, v)| (k.as_str(), *v)),
+                &[("h", 5), ("f", 4), ("e", 3), ("c", 2), ("a", 1)],
+            );
+        });
+        assert_zero_alloc(concat!(stringify!($map), "::range(by_bounds) fwd+rev"), || {
+            let fwd = by_bounds::<str, _>((
+                Bound::Excluded(black_box("a")),
+                Bound::Included(black_box("f")),
+            ));
+            let rev = by_bounds::<str, _>((
+                Bound::Excluded(black_box("a")),
+                Bound::Included(black_box("f")),
+            ));
+            assert_entry_iter_eq(
+                map.range(fwd).map(|(k, v)| (k.as_str(), *v)),
+                &[("c", 2), ("e", 3), ("f", 4)],
+            );
+            assert_entry_iter_eq(
+                map.range(rev).rev().map(|(k, v)| (k.as_str(), *v)),
+                &[("f", 4), ("e", 3), ("c", 2)],
+            );
+        });
+        assert_zero_alloc(
+            concat!(stringify!($map), "::range(by_endpoint_bounds) fwd+rev"),
+            || {
+                let bounds = by_endpoint_bounds(black_box("a")..=black_box("f"));
+                assert_entry_iter_eq(
+                    map.range(bounds.clone()).map(|(k, v)| (k.as_str(), *v)),
+                    &[("a", 1), ("c", 2), ("e", 3), ("f", 4)],
+                );
+                assert_entry_iter_eq(
+                    map.range(bounds).rev().map(|(k, v)| (k.as_str(), *v)),
+                    &[("f", 4), ("e", 3), ("c", 2), ("a", 1)],
+                );
+            },
+        );
+        assert_zero_alloc(concat!(stringify!($map), "::range_by_bounds fwd+rev"), || {
+            let bounds = (
+                Bound::Included(black_box("a")),
+                Bound::Excluded(black_box("f")),
+            );
+            assert_entry_iter_eq(
+                map.range_by_bounds::<str, _>(bounds)
+                    .map(|(k, v)| (k.as_str(), *v)),
+                &[("a", 1), ("c", 2), ("e", 3)],
+            );
+            assert_entry_iter_eq(
+                map.range_by_bounds::<str, _>(bounds)
+                    .rev()
+                    .map(|(k, v)| (k.as_str(), *v)),
+                &[("e", 3), ("c", 2), ("a", 1)],
+            );
+        });
+    })+};
+}
+
+fn verify_stored_ordered_range_queries() {
+    ordered_set_range_queries!(FrozenOrderedSet, MutableOrderedSet);
+    ordered_map_range_queries!(FrozenOrderedMap, MutableOrderedMap);
+
+    let mut mutable_map: MutableOrderedMap<String, u32> = RANGE_ENTRIES
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v))
+        .collect();
+    assert_zero_alloc("MutableOrderedMap::range_mut(\"a\"..\"f\") fwd+rev", || {
+        let r = black_box("a")..black_box("f");
+        assert_entry_iter_eq(
+            mutable_map
+                .range_mut(r.clone())
+                .map(|(k, v)| (k.as_str(), *v)),
+            &[("a", 1), ("c", 2), ("e", 3)],
+        );
+        assert_entry_iter_eq(
+            mutable_map
+                .range_mut(r)
+                .rev()
+                .map(|(k, v)| (k.as_str(), *v)),
+            &[("e", 3), ("c", 2), ("a", 1)],
+        );
+    });
+    assert_zero_alloc("MutableOrderedMap::range_mut_by_bounds fwd+rev", || {
+        let bounds = (
+            Bound::Excluded(black_box("a")),
+            Bound::Included(black_box("f")),
+        );
+        assert_entry_iter_eq(
+            mutable_map
+                .range_mut_by_bounds::<str, _>(bounds)
+                .map(|(k, v)| (k.as_str(), *v)),
+            &[("c", 2), ("e", 3), ("f", 4)],
+        );
+        assert_entry_iter_eq(
+            mutable_map
+                .range_mut_by_bounds::<str, _>(bounds)
+                .rev()
+                .map(|(k, v)| (k.as_str(), *v)),
+            &[("f", 4), ("e", 3), ("c", 2)],
+        );
+    });
+
+    // Borrowed short-lived local prefix against `'static` keys stays zero-alloc
+    // and preserves `&'static str` element lifetimes.
+    let prefix = String::from("c");
+    let static_frozen_set: FrozenOrderedSet<&'static str> = RANGE_KEYS.into_iter().collect();
+    let static_mutable_set: MutableOrderedSet<&'static str> = RANGE_KEYS.into_iter().collect();
+    let static_frozen_map: FrozenOrderedMap<&'static str, u32> =
+        RANGE_ENTRIES.into_iter().collect();
+    let static_mutable_map: MutableOrderedMap<&'static str, u32> =
+        RANGE_ENTRIES.into_iter().collect();
+    assert_zero_alloc(
+        "Stored ordered &'static str range_by_bounds (short prefix)",
+        || {
+            let bounds = (
+                Bound::Included(black_box(prefix.as_str())),
+                Bound::Unbounded,
+            );
+            let mut s_out: [&'static str; 4] = [""; 4];
+            for (slot, &key) in s_out
+                .iter_mut()
+                .zip(static_frozen_set.range_by_bounds::<str, _>(bounds))
+            {
+                *slot = key;
+            }
+            assert_eq!(s_out, ["c", "e", "f", "h"]);
+            assert_str_iter_eq(
+                static_mutable_set
+                    .range_by_bounds::<str, _>(bounds)
+                    .rev()
+                    .copied(),
+                &["h", "f", "e", "c"],
+            );
+            assert_entry_iter_eq(
+                static_frozen_map
+                    .range_by_bounds::<str, _>(bounds)
+                    .map(|(&k, &v)| (k, v)),
+                &[("c", 2), ("e", 3), ("f", 4), ("h", 5)],
+            );
+            assert_entry_iter_eq(
+                static_mutable_map
+                    .range_by_bounds::<str, _>(bounds)
+                    .rev()
+                    .map(|(&k, &v)| (k, v)),
+                &[("h", 5), ("f", 4), ("e", 3), ("c", 2)],
+            );
+        },
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Stored families: borrowed `&str` queries against owned `String` keys
+// ---------------------------------------------------------------------------
+
+/// Keys of every stored fixture. `beta` occurs twice.
+const WORDS: [&str; 4] = ["beta", "alpha", "gamma", "beta"];
+/// A hit, a miss, and a second hit, in an order that is not the key order.
+const QUERIES: [&str; 3] = ["gamma", "zzz", "alpha"];
+
+fn words<C: FromIterator<String>>() -> C {
+    WORDS.into_iter().map(str::to_owned).collect()
+}
+
+/// `alpha -> 1`, `beta -> 0` then `3`, `gamma -> 2`: the input index.
+fn word_entries<C: FromIterator<(String, u32)>>() -> C {
+    (0..)
+        .zip(WORDS)
+        .map(|(at, word)| (word.to_owned(), at))
+        .collect()
+}
+
+/// As `word_entries`, with the value `0` for `beta` given twice more.
+fn word_fibers<C: FromIterator<(String, u32)>>() -> C {
+    word_entries::<Vec<_>>()
+        .into_iter()
+        .chain([("beta".to_owned(), 0), ("beta".to_owned(), 0)])
+        .collect()
+}
+
+macro_rules! bag_queries {
+    ($($bag:ident),+ $(,)?) => {$({
+        let bag: $bag<String> = words();
+        let name = stringify!($bag);
+        assert_eq!((bag.total_count(), bag.distinct_len()), (4, 3), "{name}");
+        assert_zero_alloc(concat!(stringify!($bag), "::count (&str)"), || {
+            assert_eq!(bag.count(black_box("beta")), 2);
+            assert_eq!(bag.count(black_box("alpha")), 1);
+            assert_eq!(bag.count(black_box("zzz")), 0);
+        });
+        assert_zero_alloc(concat!(stringify!($bag), "::contains (&str)"), || {
+            assert!(bag.contains(black_box("gamma")));
+            assert!(!bag.contains(black_box("zzz")));
+            assert!(SetContains::contains(&bag, black_box("beta")));
+        });
+        assert_zero_alloc(concat!(stringify!($bag), "::get (&str)"), || {
+            let held = bag.get(black_box("beta"));
+            assert_eq!(held.map(|(key, count)| (key.as_str(), count)), Some(("beta", 2)));
+            assert!(bag.get(black_box("zzz")).is_none());
+        });
+        assert_zero_alloc(concat!(stringify!($bag), " totals"), || {
+            assert_eq!(black_box(&bag).total_count(), 4);
+            assert_eq!(black_box(&bag).iter().map(|(_, count)| count).sum::<u64>(), 4);
+        });
+    })+};
+}
+
+fn verify_stored_bag_queries() {
+    bag_queries!(
+        FrozenOrderedBag,
+        MutableOrderedBag,
+        FrozenHashBag,
+        MutableHashBag
+    );
+}
+
+macro_rules! multimap_queries {
+    ($beta:expr; $($map:ident),+ $(,)?) => {$({
+        let map: $map<String, u32> = word_fibers();
+        let beta: &[u32] = &$beta;
+        let name = stringify!($map);
+        assert_eq!(map.distinct_keys_len(), 3, "{name}");
+        assert_eq!(map.total_values_len(), 2 + beta.len(), "{name}");
+        assert_zero_alloc(concat!(stringify!($map), "::get_values (&str)"), || {
+            assert_eq!(map.get_values(black_box("beta")), beta);
+            assert_eq!(map.get_values(black_box("gamma")), [2]);
+            assert!(map.get_values(black_box("zzz")).is_empty());
+        });
+        assert_zero_alloc(concat!(stringify!($map), "::contains_key (&str)"), || {
+            assert!(map.contains_key(black_box("alpha")));
+            assert!(!map.contains_key(black_box("zzz")));
+        });
+        assert_zero_alloc(concat!(stringify!($map), " as MultimapSliceRef<str>"), || {
+            let source: &dyn MultimapSliceRef<str, Value = u32> = black_box(&map);
+            assert_eq!(source.get_values(black_box("beta")), beta);
+            assert!(source.get_values(black_box("zzz")).is_empty());
+        });
+    })+};
+}
+
+macro_rules! set_multimap_entry_queries {
+    ($($map:ident),+ $(,)?) => {$({
+        let map: $map<String, String> = [("k", "x"), ("k", "y"), ("j", "x")]
+            .into_iter()
+            .map(|(key, value)| (key.to_owned(), value.to_owned()))
+            .collect();
+        assert_zero_alloc(concat!(stringify!($map), "::contains_entry (&str, &str)"), || {
+            assert!(map.contains_entry(black_box("k"), black_box("y")));
+            assert!(!map.contains_entry(black_box("j"), black_box("y")));
+            assert!(!map.contains_entry(black_box("zzz"), black_box("x")));
+        });
+    })+};
+}
+
+fn verify_stored_multimap_queries() {
+    // Sequence fibers keep insertion order and duplicates.
+    multimap_queries!(
+        [0, 3, 0, 0];
+        FrozenOrderedMultimap, MutableOrderedMultimap, FrozenHashMultimap, MutableHashMultimap,
+    );
+}
+
+fn verify_stored_set_multimap_queries() {
+    // Set fibers are ascending and distinct.
+    multimap_queries!(
+        [0, 3];
+        FrozenOrderedSetMultimap, MutableOrderedSetMultimap, FrozenHashSetMultimap,
+        MutableHashSetMultimap,
+    );
+    set_multimap_entry_queries!(
+        FrozenOrderedSetMultimap,
+        MutableOrderedSetMultimap,
+        FrozenHashSetMultimap,
+        MutableHashSetMultimap,
+    );
+}
+
+const PAIRS: [(&str, &[u8]); 3] = [("beta", b"two"), ("alpha", b"one"), ("gamma", b"three")];
+
+macro_rules! bimap_queries {
+    ($name:literal, $map:expr) => {{
+        let map = $map;
+        assert_eq!(map.len(), PAIRS.len(), $name);
+        assert_zero_alloc(concat!($name, "::get_by_left (&str)"), || {
+            let right = map.get_by_left(black_box("alpha"));
+            assert_eq!(right.map(Vec::as_slice), Some(b"one".as_slice()));
+            assert!(map.get_by_left(black_box("zzz")).is_none());
+        });
+        assert_zero_alloc(concat!($name, "::get_by_right (&[u8])"), || {
+            let left = map.get_by_right(black_box(b"three".as_slice()));
+            assert_eq!(left.map(String::as_str), Some("gamma"));
+            assert!(map.get_by_right(black_box(b"zzz".as_slice())).is_none());
+        });
+        map
+    }};
+}
+
+fn verify_stored_bimap_queries() {
+    let pairs = || -> Vec<(String, Vec<u8>)> {
+        PAIRS
+            .into_iter()
+            .map(|(left, right)| (left.to_owned(), right.to_vec()))
+            .collect()
+    };
+
+    let mut ordered = MutableOrderedBimap::new();
+    let mut hashed = MutableHashBimap::new();
+    for (left, right) in pairs() {
+        assert!(ordered.try_insert(left.clone(), right.clone()).is_ok());
+        assert!(hashed.try_insert(left, right).is_ok());
+    }
+    let ordered = bimap_queries!("MutableOrderedBimap", ordered);
+    let hashed = bimap_queries!("MutableHashBimap", hashed);
+    let frozen_ordered = bimap_queries!("FrozenBimap<Ordered, Ordered>", ordered.freeze());
+    let frozen_hashed = bimap_queries!("FrozenBimap<Hashed, Hashed>", hashed.freeze());
+
+    let Ok(mixed) =
+        BimapEngine::<OrderedBimapSide<String>, HashedBimapSide<Vec<u8>>>::try_from_pairs(pairs())
+    else {
+        panic!("distinct endpoints build a bimap");
+    };
+    let mixed = bimap_queries!("FrozenBimap<Ordered, Hashed>", mixed);
+
+    assert_zero_alloc("FrozenBimap endpoint sets (&str, &[u8])", || {
+        assert!(frozen_ordered.left_set().contains(black_box("beta")));
+        assert!(
+            !frozen_ordered
+                .right_set()
+                .contains(black_box(b"zzz".as_slice()))
+        );
+        assert!(frozen_hashed.left_set().contains(black_box("gamma")));
+        assert!(
+            frozen_hashed
+                .right_set()
+                .contains(black_box(b"two".as_slice()))
+        );
+        let lefts = mixed.left_set();
+        assert!(SetContains::contains(&lefts, black_box("alpha")));
+        assert!(!SetContains::contains(
+            &mixed.right_set(),
+            black_box(b"".as_slice())
+        ));
+    });
+}
+
+fn batch_contains(name: &str, set: &dyn BatchContains<str>) {
+    assert_zero_alloc(name, || {
+        let mut out = [false, true, false];
+        black_box(set).contains_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [true, false, true]);
+        assert_eq!(black_box(set).count_ref_present(black_box(&QUERIES)), 2);
+    });
+}
+
+const BATCH_QUERIES_WITH_DUP: [&str; 4] = ["gamma", "zzz", "alpha", "gamma"];
+
+/// An unsized view exposing `String` map values as borrowed `&str`.
+struct StrValues<'a, M>(&'a M);
+
+impl<M: ValueRef<str, Value = String>> ValueRef<str> for StrValues<'_, M> {
+    type Value = str;
+    fn get_ref(&self, query: &str) -> Option<&str> {
+        self.0.get_ref(query).map(String::as_str)
+    }
+}
+
+impl<M: ValueRef<str, Value = String>> BatchValueRef<str> for StrValues<'_, M> {}
+
+fn batch_values(name: &str, map: &dyn BatchValueRef<str, Value = u32>) {
+    assert_zero_alloc(name, || {
+        let mut out = [None; 3];
+        black_box(map).get_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [Some(&2), None, Some(&1)]);
+    });
+}
+
+fn batch_string_values(name: &str, map: &dyn BatchValueRef<str, Value = String>) {
+    assert_zero_alloc(name, || {
+        let mut out = [None; 4];
+        let erased = black_box(map);
+        let queries = black_box(&BATCH_QUERIES_WITH_DUP);
+        erased.get_ref_batch(queries, &mut out);
+        assert_eq!(
+            out.map(|v| v.map(String::as_str)),
+            [Some("GAMMA"), None, Some("ALPHA"), Some("GAMMA")]
+        );
+        assert_eq!(out, queries.map(|q| erased.get_ref(q)));
+    });
+}
+
+fn batch_str_values(name: &str, view: &dyn BatchValueRef<str, Value = str>) {
+    assert_zero_alloc(name, || {
+        let mut out: [Option<&str>; 4] = [None; 4];
+        let erased = black_box(view);
+        let queries = black_box(&BATCH_QUERIES_WITH_DUP);
+        erased.get_ref_batch(queries, &mut out);
+        assert_eq!(out, [Some("GAMMA"), None, Some("ALPHA"), Some("GAMMA")]);
+        assert_eq!(out, queries.map(|q| erased.get_ref(q)));
+    });
+}
+
+fn word_string_pairs<C: FromIterator<(String, String)>>() -> C {
+    [("alpha", "ALPHA"), ("beta", "BETA"), ("gamma", "GAMMA")]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect()
+}
+
+fn batch_fibers(name: &str, map: &dyn BatchMultimapSliceRef<str, Value = u32>) {
+    assert_zero_alloc(name, || {
+        let mut out: [&[u32]; 3] = [&[9]; 3];
+        black_box(map).get_values_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [&[2][..], &[], &[1]]);
+    });
+}
+
+/// A map of distinct keys: the last three words.
+fn distinct_entries<C: FromIterator<(String, u32)>>() -> C {
+    word_entries::<Vec<_>>().into_iter().skip(1).collect()
+}
+
+fn verify_stored_batch_queries() {
+    macro_rules! each {
+        ($check:ident, $build:ident, $trait_name:literal; $($ty:ty),+ $(,)?) => {$({
+            let collection: $ty = $build();
+            $check(concat!(stringify!($ty), " as ", $trait_name), &collection);
+        })+};
+    }
+    each!(
+        batch_contains, words, "BatchContains<str>";
+        FrozenOrderedSet<String>, MutableOrderedSet<String>, FrozenHashSet<String>,
+        MutableHashSet<String>, FrozenOrderedBag<String>, MutableOrderedBag<String>,
+        FrozenHashBag<String>, MutableHashBag<String>,
+    );
+    each!(
+        batch_values, distinct_entries, "BatchValueRef<str>";
+        FrozenOrderedMap<String, u32>, MutableOrderedMap<String, u32>, FrozenHashMap<String, u32>,
+        MutableHashMap<String, u32>, AdaptiveOrderedMap<String, u32>, AdaptiveHashMap<String, u32>,
+    );
+    let adaptive: AdaptiveFrozenHashMap<String, u32> =
+        distinct_entries::<AdaptiveHashMap<String, u32>>().freeze();
+    batch_values("AdaptiveFrozenHashMap as BatchValueRef<str>", &adaptive);
+
+    macro_rules! each_string_and_str_values {
+        ($($ty:ty),+ $(,)?) => {$({
+            let map: $ty = word_string_pairs();
+            batch_string_values(
+                concat!(stringify!($ty), " as BatchValueRef<str, Value = String>"),
+                &map,
+            );
+            let view = StrValues(&map);
+            batch_str_values(
+                concat!(stringify!($ty), " StrValues as BatchValueRef<str, Value = str>"),
+                &view,
+            );
+        })+};
+    }
+    each_string_and_str_values!(
+        FrozenOrderedMap<String, String>,
+        MutableOrderedMap<String, String>,
+        FrozenHashMap<String, String>,
+        MutableHashMap<String, String>,
+        AdaptiveOrderedMap<String, String>,
+        AdaptiveHashMap<String, String>,
+    );
+    let adaptive_strings: AdaptiveFrozenHashMap<String, String> =
+        word_string_pairs::<AdaptiveHashMap<String, String>>().freeze();
+    batch_string_values(
+        "AdaptiveFrozenHashMap as BatchValueRef<str, Value = String>",
+        &adaptive_strings,
+    );
+    let adaptive_str_view = StrValues(&adaptive_strings);
+    batch_str_values(
+        "AdaptiveFrozenHashMap StrValues as BatchValueRef<str, Value = str>",
+        &adaptive_str_view,
+    );
+    each!(
+        batch_fibers, distinct_entries, "BatchMultimapSliceRef<str>";
+        FrozenOrderedMultimap<String, u32>, MutableOrderedMultimap<String, u32>,
+        FrozenHashMultimap<String, u32>, MutableHashMultimap<String, u32>,
+        FrozenOrderedSetMultimap<String, u32>, MutableOrderedSetMultimap<String, u32>,
+        FrozenHashSetMultimap<String, u32>, MutableHashSetMultimap<String, u32>,
+    );
+
+    // The domain regions answer the same batch through their own bounds.
+    let interval = Interval::closed(String::from("alpha"), String::from("omega"));
+    batch_contains("Interval<String> as BatchContains<str>", &interval);
+    batch_contains(
+        "Scoped<Interval<String>> as BatchContains<str>",
+        &Scoped::new(7_u8, interval),
+    );
+    batch_contains(
+        "Scoped<FrozenHashSet<String>> as BatchContains<str>",
+        &Scoped::new(7_u8, words::<FrozenHashSet<String>>()),
+    );
+    let product = ProductRegion::new(Interval::closed(0_u8, 3), Interval::closed(5_u8, 9));
+    assert_zero_alloc("ProductRegion as BatchContains<(u8, u8)>", || {
+        let mut out = [false; 3];
+        black_box(&product).contains_batch(black_box(&[(1, 5), (4, 5), (3, 9)]), &mut out);
+        assert_eq!(out, [true, false, true]);
+    });
+}
+
 fn main() {
     verify_positive_alloc_and_realloc_controls();
     verify_string_interval_queries();
     verify_bytes_interval_queries();
     verify_newtype_and_ordered_range_queries();
     verify_ordered_range_static_zero_alloc();
+    verify_stored_ordered_range_queries();
+    verify_stored_bag_queries();
+    verify_stored_multimap_queries();
+    verify_stored_set_multimap_queries();
+    verify_stored_bimap_queries();
+    verify_stored_batch_queries();
 }

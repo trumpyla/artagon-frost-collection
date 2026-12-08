@@ -21,8 +21,8 @@ use frost_domain::{
     FiniteDomain, FiniteSet, IntWord, Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded,
     MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast, NotNanF32, NotNanF64,
     OrderedDomain, OutOfUniverse, Pieces, Poset, ProductRegion, QueryRange, Ranked, Region,
-    Relation, RelationSet, ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain, by_bounds,
-    by_endpoint_bounds, duration_from_u128_nanos, newtype_codec, newtype_domain,
+    Relation, RelationSet, ScopeCarrier, ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain,
+    by_bounds, by_endpoint_bounds, duration_from_u128_nanos, newtype_codec, newtype_domain,
 };
 
 #[test]
@@ -1174,4 +1174,86 @@ fn bounded_domain_forwards_cfg_attributes_to_all_impls() {
     assert_eq!(CfgEnabled::MAX.get(), 5);
     assert_eq!(Interval::<CfgEnabled>::all().count(), 11);
     assert_eq!(Interval::<CfgEnabledStruct>::all().count(), 3);
+}
+
+/// Three values `0`, `1`, `2`, so a universe can omit one of them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Tri(u8);
+
+impl Domain for Tri {}
+impl FiniteDomain for Tri {
+    const CARDINALITY: usize = 3;
+    fn index(&self) -> usize {
+        usize::from(self.0)
+    }
+    fn from_index(i: usize) -> Option<Self> {
+        u8::try_from(i).ok().filter(|&v| v < 3).map(Tri)
+    }
+}
+
+/// A checked universe: the scope admits only the values of its set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Within(FiniteSet<Tri>);
+
+impl ScopeId for Within {}
+impl ScopeCarrier<FiniteSet<Tri>> for Within {
+    fn carrier(&self) -> FiniteSet<Tri> {
+        self.0
+    }
+}
+
+fn tri_set(values: &[u8]) -> FiniteSet<Tri> {
+    values.iter().map(|&v| Tri(v)).collect()
+}
+
+#[test]
+fn scoped_complement_and_all_stay_inside_a_checked_universe() {
+    let universe = Within(tri_set(&[1, 2]));
+    let one = Scoped::new(universe, tri_set(&[1]));
+
+    // U = {1, 2} and A = {1}: the complement is U \ A = {2}, never {0, 2}.
+    let complement = one.complement();
+    assert_eq!(complement.inner(), &tri_set(&[2]));
+    assert!(!complement.contains(&Tri(0)));
+    assert!(universe.0.is_superset(complement.inner()));
+    assert_eq!(complement.scope(), &universe);
+    assert_eq!(complement.complement(), one);
+
+    // `all` is the universe, not the whole domain, and `is_all` follows it.
+    let all = Scoped::<FiniteSet<Tri>, _>::all(universe);
+    assert_eq!(all.inner(), &tri_set(&[1, 2]));
+    assert!(all.is_all());
+    assert!(!one.is_all());
+    assert!(one.try_union(&complement).unwrap().is_all());
+    assert_eq!(all.complement().inner(), &FiniteSet::empty());
+    assert_eq!(
+        Scoped::<FiniteSet<Tri>, _>::empty(universe).complement(),
+        all
+    );
+
+    // Every result fits the universe again, so the carrier never leaks.
+    for region in [
+        complement,
+        all,
+        all.complement(),
+        one.complement().complement(),
+    ] {
+        assert!(universe.0.is_superset(region.inner()));
+    }
+}
+
+#[test]
+fn scoped_identity_tags_complement_over_the_whole_domain() {
+    let one = Scoped::new(7_u8, tri_set(&[1]));
+    assert_eq!(one.complement().inner(), &tri_set(&[0, 2]));
+    assert_eq!(one.complement().complement(), one);
+
+    let all = Scoped::<FiniteSet<Tri>, u8>::all(7);
+    assert_eq!(all.inner(), &FiniteSet::all());
+    assert!(all.is_all());
+    assert!(!one.is_all());
+    assert_eq!(
+        ScopeCarrier::<FiniteSet<Tri>>::carrier(&()),
+        FiniteSet::all()
+    );
 }

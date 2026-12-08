@@ -36,12 +36,12 @@ Frozen-only profiles (`Encoded`) MUST reject `MutableSet`, `MutableMap`, `Mutabl
 - THEN compilation succeeds without extra profile bounds
 
 ### Requirement: Facade-enforced profile seals and hidden private paths
-A downstream crate depending solely on `frost-collections` MUST fail with `E0277` when forging any profile or mutable-profile impl for upstream markers (`Encoded`, `Intervals`, `Hashed<LocalS>`), and MUST fail with `E0433` or `E0603` when accessing `frost::__private`, any subcrate `__private`, or internal `sealed` modules. Internal direct `frost-core` dependencies follow the documented `CR-BOUND-2` workspace convention.
+A downstream crate depending solely on `frost-collections` MUST fail with `E0277` when forging any bounded profile or mutable-profile impl for upstream markers (`Encoded`, `Intervals`) and with `E0119` when forging an unbounded profile impl (`Stored`, `Hashed<LocalS>`), and MUST fail with `E0433` or `E0603` when accessing `frost::__private`, any subcrate `__private`, or internal `sealed` modules. Internal direct `frost-core` dependencies follow the documented `CR-BOUND-2` workspace convention.
 
 #### Scenario: Facade-only consumer cannot forge upstream profile markers or reach private seals
-- GIVEN a downstream crate depending only on `frost-collections` attempting `impl SetProfile<Local> for Encoded`, `impl MutableSetProfile<LocalIntKey> for Encoded`, `impl SetProfile<Local> for Hashed<LocalS>`, paths `frost::__private` / `frost::profile::__private`, and `frost::family::BimapSideBuild`
+- GIVEN a downstream crate depending only on `frost-collections` attempting `impl SetProfile<Local> for Encoded`, `impl MutableSetProfile<LocalIntKey> for Encoded`, `impl SetProfile<Local> for Intervals`, `impl SetProfile<Local> for Hashed<LocalS>`, paths `frost::__private` / `frost::profile::__private`, and `frost::family::BimapSideBuild`
 - WHEN compiled alongside a positive sibling symbol through the same features
-- THEN every forgery fails with `E0277`, `__private` paths fail with `E0433`, and `frost::family::BimapSideBuild` fails with `E0603`
+- THEN `Encoded` and `Intervals` forgeries fail with `E0277`, `Hashed<LocalS>` forgery fails with `E0119`, `__private` paths fail with `E0433`, and `frost::family::BimapSideBuild` fails with `E0603`
 
 ### Requirement: Zero-allocation unsized batch queries with pre-write length checks
 `BatchContains<Q: ?Sized>`, `BatchValueRef<Q: ?Sized>`, and `BatchMultimapSliceRef<Q: ?Sized>` SHALL support unsized trait objects and contiguous sized slices with exact per-slot scalar parity and zero heap allocation. Every batch method MUST panic before querying or mutating output when `queries.len() != out.len()`, including on empty collections, leaving every output sentinel unchanged.
@@ -57,9 +57,9 @@ A downstream crate depending solely on `frost-collections` MUST fail with `E0277
 - THEN every call panics naming the method and both lengths with zero scalar evaluations and every sentinel slot unchanged
 
 ### Requirement: Zero-allocation borrowed ordered ranges with BTreeMap parity
-`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, return empty on invalid bounds of empty collections while panicking on non-empty ones, and satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 `range_mut` seek comparison ceiling.
+`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, match empty non-panic / non-empty panic parity, and satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 and `ADR-0019` seek ceilings.
 
 #### Scenario: Borrowed string ranges preserve static lifetimes, empty parity, and bounded range_mut seeks
-- GIVEN empty and populated `FrozenMap<String, u32>`, `FrozenMap<&'static str, u32>`, `FrozenSet<String>`, and `MutableOrderedMap<MeasuredKey<String>, u32>` at sizes `N = 1,000` and `N = 10,000`
+- GIVEN empty and populated `FrozenMap<String, u32>`, `FrozenMap<&'static str, u32>`, `FrozenSet<String>`, `MutableOrderedSet<MeasuredKey<String>>`, and `MutableOrderedMap<MeasuredKey<String>, u32>` at sizes `N = 1,000` and `N = 10,000`
 - WHEN queried with literals, a short-lived local prefix, inverted or `(Excluded("x"), Excluded("x"))` bounds, and double-ended `range_mut`
-- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and `range_mut` seeks satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 comparison bound
+- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and range seeks satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 / `ADR-0019` comparison bounds

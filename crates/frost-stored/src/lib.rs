@@ -1,5 +1,7 @@
-//! Stored mutable and frozen collection families, adaptive profiles, and the
-//! `Compact`/`Sorted` freeze plans for Frost.
+//! Stored mutable and frozen collection families, stored bimap sides,
+//! adaptive profiles, the `Stored`/`Hashed<S>` profile markers with their
+//! `P = Stored` family aliases, and the `Compact`/`Sorted` freeze plans for
+//! Frost.
 //!
 //! This package is internal. Depend on `frost-collections`, whose library
 //! `frost` re-exports everything here at the same paths, and read its
@@ -18,12 +20,20 @@ pub mod family;
 pub mod iter;
 pub mod mutable;
 pub mod plan;
+pub mod profile;
 
 pub use frost_core::{
     Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch, Rejected, Retain, SealExt, Shrink,
     SnapshotValue, TryFreezeWith, backend, read, write,
 };
 pub use plan::{Compact, CompactExt, Sorted};
+#[cfg(feature = "std")]
+pub use profile::{AdaptiveHashProfile, Hashed};
+pub use profile::{
+    AdaptiveOrderedProfile, FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap,
+    FrozenSet, FrozenSetMultimap, MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet,
+    MutableSetMultimap, Stored,
+};
 
 mod snapshot_impls {
     #[cfg(feature = "std")]
@@ -63,11 +73,17 @@ pub mod prelude {
     pub use crate::adaptive::{
         AdaptiveOrdered, AdaptiveOrderedMap, Inline, InlineFrozenVec, InlineVec,
     };
+    pub use crate::family::bimap::BimapThaw;
     pub use crate::family::{
         FrozenOrderedMap, FrozenOrderedSet, FrozenVec, MutableOrderedMap, MutableOrderedSet,
         MutableVec,
     };
     pub use crate::plan::{Compact, CompactExt, Sorted};
+    pub use crate::profile::{
+        FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap, FrozenSet,
+        FrozenSetMultimap, MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet,
+        MutableSetMultimap, Stored,
+    };
     pub use frost_core::prelude::*;
 
     #[cfg(feature = "std")]

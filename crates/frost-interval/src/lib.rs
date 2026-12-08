@@ -168,10 +168,14 @@ pub mod backend {
     pub use frost_domain::backend::time;
 }
 
+#[cfg(feature = "int-set")]
+pub mod bridge;
 pub mod domain;
+pub mod interval_map;
 pub mod interval_set;
 pub(crate) mod kernel;
 pub mod map;
+pub mod profile;
 pub mod region;
 pub mod set;
 pub(crate) mod tree;
@@ -188,16 +192,21 @@ pub use frost_domain::{
     NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint, OrderedRange,
     OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain, ProductCardSpec,
     ProductRankSpec, ProductTable, QueryRange, Ranked, Relation, RelationSet, RelationSetIter,
-    ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded, UpperEnd, WordCodec, allen,
-    bounded_domain, by_bounds, by_endpoint_bounds, cut, duration_from_u128_nanos, float,
+    ScopeCarrier, ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded, UpperEnd, WordCodec,
+    allen, bounded_domain, by_bounds, by_endpoint_bounds, cut, duration_from_u128_nanos, float,
     identity_encoding, interval, lex, macros, newtype_codec, newtype_domain, query, scoped,
     temporal,
 };
 
+#[cfg(feature = "int-set")]
+pub use bridge::{IntBridgeError, IntBridgePolicy};
+pub use interval_map::IntervalMap;
 pub use interval_set::IntervalSet;
-pub use map::FrozenIntervalMap;
+pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};
+pub use profile::Intervals;
 pub use region::{
-    BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, DownSet, FiniteSet, LatticeInterval,
-    ProductRegion, Region, UpSet,
+    BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, CyclicSet, DownSet, FiniteSet,
+    LatticeInterval, ProductFiber, ProductRegion, ProductSet, Region, ScopedIntervalExt, Universe,
+    UpSet,
 };
 pub use set::FrozenIntervalSet;

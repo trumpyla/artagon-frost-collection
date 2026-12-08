@@ -18,8 +18,8 @@ use core::iter::FusedIterator;
 use core::mem::size_of;
 use core::ops::ControlFlow;
 
-use super::chunked::{Chunked, ChunkedIter};
-use super::dense::{Dense, DenseIter, dense_bytes};
+use super::chunked::{Chunked, ChunkedIter, ChunkedRunIter};
+use super::dense::{Dense, DenseIter, DenseRunIter, dense_bytes};
 use super::{IntSetBackend, IntSetError, IntSetPolicy, IntSetRepr};
 use frost_core::__private::set_ops;
 use frost_domain::IntWord as DomainIntWord;
@@ -364,6 +364,19 @@ impl<W: Word> Storage<W> {
                 Repr::Chunked(chunks) => WordIter::Chunked(chunks.iter()),
             },
             remaining: self.cardinality,
+        }
+    }
+
+    pub(crate) fn runs(&self) -> StorageRuns<'_, W> {
+        StorageRuns {
+            raw: match &self.repr {
+                Repr::Sorted(words) => RawRunIter::Sorted { words, index: 0 },
+                Repr::Dense(words) => RawRunIter::Dense(words.runs()),
+                Repr::Roaring(words) => RawRunIter::Roaring(W::roaring_runs(words)),
+                Repr::Chunked(chunks) => RawRunIter::Chunked(chunks.runs()),
+            },
+            pending: None,
+            done: self.cardinality == 0,
         }
     }
 
@@ -1866,6 +1879,78 @@ impl<W: Word> Iterator for Words<'_, W> {
     }
 }
 impl<W: Word> FusedIterator for Words<'_, W> {}
+
+#[derive(Clone)]
+enum RawRunIter<'a, W: Word> {
+    Sorted { words: &'a [W], index: usize },
+    Dense(DenseRunIter<'a, W>),
+    Roaring(W::RoaringRuns<'a>),
+    Chunked(ChunkedRunIter<'a, W>),
+}
+
+impl<W: Word> RawRunIter<'_, W> {
+    fn next_raw(&mut self) -> Option<(u64, u64)> {
+        match self {
+            Self::Sorted { words, index } => {
+                let first = (*words.get(*index)?).to_u64();
+                *index += 1;
+                let mut last = first;
+                while *index < words.len() {
+                    let next = words[*index].to_u64();
+                    if last.checked_add(1) == Some(next) {
+                        last = next;
+                        *index += 1;
+                    } else {
+                        break;
+                    }
+                }
+                Some((first, last))
+            }
+            Self::Dense(iter) => iter.next(),
+            Self::Roaring(iter) => iter.next(),
+            Self::Chunked(iter) => iter.next(),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct StorageRuns<'a, W: Word> {
+    raw: RawRunIter<'a, W>,
+    pending: Option<(u64, u64)>,
+    done: bool,
+}
+
+impl<W: Word> Iterator for StorageRuns<'_, W> {
+    type Item = (W, W);
+
+    fn next(&mut self) -> Option<(W, W)> {
+        if self.done {
+            return None;
+        }
+        let (lo, mut hi) = if let Some(run) = self.pending.take() {
+            run
+        } else if let Some(run) = self.raw.next_raw() {
+            run
+        } else {
+            self.done = true;
+            return None;
+        };
+        while let Some((next_lo, next_hi)) = self.raw.next_raw() {
+            if hi.checked_add(1) == Some(next_lo) {
+                hi = next_hi;
+            } else {
+                self.pending = Some((next_lo, next_hi));
+                break;
+            }
+        }
+        if self.pending.is_none() {
+            self.done = true;
+        }
+        Some((W::from_u64(lo), W::from_u64(hi)))
+    }
+}
+
+impl<W: Word> FusedIterator for StorageRuns<'_, W> {}
 
 #[cfg(test)]
 mod tests {

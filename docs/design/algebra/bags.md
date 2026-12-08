@@ -1,23 +1,23 @@
 ---
 id: FROST-ALG-BAGS
 kind: spec
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Bag and count algebra
 
 Bag(K) is the finite-support function b:K→N, with missing entries denoting zero.
-Canonical proposed storage omits zero-count entries and retains one selected
+Canonical storage omits zero-count entries and retains one selected
 representative for each positive key. Its support and total multiplicity differ:
 
     support(b)={k | b(k)>0}; distinct_count=|support(b)|; total=Σ_k b(k).
 
 ## Count operations
 
-| Proposed name | Pointwise count |
+| Name | Pointwise count |
 | --- | --- |
 | sum(a,b) | a+b |
 | max_union(a,b) | max(a,b) |
@@ -138,12 +138,59 @@ For a possibly key-collapsing f, bag pushforward adds counts for all keys mapped
 to one destination. It preserves sum, but collisions invalidate max/min and
 monus preservation. Aggregate overflow must be checked during coalescing.
 
+## Landed bag family
+
+This section is source-backed (`crates/frost-stored/src/family/bag/`, Phase
+`E2`). The engines are `FrozenOrderedBag`/`MutableOrderedBag` and, with `std`,
+`FrozenHashBag`/`MutableHashBag`. The aliases `FrozenBag<K, P>` and
+`MutableBag<K, P>` select them through the `Stored` and `Hashed<S>` profiles
+(`BagProfile<K>`, `MutableBagProfile<K>`).
+
+Contract of the landed family:
+
+- A multiplicity and the total are `u64`. A key with multiplicity zero is
+  absent. Construction from `(key, count)` pairs adds the counts of equivalent
+  keys, keeps the first key representative, and omits a key whose sum is zero.
+- The five operations are the methods `sum`, `max_union`, `intersection`,
+  `difference` and `absolute_difference`. Each computes the pointwise count of
+  the table above and returns `Result<Self, BagCountOverflow>`.
+- A key present in both operands keeps the left representative. This is the
+  left-present policy of the section "Representatives".
+- A borrowed operation leaves both operands unchanged.
+- The observations are `count`, `contains`, `get`, `total_count`,
+  `distinct_len`, `is_empty` and iteration. `total_count` and `distinct_len`
+  are different numbers, as the first section defines.
+- `SetContains` and `BatchContains` on a bag answer support membership
+  ([BAG-SUPPORT], [BATCH-PARITY] in [sets](sets.md#batch-reads)).
+- The frozen bags are `SnapshotValue` payloads ([frozen values](frozen.md)).
+
+[BAG-WIDTH-OVERFLOW] The landed count bound is M = 2⁶⁴−1 for each multiplicity
+and for the total. An operation returns `BagCountOverflow` exactly when a
+result multiplicity or the result total exceeds M, in every build profile; it
+never wraps and never saturates. This is [COUNT-PARTIAL] at the `u64` width,
+extended to the aggregate. A consuming constructor or mutation that refuses
+returns its input unchanged: `try_from_counts` returns the rejected pairs, and
+`MutableOrderedBag::try_add` and `try_insert` return the rejected key
+([REJECT-OWNERSHIP] in [frozen values](frozen.md#7-rejected-input-recovery)).
+`difference` is the saturating subtraction of the monus definition, which is
+not an overflow.
+
+Evidence: `T-BAG_OPS-001` to `T-BAG_OPS-022` in
+`crates/frost-stored/verification/metadata/catalog.json`. The five operations
+are compared with a count oracle on every pair of bags over a small universe
+(`T-BAG_OPS-009`), overflow is refused per key and in aggregate
+(`T-BAG_OPS-006`), and rejected inputs come back intact (`T-BAG_OPS-012`,
+`-014`, `-017`, `-018`, `-021`, `-022`). The identifier `BAG-WIDTH-OVERFLOW`
+comes from the Phase `E2` design record.
+
 ## Current Frost and acceptance
 
-There is no implemented Frost bag family in the inspected baseline. MutableBag,
-FrozenBag and BagView remain candidate names from earlier design work, not a
-completed naming/API decision. Do not make map values Eq/Ord solely because
-maps of counts are convenient reference models.
+MutableBag and FrozenBag are implemented, as the previous section states.
+BagView remains a candidate name for a proposed expression view. A bag with
+encoded integer keys (`FrozenIntBag`) is proposed for Phase `E3`. Signed
+weights (Z-sets) and other weight algebras have no implementation. Do not make
+map values Eq/Ord solely because maps of counts are convenient reference
+models.
 
 Tests: all count equations, zero normalization, support laws and counterexamples,
 checked-width boundaries, representative provenance, partial expansion, totals

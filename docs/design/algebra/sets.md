@@ -1,10 +1,10 @@
 ---
 id: FROST-ALG-SETS
 kind: spec
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Set algebra
@@ -27,6 +27,8 @@ may have only decoded values, not ρ as a borrowed reference.
 | complement_in(A,U) | U\A, with A⊆U for Boolean-complement laws | Universe representative if borrowed |
 
 The last operation is a proposal, not an implemented universal complement API.
+One family implements a complement: an interval set complements in the admitted
+carrier of its ordered domain ([ISET-BOOLEAN] in [intervals](intervals.md)).
 For infinite K, finite sets form a generalized Boolean algebra under difference,
 not a Boolean algebra with a global finite top. P(U) for finite U has top U and
 relative complement. A membership predicate over an infinite domain does not
@@ -101,13 +103,79 @@ Use a sufficiently wide checked domain and subtraction-before-addition where
 appropriate; an overflowing intermediate a+b is not proof the result overflows.
 Distinguish exact counts from valid bounds and unknown upper bounds.
 
+## Batch reads
+
+This section is source-backed (`crates/frost-core/src/read.rs`, Phase `E2`).
+A batch read answers many scalar queries in one call and writes the answers to
+a caller buffer. The traits are `BatchContains<Q>: SetContains<Q>`,
+`BatchValueRef<Q>: ValueRef<Q>` and
+`BatchMultimapSliceRef<Q>: MultimapSliceRef<Q>`. Each has a method over owned
+queries (`contains_batch`, `get_batch`, `get_values_batch`) and a method over
+borrowed queries (`contains_ref_batch`, `get_ref_batch`,
+`get_values_ref_batch`).
+
+[BATCH-PARITY] For queries q₀…qₙ₋₁ and an output buffer of length n, a batch
+method writes out[i] = scalar(qᵢ) for every i, in caller order, where scalar is
+the method of the supertrait. It adds no observation: no reordering, no
+deduplication, and no result that the scalar method would not return. The
+precondition is `queries.len() == out.len()`. When it fails, the method panics
+before it evaluates any query and before it writes any slot; the message names
+the method and both lengths, and `#[track_caller]` reports the caller.
+
+A batch method may use a faster plan than n scalar calls. That is a cost
+difference, not a semantic one. Implementations exist for the stored set, map,
+bag and multimap families, for interval sets and interval maps, and for the
+domain regions `Interval`, `Scoped` and `ProductRegion`. For a bag,
+`BatchContains` answers support membership, not multiplicity.
+
+Evidence: `T-STORED_E2_CONTRACTS-001`, `-002`, `-003`, `-005`, `-007`, `-008`,
+`-009` (facade) and `T-INTERVAL_GAT_JOIN-002`.
+
+## Ordered ranges
+
+This section is source-backed (`crates/frost-domain/src/query.rs`,
+`crates/frost-stored/src/family/ordered/range.rs`, Phase `E2`). An ordered
+range argument denotes a convex subset of the key order. `OrderedRange<K>`
+describes the two bounds, and `OrderedBounds<K>` is the bound that the ordered
+set and map families accept. It holds for `RangeFull`, the standard range
+types, and the wrappers `ByBounds` and `ByEndpointBounds`.
+
+[ORD-RANGE-PARITY] For an ordered collection c and a range argument r:
+
+- `range(r)` returns exactly the entries whose key lies in r, in ascending key
+  order. The result equals the result of the standard ordered collection for
+  the same keys and bounds.
+- On a nonempty collection, `range` panics for exactly the bound pairs that
+  the standard collection rejects: a start after the end, and two excluded
+  bounds on the same key.
+- On an empty collection, every bound pair returns the empty range and none
+  panics. This includes a mutable collection emptied by removal.
+- `range_by_bounds` and `by_bounds` take bounds of a borrowed query type. The
+  lifetime of the bounds does not shorten the lifetime of the returned keys,
+  so `'static` keys stay `'static` under a short-lived bound.
+
+The seek that starts a range has a stated comparison ceiling for the
+binary-search engines and a separate, larger ceiling for the tree-backed
+engines, which keep the standard tree
+([ADR-0019](../adr/0019-mutable-ordered-btree-seek-ceiling.md)).
+
+Evidence: `T-ORDERED_RANGE_PARITY-001` to `-021` and
+`T-STORED_E2_CONTRACTS-010`, `-011`. The identifiers `BATCH-PARITY` and
+`ORD-RANGE-PARITY` come from the Phase `E2` design record; the statements here
+follow the landed rustdoc contracts.
+
 ## Current Frost and acceptance
 
 Current family names remain MutableOrderedSet/FrozenOrderedSet and
-MutableHashSet/FrozenHashSet. FrozenIntSet is a separate encoded owned profile;
-its algebra is eager. SetView and IntSetExpr remain proposals in their existing
-specifications. Existing ordered/hash binary methods keep their return types,
-ordering and representative rules.
+MutableHashSet/FrozenHashSet. The profile aliases `FrozenSet<K, P>` and
+`MutableSet<K, P>` select them through `Stored` and `Hashed<S>`
+([terminology](terminology.md#profile-markers-and-family-aliases)).
+FrozenIntSet is a separate encoded owned profile, selected by `Encoded`; its
+algebra is eager. FrozenIntervalSet and IntervalSet are the interval profile,
+selected by `Intervals`; [intervals](intervals.md) states their laws and the
+bridge to FrozenIntSet. SetView and IntSetExpr remain proposals in their
+existing specifications. Existing ordered/hash binary methods keep their
+return types, ordering and representative rules.
 
 Before optimization: check all finite membership pairs/triples, metadata keys,
 non-Clone/borrowed keys, hash collisions, domain mismatch including empty inputs,

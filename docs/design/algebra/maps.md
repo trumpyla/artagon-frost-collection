@@ -4,7 +4,7 @@ kind: spec
 status: proposed
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Map algebra
@@ -21,6 +21,12 @@ separate normative GAT heterogeneous map `join` scenario in
 [profile-type-system/spec.md](../../../openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md#requirement-profile-honest-mutation-and-gat-map-combinators)
 is owned across `T21` (`frost-4br.1`), `T23` (`frost-4br.3`), and `T31`
 (`frost-cm5.1`)).
+
+The front-matter status stays `proposed` as ADR-0017 requires, because
+sections 1 to 4 are proposals. Section 5 lists the map capabilities that are
+source-backed after Phase `E2`. The interval-map laws ([IMAP-POINT],
+[IMAP-COALESCE], [IMAP-RECOVER], [IMAP-OWN]) are stated in
+[intervals](intervals.md#3-interval-maps), not here.
 
 Map(K,V) is a finite partial function, with absence written ⊥. A stored map adds
 a key representative ρ(k), payload access, and traversal guarantees. Payloads
@@ -122,6 +128,28 @@ Use MapTypes, LookupRef<Q>, ValueRef<Q>, Entries and OrderedEntries. Do not
 replace them with the reports' MapGet/Get/SortedMapEntries names. Ordinary and
 adaptive storage families keep current freeze partners. Proposed MapView owns
 expression composition, not the existing inherent collection methods.
+
+Source-backed after Phase `E2`:
+
+- **Profiles.** `FrozenMap<K, V, P>` and `MutableMap<K, V, P>` select the map
+  engines through a profile marker. `MapProfile<K>::Frozen<V2>` is a generic
+  associated type, so code generic over a profile can name the frozen map of
+  another value type. This is what the heterogeneous `join` scenario uses:
+  it combines a `P::Frozen<A>` and a `P::Frozen<B>` into a `P::Frozen<C>`.
+  The scenario is asserted for `Stored`, `Hashed<S>` and `Intervals`
+  (`T-PROFILE_GAT_JOIN-004`, `T-PROFILE_GAT_JOIN-007`,
+  `T-INTERVAL_GAT_JOIN-001`). It is a test of the type-level contract, not a
+  public stored-map `join` method. See
+  [terminology](terminology.md#profile-markers-and-family-aliases).
+- **Batch value reads.** `BatchValueRef<Q>` obeys [BATCH-PARITY] in
+  [sets](sets.md#batch-reads).
+- **Ordered ranges.** Ordered maps accept `OrderedBounds` and obey
+  [ORD-RANGE-PARITY] in [sets](sets.md#ordered-ranges).
+- **Interval maps.** `FrozenIntervalMap` implements `merge_with`, `overlay`,
+  `union_with`, `intersection_with`, `restrict`, `remove` and `map_values`
+  over an ordered domain. `merge_with` is the lifting of [MAP-LIFT] with a
+  resolver that sees absent sides. The same algebra for the stored ordered
+  and hash maps stays deferred by ADR-0017.
 
 Tests: presence versus present-None; first-key/last-construction-value versus
 merge resolution; resolver call counts and effect order; key-dependent payload

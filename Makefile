@@ -44,6 +44,7 @@ COVERAGE_MIN_FUNCTIONS ?= 70
 COVERAGE_MIN_REGIONS ?= 77
 MUTANTS_CONFIG ?= .config/mutants.toml
 MUTANTS_OUTPUT_DIR ?= target/mutants
+FUZZ_DIR ?= crates/frost-integer/fuzz
 FUZZ_TARGET ?= ordered_set_algebra
 FUZZ_TARGET_DIR ?= target/fuzz
 FUZZ_WORK_CORPUS_DIR ?= target/fuzz-corpus
@@ -51,6 +52,7 @@ FUZZ_RUNS ?= 64
 FUZZ_MAX_TIME ?= 10
 CATALOG_TARGET_DIR ?= target/catalog
 CATALOG_INVENTORY_DIR ?= target/catalog-inventory
+ISOLATED_TARGET_DIR ?= target/isolated-check
 AB_BASELINE ?= origin/main
 AB_ROUNDS ?= 3
 # The harness lockfile is committed for a baseline in the workspace layout.
@@ -67,6 +69,7 @@ CORE ?= frost-core
 STORED ?= frost-stored
 ADAPTERS ?= frost-adapters
 INTEGER ?= frost-integer
+INTERVAL ?= frost-interval
 CONCURRENT ?= frost-concurrent
 PACKAGE_CHECK_DIR ?= target/package-check
 CHANGE ?= unify-profiles-domains-intervals
@@ -120,7 +123,7 @@ else
 endif
 
 .PHONY: all build help check verify fmt fmt-check doc-links doc-check receipt receipt-check clippy docs test \
-	test-examples zero-alloc compile-fail-check temporal profiles feature-isolation feature-forwarding features integers examples package embedded miri \
+	test-examples zero-alloc compile-fail-check temporal profiles dep-isolation feature-isolation feature-forwarding isolated-harnesses features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
@@ -159,8 +162,12 @@ help:
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
 	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
-	  'make check        Formatting, links, doc-check, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
+	  'make check        Formatting, links, doc-check, dep-isolation, Clippy, rustdoc, tests, examples, zero-alloc, compile-fail-check, catalog' \
 	  'make verify       All host verification scopes (no Miri/proof solver)' \
+	  'make dep-isolation Workspace dependency isolation, feature forwarding, and isolated harnesses (requires jq)' \
+	  'make feature-isolation Workspace manifest and normal dependency graph isolation across profiles (requires jq)' \
+	  'make feature-forwarding Check CR-FEAT-4 feature forwarding across facade and internal packages (requires jq)' \
+	  'make isolated-harnesses Check every isolated verification harness lockfile, linkage, and buildability (requires jq)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
 	  'make temporal     Isolated release exhaustive calendar + Duration::MAX/+1ns checks' \
@@ -182,7 +189,7 @@ help:
 	  'make coverage-branch Export nightly branch-coverage JSON summary' \
 	  'make mutants      Run cargo-mutants with .config/mutants.toml' \
 	  'make fuzz-check   Run deterministic fuzz-oracle regressions on stable' \
-	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN' \
+	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN (FUZZ_DIR, FUZZ_TARGET)' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
 	  'make catalog-inventory Verify benchmark FROST_BENCH_LIST inventory (requires jq)' \
 	  'make doc-links    Check repository-local Markdown links and #anchor fragments' \
@@ -196,7 +203,7 @@ help:
 	  'make semantic-index Refresh the local ck semantic code index' \
 	  'make fmt|clean    Format Rust sources or remove Cargo build artifacts'
 
-check: fmt-check doc-links doc-check clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
+check: fmt-check doc-links doc-check dep-isolation clippy docs test test-examples zero-alloc compile-fail-check catalog catalog-inventory
 
 # Independent prerequisites may run with -j; Cargo coordinates its build locks.
 verify: check profiles features integers temporal examples package
@@ -236,6 +243,10 @@ test-examples:
 zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --locked
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --release --locked
+	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --locked
+	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
 
 compile-fail-check:
 	CARGO="$(CARGO)" JQ="$(JQ)" "$(SHELL)" scripts/check-compile-fail.sh
@@ -273,19 +284,91 @@ profiles: feature-isolation feature-forwarding
 	  "$(CARGO)" test -p "$$package" --locked; \
 	done <<< "$$packages"
 
-# All-package roster-aware normal-edge isolation check: verifies every resolved
-# package and feature across core, alloc, int-set, interval, temporal, adapter,
-# and all-features profiles (CRATES.md CR-FEAT-4). Rejects unrequested
-# `std`/`alloc`, unrequested workspace or adapter crates, and forbidden
-# comparator or hard-excluded crates in production normal graphs.
+dep-isolation: feature-isolation feature-forwarding isolated-harnesses
+
+# All-package roster-aware dependency-isolation guard:
+# 1. Audits workspace manifests via `cargo metadata` + `jq` to reject forbidden
+#    normal tooling/comparator/excluded crates, CR-DEP-3 isolated verification
+#    tooling in dev/build dependencies, ungated third-party normal dependencies
+#    (including ungated `arbitrary` per CR-DEP-1), baseline feature activation
+#    of `arbitrary`, and workspace dependencies on `frost-test-support` (CR-BOUND-1).
+# 2. Audits resolved normal dependency graphs (`cargo tree -e normal,no-proc-macro`)
+#    across core, domain, alloc, default (`std`), int-set, interval, temporal,
+#    adapter, and all-features profiles across every workspace library crate
+#    (CRATES.md CR-DEP-1..3, CR-FEAT-4).
 feature-isolation:
 	@set -euo pipefail; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest criterion divan gungraun rstest linkme trybuild stats_alloc'; \
+	metadata=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked); \
+	meta_result=$$(printf '%s\n' "$$metadata" | "$(JQ)" -er \
+	  'def forbidden_isolated: [ \
+	     "libfuzzer-sys", "afl", "honggfuzz", "bolero", "bolero-generator", \
+	     "loom", "kani", "kani-verifier", "kani_macros", \
+	     "vstd", "verus_builtin", "verus_builtin_macros", "mutants", \
+	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-loom", \
+	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", \
+	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-integer-optimizations-ab" \
+	   ]; \
+	   def forbidden_normal: [ \
+	     "chrono", "boomphf", "pthash", "qp-trie", "clubcard", "rart", \
+	     "sbbf-rs-safe", "sbbf-rs", "bitvec", "iptrie", "ptr_hash", "ph", \
+	     "sux", "vers-vecs", "sucds", "sbits", "prefix-trie", \
+	     "ip_network_table", "ip_network_table-deps-treebitmap", \
+	     "patricia_tree", "fast_radix_trie", "blart", "crawdad", "xorf", \
+	     "fastbloom", "qfilter", "bloomfilter", "kiddo", "epserde", "qwt", "daachorse", \
+	     "frost-collections-test-support", "frost-test-support", \
+	     "proptest", "proptest-state-machine", "quickcheck", "quickcheck_macros", \
+	     "exhaust", "itertools", \
+	     "criterion", "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
+	   ] + forbidden_isolated; \
+	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "interval"]; \
+	   def feature_closure($$pkg; $$start): \
+	     ([$$start]) | \
+	     until( \
+	       . as $$cur | \
+	       ([$$cur[] | ($$pkg.features[.] // [])[] | . as $$next | select(($$pkg.features // {}) | has($$next))] - $$cur) | length == 0; \
+	       . as $$cur | \
+	       $$cur + ([$$cur[] | ($$pkg.features[.] // [])[] | . as $$next | select(($$pkg.features // {}) | has($$next))] - $$cur) \
+	     ); \
+	   def activates_arbitrary($$pkg; $$start): \
+	     feature_closure($$pkg; $$start) as $$feats | \
+	     any($$feats[]; any(($$pkg.features[.] // [])[]; \
+	       . == "dep:arbitrary" or . == "arbitrary" or . == "arbitrary-1" \
+	       or startswith("arbitrary/") \
+	       or ((endswith("/arbitrary-1") or endswith("/arbitrary")) and (contains("?/") | not)))); \
+	   [.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libs | \
+	   if ($$libs | length) == 0 then error("no library packages found") else \
+	     ([.packages[] | .name]) as $$ws_names | \
+	     ([$$libs[] | . as $$pkg | ($$pkg.dependencies // [])[] | . as $$dep | \
+	       if (($$dep.kind // null) == null) and ((forbidden_normal | index($$dep.name)) != null) then \
+	         "\($$pkg.name) has forbidden normal dependency \($$dep.name)" \
+	       elif (($$dep.kind // null) != null) and ((forbidden_isolated | index($$dep.name)) != null) then \
+	         "\($$pkg.name) has forbidden \($$dep.kind) dependency \($$dep.name) (CR-DEP-3)" \
+	       elif $$pkg.name != "frost-test-support" and (($$dep.kind // null) == null) and ((($$ws_names | index($$dep.name)) == null) or ($$dep.name | startswith("frost-") | not)) and (($$dep.optional // false) | not) then \
+	         "\($$pkg.name) has ungated normal third-party dependency \($$dep.name) (CR-DEP-1)" \
+	       elif $$pkg.name == "frost-test-support" and (($$ws_names | index($$dep.name)) != null) then \
+	         "frost-test-support must not depend on workspace package \($$dep.name) (CR-BOUND-1)" \
+	       else empty end] \
+	      + [$$libs[] | select(.name != "frost-test-support") | . as $$pkg | \
+	         baseline_features[] | . as $$feat | \
+	         select(($$pkg.features // {}) | has($$feat)) | \
+	         select(activates_arbitrary($$pkg; $$feat)) | \
+	         "\($$pkg.name) baseline feature \($$feat) activates arbitrary without arbitrary-1"]) as $$errs | \
+	     if ($$errs | length) > 0 then error($$errs | join("; ")) else "ok" end \
+	   end'); \
+	meta_result=$${meta_result%$$'\r'}; \
+	[[ $$meta_result == ok ]]; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-integer-optimizations-ab'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
-	  tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix depth -f '{p} [{f}]' --locked "$$@"); \
+	  if [[ $$# -gt 0 ]]; then \
+	    profile_label="$$*"; \
+	    tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix depth -f '{p} [{f}]' --locked "$$@"); \
+	  else \
+	    profile_label="default ($$target_pkg)"; \
+	    tree=$$(CARGO_TERM_COLOR=never "$(CARGO)" tree --color never -p "$$target_pkg" -e normal,no-proc-macro --prefix depth -f '{p} [{f}]' --locked); \
+	  fi; \
 	  if [[ -z $$tree ]]; then \
-	    printf 'error: cargo tree returned no packages for %s %s\n' "$$target_pkg" "$$*" >&2; \
+	    printf 'error: cargo tree returned no packages for %s %s\n' "$$target_pkg" "$$profile_label" >&2; \
 	    exit 1; \
 	  fi; \
 	  seen=' '; \
@@ -299,13 +382,13 @@ feature-isolation:
 	    fi; \
 	    depth=$${line%%[!0-9]*}; \
 	    if [[ -z $$depth ]]; then \
-	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$*" "$$line" >&2; \
+	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$profile_label" "$$line" >&2; \
 	      exit 1; \
 	    fi; \
 	    rest=$${line#"$$depth"}; \
 	    pkg=$${rest%% *}; \
 	    if [[ $$rest != *'['*']' ]]; then \
-	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$*" "$$line" >&2; \
+	      printf 'error: unexpected cargo tree line for %s: %s\n' "$$profile_label" "$$line" >&2; \
 	      exit 1; \
 	    fi; \
 	    resolved=$${rest##*[}; \
@@ -315,14 +398,14 @@ feature-isolation:
 	    if [[ $$depth -gt 0 ]]; then \
 	      parent_depth=$$((depth - 1)); \
 	      if [[ -z $${stack_pkg[parent_depth]+x} ]]; then \
-	        printf 'error: unexpected cargo tree depth for %s: %s\n' "$$*" "$$line" >&2; \
+	        printf 'error: unexpected cargo tree depth for %s: %s\n' "$$profile_label" "$$line" >&2; \
 	        exit 1; \
 	      fi; \
 	      parent_pkg=$${stack_pkg[parent_depth]}; \
 	      parent_feats=$${stack_feats[parent_depth]}; \
 	      if [[ $$pkg == fst ]]; then \
 	        if [[ $$parent_pkg != "$(ADAPTERS)" || $$parent_feats != *",fst-0_4,"* ]]; then \
-	          printf 'error: %s resolves fst under unauthorized parent %s\n' "$$*" "$$parent_pkg" >&2; \
+	          printf 'error: %s resolves fst under unauthorized parent %s\n' "$$profile_label" "$$parent_pkg" >&2; \
 	          exit 1; \
 	        fi; \
 	      fi; \
@@ -334,7 +417,7 @@ feature-isolation:
 	          roaring_ok=1; \
 	        fi; \
 	        if [[ $$roaring_ok -eq 0 ]]; then \
-	          printf 'error: %s resolves roaring under unauthorized parent %s\n' "$$*" "$$parent_pkg" >&2; \
+	          printf 'error: %s resolves roaring under unauthorized parent %s\n' "$$profile_label" "$$parent_pkg" >&2; \
 	          exit 1; \
 	        fi; \
 	      fi; \
@@ -342,24 +425,24 @@ feature-isolation:
 	    seen="$$seen$$pkg "; \
 	    case " $$forbidden_roster $$forbidden_pkgs " in \
 	      *" $$pkg "*) \
-	        printf 'error: %s resolves forbidden package %s\n' "$$*" "$$pkg" >&2; \
+	        printf 'error: %s resolves forbidden package %s\n' "$$profile_label" "$$pkg" >&2; \
 	        exit 1 ;; \
 	    esac; \
 	    if [[ $$allowed_pkgs != '*' ]]; then \
 	      case " $$allowed_pkgs " in \
 	        *" $$pkg "*) ;; \
 	        *) \
-	          printf 'error: %s resolves unrequested package %s\n' "$$*" "$$pkg" >&2; \
+	          printf 'error: %s resolves unrequested package %s\n' "$$profile_label" "$$pkg" >&2; \
 	          exit 1 ;; \
 	      esac; \
 	    fi; \
 	    if [[ $$pkg == jiff && $$resolved == *",alloc,"* ]]; then \
-	      printf 'error: %s resolves jiff with forbidden feature alloc\n' "$$*" >&2; \
+	      printf 'error: %s resolves jiff with forbidden feature alloc\n' "$$profile_label" >&2; \
 	      exit 1; \
 	    fi; \
 	    for feature in $$forbidden_feats; do \
 	      if [[ $$resolved == *",$$feature,"* ]]; then \
-	        printf 'error: %s resolves %s with forbidden feature %s\n' "$$*" "$$pkg" "$$feature" >&2; \
+	        printf 'error: %s resolves %s with forbidden feature %s\n' "$$profile_label" "$$pkg" "$$feature" >&2; \
 	        exit 1; \
 	      fi; \
 	    done; \
@@ -368,7 +451,7 @@ feature-isolation:
 	    case "$$seen" in \
 	      *" $$req "*) ;; \
 	      *) \
-	        printf 'error: %s is missing required package %s in tree\n' "$$*" "$$req" >&2; \
+	        printf 'error: %s is missing required package %s in tree\n' "$$profile_label" "$$req" >&2; \
 	        exit 1 ;; \
 	    esac; \
 	  done; \
@@ -376,22 +459,29 @@ feature-isolation:
 	check_profile() { \
 	  check_pkg_profile "$(FACADE)" "$$@"; \
 	}; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' 'std alloc' --no-default-features; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features domain; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) frost-interval roaring' 'std' --no-default-features --features alloc; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) roaring' 'std' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features jiff-0_2; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval' 'std alloc' --no-default-features --features time-0_3; \
-	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval' 'std alloc' --no-default-features --features arrayvec-0_7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) frost-interval' '' --no-default-features --features imbl-7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval' '' --no-default-features --features fst-0_4; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval arbitrary' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features domain; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) frost-interval roaring arbitrary' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) frost-interval roaring fst arbitrary' ''; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval arbitrary' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) roaring arbitrary' 'std' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) fst arbitrary' 'std' --no-default-features --features int-set,interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) frost-interval arbitrary' '' --no-default-features --features imbl-7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval arbitrary' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval arbitrary' '' --no-default-features --features roaring-0_12; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring' '' --no-default-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring' '' --all-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --no-default-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --all-features; \
 	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features; \
-	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features
+	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features; \
+	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval fst arbitrary' 'std' --no-default-features --features int-set; \
+	check_pkg_profile 'frost-interval' 'frost-interval $(CORE) $(DOMAIN)' 'frost-interval $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) fst roaring arbitrary' 'std' --no-default-features; \
+	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -484,6 +574,117 @@ feature-forwarding:
 	       "\($$pkg.name) feature \($$feat) does not forward to \($$lower.name)"]) | \
 	   if length > 0 then error(join("; ")) else "CR-FEAT-4 feature forwarding verified across facade and internal packages" end'); \
 	printf '%s\n' "$$result"
+
+# Verifies every isolated verification harness declared in catalog `isolated[]`
+# entries keeps its own `[workspace]` and committed `--locked` lockfile, stays
+# absent from the production workspace and library dependencies, links local
+# production workspace manifests (never external or shadow copies), and checks
+# cleanly across all targets (CRATES.md CR-DEP-3, CR-DEP-6, CR-LAYOUT-6).
+isolated-harnesses:
+	@set -euo pipefail; \
+	root_meta=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked); \
+	root_ws_raw=$$(printf '%s\n' "$$root_meta" | "$(JQ)" -er '.workspace_root | split("\\") | join("/") | rtrimstr("/")'); \
+	root_ws_raw=$${root_ws_raw%$$'\r'}; \
+	if [[ -d $$root_ws_raw ]]; then \
+	  root_ws=$$(cd "$$root_ws_raw" && pwd -P); \
+	else \
+	  root_ws=$$root_ws_raw; \
+	fi; \
+	ws_members_json=$$(printf '%s\n' "$$root_meta" | "$(JQ)" -ec \
+	  'def slashes: split("\\") | join("/"); \
+	   [.packages[] | {key: .name, value: (.manifest_path | slashes)}] | from_entries'); \
+	ws_members_json=$${ws_members_json%$$'\r'}; \
+	ws_all_deps_json=$$(printf '%s\n' "$$root_meta" | "$(JQ)" -ec \
+	  '[.packages[] | (.dependencies // [])[] | .name] | unique'); \
+	ws_all_deps_json=$${ws_all_deps_json%$$'\r'}; \
+	catalog_bases=$$(printf '%s\n' "$$root_meta" | "$(JQ)" -er \
+	  'def slashes: split("\\") | join("/"); \
+	   [(.workspace_root | slashes | rtrimstr("/"))] \
+	   + [.packages[] | (.manifest_path | slashes | rtrimstr("/Cargo.toml"))] | unique | .[]'); \
+	seen_manifests='|'; \
+	harness_count=0; \
+	while IFS= read -r base; do \
+	  base=$${base%$$'\r'}; \
+	  [[ -z $$base ]] && continue; \
+	  cat_file="$$base/verification/metadata/catalog.json"; \
+	  [[ -f $$cat_file ]] || continue; \
+	  rel_list=$$("$(JQ)" -r \
+	    'if has("isolated") then (.isolated | if type == "array" then .[] else error("isolated must be an array") end) else empty end' \
+	    "$$cat_file"); \
+	  while IFS= read -r rel; do \
+	    rel=$${rel%$$'\r'}; \
+	    [[ -z $$rel ]] && continue; \
+	    rel=$${rel//\\//}; \
+	    manifest="$$base/$$rel"; \
+	    if [[ ! -f $$manifest ]]; then \
+	      printf 'error: isolated harness manifest missing: %s\n' "$$manifest" >&2; \
+	      exit 1; \
+	    fi; \
+	    harness_dir=$$(cd "$$(dirname "$$manifest")" && pwd -P); \
+	    canon_manifest="$$harness_dir/$$(basename "$$manifest")"; \
+	    case "$$seen_manifests" in \
+	      *"|$$canon_manifest|"*) \
+	        printf 'error: duplicate isolated harness manifest registered: %s\n' "$$canon_manifest" >&2; \
+	        exit 1 ;; \
+	    esac; \
+	    seen_manifests="$$seen_manifests$$canon_manifest|"; \
+	    harness_count=$$((harness_count + 1)); \
+	    harness_lock="$$harness_dir/Cargo.lock"; \
+	    if [[ ! -s $$harness_lock ]]; then \
+	      printf 'error: isolated harness lockfile missing or empty: %s\n' "$$harness_lock" >&2; \
+	      exit 1; \
+	    fi; \
+	    harness_meta=$$("$(CARGO)" metadata --format-version 1 --locked --manifest-path "$$manifest"); \
+	    harness_ws_raw=$$(printf '%s\n' "$$harness_meta" | "$(JQ)" -er '.workspace_root | split("\\") | join("/") | rtrimstr("/")'); \
+	    harness_ws_raw=$${harness_ws_raw%$$'\r'}; \
+	    if [[ -d $$harness_ws_raw ]]; then \
+	      harness_ws=$$(cd "$$harness_ws_raw" && pwd -P); \
+	    else \
+	      harness_ws=$$harness_ws_raw; \
+	    fi; \
+	    if [[ $$harness_ws == "$$root_ws" ]]; then \
+	      printf 'error: isolated harness %s shares root workspace %s (missing [workspace] table)\n' "$$manifest" "$$root_ws" >&2; \
+	      exit 1; \
+	    fi; \
+	    if [[ $$harness_ws != "$$harness_dir" ]]; then \
+	      printf 'error: isolated harness %s workspace_root %s does not match its directory %s\n' "$$manifest" "$$harness_ws" "$$harness_dir" >&2; \
+	      exit 1; \
+	    fi; \
+	    harness_raw_dir=$$(dirname "$$manifest"); \
+	    harness_summary=$$(printf '%s\n' "$$harness_meta" | "$(JQ)" -er \
+	      --arg manifest_canon "$$canon_manifest" \
+	      --arg manifest_raw "$$harness_raw_dir/$$(basename "$$manifest")" \
+	      --arg root_ws_canon "$$root_ws" \
+	      --arg root_ws_raw "$$root_ws_raw" \
+	      --argjson ws_members "$$ws_members_json" \
+	      --argjson ws_all_deps "$$ws_all_deps_json" \
+	      'def slashes: split("\\") | join("/"); \
+	       def norm($$p): ($$p | slashes) | if startswith($$root_ws_raw + "/") then ($$root_ws_canon + ltrimstr($$root_ws_raw)) else . end; \
+	       ($$ws_members | with_entries(.value |= norm(.))) as $$ws_norm | \
+	       [.packages[] | select(norm(.manifest_path) == norm($$manifest_canon) or norm(.manifest_path) == norm($$manifest_raw))] as $$hmatches | \
+	       if ($$hmatches | length) != 1 then \
+	         error("isolated harness manifest \($$manifest_raw) did not resolve to exactly one package") \
+	       else \
+	         $$hmatches[0] as $$hpkg | \
+	         ([if ($$ws_norm | has($$hpkg.name)) then "isolated harness package \($$hpkg.name) is a root workspace member" else empty end] \
+	          + [if ($$ws_all_deps | index($$hpkg.name)) != null then "isolated harness package \($$hpkg.name) is depended on by a root workspace package" else empty end] \
+	          + [.packages[] | . as $$p | select(($$p.name != $$hpkg.name or norm($$p.manifest_path) != norm($$hpkg.manifest_path)) and ($$ws_norm | has($$p.name))) | \
+	             if $$p.source != null then \
+	               "isolated harness \($$hpkg.name) resolves workspace package \($$p.name) from external source \($$p.source)" \
+	             elif norm($$p.manifest_path) != $$ws_norm[$$p.name] then \
+	               "isolated harness \($$hpkg.name) resolves \($$p.name) at \($$p.manifest_path) instead of production manifest \($$ws_norm[$$p.name])" \
+	             else empty end]) as $$errs | \
+	         if ($$errs | length) > 0 then error($$errs | join("; ")) else "verified isolated harness: \($$hpkg.name)" end \
+	       end'); \
+	    harness_summary=$${harness_summary%$$'\r'}; \
+	    printf '%s\n' "$$harness_summary"; \
+	    "$(CARGO)" check --locked --manifest-path "$$manifest" --target-dir "$(ISOLATED_TARGET_DIR)" --all-targets; \
+	  done <<< "$$rel_list"; \
+	done <<< "$$catalog_bases"; \
+	if [[ $$harness_count -eq 0 ]]; then \
+	  printf 'error: no isolated verification harnesses discovered from catalog metadata\n' >&2; \
+	  exit 1; \
+	fi
 
 features:
 	@set -euo pipefail; \
@@ -628,6 +829,8 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
 	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
@@ -699,6 +902,10 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features int-set --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features interval --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
@@ -800,14 +1007,16 @@ mutants:
 fuzz-check:
 	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
+	"$(CARGO)" test --manifest-path crates/frost-interval/fuzz/Cargo.toml \
+	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
 
 fuzz-smoke: fuzz-check
 	"$(CARGO)" fuzz --version
 	mkdir -p "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)"
-	$(NO_KACHE_ENV) "$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-integer/fuzz \
+	$(NO_KACHE_ENV) "$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir "$(FUZZ_DIR)" \
 	  --target-dir "$(FUZZ_TARGET_DIR)" "$(FUZZ_TARGET)" \
 	  "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)" \
-	  "crates/frost-integer/fuzz/corpus/$(FUZZ_TARGET)" -- \
+	  "$(FUZZ_DIR)/corpus/$(FUZZ_TARGET)" -- \
 	  -runs="$(FUZZ_RUNS)" -max_total_time="$(FUZZ_MAX_TIME)"
 
 catalog:

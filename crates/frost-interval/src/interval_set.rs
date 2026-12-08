@@ -20,10 +20,26 @@ use frost_domain::{Cut, ExtensionalDomain, IntervalKey};
 ///
 /// It keeps the canonical boundaries of `FrozenIntervalSet` in a B+tree, so a
 /// single-value insert or remove costs `O(log n)` in the number of boundaries.
+///
+/// Freeze before publishing a snapshot.
+///
+/// ```compile_fail,E0277
+/// use frost_interval::IntervalSet;
+/// fn snapshot<T: frost_core::SnapshotValue>() {}
+/// snapshot::<IntervalSet<u8>>();
+/// ```
 pub struct IntervalSet<V: IntervalKey> {
     raw: RawTreeSet<BoundaryOf<V>>,
     _v: PhantomData<V>,
 }
+
+impl<V: IntervalKey> frost_core::read::SetContains<V> for IntervalSet<V> {
+    fn contains(&self, query: &V) -> bool {
+        self.contains(query)
+    }
+}
+
+impl<V: IntervalKey> frost_core::read::BatchContains<V> for IntervalSet<V> {}
 
 impl<V: IntervalKey> Clone for IntervalSet<V> {
     fn clone(&self) -> Self {
@@ -135,6 +151,35 @@ impl<V: IntervalKey> IntervalSet<V> {
     /// The heap memory that the tree uses, in bytes.
     pub fn heap_bytes(&self) -> usize {
         self.raw.tree.heap_bytes()
+    }
+
+    /// Exact number of members, or `None` for the full 128-bit universe.
+    ///
+    /// # Panics
+    /// Panics if the domain codec cannot decode its own stored word.
+    pub fn checked_count(&self) -> Option<u128>
+    where
+        V: frost_domain::Ranked,
+    {
+        let mut start = self.raw.starts_inside.then_some(0u128);
+        let mut count = 0u128;
+        self.raw.tree.for_each(|b| {
+            let rank = V::decode(&b.word)
+                .expect("stored word encodes a domain member")
+                .rank();
+            if let Some(lo) = start.take() {
+                // A run ending before Top, together with all preceding runs,
+                // fits in u128 because their union excludes the last member.
+                count += rank - lo;
+            } else {
+                start = Some(rank);
+            }
+        });
+        if let Some(lo) = start {
+            count.checked_add(V::greatest().rank() - lo)?.checked_add(1)
+        } else {
+            Some(count)
+        }
     }
 
     /// The same set as a [`FrozenIntervalSet`], in O(n).

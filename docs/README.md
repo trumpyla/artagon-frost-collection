@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frost documentation
@@ -29,10 +29,11 @@ later changes.
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
 | [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
-| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0018`): why the architecture was selected, and later integration decisions | Current |
+| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0019`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
+| [Interval collections and regions](../crates/frost-interval/docs/intervals.md) | Disjoint storage, scoped regions, snapshot admission, and the integer bridge | Current |
 | [Crate standard](../CRATES.md) | Package layout, dependency placement, feature/target matrix, API obligations, coverage accounting, test and benchmark metadata | Current standard |
 
 ## Active change specifications (OpenSpec)
@@ -44,7 +45,7 @@ in [openspec/config.yaml](../openspec/config.yaml) and
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [Unify profiles, domains, and intervals](../openspec/changes/unify-profiles-domains-intervals/README.md) | Active change index (`Layout F1a` 12+1 workspace, Option A profiles, `frost-domain`, intervals, exotic engines, and `13` capability specs) | Active (`E0`–`E1` implemented; `E2`–`E6` planned) |
+| [Unify profiles, domains, and intervals](../openspec/changes/unify-profiles-domains-intervals/README.md) | Option A profiles, value domains, interval collections, and planned engines | Active (`E0`–`E2` implemented, `E3`–`E6` planned) |
 | [Change proposal](../openspec/changes/unify-profiles-domains-intervals/proposal.md) | Motivation, capability list, impact, non-goals, and ADR triggers | Active |
 | [Architecture design](../openspec/changes/unify-profiles-domains-intervals/design.md) | Overview and `5` modular chapters (`design/`): `Layout F1a` topology, seal inventory, profile algebra, exotic engines, and `G0`–`G9` gate table | Active |
 | [Phased task checklist](../openspec/changes/unify-profiles-domains-intervals/tasks.md) | `E0`–`E6` tasks (`T01`–`T65`, `E0-DOCS`–`E6-DOCS`) mirrored 1:1 with Beads slots | Active |
@@ -78,6 +79,7 @@ remain authoritative for implemented behavior.
 | [Abstract model](design/algebra/formal-model.md) | Denotations, representation invariants, partial operations and observable refinement |
 | [Value domains](design/algebra/domains.md) | Admissibility, key equivalence, encodings, conversions and contexts |
 | [Collection models](design/algebra/collection-models.md) | Set, sequence/list, map, bag, multimap and BiMap chapters |
+| [Interval algebra](design/algebra/intervals.md) | Denotations and laws for interval sets, interval maps, regions, and the integer bridge |
 | [Frozen refinement](design/algebra/frozen.md) | Structural freezing, materialization, persistence and snapshots |
 | [Computed sets](design/algebra/execution-and-computed-sets.md) | Incomplete knowledge, streams, revisions, deltas and fixed points |
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
@@ -136,7 +138,7 @@ supplied attachments are archived in git history.
 | [Agent testing routing](maintainers/agent-testing.md) | Routes test, benchmark, and slowdown tasks to rules and skills | Current |
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |
 | [Verification catalog](../verification/catalog/README.md) | Catalog and benchmark-inventory schemas, structural discovery, and its limits | Current |
-| [Coverage policy](../verification/coverage/README.md), [mutation policy](../verification/mutation/README.md), [fuzz harness](../crates/frost-integer/fuzz/README.md) | Denominators and gates, survivor triage, and isolated fuzz targets | Current |
+| [Coverage policy](../verification/coverage/README.md), [mutation policy](../verification/mutation/README.md), [integer fuzz harness](../crates/frost-integer/fuzz/README.md), [interval fuzz harness](../crates/frost-interval/fuzz/README.md) | Denominators, survivor triage, and isolated fuzz targets | Current |
 | [GitHub workflow](maintainers/github-workflow.md) | Issue forms and pull requests as intake; tracker records as the work plan | Current |
 | [Agent CLI configuration](maintainers/agent-clis.md) | The repository files that adapt Claude Code, Codex, the Antigravity CLI and Copilot to the agent rules | Current |
 | [Contributor guide](../CONTRIBUTING.md) | How to make and verify changes | Current |

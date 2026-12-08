@@ -6,11 +6,11 @@ combine sets, and publish snapshots with explicit rules for representatives,
 traversal, ownership, and cost.
 
 The library provides mutable/frozen families, small capability traits, value
-domains (`frost::domain`), interval collections (`frost::interval`), typed
-integer sets (`frost::integer`), adaptive storage, and optional native
-collection adapters. Families own their mutation and freeze contracts; native
-backends retain their specialized APIs. Concurrent collections use a separate
-access model.
+domains (`frost::domain`), interval collections (`frost::interval`), region
+algebra (`frost::region`), and typed integer sets (`frost::integer`).
+`frost::profile` selects concrete engines. Families own their mutation
+and freeze contracts. Native backends retain their specialized APIs.
+Concurrent collections use a separate access model.
 
 **Target:** **Rust 1.99.1, edition 2024**. `rust-toolchain.toml` pins 1.99.1;
 Cargo declares `rust-version = "1.99.1"`, and required CI jobs use that exact
@@ -48,12 +48,12 @@ logical model, and its operations need their own laws:
 
 | Abstraction | Logical model | Law that differs | In Frost today |
 | --- | --- | --- | --- |
-| Set | Membership in a domain | Union, intersection, difference; a complement needs an explicit universe | Implemented: ordered and hash families, bitmap wrappers, typed integer profile |
-| Map | Finite partial function from keys to values | Overlapping keys need an explicit value policy | Implemented families; map merge and join are proposals |
-| Bag (multiset) | Finite-support count of each element | Additive sum differs from max-union; sums can overflow | Proposal |
-| Sequence | Ordered finite word | Concatenation keeps order and repeated occurrences | Implemented sequence families; sequence algebra is a proposal |
-| Multimap | Key to a set, bag, or sequence of values | The per-key collection decides duplicates and order | Proposal |
-| Bimap | Partial bijection | Union can break uniqueness on either side | Proposal |
+| Set | Membership in a domain | Union, intersection, difference, and complement within a defined domain | Ordered, hashed, bitmap, encoded integer, and interval sets |
+| Map | Partial function from keys to values | Overlap needs a value policy | Stored map families and disjoint interval maps |
+| Bag (multiset) | Finite-support count of each element | Additive sum differs from max-union. Counts can overflow. | Ordered and hashed bags |
+| Sequence | Ordered finite word | Concatenation keeps order and repeated occurrences | Stored and inline sequence families. Generic sequence algebra remains proposed. |
+| Multimap | Key to a sequence or set of values | The fiber determines duplicate and order rules | Ordered and hashed sequence and set multimaps |
+| Bimap | Partial bijection | Combining pairs can break uniqueness on either side | Frozen `BimapEngine` and ordered and hashed mutable builders |
 
 Membership is not the whole contract. Two Rust values can be equal and still be
 different stored objects. Each Frost operation therefore states:
@@ -76,8 +76,10 @@ different stored objects. Each Frost operation therefore states:
 An optimizer rewrite is valid only when it keeps every observation the API
 promises. Two expressions with the same members can still return different
 representatives, orders, or errors. The
-[collection algebra guide](../../docs/design/collection-algebra.md) covers the
-proposed map, bag, sequence, multimap, and bimap laws.
+[collection algebra guide](../../docs/design/collection-algebra.md) covers
+laws and proposed extensions. The
+[interval contract](../frost-interval/docs/intervals.md) describes the
+implemented interval and region behavior.
 
 ## Value domains and formal algebra
 
@@ -222,15 +224,17 @@ in-memory index alone does not prove that an authorization answer is fresh.
 | Area | Status | Reference |
 | --- | --- | --- |
 | The library package `frost-collections`, imported as `frost`, in a Cargo workspace | Implemented | [Cargo.toml](Cargo.toml) |
-| Five mutable/frozen family pairs, exact `Frozen<B>` wrappers, adaptive profiles | Implemented | [Frozen API guide](../frost-core/docs/frozen-api.md) |
+| Mutable/frozen families, exact `Frozen<B>` wrappers, and Option A profiles | Implemented | [Frozen API guide](../frost-core/docs/frozen-api.md), [profile aliases](#option-a-profiles-and-borrowed-reads) |
 | Lazy borrowed set algebra and scalar counts for ordered and hash sets; bitmap algebra | Implemented | [Set operations](../frost-stored/docs/set-operations.md) |
 | Typed integer profile with shared storage and an explicit Chunked policy | Implemented (`int-set`); its algebra is eager | [Integer design](../frost-integer/docs/integer-sets.md) |
 | Whole-value snapshot publication | Implemented (`arc-swap-1`) | [Snapshot contract](../frost-concurrent/docs/snapshots.md) |
 | Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../../docs/design/proposals/set-algebra.md), [integer views](../../docs/design/proposals/integer-views.md) |
-| Map merge and join, bags, multimaps, bimaps, sequence algebra, prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
+| Bags, sequence and set multimaps, and bimaps | Implemented | [Stored family contracts](../frost-stored/README.md#stored-family-contracts) |
+| Disjoint interval collections, regions, and integer bridge | Implemented (`interval`, bridge also needs `int-set`) | [Interval contract](../frost-interval/docs/intervals.md) |
+| Generic map and sequence algebra, expanded multimap variants, and prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
 | Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../../docs/design/proposals/persistent-integer-storage.md) |
 | Computed sets over durable or indexed relations | Research | [Computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../docs/research/prompts/computed-sets-and-durable-execution.md) |
-| Internal packages `frost-domain`, `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval` behind this one | Implemented (`Layout F1a`); this package is the only supported entry point | [Crate split plan](../../docs/design/crate-split-plan.md), [design decisions](../../docs/design/decisions.md) |
+| Layout F1a workspace | `frost-collections` is the supported entry point | [Crate standard](../../CRATES.md) |
 | Authorization or policy engine, solver, identity server, durable store, distributed consistency protocol | Outside scope | — |
 
 ### Naming and compatibility
@@ -240,15 +244,13 @@ map keys and values; `SetContains<Q>` tests membership; `SetGet<Q>` retrieves a
 stored representative. `Entries` together with `OrderedEntries` promises
 ascending map traversal. These public names are retained.
 
-The proposed multimap contracts are `SeqMultiMap`, `SetMultiMap`, and
-`BagMultiMap`, with different order and duplicate laws. Proposed bimap insertion
-belongs on `MutableBiMap` or a builder; `FrozenBiMap` stays structurally
-immutable. `FrozenIntSet` remains the implemented owned integer set;
-`IntSetExpr`, `FrozenIntSetView`, and `PersistentIntSet` describe distinct future
-query, storage-view, and persistent-version contracts. None of these future
-types is implemented by the naming decision. The
-[naming table](../../docs/design/collection-algebra.md#naming-dispositions) records
-every selected spelling and its rationale.
+The implemented names are `FrozenMultimap`/`MutableMultimap` for sequence
+fibers and `FrozenSetMultimap`/`MutableSetMultimap` for set fibers.
+Use `FrozenBimap` for the profile alias and `MutableOrderedBimap` or
+`MutableHashBimap` for edits. The
+[naming table](../../docs/design/collection-algebra.md#naming-dispositions)
+records remaining proposals, including bag-valued multimaps and borrowed
+integer expressions.
 
 This unreleased revision integrates shared integer storage and explicit Chunked
 sets while retaining the main project's checked output policies and generic
@@ -273,6 +275,7 @@ historical evidence.
 | Formal domains | [Formal model](../../docs/design/algebra/formal-model.md), [value domains](../../docs/design/algebra/domains.md), [domain chapters](../../docs/design/algebra/README.md) | Denotations, validity, closure, observations and refinement obligations | Proposed contracts; no production API |
 | Algebra | [Set operations](../frost-stored/docs/set-operations.md), [collection algebra](../../docs/design/collection-algebra.md), [general set algebra](../../docs/design/proposals/set-algebra.md) | Implemented set contracts; proposed algebra for other collections | Implemented and proposal |
 | Integers | [Integer design](../frost-integer/docs/integer-sets.md), [integer views](../../docs/design/proposals/integer-views.md), [roadmap](../../docs/design/proposals/integer-roadmap.md) | Codecs, storage, policies; deferred expressions | Implemented and proposal |
+| Intervals | [Interval contract](../frost-interval/docs/intervals.md), [interval fuzz harness](../frost-interval/fuzz/README.md) | Disjoint sets and maps, regions, scope checks, integer conversion | Current contracts |
 | Versions | [Snapshots](../frost-concurrent/docs/snapshots.md), [persistent storage](../../docs/design/proposals/persistent-integer-storage.md) | Publication, retries, sharing, and retention | Implemented and proposal |
 | Research | [Research index](../../docs/research/README.md), [sources](../../docs/research/SOURCES.md) | Active prompts, cited reports, and source evidence | Research; not accepted design |
 | Templates | [Research prompt](../../docs/research/templates/research-prompt.md) | Start a landscape, deep-dive, or validation study | Template |
@@ -399,6 +402,35 @@ The canonical modules are `family::vec`, `family::hash_map`, `family::ordered`,
 reexports. Incoming native extraction names such as `into_hash_map` and
 `into_btree_map` remain available alongside `into_map` aliases.
 
+## Option A profiles and borrowed reads
+
+The aliases in `frost::profile` project a marker and domain key type to a
+concrete collection engine. The aliases require facade `alloc`. Core profile
+traits and the specialized engine types can be used without facade `alloc`
+when their features select those engines directly.
+
+| Marker | Projects to |
+| --- | --- |
+| `Stored` (default) | Ordered sets, maps, bags, multimaps, and bimap sides. Lists use the vector families. |
+| `Hashed<S>` | Hashed sets, maps, bags, multimaps, and bimap sides under `std` |
+| `Encoded` | Frozen integer sets under `int-set` |
+| `Intervals` | Disjoint interval sets and maps under `interval` |
+| `Inline<N>` | The inline list family |
+
+Choose `FrozenSet` or `MutableSet`, `FrozenMap` or `MutableMap`, `FrozenList`
+or `MutableList`, `FrozenBag` or `MutableBag`, `FrozenMultimap` or
+`MutableMultimap`, and `FrozenSetMultimap` or `MutableSetMultimap` where the
+marker implements the required projection. `FrozenBimap` has independent
+left and right markers. See [the changelog](../../CHANGELOG.md) for migration
+details.
+
+`BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` write results
+into caller-provided slices in query order. A length mismatch panics before
+any lookup or write. `MultimapSliceRef::get_values` borrows one fiber and
+returns an empty slice for an absent key. Ordered range calls take a single
+range argument. Use `range_by_bounds` or `range_mut_by_bounds` when the query
+type must be explicit.
+
 ## Explicit adaptive profiles
 
 Adaptive profiles are separate public types with closed representations. Cargo
@@ -491,8 +523,8 @@ representation or selects a different hasher. Backends are reexported from
 | `imbl-7` | persistent vector, hash map/set, ordered map/set | `std` |
 | `roaring-0_12` | compressed `u32` and `u64` integer sets | `std` |
 | `int-set` | typed frozen integer profile with fixed Sorted/Dense/Roaring/Chunked candidates | `alloc` |
-| `domain` | value domains, order-preserving word codecs, canonical cuts, and temporal domains (`frost::domain`) | `core` (zero `alloc`); `alloc` and `std` add allocating and standard-library domains |
-| `interval` | value domains with order-preserving encodings; `FrozenIntervalSet`, `FrozenIntervalMap`, `IntervalSet` (`frost::interval`) | `alloc`; `std` adds the `SystemTime` and `Instant` domains |
+| `domain` | Value domains, codecs, cuts, and core region algebra at `frost::domain` and `frost::region` | `core` (zero `alloc`). Allocating features add heap-backed domains and regions. |
+| `interval` | Disjoint interval sets and maps, `Intervals`, cyclic sets, products, and scoped universes. Combine with `int-set` for the integer bridge. | Internal `no_std + alloc`. `std` adds the `SystemTime` and `Instant` domains. |
 | `jiff-0_2` | jiff date, time, timestamp and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`, never enables `jiff/alloc`); targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
 | `time-0_3` | time-crate date, time and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`) |
 | `fixedbitset-0_5` | dense bitsets | `alloc` |

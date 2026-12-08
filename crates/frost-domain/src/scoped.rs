@@ -1,8 +1,15 @@
-//! Runtime scope guards [`Scoped<C, S>`], [`ScopeId`], [`ScopeMismatch`], and
-//! [`OutOfUniverse`].
+//! Runtime scope guards [`Scoped<C, S>`], [`ScopeId`], [`ScopeCarrier`],
+//! [`ScopeMismatch`], and [`OutOfUniverse`].
 //!
 //! Every binary operation on [`Scoped<C, S>`] validates `self.scope == other.scope`
 //! **before** any empty, full, or identity shortcut (`[CTX-KEY]`).
+//!
+//! A scope also fixes the values its regions may hold, through
+//! [`ScopeCarrier`]. An identity tag admits the whole domain. A checked
+//! universe admits only its own set, so [`Scoped::all`] returns that set and
+//! [`Scoped::complement`] returns the universe minus the region. Every
+//! operation of [`Scoped`] that starts from regions inside the carrier
+//! returns a region inside the carrier.
 
 use crate::interval::Interval;
 use crate::region::{BooleanRegion, Convex, Region};
@@ -13,22 +20,82 @@ use core::fmt;
 /// (`[CTX-KEY]`).
 pub trait ScopeId: Clone + Eq {}
 
-impl ScopeId for () {}
-impl ScopeId for u8 {}
-impl ScopeId for u16 {}
-impl ScopeId for u32 {}
-impl ScopeId for u64 {}
-impl ScopeId for u128 {}
-impl ScopeId for usize {}
-impl ScopeId for i8 {}
-impl ScopeId for i16 {}
-impl ScopeId for i32 {}
-impl ScopeId for i64 {}
-impl ScopeId for i128 {}
-impl ScopeId for isize {}
+/// The values a scope admits, as a region of type `C`.
+///
+/// [`Scoped::all`], [`Scoped::is_all`] and [`Scoped::complement`] use the
+/// carrier instead of the whole domain of `C`. An identity tag such as `u8`
+/// or `String` admits every value: its carrier is `C::all()`. A checked
+/// universe admits only the set it holds, so the complement of a region in
+/// that universe is `carrier \ region` and stays inside the universe.
+///
+/// A scope without an implementation for `C` gets no `all`, `is_all` or
+/// `complement` for `C`. No operation then leaves the carrier.
+pub trait ScopeCarrier<C: Region>: ScopeId {
+    /// Every value a region under this scope may hold.
+    fn carrier(&self) -> C;
+
+    /// `true` iff `region` holds every value of the carrier.
+    #[inline]
+    fn covers(&self, region: &C) -> bool {
+        region.is_superset(&self.carrier())
+    }
+
+    /// The values of the carrier that are not in `region`.
+    #[inline]
+    #[must_use]
+    fn complement_within(&self, region: &C) -> C
+    where
+        C: BooleanRegion,
+    {
+        region.complement_in(&self.carrier())
+    }
+}
+
+/// Identity tags: the scope only names the context, and admits every value.
+macro_rules! identity_scopes {
+    ($($scope:ty),* $(,)?) => {$(
+        impl ScopeId for $scope {}
+
+        impl<C: Region> ScopeCarrier<C> for $scope {
+            #[inline]
+            fn carrier(&self) -> C {
+                C::all()
+            }
+
+            #[inline]
+            fn covers(&self, region: &C) -> bool {
+                region.is_all()
+            }
+
+            #[inline]
+            fn complement_within(&self, region: &C) -> C
+            where
+                C: BooleanRegion,
+            {
+                region.complement()
+            }
+        }
+    )*};
+}
+
+identity_scopes!(
+    (),
+    u8,
+    u16,
+    u32,
+    u64,
+    u128,
+    usize,
+    i8,
+    i16,
+    i32,
+    i64,
+    i128,
+    isize
+);
 
 #[cfg(feature = "alloc")]
-impl ScopeId for alloc::string::String {}
+identity_scopes!(alloc::string::String);
 
 /// Error returned when two [`Scoped`] values carry distinct scopes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -97,6 +164,10 @@ pub struct Scoped<C, S> {
 
 impl<C, S> Scoped<C, S> {
     /// Wraps `inner` under `scope`.
+    ///
+    /// This constructor does not check that `inner` lies inside the scope's
+    /// carrier. Use a checked constructor, such as `try_in_universe` in
+    /// `frost-interval`, for a scope that restricts its values.
     #[inline]
     pub const fn new(scope: S, inner: C) -> Self {
         Self { scope, inner }
@@ -164,25 +235,10 @@ impl<C: Region, S: ScopeId> Scoped<C, S> {
         }
     }
 
-    /// Full region tagged with `scope`.
-    #[inline]
-    pub fn all(scope: S) -> Self {
-        Self {
-            scope,
-            inner: C::all(),
-        }
-    }
-
     /// `true` iff the inner region is empty.
     #[inline]
     pub fn is_empty(&self) -> bool {
         self.inner.is_empty()
-    }
-
-    /// `true` iff the inner region covers its entire domain.
-    #[inline]
-    pub fn is_all(&self) -> bool {
-        self.inner.is_all()
     }
 
     /// `true` iff `v` belongs to the inner region.
@@ -232,6 +288,24 @@ impl<C: Region, S: ScopeId> Scoped<C, S> {
     pub fn try_is_disjoint(&self, other: &Self) -> Result<bool, ScopeMismatch<S>> {
         self.check_scope(other)?;
         Ok(self.inner.is_disjoint(&other.inner))
+    }
+}
+
+impl<C: Region, S: ScopeCarrier<C>> Scoped<C, S> {
+    /// The scope's whole carrier, tagged with `scope`: `C::all()` for an
+    /// identity tag, the universe's own set for a checked universe.
+    #[inline]
+    pub fn all(scope: S) -> Self {
+        Self {
+            inner: scope.carrier(),
+            scope,
+        }
+    }
+
+    /// `true` iff the inner region holds every value of the scope's carrier.
+    #[inline]
+    pub fn is_all(&self) -> bool {
+        self.scope.covers(&self.inner)
     }
 }
 
@@ -289,14 +363,20 @@ impl<C: BooleanRegion, S: ScopeId> Scoped<C, S> {
             inner: self.inner.symmetric_difference(&other.inner),
         })
     }
+}
 
-    /// Complement within the same scope.
+impl<C: BooleanRegion, S: ScopeCarrier<C>> Scoped<C, S> {
+    /// Complement within the scope's carrier: `carrier \ inner`.
+    ///
+    /// For an identity tag this is the complement over the whole domain. For
+    /// a checked universe it stays inside the universe, so the result passes
+    /// the same universe check again.
     #[inline]
     #[must_use]
     pub fn complement(&self) -> Self {
         Self {
             scope: self.scope.clone(),
-            inner: self.inner.complement(),
+            inner: self.scope.complement_within(&self.inner),
         }
     }
 }

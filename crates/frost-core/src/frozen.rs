@@ -3,10 +3,10 @@ use core::hash::{Hash, Hasher};
 
 use crate::__private::sealed;
 use crate::read::{
-    Cardinality, ContiguousSlice, DequeRead, ElementType, Elements, Entries, IndexOf,
-    IndexedEntries, Len, LookupRef, LookupValue, MapTypes, OrderedElements, OrderedEntries,
-    PriorityRead, RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements,
-    ValueRef,
+    BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice, DequeRead,
+    ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef, LookupValue, MapTypes,
+    MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead, RangeElements, RangeEntries,
+    SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
 };
 
 /// Backends Frost has audited for use inside [`Frozen<B>`].
@@ -34,7 +34,10 @@ pub trait Eligible: sealed::Eligible {}
 ///
 /// This workspace-convention sealed marker covers [`Frozen<B>`] for every
 /// [`Eligible`] backend and Frost's frozen collection families across Tier 2
-/// engine crates. For supported `frost-collections` facade dependents, it
+/// engine crates. With the `domain` feature it also covers the built-in scope
+/// identity tags (`()`, the integer types and, with `alloc`, `String`), so a
+/// `Scoped` collection can name its scope. For supported `frost-collections`
+/// facade dependents, it
 /// prevents publishing a live concurrent collection or an ordinary mutable
 /// backend in `SnapshotStore`. Freezing is structural: stored values may still
 /// use interior mutability. No `unsafe` code relies on this convention seal for
@@ -45,8 +48,9 @@ pub trait Eligible: sealed::Eligible {}
 )]
 pub trait SnapshotValue: sealed::SnapshotValue {}
 
-/// Reserved for Phase E2: marker for a frozen bimap side safe to publish inside
-/// a `BimapEngine` snapshot.
+/// Marker for a frozen bimap side safe to publish inside a
+/// [`BimapEngine`](crate::bimap::BimapEngine) snapshot.
+/// `BimapEngine<LS, RS>` is a [`SnapshotValue`] when both sides implement it.
 ///
 /// Governed by the same workspace-convention seal as [`SnapshotValue`] (for
 /// supported `frost-collections` facade dependents; no `unsafe` code relies on
@@ -339,6 +343,67 @@ impl<B: RangeEntries<Q>, Q: ?Sized> RangeEntries<Q> for Frozen<B> {
 impl<B: SetContains<Q>, Q: ?Sized> SetContains<Q> for Frozen<B> {
     fn contains(&self, query: &Q) -> bool {
         self.inner.contains(query)
+    }
+}
+
+// Batch reads forward every method, so a backend's own batch dispatch (and
+// its pre-write length check) is kept.
+impl<B: BatchContains<Q>, Q: ?Sized> BatchContains<Q> for Frozen<B> {
+    #[track_caller]
+    fn contains_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        self.inner.contains_ref_batch(queries, out);
+    }
+    fn count_ref_present(&self, queries: &[&Q]) -> usize {
+        self.inner.count_ref_present(queries)
+    }
+    #[track_caller]
+    fn contains_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        self.inner.contains_batch(queries, out);
+    }
+    fn count_present(&self, queries: &[Q]) -> usize
+    where
+        Q: Sized,
+    {
+        self.inner.count_present(queries)
+    }
+}
+
+impl<B: BatchValueRef<Q>, Q: ?Sized> BatchValueRef<Q> for Frozen<B> {
+    #[track_caller]
+    fn get_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [Option<&'a Self::Value>]) {
+        self.inner.get_ref_batch(queries, out);
+    }
+    #[track_caller]
+    fn get_batch<'a>(&'a self, queries: &[Q], out: &mut [Option<&'a Self::Value>])
+    where
+        Q: Sized,
+    {
+        self.inner.get_batch(queries, out);
+    }
+}
+
+impl<B: MultimapSliceRef<Q>, Q: ?Sized> MultimapSliceRef<Q> for Frozen<B> {
+    type Value = B::Value;
+
+    fn get_values(&self, query: &Q) -> &[Self::Value] {
+        self.inner.get_values(query)
+    }
+}
+
+impl<B: BatchMultimapSliceRef<Q>, Q: ?Sized> BatchMultimapSliceRef<Q> for Frozen<B> {
+    #[track_caller]
+    fn get_values_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a [Self::Value]]) {
+        self.inner.get_values_ref_batch(queries, out);
+    }
+    #[track_caller]
+    fn get_values_batch<'a>(&'a self, queries: &[Q], out: &mut [&'a [Self::Value]])
+    where
+        Q: Sized,
+    {
+        self.inner.get_values_batch(queries, out);
     }
 }
 
