@@ -1,0 +1,40 @@
+[package]
+name = "frost-interval-fuzz"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated libFuzzer harnesses and differential oracles for Frost intervals and integer bridge"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+arbitrary = { version = "1.4", features = ["derive"] }
+frost = { package = "frost-collections", path = "../../frost-collections", features = ["arbitrary-1", "int-set", "interval"] }
+libfuzzer-sys = "0.4.13"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lib]
+name = "frost_interval_fuzz"
+path = "src/lib.rs"
+doc = false
+
+[[bin]]
+name = "disjoint_interval_algebra"
+path = "fuzz_targets/disjoint_interval_algebra.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "integer_interval_bridge"
+path = "fuzz_targets/integer_interval_bridge.rs"
+test = false
+doc = false
+bench = false

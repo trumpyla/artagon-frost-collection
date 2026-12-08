@@ -1,6 +1,7 @@
 //! Width-specific native operations. No backend type escapes the public API.
 
 use alloc::vec::Vec;
+use core::iter::FusedIterator;
 use core::ops::ControlFlow;
 
 use super::Operation;
@@ -23,6 +24,9 @@ pub(crate) trait Word: DomainIntWord {
     type RoaringIter<'a>: Iterator<Item = Self> + Clone
     where
         Self: 'a;
+    type RoaringRuns<'a>: Iterator<Item = (u64, u64)> + FusedIterator + Clone
+    where
+        Self: 'a;
 
     fn try_from_u64(value: u64) -> Option<Self>;
     fn from_u64(value: u64) -> Self {
@@ -32,6 +36,7 @@ pub(crate) trait Word: DomainIntWord {
     fn roaring_from_ascending(codes: impl Iterator<Item = Self>) -> Self::Roaring;
     fn roaring_from_dense(base: u64, words: &[u64]) -> Self::Roaring;
     fn roaring_iter(value: &Self::Roaring) -> Self::RoaringIter<'_>;
+    fn roaring_runs(value: &Self::Roaring) -> Self::RoaringRuns<'_>;
     fn roaring_visit_runs(value: &Self::Roaring, visit: impl FnMut(u64, u64));
     fn roaring_try_visit_runs<B>(
         value: &Self::Roaring,
@@ -51,10 +56,11 @@ pub(crate) trait Word: DomainIntWord {
 }
 
 macro_rules! word {
-    ($word:ty, $backend:ty, $iterator:ty, $dense:ident, $runs:ident, $try_runs:ident, $estimate:ident) => {
+    ($word:ty, $backend:ty, $iterator:ty, $run_iter:ty, $runs_new:ident, $dense:ident, $runs:ident, $try_runs:ident, $estimate:ident) => {
         impl Word for $word {
             type Roaring = $backend;
             type RoaringIter<'a> = $iterator;
+            type RoaringRuns<'a> = $run_iter;
 
             fn try_from_u64(value: u64) -> Option<Self> {
                 Self::try_from(value).ok()
@@ -111,6 +117,9 @@ macro_rules! word {
             }
             fn roaring_iter(value: &Self::Roaring) -> Self::RoaringIter<'_> {
                 value.iter()
+            }
+            fn roaring_runs(value: &Self::Roaring) -> Self::RoaringRuns<'_> {
+                $runs_new(value)
             }
             fn roaring_visit_runs(value: &Self::Roaring, visit: impl FnMut(u64, u64)) {
                 $runs(value, visit);
@@ -173,6 +182,8 @@ word!(
     u32,
     roaring::RoaringBitmap,
     roaring::bitmap::Iter<'a>,
+    RoaringRuns32<'a>,
+    roaring_runs32,
     dense32,
     runs32,
     try_runs32,
@@ -182,11 +193,68 @@ word!(
     u64,
     roaring::RoaringTreemap,
     roaring::treemap::Iter<'a>,
+    RoaringRuns64<'a>,
+    roaring_runs64,
     dense64,
     runs64,
     try_runs64,
     estimate64
 );
+
+#[derive(Clone)]
+pub(crate) struct RoaringRuns32<'a> {
+    iter: roaring::bitmap::Iter<'a>,
+}
+
+impl Iterator for RoaringRuns32<'_> {
+    type Item = (u64, u64);
+
+    fn next(&mut self) -> Option<(u64, u64)> {
+        let run = self.iter.next_range()?;
+        Some((u64::from(*run.start()), u64::from(*run.end())))
+    }
+}
+
+impl FusedIterator for RoaringRuns32<'_> {}
+
+fn roaring_runs32(value: &roaring::RoaringBitmap) -> RoaringRuns32<'_> {
+    RoaringRuns32 { iter: value.iter() }
+}
+
+#[derive(Clone)]
+pub(crate) struct RoaringRuns64<'a> {
+    bitmaps: roaring::treemap::BitmapIter<'a>,
+    current: Option<(u64, roaring::bitmap::Iter<'a>)>,
+}
+
+impl Iterator for RoaringRuns64<'_> {
+    type Item = (u64, u64);
+
+    fn next(&mut self) -> Option<(u64, u64)> {
+        loop {
+            if let Some((base, iter)) = &mut self.current {
+                if let Some(run) = iter.next_range() {
+                    return Some((
+                        *base | u64::from(*run.start()),
+                        *base | u64::from(*run.end()),
+                    ));
+                }
+                self.current = None;
+            }
+            let (prefix, bitmap) = self.bitmaps.next()?;
+            self.current = Some((u64::from(prefix) << 32, bitmap.iter()));
+        }
+    }
+}
+
+impl FusedIterator for RoaringRuns64<'_> {}
+
+fn roaring_runs64(value: &roaring::RoaringTreemap) -> RoaringRuns64<'_> {
+    RoaringRuns64 {
+        bitmaps: value.bitmaps(),
+        current: None,
+    }
+}
 
 fn runs32(value: &roaring::RoaringBitmap, mut visit: impl FnMut(u64, u64)) {
     let mut iter = value.iter();

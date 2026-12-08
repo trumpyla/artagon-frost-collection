@@ -530,9 +530,11 @@ impl<W: Word> Chunked<W> {
                         let mut pending = word;
                         while pending != 0 {
                             let start = pending.trailing_zeros();
-                            let count = (pending >> start).trailing_ones();
-                            visit(base + u64::from(start), base + u64::from(start + count - 1))?;
-                            pending &= !((u64::MAX >> (64 - count)) << start);
+                            let run_len = (pending >> start).trailing_ones();
+                            let lo = base + u64::from(start);
+                            let hi = lo + (u64::from(run_len) - 1);
+                            visit(lo, hi)?;
+                            pending &= !((u64::MAX >> (64 - run_len)) << start);
                         }
                     }
                 }
@@ -587,6 +589,14 @@ impl<W: Word> Chunked<W> {
             set: self,
             chunk: 0,
             cursor: Cursor::Start,
+        }
+    }
+
+    pub(crate) fn runs(&self) -> ChunkedRunIter<'_, W> {
+        ChunkedRunIter {
+            set: self,
+            chunk: 0,
+            cursor: RunCursor::Start,
         }
     }
 
@@ -893,6 +903,97 @@ impl<W: Word> Iterator for ChunkedIter<'_, W> {
 }
 
 impl<W: Word> FusedIterator for ChunkedIter<'_, W> {}
+
+#[derive(Clone, Copy)]
+enum RunCursor {
+    Start,
+    Array(usize),
+    Bitmap {
+        index: usize,
+        current_base: u64,
+        pending: u64,
+    },
+    DoneChunk,
+}
+
+#[derive(Clone)]
+pub(crate) struct ChunkedRunIter<'a, W: Word> {
+    set: &'a Chunked<W>,
+    chunk: usize,
+    cursor: RunCursor,
+}
+
+impl<W: Word> Iterator for ChunkedRunIter<'_, W> {
+    type Item = (u64, u64);
+
+    fn next(&mut self) -> Option<(u64, u64)> {
+        loop {
+            let container = self.set.chunks.get(self.chunk)?;
+            let high = self.set.keys[self.chunk] << LOW_BITS;
+            match (&mut self.cursor, &**container) {
+                (RunCursor::Start, Container::Array(_)) => {
+                    self.cursor = RunCursor::Array(0);
+                    continue;
+                }
+                (RunCursor::Start, Container::Bitmap(..)) => {
+                    self.cursor = RunCursor::Bitmap {
+                        index: 0,
+                        current_base: high,
+                        pending: 0,
+                    };
+                    continue;
+                }
+                (RunCursor::Start, Container::Full) => {
+                    self.cursor = RunCursor::DoneChunk;
+                    return Some((high, high | u64::from(u16::MAX)));
+                }
+                (RunCursor::Array(index), Container::Array(lows)) => {
+                    if let Some(&first_low) = lows.get(*index) {
+                        *index += 1;
+                        let mut last_low = first_low;
+                        while *index < lows.len() && last_low.checked_add(1) == Some(lows[*index]) {
+                            last_low = lows[*index];
+                            *index += 1;
+                        }
+                        return Some((high | u64::from(first_low), high | u64::from(last_low)));
+                    }
+                }
+                (
+                    RunCursor::Bitmap {
+                        index,
+                        current_base,
+                        pending,
+                    },
+                    Container::Bitmap(words, _),
+                ) => loop {
+                    if *pending != 0 {
+                        let start = pending.trailing_zeros();
+                        let run_len = (*pending >> start).trailing_ones();
+                        let lo = *current_base + u64::from(start);
+                        let hi = lo + (u64::from(run_len) - 1);
+                        let mask = (u64::MAX >> (64 - run_len)) << start;
+                        *pending &= !mask;
+                        return Some((lo, hi));
+                    }
+                    match words.get(*index) {
+                        Some(&word) => {
+                            *current_base = high | ((*index as u64) * 64);
+                            *index += 1;
+                            *pending = word;
+                        }
+                        None => break,
+                    }
+                },
+                (RunCursor::DoneChunk, Container::Full) => {}
+                _ => unreachable!("run cursor matches its container"),
+            }
+            self.chunk += 1;
+            self.cursor = RunCursor::Start;
+        }
+    }
+}
+
+impl<W: Word> FusedIterator for ChunkedRunIter<'_, W> {}
 
 #[cfg(test)]
 mod tests {

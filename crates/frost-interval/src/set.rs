@@ -191,7 +191,7 @@ impl<V: IntervalKey> FrozenIntervalSet<V> {
         self.raw.bounds.heap_bytes()
     }
 
-    fn cuts(&self) -> impl Iterator<Item = Cut<V>> + '_ {
+    pub(crate) fn cuts(&self) -> impl Iterator<Item = Cut<V>> + '_ {
         (0..self.raw.bounds.len()).map(|i| boundary_to_cut::<V>(self.raw.bounds.get(i)))
     }
 
@@ -238,7 +238,7 @@ impl<V: CoveredDomain + WordCodec> FrozenIntervalSet<V> {
 impl<V: DiscreteDomain + BoundedDomain + WordCodec> FrozenIntervalSet<V> {
     /// Intervals as `(first member, end)`. `end` is the first value above the
     /// interval, or `None` when the interval reaches the end of the domain.
-    fn spans(&self) -> impl Iterator<Item = (V, Option<V>)> + '_ {
+    pub(crate) fn spans(&self) -> impl Iterator<Item = (V, Option<V>)> + '_ {
         let mut cuts = self.cuts();
         let mut start = self.raw.starts_inside.then(V::least);
         core::iter::from_fn(move || {

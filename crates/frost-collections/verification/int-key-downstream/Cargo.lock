@@ -29,6 +29,7 @@ dependencies = [
  "frost-core",
  "frost-domain",
  "frost-integer",
+ "frost-interval",
 ]
 
 [[package]]
@@ -60,6 +61,15 @@ dependencies = [
  "frost-core",
  "frost-domain",
  "roaring",
+]
+
+[[package]]
+name = "frost-interval"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
+ "frost-domain",
+ "frost-integer",
 ]
 
 [[package]]

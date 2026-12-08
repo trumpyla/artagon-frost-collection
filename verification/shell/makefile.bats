@@ -189,6 +189,16 @@ if [[ $1 == tree ]]; then
         printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
         printf '1frost-interval v0.4.0 (/work/interval) []\n'
         ;;
+      int-set,interval)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,int-set,interval]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [int-set]\n'
+        printf '2roaring v0.12.0 []\n'
+        printf '3fearless_simd v1.2.0 [libm]\n'
+        printf '4libm v0.2.16 [arch,default]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [int-set]\n'
+        ;;
       jiff-0_2)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
         printf '1frost-core v0.4.0 (/work/core) [domain]\n'
@@ -631,12 +641,13 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 23 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 24 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <metadata> <--format-version> <1> <--no-deps> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked>'$'\n'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <int-set,interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
@@ -658,7 +669,7 @@ SEEDS
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 23 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 24 ]
   tree_lines=0
   while IFS= read -r call_line; do
     if [[ $call_line == *'<tree>'* ]]; then
@@ -666,7 +677,7 @@ SEEDS
       tree_lines=$((tree_lines + 1))
     fi
   done <"$FROST_TEST_LOG"
-  [ "$tree_lines" -eq 22 ]
+  [ "$tree_lines" -eq 23 ]
   FROST_TEST_TREE_INJECT_PROFILE=all \
     FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation

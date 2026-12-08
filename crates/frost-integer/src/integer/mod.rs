@@ -67,3 +67,4 @@ pub use policy::{
 };
 pub use profile::Encoded;
 pub use set::{EncodedValues, FrozenIntSet, IntSetIter};
+pub(crate) use storage::StorageRuns;

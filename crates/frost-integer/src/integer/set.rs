@@ -8,7 +8,7 @@ use core::iter::FusedIterator;
 use core::marker::PhantomData;
 
 use super::dense::dense_bytes;
-use super::storage::{Operation, Storage, Word, Words};
+use super::storage::{Operation, Storage, StorageRuns, Word, Words};
 use super::{
     IntKey, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
 };
@@ -324,6 +324,10 @@ impl<K: IntKey> FrozenIntSet<K> {
         EncodedValues {
             words: self.storage.iter(),
         }
+    }
+
+    pub(crate) fn word_runs(&self) -> StorageRuns<'_, K::Word> {
+        self.storage.runs()
     }
 
     /// Scan encoded members to explain their distribution, without decoding keys.

@@ -156,13 +156,24 @@ impl<W: Word> Dense<W> {
             let mut pending = word;
             while pending != 0 {
                 let start = pending.trailing_zeros();
-                let count = (pending >> start).trailing_ones();
-                visit(base + u64::from(start), base + u64::from(start + count - 1))?;
-                let mask = (u64::MAX >> (64 - count)) << start;
+                let run_len = (pending >> start).trailing_ones();
+                let lo = base + u64::from(start);
+                let hi = lo + (u64::from(run_len) - 1);
+                visit(lo, hi)?;
+                let mask = (u64::MAX >> (64 - run_len)) << start;
                 pending &= !mask;
             }
         }
         ControlFlow::Continue(())
+    }
+
+    pub(crate) fn runs(&self) -> DenseRunIter<'_, W> {
+        DenseRunIter {
+            dense: self,
+            index: 0,
+            current_base: self.base,
+            pending: 0,
+        }
     }
 
     pub(crate) fn partition_count(&self) -> u64 {
@@ -520,6 +531,38 @@ impl<W: Word> Iterator for DenseIter<'_, W> {
 }
 
 impl<W: Word> FusedIterator for DenseIter<'_, W> {}
+
+#[derive(Clone)]
+pub(crate) struct DenseRunIter<'a, W: Word> {
+    dense: &'a Dense<W>,
+    index: usize,
+    current_base: u64,
+    pending: u64,
+}
+
+impl<W: Word> Iterator for DenseRunIter<'_, W> {
+    type Item = (u64, u64);
+
+    fn next(&mut self) -> Option<(u64, u64)> {
+        loop {
+            if self.pending != 0 {
+                let start = self.pending.trailing_zeros();
+                let run_len = (self.pending >> start).trailing_ones();
+                let lo = self.current_base + u64::from(start);
+                let hi = lo + (u64::from(run_len) - 1);
+                let mask = (u64::MAX >> (64 - run_len)) << start;
+                self.pending &= !mask;
+                return Some((lo, hi));
+            }
+            let word = *self.dense.words.get(self.index)?;
+            self.current_base = self.dense.base + (self.index as u64) * 64;
+            self.index += 1;
+            self.pending = word;
+        }
+    }
+}
+
+impl<W: Word> FusedIterator for DenseRunIter<'_, W> {}
 
 #[cfg(test)]
 mod tests {
