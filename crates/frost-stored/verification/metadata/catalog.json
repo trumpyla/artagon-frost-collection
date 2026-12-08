@@ -13,8 +13,8 @@
         "FrozenBimap::try_union_owned",
         "FrozenBimap::left_set",
         "FrozenBimap::right_set",
-        "FrozenBimap::get_left",
-        "FrozenBimap::get_right",
+        "FrozenBimap::get_by_left",
+        "FrozenBimap::get_by_right",
         "FrozenBimap::iter",
         "FrozenBimap::eq",
         "FrozenBimap::hash",
@@ -26,7 +26,7 @@
         "MutableHashBimap::remove_right",
         "MutableOrderedBimap::freeze",
         "MutableHashBimap::freeze",
-        "FrozenBimap::thaw",
+        "BimapThaw::thaw",
         "SnapshotValue"
       ]
     },
@@ -5301,6 +5301,58 @@
       "scenario": "scaffold: mutable ordered set multimap mutation matches the model",
       "seed": "unreviewed",
       "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-009",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:frozen_bimap_alias_names_the_engine_over_profile_sides",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "profile",
+        "ordered"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "TypeId identity with BimapEngine over OrderedBimapSide, fixed lookups, set view contents and round-trip equality",
+      "scenario": "Resolve FrozenBimap<L, R> and FrozenBimap<L, R, Stored, Stored> to the engine, query the borrowed right set, inverse, and thaw through From then freeze back to an equal bimap.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-010",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:hash_sides::hashed_profile_alias_names_the_hashed_side",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "profile",
+        "hash"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "TypeId identity with BimapEngine over HashedBimapSide, fixed set view contents and round-trip equality",
+      "scenario": "Resolve FrozenBimap<L, R, Hashed, Stored> to the engine, traverse the hashed left set in pair order, and thaw a hashed bimap through From then freeze back to an equal bimap.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "unreviewed"
     }

@@ -6,13 +6,20 @@ use core::hash::{BuildHasher, Hash};
 use std::hash::RandomState;
 
 use frost_core::__private::sealed;
+use frost_core::bimap::{
+    BimapSet, BimapSideBuild, BimapSideBuildUnion, BimapSideInspect, BorrowedBimapSide,
+    EncodedSetSide, RefValueBimapSide, SidePlanError,
+};
 use frost_core::{SnapshotBimapSide, SnapshotValue};
 
-use super::side::{
-    BimapSideBuild, BimapSideBuildUnion, BimapSideInspect, BorrowedBimapSide, SidePlanError,
-};
-
-/// Frozen hash bimap endpoints. The index stores pair IDs and each key is owned once.
+/// Hash side of a frozen bimap: the `Hashed<S>` bimap side profile.
+///
+/// Each key is stored once, in pair order. An open-addressing index of pair
+/// numbers and cached hashes serves borrowed lookups. The hasher is shared
+/// through an [`Arc`], so a union keeps the hasher of its left operand. The
+/// side has no public constructor; build it through
+/// [`FrozenBimap`](crate::profile::FrozenBimap) or
+/// [`MutableHashBimap::freeze`](super::MutableHashBimap::freeze).
 #[derive(Debug)]
 pub struct HashedBimapSide<K, S = RandomState> {
     items: Box<[K]>,
@@ -57,6 +64,7 @@ impl Slot {
     };
 }
 
+/// Planned hash index of a [`HashedBimapSide`].
 #[derive(Debug)]
 pub struct HashPlan<S> {
     slots: Box<[Slot]>,
@@ -69,20 +77,33 @@ impl<K, S> sealed::SnapshotValue for HashedBimapSide<K, S> {}
 impl<K, S> SnapshotValue for HashedBimapSide<K, S> {}
 
 impl<K, S> sealed::BimapSideInspect for HashedBimapSide<K, S> {}
-
 impl<K, S> BimapSideInspect for HashedBimapSide<K, S> {
     type Key = K;
 
-    fn len(&self) -> usize {
+    #[inline]
+    fn side_len(&self) -> usize {
         self.items.len()
     }
+}
 
-    fn key(&self, pair: usize) -> &K {
+impl<K, S> sealed::RefValueBimapSide for HashedBimapSide<K, S> {}
+impl<K, S> RefValueBimapSide for HashedBimapSide<K, S> {
+    #[inline]
+    fn key_at(&self, pair: usize) -> &K {
         &self.items[pair]
     }
+}
 
-    fn traversal_id(&self, index: usize) -> usize {
-        index
+impl<K, S> sealed::EncodedSetSide for HashedBimapSide<K, S> {}
+impl<K, S> EncodedSetSide for HashedBimapSide<K, S> {
+    type Set<'a>
+        = BimapSet<'a, Self>
+    where
+        Self: 'a;
+
+    #[inline]
+    fn key_set(&self) -> BimapSet<'_, Self> {
+        frost_core::bimap::__private::key_set(self)
     }
 }
 
@@ -90,11 +111,10 @@ impl<K: Borrow<Q>, Q: Eq + Hash + ?Sized, S: BuildHasher> sealed::BorrowedBimapS
     for HashedBimapSide<K, S>
 {
 }
-
 impl<K: Borrow<Q>, Q: Eq + Hash + ?Sized, S: BuildHasher> BorrowedBimapSide<Q>
     for HashedBimapSide<K, S>
 {
-    fn find(&self, query: &Q) -> Option<usize> {
+    fn pair_of(&self, query: &Q) -> Option<usize> {
         if self.slots.is_empty() {
             return None;
         }
@@ -106,7 +126,6 @@ impl<K: Borrow<Q>, Q: Eq + Hash + ?Sized, S: BuildHasher> BorrowedBimapSide<Q>
 }
 
 impl<K: Eq + Hash, S: BuildHasher> sealed::BimapSideBuild<K> for HashedBimapSide<K, S> {}
-
 impl<K: Eq + Hash, S: BuildHasher> BimapSideBuild<K> for HashedBimapSide<K, S> {
     type Config = Arc<S>;
     type Plan = HashPlan<S>;
@@ -125,7 +144,6 @@ impl<K: Eq + Hash, S: BuildHasher> BimapSideBuild<K> for HashedBimapSide<K, S> {
 }
 
 impl<K: Eq + Hash, S: BuildHasher> sealed::BimapSideBuildUnion<K> for HashedBimapSide<K, S> {}
-
 impl<K: Eq + Hash, S: BuildHasher> BimapSideBuildUnion<K> for HashedBimapSide<K, S> {
     fn plan_union(&self, items: &[&K]) -> Result<Self::Plan, SidePlanError> {
         plan(Arc::clone(&self.hasher), items, |&key| key)
@@ -148,7 +166,7 @@ fn plan<T, K: Eq + Hash, S: BuildHasher>(
         let index = probe(&slots, hash, |first| key(&items[first]) == value);
         let first = slots[index].pair;
         if first != Slot::EMPTY.pair {
-            return Err(SidePlanError::Duplicate(first, second));
+            return Err(SidePlanError::Duplicate { first, second });
         }
         slots[index] = Slot { hash, pair: second };
     }

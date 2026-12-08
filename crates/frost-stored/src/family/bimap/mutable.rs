@@ -4,10 +4,11 @@ use core::borrow::Borrow;
 
 use frost_core::__private::rejected;
 use frost_core::Rejected;
+use frost_core::bimap::{BimapEngine, BimapError};
 
-use super::{BimapConflict, FrozenBimap, OrderedBimapSide};
+use super::{BimapThaw, OrderedBimapSide};
 
-type InsertError<L, R> = Rejected<(L, R), BimapConflict>;
+type InsertError<L, R> = Rejected<(L, R), BimapError>;
 
 /// Mutable bimap with ordered endpoint indexes.
 ///
@@ -47,7 +48,7 @@ impl<L, R> MutableOrderedBimap<L, R> {
     }
 
     /// Borrow the right endpoint for a left key.
-    pub fn get_right<Q: Ord + ?Sized>(&self, left: &Q) -> Option<&R>
+    pub fn get_by_left<Q: Ord + ?Sized>(&self, left: &Q) -> Option<&R>
     where
         L: Borrow<Q>,
     {
@@ -57,7 +58,7 @@ impl<L, R> MutableOrderedBimap<L, R> {
     }
 
     /// Borrow the left endpoint for a right key.
-    pub fn get_left<Q: Ord + ?Sized>(&self, right: &Q) -> Option<&L>
+    pub fn get_by_right<Q: Ord + ?Sized>(&self, right: &Q) -> Option<&L>
     where
         R: Borrow<Q>,
     {
@@ -85,9 +86,9 @@ impl<L, R> MutableOrderedBimap<L, R> {
     }
 
     /// Freeze both indexes without comparing or cloning endpoints.
-    pub fn freeze(self) -> FrozenBimap<OrderedBimapSide<L>, OrderedBimapSide<R>> {
+    pub fn freeze(self) -> BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>> {
         let (left, right) = self.pairs.into_iter().unzip();
-        FrozenBimap::from_sides(
+        frost_core::bimap::__private::from_sides(
             OrderedBimapSide::from_parts(left, boxed_ranks(self.left)),
             OrderedBimapSide::from_parts(right, boxed_ranks(self.right)),
         )
@@ -138,17 +139,20 @@ impl<L: Ord, R: Ord> MutableOrderedBimap<L, R> {
         let left_rank = self.left_rank(&left);
         let right_rank = self.right_rank(&right);
         let pair = self.len();
-        if let Some(error) = BimapConflict::from_witnesses(
+        if let Some(error) = BimapError::from_witnesses(
             left_rank.ok().map(|rank| (self.left[rank], pair)),
             right_rank.ok().map(|rank| (self.right[rank], pair)),
         ) {
             return Err(rejected((left, right), error));
         }
-        if self.pairs.try_reserve(1).is_err()
-            || self.left.try_reserve(1).is_err()
-            || self.right.try_reserve(1).is_err()
-        {
-            return Err(rejected((left, right), BimapConflict::CapacityExceeded));
+        if self.pairs.try_reserve(1).is_err() {
+            return Err(rejected((left, right), BimapError::Capacity));
+        }
+        if self.left.try_reserve(1).is_err() {
+            return Err(rejected((left, right), BimapError::LeftCapacity));
+        }
+        if self.right.try_reserve(1).is_err() {
+            return Err(rejected((left, right), BimapError::RightCapacity));
         }
         self.left
             .insert(left_rank.expect_err("left endpoint is vacant"), pair);
@@ -159,11 +163,21 @@ impl<L: Ord, R: Ord> MutableOrderedBimap<L, R> {
     }
 }
 
-impl<L, R> FrozenBimap<OrderedBimapSide<L>, OrderedBimapSide<R>> {
-    /// Restore the mutable ordered map without comparing or cloning endpoints.
-    pub fn thaw(self) -> MutableOrderedBimap<L, R> {
-        let (left, right) = self.into_sides();
+impl<L, R> BimapThaw for BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>> {
+    type Mutable = MutableOrderedBimap<L, R>;
+
+    /// Restore the mutable ordered bimap without comparing or cloning keys.
+    fn thaw(self) -> MutableOrderedBimap<L, R> {
+        let (left, right) = frost_core::bimap::__private::into_sides(self);
         MutableOrderedBimap::from_sides(left, right)
+    }
+}
+
+impl<L, R> From<BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>>>
+    for MutableOrderedBimap<L, R>
+{
+    fn from(frozen: BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>>) -> Self {
+        frozen.thaw()
     }
 }
 
@@ -199,8 +213,9 @@ mod hash {
     use std::hash::RandomState;
 
     use frost_core::__private::rejected;
+    use frost_core::bimap::{BimapEngine, BimapError, SidePlanError};
 
-    use super::{BimapConflict, FrozenBimap, InsertError};
+    use super::{BimapThaw, InsertError};
     use crate::family::bimap::hashed::{HashedBimapSide, Slot, empty_slots, probe};
 
     /// Mutable bimap with independently configured hash indexes.
@@ -251,19 +266,21 @@ mod hash {
         }
 
         /// Freeze both indexes without hashing or cloning endpoints.
-        pub fn freeze(self) -> FrozenBimap<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>> {
+        pub fn freeze(self) -> BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>> {
             let (left, right) = self.pairs.into_iter().unzip();
-            FrozenBimap::from_sides(
+            frost_core::bimap::__private::from_sides(
                 HashedBimapSide::from_parts(left, self.left, self.left_hasher),
                 HashedBimapSide::from_parts(right, self.right, self.right_hasher),
             )
         }
     }
 
-    impl<L, R, SL, SR> FrozenBimap<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>> {
-        /// Restore the mutable hash map without hashing or cloning endpoints.
-        pub fn thaw(self) -> MutableHashBimap<L, R, SL, SR> {
-            let (left, right) = self.into_sides();
+    impl<L, R, SL, SR> BimapThaw for BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>> {
+        type Mutable = MutableHashBimap<L, R, SL, SR>;
+
+        /// Restore the mutable hash bimap without hashing or cloning keys.
+        fn thaw(self) -> MutableHashBimap<L, R, SL, SR> {
+            let (left, right) = frost_core::bimap::__private::into_sides(self);
             let (left_keys, left, left_hasher) = left.into_parts();
             let (right_keys, right, right_hasher) = right.into_parts();
             MutableHashBimap {
@@ -276,9 +293,17 @@ mod hash {
         }
     }
 
+    impl<L, R, SL, SR> From<BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>>>
+        for MutableHashBimap<L, R, SL, SR>
+    {
+        fn from(frozen: BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>>) -> Self {
+            frozen.thaw()
+        }
+    }
+
     impl<L, R, SL: BuildHasher, SR: BuildHasher> MutableHashBimap<L, R, SL, SR> {
         /// Borrow the right endpoint for a left key.
-        pub fn get_right<Q: Eq + Hash + ?Sized>(&self, left: &Q) -> Option<&R>
+        pub fn get_by_left<Q: Eq + Hash + ?Sized>(&self, left: &Q) -> Option<&R>
         where
             L: Borrow<Q>,
         {
@@ -286,7 +311,7 @@ mod hash {
         }
 
         /// Borrow the left endpoint for a right key.
-        pub fn get_left<Q: Eq + Hash + ?Sized>(&self, right: &Q) -> Option<&L>
+        pub fn get_by_right<Q: Eq + Hash + ?Sized>(&self, right: &Q) -> Option<&L>
         where
             R: Borrow<Q>,
         {
@@ -323,17 +348,20 @@ mod hash {
             let left_hash = self.left_hasher.hash_one(&left);
             let right_hash = self.right_hasher.hash_one(&right);
             let pair = self.len();
-            if let Some(error) = BimapConflict::from_witnesses(
+            if let Some(error) = BimapError::from_witnesses(
                 find(&self.left, left_hash, |id| self.pairs[id].0 == left).map(|id| (id, pair)),
                 find(&self.right, right_hash, |id| self.pairs[id].1 == right).map(|id| (id, pair)),
             ) {
                 return Err(rejected((left, right), error));
             }
-            if self.pairs.try_reserve(1).is_err()
-                || prepare(&mut self.left, pair).is_err()
-                || prepare(&mut self.right, pair).is_err()
-            {
-                return Err(rejected((left, right), BimapConflict::CapacityExceeded));
+            if self.pairs.try_reserve(1).is_err() {
+                return Err(rejected((left, right), BimapError::Capacity));
+            }
+            if prepare(&mut self.left, pair).is_err() {
+                return Err(rejected((left, right), BimapError::LeftCapacity));
+            }
+            if prepare(&mut self.right, pair).is_err() {
+                return Err(rejected((left, right), BimapError::RightCapacity));
             }
             put(
                 &mut self.left,
@@ -411,9 +439,9 @@ mod hash {
         (slot.pair != Slot::EMPTY.pair).then_some(slot.pair)
     }
 
-    fn prepare(slots: &mut Vec<Slot>, len: usize) -> Result<(), BimapConflict> {
+    fn prepare(slots: &mut Vec<Slot>, len: usize) -> Result<(), SidePlanError> {
         if len >= slots.len() / 2 {
-            let mut grown = empty_slots(len + 1).map_err(|_| BimapConflict::CapacityExceeded)?;
+            let mut grown = empty_slots(len + 1)?;
             for &slot in slots.iter().filter(|slot| slot.pair != Slot::EMPTY.pair) {
                 put(&mut grown, slot);
             }

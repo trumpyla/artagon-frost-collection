@@ -1634,6 +1634,28 @@
       "target": "tests/profile_protocols.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-011",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::union_keeps_left_keys_and_returns_both_inputs_on_conflict",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Union two test-side bimaps sharing an equal pair, then reject a crossed pair with a BothConflict witness and both inputs returned intact.",
+      "seed": "unreviewed",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
     }
   ]
 }

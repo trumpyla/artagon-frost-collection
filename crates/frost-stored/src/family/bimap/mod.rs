@@ -1,15 +1,38 @@
-//! Stored bidirectional maps. Each endpoint owns one key per pair.
+//! Stored bimap sides and mutable bimaps.
+//!
+//! A frozen bimap is the shared engine
+//! [`BimapEngine<LS, RS>`](frost_core::bimap::BimapEngine) over two sides
+//! chosen independently: [`OrderedBimapSide`] (profile `Stored`) and
+//! `HashedBimapSide` (profile `Hashed<S>`, `std`). Name it through the family
+//! alias [`FrozenBimap<L, R, PL, PR>`](crate::profile::FrozenBimap). Each side
+//! stores each key once.
+//!
+//! The mutable counterparts are concrete: [`MutableOrderedBimap`] and
+//! `MutableHashBimap` (`std`). `freeze` and [`BimapThaw::thaw`] move keys
+//! between the two forms without comparing, hashing, or cloning them.
+//!
+//! ```
+//! # extern crate frost_stored as frost;
+//! use frost::family::bimap::{BimapThaw, MutableOrderedBimap};
+//! use frost::profile::FrozenBimap;
+//!
+//! let bimap = FrozenBimap::<&str, u32>::try_from_pairs(vec![("b", 2), ("a", 1)]).unwrap();
+//! assert_eq!(bimap.get_by_left("a"), Some(&1));
+//! assert_eq!(bimap.get_by_right(&2), Some(&"b"));
+//! assert_eq!(bimap.left_set().iter().copied().collect::<Vec<_>>(), ["a", "b"]);
+//!
+//! let mut mutable: MutableOrderedBimap<&str, u32> = bimap.thaw();
+//! mutable.try_insert("c", 3).unwrap();
+//! assert!(mutable.try_insert("d", 3).is_err());
+//! assert_eq!(mutable.freeze().len(), 3);
+//! ```
 
-use core::fmt;
-
-mod frozen;
 #[cfg(feature = "std")]
 mod hashed;
 mod mutable;
 mod ordered;
-mod side;
 
-pub use frozen::{BimapSet, FrozenBimap};
+pub use frost_core::bimap::{BimapEngine, BimapError, BimapSet, Pairs};
 #[cfg(feature = "std")]
 pub use hashed::HashedBimapSide;
 #[cfg(feature = "std")]
@@ -17,64 +40,17 @@ pub use mutable::MutableHashBimap;
 pub use mutable::MutableOrderedBimap;
 pub use ordered::OrderedBimapSide;
 
-/// Why a bimap constructor, insertion, or union was refused.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum BimapConflict {
-    /// Two pairs have equivalent left endpoints.
-    LeftConflict {
-        /// Index of the first pair.
-        first: usize,
-        /// Index of the second pair.
-        second: usize,
-    },
-    /// Two pairs have equivalent right endpoints.
-    RightConflict {
-        /// Index of the first pair.
-        first: usize,
-        /// Index of the second pair.
-        second: usize,
-    },
-    /// Both endpoints conflict. An exact duplicate is included in strict builds.
-    BothConflict {
-        /// The two indices witnessing the left conflict.
-        left: (usize, usize),
-        /// The two indices witnessing the right conflict.
-        right: (usize, usize),
-    },
-    /// An endpoint index could not reserve capacity.
-    CapacityExceeded,
-}
+/// Conversion of a frozen stored bimap into its mutable counterpart.
+///
+/// Implemented for `BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>>`
+/// (to [`MutableOrderedBimap`]) and, with `std`,
+/// `BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>>` (to
+/// `MutableHashBimap`). Mixed-side bimaps have no mutable counterpart.
+pub trait BimapThaw {
+    /// The mutable bimap this frozen bimap thaws into.
+    type Mutable;
 
-impl BimapConflict {
-    fn from_witnesses(left: Option<(usize, usize)>, right: Option<(usize, usize)>) -> Option<Self> {
-        match (left, right) {
-            (Some(left), Some(right)) => Some(Self::BothConflict { left, right }),
-            (Some((first, second)), None) => Some(Self::LeftConflict { first, second }),
-            (None, Some((first, second))) => Some(Self::RightConflict { first, second }),
-            (None, None) => None,
-        }
-    }
+    /// Move the keys and both indexes into the mutable bimap without
+    /// comparing, hashing, or cloning keys.
+    fn thaw(self) -> Self::Mutable;
 }
-
-impl fmt::Display for BimapConflict {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LeftConflict { first, second } => {
-                write!(f, "pairs {first} and {second} share a left endpoint")
-            }
-            Self::RightConflict { first, second } => {
-                write!(f, "pairs {first} and {second} share a right endpoint")
-            }
-            Self::BothConflict { left, right } => {
-                write!(
-                    f,
-                    "left endpoints conflict at {left:?}, right endpoints at {right:?}"
-                )
-            }
-            Self::CapacityExceeded => f.write_str("bimap index capacity exceeded"),
-        }
-    }
-}
-
-impl core::error::Error for BimapConflict {}

@@ -18,8 +18,11 @@
 //! conflict returns every input pair intact.
 
 use core::fmt;
+use core::hash::{Hash, Hasher};
+use core::iter::FusedIterator;
 
 use crate::__private::sealed;
+use crate::read::{Len, SetContains};
 
 /// Shared view of a bimap side: its key type and its number of keys.
 pub trait BimapSideInspect: sealed::BimapSideInspect {
@@ -42,7 +45,26 @@ pub trait RefValueBimapSide: BimapSideInspect + sealed::RefValueBimapSide {
     /// # Panics
     /// May panic when `pair >= self.side_len()`.
     fn key_at(&self, pair: usize) -> &Self::Key;
+
+    /// Pair at position `index` of this side's native traversal order.
+    ///
+    /// The default order is pair order. An ordered side returns its pairs in
+    /// ascending key order and implements [`SortedBimapSide`].
+    ///
+    /// # Panics
+    /// May panic when `index >= self.side_len()`.
+    #[inline]
+    fn pair_in_order(&self, index: usize) -> usize {
+        index
+    }
 }
+
+/// Side whose native traversal ([`RefValueBimapSide::pair_in_order`]) visits
+/// its keys in strictly ascending order.
+///
+/// The order depends only on the keys, never on pair numbers, so a bimap with
+/// a sorted left side hashes its logical pair set.
+pub trait SortedBimapSide: RefValueBimapSide {}
 
 /// Side that reconstructs each key, for example by decoding a word.
 pub trait DecodedValueBimapSide: BimapSideInspect + sealed::DecodedValueBimapSide {
@@ -53,12 +75,17 @@ pub trait DecodedValueBimapSide: BimapSideInspect + sealed::DecodedValueBimapSid
     fn decoded_key_at(&self, pair: usize) -> Self::Key;
 }
 
-/// Side whose keys form a shareable frozen set, returned without copying keys.
+/// Side whose keys form a frozen set, returned without copying keys.
+///
+/// A side that stores its keys returns a borrowed [`BimapSet`] view. A side
+/// that encodes its keys may return a shared frozen set instead.
 pub trait EncodedSetSide: BimapSideInspect + sealed::EncodedSetSide {
     /// Frozen set of this side's keys.
-    type Set;
+    type Set<'a>
+    where
+        Self: 'a;
     /// The keys of this side as a frozen set.
-    fn key_set(&self) -> Self::Set;
+    fn key_set(&self) -> Self::Set<'_>;
 }
 
 /// Reason one side rejects a planned key column.
@@ -115,9 +142,18 @@ pub trait BimapSideBuild<K>: BimapSideInspect<Key = K> + Sized + sealed::BimapSi
     fn commit(plan: Self::Plan, items: alloc::vec::Vec<K>) -> Self;
 }
 
-/// Decomposition of a side back into its key column, used to form unions.
+/// Planning of a union side from borrowed keys, and decomposition of a side
+/// back into its key column.
 #[cfg(feature = "alloc")]
 pub trait BimapSideBuildUnion<K>: BimapSideBuild<K> + sealed::BimapSideBuildUnion<K> {
+    /// Plan a side for `items` with the settings of `self`, for example its
+    /// hasher. `items[p]` is the key of pair `p` of the union.
+    ///
+    /// # Errors
+    /// Returns [`SidePlanError::Duplicate`] for the first pair of equivalent
+    /// keys found, or [`SidePlanError::Capacity`].
+    fn plan_union(&self, items: &[&K]) -> Result<Self::Plan, SidePlanError>;
+
     /// The keys in pair order, consuming the side.
     fn into_keys(self) -> alloc::vec::Vec<K>;
 }
@@ -130,9 +166,12 @@ pub trait BimapSide: BimapSideInspect {}
 
 impl<T: BimapSideInspect> BimapSide for T {}
 
-/// Why a bimap cannot be built from a list of pairs.
+/// Why a bimap cannot be built from a list of pairs, take a pair, or form a
+/// union.
 ///
-/// Positions refer to the input list. A pair repeated exactly conflicts on
+/// Positions refer to the input list. For a union they index the
+/// concatenation of both operands' pairs; for an insertion the new pair has
+/// position [`len`](BimapEngine::len). A pair repeated exactly conflicts on
 /// both sides and is reported as [`BothConflict`](Self::BothConflict).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -162,6 +201,25 @@ pub enum BimapError {
     LeftCapacity,
     /// The right side cannot represent its keys.
     RightCapacity,
+    /// Storage shared by both sides, for example the pair list, cannot grow.
+    Capacity,
+}
+
+impl BimapError {
+    /// The conflict witnessed by an optional left and right position pair,
+    /// or `None` when neither side conflicts.
+    #[must_use]
+    pub const fn from_witnesses(
+        left: Option<(usize, usize)>,
+        right: Option<(usize, usize)>,
+    ) -> Option<Self> {
+        match (left, right) {
+            (Some(left), Some(right)) => Some(Self::BothConflict { left, right }),
+            (Some((first, second)), None) => Some(Self::LeftConflict { first, second }),
+            (None, Some((first, second))) => Some(Self::RightConflict { first, second }),
+            (None, None) => None,
+        }
+    }
 }
 
 impl fmt::Display for BimapError {
@@ -180,6 +238,7 @@ impl fmt::Display for BimapError {
             ),
             Self::LeftCapacity => f.write_str("the left side cannot represent its keys"),
             Self::RightCapacity => f.write_str("the right side cannot represent its keys"),
+            Self::Capacity => f.write_str("the bimap cannot reserve storage for its pairs"),
         }
     }
 }
@@ -200,6 +259,14 @@ pub struct BimapEngine<LS, RS> {
 }
 
 impl<LS: BimapSide, RS: BimapSide> BimapEngine<LS, RS> {
+    /// Join two sides of equal length. Pair `p` of the bimap is key `p` of
+    /// each side; the caller guarantees that both sides are bijective.
+    pub(crate) fn from_sides(left: LS, right: RS) -> Self {
+        let len = left.side_len();
+        assert_eq!(len, right.side_len(), "bimap sides differ in length");
+        Self { left, right, len }
+    }
+
     /// Number of pairs.
     #[inline]
     pub fn len(&self) -> usize {
@@ -287,7 +354,7 @@ impl<LS: BimapSide, RS: BimapSide> BimapEngine<LS, RS> {
 
     /// The left keys as a frozen set, shared without copying keys.
     #[inline]
-    pub fn left_set(&self) -> LS::Set
+    pub fn left_set(&self) -> LS::Set<'_>
     where
         LS: EncodedSetSide,
     {
@@ -296,14 +363,15 @@ impl<LS: BimapSide, RS: BimapSide> BimapEngine<LS, RS> {
 
     /// The right keys as a frozen set, shared without copying keys.
     #[inline]
-    pub fn right_set(&self) -> RS::Set
+    pub fn right_set(&self) -> RS::Set<'_>
     where
         RS: EncodedSetSide,
     {
         self.right.key_set()
     }
 
-    /// Borrowed pairs in an unspecified but fixed order.
+    /// Borrowed pairs in pair order: input order for a bimap built from
+    /// pairs. [`inverse`](Self::inverse) keeps this order.
     pub fn pairs(&self) -> Pairs<'_, LS, RS>
     where
         LS: RefValueBimapSide,
@@ -315,18 +383,37 @@ impl<LS: BimapSide, RS: BimapSide> BimapEngine<LS, RS> {
             back: self.len,
         }
     }
+
+    /// Borrowed pairs in pair order; the same iterator as
+    /// [`pairs`](Self::pairs).
+    #[inline]
+    pub fn iter(&self) -> Pairs<'_, LS, RS>
+    where
+        LS: RefValueBimapSide,
+        RS: RefValueBimapSide,
+    {
+        self.pairs()
+    }
 }
+
+impl<LS, RS> BimapEngine<LS, RS> {
+    /// The two sides, in order.
+    pub(crate) fn into_sides(self) -> (LS, RS) {
+        (self.left, self.right)
+    }
+}
+
+#[cfg(feature = "alloc")]
+type PairRejection<L, R> = crate::Rejected<alloc::vec::Vec<(L, R)>, BimapError>;
 
 #[cfg(feature = "alloc")]
 impl<LS, RS> BimapEngine<LS, RS> {
     /// Build from pairs with default side settings.
     ///
     /// # Errors
-    /// Returns every input pair, in input order, with the first conflict on
-    /// each side; no key is dropped.
-    pub fn try_from_pairs<L, R>(
-        pairs: alloc::vec::Vec<(L, R)>,
-    ) -> Result<Self, crate::Rejected<alloc::vec::Vec<(L, R)>, BimapError>>
+    /// Returns every input pair, in input order and in the input allocation,
+    /// with the first conflict on each side; no key is dropped.
+    pub fn try_from_pairs<L, R>(pairs: alloc::vec::Vec<(L, R)>) -> Result<Self, PairRejection<L, R>>
     where
         LS: BimapSideBuild<L>,
         RS: BimapSideBuild<R>,
@@ -342,20 +429,41 @@ impl<LS, RS> BimapEngine<LS, RS> {
     /// only when both plans succeed.
     ///
     /// # Errors
-    /// Returns every input pair, in input order, with the first conflict on
-    /// each side; no key is dropped.
+    /// Returns every input pair, in input order and in the input allocation,
+    /// with the first conflict on each side; no key is dropped. An exact
+    /// duplicate pair is a [`BimapError::BothConflict`]. A key column that
+    /// cannot be reserved is a [`BimapError::LeftCapacity`] or
+    /// [`BimapError::RightCapacity`].
     pub fn try_from_pairs_with<L, R>(
         left_config: &LS::Config,
         right_config: &RS::Config,
-        pairs: alloc::vec::Vec<(L, R)>,
-    ) -> Result<Self, crate::Rejected<alloc::vec::Vec<(L, R)>, BimapError>>
+        mut pairs: alloc::vec::Vec<(L, R)>,
+    ) -> Result<Self, PairRejection<L, R>>
     where
         LS: BimapSideBuild<L>,
         RS: BimapSideBuild<R>,
     {
         let len = pairs.len();
-        let (left_keys, right_keys): (alloc::vec::Vec<L>, alloc::vec::Vec<R>) =
-            pairs.into_iter().unzip();
+        let mut left_keys = alloc::vec::Vec::new();
+        if left_keys.try_reserve_exact(len).is_err() {
+            return Err(crate::Rejected {
+                input: pairs,
+                error: BimapError::LeftCapacity,
+            });
+        }
+        let mut right_keys = alloc::vec::Vec::new();
+        if right_keys.try_reserve_exact(len).is_err() {
+            return Err(crate::Rejected {
+                input: pairs,
+                error: BimapError::RightCapacity,
+            });
+        }
+        // `drain` keeps the allocation of `pairs`, so a rejection returns the
+        // pairs in their original buffer without growing it.
+        for (left, right) in pairs.drain(..) {
+            left_keys.push(left);
+            right_keys.push(right);
+        }
         let left_plan = LS::plan_from_keys(left_config, &left_keys);
         let right_plan = RS::plan_from_keys(right_config, &right_keys);
         match (left_plan, right_plan) {
@@ -366,9 +474,188 @@ impl<LS, RS> BimapEngine<LS, RS> {
             }),
             (left, right) => {
                 let error = conflict(left.err(), right.err());
-                let input = left_keys.into_iter().zip(right_keys).collect();
-                Err(crate::Rejected { input, error })
+                pairs.extend(left_keys.into_iter().zip(right_keys));
+                Err(crate::Rejected {
+                    input: pairs,
+                    error,
+                })
             }
+        }
+    }
+}
+
+#[cfg(feature = "alloc")]
+type UnionPlan<LP, RP> = (alloc::vec::Vec<bool>, LP, RP);
+
+#[cfg(feature = "alloc")]
+impl<L, R, LS, RS> BimapEngine<LS, RS>
+where
+    LS: BimapSideInspect<Key = L>
+        + RefValueBimapSide
+        + BimapSideBuildUnion<L>
+        + BorrowedBimapSide<L>,
+    RS: BimapSideInspect<Key = R>
+        + RefValueBimapSide
+        + BimapSideBuildUnion<R>
+        + BorrowedBimapSide<R>,
+{
+    /// Move two bimaps into their union. A pair of `other` equal to a pair of
+    /// `self` keeps the keys of `self`; the keys of `other` are dropped.
+    ///
+    /// The union keeps the side settings of `self`, for example its hashers.
+    ///
+    /// # Errors
+    /// Returns both inputs intact, with no key dropped, when a pair of
+    /// `other` shares exactly one key with `self`, or shares its keys with two
+    /// different pairs of `self`, or when storage cannot be reserved.
+    /// Positions index the pairs of `self` followed by the pairs of `other`.
+    pub fn try_union_owned(
+        self,
+        other: Self,
+    ) -> Result<Self, crate::Rejected<(Self, Self), BimapError>> {
+        let (keep, left_plan, right_plan) = match self.union_plan(&other) {
+            Ok(plan) => plan,
+            Err(error) => {
+                return Err(crate::Rejected {
+                    input: (self, other),
+                    error,
+                });
+            }
+        };
+        // Reserve before consuming either side. After planning, only moves and
+        // the drop of the redundant keys of `other` remain.
+        let total = self.len + keep.iter().filter(|&&kept| kept).count();
+        let mut left = alloc::vec::Vec::new();
+        let mut right = alloc::vec::Vec::new();
+        if left.try_reserve_exact(total).is_err() {
+            return Err(crate::Rejected {
+                input: (self, other),
+                error: BimapError::LeftCapacity,
+            });
+        }
+        if right.try_reserve_exact(total).is_err() {
+            return Err(crate::Rejected {
+                input: (self, other),
+                error: BimapError::RightCapacity,
+            });
+        }
+        left.extend(self.left.into_keys());
+        right.extend(self.right.into_keys());
+        left.extend(
+            other
+                .left
+                .into_keys()
+                .into_iter()
+                .zip(&keep)
+                .filter_map(|(key, &kept)| kept.then_some(key)),
+        );
+        right.extend(
+            other
+                .right
+                .into_keys()
+                .into_iter()
+                .zip(&keep)
+                .filter_map(|(key, &kept)| kept.then_some(key)),
+        );
+        Ok(Self {
+            left: LS::commit(left_plan, left),
+            right: RS::commit(right_plan, right),
+            len: total,
+        })
+    }
+
+    /// Clone the union of two bimaps. A pair of `other` equal to a pair of
+    /// `self` keeps the keys of `self`.
+    ///
+    /// The union keeps the side settings of `self`, for example its hashers.
+    /// Validation and planning finish before any key is cloned.
+    ///
+    /// # Errors
+    /// Returns the conflict as [`try_union_owned`](Self::try_union_owned)
+    /// does, or a capacity error.
+    pub fn try_union(&self, other: &Self) -> Result<Self, BimapError>
+    where
+        L: Clone,
+        R: Clone,
+    {
+        let (keep, left_plan, right_plan) = self.union_plan(other)?;
+        let total = self.len + keep.iter().filter(|&&kept| kept).count();
+        let mut left = alloc::vec::Vec::new();
+        let mut right = alloc::vec::Vec::new();
+        left.try_reserve_exact(total)
+            .map_err(|_| BimapError::LeftCapacity)?;
+        right
+            .try_reserve_exact(total)
+            .map_err(|_| BimapError::RightCapacity)?;
+        for (l, r) in self.pairs().chain(
+            other
+                .pairs()
+                .zip(keep)
+                .filter_map(|(pair, kept)| kept.then_some(pair)),
+        ) {
+            left.push(l.clone());
+            right.push(r.clone());
+        }
+        Ok(Self {
+            left: LS::commit(left_plan, left),
+            right: RS::commit(right_plan, right),
+            len: total,
+        })
+    }
+
+    /// Mark the pairs of `other` absent from `self`, and plan both union
+    /// sides from borrowed keys.
+    fn union_plan(&self, other: &Self) -> Result<UnionPlan<LS::Plan, RS::Plan>, BimapError> {
+        let capacity = self
+            .len
+            .checked_add(other.len)
+            .ok_or(BimapError::Capacity)?;
+        let mut keep = alloc::vec::Vec::new();
+        keep.try_reserve_exact(other.len)
+            .map_err(|_| BimapError::Capacity)?;
+        let mut left_conflict = None;
+        let mut right_conflict = None;
+        for (pair, (l, r)) in other.pairs().enumerate() {
+            let left = self.left.pair_of(l);
+            let right = self.right.pair_of(r);
+            if left != right {
+                if let Some(first) = left {
+                    left_conflict.get_or_insert((first, self.len + pair));
+                }
+                if let Some(first) = right {
+                    right_conflict.get_or_insert((first, self.len + pair));
+                }
+                if left_conflict.is_some() && right_conflict.is_some() {
+                    break;
+                }
+            }
+            keep.push(left.is_none() && right.is_none());
+        }
+        if let Some(error) = BimapError::from_witnesses(left_conflict, right_conflict) {
+            return Err(error);
+        }
+
+        let mut left = alloc::vec::Vec::new();
+        let mut right = alloc::vec::Vec::new();
+        left.try_reserve_exact(capacity)
+            .map_err(|_| BimapError::LeftCapacity)?;
+        right
+            .try_reserve_exact(capacity)
+            .map_err(|_| BimapError::RightCapacity)?;
+        for (l, r) in self.pairs().chain(
+            other
+                .pairs()
+                .zip(&keep)
+                .filter_map(|(pair, &kept)| kept.then_some(pair)),
+        ) {
+            left.push(l);
+            right.push(r);
+        }
+        let left_plan = self.left.plan_union(&left);
+        let right_plan = self.right.plan_union(&right);
+        match (left_plan, right_plan) {
+            (Ok(lp), Ok(rp)) => Ok((keep, lp, rp)),
+            (left, right) => Err(conflict(left.err(), right.err())),
         }
     }
 }
@@ -469,34 +756,75 @@ where
 {
 }
 
-impl<LS, RS> core::iter::FusedIterator for Pairs<'_, LS, RS>
+impl<LS, RS> FusedIterator for Pairs<'_, LS, RS>
 where
     LS: RefValueBimapSide,
     RS: RefValueBimapSide,
 {
 }
 
-/// Logical equality: the same set of pairs, independent of pair numbers.
-impl<LS, RS> PartialEq for BimapEngine<LS, RS>
+impl<'a, LS, RS> IntoIterator for &'a BimapEngine<LS, RS>
 where
-    LS: RefValueBimapSide + BorrowedBimapSide<<LS as BimapSideInspect>::Key>,
+    LS: RefValueBimapSide,
     RS: RefValueBimapSide,
-    RS::Key: PartialEq,
 {
-    fn eq(&self, other: &Self) -> bool {
+    type Item = (&'a LS::Key, &'a RS::Key);
+    type IntoIter = Pairs<'a, LS, RS>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.pairs()
+    }
+}
+
+/// Logical equality: the same set of pairs, independent of pair numbers and
+/// of the side representations.
+///
+/// Each pair of `self` must be found, by its key on each side, at the same
+/// pair of `other`.
+impl<LS, RS, A, B> PartialEq<BimapEngine<A, B>> for BimapEngine<LS, RS>
+where
+    LS: RefValueBimapSide,
+    RS: RefValueBimapSide,
+    A: BorrowedBimapSide<LS::Key>,
+    B: BorrowedBimapSide<RS::Key>,
+{
+    fn eq(&self, other: &BimapEngine<A, B>) -> bool {
         self.len == other.len
-            && self
-                .pairs()
-                .all(|(l, r)| other.get_by_left(l).is_some_and(|o| o == r))
+            && self.pairs().all(|(l, r)| {
+                other
+                    .left
+                    .pair_of(l)
+                    .is_some_and(|pair| other.right.pair_of(r) == Some(pair))
+            })
     }
 }
 
 impl<LS, RS> Eq for BimapEngine<LS, RS>
 where
     LS: RefValueBimapSide + BorrowedBimapSide<<LS as BimapSideInspect>::Key>,
-    RS: RefValueBimapSide,
-    RS::Key: Eq,
+    RS: RefValueBimapSide + BorrowedBimapSide<<RS as BimapSideInspect>::Key>,
 {
+}
+
+/// Hash of the logical pair set: pairs in ascending left-key order.
+///
+/// Equal bimaps hash equally because their sorted left sides visit the same
+/// keys in the same order.
+impl<LS, RS> Hash for BimapEngine<LS, RS>
+where
+    LS: SortedBimapSide,
+    RS: RefValueBimapSide,
+    LS::Key: Hash,
+    RS::Key: Hash,
+{
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.len.hash(state);
+        for rank in 0..self.len {
+            let pair = self.left.pair_in_order(rank);
+            self.left.key_at(pair).hash(state);
+            self.right.key_at(pair).hash(state);
+        }
+    }
 }
 
 impl<LS, RS> fmt::Debug for BimapEngine<LS, RS>
@@ -511,6 +839,13 @@ where
     }
 }
 
+impl<LS: BimapSide, RS: BimapSide> Len for BimapEngine<LS, RS> {
+    #[inline]
+    fn len(&self) -> usize {
+        self.len
+    }
+}
+
 impl<LS: crate::SnapshotBimapSide, RS: crate::SnapshotBimapSide> sealed::SnapshotValue
     for BimapEngine<LS, RS>
 {
@@ -518,4 +853,105 @@ impl<LS: crate::SnapshotBimapSide, RS: crate::SnapshotBimapSide> sealed::Snapsho
 impl<LS: crate::SnapshotBimapSide, RS: crate::SnapshotBimapSide> crate::SnapshotValue
     for BimapEngine<LS, RS>
 {
+}
+
+/// Borrowed set of the keys on one side of a bimap.
+///
+/// It traverses the keys in the side's native order: ascending for an ordered
+/// side, pair order otherwise. It copies and allocates nothing.
+pub struct BimapSet<'a, S> {
+    side: &'a S,
+}
+
+/// Engine-crate access to raw sides. Not public API.
+///
+/// A raw side constructor could join two unrelated sides, so these functions
+/// stay outside the `frost-collections` facade, which re-exports only named
+/// items of this module. Callers guarantee the bijection invariant.
+#[doc(hidden)]
+pub mod __private {
+    use super::{BimapEngine, BimapSet, BimapSide};
+
+    /// Join two sides of equal length. Pair `p` is key `p` of each side.
+    ///
+    /// # Panics
+    /// Panics when the sides differ in length.
+    #[inline]
+    pub fn from_sides<LS: BimapSide, RS: BimapSide>(left: LS, right: RS) -> BimapEngine<LS, RS> {
+        BimapEngine::from_sides(left, right)
+    }
+
+    /// Split a bimap into its left and right sides.
+    #[inline]
+    pub fn into_sides<LS, RS>(bimap: BimapEngine<LS, RS>) -> (LS, RS) {
+        bimap.into_sides()
+    }
+
+    /// Borrowed key set of `side`.
+    #[inline]
+    pub const fn key_set<S>(side: &S) -> BimapSet<'_, S> {
+        BimapSet { side }
+    }
+}
+
+impl<S> Clone for BimapSet<'_, S> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<S> Copy for BimapSet<'_, S> {}
+
+impl<'a, S: RefValueBimapSide> BimapSet<'a, S> {
+    /// Number of keys.
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.side.side_len()
+    }
+
+    /// `true` when the side holds no key.
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// `true` if a key equivalent to `query` is a member.
+    #[inline]
+    pub fn contains<Q: ?Sized>(&self, query: &Q) -> bool
+    where
+        S: BorrowedBimapSide<Q>,
+    {
+        self.side.pair_of(query).is_some()
+    }
+
+    /// The keys in the side's native order.
+    pub fn iter(
+        &self,
+    ) -> impl DoubleEndedIterator<Item = &'a S::Key> + ExactSizeIterator + FusedIterator + 'a {
+        let side = self.side;
+        (0..side.side_len()).map(move |index| side.key_at(side.pair_in_order(index)))
+    }
+}
+
+impl<S: RefValueBimapSide> fmt::Debug for BimapSet<'_, S>
+where
+    S::Key: fmt::Debug,
+{
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_set().entries(self.iter()).finish()
+    }
+}
+
+impl<S: RefValueBimapSide> Len for BimapSet<'_, S> {
+    #[inline]
+    fn len(&self) -> usize {
+        self.side.side_len()
+    }
+}
+
+impl<Q: ?Sized, S: RefValueBimapSide + BorrowedBimapSide<Q>> SetContains<Q> for BimapSet<'_, S> {
+    #[inline]
+    fn contains(&self, query: &Q) -> bool {
+        self.side.pair_of(query).is_some()
+    }
 }

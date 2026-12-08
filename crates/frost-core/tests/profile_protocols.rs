@@ -20,8 +20,8 @@ fn panics<F: FnOnce()>(f: F) -> bool {
 mod bimap {
     use frost_core::__private::sealed;
     use frost_core::bimap::{
-        BimapEngine, BimapError, BimapSideBuild, BimapSideInspect, BorrowedBimapSide,
-        DecodedValueBimapSide, RefValueBimapSide, SidePlanError,
+        BimapEngine, BimapError, BimapSideBuild, BimapSideBuildUnion, BimapSideInspect,
+        BorrowedBimapSide, DecodedValueBimapSide, RefValueBimapSide, SidePlanError,
     };
 
     /// Linear-scan side. `Config` is an optional maximum number of keys.
@@ -70,6 +70,20 @@ mod bimap {
         }
         fn commit((): (), items: Vec<K>) -> Self {
             Self(items)
+        }
+    }
+    impl<K: PartialEq> sealed::BimapSideBuildUnion<K> for ScanSide<K> {}
+    impl<K: PartialEq> BimapSideBuildUnion<K> for ScanSide<K> {
+        fn plan_union(&self, items: &[&K]) -> Result<(), SidePlanError> {
+            for (second, k) in items.iter().enumerate() {
+                if let Some(first) = items[..second].iter().position(|x| x == k) {
+                    return Err(SidePlanError::Duplicate { first, second });
+                }
+            }
+            Ok(())
+        }
+        fn into_keys(self) -> Vec<K> {
+            self.0
         }
     }
 
@@ -166,6 +180,33 @@ mod bimap {
         assert_eq!(
             SidePlanError::Capacity.to_string(),
             "the bimap side cannot represent these keys"
+        );
+    }
+
+    #[test]
+    fn union_keeps_left_keys_and_returns_both_inputs_on_conflict() {
+        let a = Scan::try_from_pairs(vec![(1_u8, 'a'), (2, 'b')]).unwrap();
+        let b = Scan::try_from_pairs(vec![(2_u8, 'b'), (3, 'c')]).unwrap();
+        let union = a.try_union(&b).unwrap();
+        assert_eq!(
+            union.pairs().collect::<Vec<_>>(),
+            [(&1, &'a'), (&2, &'b'), (&3, &'c')]
+        );
+        assert_eq!(a.clone().try_union_owned(b).unwrap(), union);
+
+        let crossed = Scan::try_from_pairs(vec![(1_u8, 'b')]).unwrap();
+        let expected = BimapError::BothConflict {
+            left: (0, 2),
+            right: (1, 2),
+        };
+        assert_eq!(a.try_union(&crossed), Err(expected));
+        let err = a.clone().try_union_owned(crossed.clone()).unwrap_err();
+        assert_eq!(err.error, expected);
+        assert_eq!(err.input, (a, crossed));
+        assert_eq!(BimapError::from_witnesses(None, None), None);
+        assert_eq!(
+            BimapError::Capacity.to_string(),
+            "the bimap cannot reserve storage for its pairs"
         );
     }
 

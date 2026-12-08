@@ -912,6 +912,50 @@
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-008",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:every_frozen_family_alias_fits_an_unbounded_holder",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Hold all ten Stored and Hashed frozen family aliases in structs without bounds, and check Hashed bag, multimap and bimap alias identity.",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-009",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_collection_aliases_resolve_to_concrete_engines",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "Resolve the Stored bag, multimap, set multimap and bimap aliases to their concrete engines and build each through the mutable alias and freeze.",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [
