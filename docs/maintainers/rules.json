@@ -2,7 +2,7 @@
   "schema": "frost-maintainer-rule-links/v1",
   "scope": "repository",
   "path_base": "repository-root",
-  "reviewed_base": "5b307fa700751eee2826d22406581970407203cd",
+  "reviewed_base": "1934c0911d78e92f7aef340c7b6ec19d06c4140e",
   "updated": "2026-12-08",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {
@@ -13,7 +13,7 @@
   "authority": [
     {
       "path": "CRATES.md",
-      "scope": "E0–E4 workspace layout, feature isolation, catalog curation and benchmark inventories"
+      "scope": "E0–E5 workspace layout, feature isolation, catalog curation and benchmark inventories"
     },
     {
       "path": "docs/maintainers/implementation-contracts.md",
@@ -141,6 +141,8 @@
         "frost-integer",
         "frost-concurrent",
         "frost-interval",
+        "frost-trie",
+        "frost-mphf",
         "frost-test-support"
       ],
       "updated_format": "YYYY-MM-DD",

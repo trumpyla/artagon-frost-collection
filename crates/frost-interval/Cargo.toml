@@ -9,16 +9,22 @@ publish.workspace = true
 exclude = ["verification/**", "fuzz/**"]
 
 [features]
-default = ["std"]
+default = ["interval", "std"]
 # This package always allocates. `alloc` is empty so that every lane can name
 # it in every package; no code here is gated on it.
 alloc = []
 # `std` forwards `std` to `frost-core`, `frost-domain`, and optional `frost-integer`.
 std = ["frost-core/std", "frost-domain/std", "frost-integer?/std"]
-# Acyclic bounded-discrete integer-interval bridge (`CR-FEAT-4`).
+# Disjoint interval sets and maps, region sets, and overlapping interval trees.
+interval = []
+# Acyclic bounded-discrete integer-interval bridge (`CR-FEAT-4`); compiled when
+# both `interval` and `int-set` are enabled.
 int-set = ["dep:frost-integer", "frost-integer/int-set"]
-# Longest-prefix-match collections.
+# Longest-prefix-match collections (zero required external dependencies).
 lpm = []
+# Optional off-by-default LPM interop with third-party CIDR value types.
+ipnet-2 = ["lpm", "dep:ipnet"]
+cidr-0_3 = ["lpm", "dep:cidr"]
 # Third-party temporal domains forwarded to `frost-domain`.
 jiff-0_2 = ["frost-domain/jiff-0_2"]
 time-0_3 = ["frost-domain/time-0_3"]
@@ -27,6 +33,8 @@ time-0_3 = ["frost-domain/time-0_3"]
 frost-core = { workspace = true, features = ["alloc", "domain"] }
 frost-domain = { workspace = true, features = ["alloc"] }
 frost-integer = { workspace = true, optional = true }
+ipnet = { workspace = true, optional = true }
+cidr = { workspace = true, optional = true }
 
 [dev-dependencies]
 frost-test-support = { workspace = true }
@@ -34,29 +42,56 @@ proptest = "=1.12.0"
 stats_alloc = "=0.1.10"
 
 [[test]]
+name = "disjoint"
+required-features = ["interval"]
+
+[[test]]
+name = "domains"
+required-features = ["interval"]
+
+[[test]]
+name = "generic"
+required-features = ["interval"]
+
+[[test]]
 name = "int_bridge"
 harness = false
-required-features = ["int-set"]
+required-features = ["interval", "int-set"]
+
+[[test]]
+name = "overlap_tree"
+required-features = ["interval"]
+
+[[test]]
+name = "region_ops"
+required-features = ["interval"]
 
 [[test]]
 name = "temporal_jiff"
-required-features = ["jiff-0_2"]
+required-features = ["interval", "jiff-0_2"]
 
 [[test]]
 name = "temporal_time"
-required-features = ["time-0_3"]
+required-features = ["interval", "time-0_3"]
+
+[[test]]
+name = "tree"
+required-features = ["interval"]
 
 [[example]]
 name = "readme"
 test = true
+required-features = ["interval"]
 
 [[bench]]
 name = "packed_calibration"
 harness = false
+required-features = ["interval"]
 
 [[bench]]
 name = "interval_indexes"
 harness = false
+required-features = ["interval"]
 
 [lints]
 workspace = true

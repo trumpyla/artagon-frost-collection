@@ -323,9 +323,16 @@ pub mod domain {
         by_endpoint_bounds, cut, duration_from_u128_nanos, float, identity_encoding, interval, lex,
         macros, newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
     };
-    // `interval` and `int-set` enable `frost-domain/alloc` too, so these sets
-    // exist in every build that has `frost::region::{DownSet, UpSet}`.
-    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    // `interval`, `int-set`, `succinct`, and `lpm` enable `frost-domain/alloc`
+    // too, so these sets exist in every build that has
+    // `frost::region::{DownSet, UpSet}`.
+    #[cfg(any(
+        feature = "alloc",
+        feature = "interval",
+        feature = "int-set",
+        feature = "succinct",
+        feature = "lpm",
+    ))]
     pub use frost_domain::{DownSet, UpSet};
 }
 
@@ -381,7 +388,13 @@ pub mod region {
     pub use frost_domain::region::{
         BooleanRegion, Convex, CyclicInterval, FiniteSet, LatticeInterval, ProductRegion, Region,
     };
-    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    #[cfg(any(
+        feature = "alloc",
+        feature = "interval",
+        feature = "int-set",
+        feature = "succinct",
+        feature = "lpm",
+    ))]
     pub use frost_domain::region::{DownSet, UpSet};
     pub use frost_domain::{OutOfUniverse, ScopeCarrier, ScopeId, Scoped};
     #[cfg(feature = "interval")]
@@ -455,6 +468,11 @@ pub mod backend {
     pub use frost_domain::backend::jiff;
     #[cfg(feature = "time-0_3")]
     pub use frost_domain::backend::time;
+
+    #[cfg(feature = "cidr-0_3")]
+    pub use frost_interval::backend::cidr;
+    #[cfg(feature = "ipnet-2")]
+    pub use frost_interval::backend::ipnet;
 }
 
 /// Common read and freeze traits, profile bounds, and collection types.
@@ -488,8 +506,9 @@ pub mod prelude {
     pub use frost_core::read::{
         BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
         DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
-        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead,
-        RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
+        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PrefixCount,
+        PrefixLookup, PrefixMapLookup, PriorityRead, RangeElements, RangeEntries, RankSelect,
+        SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
     };
     pub use frost_core::{
         Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,

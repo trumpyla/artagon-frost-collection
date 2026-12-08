@@ -75,7 +75,9 @@
     {
       "path": "examples/readme.rs",
       "kind": "example",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "src/lib.rs",
@@ -85,22 +87,29 @@
     {
       "path": "tests/disjoint.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/domains.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/generic.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/temporal_jiff.rs",
       "kind": "test",
       "features": [
+        "interval",
         "jiff-0_2"
       ]
     },
@@ -108,18 +117,23 @@
       "path": "tests/temporal_time.rs",
       "kind": "test",
       "features": [
+        "interval",
         "time-0_3"
       ]
     },
     {
       "path": "tests/tree.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/region_ops.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
@@ -140,23 +154,30 @@
       "path": "tests/int_bridge.rs",
       "kind": "test",
       "features": [
+        "interval",
         "int-set"
       ]
     },
     {
       "path": "tests/overlap_tree.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "benches/packed_calibration.rs",
       "kind": "bench",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "benches/interval_indexes.rs",
       "kind": "bench",
-      "features": []
+      "features": [
+        "interval"
+      ]
     }
   ],
   "cases": [
@@ -201,7 +222,7 @@
       "scenario": "SideBitVec bit-packing, push, get, and equality match Vec<(u32, Side)> model across word-boundary seams 0..=513",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -371,7 +392,7 @@
       "scenario": "Boundary-of-a-cut projection is total and lossless across every interior cut of u8",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (all (test , feature = \"interval\"))",
       "cost": "fast"
     },
     {
@@ -1280,7 +1301,7 @@
       "scenario": "Bulk-loading from sorted keys fills every non-root B+tree node to at least half capacity",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1366,7 +1387,7 @@
       "scenario": "Order-statistic rank_le matches sorted-vector model at every probe point",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1391,7 +1412,7 @@
       "scenario": "Owning Box<Node> B+tree grows past height 5 and shrinks back to empty while reclaiming emptied nodes",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1414,7 +1435,7 @@
       "scenario": "Random single-key toggle sequences on a 4x4 BoundaryTree preserve sorted-set semantics and tree invariants",
       "seed": "proptest",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1479,7 +1500,7 @@
       "scenario": "Phase-split unwind sweep on Discrete (MIN atomic starts_inside flip, MAX, split, merge, gap-fill) and Dense IntervalSet mutations",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1502,7 +1523,7 @@
       "scenario": "Deterministic Direct replay of saved BoundaryTree cc regression seed against BTreeSet model and non-vacuous negative controls",
       "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1525,7 +1546,7 @@
       "scenario": "Replays the minimized BoundaryTree toggle sequence recorded alongside its persisted cc seed",
       "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1548,7 +1569,7 @@
       "scenario": "Phase-split unwind sweep on 4x4 BoundaryTree covering splits, merges, rebalances, Merge3/Rebalance3, two-parent LCA, and root collapse",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1571,7 +1592,7 @@
       "scenario": "Phase-split unwind sweep on production 64x64 BoundaryTree across 64->65 split, 32+32 merge collapse, and 32+64 rebalance seams",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1595,7 +1616,7 @@
       "scenario": "Joint two-path toggle_pair handles Merge3, Rebalance3, grandparent underflow, cloned branch capacities, ZST check, and production 64x64 split/merge seams",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1619,7 +1640,7 @@
       "scenario": "Random joint two-path toggle_pair sequences on a 4x4 BoundaryTree agree with sorted-set semantics and B+tree invariants",
       "seed": "proptest",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {

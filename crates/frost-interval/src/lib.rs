@@ -19,6 +19,8 @@
 //!    checks need [`ExtensionalDomain`].
 //!
 //! ```
+//! # #[cfg(feature = "interval")]
+//! # {
 //! use frost_interval::{Cut, FrozenIntervalSet, Interval, OrderedDomainExt};
 //! let q: FrozenIntervalSet<u8> = FrozenIntervalSet::of(1..=3);
 //! // Complement stays inside the domain of the type, 0..=255.
@@ -29,6 +31,7 @@
 //! // The set stores words, not values.
 //! assert_eq!(q.words(), &[1u32, 4]);
 //! assert_eq!(u8::min_cut(), Cut::Below(0));
+//! # }
 //! ```
 //!
 //! Domains with equal words do not mix:
@@ -156,31 +159,47 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+// Widen this gate to `any(feature = "interval", feature = "lpm")` when the
+// first allocating LPM type lands.
+#[cfg(feature = "interval")]
 extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
 pub mod backend {
-    //! Optional temporal backend re-exports from `frost-domain`.
+    //! Optional temporal and CIDR interop backend re-exports.
+    #[cfg(feature = "cidr-0_3")]
+    pub use ::cidr;
+    #[cfg(feature = "ipnet-2")]
+    pub use ::ipnet;
     #[cfg(feature = "jiff-0_2")]
     pub use frost_domain::backend::jiff;
     #[cfg(feature = "time-0_3")]
     pub use frost_domain::backend::time;
 }
 
-#[cfg(feature = "int-set")]
+#[cfg(all(feature = "interval", feature = "int-set"))]
 pub mod bridge;
 pub mod domain;
+#[cfg(feature = "interval")]
 pub mod interval_map;
+#[cfg(feature = "interval")]
 pub mod interval_set;
+#[cfg(feature = "interval")]
 pub(crate) mod kernel;
 #[cfg(feature = "lpm")]
 pub mod lpm;
+#[cfg(feature = "interval")]
 pub mod map;
+#[cfg(feature = "interval")]
 pub mod overlap_tree;
+#[cfg(feature = "interval")]
 pub mod profile;
+#[cfg(feature = "interval")]
 pub mod region;
+#[cfg(feature = "interval")]
 pub mod set;
+#[cfg(feature = "interval")]
 pub(crate) mod tree;
 
 #[cfg(feature = "std")]
@@ -201,19 +220,26 @@ pub use frost_domain::{
     temporal,
 };
 
-#[cfg(feature = "int-set")]
+#[cfg(all(feature = "interval", feature = "int-set"))]
 pub use bridge::{IntBridgeError, IntBridgePolicy};
+#[cfg(feature = "interval")]
 pub use interval_map::IntervalMap;
+#[cfg(feature = "interval")]
 pub use interval_set::IntervalSet;
+#[cfg(feature = "interval")]
 pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};
+#[cfg(feature = "interval")]
 pub use overlap_tree::{
     EntryId, FrozenIntervalTree, IntervalTree, TreeEntryRef, TreeError, TreeLimits, TreeMatches,
     TreeRejection,
 };
+#[cfg(feature = "interval")]
 pub use profile::Intervals;
+#[cfg(feature = "interval")]
 pub use region::{
     BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, CyclicSet, DownSet, FiniteSet,
     LatticeInterval, ProductFiber, ProductRegion, ProductSet, Region, ScopedIntervalExt, Universe,
     UpSet,
 };
+#[cfg(feature = "interval")]
 pub use set::FrozenIntervalSet;

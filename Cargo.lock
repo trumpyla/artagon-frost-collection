@@ -126,6 +126,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "cidr"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "579504560394e388085d0c080ea587dfa5c15f7e251b4d5247d1e1a61d1d6928"
+
+[[package]]
 name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -321,8 +327,10 @@ dependencies = [
  "frost-domain",
  "frost-integer",
  "frost-interval",
+ "frost-mphf",
  "frost-stored",
  "frost-test-support",
+ "frost-trie",
  "serde_json",
  "stats_alloc",
 ]
@@ -385,12 +393,21 @@ dependencies = [
 name = "frost-interval"
 version = "0.4.0"
 dependencies = [
+ "cidr",
  "frost-core",
  "frost-domain",
  "frost-integer",
  "frost-test-support",
+ "ipnet",
  "proptest",
  "stats_alloc",
+]
+
+[[package]]
+name = "frost-mphf"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
 ]
 
 [[package]]
@@ -413,6 +430,13 @@ dependencies = [
 [[package]]
 name = "frost-test-support"
 version = "0.4.0"
+
+[[package]]
+name = "frost-trie"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
+]
 
 [[package]]
 name = "fst"
@@ -474,6 +498,12 @@ dependencies = [
  "equivalent",
  "hashbrown 0.17.1",
 ]
+
+[[package]]
+name = "ipnet"
+version = "2.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "itertools"

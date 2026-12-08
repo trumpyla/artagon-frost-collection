@@ -167,7 +167,9 @@ dependencies = [
  "frost-domain",
  "frost-integer",
  "frost-interval",
+ "frost-mphf",
  "frost-stored",
+ "frost-trie",
 ]
 
 [[package]]
@@ -221,6 +223,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "frost-mphf"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
+]
+
+[[package]]
 name = "frost-profile-downstream"
 version = "0.0.0"
 dependencies = [
@@ -237,6 +246,13 @@ dependencies = [
  "frost-domain",
  "schemars",
  "serde",
+]
+
+[[package]]
+name = "frost-trie"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
 ]
 
 [[package]]
