@@ -186,7 +186,7 @@ impl<V: IntervalKey> FrozenIntervalSet<V> {
         self.raw.interval_count()
     }
 
-    /// The heap memory that the set uses, in bytes.
+    /// Bytes in the exact-length word and side-bit arrays, excluding word-owned storage.
     pub fn heap_bytes(&self) -> usize {
         self.raw.bounds.heap_bytes()
     }

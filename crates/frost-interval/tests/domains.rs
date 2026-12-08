@@ -38,7 +38,7 @@ fn domain_adds_no_bytes() {
     );
     assert_eq!(
         size_of::<FrozenIntervalSet<u64>>(),
-        size_of::<(bool, Vec<u64>)>()
+        size_of::<(bool, Box<[u64]>)>()
     );
     assert_eq!(size_of::<Month>(), 1);
     assert_eq!(size_of::<UserId>(), 8);

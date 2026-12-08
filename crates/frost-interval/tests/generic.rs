@@ -60,7 +60,7 @@ fn integer_domains_obey_the_laws() {
 fn integer_sets_cost_one_word_per_boundary() {
     // Narrow types use u32 words, wide types u64, 128-bit types their own size.
     macro_rules! same_size { ($($a:ty = $b:ty),*) => {$(
-        assert_eq!(size_of::<FrozenIntervalSet<$a>>(), size_of::<(bool, Vec<$b>)>());
+        assert_eq!(size_of::<FrozenIntervalSet<$a>>(), size_of::<(bool, Box<[$b]>)>());
     )*}; }
     same_size!(u8 = u32, i8 = u32, u16 = u32, i16 = u32, u32 = u32, i32 = u32,
                u64 = u64, i64 = u64, usize = u64, isize = u64, u128 = u128, i128 = i128,
@@ -688,7 +688,7 @@ fn map_examples() {
     assert!(rate.gaps().is_empty());
     assert_eq!(
         size_of::<FrozenIntervalMap<u64, u32>>(),
-        size_of::<(Vec<u64>, Vec<Option<u32>>)>()
+        size_of::<(Box<[u64]>, Box<[Option<u32>]>, usize)>()
     );
 }
 
@@ -727,7 +727,7 @@ fn build_map(s: &Spec) -> (FrozenIntervalMap<Month, u8>, [Option<u8>; 12]) {
     )
 }
 
-fn check_map<T: Clone + PartialEq + core::fmt::Debug>(
+fn check_map<T: Clone + Eq + core::fmt::Debug>(
     map: &FrozenIntervalMap<Month, T>,
     model: &[Option<T>; 12],
 ) -> Result<(), TestCaseError> {

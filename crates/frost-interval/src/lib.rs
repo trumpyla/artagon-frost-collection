@@ -169,6 +169,7 @@ pub mod backend {
 }
 
 pub mod domain;
+pub mod interval_map;
 pub mod interval_set;
 pub(crate) mod kernel;
 pub mod map;
@@ -194,8 +195,9 @@ pub use frost_domain::{
     temporal,
 };
 
+pub use interval_map::IntervalMap;
 pub use interval_set::IntervalSet;
-pub use map::FrozenIntervalMap;
+pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};
 pub use region::{
     BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, DownSet, FiniteSet, LatticeInterval,
     ProductRegion, Region, UpSet,
