@@ -1201,12 +1201,43 @@ RUST
     and all(.[]; .ruleId == "rust-facade-no-glob-reexport" and .file == "crates/frost-collections/src/lib.rs")'
 }
 
-@test "zero-alloc runs zero_alloc_queries in both debug and release modes" {
+@test "zero-alloc runs zero_alloc_queries, interval_zero_alloc, and int_bridge in debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 6 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--release> <--locked>'* ]]
+}
+
+@test "fuzz-check runs both fuzz manifests and fuzz-smoke honors FUZZ_DIR and FUZZ_TARGET" {
+  local kache_stub="$BATS_TEST_TMPDIR/kache stub"
+  printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
+  chmod +x "$kache_stub"
+
+  run_make fuzz-check
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-integer/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-interval/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run_make fuzz-smoke
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <fuzz> <--version>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-integer/fuzz> <--target-dir> <target/fuzz> <ordered_set_algebra> <target/fuzz-corpus/ordered_set_algebra> <crates/frost-integer/fuzz/corpus/ordered_set_algebra> <--> <-runs=64> <-max_total_time=10>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_LOG_KACHE=1 run_make fuzz-smoke "KACHE=$kache_stub" \
+    FUZZ_DIR=crates/frost-interval/fuzz FUZZ_TARGET=disjoint_interval_algebra \
+    FUZZ_RUNS=16 FUZZ_MAX_TIME=5
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-interval/fuzz> <--target-dir> <target/fuzz> <disjoint_interval_algebra> <target/fuzz-corpus/disjoint_interval_algebra> <crates/frost-interval/fuzz/corpus/disjoint_interval_algebra> <--> <-runs=16> <-max_total_time=5>'* ]]
 }
 
 @test "temporal runs isolated release exhaustive jiff, time, and alloc-only EpochNanos checks" {
@@ -1497,6 +1528,43 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *'frost-collections has forbidden build dependency bolero (CR-DEP-3)'* ]]
   [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+}
+
+@test "feature isolation rejects frost-profile-downstream in metadata and tree while clean isolation passes" {
+  # Positive control: clean workspace metadata and tree without frost-profile-downstream pass.
+  run_make feature-isolation
+  [ "$status" -eq 0 ]
+
+  # Negative: normal dependency on frost-profile-downstream fails metadata guard.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"frost-profile-downstream","kind":null,"optional":true}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden normal dependency frost-profile-downstream'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  # Negative: dev dependency on frost-profile-downstream fails CR-DEP-3 metadata guard.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"frost-profile-downstream","kind":"dev","optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden dev dependency frost-profile-downstream (CR-DEP-3)'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  # Negative: resolved tree leak of frost-profile-downstream fails roster guard.
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1frost-profile-downstream v0.0.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-profile-downstream'* ]]
 }
 
 @test "feature isolation metadata guard rejects ungated arbitrary and frost-test-support workspace deps" {

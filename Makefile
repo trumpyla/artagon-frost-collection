@@ -44,6 +44,7 @@ COVERAGE_MIN_FUNCTIONS ?= 70
 COVERAGE_MIN_REGIONS ?= 77
 MUTANTS_CONFIG ?= .config/mutants.toml
 MUTANTS_OUTPUT_DIR ?= target/mutants
+FUZZ_DIR ?= crates/frost-integer/fuzz
 FUZZ_TARGET ?= ordered_set_algebra
 FUZZ_TARGET_DIR ?= target/fuzz
 FUZZ_WORK_CORPUS_DIR ?= target/fuzz-corpus
@@ -68,6 +69,7 @@ CORE ?= frost-core
 STORED ?= frost-stored
 ADAPTERS ?= frost-adapters
 INTEGER ?= frost-integer
+INTERVAL ?= frost-interval
 CONCURRENT ?= frost-concurrent
 PACKAGE_CHECK_DIR ?= target/package-check
 CHANGE ?= unify-profiles-domains-intervals
@@ -187,7 +189,7 @@ help:
 	  'make coverage-branch Export nightly branch-coverage JSON summary' \
 	  'make mutants      Run cargo-mutants with .config/mutants.toml' \
 	  'make fuzz-check   Run deterministic fuzz-oracle regressions on stable' \
-	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN' \
+	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN (FUZZ_DIR, FUZZ_TARGET)' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
 	  'make catalog-inventory Verify benchmark FROST_BENCH_LIST inventory (requires jq)' \
 	  'make doc-links    Check repository-local Markdown links and #anchor fragments' \
@@ -241,6 +243,10 @@ test-examples:
 zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --locked
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --release --locked
+	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --locked
+	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
 
 compile-fail-check:
 	CARGO="$(CARGO)" JQ="$(JQ)" "$(SHELL)" scripts/check-compile-fail.sh
@@ -300,7 +306,7 @@ feature-isolation:
 	     "vstd", "verus_builtin", "verus_builtin_macros", "mutants", \
 	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-loom", \
 	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", \
-	     "frost-int-downstream", "frost-domain-downstream", "frost-integer-optimizations-ab" \
+	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-integer-optimizations-ab" \
 	   ]; \
 	   def forbidden_normal: [ \
 	     "chrono", "boomphf", "pthash", "qp-trie", "clubcard", "rart", \
@@ -351,7 +357,7 @@ feature-isolation:
 	   end'); \
 	meta_result=$${meta_result%$$'\r'}; \
 	[[ $$meta_result == ok ]]; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-integer-optimizations-ab'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-integer-optimizations-ab'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
 	  if [[ $$# -gt 0 ]]; then \
@@ -1005,10 +1011,10 @@ fuzz-check:
 fuzz-smoke: fuzz-check
 	"$(CARGO)" fuzz --version
 	mkdir -p "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)"
-	$(NO_KACHE_ENV) "$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir crates/frost-integer/fuzz \
+	$(NO_KACHE_ENV) "$(CARGO)" "+$(FUZZ_TOOLCHAIN)" fuzz run --fuzz-dir "$(FUZZ_DIR)" \
 	  --target-dir "$(FUZZ_TARGET_DIR)" "$(FUZZ_TARGET)" \
 	  "$(FUZZ_WORK_CORPUS_DIR)/$(FUZZ_TARGET)" \
-	  "crates/frost-integer/fuzz/corpus/$(FUZZ_TARGET)" -- \
+	  "$(FUZZ_DIR)/corpus/$(FUZZ_TARGET)" -- \
 	  -runs="$(FUZZ_RUNS)" -max_total_time="$(FUZZ_MAX_TIME)"
 
 catalog:

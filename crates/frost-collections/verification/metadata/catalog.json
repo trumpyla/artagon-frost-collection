@@ -1033,10 +1033,11 @@
     {
       "id": "T-INTERVAL_ZERO_ALLOC-001",
       "file": "tests/interval_zero_alloc.rs",
-      "selector": "test:frozen_interval_queries_allocate_nothing",
+      "selector": "target",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
+        "zero-alloc",
         "integration"
       ],
       "features": "inherit",
