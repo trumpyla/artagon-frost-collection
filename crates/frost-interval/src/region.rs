@@ -194,6 +194,14 @@ impl<V: CyclicDomain + WordCodec + ExtensionalDomain> PartialEq for CyclicSet<V>
 
 impl<V: CyclicDomain + WordCodec + ExtensionalDomain> Eq for CyclicSet<V> {}
 
+impl<V: CyclicDomain + WordCodec> frost_core::read::SetContains<V> for CyclicSet<V> {
+    fn contains(&self, query: &V) -> bool {
+        self.0.contains(query)
+    }
+}
+
+impl<V: CyclicDomain + WordCodec> frost_core::read::BatchContains<V> for CyclicSet<V> {}
+
 impl<V: CyclicDomain + WordCodec + ExtensionalDomain> Region for CyclicSet<V> {
     type Value = V;
 
@@ -398,6 +406,17 @@ impl<V: IntervalKey, R: Region + Eq> ProductSet<V, R> {
     }
 }
 
+impl<V: IntervalKey, R: Region> frost_core::read::SetContains<(V, R::Value)> for ProductSet<V, R> {
+    fn contains(&self, (key, value): &(V, R::Value)) -> bool {
+        self.fiber(key).is_some_and(|fiber| fiber.contains(value))
+    }
+}
+
+impl<V: IntervalKey, R: Region> frost_core::read::BatchContains<(V, R::Value)>
+    for ProductSet<V, R>
+{
+}
+
 impl<V: IntervalKey + ExtensionalDomain, R: Region + Eq> Region for ProductSet<V, R> {
     type Value = (V, R::Value);
 
@@ -417,11 +436,13 @@ impl<V: IntervalKey + ExtensionalDomain, R: Region + Eq> Region for ProductSet<V
         if self.is_empty() {
             return R::all().is_empty();
         }
-        self.fibers.boundary_count() == 0 && self.entries().all(|(_, fiber)| fiber.is_all())
+        self.fibers
+            .segment_values()
+            .all(|slot| slot.is_some_and(Region::is_all))
     }
 
-    fn contains(&self, (key, value): &Self::Value) -> bool {
-        self.fiber(key).is_some_and(|fiber| fiber.contains(value))
+    fn contains(&self, query: &Self::Value) -> bool {
+        frost_core::read::SetContains::contains(self, query)
     }
 
     fn is_superset(&self, other: &Self) -> bool {
@@ -479,6 +500,9 @@ impl<V: IntervalKey, R: SnapshotValue> SnapshotValue for ProductSet<V, R> {}
 #[derive(Clone, Debug)]
 pub struct Universe<V: IntervalKey>(Shared<FrozenIntervalSet<V>>);
 
+impl<V: IntervalKey> sealed::SnapshotValue for Universe<V> {}
+impl<V: IntervalKey> SnapshotValue for Universe<V> {}
+
 impl<V: IntervalKey> Universe<V> {
     /// Shares an immutable set as a universe.
     pub fn new(values: FrozenIntervalSet<V>) -> Self {
@@ -489,8 +513,20 @@ impl<V: IntervalKey> Universe<V> {
     pub fn as_set(&self) -> &FrozenIntervalSet<V> {
         &self.0
     }
+}
 
+impl<V: IntervalKey + ExtensionalDomain> Universe<V> {
     /// Checks that `values` fits inside this universe before tagging it.
+    ///
+    /// The domain must guarantee that each nonempty canonical interval contains
+    /// a value. A continuum carrier can have adjacent points with distinct cuts.
+    ///
+    /// ```compile_fail,E0599
+    /// use frost_interval::{Continuum, FrozenIntervalSet, IntervalKey, Universe};
+    /// fn check<V: IntervalKey<Density = Continuum>>(u: Universe<V>, values: FrozenIntervalSet<V>) {
+    ///     let _ = u.try_scope(values);
+    /// }
+    /// ```
     ///
     /// # Errors
     /// Returns a nonempty interval of `values` outside this universe.
@@ -512,7 +548,7 @@ impl<V: IntervalKey> Eq for Universe<V> {}
 impl<V: IntervalKey> ScopeId for Universe<V> {}
 
 /// Checked universe construction for [`Scoped`] interval sets.
-pub trait ScopedIntervalExt<V: IntervalKey>: Sized {
+pub trait ScopedIntervalExt<V: IntervalKey + ExtensionalDomain>: Sized {
     /// Tags an interval set with its universe after checking containment.
     ///
     /// # Errors
@@ -523,7 +559,9 @@ pub trait ScopedIntervalExt<V: IntervalKey>: Sized {
     ) -> Result<Self, OutOfUniverse<V>>;
 }
 
-impl<V: IntervalKey> ScopedIntervalExt<V> for Scoped<FrozenIntervalSet<V>, Universe<V>> {
+impl<V: IntervalKey + ExtensionalDomain> ScopedIntervalExt<V>
+    for Scoped<FrozenIntervalSet<V>, Universe<V>>
+{
     fn try_in_universe(
         universe: Universe<V>,
         values: FrozenIntervalSet<V>,

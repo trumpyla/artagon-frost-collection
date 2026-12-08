@@ -163,6 +163,21 @@ impl<V: IntervalKey, T> frost_core::read::SetContains<V> for IntervalMap<V, T> {
 
 impl<V: IntervalKey, T> frost_core::read::BatchContains<V> for IntervalMap<V, T> {}
 
+impl<V: IntervalKey, T> frost_core::read::MapTypes for IntervalMap<V, T> {
+    type Key = V;
+    type Value = T;
+}
+
+impl<V: IntervalKey, T> frost_core::read::ValueRef<V> for IntervalMap<V, T> {
+    type Value = T;
+
+    fn get_ref(&self, query: &V) -> Option<&T> {
+        self.get(query)
+    }
+}
+
+impl<V: IntervalKey, T> frost_core::read::BatchValueRef<V> for IntervalMap<V, T> {}
+
 impl<V: IntervalKey, T> Default for IntervalMap<V, T> {
     fn default() -> Self {
         Self::empty()

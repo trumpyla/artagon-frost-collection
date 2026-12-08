@@ -204,6 +204,21 @@ impl<V: IntervalKey, T> frost_core::read::SetContains<V> for FrozenIntervalMap<V
 
 impl<V: IntervalKey, T> frost_core::read::BatchContains<V> for FrozenIntervalMap<V, T> {}
 
+impl<V: IntervalKey, T> frost_core::read::MapTypes for FrozenIntervalMap<V, T> {
+    type Key = V;
+    type Value = T;
+}
+
+impl<V: IntervalKey, T> frost_core::read::ValueRef<V> for FrozenIntervalMap<V, T> {
+    type Value = T;
+
+    fn get_ref(&self, query: &V) -> Option<&T> {
+        self.get(query)
+    }
+}
+
+impl<V: IntervalKey, T> frost_core::read::BatchValueRef<V> for FrozenIntervalMap<V, T> {}
+
 impl<V: IntervalKey, T> frost_core::__private::sealed::SnapshotValue for FrozenIntervalMap<V, T> {}
 impl<V: IntervalKey, T> frost_core::SnapshotValue for FrozenIntervalMap<V, T> {}
 
@@ -267,6 +282,11 @@ impl<V: IntervalKey, T> FrozenIntervalMap<V, T> {
     /// Number of entries.
     pub fn entry_count(&self) -> usize {
         self.raw.entry_count()
+    }
+
+    /// Visits every segment, including gaps and the two domain edges.
+    pub(crate) fn segment_values(&self) -> impl Iterator<Item = Option<&T>> {
+        self.raw.vals.iter().map(Option::as_ref)
     }
 
     /// The number of stored boundaries.

@@ -91,7 +91,8 @@ See the [snapshot contract](../../frost-concurrent/docs/snapshots.md).
   with pointer atomics and `Rc` elsewhere. Equal universes have matching
   canonical cuts, with a pointer-identity fast path for shared clones.
   `ScopedIntervalExt` makes `Scoped::try_in_universe` available when imported.
-  `Universe::try_scope` offers the same check as an inherent method.
+  `Universe::try_scope` offers the same check as an inherent method. Both
+  require `V: ExtensionalDomain` so the reported interval contains a value.
   `OutOfUniverse<V>::outside` is the first canonical run outside the allowed
   set. With allowed tails `(-∞, x]` and `[y, +∞)`, the difference from the
   whole dense domain gives `(x, y)`. The witness requires no discrete rank or

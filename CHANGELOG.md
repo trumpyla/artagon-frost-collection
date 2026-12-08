@@ -42,8 +42,8 @@
   snapshot implementations. Interval sets and maps retain storage
   proportional to canonical boundaries.
 - `frost::region`, including `CyclicSet`, `ProductSet`, `ProductFiber`, and
-  shared `Universe` checks through `ScopedIntervalExt`. Rejections carry
-  nonempty `OutOfUniverse` interval witnesses.
+  shared `Universe` checks through `ScopedIntervalExt`. Checked construction
+  requires an extensional domain so every `OutOfUniverse` witness contains a value.
 - Bounded discrete integer conversion under `interval,int-set`. The
   internal `word_runs` helper feeds `from_int_set` and
   `FreezeWith<Intervals>`. The reverse conversion uses `try_to_int_set`,

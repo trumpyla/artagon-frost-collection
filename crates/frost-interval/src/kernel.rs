@@ -119,6 +119,18 @@ pub(crate) struct RawBoundaries<W, D: Density> {
     _d: PhantomData<D>,
 }
 
+#[cfg(feature = "int-set")]
+impl<W> RawBoundaries<W, frost_domain::Discrete> {
+    /// Builds discrete boundary storage directly from its words.
+    pub(crate) fn from_discrete_words(words: Vec<W>) -> Self {
+        Self {
+            words: words.into_boxed_slice(),
+            sides: frost_domain::__private::NoSideSlot,
+            _d: PhantomData,
+        }
+    }
+}
+
 impl<W: Clone, D: Density> Clone for RawBoundaries<W, D> {
     fn clone(&self) -> Self {
         Self {

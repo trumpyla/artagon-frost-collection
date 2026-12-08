@@ -1023,7 +1023,7 @@
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
-      "oracle": "Fixed membership and duplicate counts, unchanged output on a length mismatch",
+      "oracle": "Fixed membership, duplicate counts and snapshot capability checks",
       "scenario": "Query mutable and frozen interval sets and maps through both batch input forms",
       "seed": "unreviewed",
       "target": "tests/interval_gat_join.rs",
@@ -1448,6 +1448,27 @@
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"std\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-003",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_batches_reject_mismatches_before_lookup_or_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/interval_gat_join.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Exact caller, message, unchanged slots and zero key evaluations on mismatch",
+      "scenario": "Compare short and long outputs on empty and populated interval maps, sets, cycles and products",
+      "seed": "none",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "fast"
     }
   ],
   "isolated": [

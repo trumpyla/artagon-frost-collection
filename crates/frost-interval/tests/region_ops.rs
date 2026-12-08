@@ -418,13 +418,17 @@ fn finite_set_of_infallible_obeys_the_single_element_boolean_algebra() {
 
 #[test]
 fn universes_share_storage_compare_by_cuts_and_validate_scope_first() {
+    fn snapshot<T: SnapshotValue>(_: &T) {}
+
     let universe = Universe::new(FrozenIntervalSet::of(2u8..=8));
     let shared = universe.clone();
     assert!(ptr::eq(universe.as_set(), shared.as_set()));
     let equivalent = Universe::new(FrozenIntervalSet::from_intervals([2..=5, 6..=8]));
     assert_eq!(shared, equivalent);
 
+    snapshot(&universe);
     let a = universe.try_scope(FrozenIntervalSet::of(3..=5)).unwrap();
+    snapshot(&a);
     let b = equivalent.try_scope(FrozenIntervalSet::of(5..=6)).unwrap();
     let overlap = a.try_intersection(&b).unwrap();
     assert_eq!(overlap.inner(), &FrozenIntervalSet::of(5..=5));
@@ -492,7 +496,13 @@ fn cyclic_dense_seam_coalesces_around_a_single_excluded_point() {
     assert_eq!(CyclicSet::from_arcs(arcs), set);
 }
 
-fn witness_for_gap<V: frost_interval::IntervalKey + core::fmt::Debug>(x: V, middle: &V, y: V) {
+fn witness_for_gap<
+    V: frost_interval::IntervalKey + frost_interval::ExtensionalDomain + core::fmt::Debug,
+>(
+    x: V,
+    middle: &V,
+    y: V,
+) {
     let universe = Universe::new(FrozenIntervalSet::from_intervals([
         Interval::at_most(x.clone()),
         Interval::at_least(y.clone()),
@@ -537,5 +547,117 @@ fn system_time_universe_returns_open_interval_witness_without_a_rank() {
     use std::time::{Duration, SystemTime};
     let x = SystemTime::UNIX_EPOCH;
     let y = x + Duration::from_secs(2);
-    witness_for_gap(x, &(x + Duration::from_secs(1)), y);
+    let universe = Universe::new(FrozenIntervalSet::from_intervals([
+        Interval::at_most(x),
+        Interval::at_least(y),
+    ]));
+    let gap = universe.as_set().complement();
+    let intervals = gap.intervals();
+    let expected = Interval::open(x, y);
+    assert_eq!(intervals.len(), 1);
+    assert_eq!(intervals[0].lo(), expected.lo());
+    assert_eq!(intervals[0].hi(), expected.hi());
+    assert!(gap.contains(&(x + Duration::from_secs(1))));
+    assert!(!gap.contains(&x) && !gap.contains(&y));
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct TwoPoints(bool);
+
+impl Domain for TwoPoints {}
+impl WordCodec for TwoPoints {
+    identity_encoding!();
+}
+impl OrderedDomain for TwoPoints {
+    type Density = frost_interval::Continuum;
+    type Lower = frost_interval::Least;
+    type Upper = frost_interval::Greatest;
+}
+impl frost_interval::LowerBounded for TwoPoints {
+    fn least() -> Self {
+        Self(false)
+    }
+}
+impl frost_interval::UpperBounded for TwoPoints {
+    fn greatest() -> Self {
+        Self(true)
+    }
+}
+
+#[test]
+fn two_point_continuum_has_an_uninhabited_gap_between_cuts() {
+    let points = [TwoPoints(false), TwoPoints(true)];
+    let universe = Universe::new(FrozenIntervalSet::from_intervals(
+        points.map(Interval::singleton),
+    ));
+    let outside = universe.as_set().complement().intervals();
+    assert_eq!(outside.len(), 1);
+    let gap = Interval::open(points[0], points[1]);
+    assert_eq!(outside[0].lo(), gap.lo());
+    assert_eq!(outside[0].hi(), gap.hi());
+    for point in points {
+        assert!(universe.as_set().contains(&point));
+        assert!(!outside[0].contains(&point));
+    }
+}
+
+#[derive(Clone, PartialEq, Eq)]
+struct TaggedFiber {
+    occupied: bool,
+    tag: u8,
+}
+
+impl Region for TaggedFiber {
+    type Value = ();
+    fn empty() -> Self {
+        Self {
+            occupied: false,
+            tag: 0,
+        }
+    }
+    fn all() -> Self {
+        Self {
+            occupied: true,
+            tag: 0,
+        }
+    }
+    fn is_empty(&self) -> bool {
+        !self.occupied
+    }
+    fn is_all(&self) -> bool {
+        self.occupied
+    }
+    fn contains(&self, (): &()) -> bool {
+        self.occupied
+    }
+    fn is_superset(&self, other: &Self) -> bool {
+        self.occupied || other.is_empty()
+    }
+    fn intersection(&self, other: &Self) -> Self {
+        Self {
+            occupied: self.occupied && other.occupied,
+            tag: self.tag,
+        }
+    }
+}
+
+#[test]
+fn product_recognizes_full_coverage_across_distinct_fiber_tags() {
+    let product = |start| {
+        ProductSet::from_entries([
+            (Interval::less_than(4u8), TaggedFiber::all()),
+            (
+                Interval::at_least(start),
+                TaggedFiber {
+                    occupied: true,
+                    tag: 1,
+                },
+            ),
+        ])
+    };
+    let full = product(4);
+    assert_eq!(full.entries().count(), 2);
+    assert!(full.is_all());
+    assert!((u8::MIN..=u8::MAX).all(|key| full.contains(&(key, ()))));
+    assert!(!product(5).is_all());
 }
