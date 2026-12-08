@@ -150,11 +150,18 @@ impl<K, V, S> MutableCore<K, V, S> {
         }
     }
 
+    /// Every fiber is detached before a key or a value is dropped: if a
+    /// `Drop` panics, the map stays empty with a zero total.
     fn clear(&mut self) {
-        self.index.clear();
-        self.slots.clear();
+        let mut slots = core::mem::take(&mut self.slots);
         self.free.clear();
         self.total = 0;
+        // std's table is already empty when a key `Drop` unwinds out of
+        // `clear`, so no key can point at a detached slot.
+        self.index.clear();
+        slots.clear();
+        // Keep the slot buffer's capacity.
+        self.slots = slots;
     }
 }
 
@@ -226,15 +233,35 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
         K: Borrow<Q>,
         Q: Hash + Eq + ?Sized,
     {
-        let slot = self.index.remove(key)?;
+        let (detached, fiber) = self.detach(key)?;
+        // The key's `Drop` runs last, after the slot and the total are
+        // consistent again.
+        drop(detached);
+        Some(fiber)
+    }
+
+    /// Remove `key` from the table and take its whole fiber. The slot and
+    /// the total are consistent when this returns; no user `Drop` has run.
+    ///
+    /// A panic in a key hash or equality call leaves the map unchanged.
+    fn detach<Q>(&mut self, key: &Q) -> Option<(K, Vec<V>)>
+    where
+        K: Borrow<Q>,
+        Q: Hash + Eq + ?Sized,
+    {
+        let (detached, slot) = self.index.remove_entry(key)?;
         let fiber = core::mem::take(&mut self.slots[slot]);
         self.free.push(slot);
         self.total -= fiber.len();
-        Some(fiber)
+        Some((detached, fiber))
     }
 
     /// Remove the value at the index `position` selects in the fiber of
     /// `key`, and the key when that empties the fiber.
+    ///
+    /// A panic in a key hash or equality call, or in `position`, leaves the
+    /// map unchanged: a singleton fiber stays whole until its key is
+    /// detached.
     fn remove_at<Q>(&mut self, key: &Q, position: impl FnOnce(&[V]) -> Option<usize>) -> Option<V>
     where
         K: Borrow<Q>,
@@ -243,13 +270,20 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
         let slot = *self.index.get(key)?;
         let fiber = &mut self.slots[slot];
         let at = position(fiber)?;
-        let value = fiber.remove(at);
-        if fiber.is_empty() {
-            self.index.remove(key);
-            self.free.push(slot);
+        if fiber.len() > 1 {
+            let value = fiber.remove(at);
+            self.total -= 1;
+            return Some(value);
         }
-        self.total -= 1;
-        Some(value)
+        // The last value of the key. Detach the key and its whole fiber in
+        // one step, so a hash or equality call that panics in this second
+        // probe cannot leave an empty fiber for `freeze` to publish.
+        let (detached, mut fiber) = self.detach(key)?;
+        let value = fiber.pop();
+        // The key's `Drop` runs last, after the slot and the total are
+        // consistent again.
+        drop(detached);
+        value
     }
 
     /// Move every fiber into one buffer, in table order. The table is

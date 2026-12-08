@@ -269,13 +269,18 @@ impl<T: Ord> MutableOrderedSet<T> {
     }
 
     /// Members in `range`, ascending; a double-ended iterator. The seek is
-    /// O(log n) and allocates nothing.
+    /// O(log n) and allocates nothing: the standard tree's seek, at most
+    /// `22 * ceil(log6(n + 1)) + 4` member comparisons (ADR-0019).
     ///
     /// `range` is any [`OrderedBounds`] over `T`, as for
     /// [`MutableOrderedMap::range`](crate::family::MutableOrderedMap::range):
     /// `..`, a standard range of members, member references or borrowed
     /// endpoints (`"a".."f"` for `String` members), `by_bounds`, or
-    /// `by_endpoint_bounds`.
+    /// `by_endpoint_bounds`. Each of these forms is also accepted by
+    /// [`FrozenOrderedSet::range`], which needs only the
+    /// [`OrderedRange`](crate::family::ordered::OrderedRange) predicates; a
+    /// range type of your own must implement [`OrderedBounds`] to be accepted
+    /// here.
     ///
     /// ```
     /// # extern crate frost_stored as frost;

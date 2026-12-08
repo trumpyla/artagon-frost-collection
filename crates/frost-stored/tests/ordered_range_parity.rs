@@ -1,5 +1,11 @@
 //! Ordered range parity: borrowed range arguments, double-ended `range_mut`,
-//! bounds on empty maps, key lifetimes, and seek comparison ceilings.
+//! bounds on empty maps and sets, key lifetimes, and seek comparison
+//! ceilings.
+//!
+//! The two ceilings are those of ADR-0019
+//! (`docs/design/adr/0019-mutable-ordered-btree-seek-ceiling.md`): the
+//! binary-search ceiling for the sorted-slice engines and the B-tree ceiling
+//! for the engines that keep the standard tree.
 
 #![cfg(feature = "std")]
 #![forbid(unsafe_code)]
@@ -15,8 +21,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 
 use frost::adaptive::{AdaptiveOrdered, AdaptiveOrderedMap, OrderedRepr};
-use frost::family::ordered::{by_bounds, by_endpoint_bounds};
-use frost::family::{FrozenOrderedMap, FrozenOrderedSet, MutableOrderedMap};
+use frost::family::ordered::{OrderedBounds, OrderedRange, by_bounds, by_endpoint_bounds};
+use frost::family::{FrozenOrderedMap, FrozenOrderedSet, MutableOrderedMap, MutableOrderedSet};
 use proptest::prelude::*;
 
 type Bounds = (Bound<u8>, Bound<u8>);
@@ -136,6 +142,18 @@ subject!(
         .map(|(key, _)| *key)
 );
 subject!(
+    MutableSetRange,
+    MutableOrderedSet<u8>,
+    |keys: &[u8]| keys.iter().copied().collect(),
+    |set, bounds| set.range(bounds).copied()
+);
+subject!(
+    MutableSetRangeByBounds,
+    MutableOrderedSet<u8>,
+    |keys: &[u8]| keys.iter().copied().collect(),
+    |set, bounds| set.range_by_bounds::<u8, _>(bounds).copied()
+);
+subject!(
     AdaptiveSortedRange,
     AdaptiveOrderedMap<u8, u16>,
     adaptive_sorted,
@@ -179,6 +197,8 @@ macro_rules! for_each_subject {
         $check::<MutableMapRangeMut>($($arg),*);
         $check::<MutableMapRangeByBounds>($($arg),*);
         $check::<MutableMapRangeMutByBounds>($($arg),*);
+        $check::<MutableSetRange>($($arg),*);
+        $check::<MutableSetRangeByBounds>($($arg),*);
         $check::<AdaptiveSortedRange>($($arg),*);
         $check::<AdaptiveSortedRangeMut>($($arg),*);
         $check::<AdaptiveTreeRange>($($arg),*);
@@ -446,6 +466,79 @@ fn a_mutable_ordered_map_emptied_by_removal_accepts_every_bound_pair() {
     }
 }
 
+/// The set form of the test above: `MutableOrderedSet` documents the same
+/// rule, and its tree keeps a root after removal in the same way.
+#[test]
+fn a_mutable_ordered_set_emptied_by_removal_accepts_every_bound_pair() {
+    let filled = || -> MutableOrderedSet<u8> { [1, 2, 3].into_iter().collect() };
+    let emptied: [(&str, MutableOrderedSet<u8>); 6] = [
+        ("new", MutableOrderedSet::new()),
+        ("remove", {
+            let mut set = filled();
+            for key in 1..=3 {
+                assert!(set.remove(&key));
+            }
+            set
+        }),
+        ("take", {
+            let mut set = filled();
+            for key in 1..=3 {
+                assert_eq!(set.take(&key), Some(key));
+            }
+            set
+        }),
+        ("pop", {
+            let mut set = filled();
+            set.pop_first();
+            set.pop_last();
+            set.pop_first();
+            set
+        }),
+        ("retain", {
+            let mut set = filled();
+            set.retain(|_| false);
+            set
+        }),
+        ("clear", {
+            let mut set = filled();
+            set.clear();
+            set
+        }),
+    ];
+    for (how, mut set) in emptied {
+        assert!(set.is_empty(), "{how}");
+        for bounds in kind_pairs(4, 2).into_iter().chain(kind_pairs(3, 3)) {
+            assert_eq!(set.range(bounds).count(), 0, "{how} {bounds:?}");
+            assert_eq!(set.range(bounds).rev().count(), 0, "{how} {bounds:?}");
+            assert_eq!(
+                set.range_by_bounds::<u8, _>(bounds).count(),
+                0,
+                "{how} {bounds:?}"
+            );
+        }
+        let inverted = (Included(5), Excluded(1));
+        assert_eq!(set.range(inverted).next_back(), None, "{how}");
+        assert_eq!(set.range(..).next_back(), None, "{how}");
+
+        // The set is still usable, and validates bounds again once nonempty.
+        assert!(set.insert(7));
+        assert_eq!(set.range(..).collect::<Vec<_>>(), [&7], "{how}");
+        assert_eq!(set.range(7..=7).count(), 1, "{how}");
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| set.range(inverted).count())).is_err(),
+            "{how}"
+        );
+        let both_excluded = (Excluded(3), Excluded(3));
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                set.range_by_bounds::<u8, _>(both_excluded).count()
+            }))
+            .is_err(),
+            "{how}"
+        );
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Borrowed range arguments
 // ---------------------------------------------------------------------------
@@ -539,6 +632,14 @@ fn range_arguments_borrow_from_owned_string_keys() {
         ["c", "e", "g"]
     );
 
+    let mutable_set: MutableOrderedSet<String> = names().map(|(name, _)| name).collect();
+    borrowed_argument_cases!(mutable_set, range, set_keys);
+    assert_eq!(
+        set_keys(mutable_set.range_by_bounds::<str, _>((Included("b"), Unbounded))),
+        ["c", "e", "g"]
+    );
+    assert_eq!(set_keys(mutable_set.range("a".."f").rev()), ["e", "c", "a"]);
+
     let mut mutable: MutableOrderedMap<String, u32> = names().collect();
     borrowed_argument_cases!(mutable, range, map_keys);
     borrowed_argument_cases!(mutable, range_mut, map_keys);
@@ -601,6 +702,19 @@ fn set_after(set: &FrozenOrderedSet<&'static str>, prefix: &str) -> Vec<&'static
         .collect()
 }
 
+fn mutable_set_after(set: &MutableOrderedSet<&'static str>, prefix: &str) -> Vec<&'static str> {
+    let by_method: Vec<&'static str> = set
+        .range_by_bounds::<str, _>((Included(prefix), Unbounded))
+        .copied()
+        .collect();
+    let by_wrapper: Vec<&'static str> = set
+        .range(by_bounds::<str, _>((Included(prefix), Unbounded)))
+        .copied()
+        .collect();
+    assert_eq!(by_method, by_wrapper);
+    by_method
+}
+
 fn mutable_after(
     map: &mut MutableOrderedMap<&'static str, u32>,
     prefix: &str,
@@ -644,6 +758,7 @@ fn a_short_lived_bound_keeps_static_keys_static() {
 
     let frozen: FrozenOrderedMap<&'static str, u32> = pairs().collect();
     let set: FrozenOrderedSet<&'static str> = WORDS.into_iter().collect();
+    let mutable_set: MutableOrderedSet<&'static str> = WORDS.into_iter().collect();
     let mut mutable: MutableOrderedMap<&'static str, u32> = pairs().collect();
     let mut sorted = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(usize::MAX));
     let mut tree = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(0));
@@ -657,6 +772,7 @@ fn a_short_lived_bound_keeps_static_keys_static() {
         vec![
             frozen_after(&frozen, &prefix),
             set_after(&set, &prefix),
+            mutable_set_after(&mutable_set, &prefix),
             mutable_after(&mut mutable, &prefix),
             adaptive_after(&mut sorted, &prefix),
             adaptive_after(&mut tree, &prefix),
@@ -739,18 +855,20 @@ thread_local! {
     static COMPARISONS: Cell<usize> = const { Cell::new(0) };
 }
 
-/// A key that counts every comparison through `Ord`.
+/// A key that counts every comparison through `Ord`. The ceilings are
+/// measured with `MeasuredKey<u32>` and with `MeasuredKey<String>`, the key
+/// type the ordered-range requirement names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct MeasuredKey(u32);
+struct MeasuredKey<T = u32>(T);
 
-impl Ord for MeasuredKey {
+impl<T: Ord> Ord for MeasuredKey<T> {
     fn cmp(&self, other: &Self) -> Ordering {
         COMPARISONS.with(|count| count.set(count.get() + 1));
         self.0.cmp(&other.0)
     }
 }
 
-impl PartialOrd for MeasuredKey {
+impl<T: Ord> PartialOrd for MeasuredKey<T> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
@@ -774,16 +892,16 @@ fn ceil_log(base: usize, n: usize) -> usize {
     levels
 }
 
-/// The normative ceiling of a seek over `n` keys: two binary searches and
-/// the bound check.
+/// The normative ceiling of a seek over `n` keys in a sorted-slice engine:
+/// two binary searches and the bound check (ADR-0019).
 fn binary_search_ceiling(n: usize) -> usize {
     2 * ceil_log(2, n + 1) + 4
 }
 
-/// The ceiling of a seek in the standard tree, which the tree-backed
-/// families delegate to. A tree of `n` keys has at most `ceil(log6(n + 1))`
+/// The normative ceiling of a seek in an engine that keeps the standard
+/// tree (ADR-0019). A tree of `n` keys has at most `ceil(log6(n + 1))`
 /// levels, and a node holds at most 11 keys that are searched linearly for
-/// each of the two bounds. The standard tree cannot meet
+/// each of the two bounds. The standard tree does not meet
 /// [`binary_search_ceiling`]; this bound proves the seek is logarithmic.
 fn tree_ceiling(n: usize) -> usize {
     2 * 11 * ceil_log(6, n + 1) + 4
@@ -846,20 +964,46 @@ fn expected_len(n: u32, bounds: (Bound<MeasuredKey>, Bound<MeasuredKey>)) -> usi
 
 const SIZES: [u32; 2] = [1_000, 10_000];
 
+/// A string key that orders as `value` does: fixed width, zero padded.
+fn text_key(value: u32) -> MeasuredKey<String> {
+    MeasuredKey(format!("{value:08}"))
+}
+
+/// The string form of [`measured_keys`].
+fn text_keys(n: u32) -> impl Iterator<Item = MeasuredKey<String>> {
+    (0..n).map(|index| text_key(2 * index))
+}
+
+fn bound_as<K>(bound: Bound<MeasuredKey>, key: impl Fn(u32) -> K) -> Bound<K> {
+    match bound {
+        Unbounded => Unbounded,
+        Included(at) => Included(key(at.0)),
+        Excluded(at) => Excluded(key(at.0)),
+    }
+}
+
+/// Borrowed bounds over a measured key type `K`.
+type BorrowedBounds<'a, K> = (Bound<&'a K>, Bound<&'a K>);
+
 /// Assert `seek` stays within `ceiling(n)` comparisons on every probe, and
-/// finds the right number of keys.
-fn assert_seek_ceiling<C>(
+/// finds the right number of keys. `key` maps a probe value to the key type
+/// under test; the bounds are built before the comparisons are counted.
+/// Returns the worst count of each size in [`SIZES`].
+fn assert_seek_ceiling_of<K, C>(
     name: &str,
+    key: fn(u32) -> K,
     build: impl Fn(u32) -> C,
     ceiling: fn(usize) -> usize,
-    seek: impl Fn(&mut C, (Bound<MeasuredKey>, Bound<MeasuredKey>)) -> usize,
-) {
-    for n in SIZES {
+    seek: impl Fn(&mut C, BorrowedBounds<'_, K>) -> usize,
+) -> [usize; 2] {
+    let mut worst = [0; 2];
+    for (worst, n) in worst.iter_mut().zip(SIZES) {
         let mut collection = build(n);
         let limit = ceiling(usize::try_from(n).expect("size fits"));
-        let mut worst = 0;
         for bounds in probes(n) {
-            let (len, used) = comparisons(|| seek(&mut collection, bounds));
+            let low = bound_as(bounds.0, key);
+            let high = bound_as(bounds.1, key);
+            let (len, used) = comparisons(|| seek(&mut collection, (low.as_ref(), high.as_ref())));
             assert!(
                 used <= limit,
                 "{name} n={n} bounds={bounds:?}: {used} comparisons, ceiling {limit}"
@@ -869,11 +1013,28 @@ fn assert_seek_ceiling<C>(
                 expected_len(n, bounds),
                 "{name} n={n} bounds={bounds:?}"
             );
-            worst = worst.max(used);
+            *worst = (*worst).max(used);
         }
         // The seek does compare keys: the counter is live.
-        assert!(worst > 0, "{name} n={n}");
+        assert!(*worst > 0, "{name} n={n}");
     }
+    worst
+}
+
+/// [`assert_seek_ceiling_of`] for `MeasuredKey<u32>` keys and owned bounds.
+fn assert_seek_ceiling<C>(
+    name: &str,
+    build: impl Fn(u32) -> C,
+    ceiling: fn(usize) -> usize,
+    seek: impl Fn(&mut C, (Bound<MeasuredKey>, Bound<MeasuredKey>)) -> usize,
+) {
+    assert_seek_ceiling_of(
+        name,
+        MeasuredKey,
+        build,
+        ceiling,
+        |collection, (low, high)| seek(collection, (low.cloned(), high.cloned())),
+    );
 }
 
 #[test]
@@ -1003,4 +1164,371 @@ fn a_tree_backed_seek_is_logarithmic_in_comparisons() {
         tree_ceiling,
         |map, bounds| map.range_mut(bounds).count(),
     );
+}
+
+/// `MutableOrderedSet` keeps the standard tree, as `MutableOrderedMap` does:
+/// its seek meets the same B-tree ceiling, forward, reversed and through
+/// `range_by_bounds`.
+#[test]
+fn a_mutable_ordered_set_seek_is_logarithmic_in_comparisons() {
+    let bulk = |n| measured_keys(n).collect::<MutableOrderedSet<_>>();
+    let inserted = |n| {
+        let mut set = MutableOrderedSet::new();
+        // Interleave ends so the tree is built by splits, not by bulk load.
+        let (mut low, mut high) = (0, n);
+        while low < high {
+            high -= 1;
+            set.insert(MeasuredKey(2 * high));
+            if low < high {
+                set.insert(MeasuredKey(2 * low));
+                low += 1;
+            }
+        }
+        set
+    };
+    assert_seek_ceiling(
+        "MutableOrderedSet(bulk)::range",
+        bulk,
+        tree_ceiling,
+        |set, bounds| set.range(bounds).count(),
+    );
+    assert_seek_ceiling(
+        "MutableOrderedSet(bulk)::range reversed",
+        bulk,
+        tree_ceiling,
+        |set, bounds| set.range(bounds).rev().count(),
+    );
+    assert_seek_ceiling(
+        "MutableOrderedSet(inserted)::range",
+        inserted,
+        tree_ceiling,
+        |set, bounds| set.range(bounds).count(),
+    );
+    assert_seek_ceiling(
+        "MutableOrderedSet(inserted)::range_by_bounds",
+        inserted,
+        tree_ceiling,
+        |set, bounds| set.range_by_bounds::<MeasuredKey, _>(bounds).count(),
+    );
+}
+
+/// The sorted-slice engines meet the binary-search ceiling with
+/// `MeasuredKey<String>` keys and borrowed bounds.
+#[test]
+fn a_binary_search_seek_over_string_keys_meets_the_normative_comparison_ceiling() {
+    let frozen_map = |n| {
+        text_keys(n)
+            .map(|key| (key, 0_u32))
+            .collect::<FrozenOrderedMap<_, _>>()
+    };
+    assert_seek_ceiling_of(
+        "FrozenOrderedMap<MeasuredKey<String>>::range",
+        text_key,
+        frozen_map,
+        binary_search_ceiling,
+        |map, bounds| map.range(bounds).len(),
+    );
+    assert_seek_ceiling_of(
+        "FrozenOrderedMap<MeasuredKey<String>>::range_by_bounds",
+        text_key,
+        frozen_map,
+        binary_search_ceiling,
+        |map, bounds| map.range_by_bounds::<MeasuredKey<String>, _>(bounds).len(),
+    );
+    assert_seek_ceiling_of(
+        "FrozenOrderedSet<MeasuredKey<String>>::range",
+        text_key,
+        |n| text_keys(n).collect::<FrozenOrderedSet<_>>(),
+        binary_search_ceiling,
+        |set, bounds| set.range(bounds).len(),
+    );
+    let sorted = |n| {
+        let mut map = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(usize::MAX));
+        for key in text_keys(n) {
+            map.insert(key, 0_u32);
+        }
+        assert_eq!(map.representation(), OrderedRepr::Sorted);
+        map
+    };
+    assert_seek_ceiling_of(
+        "AdaptiveOrderedMap<MeasuredKey<String>>(sorted)::range",
+        text_key,
+        sorted,
+        binary_search_ceiling,
+        |map, bounds| map.range(bounds).count(),
+    );
+    assert_seek_ceiling_of(
+        "AdaptiveOrderedMap<MeasuredKey<String>>(sorted)::range_mut",
+        text_key,
+        sorted,
+        binary_search_ceiling,
+        |map, bounds| map.range_mut(bounds).count(),
+    );
+}
+
+/// The engines that keep the standard tree meet the B-tree ceiling with
+/// `MeasuredKey<String>` keys: `MutableOrderedMap<MeasuredKey<String>, u32>`
+/// is the collection the ordered-range requirement names.
+#[test]
+fn a_tree_backed_seek_over_string_keys_meets_the_b_tree_comparison_ceiling() {
+    let bulk = |n| {
+        text_keys(n)
+            .map(|key| (key, 0_u32))
+            .collect::<MutableOrderedMap<_, _>>()
+    };
+    let inserted = |n| {
+        let mut map = MutableOrderedMap::new();
+        // Interleave ends so the tree is built by splits, not by bulk load.
+        let (mut low, mut high) = (0, n);
+        while low < high {
+            high -= 1;
+            map.insert(text_key(2 * high), 0_u32);
+            if low < high {
+                map.insert(text_key(2 * low), 0_u32);
+                low += 1;
+            }
+        }
+        map
+    };
+    assert_seek_ceiling_of(
+        "MutableOrderedMap<MeasuredKey<String>>(bulk)::range",
+        text_key,
+        bulk,
+        tree_ceiling,
+        |map, bounds| map.range(bounds).count(),
+    );
+    let worst = assert_seek_ceiling_of(
+        "MutableOrderedMap<MeasuredKey<String>>(bulk)::range_mut",
+        text_key,
+        bulk,
+        tree_ceiling,
+        |map, bounds| map.range_mut(bounds).count(),
+    );
+    // The reason ADR-0019 gives the tree its own ceiling: the standard tree
+    // searches a node linearly and exceeds the binary-search ceiling. If
+    // this fails, the tree improved; revisit the ADR.
+    for (worst, n) in worst.into_iter().zip(SIZES) {
+        let binary = binary_search_ceiling(usize::try_from(n).expect("size fits"));
+        assert!(
+            worst > binary,
+            "n={n}: worst {worst}, binary ceiling {binary}"
+        );
+    }
+    assert_seek_ceiling_of(
+        "MutableOrderedMap<MeasuredKey<String>>(inserted)::range_mut reversed",
+        text_key,
+        inserted,
+        tree_ceiling,
+        |map, bounds| map.range_mut(bounds).rev().count(),
+    );
+    assert_seek_ceiling_of(
+        "MutableOrderedMap<MeasuredKey<String>>(inserted)::range_mut_by_bounds",
+        text_key,
+        inserted,
+        tree_ceiling,
+        |map, bounds| {
+            map.range_mut_by_bounds::<MeasuredKey<String>, _>(bounds)
+                .count()
+        },
+    );
+    assert_seek_ceiling_of(
+        "MutableOrderedSet<MeasuredKey<String>>::range",
+        text_key,
+        |n| text_keys(n).collect::<MutableOrderedSet<_>>(),
+        tree_ceiling,
+        |set, bounds| set.range(bounds).count(),
+    );
+    let tree = |n| {
+        let mut map = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(0));
+        for key in text_keys(n) {
+            map.insert(key, 0_u32);
+        }
+        assert_eq!(map.representation(), OrderedRepr::Tree);
+        map
+    };
+    assert_seek_ceiling_of(
+        "AdaptiveOrderedMap<MeasuredKey<String>>(tree)::range",
+        text_key,
+        tree,
+        tree_ceiling,
+        |map, bounds| map.range(bounds).count(),
+    );
+    assert_seek_ceiling_of(
+        "AdaptiveOrderedMap<MeasuredKey<String>>(tree)::range_mut",
+        text_key,
+        tree,
+        tree_ceiling,
+        |map, bounds| map.range_mut(bounds).count(),
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Range argument traits: predicates for slices, bounds for trees
+// ---------------------------------------------------------------------------
+
+/// A range type defined outside the library: the keys in `low..=high`. It
+/// implements [`OrderedBounds`], so every ordered family accepts it.
+struct Span {
+    low: u8,
+    high: u8,
+}
+
+impl OrderedRange<u8> for Span {
+    fn satisfies_start(&self, key: &u8) -> bool {
+        *key >= self.low
+    }
+    fn satisfies_end(&self, key: &u8) -> bool {
+        *key <= self.high
+    }
+    fn is_invalid_bounds(&self) -> bool {
+        self.low > self.high
+    }
+}
+
+impl OrderedBounds<u8> for Span {
+    type Query = u8;
+    fn start_query(&self) -> Bound<&u8> {
+        Included(&self.low)
+    }
+    fn end_query(&self) -> Bound<&u8> {
+        Included(&self.high)
+    }
+}
+
+/// A range type with predicates only: the keys `>= self.0`. It has no
+/// bounds a tree can seek by, so only the sorted-slice families accept it.
+struct AtLeast(u8);
+
+impl OrderedRange<u8> for AtLeast {
+    fn satisfies_start(&self, key: &u8) -> bool {
+        *key >= self.0
+    }
+    fn satisfies_end(&self, _: &u8) -> bool {
+        true
+    }
+    fn is_invalid_bounds(&self) -> bool {
+        false
+    }
+}
+
+fn pair_keys<'a, V>(range: impl Iterator<Item = (&'a u8, V)>) -> Vec<u8> {
+    range.map(|(key, _)| *key).collect()
+}
+
+/// The keys every ordered family yields for the downstream range `span()`,
+/// one list per range entry point.
+fn span_in_every_family(keys: &[u8], span: impl Fn() -> Span) -> Vec<(&'static str, Vec<u8>)> {
+    let frozen_map: FrozenOrderedMap<u8, u16> = entries(keys).collect();
+    let frozen_set: FrozenOrderedSet<u8> = keys.iter().copied().collect();
+    let mut mutable_map: MutableOrderedMap<u8, u16> = entries(keys).collect();
+    let mutable_set: MutableOrderedSet<u8> = keys.iter().copied().collect();
+    let mut sorted = adaptive_sorted(keys);
+    let mut tree = adaptive_tree(keys);
+    vec![
+        (
+            "FrozenOrderedMap::range",
+            pair_keys(frozen_map.range(span())),
+        ),
+        (
+            "FrozenOrderedSet::range",
+            frozen_set.range(span()).copied().collect(),
+        ),
+        (
+            "MutableOrderedMap::range",
+            pair_keys(mutable_map.range(span())),
+        ),
+        (
+            "MutableOrderedMap::range_mut",
+            pair_keys(mutable_map.range_mut(span())),
+        ),
+        (
+            "MutableOrderedSet::range",
+            mutable_set.range(span()).copied().collect(),
+        ),
+        (
+            "AdaptiveOrderedMap(sorted)::range",
+            pair_keys(sorted.range(span())),
+        ),
+        (
+            "AdaptiveOrderedMap(sorted)::range_mut",
+            pair_keys(sorted.range_mut(span())),
+        ),
+        (
+            "AdaptiveOrderedMap(tree)::range",
+            pair_keys(tree.range(span())),
+        ),
+        (
+            "AdaptiveOrderedMap(tree)::range_mut",
+            pair_keys(tree.range_mut(span())),
+        ),
+    ]
+}
+
+/// A range type that implements `OrderedBounds` works in the frozen, the
+/// mutable and the adaptive families, and selects the keys of the standard
+/// set in each. That is the portable form across `freeze` and `thaw`.
+#[test]
+fn a_downstream_range_type_with_bounds_selects_the_same_keys_in_every_ordered_family() {
+    for mask in 0_u8..32 {
+        let keys: Vec<u8> = (0..5).filter(|bit| mask & (1 << bit) != 0).collect();
+        let model: BTreeSet<u8> = keys.iter().copied().collect();
+        for low in 0..=5 {
+            for high in low..=5 {
+                let expected: Vec<u8> = model.range(low..=high).copied().collect();
+                for (family, found) in span_in_every_family(&keys, || Span { low, high }) {
+                    assert_eq!(found, expected, "{family} keys={keys:?} {low}..={high}");
+                }
+            }
+        }
+    }
+}
+
+/// Inverted bounds of a downstream range type follow `[ORD-RANGE-PARITY]`:
+/// nothing from an empty collection, a panic from a nonempty one.
+#[test]
+fn a_downstream_range_type_with_inverted_bounds_is_rejected_when_nonempty() {
+    let inverted = || Span { low: 4, high: 2 };
+    for (family, found) in span_in_every_family(&[], inverted) {
+        assert!(found.is_empty(), "{family}");
+    }
+
+    let keys = [1, 3, 5];
+    let rejects = |seek: &mut dyn FnMut() -> usize| catch_unwind(AssertUnwindSafe(seek)).is_err();
+    let frozen_map: FrozenOrderedMap<u8, u16> = entries(&keys).collect();
+    let frozen_set: FrozenOrderedSet<u8> = keys.into_iter().collect();
+    let mut mutable_map: MutableOrderedMap<u8, u16> = entries(&keys).collect();
+    let mutable_set: MutableOrderedSet<u8> = keys.into_iter().collect();
+    assert!(rejects(&mut || frozen_map.range(inverted()).count()));
+    assert!(rejects(&mut || frozen_set.range(inverted()).count()));
+    assert!(rejects(&mut || mutable_map.range(inverted()).count()));
+    assert!(rejects(&mut || mutable_map.range_mut(inverted()).count()));
+    assert!(rejects(&mut || mutable_set.range(inverted()).count()));
+    for mut map in [adaptive_sorted(&keys), adaptive_tree(&keys)] {
+        let repr = map.representation();
+        assert!(rejects(&mut || map.range(inverted()).count()), "{repr:?}");
+        assert!(
+            rejects(&mut || map.range_mut(inverted()).count()),
+            "{repr:?}"
+        );
+    }
+}
+
+/// A predicate-only range type is accepted by the sorted-slice families,
+/// which locate a range by its two predicates alone.
+#[test]
+fn a_predicate_only_range_type_selects_keys_in_the_frozen_families() {
+    for mask in 0_u8..32 {
+        let keys: Vec<u8> = (0..5).filter(|bit| mask & (1 << bit) != 0).collect();
+        let model: BTreeSet<u8> = keys.iter().copied().collect();
+        let frozen_map: FrozenOrderedMap<u8, u16> = entries(&keys).collect();
+        let frozen_set: FrozenOrderedSet<u8> = keys.iter().copied().collect();
+        for low in 0..=5 {
+            let expected: Vec<u8> = model.range(low..).copied().collect();
+            assert_eq!(pair_keys(frozen_map.range(AtLeast(low))), expected);
+            let found: Vec<u8> = frozen_set.range(AtLeast(low)).copied().collect();
+            assert_eq!(found, expected);
+            let backward: Vec<u8> = frozen_set.range(AtLeast(low)).rev().copied().collect();
+            assert!(backward.iter().rev().eq(expected.iter()));
+        }
+    }
 }

@@ -1,16 +1,20 @@
 //! Multimaps: sequence and set fibers against a model, the absent-iff-empty
-//! rule under mutation, and relational composition against a join oracle.
+//! rule under mutation and under panicking callbacks, and relational
+//! composition against a join oracle.
 
 #![cfg(feature = "std")]
 #![forbid(unsafe_code)]
 // The package under test, under the name its users import.
 extern crate frost_stored as frost;
 
+use core::cell::Cell;
 use core::cmp::Ordering;
 use core::fmt::Debug;
 use core::hash::{BuildHasherDefault, Hash, Hasher};
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, BTreeSet};
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::rc::Rc;
 
 use frost::family::{
     FrozenHashMultimap, FrozenHashSetMultimap, FrozenOrderedMultimap, FrozenOrderedSetMultimap,
@@ -883,4 +887,386 @@ fn composition_with_any_fiber_source_yields_ascending_distinct_fibers() {
     let as_source: &dyn MultimapSliceRef<i8, Value = i8> = &left;
     assert_eq!(as_source.get_values(&0), [1, 2]);
     assert_eq!(as_source.get_values(&7), [0_i8; 0]);
+}
+
+// ---------------------------------------------------------------------------
+// Panics in key and value callbacks, and in drops, during removal
+// ---------------------------------------------------------------------------
+
+/// The switch shared by every [`Volatile`] key and value of one test.
+#[derive(Debug, Default)]
+struct Fuse {
+    /// Comparison, hash and equality calls made so far.
+    calls: Cell<usize>,
+    /// The call number that panics, once.
+    trip_at: Cell<Option<usize>>,
+    /// The id whose next `Drop` panics, once.
+    drop_of: Cell<Option<u8>>,
+}
+
+impl Fuse {
+    /// Make the callback `after` calls from now panic.
+    fn arm(&self, after: usize) {
+        self.trip_at.set(Some(self.calls.get() + after));
+    }
+
+    fn disarm(&self) {
+        self.trip_at.set(None);
+        self.drop_of.set(None);
+    }
+
+    fn call(&self) {
+        let call = self.calls.get();
+        self.calls.set(call + 1);
+        if self.trip_at.get() == Some(call) {
+            self.trip_at.set(None);
+            panic!("injected callback panic");
+        }
+    }
+}
+
+/// A key or value whose comparison, hash, equality or `Drop` panics on
+/// demand.
+#[derive(Clone, Debug)]
+struct Volatile {
+    id: u8,
+    fuse: Rc<Fuse>,
+}
+
+impl Drop for Volatile {
+    fn drop(&mut self) {
+        if self.fuse.drop_of.get() == Some(self.id) && !std::thread::panicking() {
+            self.fuse.drop_of.set(None);
+            panic!("injected drop panic");
+        }
+    }
+}
+
+impl PartialEq for Volatile {
+    fn eq(&self, other: &Self) -> bool {
+        self.fuse.call();
+        self.id == other.id
+    }
+}
+impl Eq for Volatile {}
+impl PartialOrd for Volatile {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for Volatile {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.fuse.call();
+        self.id.cmp(&other.id)
+    }
+}
+impl Hash for Volatile {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.fuse.call();
+        self.id.hash(state);
+    }
+}
+
+fn volatile(fuse: &Rc<Fuse>, id: u8) -> Volatile {
+    Volatile {
+        id,
+        fuse: Rc::clone(fuse),
+    }
+}
+
+fn ids(fiber: &[Volatile]) -> Vec<u8> {
+    fiber.iter().map(|value| value.id).collect()
+}
+
+/// A fixed hasher: the same table layout, and so the same callbacks, in
+/// every build of a test map.
+type FixedState = BuildHasherDefault<DefaultHasher>;
+/// Key id to the value ids of its fiber. No fiber is empty.
+type VolatileModel = BTreeMap<u8, Vec<u8>>;
+
+/// Number of keys in a [`Volatile`] test map. Key ids are below the value
+/// ids.
+const VOLATILE_KEYS: u8 = 24;
+const FIRST_VALUE: u8 = 100;
+const SECOND_VALUE: u8 = 101;
+/// Keys the removal tests target: a singleton and a two-value fiber at each
+/// end of the key order.
+const VOLATILE_TARGETS: [u8; 4] = [0, 1, VOLATILE_KEYS - 2, VOLATILE_KEYS - 1];
+
+/// The fiber of key `id`: one value for an even id, two for an odd id. The
+/// values ascend, so a sequence fiber and a set fiber hold them alike.
+fn fiber_of(id: u8) -> Vec<u8> {
+    if id.is_multiple_of(2) {
+        vec![FIRST_VALUE]
+    } else {
+        vec![FIRST_VALUE, SECOND_VALUE]
+    }
+}
+
+fn volatile_model() -> VolatileModel {
+    (0..VOLATILE_KEYS).map(|id| (id, fiber_of(id))).collect()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Removal {
+    /// `remove_value` of the first value of the fiber.
+    FirstValue,
+    /// `pop_value`, or `remove_value` of the greatest value of a set fiber.
+    LastValue,
+    /// `remove_key`.
+    Key,
+}
+
+const REMOVALS: [Removal; 3] = [Removal::FirstValue, Removal::LastValue, Removal::Key];
+
+impl Removal {
+    /// The value ids this removal returns from `fiber`, and the fiber left.
+    fn split(self, mut fiber: Vec<u8>) -> (Vec<u8>, Vec<u8>) {
+        match self {
+            Self::FirstValue => (vec![fiber.remove(0)], fiber),
+            Self::LastValue => (fiber.pop().into_iter().collect(), fiber),
+            Self::Key => (fiber, Vec::new()),
+        }
+    }
+
+    /// `true` when the removal takes the key out of the map.
+    fn detaches(self, fiber_len: usize) -> bool {
+        self == Self::Key || fiber_len == 1
+    }
+
+    /// Key searches the removal makes: a value removal finds the fiber, then
+    /// searches again to detach the key of a singleton fiber.
+    fn searches(self, fiber_len: usize) -> usize {
+        if self != Self::Key && fiber_len == 1 {
+            2
+        } else {
+            1
+        }
+    }
+}
+
+macro_rules! volatile_multimap_checks {
+    ($($module:ident => $map:ty, last: $last:expr;)*) => {$(
+        mod $module {
+            use super::*;
+
+            type Map = $map;
+
+            fn build(fuse: &Rc<Fuse>) -> Map {
+                let mut map = Map::default();
+                for id in 0..VOLATILE_KEYS {
+                    map.extend(
+                        fiber_of(id)
+                            .into_iter()
+                            .map(|value| (volatile(fuse, id), volatile(fuse, value))),
+                    );
+                }
+                map
+            }
+
+            /// The removed value ids; empty when nothing was removed.
+            fn apply(map: &mut Map, removal: Removal, key: &Volatile) -> Vec<u8> {
+                let fiber = fiber_of(key.id);
+                let value = |id: u8| volatile(&key.fuse, id);
+                match removal {
+                    Removal::FirstValue => map
+                        .remove_value(key, &value(fiber[0]))
+                        .map(|removed| vec![removed.id]),
+                    Removal::LastValue => {
+                        let take: fn(&mut Map, &Volatile, &Volatile) -> Option<Volatile> = $last;
+                        take(map, key, &value(fiber[fiber.len() - 1]))
+                            .map(|removed| vec![removed.id])
+                    }
+                    Removal::Key => map.remove_key(key).map(|removed| ids(&removed)),
+                }
+                .unwrap_or_default()
+            }
+
+            /// Every observation of `map`, and of its frozen form, agrees
+            /// with `model`.
+            fn check(map: &Map, model: &VolatileModel, fuse: &Rc<Fuse>, context: &str) {
+                let total: usize = model.values().map(Vec::len).sum();
+                let pairs: Vec<(u8, Vec<u8>)> = model
+                    .iter()
+                    .map(|(id, fiber)| (*id, fiber.clone()))
+                    .collect();
+                assert_eq!(
+                    (map.distinct_keys_len(), map.total_values_len(), map.is_empty()),
+                    (model.len(), total, model.is_empty()),
+                    "{context}"
+                );
+                let mut seen: Vec<(u8, Vec<u8>)> =
+                    map.iter().map(|(key, fiber)| (key.id, ids(fiber))).collect();
+                seen.sort_unstable();
+                assert_eq!(seen, pairs, "{context}: no empty fiber and no stale key");
+
+                // The compressed rows of the frozen form: one nonempty
+                // fiber per key, and a total that is their sum.
+                let frozen = map.clone().freeze();
+                assert_eq!(
+                    (frozen.distinct_keys_len(), frozen.total_values_len(), frozen.is_empty()),
+                    (model.len(), total, model.is_empty()),
+                    "{context}: frozen"
+                );
+                let mut rows: Vec<(u8, Vec<u8>)> =
+                    frozen.iter().map(|(key, fiber)| (key.id, ids(fiber))).collect();
+                rows.sort_unstable();
+                assert_eq!(rows, pairs, "{context}: frozen rows");
+
+                for id in 0..VOLATILE_KEYS {
+                    let probe = volatile(fuse, id);
+                    let expected = model.get(&id).cloned().unwrap_or_default();
+                    assert_eq!(ids(map.get_values(&probe)), expected, "{context}: key {id}");
+                    assert_eq!(map.contains_key(&probe), !expected.is_empty(), "{context}: key {id}");
+                    assert_eq!(
+                        ids(frozen.get_values(&probe)),
+                        expected,
+                        "{context}: frozen key {id}"
+                    );
+                }
+            }
+
+            /// Panic at every comparison, hash and equality call of a
+            /// removal, one call per attempt. A removal that unwinds changes
+            /// nothing; the attempt that completes removes its values.
+            pub(super) fn callback_panics_leave_the_map_unchanged() {
+                let fuse = Rc::new(Fuse::default());
+                let full = volatile_model();
+                for target in VOLATILE_TARGETS {
+                    let probe = volatile(&fuse, target);
+                    let intact = build(&fuse);
+                    let before = fuse.calls.get();
+                    assert!(intact.contains_key(&probe));
+                    let lookup = fuse.calls.get() - before;
+                    assert!(lookup > 0, "a lookup calls the key");
+
+                    for removal in REMOVALS {
+                        let context = format!("{removal:?} at key {target}");
+                        let (taken, left) = removal.split(fiber_of(target));
+                        let mut after = full.clone();
+                        if left.is_empty() {
+                            after.remove(&target);
+                        } else {
+                            after.insert(target, left);
+                        }
+
+                        let mut unwound = 0;
+                        loop {
+                            let mut map = build(&fuse);
+                            fuse.arm(unwound);
+                            let outcome =
+                                catch_unwind(AssertUnwindSafe(|| apply(&mut map, removal, &probe)));
+                            fuse.disarm();
+                            match outcome {
+                                Err(_) => {
+                                    let at = format!("{context}, panic at call {unwound}");
+                                    check(&map, &full, &fuse, &at);
+                                    unwound += 1;
+                                }
+                                Ok(removed) => {
+                                    assert_eq!(removed, taken, "{context}");
+                                    check(&map, &after, &fuse, &context);
+                                    break;
+                                }
+                            }
+                        }
+                        // The sweep reached the search that detaches the
+                        // key of a singleton fiber.
+                        let searches = removal.searches(fiber_of(target).len());
+                        assert!(
+                            unwound >= searches * lookup,
+                            "{context}: {unwound} panics, {lookup} calls per lookup"
+                        );
+                    }
+                }
+            }
+
+            /// A detached key whose `Drop` panics is gone, and the total
+            /// matches.
+            pub(super) fn a_panicking_key_drop_leaves_the_map_valid() {
+                let fuse = Rc::new(Fuse::default());
+                let full = volatile_model();
+                for target in VOLATILE_TARGETS {
+                    let probe = volatile(&fuse, target);
+                    let mut without = full.clone();
+                    without.remove(&target);
+                    for removal in REMOVALS {
+                        if !removal.detaches(fiber_of(target).len()) {
+                            continue;
+                        }
+                        let context = format!("{removal:?} at key {target}, panicking key drop");
+                        let mut map = build(&fuse);
+                        fuse.drop_of.set(Some(target));
+                        let outcome =
+                            catch_unwind(AssertUnwindSafe(|| apply(&mut map, removal, &probe)));
+                        assert_eq!(fuse.drop_of.get(), None, "{context}: the key was dropped");
+                        assert!(outcome.is_err(), "{context}");
+                        check(&map, &without, &fuse, &context);
+                    }
+                }
+            }
+
+            /// `clear` leaves an empty map that still works when a key or a
+            /// value `Drop` panics.
+            pub(super) fn a_panicking_drop_in_clear_leaves_an_empty_map() {
+                let fuse = Rc::new(Fuse::default());
+                for doomed in [0, VOLATILE_KEYS - 1, FIRST_VALUE, SECOND_VALUE] {
+                    let context = format!("clear, panicking drop of id {doomed}");
+                    let mut map = build(&fuse);
+                    fuse.drop_of.set(Some(doomed));
+                    let outcome = catch_unwind(AssertUnwindSafe(|| map.clear()));
+                    assert_eq!(fuse.drop_of.get(), None, "{context}: the item was dropped");
+                    assert!(outcome.is_err(), "{context}");
+                    check(&map, &VolatileModel::new(), &fuse, &context);
+
+                    map.extend([(volatile(&fuse, 3), volatile(&fuse, FIRST_VALUE))]);
+                    let one = VolatileModel::from([(3, vec![FIRST_VALUE])]);
+                    check(&map, &one, &fuse, &context);
+                }
+            }
+        }
+    )*};
+}
+
+volatile_multimap_checks! {
+    volatile_ordered_sequence => MutableOrderedMultimap<Volatile, Volatile>,
+        last: |map, key, _| map.pop_value(key);
+    volatile_hash_sequence => MutableHashMultimap<Volatile, Volatile, FixedState>,
+        last: |map, key, _| map.pop_value(key);
+    volatile_ordered_set => MutableOrderedSetMultimap<Volatile, Volatile>,
+        last: |map, key, greatest| map.remove_value(key, greatest);
+    volatile_hash_set => MutableHashSetMultimap<Volatile, Volatile, FixedState>,
+        last: |map, key, greatest| map.remove_value(key, greatest);
+}
+
+#[test]
+fn ordered_multimap_removal_survives_a_panicking_callback() {
+    volatile_ordered_sequence::callback_panics_leave_the_map_unchanged();
+    volatile_ordered_set::callback_panics_leave_the_map_unchanged();
+}
+
+#[test]
+fn hash_multimap_removal_survives_a_panicking_callback() {
+    volatile_hash_sequence::callback_panics_leave_the_map_unchanged();
+    volatile_hash_set::callback_panics_leave_the_map_unchanged();
+}
+
+#[test]
+fn ordered_multimap_removal_survives_a_panicking_key_drop() {
+    volatile_ordered_sequence::a_panicking_key_drop_leaves_the_map_valid();
+    volatile_ordered_set::a_panicking_key_drop_leaves_the_map_valid();
+}
+
+#[test]
+fn hash_multimap_removal_survives_a_panicking_key_drop() {
+    volatile_hash_sequence::a_panicking_key_drop_leaves_the_map_valid();
+    volatile_hash_set::a_panicking_key_drop_leaves_the_map_valid();
+}
+
+#[test]
+fn multimap_clear_survives_a_panicking_drop() {
+    volatile_ordered_sequence::a_panicking_drop_in_clear_leaves_an_empty_map();
+    volatile_hash_sequence::a_panicking_drop_in_clear_leaves_an_empty_map();
+    volatile_ordered_set::a_panicking_drop_in_clear_leaves_an_empty_map();
+    volatile_hash_set::a_panicking_drop_in_clear_leaves_an_empty_map();
 }

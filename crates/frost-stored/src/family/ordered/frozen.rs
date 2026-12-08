@@ -242,7 +242,10 @@ impl<K: Ord, V> FrozenOrderedMap<K, V> {
     ///
     /// `range` is any [`OrderedRange`] over `K`: `..`, a standard range of
     /// keys, key references or borrowed endpoints (`"a".."f"` for `String`
-    /// keys), [`by_bounds`], or `by_endpoint_bounds`.
+    /// keys), [`by_bounds`], or `by_endpoint_bounds`. Each of these forms is
+    /// also accepted by the mutable partner, which requires the bounds of
+    /// [`OrderedBounds`](super::OrderedBounds) for its tree seek. A range
+    /// type of your own that has the predicates alone works here only.
     ///
     /// ```
     /// # extern crate frost_stored as frost;

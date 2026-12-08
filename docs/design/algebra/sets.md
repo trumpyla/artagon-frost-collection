@@ -155,9 +155,11 @@ types, and the wrappers `ByBounds` and `ByEndpointBounds`.
   so `'static` keys stay `'static` under a short-lived bound.
 
 The seek that starts a range has a stated comparison ceiling for the
-binary-search engines and a logarithmic bound for the tree-backed engines.
+binary-search engines and a separate, larger ceiling for the tree-backed
+engines, which keep the standard tree
+([ADR-0019](../adr/0019-mutable-ordered-btree-seek-ceiling.md)).
 
-Evidence: `T-ORDERED_RANGE_PARITY-001` to `-014` and
+Evidence: `T-ORDERED_RANGE_PARITY-001` to `-021` and
 `T-STORED_E2_CONTRACTS-010`, `-011`. The identifiers `BATCH-PARITY` and
 `ORD-RANGE-PARITY` come from the Phase `E2` design record; the statements here
 follow the landed rustdoc contracts.

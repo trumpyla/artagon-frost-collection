@@ -5355,6 +5355,342 @@
       "target": "tests/bimap_conformance.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-BAG_OPS-023",
+      "file": "tests/bag_ops.rs",
+      "selector": "test:mutable_hash_bag_removal_survives_a_panicking_hash_or_equality",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable hash bag removal survives a panicking hash or equality",
+      "seed": "unreviewed",
+      "target": "tests/bag_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BAG_OPS-024",
+      "file": "tests/bag_ops.rs",
+      "selector": "test:mutable_hash_bag_removal_survives_a_panicking_key_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable hash bag removal survives a panicking key drop",
+      "seed": "unreviewed",
+      "target": "tests/bag_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BAG_OPS-025",
+      "file": "tests/bag_ops.rs",
+      "selector": "test:mutable_ordered_bag_removal_survives_a_panicking_comparison",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable ordered bag removal survives a panicking comparison",
+      "seed": "unreviewed",
+      "target": "tests/bag_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BAG_OPS-026",
+      "file": "tests/bag_ops.rs",
+      "selector": "test:mutable_ordered_bag_removal_survives_a_panicking_key_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable ordered bag removal survives a panicking key drop",
+      "seed": "unreviewed",
+      "target": "tests/bag_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-020",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:hash_multimap_removal_survives_a_panicking_callback",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash multimap removal survives a panicking callback",
+      "seed": "unreviewed",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-021",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:hash_multimap_removal_survives_a_panicking_key_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash multimap removal survives a panicking key drop",
+      "seed": "unreviewed",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-022",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:multimap_clear_survives_a_panicking_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: multimap clear survives a panicking drop",
+      "seed": "unreviewed",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-023",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:ordered_multimap_removal_survives_a_panicking_callback",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ordered multimap removal survives a panicking callback",
+      "seed": "unreviewed",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-024",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:ordered_multimap_removal_survives_a_panicking_key_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ordered multimap removal survives a panicking key drop",
+      "seed": "unreviewed",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-015",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_binary_search_seek_over_string_keys_meets_the_normative_comparison_ceiling",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a binary search seek over string keys meets the normative comparison ceiling",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-016",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_downstream_range_type_with_bounds_selects_the_same_keys_in_every_ordered_family",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a downstream range type with bounds selects the same keys in every ordered family",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-017",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_downstream_range_type_with_inverted_bounds_is_rejected_when_nonempty",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a downstream range type with inverted bounds is rejected when nonempty",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-018",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_mutable_ordered_set_emptied_by_removal_accepts_every_bound_pair",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a mutable ordered set emptied by removal accepts every bound pair",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-019",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_mutable_ordered_set_seek_is_logarithmic_in_comparisons",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a mutable ordered set seek is logarithmic in comparisons",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-020",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_predicate_only_range_type_selects_keys_in_the_frozen_families",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a predicate only range type selects keys in the frozen families",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ORDERED_RANGE_PARITY-021",
+      "file": "tests/ordered_range_parity.rs",
+      "selector": "test:a_tree_backed_seek_over_string_keys_meets_the_b_tree_comparison_ceiling",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a tree backed seek over string keys meets the b tree comparison ceiling",
+      "seed": "unreviewed",
+      "target": "tests/ordered_range_parity.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [
