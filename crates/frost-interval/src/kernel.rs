@@ -3,14 +3,15 @@
 //!
 //! This is the point of the encoding design: every domain whose word is a
 //! `u64` (`u64`, `i64`, `usize`, `UserId`, `NotNanF64`, a time of day, ...) uses the
-//! same `RawSet<Vec<u64>>` code. The typed collections in `set` and `map` are
+//! same word-level kernels. The typed collections in `set` and `map` are
 //! thin wrappers that convert cuts to boundaries and call these kernels.
 //!
 //! | Layout | Used for | Bytes per boundary |
 //! |---|---|---|
-//! | `Vec<I>` | discrete domains: a boundary is the word of a `Below` cut | `size_of::<I>()` |
-//! | [`SideBitVec<I>`] | dense domains: a word plus one `Below`/`Above` bit | `size_of::<I>()` + 1 bit |
+//! | `Box<[I]>` | discrete domains | `size_of::<I>()` |
+//! | words and packed sides | dense domains | `size_of::<I>()` + 1 bit |
 
+use alloc::boxed::Box;
 use alloc::collections::BinaryHeap;
 use alloc::{vec, vec::Vec};
 use core::cmp::Ordering;
@@ -89,8 +90,8 @@ pub(crate) trait Boundaries: Clone + Eq {
     where
         Self: 'a;
 
-    /// An empty sequence with room for `n` boundaries.
-    fn with_capacity(n: usize) -> Self;
+    /// Packs sorted owned boundaries into exact-length buffers.
+    fn pack(items: impl IntoIterator<Item = Self::Owned>) -> Self;
     /// The number of boundaries.
     fn len(&self) -> usize;
     /// `true` if there are no boundaries.
@@ -103,11 +104,7 @@ pub(crate) trait Boundaries: Clone + Eq {
     ///
     /// Panics if `i >= self.len()`.
     fn get(&self, i: usize) -> Self::Ref<'_>;
-    /// Appends an owned boundary.
-    fn push(&mut self, b: Self::Owned);
-    /// Appends a copy of a borrowed boundary.
-    fn push_ref(&mut self, b: Self::Ref<'_>);
-    /// An owned copy of a boundary.
+    /// Copies a borrowed boundary into its owned representation.
     fn own(b: Self::Ref<'_>) -> Self::Owned;
     /// The heap memory, in bytes.
     fn heap_bytes(&self) -> usize;
@@ -115,10 +112,10 @@ pub(crate) trait Boundaries: Clone + Eq {
 
 /// Boundary storage parameterized by word `W` and topology `D`:
 /// - `Discrete` / `Covered`: `sides` is `NoSideSlot` (zero bytes, zero branches).
-/// - `Dense` / `Continuum`: `sides` is `WithSideSlot<Vec<u64>>` (1 side bit per boundary).
+/// - `Dense` / `Continuum`: `sides` stores one packed bit per boundary.
 pub(crate) struct RawBoundaries<W, D: Density> {
-    pub(crate) words: Vec<W>,
-    pub(crate) sides: D::__Slot<Vec<u64>>,
+    pub(crate) words: Box<[W]>,
+    sides: D::__Slot<Box<[u64]>>,
     _d: PhantomData<D>,
 }
 
@@ -164,17 +161,6 @@ impl<W: Ord, D: Density> RawBoundaries<W, D> {
         }
     }
 
-    #[inline]
-    fn push_side(&mut self, s: Side) {
-        if let Some(sides) = self.sides.as_mut() {
-            let i = self.words.len() - 1;
-            if i.is_multiple_of(64) {
-                sides.push(0);
-            }
-            sides[i >> 6] |= (s as u64) << (i & 63);
-        }
-    }
-
     /// Number of boundaries at or below `Below(word)`.
     /// On zero-side-bit topologies this is a single partition point on `words`;
     /// on side-bit topologies it reads one side bit only on a word tie.
@@ -204,10 +190,26 @@ impl<W: Ord + Clone, D: Density> Boundaries for RawBoundaries<W, D> {
     where
         Self: 'a;
 
-    fn with_capacity(n: usize) -> Self {
+    fn pack(items: impl IntoIterator<Item = Self::Owned>) -> Self {
+        let iter = items.into_iter();
+        let mut words = Vec::with_capacity(iter.size_hint().0);
+        let mut sides = D::__Slot::<Vec<u64>>::default();
+        for boundary in iter {
+            if let Some(bits) = sides.as_mut() {
+                let index = words.len();
+                if index.is_multiple_of(64) {
+                    bits.push(0);
+                }
+                let above = boundary.side.as_ref() == Some(&Side::Above);
+                bits[index / 64] |= u64::from(above) << (index % 64);
+            }
+            words.push(boundary.word);
+        }
         Self {
-            words: Vec::with_capacity(n),
-            sides: D::__Slot::<Vec<u64>>::from_fn(|| Vec::with_capacity(n.div_ceil(64))),
+            words: words.into_boxed_slice(),
+            sides: D::__Slot::from_fn(|| {
+                core::mem::take(sides.as_mut().unwrap()).into_boxed_slice()
+            }),
             _d: PhantomData,
         }
     }
@@ -226,19 +228,6 @@ impl<W: Ord + Clone, D: Density> Boundaries for RawBoundaries<W, D> {
     }
 
     #[inline]
-    fn push(&mut self, b: Self::Owned) {
-        self.words.push(b.word);
-        let side = b.side.as_ref().copied().unwrap_or(Side::Below);
-        self.push_side(side);
-    }
-
-    #[inline]
-    fn push_ref(&mut self, b: Self::Ref<'_>) {
-        self.words.push(b.word.clone());
-        self.push_side(b.side);
-    }
-
-    #[inline]
     fn own(b: Self::Ref<'_>) -> Self::Owned {
         RawBoundary {
             word: b.word.clone(),
@@ -247,7 +236,7 @@ impl<W: Ord + Clone, D: Density> Boundaries for RawBoundaries<W, D> {
     }
 
     fn heap_bytes(&self) -> usize {
-        self.words.capacity() * size_of::<W>() + self.sides.as_ref().map_or(0, |s| s.capacity() * 8)
+        size_of_val(&*self.words) + self.sides.as_ref().map_or(0, |bits| size_of_val(&**bits))
     }
 }
 
@@ -312,14 +301,14 @@ impl<B: Boundaries> RawSet<B> {
     pub(crate) fn empty() -> Self {
         RawSet {
             starts_inside: false,
-            bounds: B::with_capacity(0),
+            bounds: B::pack([]),
         }
     }
     /// The set of all words.
     pub(crate) fn all() -> Self {
         RawSet {
             starts_inside: true,
-            bounds: B::with_capacity(0),
+            bounds: B::pack([]),
         }
     }
     /// Builds from `(lower, upper)` position pairs in any order: sort, sweep.
@@ -327,19 +316,19 @@ impl<B: Boundaries> RawSet<B> {
         spans.retain(|(lo, hi)| lo < hi);
         spans.sort_unstable_by(|a, b| a.0.cmp(&b.0));
         let mut out = Self::empty();
-        out.bounds = B::with_capacity(spans.len() * 2);
+        let mut bounds = Vec::new();
         let mut it = spans.into_iter();
         let Some((mut lo, mut hi)) = it.next() else {
             return out;
         };
-        let emit = |out: &mut Self, lo: RawCut<B::Owned>, hi: RawCut<B::Owned>| {
+        let mut emit = |out: &mut Self, lo: RawCut<B::Owned>, hi: RawCut<B::Owned>| {
             match lo {
                 RawCut::BelowAll => out.starts_inside = true,
-                RawCut::At(b) => out.bounds.push(b),
+                RawCut::At(b) => bounds.push(b),
                 RawCut::AboveAll => return, // not reachable: `lo < hi` was checked
             }
             if let RawCut::At(b) = hi {
-                out.bounds.push(b);
+                bounds.push(b);
             }
         };
         for (l, h) in it {
@@ -354,6 +343,7 @@ impl<B: Boundaries> RawSet<B> {
             }
         }
         emit(&mut out, lo, hi);
+        out.bounds = B::pack(bounds);
         out
     }
 
@@ -430,10 +420,8 @@ impl<B: Boundaries> RawSet<B> {
         let (la, lb) = (ka.len(), kb.len());
         let (mut ia, mut ib) = (self.starts_inside, o.starts_inside);
         let mut cur = f(ia, ib);
-        let mut out = RawSet {
-            starts_inside: cur,
-            bounds: B::with_capacity(la + lb),
-        };
+        let starts_inside = cur;
+        let mut bounds = Vec::new();
         let (mut i, mut j) = (0, 0);
         // Branch-light: the three-way compare becomes two flags, and the only
         // data-dependent branch is the push.
@@ -443,8 +431,7 @@ impl<B: Boundaries> RawSet<B> {
             ia ^= take_a;
             ib ^= take_b;
             if f(ia, ib) != cur {
-                out.bounds
-                    .push_ref(if take_a { ka.get(i) } else { kb.get(j) });
+                bounds.push(B::own(if take_a { ka.get(i) } else { kb.get(j) }));
                 cur = !cur;
             }
             i += usize::from(take_a);
@@ -453,7 +440,7 @@ impl<B: Boundaries> RawSet<B> {
         while i < la {
             ia = !ia;
             if f(ia, ib) != cur {
-                out.bounds.push_ref(ka.get(i));
+                bounds.push(B::own(ka.get(i)));
                 cur = !cur;
             }
             i += 1;
@@ -461,12 +448,15 @@ impl<B: Boundaries> RawSet<B> {
         while j < lb {
             ib = !ib;
             if f(ia, ib) != cur {
-                out.bounds.push_ref(kb.get(j));
+                bounds.push(B::own(kb.get(j)));
                 cur = !cur;
             }
             j += 1;
         }
-        out
+        RawSet {
+            starts_inside,
+            bounds: B::pack(bounds),
+        }
     }
 
     /// True if `f` holds on some non-empty segment. One pass, no allocation.
@@ -504,41 +494,44 @@ impl<B: Boundaries> RawSet<B> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RawMap<B, T> {
     pub(crate) bounds: B,
-    pub(crate) vals: Vec<Option<T>>,
+    pub(crate) vals: Box<[Option<T>]>,
+    entry_count: usize,
 }
 
 /// Appends segments and drops a boundary when the value does not change.
-struct Builder<B, T> {
-    bounds: B,
+struct Builder<B: Boundaries, T> {
+    bounds: Vec<B::Owned>,
     vals: Vec<Option<T>>,
 }
-impl<B: Boundaries, T: PartialEq> Builder<B, T> {
+impl<B: Boundaries, T> Builder<B, T> {
     fn new(first: Option<T>, cap: usize) -> Self {
         let mut vals = Vec::with_capacity(cap + 1);
         vals.push(first);
         Builder {
-            bounds: B::with_capacity(cap),
+            bounds: Vec::with_capacity(cap),
             vals,
         }
     }
     #[inline]
-    fn push_ref(&mut self, b: B::Ref<'_>, v: Option<T>) {
+    fn push_ref(&mut self, b: B::Ref<'_>, v: Option<T>)
+    where
+        T: PartialEq,
+    {
         if self.vals.last() != Some(&v) {
-            self.bounds.push_ref(b);
+            self.bounds.push(B::own(b));
             self.vals.push(v);
         }
     }
     #[inline]
-    fn push(&mut self, b: B::Owned, v: Option<T>) {
-        if self.vals.last() != Some(&v) {
-            self.bounds.push(b);
-            self.vals.push(v);
-        }
+    fn append(&mut self, b: B::Owned, v: Option<T>) {
+        self.bounds.push(b);
+        self.vals.push(v);
     }
     fn finish(self) -> RawMap<B, T> {
         RawMap {
-            bounds: self.bounds,
-            vals: self.vals,
+            entry_count: self.vals.iter().flatten().count(),
+            bounds: B::pack(self.bounds),
+            vals: self.vals.into_boxed_slice(),
         }
     }
 }
@@ -547,8 +540,9 @@ impl<B: Boundaries, T> RawMap<B, T> {
     /// The empty map.
     pub(crate) fn empty() -> Self {
         RawMap {
-            bounds: B::with_capacity(0),
-            vals: vec![None],
+            bounds: B::pack([]),
+            vals: Box::new([None]),
+            entry_count: 0,
         }
     }
     #[inline]
@@ -566,46 +560,67 @@ impl<B: Boundaries, T> RawMap<B, T> {
     }
     /// The number of entries: segments with a value.
     pub(crate) fn entry_count(&self) -> usize {
-        self.vals.iter().filter(|v| v.is_some()).count()
+        self.entry_count
     }
     /// The set of mapped positions.
     pub(crate) fn key_set(&self) -> RawSet<B> {
-        let mut bounds = B::with_capacity(self.bounds.len());
+        let mut bounds = Vec::new();
         let starts_inside = self.vals[0].is_some();
         let mut inside = starts_inside;
         for i in 0..self.bounds.len() {
             let next = self.vals[i + 1].is_some();
             if next != inside {
-                bounds.push_ref(self.bounds.get(i));
+                bounds.push(B::own(self.bounds.get(i)));
                 inside = next;
             }
         }
         RawSet {
             starts_inside,
-            bounds,
+            bounds: B::pack(bounds),
         }
     }
 }
 
-impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
-    /// Builds from `(lower, upper, value)` entries. Where entries overlap, the
-    /// later entry wins. O(n log n): one sort and one sweep.
-    pub(crate) fn from_entries(
-        entries: impl IntoIterator<Item = (RawCut<B::Owned>, RawCut<B::Owned>, T)>,
+impl<B: Boundaries, T> RawMap<B, T> {
+    /// Publish sorted changes of value. The caller selects the representatives.
+    pub(crate) fn from_changes(
+        changes: impl IntoIterator<Item = (RawCut<B::Owned>, Option<T>)>,
     ) -> Self {
+        let mut builder = Builder::<B, T>::new(None, 0);
+        for (cut, value) in changes {
+            match cut {
+                RawCut::BelowAll => builder.vals[0] = value,
+                RawCut::At(b) => builder.append(b, value),
+                RawCut::AboveAll => {}
+            }
+        }
+        builder.finish()
+    }
+
+    /// Sort events and select the last live writer. Compare borrowed winners
+    /// before materializing payloads so only repeated output runs need clones.
+    pub(crate) fn from_entries_by(
+        entries: impl IntoIterator<Item = (RawCut<B::Owned>, RawCut<B::Owned>, T)>,
+        mut equivalent: impl FnMut(&T, &T) -> bool,
+    ) -> Self
+    where
+        T: Clone,
+    {
         let mut values = Vec::new();
         let mut events: Vec<(RawCut<B::Owned>, bool, usize)> = Vec::new();
         for (lo, hi, t) in entries {
             if lo < hi {
                 events.push((lo, true, values.len()));
                 events.push((hi, false, values.len()));
-                values.push(t);
+                values.push(Some(t));
             }
         }
         events.sort_unstable_by(|a, b| a.0.cmp(&b.0));
         let mut ended = vec![false; values.len()];
-        let mut active: BinaryHeap<usize> = BinaryHeap::new();
-        let mut out = Builder::<B, T>::new(None, events.len());
+        let mut changes = Vec::new();
+        let mut uses = vec![0usize; values.len()];
+        let mut representative: Option<usize> = None;
+        let mut active = BinaryHeap::<usize>::new();
         let mut it = events.into_iter().peekable();
         while let Some((pos, start, idx)) = it.next() {
             let mut apply = |start: bool, idx: usize| {
@@ -622,16 +637,39 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
             while active.peek().is_some_and(|&i| ended[i]) {
                 active.pop();
             }
-            let cur = active.peek().map(|&i| values[i].clone());
-            match pos {
-                RawCut::BelowAll => out.vals[0] = cur,
-                RawCut::At(b) => out.push(b, cur),
-                RawCut::AboveAll => {}
+            let winner = active.peek().copied();
+            if winner == representative || matches!(pos, RawCut::AboveAll) {
+                continue;
             }
+            if let (Some(left), Some(right)) = (representative, winner)
+                && equivalent(
+                    values[left].as_ref().unwrap(),
+                    values[right].as_ref().unwrap(),
+                )
+            {
+                continue;
+            }
+            representative = winner;
+            if let Some(index) = winner {
+                uses[index] += 1;
+            }
+            changes.push((pos, winner));
         }
-        out.finish()
+        Self::from_changes(changes.into_iter().map(|(pos, winner)| {
+            let value = winner.map(|i| {
+                uses[i] -= 1;
+                if uses[i] == 0 {
+                    values[i].take().unwrap()
+                } else {
+                    values[i].as_ref().unwrap().clone()
+                }
+            });
+            (pos, value)
+        }))
     }
+}
 
+impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
     /// A set as a map: every member maps to `value`.
     pub(crate) fn from_set(set: &RawSet<B>, value: &T) -> Self {
         let mut inside = set.starts_inside;
@@ -737,7 +775,7 @@ mod tests {
     #[test]
     fn side_bit_vec_word_boundary_seams_0_to_513() {
         for n in 0usize..=513 {
-            let mut sb = SideBitVec::<u32>::with_capacity(n);
+            let mut items = Vec::with_capacity(n);
             let mut model: Vec<(u32, Side)> = Vec::with_capacity(n);
             for i in 0..n {
                 // Use distinct words with alternating and seam-crossing sides,
@@ -757,12 +795,13 @@ mod tests {
                     };
                     (w, s)
                 };
-                sb.push(RawBoundary {
+                items.push(RawBoundary {
                     word,
                     side: WithSideSlot(side),
                 });
                 model.push((word, side));
             }
+            let sb = SideBitVec::<u32>::pack(items);
             assert_eq!(sb.len(), n);
             assert_eq!(sb.sides.0.len(), n.div_ceil(64));
             for (i, &(w, s)) in model.iter().enumerate() {
@@ -810,10 +849,7 @@ mod tests {
                 );
             }
             // Rebuilding via `push_ref` yields an identical `SideBitVec`.
-            let mut copy = SideBitVec::<u32>::with_capacity(n);
-            for i in 0..n {
-                copy.push_ref(sb.get(i));
-            }
+            let copy = SideBitVec::<u32>::pack((0..n).map(|i| SideBitVec::<u32>::own(sb.get(i))));
             assert_eq!(sb, copy);
         }
     }

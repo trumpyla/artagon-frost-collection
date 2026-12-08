@@ -137,6 +137,35 @@ impl<V: IntervalKey> IntervalSet<V> {
         self.raw.tree.heap_bytes()
     }
 
+    /// Exact number of members, or `None` for the full 128-bit universe.
+    ///
+    /// # Panics
+    /// Panics if the domain codec cannot decode its own stored word.
+    pub fn checked_count(&self) -> Option<u128>
+    where
+        V: frost_domain::Ranked,
+    {
+        let mut start = self.raw.starts_inside.then_some(0u128);
+        let mut count = 0u128;
+        self.raw.tree.for_each(|b| {
+            let rank = V::decode(&b.word)
+                .expect("stored word encodes a domain member")
+                .rank();
+            if let Some(lo) = start.take() {
+                // A run ending before Top, together with all preceding runs,
+                // fits in u128 because their union excludes the last member.
+                count += rank - lo;
+            } else {
+                start = Some(rank);
+            }
+        });
+        if let Some(lo) = start {
+            count.checked_add(V::greatest().rank() - lo)?.checked_add(1)
+        } else {
+            Some(count)
+        }
+    }
+
     /// The same set as a [`FrozenIntervalSet`], in O(n).
     pub fn freeze(&self) -> FrozenIntervalSet<V> {
         FrozenIntervalSet::from_raw(self.raw.to_raw_set())

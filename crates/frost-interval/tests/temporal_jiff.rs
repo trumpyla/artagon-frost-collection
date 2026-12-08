@@ -42,7 +42,7 @@ mod jiff_domains {
         assert_eq!(FrozenIntervalSet::<Time>::all().count(), 86_400_000_000_000);
         assert_eq!(
             std::mem::size_of::<FrozenIntervalSet<Time>>(),
-            std::mem::size_of::<(bool, Vec<u64>)>()
+            std::mem::size_of::<(bool, Box<[u64]>)>()
         );
         let work: FrozenIntervalSet<Time> = FrozenIntervalSet::from_intervals([
             time(9, 0, 0, 0)..time(12, 0, 0, 0),

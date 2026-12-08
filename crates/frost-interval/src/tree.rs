@@ -2233,11 +2233,9 @@ impl<E: Ord + Clone, const L: usize, const F: usize> RawTreeSet<E, L, F> {
     pub(crate) fn to_raw_set<B: crate::kernel::Boundaries<Owned = E>>(
         &self,
     ) -> crate::kernel::RawSet<B> {
-        let mut bounds = B::with_capacity(self.tree.len());
-        self.tree.for_each(|e| bounds.push(e.clone()));
         crate::kernel::RawSet {
             starts_inside: self.starts_inside,
-            bounds,
+            bounds: B::pack(self.tree.to_vec()),
         }
     }
 }

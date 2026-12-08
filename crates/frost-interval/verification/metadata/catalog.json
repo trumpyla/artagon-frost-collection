@@ -8,6 +8,8 @@
       "obligations": [
         "IntervalSet",
         "FrozenIntervalSet",
+        "IntervalMap",
+        "RawIntervalMap",
         "FrozenIntervalMap",
         "OrderedDomain",
         "DiscreteDomain"
@@ -15,9 +17,10 @@
     },
     {
       "id": "C-BTREE-UNWIND-SAFETY",
-      "title": "Two-phase deferred-Drop BoundaryTree and IntervalSet mutations preserve pre-commit state on Ord/Eq/Clone panics and committed invariants with zero double drops on deferred Drop panics",
-      "source": "docs/design/decisions.md; crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs",
+      "title": "Two-phase tree mutations preserve pre-commit state on planning panics and committed contents on deferred Drop panics",
+      "source": "crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs; crates/frost-interval/src/interval_map.rs",
       "obligations": [
+        "IntervalMap",
         "IntervalSet",
         "IntervalSet::insert",
         "IntervalSet::remove",
@@ -35,6 +38,11 @@
     {
       "path": "src/lib.rs",
       "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/disjoint.rs",
+      "kind": "test",
       "features": []
     },
     {
@@ -1601,6 +1609,216 @@
       "target": "tests/tree.rs",
       "cfg": "none",
       "cost": "bounded"
+    },
+    {
+      "id": "T-DISJOINT-001",
+      "file": "tests/disjoint.rs",
+      "selector": "test:retain_collapses_one_hundred_thousand_inputs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: retain collapses one hundred thousand inputs",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-002",
+      "file": "tests/disjoint.rs",
+      "selector": "test:winner_tracks_latest_live_input_across_tied_events",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: winner tracks latest live input across tied events",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-003",
+      "file": "tests/disjoint.rs",
+      "selector": "test:moves_only_clone_winners_with_multiple_surviving_runs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: moves only clone winners with multiple surviving runs",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-004",
+      "file": "tests/disjoint.rs",
+      "selector": "test:disjoint_recovery_and_normalization_preserve_left_representatives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: disjoint recovery and normalization preserve left representatives",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-005",
+      "file": "tests/disjoint.rs",
+      "selector": "test:cursor_seeks_logarithmically_and_alternates_ends",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: cursor seeks logarithmically and alternates ends",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-006",
+      "file": "tests/disjoint.rs",
+      "selector": "test:arena_reclaims_branches_after_cross_leaf_removal",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: arena reclaims branches after cross leaf removal",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-007",
+      "file": "tests/disjoint.rs",
+      "selector": "test:wide_cardinality_across_adjacent_distinct_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: wide cardinality across adjacent distinct values",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-008",
+      "file": "tests/disjoint.rs",
+      "selector": "test:mutable_range_updates_match_a_finite_point_model",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mutable range updates match a finite point model",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-009",
+      "file": "tests/disjoint.rs",
+      "selector": "test:every_planning_comparison_preserves_the_original_map",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every planning comparison preserves the original map",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-010",
+      "file": "tests/disjoint.rs",
+      "selector": "test:planning_and_deferred_drop_sweeps_have_distinct_commit_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: planning and deferred drop sweeps have distinct commit oracles",
+      "seed": "unreviewed",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }
