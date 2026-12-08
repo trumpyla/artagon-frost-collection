@@ -305,7 +305,7 @@ feature-isolation:
 	     "loom", "kani", "kani-verifier", "kani_macros", \
 	     "vstd", "verus_builtin", "verus_builtin_macros", "mutants", \
 	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-loom", \
-	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", \
+	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", "frost-integer-kani", \
 	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-integer-optimizations-ab" \
 	   ]; \
 	   def forbidden_normal: [ \
@@ -357,7 +357,7 @@ feature-isolation:
 	   end'); \
 	meta_result=$${meta_result%$$'\r'}; \
 	[[ $$meta_result == ok ]]; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-integer-optimizations-ab'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-integer-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-integer-optimizations-ab'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
 	  if [[ $$# -gt 0 ]]; then \
@@ -899,6 +899,7 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-integer/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
@@ -915,6 +916,7 @@ kani:
 	cd crates/frost-buf/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
 	cd crates/frost-stored/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
 	cd crates/frost-adapters/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	cd crates/frost-integer/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
 
 # Fails when Verus is absent or is not the pinned release.
 verus:

@@ -1333,7 +1333,8 @@ STUB
   mkdir -p "$frost_fixture/crates/frost-domain/verification/kani" \
     "$frost_fixture/crates/frost-buf/verification/kani" \
     "$frost_fixture/crates/frost-stored/verification/kani" \
-    "$frost_fixture/crates/frost-adapters/verification/kani"
+    "$frost_fixture/crates/frost-adapters/verification/kani" \
+    "$frost_fixture/crates/frost-integer/verification/kani"
 
   FROST_TEST_LOG_KACHE=1 run_make miri-survey-0-32-0 "KACHE=$kache_stub"
   [ "$status" -eq 0 ]

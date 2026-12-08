@@ -147,6 +147,11 @@
       "path": "tests/overlap_tree.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "benches/packed_calibration.rs",
+      "kind": "bench",
+      "features": []
     }
   ],
   "cases": [
@@ -2742,6 +2747,27 @@
       "target": "tests/overlap_tree.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "B-PACKED_CALIBRATION-001",
+      "file": "benches/packed_calibration.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/packed_calibration.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }
