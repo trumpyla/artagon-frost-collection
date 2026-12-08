@@ -1,5 +1,6 @@
-//! Stored mutable and frozen collection families, adaptive profiles, and the
-//! `Compact`/`Sorted` freeze plans for Frost.
+//! Stored mutable and frozen collection families, adaptive profiles, the
+//! `Stored`/`Hashed<S>` profile markers with their `P = Stored` family
+//! aliases, and the `Compact`/`Sorted` freeze plans for Frost.
 //!
 //! This package is internal. Depend on `frost-collections`, whose library
 //! `frost` re-exports everything here at the same paths, and read its
@@ -18,12 +19,19 @@ pub mod family;
 pub mod iter;
 pub mod mutable;
 pub mod plan;
+pub mod profile;
 
 pub use frost_core::{
     Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch, Rejected, Retain, SealExt, Shrink,
     SnapshotValue, TryFreezeWith, backend, read, write,
 };
 pub use plan::{Compact, CompactExt, Sorted};
+#[cfg(feature = "std")]
+pub use profile::{AdaptiveHashProfile, Hashed};
+pub use profile::{
+    AdaptiveOrderedProfile, FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet,
+    Stored,
+};
 
 mod snapshot_impls {
     #[cfg(feature = "std")]
@@ -68,6 +76,9 @@ pub mod prelude {
         MutableVec,
     };
     pub use crate::plan::{Compact, CompactExt, Sorted};
+    pub use crate::profile::{
+        FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet, Stored,
+    };
     pub use frost_core::prelude::*;
 
     #[cfg(feature = "std")]

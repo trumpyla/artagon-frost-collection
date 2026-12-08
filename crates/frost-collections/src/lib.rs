@@ -75,6 +75,92 @@ pub mod adapters {
     pub use frost_adapters::{SmallVecAdapter, SmallVecFrozenExt};
 }
 
+/// Option A profiles: sealed profile traits, profile markers, and family
+/// aliases that project a marker and a key type to a concrete engine.
+///
+/// `FrozenSet<K>` (with `alloc`) is `FrozenSet<K, Stored>`, the concrete
+/// `FrozenOrderedSet<K>`, in every feature combination. Specialized markers
+/// select other engines: `Hashed<S>` (`std`) hash sets and maps, and
+/// `Encoded` (`int-set`) `FrozenIntSet<K>`.
+///
+/// The profile traits are sealed. A crate that depends on `frost` cannot
+/// implement them, and the hidden workspace interface is unreachable:
+///
+/// ```compile_fail,E0433
+/// let _ = frost::profile::__private::sealed::SetProfile;
+/// ```
+#[cfg_attr(
+    all(feature = "alloc", feature = "int-set"),
+    doc = r"
+Frozen-only profiles have no mutable engine; build them with a fallible
+freeze plan instead:
+
+```compile_fail,E0277
+use frost::profile::{Encoded, MutableSet};
+let _: Option<MutableSet<u32, Encoded>> = None;
+```
+
+```compile_fail,E0277
+use frost::profile::{Encoded, MutableMap};
+let _: Option<MutableMap<u32, String, Encoded>> = None;
+```
+
+A facade-only crate cannot forge a profile impl for an upstream marker:
+
+```compile_fail,E0277
+use frost::profile::{Encoded, SetProfile};
+struct Local;
+impl SetProfile<Local> for Encoded {
+    type Frozen = ();
+}
+```
+"
+)]
+#[cfg_attr(
+    feature = "std",
+    doc = r"
+Markers whose impls cover every key, such as `Stored` and `Hashed<S>`,
+reject a forged impl as a conflicting implementation:
+
+```compile_fail,E0119
+use frost::profile::{Hashed, SetProfile};
+struct Local;
+struct LocalS;
+impl SetProfile<Local> for Hashed<LocalS> {
+    type Frozen = ();
+}
+```
+"
+)]
+pub mod profile {
+    pub use frost_core::profile::{
+        BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
+        MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
+        MutableSetProfile, SeqProfile, SetProfile,
+    };
+    #[cfg(feature = "int-set")]
+    pub use frost_integer::integer::Encoded;
+    #[cfg(feature = "std")]
+    pub use frost_stored::profile::{AdaptiveHashProfile, Hashed};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::profile::{
+        AdaptiveOrderedProfile, FrozenList, FrozenMap, FrozenSet, Inline, MutableList, MutableMap,
+        MutableSet, Stored,
+    };
+}
+
+/// Frozen bimaps composed from two independently chosen sides.
+///
+/// The side construction protocols are internal; only the engine and its
+/// errors are public:
+///
+/// ```compile_fail,E0433
+/// let _ = frost::bimap::__private::sealed::BimapSideBuild;
+/// ```
+pub mod bimap {
+    pub use frost_core::bimap::{BimapEngine, BimapError, BimapSide, Pairs, SidePlanError};
+}
+
 #[cfg(not(feature = "alloc"))]
 pub use frost_core::iter;
 #[cfg(feature = "alloc")]
@@ -165,6 +251,10 @@ pub use frost_core::{
     TryFreezePlan, TryFreezeWith,
 };
 #[cfg(feature = "alloc")]
+pub use frost_stored::profile::{
+    FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet, Stored,
+};
+#[cfg(feature = "alloc")]
 pub use frost_stored::{Compact, CompactExt, Sorted};
 
 /// Public backend and framework dependencies, gated by versioned features.
@@ -223,10 +313,10 @@ pub mod backend {
 /// Glob-importable names for everyday use.
 pub mod prelude {
     pub use frost_core::read::{
-        Cardinality, ContiguousSlice, DequeRead, ElementType, Elements, Entries, IndexOf,
-        IndexedEntries, Len, LookupRef, LookupValue, MapTypes, OrderedElements, OrderedEntries,
-        PriorityRead, RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements,
-        ValueRef,
+        BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
+        DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
+        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead,
+        RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
     };
     pub use frost_core::{
         Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,
@@ -248,6 +338,10 @@ pub mod prelude {
     };
     #[cfg(feature = "alloc")]
     pub use frost_stored::plan::{Compact, CompactExt, Sorted};
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::profile::{
+        FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet, Stored,
+    };
 
     #[cfg(feature = "arrayvec-0_7")]
     pub use frost_adapters::ArrayVecFrozenExt;

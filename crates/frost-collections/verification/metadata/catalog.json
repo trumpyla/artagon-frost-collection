@@ -156,6 +156,11 @@
       "path": "verification/domain-downstream/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/profile_gat_join.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -752,6 +757,160 @@
       "seed": "unreviewed",
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-001",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:concrete_profiles_are_covariant",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: concrete profiles are covariant",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-002",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:encoded_set_alias_resolves_to_int_set",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: encoded set alias resolves to int set",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-003",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:hashed_aliases_and_holders",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashed aliases and holders",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-004",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:hashed_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hashed gat heterogeneous map join",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-005",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:inference_freeze_thaw_and_canonical_profile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: inference freeze thaw and canonical profile",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-006",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_aliases_resolve_to_concrete_engines",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored aliases resolve to concrete engines",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_GAT_JOIN-007",
+      "file": "tests/profile_gat_join.rs",
+      "selector": "test:stored_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integration",
+        "unreviewed"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored gat heterogeneous map join",
+      "seed": "unreviewed",
+      "target": "tests/profile_gat_join.rs",
+      "cfg": "cfg (feature = \"alloc\")",
       "cost": "unreviewed"
     }
   ],

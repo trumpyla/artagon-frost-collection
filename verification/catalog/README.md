@@ -74,9 +74,10 @@ operation, destructive-with-setup, or aggregate-readers. Curated cases require
 an oracle, scenario, and contract.
 
 Controlled tags: `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
-`domain`, `integer`, `interval`, `bitmap`, `roaring`, `concurrent`, `snapshot`,
-`adapters`, and `backends` identify the affected family, profile, storage, or
-access area; `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
+`domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`,
+`snapshot`, `adapters`, and `backends` identify the affected family, profile,
+storage, or access area (`profile` marks the Option A profile traits, markers,
+and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
 and the algebra tags below name contract topics; `factory` and `catalog`
 identify verification machinery; `native-control` identifies a native
 comparison; `integration`, `benchmark`, and `root-contract` identify the kind

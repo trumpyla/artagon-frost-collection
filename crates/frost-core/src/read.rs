@@ -25,6 +25,42 @@
 //! # }
 //! ```
 //!
+//! Batch capabilities ([`BatchContains`], [`BatchValueRef`],
+//! [`BatchMultimapSliceRef`]) answer many queries in caller order. They are
+//! dyn-compatible for unsized queries, allocate nothing, and panic before any
+//! query or write when the output slice and the query slice differ in length:
+//!
+//! ```
+//! # extern crate frost_core as frost;
+//! use frost::prelude::*;
+//!
+//! struct Words(&'static [&'static str]);
+//! impl SetContains<str> for Words {
+//!     fn contains(&self, query: &str) -> bool {
+//!         self.0.contains(&query)
+//!     }
+//! }
+//! impl BatchContains<str> for Words {}
+//!
+//! let erased: &dyn BatchContains<str> = &Words(&["a", "b"]);
+//! let mut out = [false; 3];
+//! erased.contains_ref_batch(&["a", "z", "a"], &mut out);
+//! assert_eq!(out, [true, false, true]);
+//! assert_eq!(erased.count_ref_present(&["a", "z", "b"]), 2);
+//! ```
+//!
+//! ```should_panic
+//! # extern crate frost_core as frost;
+//! # use frost::prelude::*;
+//! # struct Empty;
+//! # impl SetContains<str> for Empty {
+//! #     fn contains(&self, _: &str) -> bool { unreachable!("no query runs") }
+//! # }
+//! # impl BatchContains<str> for Empty {}
+//! let mut out = [true; 1];
+//! Empty.contains_ref_batch(&["a", "b"], &mut out); // panics before any query
+//! ```
+//!
 //! Contiguous sequences implement [`ContiguousSlice`], which automatically
 //! provides `Deref<Target = [T]>` and `AsRef<[T]>` on `Frozen<B>`.
 //!
@@ -289,6 +325,155 @@ pub trait IndexedEntries: MapTypes {
 pub trait IndexOf<Q: ?Sized>: IndexedEntries {
     /// Position of the entry equivalent to `query`.
     fn get_index_of(&self, query: &Q) -> Option<usize>;
+}
+
+// ---------------------------------------------------------------------------
+// Batch reads. Each `*_batch` method checks `queries.len() == out.len()`
+// before it evaluates a query or writes an output slot.
+// ---------------------------------------------------------------------------
+
+/// Panics unless a batch has as many output slots as queries.
+///
+/// Every batch method calls this before it evaluates a query or writes to
+/// `out`, so a length mismatch leaves `out` unchanged, also on an empty
+/// collection. Implementations that override a batch method must call it
+/// first as well.
+///
+/// # Panics
+/// When `queries != out`, naming `method` and both lengths.
+#[track_caller]
+#[inline]
+pub fn check_batch_len(method: &'static str, queries: usize, out: usize) {
+    assert!(
+        queries == out,
+        "{method}: queries.len() is {queries} but out.len() is {out}; the lengths must be equal"
+    );
+}
+
+/// Membership for many queries at once, in caller order.
+///
+/// Slot `i` of `out` receives `self.contains(queries[i])`. The provided
+/// methods allocate nothing; engines may override them to dispatch on their
+/// layout once per batch. The trait is dyn-compatible, including for unsized
+/// `Q` such as `str` (the `Q: Sized` methods are then unavailable).
+pub trait BatchContains<Q: ?Sized>: SetContains<Q> {
+    /// Membership of each borrowed query.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn contains_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("contains_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.contains(query);
+        }
+    }
+
+    /// Number of borrowed queries that are members, counting repeats.
+    fn count_ref_present(&self, queries: &[&Q]) -> usize {
+        queries.iter().filter(|q| self.contains(q)).count()
+    }
+
+    /// Membership of each query in a contiguous slice.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn contains_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        check_batch_len("contains_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.contains(query);
+        }
+    }
+
+    /// Number of queries in a contiguous slice that are members, counting
+    /// repeats.
+    fn count_present(&self, queries: &[Q]) -> usize
+    where
+        Q: Sized,
+    {
+        queries.iter().filter(|q| self.contains(q)).count()
+    }
+}
+
+/// Value lookup for many queries at once, in caller order.
+///
+/// Slot `i` of `out` receives `self.get_ref(queries[i])`. `Self::Value` may be
+/// unsized (for example `str`). The trait is dyn-compatible.
+pub trait BatchValueRef<Q: ?Sized>: ValueRef<Q> {
+    /// Value of each borrowed query.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn get_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [Option<&'a Self::Value>]) {
+        check_batch_len("get_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.get_ref(query);
+        }
+    }
+
+    /// Value of each query in a contiguous slice.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn get_batch<'a>(&'a self, queries: &[Q], out: &mut [Option<&'a Self::Value>])
+    where
+        Q: Sized,
+    {
+        check_batch_len("get_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.get_ref(query);
+        }
+    }
+}
+
+/// All values stored under one key of a multimap, as one borrowed slice.
+///
+/// A key with no value and an absent key both give the empty slice.
+pub trait MultimapSliceRef<Q: ?Sized> {
+    /// Stored value type.
+    type Value;
+    /// Values stored under the key equivalent to `query`, in the multimap's
+    /// documented per-key order.
+    fn get_values(&self, query: &Q) -> &[Self::Value];
+}
+
+/// Multimap value slices for many queries at once, in caller order.
+///
+/// Slot `i` of `out` receives `self.get_values(queries[i])`. The trait is
+/// dyn-compatible.
+pub trait BatchMultimapSliceRef<Q: ?Sized>: MultimapSliceRef<Q> {
+    /// Value slice of each borrowed query.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn get_values_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a [Self::Value]]) {
+        check_batch_len("get_values_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.get_values(query);
+        }
+    }
+
+    /// Value slice of each query in a contiguous slice.
+    ///
+    /// # Panics
+    /// When `queries.len() != out.len()`, before any query or write.
+    #[track_caller]
+    fn get_values_batch<'a>(&'a self, queries: &[Q], out: &mut [&'a [Self::Value]])
+    where
+        Q: Sized,
+    {
+        check_batch_len("get_values_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.get_values(query);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
