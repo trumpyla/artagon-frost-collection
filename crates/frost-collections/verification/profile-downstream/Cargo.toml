@@ -18,6 +18,14 @@ interval = ["frost/interval"]
 jiff-0_2 = ["frost/jiff-0_2"]
 time-0_3 = ["frost/time-0_3"]
 serde-1 = ["frost/serde-1"]
+# Snapshot publication and the three live concurrent backends: the `E0277`
+# `SnapshotStore` admission probes and their publishing siblings.
+arc-swap-1 = ["std", "frost/arc-swap-1"]
+dashmap-6 = ["std", "frost/dashmap-6"]
+scc-3 = ["std", "frost/scc-3"]
+crossbeam-skiplist-0_1 = ["std", "frost/crossbeam-skiplist-0_1"]
+# One core-tier adapter: the public sibling of the `frost::adapters` privacy probes.
+arrayvec-0_7 = ["frost/arrayvec-0_7"]
 
 [dependencies]
 frost = { package = "frost-collections", path = "../..", default-features = false }
