@@ -20,10 +20,26 @@ use frost_domain::{Cut, ExtensionalDomain, IntervalKey};
 ///
 /// It keeps the canonical boundaries of `FrozenIntervalSet` in a B+tree, so a
 /// single-value insert or remove costs `O(log n)` in the number of boundaries.
+///
+/// Freeze before publishing a snapshot.
+///
+/// ```compile_fail,E0277
+/// use frost_interval::IntervalSet;
+/// fn snapshot<T: frost_core::SnapshotValue>() {}
+/// snapshot::<IntervalSet<u8>>();
+/// ```
 pub struct IntervalSet<V: IntervalKey> {
     raw: RawTreeSet<BoundaryOf<V>>,
     _v: PhantomData<V>,
 }
+
+impl<V: IntervalKey> frost_core::read::SetContains<V> for IntervalSet<V> {
+    fn contains(&self, query: &V) -> bool {
+        self.contains(query)
+    }
+}
+
+impl<V: IntervalKey> frost_core::read::BatchContains<V> for IntervalSet<V> {}
 
 impl<V: IntervalKey> Clone for IntervalSet<V> {
     fn clone(&self) -> Self {

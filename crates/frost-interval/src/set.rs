@@ -30,6 +30,17 @@ pub struct FrozenIntervalSet<V: IntervalKey> {
     _v: PhantomData<V>,
 }
 
+impl<V: IntervalKey> frost_core::read::SetContains<V> for FrozenIntervalSet<V> {
+    fn contains(&self, query: &V) -> bool {
+        self.contains(query)
+    }
+}
+
+impl<V: IntervalKey> frost_core::read::BatchContains<V> for FrozenIntervalSet<V> {}
+
+impl<V: IntervalKey> frost_core::__private::sealed::SnapshotValue for FrozenIntervalSet<V> {}
+impl<V: IntervalKey> frost_core::SnapshotValue for FrozenIntervalSet<V> {}
+
 impl<V: IntervalKey> Clone for FrozenIntervalSet<V> {
     fn clone(&self) -> Self {
         Self::from_raw(self.raw.clone())
