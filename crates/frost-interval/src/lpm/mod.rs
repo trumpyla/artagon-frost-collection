@@ -3,8 +3,6 @@
 //! Frozen Patricia tables preserve each stored rule and its hierarchy.
 //! Exact prefix lookup and address coverage use separate methods.
 
-extern crate alloc;
-
 #[cfg(feature = "interval")]
 mod bridge;
 #[cfg(any(feature = "cidr-0_3", feature = "ipnet-2"))]

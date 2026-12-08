@@ -15,7 +15,10 @@
 //! less than `2n`, so the bit sequence has fewer than `3n + 1` bits.
 
 use alloc::boxed::Box;
-use alloc::sync::Arc;
+#[cfg(not(target_has_atomic = "ptr"))]
+use alloc::rc::Rc as Shared;
+#[cfg(target_has_atomic = "ptr")]
+use alloc::sync::Arc as Shared;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 use core::fmt;
@@ -387,14 +390,14 @@ pub(super) fn storage_from_ascending_words(words: &[u128]) -> Result<Storage, Ca
 /// [`try_from_sorted_unique`]: Self::try_from_sorted_unique
 /// [`try_from_iter`]: Self::try_from_iter
 pub struct FrozenEliasFanoSet<K> {
-    storage: Arc<Storage>,
+    storage: Shared<Storage>,
     key: PhantomData<K>,
 }
 
 impl<K> FrozenEliasFanoSet<K> {
     pub(super) fn from_storage(storage: Storage) -> Self {
         Self {
-            storage: Arc::new(storage),
+            storage: Shared::new(storage),
             key: PhantomData,
         }
     }
@@ -436,7 +439,7 @@ impl<K> FrozenEliasFanoSet<K> {
     /// `true` when `self` and `other` share one storage allocation.
     #[must_use]
     pub fn shares_storage_with(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.storage, &other.storage)
+        Shared::ptr_eq(&self.storage, &other.storage)
     }
 }
 
@@ -546,7 +549,7 @@ impl<K: WordCodec<Word: MachineWord> + Copy> FrozenEliasFanoSet<K> {
 impl<K> Clone for FrozenEliasFanoSet<K> {
     fn clone(&self) -> Self {
         Self {
-            storage: Arc::clone(&self.storage),
+            storage: Shared::clone(&self.storage),
             key: PhantomData,
         }
     }
@@ -574,7 +577,7 @@ impl<K: WordCodec<Word: MachineWord> + Copy> FromIterator<K> for FrozenEliasFano
 /// Equal when the key sets are equal. One key set has one encoding.
 impl<K> PartialEq for FrozenEliasFanoSet<K> {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.storage, &other.storage) || self.storage == other.storage
+        Shared::ptr_eq(&self.storage, &other.storage) || self.storage == other.storage
     }
 }
 

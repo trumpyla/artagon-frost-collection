@@ -13,7 +13,7 @@
   "authority": [
     {
       "path": "CRATES.md",
-      "scope": "E0–E5 workspace layout, feature isolation, catalog curation and benchmark inventories"
+      "scope": "E0–E6 workspace layout, feature isolation, catalog curation and benchmark inventories"
     },
     {
       "path": "docs/maintainers/implementation-contracts.md",
@@ -143,6 +143,7 @@
         "frost-interval",
         "frost-trie",
         "frost-mphf",
+        "frost-filter",
         "frost-test-support"
       ],
       "updated_format": "YYYY-MM-DD",

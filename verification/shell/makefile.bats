@@ -144,6 +144,8 @@ if [[ $1 == tree ]]; then
       profile="trie-${profile}"
     elif [[ $target_pkg == frost-mphf ]]; then
       profile="mphf-${profile}"
+    elif [[ $target_pkg == frost-filter ]]; then
+      profile="filter-${profile}"
     fi
     dup_suffix=' (*)'
     if [[ -n ${FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED:-} ]] \
@@ -249,6 +251,11 @@ if [[ $1 == tree ]]; then
         printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
         printf '1frost-mphf v0.4.0 (/work/mphf) []\n'
         ;;
+      filter)
+        printf '0frost-collections v0.4.0 (/work/facade) [filter]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        printf '1frost-filter v0.4.0 (/work/filter) []\n'
+        ;;
       jiff-0_2)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
         printf '1frost-core v0.4.0 (/work/core) [domain]\n'
@@ -319,6 +326,7 @@ if [[ $1 == tree ]]; then
         printf '2ipnet v2.12.3 []\n'
         printf '1frost-trie v0.4.0 (/work/trie) [std]\n'
         printf '1frost-mphf v0.4.0 (/work/mphf) [std]\n'
+        printf '1frost-filter v0.4.0 (/work/filter) [std]\n'
         ;;
       concurrent-bare)
         printf '0frost-concurrent v0.4.0 (/work/conc) []\n'
@@ -376,6 +384,10 @@ if [[ $1 == tree ]]; then
         ;;
       mphf-bare)
         printf '0frost-mphf v0.4.0 (/work/mphf) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        ;;
+      filter-bare)
+        printf '0frost-filter v0.4.0 (/work/filter) []\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
         ;;
     esac
@@ -708,7 +720,7 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 34 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <metadata> <--format-version> <1> <--no-deps> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked>'$'\n'* ]]
@@ -722,6 +734,7 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,cidr-0_3>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <prefix>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <mphf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <filter>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
@@ -740,6 +753,7 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-adapters>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-trie>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-mphf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-filter>'* ]]
 }
 
 @test "feature isolation enforces exotic profile boundaries and cidr no_unsafe" {
@@ -767,6 +781,12 @@ SEEDS
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-buf'* ]]
 
+  FROST_TEST_TREE_INJECT_PROFILE=filter \
+    FROST_TEST_TREE_INJECT='1frost-domain v0.4.0 (/work/domain) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-domain'* ]]
+
   FROST_TEST_TREE_INJECT_PROFILE=lpm,cidr-0_3 \
     FROST_TEST_TREE_INJECT='2cidr v0.3.2 []' \
     run_make feature-isolation
@@ -783,7 +803,7 @@ SEEDS
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 34 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
   tree_lines=0
   while IFS= read -r call_line; do
     if [[ $call_line == *'<tree>'* ]]; then
@@ -791,7 +811,7 @@ SEEDS
       tree_lines=$((tree_lines + 1))
     fi
   done <"$FROST_TEST_LOG"
-  [ "$tree_lines" -eq 33 ]
+  [ "$tree_lines" -eq 35 ]
   FROST_TEST_TREE_INJECT_PROFILE=all \
     FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation
@@ -1168,7 +1188,7 @@ STUB
 @test "embedded builds both Cortex-M targets across core domain alloc integer interval exotic and temporal profiles" {
   run_make embedded
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 31 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 33 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct> <--target> <thumbv6m-none-eabi>'* ]]
@@ -1181,6 +1201,7 @@ STUB
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,cidr-0_3> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <prefix> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <mphf> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <filter> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'chrono-0_4'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL RUSTFLAGS=--cfg portable_atomic_unsafe_assume_single_core <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv7em-none-eabihf>'* ]]

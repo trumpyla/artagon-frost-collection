@@ -16,7 +16,9 @@ use frost_core::{NotSortedUnique, Rejected, SnapshotValue};
 
 use crate::Shared;
 use crate::error::{PrefixBuildError, first_unsorted};
-use crate::key::{PrefixBytes, PrefixKey, PrefixQuery, key_from_bytes, query_from_bytes};
+use crate::key::{
+    PrefixBytes, PrefixKey, PrefixQuery, key_bytes, key_from_bytes, query_from_bytes,
+};
 use crate::trie::{CapacityExceeded, Cursor, Prefixes, Trie};
 
 /// A frozen set of byte-string or UTF-8 keys stored in a compressed radix
@@ -50,7 +52,7 @@ use crate::trie::{CapacityExceeded, Cursor, Prefixes, Trie};
 /// ```
 pub struct FrozenPrefixSet<K> {
     pub(crate) trie: Shared<Trie>,
-    key: PhantomData<fn() -> K>,
+    key: PhantomData<K>,
 }
 
 pub(crate) fn empty_trie() -> Trie {
@@ -84,11 +86,11 @@ impl<K: PrefixKey> FrozenPrefixSet<K> {
     pub fn try_from_sorted_unique(
         keys: Vec<K>,
     ) -> Result<Self, Rejected<Vec<K>, PrefixBuildError>> {
-        if let Some(index) = first_unsorted(&keys, PrefixBytes::prefix_bytes) {
+        if let Some(index) = first_unsorted(&keys, key_bytes) {
             let error = PrefixBuildError::NotSortedUnique(NotSortedUnique::new(index));
             return Err(rejected(keys, error));
         }
-        match Trie::build(keys.len(), |i| keys[i].prefix_bytes()) {
+        match Trie::build(keys.len(), |i| key_bytes(&keys[i])) {
             Ok(trie) => Ok(Self::from_trie(Shared::new(trie))),
             Err(CapacityExceeded) => Err(rejected(keys, PrefixBuildError::CapacityExceeded)),
         }
@@ -270,9 +272,9 @@ impl<K: PrefixKey> FromIterator<K> for FrozenPrefixSet<K> {
     /// Panics when the trie would exceed its `u32` capacity.
     fn from_iter<I: IntoIterator<Item = K>>(iter: I) -> Self {
         let mut keys: Vec<K> = iter.into_iter().collect();
-        sort_dedup_first(&mut keys, PrefixBytes::prefix_bytes);
-        let trie = Trie::build(keys.len(), |i| keys[i].prefix_bytes())
-            .unwrap_or_else(|e| capacity_panic(e));
+        sort_dedup_first(&mut keys, key_bytes);
+        let trie =
+            Trie::build(keys.len(), |i| key_bytes(&keys[i])).unwrap_or_else(|e| capacity_panic(e));
         Self::from_trie(Shared::new(trie))
     }
 }

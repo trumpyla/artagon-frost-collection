@@ -182,6 +182,12 @@ macro_rules! newtype_prefix_key {
     };
 }
 
+/// Returns the canonical trie bytes via the sealed [`PrefixQuery`] target of `K`.
+#[inline]
+pub(crate) fn key_bytes<K: PrefixKey>(key: &K) -> &[u8] {
+    key.borrow().prefix_bytes()
+}
+
 /// Rebuilds a key from bytes copied out of the trie.
 pub(crate) fn key_from_bytes<K: PrefixKey>(bytes: &[u8]) -> K {
     K::from_query(query_from_bytes::<K>(bytes))

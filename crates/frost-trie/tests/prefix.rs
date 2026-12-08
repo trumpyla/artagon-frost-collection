@@ -593,3 +593,77 @@ fn hierarchical_urn_8k_fits_the_space_bound() {
             + 4 * 8192
     );
 }
+
+#[test]
+fn inconsistent_prefix_bytes_uses_sealed_borrow_query() {
+    use core::borrow::Borrow;
+    use frost_core::bimap::BimapEngine;
+    use frost_trie::{PrefixBimapSide, PrefixBytes, PrefixKey};
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct MismatchedKey(String);
+
+    impl Borrow<str> for MismatchedKey {
+        fn borrow(&self) -> &str {
+            self.0.as_str()
+        }
+    }
+
+    impl PrefixBytes for MismatchedKey {
+        fn prefix_bytes(&self) -> &[u8] {
+            // Deliberately invalid UTF-8 leading byte; construction must route
+            // through sealed `Borrow<str>::borrow().prefix_bytes()` instead.
+            &[0xc3]
+        }
+    }
+
+    impl PrefixKey for MismatchedKey {
+        type Query = str;
+
+        fn from_query(query: &str) -> Self {
+            Self(query.to_owned())
+        }
+    }
+
+    type Side = PrefixBimapSide<MismatchedKey>;
+
+    let sorted = vec![
+        MismatchedKey("é".to_owned()),
+        MismatchedKey("é/a".to_owned()),
+    ];
+    let set = FrozenPrefixSet::try_from_sorted_unique(sorted.clone()).unwrap();
+    assert_eq!(set.longest_prefix("é/b"), Some("é"));
+    assert_eq!(set.iter().collect::<Vec<_>>(), sorted);
+    let mut visited = Vec::new();
+    let mut scratch = Vec::new();
+    set.for_each_key_with_prefix("", &mut scratch, |k| visited.push(k.to_owned()));
+    assert_eq!(visited, ["é", "é/a"]);
+
+    let collected: FrozenPrefixSet<MismatchedKey> = sorted.iter().rev().cloned().collect();
+    assert_eq!(collected, set);
+
+    let sorted_entries = vec![
+        (MismatchedKey("é".to_owned()), 1_u32),
+        (MismatchedKey("é/a".to_owned()), 2_u32),
+    ];
+    let map = FrozenPrefixMap::try_from_sorted_unique(sorted_entries.clone()).unwrap();
+    assert_eq!(map.longest_prefix_entry("é/b"), Some(("é", &1)));
+    assert_eq!(
+        map.iter().map(|(k, &v)| (k, v)).collect::<Vec<_>>(),
+        sorted_entries
+    );
+    let collected_map: FrozenPrefixMap<MismatchedKey, u32> =
+        sorted_entries.iter().rev().cloned().collect();
+    assert_eq!(collected_map, map);
+
+    let bimap = BimapEngine::<Side, PrefixBimapSide<String>>::try_from_pairs(vec![
+        (MismatchedKey("é/a".to_owned()), "two".to_owned()),
+        (MismatchedKey("é".to_owned()), "one".to_owned()),
+    ])
+    .unwrap();
+    assert_eq!(
+        bimap.decode_by_right("one"),
+        Some(MismatchedKey("é".to_owned()))
+    );
+    assert_eq!(bimap.decode_by_left("é/a"), Some("two".to_owned()));
+}

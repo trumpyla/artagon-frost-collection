@@ -6,8 +6,9 @@
 //!
 //! # Scope and roadmap
 //!
-//! - **Wave `E6.1` (`T61`):** Activates the package manifest, the safety
-//!   boundary and the verification catalog. This scaffold has no public items.
+//! - **Wave `E6.1` (`T61`):** Activates the package manifest, safety boundary,
+//!   verification catalog, shared [`FilterPolicy`], [`FilterError`], and
+//!   deterministic 64-bit SipHash-1-3 hashing seam.
 //! - **Wave `E6.2` (`T63`):** Adds the frozen approximate filters of design
 //!   Bucket 3: `FrozenBinaryFuse8<K>`, `FrozenBinaryFuse16<K>`,
 //!   `FrozenXor8<K>`, `FrozenXor16<K>` and the cache-line blocked
@@ -61,8 +62,16 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[expect(
-    unused_extern_crates,
-    reason = "scaffold before T63/T64 allocating filters"
+#[cfg_attr(
+    not(test),
+    expect(
+        unused_extern_crates,
+        reason = "scaffold before T63/T64 allocating filters"
+    )
 )]
 extern crate alloc;
+
+mod hash;
+mod policy;
+
+pub use policy::{FilterError, FilterPolicy};

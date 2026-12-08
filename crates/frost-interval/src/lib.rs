@@ -159,9 +159,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-// Widen this gate to `any(feature = "interval", feature = "lpm")` when the
-// first allocating LPM type lands.
-#[cfg(feature = "interval")]
+#[cfg(any(feature = "interval", feature = "lpm"))]
 extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;

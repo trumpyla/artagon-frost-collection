@@ -699,6 +699,29 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFIX-017",
+      "file": "tests/prefix.rs",
+      "selector": "test:inconsistent_prefix_bytes_uses_sealed_borrow_query",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Sealed Borrow<K::Query>::borrow().prefix_bytes() UTF-8 boundary preservation across FrozenPrefixSet, FrozenPrefixMap, and PrefixBimapSide",
+      "scenario": "PrefixKey with deliberately non-UTF-8 PrefixBytes::prefix_bytes() builds and queries cleanly via its sealed Borrow<str> target without panicking",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

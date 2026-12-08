@@ -1,4 +1,4 @@
-use super::alloc::{boxed::Box, vec::Vec};
+use alloc::{boxed::Box, vec::Vec};
 use core::{fmt, mem};
 use frost_core::{
     SnapshotValue,

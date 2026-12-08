@@ -389,6 +389,12 @@ pub mod lpm {
     };
 }
 
+/// Frozen approximate membership filters and construction policies.
+#[cfg(feature = "filter")]
+pub mod filter {
+    pub use frost_filter::{FilterError, FilterPolicy};
+}
+
 /// Value domains, order-preserving word codecs, canonical cuts, intervals,
 /// Allen interval algebra, borrowed ranges, and temporal domains. This facade
 /// path is the supported entry point; internal macro support stays hidden:
@@ -606,9 +612,9 @@ pub mod prelude {
     pub use frost_core::read::{
         BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
         DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
-        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PrefixCount,
-        PrefixLookup, PrefixMapLookup, PriorityRead, RangeElements, RangeEntries, RankSelect,
-        SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
+        LookupValue, MapTypes, MayContain, MultimapSliceRef, OrderedElements, OrderedEntries,
+        PrefixCount, PrefixLookup, PrefixMapLookup, PriorityRead, RangeElements, RangeEntries,
+        RankSelect, SetContains, SetGet, StaticFunction, TwoSlices, ValueElements, ValueRef,
     };
     pub use frost_core::{
         Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,

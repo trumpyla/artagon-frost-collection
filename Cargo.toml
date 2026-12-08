@@ -30,6 +30,7 @@ frost-test-support = { path = "crates/frost-test-support", version = "=0.4.0" }
 frost-interval = { path = "crates/frost-interval", version = "=0.4.0", default-features = false }
 frost-trie = { path = "crates/frost-trie", version = "=0.4.0", default-features = false }
 frost-mphf = { path = "crates/frost-mphf", version = "=0.4.0", default-features = false }
+frost-filter = { path = "crates/frost-filter", version = "=0.4.0", default-features = false }
 jiff = { version = "0.2.43", default-features = false }
 time = { version = "0.3.38", default-features = false }
 hashbrown = { version = "0.17", default-features = false }

@@ -15,7 +15,9 @@ use frost_core::{NotSortedUnique, Rejected, SnapshotValue};
 
 use crate::Shared;
 use crate::error::{PrefixBuildError, first_unsorted};
-use crate::key::{PrefixBytes, PrefixKey, PrefixQuery, key_from_bytes, query_from_bytes};
+use crate::key::{
+    PrefixBytes, PrefixKey, PrefixQuery, key_bytes, key_from_bytes, query_from_bytes,
+};
 use crate::set::{FrozenPrefixSet, Keys, capacity_panic, empty_trie, shared_trie_bytes};
 use crate::trie::{CapacityExceeded, Cursor, Prefixes, Trie};
 
@@ -46,7 +48,7 @@ use crate::trie::{CapacityExceeded, Cursor, Prefixes, Trie};
 pub struct FrozenPrefixMap<K, V> {
     trie: Shared<Trie>,
     values: Box<[V]>,
-    key: PhantomData<fn() -> K>,
+    key: PhantomData<K>,
 }
 
 impl<K: PrefixKey, V> FrozenPrefixMap<K, V> {
@@ -63,7 +65,7 @@ impl<K: PrefixKey, V> FrozenPrefixMap<K, V> {
     fn from_sorted_unique_unchecked(
         entries: Vec<(K, V)>,
     ) -> Result<Self, (Vec<(K, V)>, CapacityExceeded)> {
-        match Trie::build(entries.len(), |i| entries[i].0.prefix_bytes()) {
+        match Trie::build(entries.len(), |i| key_bytes(&entries[i].0)) {
             Ok(trie) => Ok(Self {
                 trie: Shared::new(trie),
                 values: entries.into_iter().map(|(_, value)| value).collect(),
@@ -82,7 +84,7 @@ impl<K: PrefixKey, V> FrozenPrefixMap<K, V> {
     pub fn try_from_sorted_unique(
         entries: Vec<(K, V)>,
     ) -> Result<Self, Rejected<Vec<(K, V)>, PrefixBuildError>> {
-        if let Some(index) = first_unsorted(&entries, |entry| entry.0.prefix_bytes()) {
+        if let Some(index) = first_unsorted(&entries, |entry| key_bytes(&entry.0)) {
             let error = PrefixBuildError::NotSortedUnique(NotSortedUnique::new(index));
             return Err(rejected(entries, error));
         }
@@ -286,11 +288,11 @@ impl<K: PrefixKey, V> FromIterator<(K, V)> for FrozenPrefixMap<K, V> {
     /// Panics when the trie would exceed its `u32` capacity.
     fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> Self {
         let mut entries: Vec<(K, V)> = iter.into_iter().collect();
-        entries.sort_by(|a, b| a.0.prefix_bytes().cmp(b.0.prefix_bytes()));
+        entries.sort_by(|a, b| key_bytes(&a.0).cmp(key_bytes(&b.0)));
         let mut unique: Vec<(K, V)> = Vec::with_capacity(entries.len());
         for (key, value) in entries {
             match unique.last_mut() {
-                Some(last) if last.0.prefix_bytes() == key.prefix_bytes() => last.1 = value,
+                Some(last) if key_bytes(&last.0) == key_bytes(&key) => last.1 = value,
                 _ => unique.push((key, value)),
             }
         }

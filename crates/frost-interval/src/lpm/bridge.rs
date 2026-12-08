@@ -1,6 +1,8 @@
+use alloc::vec::Vec;
+
 use crate::{FrozenIntervalMap, FrozenIntervalSet, Interval, IntervalKey};
 
-use super::{BitPrefix, FrozenLpmMap, FrozenLpmSet, alloc::vec::Vec, prefix::last_bits};
+use super::{BitPrefix, FrozenLpmMap, FrozenLpmSet, prefix::last_bits};
 
 impl<P: BitPrefix, T: Clone + Eq> FrozenLpmMap<P, T>
 where

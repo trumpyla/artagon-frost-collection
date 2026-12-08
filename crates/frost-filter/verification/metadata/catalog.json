@@ -12,8 +12,8 @@
   "cases": [
     {
       "id": "T-FILTER_LIB-001",
-      "file": "src/lib.rs",
-      "selector": "target",
+      "file": "src/policy.rs",
+      "selector": "test:policy::tests::policy_defaults_and_builders",
       "status": "unreviewed",
       "tags": [
         "unreviewed",
@@ -25,10 +25,94 @@
       "kind": "unreviewed",
       "contracts": [],
       "oracle": "unreviewed",
-      "scenario": "scaffold: target",
+      "scenario": "scaffold: policy::tests::policy defaults and builders",
       "seed": "unreviewed",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-002",
+      "file": "src/policy.rs",
+      "selector": "test:policy::tests::error_display_and_error_trait",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: policy::tests::error display and error trait",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-003",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::attempt_seed_matches_contract",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::attempt seed matches contract",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-004",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::borrowed_and_owned_hash_equivalence",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::borrowed and owned hash equivalence",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-005",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::streaming_chunk_boundaries_match_single_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::streaming chunk boundaries match single write",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "unreviewed"
     }
   ]

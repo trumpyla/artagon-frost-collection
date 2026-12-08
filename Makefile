@@ -73,6 +73,7 @@ INTERVAL ?= frost-interval
 CONCURRENT ?= frost-concurrent
 TRIE ?= frost-trie
 MPHF ?= frost-mphf
+FILTER ?= frost-filter
 PACKAGE_CHECK_DIR ?= target/package-check
 CHANGE ?= unify-profiles-domains-intervals
 PHASE ?=
@@ -332,7 +333,7 @@ feature-isolation:
 	     "exhaust", "itertools", \
 	     "criterion", "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
 	   ] + forbidden_isolated; \
-	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf"]; \
+	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf", "filter"]; \
 	   def feature_closure($$pkg; $$start): \
 	     ([$$start]) | \
 	     until( \
@@ -487,39 +488,41 @@ feature-isolation:
 	check_profile() { \
 	  check_pkg_profile "$(FACADE)" "$$@"; \
 	}; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std alloc' --no-default-features; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std alloc' --no-default-features --features domain; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) roaring arbitrary' 'std' --no-default-features --features alloc; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) roaring fst ipnet cidr arbitrary' ''; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(TRIE) $(MPHF) roaring ipnet cidr arbitrary' 'std lpm' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) fst ipnet cidr arbitrary' 'std lpm' --no-default-features --features int-set,interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) roaring ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) fst ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm,int-set; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) roaring cidr arbitrary' 'std interval' --no-default-features --features lpm,ipnet-2; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) roaring ipnet arbitrary' 'std interval' --no-default-features --features lpm,cidr-0_3; \
-	check_profile '$(FACADE) $(CORE) $(TRIE)' '$(FACADE) $(CORE) $(TRIE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(MPHF) roaring fst arbitrary' 'std' --no-default-features --features prefix; \
-	check_profile '$(FACADE) $(CORE) $(MPHF)' '$(FACADE) $(CORE) $(MPHF)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(TRIE) roaring phf arbitrary' 'std' --no-default-features --features mphf; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std alloc' --no-default-features --features time-0_3; \
-	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' '' --no-default-features --features imbl-7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' '' --no-default-features --features fst-0_4; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) arbitrary' '' --no-default-features --features roaring-0_12; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) ipnet cidr' '*' '' '' --all-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --no-default-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --all-features; \
-	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring' '' --all-features; \
-	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring' '' --all-features; \
-	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst arbitrary' 'std' --no-default-features --features int-set; \
-	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
-	check_pkg_profile '$(INTERVAL)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(TRIE) $(MPHF) fst roaring ipnet cidr arbitrary' 'std interval lpm' --no-default-features; \
-	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(TRIE)' '$(TRIE) $(CORE)' '$(TRIE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(MPHF) fst roaring arbitrary' 'std' --no-default-features; \
-	check_pkg_profile '$(MPHF)' '$(MPHF) $(CORE)' '$(MPHF) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) fst roaring arbitrary' 'std' --no-default-features
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features domain; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring fst ipnet cidr arbitrary' ''; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std lpm' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst ipnet cidr arbitrary' 'std lpm' --no-default-features --features int-set,interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm,int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring cidr arbitrary' 'std interval' --no-default-features --features lpm,ipnet-2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet arbitrary' 'std interval' --no-default-features --features lpm,cidr-0_3; \
+	check_profile '$(FACADE) $(CORE) $(TRIE)' '$(FACADE) $(CORE) $(TRIE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(MPHF) $(FILTER) roaring fst arbitrary' 'std' --no-default-features --features prefix; \
+	check_profile '$(FACADE) $(CORE) $(MPHF)' '$(FACADE) $(CORE) $(MPHF)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(TRIE) $(FILTER) roaring phf arbitrary' 'std' --no-default-features --features mphf; \
+	check_profile '$(FACADE) $(CORE) $(FILTER)' '$(FACADE) $(CORE) $(FILTER)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) roaring fst phf arbitrary' 'std' --no-default-features --features filter; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features imbl-7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) ipnet cidr' '*' '' '' --all-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --no-default-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --all-features; \
+	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring' '' --all-features; \
+	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring' '' --all-features; \
+	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst arbitrary' 'std' --no-default-features --features int-set; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_pkg_profile '$(INTERVAL)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst roaring ipnet cidr arbitrary' 'std interval lpm' --no-default-features; \
+	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(TRIE)' '$(TRIE) $(CORE)' '$(TRIE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(MPHF) $(FILTER) fst roaring arbitrary' 'std' --no-default-features; \
+	check_pkg_profile '$(MPHF)' '$(MPHF) $(CORE)' '$(MPHF) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(FILTER) fst roaring arbitrary' 'std' --no-default-features; \
+	check_pkg_profile '$(FILTER)' '$(FILTER) $(CORE)' '$(FILTER) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std' --no-default-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -855,6 +858,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm,cidr-0_3 --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features prefix --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features mphf --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features filter --target "$$target"; \
 	  if [[ $$target == "$(EMBEDDED_NO_ATOMICS_TARGET)" ]]; then \
 	    RUSTFLAGS="$${RUSTFLAGS:+$${RUSTFLAGS} }--cfg portable_atomic_unsafe_assume_single_core" \
 	      "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
@@ -864,7 +868,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,succinct,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,jiff-0_2,time-0_3 \
+	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,succinct,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,filter,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned

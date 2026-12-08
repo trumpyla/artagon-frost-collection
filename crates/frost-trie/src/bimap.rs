@@ -15,7 +15,7 @@ use frost_core::bimap::{
 use frost_core::{SnapshotBimapSide, SnapshotValue};
 
 use crate::Shared;
-use crate::key::{PrefixBytes, PrefixKey, key_from_bytes};
+use crate::key::{PrefixBytes, PrefixKey, key_bytes, key_from_bytes};
 use crate::set::{FrozenPrefixSet, shared_trie_bytes};
 use crate::trie::Trie;
 
@@ -31,7 +31,7 @@ pub struct PrefixBimapSide<K> {
     trie: Shared<Trie>,
     rank_to_pair: Box<[u32]>,
     pair_to_rank: Box<[u32]>,
-    key: PhantomData<fn() -> K>,
+    key: PhantomData<K>,
 }
 
 impl<K> PrefixBimapSide<K> {
@@ -182,7 +182,7 @@ impl<K: PrefixKey> BimapSideBuild<K> for PrefixBimapSide<K> {
         key: impl Fn(&I) -> &K,
     ) -> Result<Self, SidePlanError> {
         let len = u32::try_from(items.len()).map_err(|_| SidePlanError::Capacity)?;
-        let bytes = |pair: usize| key(&items[pair]).prefix_bytes();
+        let bytes = |pair: usize| key_bytes(key(&items[pair]));
         let ascending = (1..items.len()).all(|pair| bytes(pair - 1) < bytes(pair));
 
         let mut rank_to_pair: Vec<u32> = Vec::new();

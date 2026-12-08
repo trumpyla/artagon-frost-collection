@@ -192,4 +192,28 @@ fn move_only_rejections() {
         drop(rejected);
         tracker.assert_all_dropped(2);
     }
+
+    // `!Clone` conflict recovery through `try_union_owned` (`E5-AUD-5`):
+    // both input bimaps return intact with zero dropped keys.
+    for (rhs_key, rhs_val, expected_conflict) in [(1, 9, "left"), (3, 7, "right"), (1, 8, "both")] {
+        let tracker = DropTracker::default();
+        let lhs = Map::try_from_pairs(vec![
+            (tracker.track(1), word(7)),
+            (tracker.track(2), word(8)),
+        ])
+        .unwrap();
+        let rhs = Map::try_from_pairs(vec![(tracker.track(rhs_key), word(rhs_val))]).unwrap();
+        let rejected = lhs.try_union_owned(rhs).unwrap_err();
+        match expected_conflict {
+            "left" => assert!(matches!(rejected.error, BimapError::LeftConflict { .. })),
+            "right" => assert!(matches!(rejected.error, BimapError::RightConflict { .. })),
+            "both" => assert!(matches!(rejected.error, BimapError::BothConflict { .. })),
+            _ => unreachable!(),
+        }
+        assert_eq!(rejected.input.0.pair_views().count(), 2);
+        assert_eq!(rejected.input.1.pair_views().count(), 1);
+        tracker.assert_counts(3, 0);
+        drop(rejected);
+        tracker.assert_all_dropped(3);
+    }
 }

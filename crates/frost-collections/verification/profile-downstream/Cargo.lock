@@ -165,6 +165,7 @@ dependencies = [
  "frost-concurrent",
  "frost-core",
  "frost-domain",
+ "frost-filter",
  "frost-integer",
  "frost-interval",
  "frost-mphf",
@@ -202,6 +203,13 @@ dependencies = [
  "schemars",
  "serde",
  "time",
+]
+
+[[package]]
+name = "frost-filter"
+version = "0.4.0"
+dependencies = [
+ "frost-core",
 ]
 
 [[package]]

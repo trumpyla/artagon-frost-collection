@@ -36,6 +36,7 @@ std = [
     "frost-interval?/std",
     "frost-trie?/std",
     "frost-mphf?/std",
+    "frost-filter?/std",
     "dep:frost-concurrent",
 ]
 
@@ -48,6 +49,7 @@ ipnet-2 = ["lpm", "frost-interval/ipnet-2"]
 cidr-0_3 = ["lpm", "frost-interval/cidr-0_3"]
 prefix = ["frost-core/alloc", "dep:frost-trie"]
 mphf = ["frost-core/alloc", "dep:frost-mphf"]
+filter = ["frost-core/alloc", "dep:frost-filter"]
 # Decoupled temporal features (zero alloc / zero frost-buf; forward weakly to frost-interval).
 jiff-0_2 = ["domain", "frost-domain/jiff-0_2", "frost-interval?/jiff-0_2"]
 time-0_3 = ["domain", "frost-domain/time-0_3", "frost-interval?/time-0_3"]
@@ -75,11 +77,11 @@ crossbeam-skiplist-0_1 = ["std", "frost-concurrent/crossbeam-skiplist-0_1"]
 arc-swap-1 = ["std", "frost-concurrent/arc-swap-1"]
 
 # Framework compatibility lines (forwarded to every active crate declaring them).
-serde-1 = ["alloc", "frost-core/serde-1", "frost-domain/serde-1", "frost-stored/serde-1", "frost-adapters?/serde-1", "frost-integer?/serde-1", "frost-trie?/serde-1", "frost-mphf?/serde-1"]
-rayon-1 = ["std", "frost-core/rayon-1", "frost-stored/rayon-1", "frost-adapters?/rayon-1", "frost-integer?/rayon-1", "frost-trie?/rayon-1", "frost-mphf?/rayon-1"]
-arbitrary-1 = ["std", "frost-core/arbitrary-1", "frost-domain/arbitrary-1", "frost-stored/arbitrary-1", "frost-adapters?/arbitrary-1", "frost-integer?/arbitrary-1", "frost-trie?/arbitrary-1", "frost-mphf?/arbitrary-1"]
-borsh-1 = ["alloc", "frost-core/borsh-1", "frost-domain/borsh-1", "frost-stored/borsh-1", "frost-adapters?/borsh-1", "frost-integer?/borsh-1", "frost-trie?/borsh-1", "frost-mphf?/borsh-1"]
-schemars-1 = ["alloc", "frost-core/schemars-1", "frost-domain/schemars-1", "frost-stored/schemars-1", "frost-adapters?/schemars-1", "frost-integer?/schemars-1", "frost-trie?/schemars-1", "frost-mphf?/schemars-1"]
+serde-1 = ["alloc", "frost-core/serde-1", "frost-domain/serde-1", "frost-stored/serde-1", "frost-adapters?/serde-1", "frost-integer?/serde-1", "frost-trie?/serde-1", "frost-mphf?/serde-1", "frost-filter?/serde-1"]
+rayon-1 = ["std", "frost-core/rayon-1", "frost-stored/rayon-1", "frost-adapters?/rayon-1", "frost-integer?/rayon-1", "frost-trie?/rayon-1", "frost-mphf?/rayon-1", "frost-filter?/rayon-1"]
+arbitrary-1 = ["std", "frost-core/arbitrary-1", "frost-domain/arbitrary-1", "frost-stored/arbitrary-1", "frost-adapters?/arbitrary-1", "frost-integer?/arbitrary-1", "frost-trie?/arbitrary-1", "frost-mphf?/arbitrary-1", "frost-filter?/arbitrary-1"]
+borsh-1 = ["alloc", "frost-core/borsh-1", "frost-domain/borsh-1", "frost-stored/borsh-1", "frost-adapters?/borsh-1", "frost-integer?/borsh-1", "frost-trie?/borsh-1", "frost-mphf?/borsh-1", "frost-filter?/borsh-1"]
+schemars-1 = ["alloc", "frost-core/schemars-1", "frost-domain/schemars-1", "frost-stored/schemars-1", "frost-adapters?/schemars-1", "frost-integer?/schemars-1", "frost-trie?/schemars-1", "frost-mphf?/schemars-1", "frost-filter?/schemars-1"]
 
 # Convenience aggregates.
 concurrent = ["dashmap-6", "scc-3", "crossbeam-skiplist-0_1", "arc-swap-1"]
@@ -96,6 +98,7 @@ frost-concurrent = { workspace = true, optional = true }
 frost-interval = { workspace = true, optional = true }
 frost-trie = { workspace = true, optional = true }
 frost-mphf = { workspace = true, optional = true }
+frost-filter = { workspace = true, optional = true }
 
 [dev-dependencies]
 frost-test-support = { workspace = true }
