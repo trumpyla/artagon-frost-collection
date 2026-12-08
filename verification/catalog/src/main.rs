@@ -50,7 +50,7 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 35] = [
+const TAGS: [&str; 36] = [
     "ordered",
     "hash",
     "vec",
@@ -79,6 +79,7 @@ const TAGS: [&str; 35] = [
     "iterator",
     "ownership",
     "zero-alloc",
+    "footprint",
     "factory",
     "catalog",
     "native-control",
@@ -1712,13 +1713,16 @@ mod tests {
             assert_eq!(errors_for(&fixture, &area_catalog), Vec::<String>::new());
         }
 
-        // First-use CR-META-7 `bag-algebra` and `allen` tags are accepted;
-        // misspelled tags are still rejected.
+        // First-use CR-META-7 `bag-algebra`, `allen` and `footprint` tags are
+        // accepted; misspelled tags are still rejected.
         for (tag, accepted) in [
             ("bag-algebra", true),
             ("bag_algebra", false),
             ("allen", true),
             ("allen_algebra", false),
+            ("footprint", true),
+            ("footprint_bounds", false),
+            ("footprints", false),
         ] {
             let tag_catalog = valid_catalog().replace(
                 "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",

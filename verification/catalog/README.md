@@ -84,11 +84,18 @@ controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
 `snapshot`, `adapters`, and `backends` identify the affected family, profile,
 storage, or access area (`profile` marks the Option A profile traits, markers,
 and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
-and the algebra tags below name contract topics; `factory` and `catalog`
+`footprint`, and the algebra tags below name contract topics; `factory` and `catalog`
 identify verification machinery; `native-control` identifies a native
 comparison; `integration`, `benchmark`, and `root-contract` identify the kind
 of work; `unreviewed` signals structural metadata awaiting semantic review.
 These labels do not assert execution or coverage.
+
+Use `footprint` when the assertion checks a deterministic space bound: exact
+retained or payload bytes, rank-directory bytes, a byte budget checked below,
+at and above its inclusive limit, or bits per key against a binding threshold
+(for example `crates/frost-collections/tests/footprint_bounds.rs`). Use
+`zero-alloc` instead when the assertion counts allocations and reallocations
+of a query. A case that checks both carries both tags.
 
 ### Collection algebra tags
 
