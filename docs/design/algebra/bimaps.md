@@ -1,10 +1,10 @@
 ---
 id: FROST-ALG-BIMAPS
 kind: spec
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # BiMap algebra: finite partial bijections
@@ -15,9 +15,12 @@ BiMap(K,L) consists of finite relations R⊆K×L satisfying:
     (k1,l),(k2,l)∈R ⇒ k1=k2.
 
 Both sides are key domains. Values valid individually do not establish these
-collection-level constraints. The current repository selects MutableBiMap or a
-builder for insertion and FrozenBiMap for structurally immutable results; both
-remain proposals.
+collection-level constraints. Phase `E2` implemented the family under the
+2026-12-01 ADR names: the frozen `FrozenBimap` (an alias of `BimapEngine`) and
+the mutable `MutableOrderedBimap` and `MutableHashBimap`. Section 5 gives the
+landed contract. The research spellings MutableBiMap and FrozenBiMap are
+historical. Of the operations below, `inverse` and checked union are
+implemented; the others are proposed.
 
 ## 1. Closed operations
 
@@ -143,5 +146,77 @@ Tests: enumerate finite partial bijections; validate both projections against
 a relation oracle; check inverse, local identities and composition; distinguish
 pair/key restrictions; verify partial union definedness; reproduce checked-XOR
 failure; cover both conflicting endpoints and duplicate equivalent pairs;
-exercise non-Clone fields, returned errors, partial consumption and drops in the
-future Rust implementation.
+exercise non-Clone fields, returned errors, partial consumption and drops in
+the Rust implementation.
+
+## 5. Landed bimap family
+
+This section is source-backed (`crates/frost-core/src/bimap.rs`,
+`crates/frost-stored/src/family/bimap/`, Phase `E2`).
+
+**Carrier.** `BimapEngine<LS, RS>` joins a left side and a right side. A bimap
+of n pairs numbers its pairs 0..n; each side stores its key of each pair and an
+index from keys to pair numbers. A lookup on one side finds the pair number,
+and the other side returns its key. Pair numbers are not observable: equality
+and hashing compare the logical set of pairs.
+
+**Sides and profiles.** A side is chosen for each endpoint independently
+through `BimapSideProfile<K>`: `Stored` gives `OrderedBimapSide<K>` and
+`Hashed<S>` gives `HashedBimapSide<K, S>`. The alias is
+`FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`, so the four
+ordered and hashed combinations are four instances of one engine. The side
+protocol traits are sealed, so no caller can supply a side that breaks the two
+uniqueness implications.
+
+**Observations.** `len`, `is_empty`, `contains_left`, `contains_right`,
+`get_by_left`, `get_by_right`, the key sets `left_set` and `right_set`, and
+the pair iterator `pairs`.
+
+**Laws as implemented.**
+
+- [BIMAP-CLOSED], inverse clause: `inverse(self)` swaps the two sides in O(1)
+  with no allocation. It is involutive, and `get_by_left` on the inverse is
+  `get_by_right` on the original.
+- [BIMAP-PARTIAL] and [BIMAP-COMPAT]: `try_union(&self, &other)` and
+  `try_union_owned(self, other)` succeed exactly when the two operands are
+  compatible. A pair of `other` equal to a pair of `self` keeps the keys of
+  `self` (left representative). The union keeps the side settings of `self`,
+  for example its hashers. Validation and planning finish before any key is
+  cloned or moved.
+- Construction: `try_from_pairs(pairs)` succeeds exactly when the input list
+  is a partial bijection. An exact duplicate pair is a conflict, not a
+  deduplication.
+
+**Conflicts.** `BimapError` reports the first conflict on each side by input
+position: `LeftConflict { first, second }`, `RightConflict { first, second }`,
+or `BothConflict { left, right }`. For a union the positions index the pairs
+of `self` followed by the pairs of `other`. `LeftCapacity`, `RightCapacity`
+and `Capacity` report storage that cannot be reserved. The enum is
+non-exhaustive. As [BIMAP-PARTIAL] states, the chosen diagnostic is not part
+of the associative law.
+
+**Ownership.** Both sides plan from borrowed keys before either side takes
+ownership. A rejected `try_from_pairs` returns every input pair in input order
+in the input allocation, and a rejected `try_union_owned` returns both
+operands; no key is dropped ([REJECT-OWNERSHIP] in
+[frozen values](frozen.md#7-rejected-input-recovery)).
+
+**Lifecycle.** `MutableOrderedBimap::try_insert` and
+`MutableHashBimap::try_insert` reject a conflicting pair before writing and
+leave both indexes unchanged; they never evict. `freeze` and `BimapThaw::thaw`
+move keys between the mutable and frozen forms without comparing, hashing or
+cloning them. `BimapThaw` exists for ordered–ordered and hashed–hashed
+bimaps. A mixed-side frozen bimap has no mutable partner. There is no
+`MutableBimap` alias. `BimapEngine<LS, RS>` is a `SnapshotValue` when both
+sides implement `SnapshotBimapSide`.
+
+Evidence: `T-BIMAP_CONFORMANCE-001` to `T-BIMAP_CONFORMANCE-010` in
+`crates/frost-stored/verification/metadata/catalog.json`: conformance for the
+four side combinations, the logarithmic comparison bound of ordered lookup,
+independence of projection and hash from pair numbers, and rejection before
+writing in the mutable form.
+
+Not implemented: `compose`, `intersection_pairs`, `difference_pairs`,
+`restrict_left`, `restrict_right`, and `Encoded` bimap sides (proposed for
+Phase `E3`). [BIMAP-IDENTITY] and the composition clause of [BIMAP-CLOSED]
+keep their finite-model evidence only.

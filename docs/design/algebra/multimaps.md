@@ -1,25 +1,33 @@
 ---
 id: FROST-ALG-MULTIMAPS
 kind: spec
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Multimap fibers and relation algebra
 
-Main selects the proposed names **SetMultiMap**, **BagMultiMap**, and
-**SeqMultiMap**. Retain them. No family is implemented yet, and this specification
-does not silently replace them with older MutableSeqMultiMap/ListMultiMap names.
+This chapter uses three logical names for the fiber kinds: **SetMultiMap**,
+**BagMultiMap**, and **SeqMultiMap**. They are the research names of
+2026-11-09 and stay in the formal text as carrier names. The Rust names follow
+the 2026-12-01 ADR: `FrozenMultimap`/`MutableMultimap` for sequence fibers and
+`FrozenSetMultimap`/`MutableSetMultimap` for set fibers. Phase `E2`
+implemented those two families; section 7 gives the landed contract. The
+bag-fiber family (**BagMultiMap**) and its weighted composition are deferred
+and have no implementation. The older MutableSeqMultiMap/ListMultiMap
+spellings stay historical.
+
 The logical carrier is MultiMap(K,F): finite-support maps into a fiber F with
 empty element 0_F. The choice of F is part of the type's meaning.
 
 ## 1. Empty-fiber convention and counts
 
-[MM-SUPPORT] For the canonical proposed semantic family, absent iff empty:
+[MM-SUPPORT] For the canonical semantic family, absent iff empty:
 lookup(k)=absent exactly when the fiber is 0_F. Removing its last member removes
-the group. This is a proposed normalization rule, not a claim about every native
+the group. The landed families obey this rule (section 7). It is a
+normalization rule of those families, not a claim about every native
 multimap or Map<K,Vec<V>>. A native source that distinguishes absent from an
 explicit empty fiber retains that distinction until an explicit conversion.
 
@@ -118,3 +126,61 @@ subtraction; duplicate witnesses; bag products/sums and overflow; per-key/global
 order; group/value representatives from different operands; composition of
 compatible and incompatible middle domains; and witness-preserving versus
 membership-only terminals.
+
+## 7. Landed multimap family
+
+This section is source-backed (`crates/frost-stored/src/family/multimap/`,
+Phase `E2`). There are eight types: frozen and mutable, sequence fiber and set
+fiber, each over the ordered engine and, with `std`, the hash engine. The
+aliases `FrozenMultimap<K, V, P>`, `MutableMultimap<K, V, P>`,
+`FrozenSetMultimap<K, V, P>` and `MutableSetMultimap<K, V, P>` select them
+through `MultimapProfile<K>` and `MutableMultimapProfile<K>` for the `Stored`
+and `Hashed<S>` profiles.
+
+Contract of the landed family:
+
+- **Support.** A key is present iff its fiber is nonempty, and removing the
+  last value of a key removes the key ([MM-SUPPORT]). `get_values` returns a
+  borrowed slice and returns the empty slice for an absent key; it does not
+  allocate. The two answers are the same observation in this family.
+- **Sequence fiber.** The fiber keeps insertion order and duplicates
+  (section 4).
+- **Set fiber.** The fiber is strictly ascending by `V: Ord` and keeps the
+  first inserted representative of equal values (section 2).
+- **Key representative.** The first inserted key of an equivalence class is
+  kept (section 5).
+- **Counts.** `distinct_keys_len` counts nonempty groups and
+  `total_values_len` counts stored values. No method is named `len`
+  (section 1).
+- **Storage.** A frozen multimap stores all fibers in one compressed sparse
+  row (CSR) buffer: one boxed slice of values and one boxed slice of fiber
+  offsets. The offsets slice is empty when there is no fiber.
+- **Reads.** All eight types implement `MultimapSliceRef<Q>` and
+  `BatchMultimapSliceRef<Q>` ([BATCH-PARITY] in
+  [sets](sets.md#batch-reads)). The frozen types are `SnapshotValue` payloads.
+
+`compose` on a frozen set multimap implements [REL-COMP]. The receiver is
+R ⊆ K×L, and the argument is any S that implements `MultimapSliceRef` over the
+middle type, so a sequence-fiber multimap is read as the relation of its
+values. The result is the set multimap S∘R:
+
+- a key whose image is empty is omitted ([MM-SUPPORT]);
+- each image is ascending and has no duplicates, so several middle witnesses
+  give one output pair;
+- the result keeps the left key representative, and among equivalent output
+  values it clones the first one reached in (middle, value) traversal order.
+  This is the declared witness-selection policy that section 5 requires.
+
+`compose` returns membership only. It does not return witnesses, counts or
+derivation order. [BAGREL-COMP] stays a formal law with finite-model evidence
+and no Rust implementation.
+
+Evidence: `T-MULTIMAP_OPS-001` to `T-MULTIMAP_OPS-019` in
+`crates/frost-stored/verification/metadata/catalog.json`, and
+`T-STORED_E2_CONTRACTS-004` at the facade. Composition is compared with an
+independent join on every pair of small relations (`T-MULTIMAP_OPS-005`) and
+checked for associativity and identities (`T-MULTIMAP_OPS-002`).
+
+Not implemented: pointwise fiber union, intersection, difference and XOR as
+multimap methods; the reverse relation; bag fibers; and `Encoded` multimaps
+(proposed for Phase `E3`).
