@@ -159,6 +159,18 @@ frost::domain::newtype_codec!(LocalIntKey(u64));
 #[cfg(feature = "alloc")]
 pub struct UnboundedSetHolder<K>(pub frost::profile::FrozenSet<K>);
 
+/// Unbounded holder covering all seven `Stored`-defaulted frozen family aliases.
+#[cfg(feature = "alloc")]
+pub struct UnboundedStoredFamilyHolder<K, V, T> {
+    pub set: frost::profile::FrozenSet<K>,
+    pub map: frost::profile::FrozenMap<K, V>,
+    pub bag: frost::profile::FrozenBag<K>,
+    pub multimap: frost::profile::FrozenMultimap<K, V>,
+    pub set_multimap: frost::profile::FrozenSetMultimap<K, V>,
+    pub bimap: frost::profile::FrozenBimap<K, V>,
+    pub list: frost::profile::FrozenList<T>,
+}
+
 /// Unbounded holder verifying `Hashed<S>` needs no key or hasher bounds.
 #[cfg(feature = "std")]
 pub struct UnboundedHashHolder<K, S>(pub frost::profile::FrozenSet<K, frost::profile::Hashed<S>>);
@@ -237,6 +249,77 @@ mod tests {
         let short_map = shorten_map([("k", "v")].into_iter().collect());
         assert_eq!(short_map.get("k"), Some(&"v"));
         assert_eq!(short_map.get(local.as_str()), None);
+
+        // CR-DEP-1 inference, `Into` / `freeze_with`, thaw partners, and all 7 Stored aliases.
+        let via_into: FrozenSet<u32> = alloc::collections::BTreeSet::from([3_u32, 1, 2]).into();
+        let thawed_set: MutableSet<u32> = held.0.thaw();
+        let via_freeze_with: FrozenSet<u32> = thawed_set.freeze_with(Compact);
+        assert_eq!(via_into, via_freeze_with);
+
+        let map_via_into: FrozenMap<alloc::string::String, u32> =
+            alloc::collections::BTreeMap::from([("alpha".to_string(), 7_u32)]).into();
+        let thawed_map: MutableMap<alloc::string::String, u32> = frozen_map.thaw();
+        let map_via_freeze_with: FrozenMap<alloc::string::String, u32> =
+            thawed_map.freeze_with(Compact);
+        assert_eq!(map_via_into, map_via_freeze_with);
+
+        let all_families = super::UnboundedStoredFamilyHolder {
+            set: via_freeze_with,
+            map: [(1_u32, "a")].into_iter().collect(),
+            bag: [1_u32, 1, 2].into_iter().collect(),
+            multimap: [(1_u32, "b"), (1, "a")].into_iter().collect(),
+            set_multimap: [(1_u32, "b"), (1, "a"), (1, "b")].into_iter().collect(),
+            bimap: <frost::profile::FrozenBimap<u32, &str>>::try_from_pairs(vec![(1_u32, "a")])
+                .unwrap(),
+            list,
+        };
+        assert_eq!(all_families.bag.count(&1), 2);
+        assert_eq!(all_families.multimap.get_values(&1), &["b", "a"]);
+        assert_eq!(all_families.set_multimap.get_values(&1), &["a", "b"]);
+        assert_eq!(all_families.bimap.get_by_right("a"), Some(&1));
+        assert_eq!(&*all_families.list, &[1, 2]);
+
+        #[cfg(feature = "jiff-0_2")]
+        {
+            use frost::backend::jiff::Timestamp;
+            assert_eq!(
+                TypeId::of::<FrozenSet<Timestamp>>(),
+                TypeId::of::<FrozenOrderedSet<Timestamp>>()
+            );
+            let ts_set: FrozenSet<Timestamp> = [Timestamp::UNIX_EPOCH].into_iter().collect();
+            assert!(ts_set.contains(&Timestamp::UNIX_EPOCH));
+        }
+
+        #[cfg(feature = "time-0_3")]
+        {
+            use frost::backend::time::OffsetDateTime;
+            assert_eq!(
+                TypeId::of::<FrozenSet<OffsetDateTime>>(),
+                TypeId::of::<FrozenOrderedSet<OffsetDateTime>>()
+            );
+            let dt_set: FrozenSet<OffsetDateTime> =
+                [OffsetDateTime::UNIX_EPOCH].into_iter().collect();
+            assert!(dt_set.contains(&OffsetDateTime::UNIX_EPOCH));
+        }
+
+        #[cfg(feature = "serde-1")]
+        {
+            fn assert_serializable<S: frost::backend::serde::Serialize>(_: &S) {}
+            assert_serializable(&all_families.set);
+            assert_serializable(&map_via_freeze_with);
+        }
+
+        #[cfg(feature = "int-set")]
+        assert_eq!(
+            TypeId::of::<FrozenSet<u32, frost::profile::Encoded>>(),
+            TypeId::of::<frost::integer::FrozenIntSet<u32>>()
+        );
+
+        #[cfg(feature = "interval")]
+        assert_eq!(
+            TypeId::of::<FrozenSet<u32, frost::profile::Intervals>>(),
+            TypeId::of::<frost::interval::FrozenIntervalSet<u32>>()
+        );
     }
 
     #[cfg(feature = "std")]
@@ -588,6 +671,16 @@ pub fn __probe_e0277_intervals_bag() {
 pub fn __probe_e0277_intervals_multimap() {
     use alloc::string::String;
     let _: Option<frost::profile::FrozenMultimap<u32, String, frost::profile::Intervals>> = None; //^ TARGET(e0277_intervals_multimap)
+}
+
+#[cfg(all(
+    feature = "alloc",
+    feature = "interval",
+    frost_compile_fail_probe = "e0277_intervals_set_multimap"
+))]
+pub fn __probe_e0277_intervals_set_multimap() {
+    use alloc::string::String;
+    let _: Option<frost::profile::FrozenSetMultimap<u32, String, frost::profile::Intervals>> = None; //^ TARGET(e0277_intervals_set_multimap)
 }
 
 #[cfg(all(

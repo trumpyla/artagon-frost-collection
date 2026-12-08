@@ -4,7 +4,7 @@
     {
       "id": "C-STORED-BIMAP",
       "title": "Stored bimap indexes preserve partial bijections, pair-set equality and ownership on conflicting builds and unions",
-      "source": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md; src/family/bimap/mod.rs",
+      "source": "docs/design/algebra/bimaps.md; src/family/bimap/mod.rs",
       "obligations": [
         "FrozenBimap::try_from_pairs",
         "FrozenBimap::try_from_pairs_with",

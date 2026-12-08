@@ -372,7 +372,7 @@ if [[ $subcmd == rustc ]]; then
       code_json='{"code":"E0277"}'
       msg='interval profiles do not provide bags'
       ;;
-    frost_profile_downstream:e0277_intervals_multimap)
+    frost_profile_downstream:e0277_intervals_multimap | frost_profile_downstream:e0277_intervals_set_multimap)
       code_json='{"code":"E0277"}'
       msg='use `FrozenIntervalTree<V, T>` for overlapping interval keys'
       ;;
