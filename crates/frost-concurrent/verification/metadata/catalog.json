@@ -574,6 +574,195 @@
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-023",
+      "file": "tests/concurrent/snapshot.rs",
+      "selector": "test:snapshot::guards_keep_a_drop_counted_version_alive_after_store_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot::guards keep a drop counted version alive after store drop",
+      "seed": "unreviewed",
+      "target": "tests/concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-024",
+      "file": "tests/concurrent/snapshot.rs",
+      "selector": "test:snapshot::never_published_equal_value_allocation_is_rejected_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot::never published equal value allocation is rejected with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-025",
+      "file": "tests/concurrent/snapshot.rs",
+      "selector": "test:snapshot::racing_conditional_publications_from_one_version_have_one_winner",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot::racing conditional publications from one version have one winner",
+      "seed": "unreviewed",
+      "target": "tests/concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-026",
+      "file": "tests/concurrent/snapshot.rs",
+      "selector": "test:snapshot::reader_guard_outlives_the_last_store_owner_on_another_thread",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot::reader guard outlives the last store owner on another thread",
+      "seed": "unreviewed",
+      "target": "tests/concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-CONCURRENT-027",
+      "file": "tests/concurrent/snapshot.rs",
+      "selector": "test:snapshot::update_retry_drops_its_rejected_candidate_once_and_publishes_the_next",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot::update retry drops its rejected candidate once and publishes the next",
+      "seed": "unreviewed",
+      "target": "tests/concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-109",
+      "file": "verification/loom/src/lib.rs",
+      "selector": "test:tests::equal_value_in_a_distinct_allocation_is_rejected_in_every_schedule",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::equal value in a distinct allocation is rejected in every schedule",
+      "seed": "unreviewed",
+      "target": "verification/loom/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-110",
+      "file": "verification/loom/src/lib.rs",
+      "selector": "test:tests::racing_conditional_publications_have_one_winner_and_return_the_losing_input",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::racing conditional publications have one winner and return the losing input",
+      "seed": "unreviewed",
+      "target": "verification/loom/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-111",
+      "file": "verification/loom/src/lib.rs",
+      "selector": "test:tests::reader_version_survives_store_drop_and_is_released_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::reader version survives store drop and is released once",
+      "seed": "unreviewed",
+      "target": "verification/loom/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-112",
+      "file": "verification/loom/src/lib.rs",
+      "selector": "test:tests::update_retries_under_contention_and_returns_the_version_it_displaced",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::update retries under contention and returns the version it displaced",
+      "seed": "unreviewed",
+      "target": "verification/loom/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [
