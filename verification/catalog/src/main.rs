@@ -50,7 +50,7 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 36] = [
+const TAGS: [&str; 40] = [
     "ordered",
     "hash",
     "vec",
@@ -67,6 +67,11 @@ const TAGS: [&str; 36] = [
     "snapshot",
     "adapters",
     "backends",
+    // Phase E5 exotic profiles and features, first used by `T51` (ADR-0020).
+    "prefix",
+    "mphf",
+    "succinct",
+    "lpm",
     "freeze-thaw",
     "set-algebra",
     "list-algebra",
@@ -88,7 +93,7 @@ const TAGS: [&str; 36] = [
     "root-contract",
     "unreviewed",
 ];
-const AREAS: [&str; 11] = [
+const AREAS: [&str; 13] = [
     "family",
     "adaptive",
     "buf",
@@ -98,6 +103,9 @@ const AREAS: [&str; 11] = [
     "backends",
     "adapters",
     "concurrent",
+    // Phase E5 packages `frost-trie` and `frost-mphf` (ADR-0020).
+    "trie",
+    "mphf",
     "verification",
     "support",
 ];
@@ -1732,6 +1740,89 @@ mod tests {
             );
             let errors = errors_for(&fixture, &tag_catalog);
             assert_eq!(errors.is_empty(), accepted, "{tag}: {errors:?}");
+        }
+
+        // First-use CR-META-7 Phase E5 vocabulary (ADR-0020, `T51`): tags
+        // `prefix`, `mphf`, `succinct` and `lpm`, and areas `trie` and `mphf`.
+        // The vocabulary grows by exactly these terms.
+        assert_eq!((TAGS.len(), AREAS.len()), (40, 13));
+        let e5_catalog = valid_catalog().replace(
+            "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
+            "\"tags\": [\"prefix\", \"mphf\", \"succinct\", \"lpm\", \"integration\"], \"features\": \"inherit\", \"area\": \"trie\"",
+        );
+        assert_eq!(errors_for(&fixture, &e5_catalog), Vec::<String>::new());
+        // Each term is checked alone, so one accepted term cannot hide a
+        // rejected one. Spelling variants, the package names, and the Phase E6
+        // tags `filter` and `static-func` (registered by `T61`) are rejected.
+        for (tag, accepted) in [
+            ("prefix", true),
+            ("prefixes", false),
+            ("prefix-trie", false),
+            ("Prefix", false),
+            ("mphf", true),
+            ("mph", false),
+            ("MPHF", false),
+            ("frost-mphf", false),
+            ("succinct", true),
+            ("succint", false),
+            ("elias-fano", false),
+            ("rank-select", false),
+            ("lpm", true),
+            ("lpm-map", false),
+            ("longest-prefix", false),
+            ("cidr", false),
+            ("filter", false),
+            ("static-func", false),
+        ] {
+            let tag_catalog = valid_catalog().replace(
+                "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
+                &format!(
+                    "\"tags\": [\"{tag}\", \"integration\"], \"features\": \"inherit\", \"area\": \"family\""
+                ),
+            );
+            let errors = errors_for(&fixture, &tag_catalog);
+            assert_eq!(errors.is_empty(), accepted, "{tag}: {errors:?}");
+            if !accepted {
+                assert!(
+                    errors.iter().any(|e| e.contains(&format!(
+                        "T-A-001: tag \"{tag}\" not in the controlled vocabulary"
+                    ))),
+                    "{tag}: {errors:?}"
+                );
+            }
+        }
+        // Areas `trie` and `mphf` are accepted. The tag-only terms `prefix`,
+        // `succinct`, `lpm` and `static-func` are not areas, and the Phase E6
+        // area `filter` is not registered yet.
+        for (area, accepted) in [
+            ("trie", true),
+            ("tries", false),
+            ("frost-trie", false),
+            ("mphf", true),
+            ("mph", false),
+            ("frost-mphf", false),
+            ("prefix", false),
+            ("succinct", false),
+            ("lpm", false),
+            ("filter", false),
+            ("static-func", false),
+        ] {
+            let area_catalog = valid_catalog().replace(
+                "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
+                &format!(
+                    "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"{area}\""
+                ),
+            );
+            let errors = errors_for(&fixture, &area_catalog);
+            assert_eq!(errors.is_empty(), accepted, "{area}: {errors:?}");
+            if !accepted {
+                assert!(
+                    errors
+                        .iter()
+                        .any(|e| e.contains("T-A-001: area must be one of")),
+                    "{area}: {errors:?}"
+                );
+            }
         }
     }
 

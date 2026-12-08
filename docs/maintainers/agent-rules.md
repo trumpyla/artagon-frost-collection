@@ -45,12 +45,17 @@ The repository is a Cargo workspace under `Layout F1a`; packages live under
 These rules hold for every change; the implementation contracts state them in
 full:
 
-- The workspace packages follow the `Layout F1a` ADR in `docs/design/decisions.md`
-  and `CRATES.md`: `frost-collections` (the facade and only supported entry
-  point), Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`,
-  Tier 2 `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
-  and `frost-interval`, and dev-only `frost-test-support`. Add or split a
-  package only with a design record.
+- The workspace packages follow the `Layout F1a` ADR in `docs/design/decisions.md`,
+  `ADR-0020` (`docs/design/adr/0020-exotic-frozen-structures-activation.md`)
+  and `CRATES.md`. The eleven library packages are `frost-collections` (the
+  facade and only supported entry point), Tier 0 leaves `frost-domain` and
+  `frost-buf`, Tier 1 `frost-core`, and Tier 2 `frost-stored`,
+  `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`,
+  `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only.
+  `ADR-0020` activates `frost-trie` and `frost-mphf` in Phase `E5` and
+  reserves `frost-filter` for Phase `E6` task `T61`: create no `frost-filter`
+  directory or placeholder before that task records its activation. Add or
+  split a package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
   The E0–E4 facade names its exports explicitly. Preserve the feature gates

@@ -57,6 +57,17 @@ The four `mechanical-edit` files, the two `make-gates` files, the two copies of
 each `frost-*` skill, and the two benchmark rule files say the same thing in each
 CLI's format. Change them together.
 
+Five rule files state which packages exist. [agent-rules.md](agent-rules.md)
+holds the full list: eleven library packages, with `frost-trie` and
+`frost-mphf` as the Phase `E5` additions under
+[ADR-0020](../design/adr/0020-exotic-frozen-structures-activation.md), and
+dev-only `frost-test-support`. [repository-rules.md](repository-rules.md) and
+`.github/instructions/rust.instructions.md` repeat the list.
+`.agents/rules/repository.md` and `.github/copilot-instructions.md` refer to it
+and repeat that `frost-filter` has no directory before Phase `E6` task `T61`.
+A change that adds a package changes these five files and
+[CRATES.md](../../CRATES.md) together.
+
 ## What a repository file cannot do
 
 | Item | Where it is set |
