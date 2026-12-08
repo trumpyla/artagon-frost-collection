@@ -57,6 +57,7 @@ mod chunked;
 mod dense;
 mod key;
 mod policy;
+mod profile;
 mod set;
 mod storage;
 
@@ -64,4 +65,5 @@ pub use key::{IntKey, IntWord};
 pub use policy::{
     IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics,
 };
+pub use profile::Encoded;
 pub use set::{EncodedValues, FrozenIntSet, IntSetIter};
