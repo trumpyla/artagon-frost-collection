@@ -103,6 +103,7 @@ resolve a binding for the same key belongs to `map-algebra`.
 | `bag-algebra` | The assertion observes a key's multiplicity or the total count: pointwise sum, truncated difference, minimum or maximum of counts, the support, or a count that would exceed the width. | `BAG-LAWS`, `BAG-MONUS`, `BAG-SUPPORT` |
 | `multimap-algebra` | The assertion observes a group of values for a key or composes such groups. Name the fiber in the scenario. Set fibers deduplicate, bag fibers count occurrences, and sequence fibers preserve per-key order. | `MM-SUPPORT`, `REL-COMP`, `BAGREL-COMP` |
 | `bimap-algebra` | The assertion depends on uniqueness at both ends of a partial bijection, as in inversion, composition, or union that can fail on a key or value conflict. | `BIMAP-CLOSED`, `BIMAP-COMPAT` |
+| `allen` | The assertion checks Allen's 13-relation interval algebra: `Interval::relate` carrier classification, `Relation::converse`, `Relation::compose`, `RelationSet`, or the `ExtensionalDomain` relation gate. | `ALLEN-PARTITION`, `ALLEN-CONVERSE`, `ALLEN-COMPOSE` |
 
 A conversion can carry two family tags when its assertions check both families'
 contracts. Keep its stable case ID. Use the case's `scenario` and `oracle` to

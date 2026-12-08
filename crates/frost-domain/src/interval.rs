@@ -444,6 +444,27 @@ impl<V: OrderedDomain> Interval<V> {
 
     /// Classifies the Allen interval relation between two nonempty extensional
     /// intervals (`[ALLEN-PARTITION]`); returns `None` if either operand is empty.
+    ///
+    /// Non-extensional [`Continuum`](crate::Continuum) domains do not implement
+    /// [`ExtensionalDomain`] and are rejected at compile time:
+    ///
+    /// ```compile_fail,E0277
+    /// use frost_domain::{Continuum, Domain, Interval, NoGreatest, NoLeast, OrderedDomain};
+    ///
+    /// #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    /// struct LocalContinuum(u64);
+    ///
+    /// impl Domain for LocalContinuum {}
+    /// impl OrderedDomain for LocalContinuum {
+    ///     type Density = Continuum;
+    ///     type Lower = NoLeast;
+    ///     type Upper = NoGreatest;
+    /// }
+    ///
+    /// let a = Interval::closed(LocalContinuum(1), LocalContinuum(5));
+    /// let b = Interval::closed(LocalContinuum(5), LocalContinuum(10));
+    /// let _ = a.relate(&b);
+    /// ```
     #[inline]
     pub fn relate(&self, other: &Self) -> Option<Relation>
     where
