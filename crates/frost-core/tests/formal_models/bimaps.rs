@@ -240,3 +240,165 @@ fn compatibility_is_not_transitive() {
     assert!(compatible(r, s) && compatible(s, t));
     assert!(!compatible(r, t));
 }
+
+use core::borrow::Borrow;
+use frost_core::__private::sealed;
+use frost_core::bimap::{
+    BimapEngine, BimapError, BimapSideBuild, BimapSideBuildUnion, BimapSideInspect,
+    BorrowedBimapSide, SidePlanCause, SidePlanError,
+};
+
+type SideLimit = Option<(u32, SidePlanCause)>;
+
+#[derive(Clone, Debug)]
+struct ModelSide {
+    keys: Vec<u32>,
+    limit: SideLimit,
+}
+
+impl sealed::BimapSideInspect for ModelSide {}
+impl BimapSideInspect for ModelSide {
+    type Key = u32;
+    type KeyView<'a> = &'a u32;
+
+    fn key_view_at(&self, pair: usize) -> &u32 {
+        &self.keys[pair]
+    }
+
+    fn side_len(&self) -> usize {
+        self.keys.len()
+    }
+}
+
+impl sealed::BorrowedBimapSide<u32> for ModelSide {}
+impl BorrowedBimapSide<u32> for ModelSide {
+    fn pair_of(&self, query: &u32) -> Option<usize> {
+        self.keys.iter().position(|key| key == query)
+    }
+}
+
+impl sealed::BimapSideBuild<u32> for ModelSide {}
+impl BimapSideBuild<u32> for ModelSide {
+    type Config = SideLimit;
+    type Plan = SideLimit;
+
+    fn plan_from_keys<I>(
+        limit: &Self::Config,
+        items: &[I],
+        key: impl Fn(&I) -> &u32,
+    ) -> Result<Self::Plan, SidePlanError> {
+        let mut first_positions = BTreeMap::new();
+        for (second, item) in items.iter().enumerate() {
+            let value = *key(item);
+            if let Some((max, cause)) = *limit
+                && value > max
+            {
+                return Err(SidePlanError::Invalid {
+                    index: second,
+                    cause,
+                });
+            }
+            if let Some(first) = first_positions.insert(value, second) {
+                return Err(SidePlanError::Duplicate { first, second });
+            }
+        }
+        Ok(*limit)
+    }
+
+    fn commit(limit: Self::Plan, keys: Vec<u32>) -> Self {
+        Self { keys, limit }
+    }
+}
+
+impl sealed::BimapSideBuildUnion<u32> for ModelSide {}
+impl BimapSideBuildUnion<u32> for ModelSide {
+    fn plan_union<V: Borrow<u32>>(&self, items: &[V]) -> Result<Self::Plan, SidePlanError> {
+        Self::plan_from_keys(&self.limit, items, Borrow::borrow)
+    }
+
+    fn into_keys(self) -> impl Iterator<Item = u32> {
+        self.keys.into_iter()
+    }
+}
+
+type ModelBimap = BimapEngine<ModelSide, ModelSide>;
+
+fn observed_relation(bimap: &ModelBimap) -> u32 {
+    relation(bimap.pair_views().map(|(&l, &r)| (l, r)))
+}
+
+#[test]
+fn core_bimap_inverse_equality_and_owned_union_refine_relations() {
+    for r in 0..1 << (N * N) {
+        let built = ModelBimap::try_from_pairs(pairs(r).collect());
+        assert_eq!(built.is_ok(), valid(r));
+    }
+    let all = bimaps();
+    for &r in &all {
+        let a = ModelBimap::try_from_pairs(pairs(r).collect()).unwrap();
+        let mut reversed: Vec<_> = pairs(r).collect();
+        reversed.reverse();
+        let reordered = ModelBimap::try_from_pairs(reversed).unwrap();
+        assert_eq!(a, reordered);
+        let inv = a.clone().inverse();
+        assert_eq!(observed_relation(&inv), inverse(r));
+        assert_eq!(inv.inverse(), a);
+        for &s in &all {
+            let b = ModelBimap::try_from_pairs(pairs(s).collect()).unwrap();
+            assert_eq!(a == b, r == s);
+            let expected = checked_union(Some(r), Some(s));
+            match a.clone().try_union_owned(b.clone()) {
+                Ok(union) => assert_eq!(Some(observed_relation(&union)), expected),
+                Err(rejection) => {
+                    assert_eq!(expected, None);
+                    assert_eq!(rejection.into_input(), (a.clone(), b));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn core_bimap_conflicts_report_first_witnesses_and_left_precedence() {
+    let input = vec![(0, 0), (1, 0), (0, 2)];
+    let rejection = ModelBimap::try_from_pairs(input.clone()).unwrap_err();
+    assert_eq!(
+        rejection.into_parts(),
+        (
+            input,
+            BimapError::BothConflict {
+                left: (0, 2),
+                right: (0, 1)
+            }
+        )
+    );
+
+    let input = vec![(0, 1), (2, 3)];
+    let left = Some((0, SidePlanCause::Domain));
+    let right = Some((1, SidePlanCause::Codec));
+    let wanted = BimapError::LeftInvalid {
+        index: 1,
+        cause: SidePlanCause::Domain,
+    };
+    let wrong = BimapError::RightInvalid {
+        index: 1,
+        cause: SidePlanCause::Codec,
+    };
+    let check = |observed| observed == wanted;
+    let rejected = ModelBimap::try_from_pairs_with(&left, &right, input.clone()).unwrap_err();
+    assert!(check(rejected.error));
+    assert!(!check(wrong));
+    assert_eq!(rejected.into_input(), input);
+
+    let left = ModelBimap::try_from_pairs_with(&left, &right, vec![(0, 1)]).unwrap();
+    let right = ModelBimap::try_from_pairs(vec![(0, 1), (2, 3)]).unwrap();
+    let rejected = left.clone().try_union_owned(right.clone()).unwrap_err();
+    assert_eq!(
+        rejected.error,
+        BimapError::LeftInvalid {
+            index: 2,
+            cause: SidePlanCause::Domain
+        }
+    );
+    assert_eq!(rejected.into_input(), (left, right));
+}

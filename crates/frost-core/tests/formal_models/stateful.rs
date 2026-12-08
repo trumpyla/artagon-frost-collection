@@ -156,3 +156,20 @@ prop_state_machine! {
     #[test]
     fn sampled_operation_sequences_match_the_model(sequential 1..40 => Families);
 }
+
+#[test]
+fn freeze_thaw_law_rejects_losing_a_key() {
+    use frost_core::{FreezeWith, Retain};
+    let check = |prepare: fn(BTreeSet<u8>) -> BTreeSet<u8>| {
+        (0..8).all(|mask| {
+            let before: BTreeSet<u8> = (0..3).filter(|key| mask & (1 << key) != 0).collect();
+            let frozen = prepare(before.clone()).freeze_with(Retain);
+            frozen.iter().eq(before.iter()) && frozen.into_inner() == before
+        })
+    };
+    assert!(check(|before| before));
+    assert!(!check(|mut before| {
+        before.pop_first();
+        before
+    }));
+}

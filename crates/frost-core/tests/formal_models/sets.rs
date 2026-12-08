@@ -193,9 +193,14 @@ fn membership_laws_hold_for_every_subset_of_four_keys() {
             );
             assert_eq!(a | (a & b), a);
             assert_eq!(a & (a | b), a);
+            assert_eq!(a ^ b, (a & !b) | (b & !a));
+            assert_eq!((a & !b) | (a & b), a);
+            assert_eq!((a & !b) & b, 0);
             for c in all.clone() {
                 assert_eq!((a | b) | c, a | (b | c));
                 assert_eq!((a & b) & c, a & (b & c));
+                assert_eq!(a & !(b | c), (a & !b) & !c);
+                assert_eq!(a & !(b & c), (a & !b) | (a & !c));
                 assert_eq!((a ^ b) ^ c, a ^ (b ^ c));
                 assert_eq!(a & (b | c), (a & b) | (a & c));
                 assert_eq!(a | (b & c), (a | b) & (a | c));

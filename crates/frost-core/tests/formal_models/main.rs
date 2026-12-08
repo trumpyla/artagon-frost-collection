@@ -25,6 +25,8 @@ mod common;
 mod computed;
 mod domains;
 mod frozen;
+mod interval_trees;
+mod intervals;
 mod maps;
 mod relations;
 mod sequences;

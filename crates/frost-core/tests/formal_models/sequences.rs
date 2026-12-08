@@ -104,3 +104,31 @@ fn list_intersection_is_ambiguous_until_named() {
         .collect();
     assert_eq!((membership, multiset), (vec!['a', 'a'], vec!['a']));
 }
+
+#[test]
+fn freeze_preserves_indices_order_and_duplicates() {
+    use frost_core::{FreezeWith, Retain, SnapshotValue};
+
+    fn require_snapshot<T: SnapshotValue + Send + Sync>(_: &T) {}
+
+    let all = words(3);
+    let check = |prepare: fn(Word) -> Word| {
+        all.iter().all(|input| {
+            let expected = input.clone();
+            let frozen = prepare(input.clone()).freeze_with(Retain);
+            require_snapshot(&frozen);
+            (0..=expected.len()).all(|index| frozen.get(index) == expected.get(index))
+                && frozen.iter().eq(expected.iter())
+                && frozen.into_inner() == expected
+        })
+    };
+    assert!(check(|input| input));
+    assert!(!check(|mut input| {
+        input.reverse();
+        input
+    }));
+    assert!(!check(|mut input| {
+        input.dedup();
+        input
+    }));
+}
