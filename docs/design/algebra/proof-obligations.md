@@ -1,20 +1,27 @@
 ---
 id: FROST-ALG-PROOFS
 kind: spec
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Proof and implementation obligations
 
-The specification has 31 named obligations. A proof argument here is
-ordinary mathematical reasoning, not a machine-checked theorem. The finite
-models enumerate their recorded domains and reproduce counterexamples. Seven
-of the 58 Rust cases exercise real Frost types, while 51 test pure reference
-models. These checks perform no unsafe-code analysis and establish no
-performance advantage. A large assertion count is not a coverage percentage.
+The catalog tracks 61 registered laws ([catalog.json](catalog.json)): 31
+original formal-model obligations in the table below, 21 Phase `E2`
+source-backed obligations (`BATCH-PARITY`, `ORD-RANGE-PARITY`,
+`BAG-WIDTH-OVERFLOW`, `REJECT-OWNERSHIP`, `PROF-ADDITIVE`, and the 16 interval
+laws in [intervals.md](intervals.md)), and 9 Phase `E3` Wave `E3.1`
+source-backed obligations (3 Allen laws in [intervals.md](intervals.md) and 6
+overlapping interval-tree laws in [interval-trees.md](interval-trees.md)). A
+proof argument here is ordinary mathematical reasoning, not a machine-checked
+theorem. The finite models enumerate their recorded domains and reproduce
+counterexamples. Seven of the 58 Rust finite-model cases exercise real Frost
+types, while 51 test pure reference models. These checks perform no unsafe-code
+analysis and establish no performance advantage. A large assertion count is not
+a coverage percentage.
 
 | ID | Contract | Argument / obligation | Evidence and limit |
 | --- | --- | --- | --- |
@@ -124,11 +131,55 @@ were first a separate script (its historical validation totals are archived in
 git history under `docs/research/formal-models/validation.md`). They do not prove the stability theorem that
 `CLOSURE-STABLE` cites, and the cache model is not a model of any engine.
 
-Three obligations have no executable check: `FM-PREFIX` (no stream model
-exists), `DOM-EQ` (the model's relations are equivalences by construction),
-and `SEQ-EFFECT`. `FM-REFINE`, `FM-OBS`, `DOM-CODE` and `MM-SUPPORT` are
-definitions or contracts with at most one counterexample. `FROZEN-DENOTE` is
-checked for the ordered and hash set families only.
+Three obligations in the finite-model layer have no executable check:
+`FM-PREFIX` (no stream model exists), `DOM-EQ` (the model's relations are
+equivalences by construction), and `SEQ-EFFECT`. `FM-REFINE`, `FM-OBS`,
+`DOM-CODE` and `MM-SUPPORT` are definitions or contracts with at most one
+counterexample. `FROZEN-DENOTE` is checked for the ordered and hash set
+families only in `formal_models`.
+
+### Phase E2 and E3 Wave E3.1 source-backed evidence
+
+Package-level integration tests, isolated Kani harnesses, and property models
+supply executable evidence for the 30 source-backed laws added in Phase `E2`
+and Phase `E3` Wave `E3.1` (exact case lists live in [catalog.json](catalog.json)):
+
+- **Phase `E2` core, bag, multimap, bimap, and disjoint intervals (21 laws):**
+  verified by `frost-stored`, `frost-interval`, and `frost-collections`
+  integration catalogs (`T-BAG_OPS-*`, `T-MULTIMAP_OPS-*`,
+  `T-BIMAP_CONFORMANCE-*`, `T-ORDERED_RANGE_PARITY-*`,
+  `T-STORED_E2_CONTRACTS-*`, `T-PROFILE_GAT_JOIN-*`, `T-DOMAINS-*`,
+  `T-DISJOINT-*`, `T-REGION_OPS-*`, `T-INT_BRIDGE-001`).
+- **Allen 13-relation algebra (`ALLEN-PARTITION`, `ALLEN-CONVERSE`, `ALLEN-COMPOSE`):**
+  verified in `frost-domain` (`T-DOMAINS_AND_INTERVALS-007`, `-019`..`-022`,
+  `T-LIB-066`, `T-LIB-072`, tagged `"allen"` under `CR-META-7`) using an
+  independent carrier-membership oracle over discrete, dense, and covered
+  carriers, 6-slot (`3,375` placements / `409` normalized weak orders) and
+  7-slot (`9,261` placements / `409` normalized weak orders) abstract oracles,
+  all `169 × 13 = 2,197` per-cell single-bit flip controls, full
+  relation-algebra axioms (`2,197` triples), a `Continuum` compile-fail `E0277`
+  doctest, and a bounded `u8` Kani harness.
+- **Overlapping interval trees (`ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH`,
+  `ITREE-ID-PHASE`, `ITREE-ATOMIC`, `ITREE-SNAP`):** verified in
+  `frost-interval` (`T-OVERLAP_TREE-001`..`012`) across dense/empty query
+  cases, tied-event `depth()` sweeps, move-only limit recovery, planning and
+  deferred-drop panic sweeps, `EntryId` high-water preservation across empty
+  freeze/thaw cycles, proptest linear and identity-map oracles, `stats_alloc`
+  zero-allocation checks, logarithmic stab/overlap comparison ceilings at
+  `N = 1,000` and `10,000` with linear negative controls, and `SnapshotValue`
+  admission/rejection checks.
+- **Shared ranked storage foundation (`frost-integer`):** verified by
+  `T-RANKED_STORAGE-001`..`020` and isolated Kani package
+  `crates/frost-integer/verification/kani/` (`T-LIB-081`+, wired into
+  `make kani` and `make bounded`). Native Rust tests and Kani proofs are graded
+  separately. `IntRankedPolicy::auto()` crossover thresholds remain provisional
+  (`[spike-required]`) until dual-host native `aarch64` + `x86_64` `T33`
+  calibration measurements land.
+
+Wave `E3.2` encoded ranked collections (`FrozenIntMap`, `FrozenIntBag`,
+`FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade
+interval-tree re-exports are not yet landed at this baseline and have no
+executable evidence here yet.
 
 ## Before implementing any public API
 

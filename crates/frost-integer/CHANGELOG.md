@@ -5,6 +5,24 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
+- Added the Phase `E3` Wave `E3.1` shared ranked storage foundation under
+  `frost_integer::integer` (`storage/rank.rs`, `storage/ranked_plan.rs`,
+  `policy.rs`): private `RankIndex` (`SortedZeroCost`, `DenseSuperblocks` with
+  512-bit exclusive prefix superblocks, and `ChunkedDirectory` with `Box<[u64]>`
+  chunk base ranks and `[u16; 128]` bitmap prefixes; Roaring excluded),
+  zero-allocation `[usize; 64]` stack batch kernel `rank_block`
+  (`RANK_MISS = usize::MAX`), `IntRankedKeys`, `IntRankedLayout`, `IntRankRepr`,
+  `IntRankedPolicy`, `IntRankedPrice`, `IntRankedPrices`, five-stage checked
+  `u128` + `Layout::array` staging ledger `IntRankedLedger`, and
+  `IntSetError::{BudgetExceeded, StagingOverflow}` — with zero rank bytes added
+  to `FrozenIntSet`. `IntRankedPolicy::auto()` crossover constants remain
+  provisional (`[spike-required]`) pending dual-host native `aarch64` +
+  `x86_64` `T33` calibration. Added `tests/ranked_storage.rs`
+  (`T-RANKED_STORAGE-001`..`020`) and the isolated `verification/kani/`
+  (`frost-integer-kani`) proof package. Concrete encoded ranked collection
+  families (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
+  `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade re-exports are planned
+  for Wave `E3.2`.
 - Unified `IntKey` as a blanket trait `pub trait IntKey: WordCodec<Word: IntWord> + Copy`
   over Tier 0 `frost-domain` (`T15`), keeping `usize`/`isize` mapped
   deterministically to `Word = u64` across target pointer widths, deleting all

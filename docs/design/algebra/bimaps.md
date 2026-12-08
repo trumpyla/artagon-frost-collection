@@ -152,7 +152,7 @@ the Rust implementation.
 ## 5. Landed bimap family
 
 This section is source-backed (`crates/frost-core/src/bimap.rs`,
-`crates/frost-stored/src/family/bimap/`, Phase `E2`).
+`crates/frost-stored/src/family/bimap/`, Phase `E2` and Phase `E3` Wave `E3.1`).
 
 **Carrier.** `BimapEngine<LS, RS>` joins a left side and a right side. A bimap
 of n pairs numbers its pairs 0..n; each side stores its key of each pair and an
@@ -168,9 +168,25 @@ ordered and hashed combinations are four instances of one engine. The side
 protocol traits are sealed, so no caller can supply a side that breaks the two
 uniqueness implications.
 
-**Observations.** `len`, `is_empty`, `contains_left`, `contains_right`,
-`get_by_left`, `get_by_right`, the key sets `left_set` and `right_set`, and
-the pair iterator `pairs`.
+**Observations and Tier 1 side protocols.** `len`, `is_empty`, `contains_left`,
+`contains_right`, `get_by_left`, `get_by_right`, the key sets `left_set` and
+`right_set`, the reference pair iterator `pairs`, and the view pair iterator
+`pair_views`. In Phase `E3` Wave `E3.1`, `frost-core` extended the sealed side
+protocols so reference sides and decoding sides share one equality, union, and
+ordered-hash contract without weakening borrowed reference traversal:
+
+- `BimapSideInspect::KeyView<'a>: Borrow<Self::Key>` and
+  `key_view_at(&self, pair: usize) -> Self::KeyView<'_>` yield `&'a K` for
+  stored/hashed sides and a decoded `K` for encoded sides, backing
+  `BimapEngine::pair_views`.
+- `SortedBimapSide` widened its supertrait to `BimapSideInspect` and added
+  required `sorted_pair(&self, rank: usize) -> usize` (no default), driving
+  order-independent `Hash` over ascending logical left keys.
+- `SidePlanCause { Codec, Capacity, Domain }` and
+  `SidePlanError::Invalid { index, cause }` supply neutral core failure data
+  mapped to `BimapError::LeftInvalid { index, cause }` and
+  `BimapError::RightInvalid { index, cause }` (re-exported at `frost::bimap`),
+  so invalid codecs or domain budgets never masquerade as duplicate conflicts.
 
 **Laws as implemented.**
 
@@ -187,13 +203,15 @@ the pair iterator `pairs`.
   is a partial bijection. An exact duplicate pair is a conflict, not a
   deduplication.
 
-**Conflicts.** `BimapError` reports the first conflict on each side by input
-position: `LeftConflict { first, second }`, `RightConflict { first, second }`,
-or `BothConflict { left, right }`. For a union the positions index the pairs
-of `self` followed by the pairs of `other`. `LeftCapacity`, `RightCapacity`
-and `Capacity` report storage that cannot be reserved. The enum is
-non-exhaustive. As [BIMAP-PARTIAL] states, the chosen diagnostic is not part
-of the associative law.
+**Conflicts and invalid inputs.** `BimapError` reports the first conflict on
+each side by input position: `LeftConflict { first, second }`,
+`RightConflict { first, second }`, or `BothConflict { left, right }`. For a
+union the positions index the pairs of `self` followed by the pairs of `other`.
+`LeftInvalid { index, cause }` and `RightInvalid { index, cause }` report
+per-side codec, capacity, or domain rejection (`SidePlanCause`), and
+`LeftCapacity`, `RightCapacity` and `Capacity` report storage that cannot be
+reserved. The enum is non-exhaustive. As [BIMAP-PARTIAL] states, the chosen
+diagnostic is not part of the associative law.
 
 **Ownership.** Both sides plan from borrowed keys before either side takes
 ownership. A rejected `try_from_pairs` returns every input pair in input order
@@ -217,6 +235,8 @@ independence of projection and hash from pair numbers, and rejection before
 writing in the mutable form.
 
 Not implemented: `compose`, `intersection_pairs`, `difference_pairs`,
-`restrict_left`, `restrict_right`, and `Encoded` bimap sides (proposed for
-Phase `E3`). [BIMAP-IDENTITY] and the composition clause of [BIMAP-CLOSED]
+`restrict_left`, `restrict_right`, and Wave `E3.2` `EncodedBimapSide<K>` (backed
+by the landed `frost-integer` ranked storage foundation and the Tier 1
+`BimapSideInspect::KeyView`/`SortedBimapSide::sorted_pair`/`SidePlanError::Invalid`
+protocols above). [BIMAP-IDENTITY] and the composition clause of [BIMAP-CLOSED]
 keep their finite-model evidence only.

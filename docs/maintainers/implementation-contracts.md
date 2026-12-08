@@ -132,6 +132,27 @@ An empty search or graph result alone never proves a symbol is unused.
   old-version tests, partial-iterator tests, and both atomic/non-atomic embedded
   builds. FrozenIntSet::new allocates its shared header. Reference counts and
   final-owner release are observable costs, not free operations.
+- Shared ranked storage (`crates/frost-integer/src/integer/storage/{rank.rs,ranked_plan.rs}`,
+  `policy.rs`, Phase `E3` Wave `E3.1`) provides `RankIndex`, `IntRankedKeys`,
+  `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedPrice`,
+  `IntRankedPrices`, and `IntRankedLedger` with zero rank bytes added to
+  `FrozenIntSet`. `RankIndex` supports `SortedZeroCost` (0 rank bytes, binary
+  search), `DenseSuperblocks` (exclusive prefix counts every 512 bits / 8 `u64`
+  words in boxed `u32` or `usize`), and `ChunkedDirectory` (`Box<[u64]>` chunk
+  base ranks plus `[u16; 128]` bitmap prefixes, array binary search, and full
+  chunk arithmetic). Roaring is excluded from ranked layouts. The word-only
+  batch kernel `rank_block` uses a fixed `[usize; 64]` stack block (`RANK_BATCH
+  = 64`) with `RANK_MISS = usize::MAX` and zero heap allocations. Candidate
+  pricing and five-stage live-byte staging preflight (`IntRankedLedger`) use
+  checked `u128` arithmetic and `Layout::array` checks against `isize::MAX`
+  before moving payloads; empty eligibility sets return
+  `IntSetError::BudgetExceeded` and aggregate staging overflow returns
+  `IntSetError::StagingOverflow`. `IntRankedPolicy::auto()` crossover constants
+  remain provisional (`[spike-required]`) until dual-host native `aarch64` and
+  `x86_64` `T33` calibration measurements land. Isolated proof package
+  `crates/frost-integer/verification/kani/` (`frost-integer-kani`) is wired
+  into `make kani` and `make bounded` outside normal workspace edges; grade
+  native tests and Kani proofs separately.
 
 ## Profile and region contracts
 
@@ -150,20 +171,35 @@ An empty search or graph result alone never proves a symbol is unused.
   parity with `BTreeMap`, including its empty-map behavior. Mutable map ranges
   seek in logarithmic time and traverse linearly in the number of entries
   returned via a double-ended iterator.
-- Bags use checked `u64` counts. Preserve per-key and total overflow checks,
-  zero-count elision, and promised ownership recovery. Frozen multimaps use
-  offset-indexed contiguous fibers. Sequence fibers preserve encounter order
-  and duplicates. Set fibers deduplicate and compose as relations. Both expose
-  borrowed slices through `MultimapSliceRef`. `BimapEngine` composes two sides
-  under the bijection invariant. Preserve symmetric lookup and conflict rejection.
-- `Intervals` supplies disjoint set and map projections. Frozen interval maps
-  coalesce adjacent equal payloads using the left representative. Validate
-  disjoint construction before moving payloads. Keep mutable set and map
-  updates in separate planning and commit phases. Reject an oversized
-  integer bridge expansion before allocating output storage.
+- Bags use checked `u64` counts with canonical Tier 1
+  `frost_core::BagCountOverflow` (re-exported unchanged by `frost-stored` and
+  `frost`). Preserve per-key and total overflow checks, zero-count elision, and
+  promised ownership recovery. Frozen multimaps use offset-indexed contiguous
+  fibers. Sequence fibers preserve encounter order and duplicates. Set fibers
+  deduplicate and compose as relations. Both expose borrowed slices through
+  `MultimapSliceRef`. `BimapEngine` composes two sides under the bijection
+  invariant, using `BimapSideInspect::KeyView<'a>`, `SortedBimapSide::sorted_pair`,
+  and `SidePlanError::Invalid { index, cause }` (`BimapError::LeftInvalid`/
+  `RightInvalid`) to support both reference and decoding sides without
+  masquerading codec/domain failures as duplicates. Preserve symmetric lookup
+  and conflict rejection.
+- `Intervals` supplies disjoint set and map projections and rejects bag,
+  multimap, and bimap projections (`E0277`). Frozen interval maps coalesce
+  adjacent equal payloads using the left representative. Validate disjoint
+  construction before moving payloads. Keep mutable set and map updates in
+  separate planning and commit phases. Reject an oversized integer bridge
+  expansion before allocating output storage. Overlapping interval trees
+  (`FrozenIntervalTree<V, T>`, `IntervalTree<V, T>`, `EntryId`, `TreeLimits`,
+  `TreeError` in `crates/frost-interval/src/overlap_tree.rs`) remain concrete
+  types separate from `Intervals`, preserve monotone `EntryId` high-water marks
+  across freeze/thaw including empty trees, execute two-phase commits with
+  deferred `Drop` and move-only recovery, and serve zero-allocation stack-cursor
+  cut queries (`stab`, `overlapping`, `contained_in`, `containing`) plus
+  event-cut `depth()`.
 - Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
-  and `CyclicSet` implement `SnapshotValue`. `ProductSet` requires a
-  `SnapshotValue` fiber. `ProductRegion` requires both components to implement
+  `FrozenIntervalTree`, and `CyclicSet` implement `SnapshotValue` (mutable
+  `IntervalSet`, `IntervalMap`, and `IntervalTree` do not). `ProductSet` requires
+  a `SnapshotValue` fiber. `ProductRegion` requires both components to implement
   the marker. `Scoped` requires a snapshot inner value and a scope that is
   both a `ScopeId` and a `SnapshotValue`. The built-in identity tags qualify;
   a custom `Clone + Eq` scope does not.

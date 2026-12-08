@@ -21,24 +21,30 @@ activated the uniform `frost-*` core workspace packages, including Tier 0
 `frost-domain` (re-exported as `frost::domain`) and unified `WordCodec`/blanket
 `IntKey` codecs.
 
-Phase `E2` (tasks `T21`–`T24`) landed the families that these chapters
-specified as proposals. They are now source-backed:
+Phase `E2` (tasks `T21`–`T24`) and Phase `E3` Wave `E3.1` landed the families
+and foundations below. They are now source-backed:
 
 | Landed item | Chapter |
 | --- | --- |
 | Option A profile markers `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>`; `*Profile<K>` traits; `MapProfile::Frozen<V2>` | [Frozen values](frozen.md#6-profiles-and-fixed-partners), [terminology](terminology.md) |
 | `BatchContains`, `BatchValueRef`, `BatchMultimapSliceRef` | [Sets](sets.md#batch-reads) |
 | `OrderedRange`, `OrderedBounds`, `range_by_bounds` | [Sets](sets.md#ordered-ranges) |
-| Bags with `u64` counts and `BagCountOverflow` | [Bags](bags.md#landed-bag-family) |
+| Bags with `u64` counts and Tier 1 `frost_core::BagCountOverflow` | [Bags](bags.md#landed-bag-family) |
 | Sequence-fiber and set-fiber multimaps in CSR form; `compose` | [Multimaps](multimaps.md#7-landed-multimap-family) |
-| `BimapEngine`, `BimapSideProfile`, `BimapThaw`, `BimapError` | [BiMaps](bimaps.md#5-landed-bimap-family) |
+| `BimapEngine`, `BimapSideProfile`, `BimapSideInspect::KeyView`, `SidePlanError::Invalid`, `BimapThaw`, `BimapError` | [BiMaps](bimaps.md#5-landed-bimap-family) |
 | `SnapshotValue` admission | [Frozen values](frozen.md#5-frozen-algebra-and-result-policy) |
-| Interval sets, interval maps, regions, integer bridge | [Intervals](intervals.md) |
+| Interval sets, interval maps, Allen 13-relation algebra, regions, integer bridge | [Intervals](intervals.md) |
+| Overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`, `EntryId`, `depth()`) in `frost-interval` | [Overlapping interval trees](interval-trees.md) |
+| Shared ranked storage foundation (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`) in `frost-integer` | [Rust integration](rust-integration.md), [terminology](terminology.md) |
 
-These items stay proposed: expression plans and views (`SetView`, `MapView`,
-`BagView`), stored-map algebra, `BagMultiMap` and weighted composition, and
-every Phase `E3`–`E6` family (encoded maps and bags, interval trees, prefix
-tries, minimal perfect hashing, succinct sets, longest-prefix match, filters).
+These items stay planned (`E3.2`–`E3.3`) or proposed: Wave `E3.2` encoded
+ranked consumers (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
+`FrozenIntSetMultimap`, `EncodedBimapSide`) and facade re-exports for
+overlapping interval trees; dual-host native `aarch64`/`x86_64` `T33`
+calibration (`[spike-required]`); expression plans and views (`SetView`,
+`MapView`, `BagView`); stored-map algebra; `BagMultiMap` and weighted
+composition; and Phase `E5`–`E6` families (prefix tries, minimal perfect
+hashing, succinct sets, longest-prefix match, filters).
 A chapter with `status: partial` mixes source-backed sections and proposed
 sections, and each section says which it is.
 
@@ -59,7 +65,7 @@ and benchmarks.
 | Values and identity | [Domains](domains.md) | Which values are admitted, what identifies them, and which conversions preserve laws? |
 | Collection carriers | [Sets](sets.md), [sequences / lists](sequences.md), [maps](maps.md), [bags](bags.md) | What is the denotation and operation-specific contract? |
 | Relations and uniqueness | [Multimaps](multimaps.md), [BiMaps](bimaps.md) | What changes with fibers, witnesses, and two-sided uniqueness? |
-| Ordered regions | [Intervals](intervals.md) | How do interval sets, interval maps and regions denote point sets over an ordered domain? |
+| Ordered regions | [Intervals](intervals.md), [Overlapping interval trees](interval-trees.md) | How do disjoint interval sets/maps, Allen relations, regions, and overlapping interval trees behave over an ordered domain? |
 | Ownership | [Frozen values](frozen.md) | What does freezing preserve, and what does it not guarantee? |
 | Execution | [Computed sets](execution-and-computed-sets.md), [rewrite contracts](rewrite-contracts.md) | What may stream, short-circuit, be reordered, or require a snapshot? |
 | Rust integration | [Capabilities and placement](rust-integration.md), [terminology](terminology.md) | How does this fit current Frost without a universal trait or new mandatory parameters? |
@@ -82,13 +88,19 @@ cite `SRC-…` ids from the [source catalog](../../research/SOURCES.md) and say
 when a source was not reread.
 
 The Phase `E2` alignment of 2026-12-08 added 21 laws and renamed nothing. The
-[intervals chapter](intervals.md) states 16: `IV-CANON`, `ISET-MINIMAL`,
+[intervals chapter](intervals.md) states 16 (`IV-CANON`, `ISET-MINIMAL`,
 `ISET-BOOLEAN`, `ISET-COUNT`, `ISET-STORE`, `IV-PHASE`, `IV-ATOMIC`,
 `IMAP-POINT`, `IMAP-COALESCE`, `IMAP-RECOVER`, `IMAP-OWN`, `REGION-CYCLIC`,
-`REGION-PRODUCT`, `REGION-SCOPE`, `BRIDGE-ROUND` and `BRIDGE-BOUND`. The
+`REGION-PRODUCT`, `REGION-SCOPE`, `BRIDGE-ROUND`, `BRIDGE-BOUND`), and the
 other five are the unified core laws: `BATCH-PARITY` and `ORD-RANGE-PARITY`
 in [sets](sets.md), `BAG-WIDTH-OVERFLOW` in [bags](bags.md), and
-`REJECT-OWNERSHIP` and `PROF-ADDITIVE` in [frozen values](frozen.md). Their
+`REJECT-OWNERSHIP` and `PROF-ADDITIVE` in [frozen values](frozen.md).
+
+The Phase `E3` Wave `E3.1` alignment added 9 source-backed laws: 3 Allen
+relation-algebra laws in [intervals](intervals.md) (`ALLEN-PARTITION`,
+`ALLEN-CONVERSE`, `ALLEN-COMPOSE`) and 6 overlapping interval-tree laws in
+[interval-trees](interval-trees.md) (`ITREE-BAG`, `ITREE-QUERY`,
+`ITREE-DEPTH`, `ITREE-ID-PHASE`, `ITREE-ATOMIC`, `ITREE-SNAP`). Their
 evidence is Rust integration tests in the owning packages, not the finite
 models.
 

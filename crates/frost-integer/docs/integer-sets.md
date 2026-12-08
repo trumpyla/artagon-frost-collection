@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: frost-integer
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frozen integer profile
@@ -435,6 +435,49 @@ The codec laws make these encoded operations correspond to the logical domain.
 Root and container identity accelerate eligible cases without participating in
 logical equality, ordering, or the Hasher event stream.
 
+## Shared ranked storage foundation (Phase E3 Wave E3.1)
+
+Phase `E3` Wave `E3.1` added a shared ranked key-storage foundation inside
+`frost-integer` (`frost_integer::integer::*`, in `storage/rank.rs`,
+`storage/ranked_plan.rs`, and `policy.rs`) while keeping `FrozenIntSet<K>` free
+of rank bytes and keeping its four-variant `Repr<W>` and automatic selection
+behavior unchanged:
+
+| Rank layout (`IntRankRepr`) | Backing and query plan |
+| --- | --- |
+| `SortedZeroCost` | Binary-search sorted word slice; matched index is the rank; `0` extra rank bytes |
+| `DenseSuperblocks` | Exclusive prefix counts every 512 bits (eight `u64` words) in boxed `u32` (or boxed `usize` when required) plus local word popcounts |
+| `ChunkedDirectory` | `Box<[u64]>` chunk base ranks, `[u16; 128]` per-512-bit prefixes on bitmap containers, binary search on array containers, arithmetic on full containers |
+
+Roaring is excluded from ranked layouts. Membership is always checked before
+returning a rank. The word-only batch kernel (`rank_block`) operates on fixed
+`[usize; 64]` stack blocks (`RANK_BATCH = 64`) with `RANK_MISS = usize::MAX`
+and performs zero heap allocations.
+
+- **Public foundation types (`frost_integer::integer`):** `IntRankedKeys<K>`,
+  `IntRankedLayout` (`Auto`, `Sorted`, `Dense`, `Chunked`), `IntRankRepr`,
+  `IntRankedPolicy` (`auto`, `sorted`, `dense`, `chunked`, `with_dense_budget`,
+  `with_total_budget`, `limits`), `IntRankedPrice`, `IntRankedPrices`,
+  `IntRankedLedger`, and `IntSetError::{BudgetExceeded, StagingOverflow}`.
+- **Exact pricing and five-stage staging preflight:** Every candidate layout is
+  priced in checked `u128` bytes (including chunk directory, container headers,
+  payloads, base ranks, and bitmap prefixes) and validated with `Layout::array`
+  against platform `isize::MAX` before allocating or moving payloads.
+  `IntRankedLedger` tracks peak simultaneously live bytes across all five build
+  stages; empty eligibility sets return `IntSetError::BudgetExceeded` and
+  aggregate staging overflows return `IntSetError::StagingOverflow`.
+- **Provisional `Auto` policy (`[spike-required]`):** `IntRankedPolicy::auto()`
+  evaluates eligible layouts in a deterministic order (Dense, Chunked, Sorted,
+  then least-byte fallback) using provisional crossover thresholds pending
+  dual-host native `aarch64` + `x86_64` `T33` calibration.
+- **Verification and planned Wave `E3.2` consumers:** Covered by
+  `crates/frost-integer/tests/ranked_storage.rs` (`T-RANKED_STORAGE-001`..`020`)
+  and the isolated `crates/frost-integer/verification/kani/` package
+  (`frost-integer-kani`, wired into `make kani` and `make bounded`). Concrete
+  encoded ranked families (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
+  `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade `frost::integer`
+  re-exports are planned for Wave `E3.2`.
+
 ## SIMD and deferred additions
 
 The pinned Roaring 0.12.0 source uses fearless_simd, with its std feature enabling
@@ -450,9 +493,12 @@ also marks portable SIMD experimental. Fresh sorted SIMD kernels require
 independent correctness, CPU-dispatch and fallback tests plus measurements.
 
 Offset-narrowed u64 storage, C-backed CRoaring, alternate codecs, extra block-size
-parameters, rank/select APIs, serializers, and a mutable integer family are
-deferred. They are not needed to establish this profile's width, codec, planning,
-and mixed-algebra contracts. See [design decisions](../../../docs/design/decisions.md)
+parameters, public select APIs, serializers, and a mutable integer family are
+deferred (shared rank-index storage landed in `frost-integer` during Phase `E3`
+Wave `E3.1` as documented above, while Wave `E3.2` wires the encoded ranked
+collection families and facade re-exports). They are not needed to establish
+this profile's width, codec, planning, and mixed-algebra contracts. See
+[design decisions](../../../docs/design/decisions.md)
 and [verification scope](../../../docs/verification.md) for the recorded decisions
 and current verification gates; earlier integer design, output, and revision-2
 integration reviews and validation/benchmark reports are archived in git history

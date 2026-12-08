@@ -32,8 +32,8 @@ later changes.
 | [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0019`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
-| [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
-| [Interval collections and regions](../crates/frost-interval/docs/intervals.md) | Disjoint storage, scoped regions, snapshot admission, and the integer bridge | Current |
+| [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, ranked storage foundation, policies, and encoded algebra | Current |
+| [Interval collections and regions](../crates/frost-interval/docs/intervals.md) | Disjoint storage, overlapping interval trees, scoped regions, snapshot admission, and the integer bridge | Current |
 | [Crate standard](../CRATES.md) | Package layout, dependency placement, feature/target matrix, API obligations, coverage accounting, test and benchmark metadata | Current standard |
 
 ## Active change specifications (OpenSpec)
@@ -79,7 +79,8 @@ remain authoritative for implemented behavior.
 | [Abstract model](design/algebra/formal-model.md) | Denotations, representation invariants, partial operations and observable refinement |
 | [Value domains](design/algebra/domains.md) | Admissibility, key equivalence, encodings, conversions and contexts |
 | [Collection models](design/algebra/collection-models.md) | Set, sequence/list, map, bag, multimap and BiMap chapters |
-| [Interval algebra](design/algebra/intervals.md) | Denotations and laws for interval sets, interval maps, regions, and the integer bridge |
+| [Interval algebra](design/algebra/intervals.md) | Denotations and laws for interval sets, interval maps, Allen relations, regions, and the integer bridge |
+| [Overlapping interval trees](design/algebra/interval-trees.md) | Denotations, `EntryId` lifecycle, cut queries, depth sweep, and two-phase laws for `FrozenIntervalTree` and `IntervalTree` |
 | [Frozen refinement](design/algebra/frozen.md) | Structural freezing, materialization, persistence and snapshots |
 | [Computed sets](design/algebra/execution-and-computed-sets.md) | Incomplete knowledge, streams, revisions, deltas and fixed points |
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
