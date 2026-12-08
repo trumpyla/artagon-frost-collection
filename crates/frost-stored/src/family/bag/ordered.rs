@@ -9,6 +9,7 @@ use core::fmt;
 
 use super::{BagCountOverflow, Op, add_total, checked_total};
 use crate::iter::wrap_iter;
+use crate::read::{BatchContains, SetContains};
 use crate::{Compact, FreezeWith, Rejected, SnapshotValue};
 use frost_core::__private::{rejected, sealed};
 
@@ -354,6 +355,26 @@ impl<K> IntoIterator for FrozenOrderedBag<K> {
     }
 }
 
+/// Membership in the support: `true` for a key with a nonzero multiplicity.
+impl<K, Q> SetContains<Q> for FrozenOrderedBag<K>
+where
+    K: Ord + Borrow<Q>,
+    Q: Ord + ?Sized,
+{
+    fn contains(&self, query: &Q) -> bool {
+        Self::contains(self, query)
+    }
+}
+
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, Q> BatchContains<Q> for FrozenOrderedBag<K>
+where
+    K: Ord + Borrow<Q>,
+    Q: Ord + ?Sized,
+{
+}
+
 impl<K> sealed::SnapshotValue for FrozenOrderedBag<K> {}
 impl<K> SnapshotValue for FrozenOrderedBag<K> {}
 
@@ -581,6 +602,26 @@ impl<'a, K> IntoIterator for &'a MutableOrderedBag<K> {
     fn into_iter(self) -> Self::IntoIter {
         self.iter()
     }
+}
+
+/// Membership in the support: `true` for a key with a nonzero multiplicity.
+impl<K, Q> SetContains<Q> for MutableOrderedBag<K>
+where
+    K: Ord + Borrow<Q>,
+    Q: Ord + ?Sized,
+{
+    fn contains(&self, query: &Q) -> bool {
+        Self::contains(self, query)
+    }
+}
+
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, Q> BatchContains<Q> for MutableOrderedBag<K>
+where
+    K: Ord + Borrow<Q>,
+    Q: Ord + ?Sized,
+{
 }
 
 impl<K> FreezeWith<Compact> for MutableOrderedBag<K> {

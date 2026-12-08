@@ -51,7 +51,7 @@ pub use multimap::{
 };
 pub use multimap::{
     FrozenOrderedMultimap, FrozenOrderedSetMultimap, MutableOrderedMultimap,
-    MutableOrderedSetMultimap, SetFibers,
+    MutableOrderedSetMultimap,
 };
 pub use ordered::{FrozenOrderedMap, FrozenOrderedSet, MutableOrderedMap, NotSortedUnique};
 pub use sets::MutableOrderedSet;

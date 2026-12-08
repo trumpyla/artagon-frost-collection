@@ -9,8 +9,23 @@
 
 use core::hint::black_box;
 use core::ops::Bound;
+use frost::adaptive::{AdaptiveFrozenHashMap, AdaptiveHashMap, AdaptiveOrderedMap};
 use frost::domain::{
-    Interval, OrderedRange, QueryRange, WordCodec, by_bounds, by_endpoint_bounds, newtype_domain,
+    Interval, OrderedRange, ProductRegion, QueryRange, Scoped, WordCodec, by_bounds,
+    by_endpoint_bounds, newtype_domain,
+};
+use frost::family::bimap::{
+    FrozenBimap, HashedBimapSide, MutableHashBimap, MutableOrderedBimap, OrderedBimapSide,
+};
+use frost::family::{
+    FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
+    FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap, FrozenOrderedSet,
+    FrozenOrderedSetMultimap, MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet,
+    MutableHashSetMultimap, MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap,
+    MutableOrderedSet, MutableOrderedSetMultimap,
+};
+use frost::read::{
+    BatchContains, BatchMultimapSliceRef, BatchValueRef, MultimapSliceRef, SetContains,
 };
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, Stats, StatsAlloc};
 use std::alloc::System;
@@ -438,10 +453,287 @@ fn verify_ordered_range_static_zero_alloc() {
     });
 }
 
+// ---------------------------------------------------------------------------
+// Stored families: borrowed `&str` queries against owned `String` keys
+// ---------------------------------------------------------------------------
+
+/// Keys of every stored fixture. `beta` occurs twice.
+const WORDS: [&str; 4] = ["beta", "alpha", "gamma", "beta"];
+/// A hit, a miss, and a second hit, in an order that is not the key order.
+const QUERIES: [&str; 3] = ["gamma", "zzz", "alpha"];
+
+fn words<C: FromIterator<String>>() -> C {
+    WORDS.into_iter().map(str::to_owned).collect()
+}
+
+/// `alpha -> 1`, `beta -> 0` then `3`, `gamma -> 2`: the input index.
+fn word_entries<C: FromIterator<(String, u32)>>() -> C {
+    (0..)
+        .zip(WORDS)
+        .map(|(at, word)| (word.to_owned(), at))
+        .collect()
+}
+
+/// As `word_entries`, with the value `0` for `beta` given twice more.
+fn word_fibers<C: FromIterator<(String, u32)>>() -> C {
+    word_entries::<Vec<_>>()
+        .into_iter()
+        .chain([("beta".to_owned(), 0), ("beta".to_owned(), 0)])
+        .collect()
+}
+
+macro_rules! bag_queries {
+    ($($bag:ident),+ $(,)?) => {$({
+        let bag: $bag<String> = words();
+        let name = stringify!($bag);
+        assert_eq!((bag.total_count(), bag.distinct_len()), (4, 3), "{name}");
+        assert_zero_alloc(concat!(stringify!($bag), "::count (&str)"), || {
+            assert_eq!(bag.count(black_box("beta")), 2);
+            assert_eq!(bag.count(black_box("alpha")), 1);
+            assert_eq!(bag.count(black_box("zzz")), 0);
+        });
+        assert_zero_alloc(concat!(stringify!($bag), "::contains (&str)"), || {
+            assert!(bag.contains(black_box("gamma")));
+            assert!(!bag.contains(black_box("zzz")));
+            assert!(SetContains::contains(&bag, black_box("beta")));
+        });
+        assert_zero_alloc(concat!(stringify!($bag), "::get (&str)"), || {
+            let held = bag.get(black_box("beta"));
+            assert_eq!(held.map(|(key, count)| (key.as_str(), count)), Some(("beta", 2)));
+            assert!(bag.get(black_box("zzz")).is_none());
+        });
+        assert_zero_alloc(concat!(stringify!($bag), " totals"), || {
+            assert_eq!(black_box(&bag).total_count(), 4);
+            assert_eq!(black_box(&bag).iter().map(|(_, count)| count).sum::<u64>(), 4);
+        });
+    })+};
+}
+
+fn verify_stored_bag_queries() {
+    bag_queries!(
+        FrozenOrderedBag,
+        MutableOrderedBag,
+        FrozenHashBag,
+        MutableHashBag
+    );
+}
+
+macro_rules! multimap_queries {
+    ($beta:expr; $($map:ident),+ $(,)?) => {$({
+        let map: $map<String, u32> = word_fibers();
+        let beta: &[u32] = &$beta;
+        let name = stringify!($map);
+        assert_eq!(map.distinct_keys_len(), 3, "{name}");
+        assert_eq!(map.total_values_len(), 2 + beta.len(), "{name}");
+        assert_zero_alloc(concat!(stringify!($map), "::get_values (&str)"), || {
+            assert_eq!(map.get_values(black_box("beta")), beta);
+            assert_eq!(map.get_values(black_box("gamma")), [2]);
+            assert!(map.get_values(black_box("zzz")).is_empty());
+        });
+        assert_zero_alloc(concat!(stringify!($map), "::contains_key (&str)"), || {
+            assert!(map.contains_key(black_box("alpha")));
+            assert!(!map.contains_key(black_box("zzz")));
+        });
+        assert_zero_alloc(concat!(stringify!($map), " as MultimapSliceRef<str>"), || {
+            let source: &dyn MultimapSliceRef<str, Value = u32> = black_box(&map);
+            assert_eq!(source.get_values(black_box("beta")), beta);
+            assert!(source.get_values(black_box("zzz")).is_empty());
+        });
+    })+};
+}
+
+macro_rules! set_multimap_entry_queries {
+    ($($map:ident),+ $(,)?) => {$({
+        let map: $map<String, String> = [("k", "x"), ("k", "y"), ("j", "x")]
+            .into_iter()
+            .map(|(key, value)| (key.to_owned(), value.to_owned()))
+            .collect();
+        assert_zero_alloc(concat!(stringify!($map), "::contains_entry (&str, &str)"), || {
+            assert!(map.contains_entry(black_box("k"), black_box("y")));
+            assert!(!map.contains_entry(black_box("j"), black_box("y")));
+            assert!(!map.contains_entry(black_box("zzz"), black_box("x")));
+        });
+    })+};
+}
+
+fn verify_stored_multimap_queries() {
+    // Sequence fibers keep insertion order and duplicates.
+    multimap_queries!(
+        [0, 3, 0, 0];
+        FrozenOrderedMultimap, MutableOrderedMultimap, FrozenHashMultimap, MutableHashMultimap,
+    );
+}
+
+fn verify_stored_set_multimap_queries() {
+    // Set fibers are ascending and distinct.
+    multimap_queries!(
+        [0, 3];
+        FrozenOrderedSetMultimap, MutableOrderedSetMultimap, FrozenHashSetMultimap,
+        MutableHashSetMultimap,
+    );
+    set_multimap_entry_queries!(
+        FrozenOrderedSetMultimap,
+        MutableOrderedSetMultimap,
+        FrozenHashSetMultimap,
+        MutableHashSetMultimap,
+    );
+}
+
+const PAIRS: [(&str, &[u8]); 3] = [("beta", b"two"), ("alpha", b"one"), ("gamma", b"three")];
+
+macro_rules! bimap_queries {
+    ($name:literal, $map:expr) => {{
+        let map = $map;
+        assert_eq!(map.len(), PAIRS.len(), $name);
+        assert_zero_alloc(concat!($name, "::get_right (&str)"), || {
+            let right = map.get_right(black_box("alpha"));
+            assert_eq!(right.map(Vec::as_slice), Some(b"one".as_slice()));
+            assert!(map.get_right(black_box("zzz")).is_none());
+        });
+        assert_zero_alloc(concat!($name, "::get_left (&[u8])"), || {
+            let left = map.get_left(black_box(b"three".as_slice()));
+            assert_eq!(left.map(String::as_str), Some("gamma"));
+            assert!(map.get_left(black_box(b"zzz".as_slice())).is_none());
+        });
+        map
+    }};
+}
+
+fn verify_stored_bimap_queries() {
+    let pairs = || -> Vec<(String, Vec<u8>)> {
+        PAIRS
+            .into_iter()
+            .map(|(left, right)| (left.to_owned(), right.to_vec()))
+            .collect()
+    };
+
+    let mut ordered = MutableOrderedBimap::new();
+    let mut hashed = MutableHashBimap::new();
+    for (left, right) in pairs() {
+        assert!(ordered.try_insert(left.clone(), right.clone()).is_ok());
+        assert!(hashed.try_insert(left, right).is_ok());
+    }
+    let ordered = bimap_queries!("MutableOrderedBimap", ordered);
+    let hashed = bimap_queries!("MutableHashBimap", hashed);
+    let frozen_ordered = bimap_queries!("FrozenBimap<Ordered, Ordered>", ordered.freeze());
+    let frozen_hashed = bimap_queries!("FrozenBimap<Hashed, Hashed>", hashed.freeze());
+
+    let Ok(mixed) =
+        FrozenBimap::<OrderedBimapSide<String>, HashedBimapSide<Vec<u8>>>::try_from_pairs(pairs())
+    else {
+        panic!("distinct endpoints build a bimap");
+    };
+    let mixed = bimap_queries!("FrozenBimap<Ordered, Hashed>", mixed);
+
+    assert_zero_alloc("FrozenBimap endpoint sets (&str, &[u8])", || {
+        assert!(frozen_ordered.left_set().contains(black_box("beta")));
+        assert!(
+            !frozen_ordered
+                .right_set()
+                .contains(black_box(b"zzz".as_slice()))
+        );
+        assert!(frozen_hashed.left_set().contains(black_box("gamma")));
+        assert!(
+            frozen_hashed
+                .right_set()
+                .contains(black_box(b"two".as_slice()))
+        );
+        let lefts = mixed.left_set();
+        assert!(SetContains::contains(&lefts, black_box("alpha")));
+        assert!(!SetContains::contains(
+            &mixed.right_set(),
+            black_box(b"".as_slice())
+        ));
+    });
+}
+
+fn batch_contains(name: &str, set: &dyn BatchContains<str>) {
+    assert_zero_alloc(name, || {
+        let mut out = [false, true, false];
+        black_box(set).contains_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [true, false, true]);
+        assert_eq!(black_box(set).count_ref_present(black_box(&QUERIES)), 2);
+    });
+}
+
+fn batch_values(name: &str, map: &dyn BatchValueRef<str, Value = u32>) {
+    assert_zero_alloc(name, || {
+        let mut out = [None; 3];
+        black_box(map).get_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [Some(&2), None, Some(&1)]);
+    });
+}
+
+fn batch_fibers(name: &str, map: &dyn BatchMultimapSliceRef<str, Value = u32>) {
+    assert_zero_alloc(name, || {
+        let mut out: [&[u32]; 3] = [&[9]; 3];
+        black_box(map).get_values_ref_batch(black_box(&QUERIES), &mut out);
+        assert_eq!(out, [&[2][..], &[], &[1]]);
+    });
+}
+
+/// A map of distinct keys: the last three words.
+fn distinct_entries<C: FromIterator<(String, u32)>>() -> C {
+    word_entries::<Vec<_>>().into_iter().skip(1).collect()
+}
+
+fn verify_stored_batch_queries() {
+    macro_rules! each {
+        ($check:ident, $build:ident, $trait_name:literal; $($ty:ty),+ $(,)?) => {$({
+            let collection: $ty = $build();
+            $check(concat!(stringify!($ty), " as ", $trait_name), &collection);
+        })+};
+    }
+    each!(
+        batch_contains, words, "BatchContains<str>";
+        FrozenOrderedSet<String>, MutableOrderedSet<String>, FrozenHashSet<String>,
+        MutableHashSet<String>, FrozenOrderedBag<String>, MutableOrderedBag<String>,
+        FrozenHashBag<String>, MutableHashBag<String>,
+    );
+    each!(
+        batch_values, distinct_entries, "BatchValueRef<str>";
+        FrozenOrderedMap<String, u32>, MutableOrderedMap<String, u32>, FrozenHashMap<String, u32>,
+        MutableHashMap<String, u32>, AdaptiveOrderedMap<String, u32>, AdaptiveHashMap<String, u32>,
+    );
+    let adaptive: AdaptiveFrozenHashMap<String, u32> =
+        distinct_entries::<AdaptiveHashMap<String, u32>>().freeze();
+    batch_values("AdaptiveFrozenHashMap as BatchValueRef<str>", &adaptive);
+    each!(
+        batch_fibers, distinct_entries, "BatchMultimapSliceRef<str>";
+        FrozenOrderedMultimap<String, u32>, MutableOrderedMultimap<String, u32>,
+        FrozenHashMultimap<String, u32>, MutableHashMultimap<String, u32>,
+        FrozenOrderedSetMultimap<String, u32>, MutableOrderedSetMultimap<String, u32>,
+        FrozenHashSetMultimap<String, u32>, MutableHashSetMultimap<String, u32>,
+    );
+
+    // The domain regions answer the same batch through their own bounds.
+    let interval = Interval::closed(String::from("alpha"), String::from("omega"));
+    batch_contains("Interval<String> as BatchContains<str>", &interval);
+    batch_contains(
+        "Scoped<Interval<String>> as BatchContains<str>",
+        &Scoped::new(7_u8, interval),
+    );
+    batch_contains(
+        "Scoped<FrozenHashSet<String>> as BatchContains<str>",
+        &Scoped::new(7_u8, words::<FrozenHashSet<String>>()),
+    );
+    let product = ProductRegion::new(Interval::closed(0_u8, 3), Interval::closed(5_u8, 9));
+    assert_zero_alloc("ProductRegion as BatchContains<(u8, u8)>", || {
+        let mut out = [false; 3];
+        black_box(&product).contains_batch(black_box(&[(1, 5), (4, 5), (3, 9)]), &mut out);
+        assert_eq!(out, [true, false, true]);
+    });
+}
+
 fn main() {
     verify_positive_alloc_and_realloc_controls();
     verify_string_interval_queries();
     verify_bytes_interval_queries();
     verify_newtype_and_ordered_range_queries();
     verify_ordered_range_static_zero_alloc();
+    verify_stored_bag_queries();
+    verify_stored_multimap_queries();
+    verify_stored_set_multimap_queries();
+    verify_stored_bimap_queries();
+    verify_stored_batch_queries();
 }

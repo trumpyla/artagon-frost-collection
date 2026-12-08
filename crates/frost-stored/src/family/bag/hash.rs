@@ -9,6 +9,7 @@ use std::vec::Vec;
 
 use super::{BagCountOverflow, Op, add_total, checked_total};
 use crate::iter::wrap_iter;
+use crate::read::{BatchContains, SetContains};
 use crate::{Compact, FreezeWith, Rejected, SnapshotValue};
 use frost_core::__private::{rejected, sealed};
 
@@ -129,6 +130,29 @@ macro_rules! hash_bag_common {
             {
                 self.counts.get_key_value(key).map(map_count)
             }
+        }
+
+        /// Membership in the support: `true` for a key with a nonzero
+        /// multiplicity.
+        impl<K, S, Q> SetContains<Q> for $bag<K, S>
+        where
+            K: Eq + Hash + Borrow<Q>,
+            Q: Hash + Eq + ?Sized,
+            S: BuildHasher,
+        {
+            fn contains(&self, query: &Q) -> bool {
+                Self::contains(self, query)
+            }
+        }
+
+        /// The provided batch methods: one length check, then one lookup
+        /// per query, in caller order.
+        impl<K, S, Q> BatchContains<Q> for $bag<K, S>
+        where
+            K: Eq + Hash + Borrow<Q>,
+            Q: Hash + Eq + ?Sized,
+            S: BuildHasher,
+        {
         }
 
         impl<K: Eq + Hash + Clone, S: BuildHasher + Clone> $bag<K, S> {

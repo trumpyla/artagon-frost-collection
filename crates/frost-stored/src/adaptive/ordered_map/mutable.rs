@@ -14,7 +14,9 @@ use crate::FreezeWith;
 use crate::family::ordered::{OrderedBounds, by_bounds, range_indices};
 use crate::family::{FrozenOrderedMap, MutableOrderedMap};
 use crate::iter::{Keys, Values};
-use crate::read::{Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries};
+use crate::read::{
+    BatchValueRef, Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries, ValueRef,
+};
 use crate::write::{MapInsert, MapRemove};
 
 /// Growth policy for [`AdaptiveOrderedMap`].
@@ -812,6 +814,24 @@ impl<K: Borrow<Q> + Ord, V, Q: Ord + ?Sized> LookupRef<Q> for AdaptiveOrderedMap
     fn get_key_value(&self, query: &Q) -> Option<(&K, &V)> {
         Self::get_key_value(self, query)
     }
+}
+impl<K, V, Q> ValueRef<Q> for AdaptiveOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, Q> BatchValueRef<Q> for AdaptiveOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
 }
 impl<K, V> Entries for AdaptiveOrderedMap<K, V> {
     type Iter<'a>

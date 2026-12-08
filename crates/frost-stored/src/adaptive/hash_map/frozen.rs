@@ -8,7 +8,7 @@ use std::hash::RandomState;
 
 use super::AdaptiveHashMap;
 use crate::iter::{Keys, Values};
-use crate::read::{Entries, Len, LookupRef, MapTypes};
+use crate::read::{BatchValueRef, Entries, Len, LookupRef, MapTypes, ValueRef};
 use crate::{FreezeWith, Frozen};
 
 /// Plan: freeze a hash map into [`AdaptiveFrozenHashMap`].
@@ -448,6 +448,27 @@ where
     fn get_key_value(&self, query: &Q) -> Option<(&K, &V)> {
         Self::get_key_value(self, query)
     }
+}
+
+impl<K, V, S, Q> ValueRef<Q> for AdaptiveFrozenHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, S, Q> BatchValueRef<Q> for AdaptiveFrozenHashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
 }
 
 impl<K, V, S> Entries for AdaptiveFrozenHashMap<K, V, S> {

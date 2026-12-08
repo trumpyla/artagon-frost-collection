@@ -10,8 +10,9 @@ use std::collections::{HashMap, hash_map};
 use std::hash::RandomState;
 use std::vec::Vec;
 
-use super::{Csr, CsrBuilder, SetFibers, compose_groups, sort_dedup_tail};
+use super::{Csr, CsrBuilder, compose_groups, sort_dedup_tail};
 use crate::SnapshotValue;
+use crate::read::{BatchMultimapSliceRef, MultimapSliceRef};
 use frost_core::__private::sealed;
 
 // ===========================================================================
@@ -315,6 +316,28 @@ macro_rules! hash_common {
             }
         }
 
+        impl<K, V, S, Q> MultimapSliceRef<Q> for $name<K, V, S>
+        where
+            K: Eq + Hash + Borrow<Q>,
+            Q: Hash + Eq + ?Sized,
+            S: BuildHasher,
+        {
+            type Value = V;
+            fn get_values(&self, query: &Q) -> &[V] {
+                self.0.get_values(query)
+            }
+        }
+
+        /// The provided batch methods: one length check, then one lookup
+        /// per query, in caller order.
+        impl<K, V, S, Q> BatchMultimapSliceRef<Q> for $name<K, V, S>
+        where
+            K: Eq + Hash + Borrow<Q>,
+            Q: Hash + Eq + ?Sized,
+            S: BuildHasher,
+        {
+        }
+
         /// Fiber equality, independent of table order and hasher state.
         impl<K: Eq + Hash, V: PartialEq, S: BuildHasher> PartialEq for $name<K, V, S> {
             fn eq(&self, other: &Self) -> bool {
@@ -603,30 +626,20 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenHashSetMultimap<K, V, S> {
     /// `other`.
     ///
     /// Each result fiber is strictly ascending without duplicates. A key
-    /// with no reachable `c` is absent. `other` is any [`SetFibers`] over
-    /// `V`, of either frozen set-multimap family. The result keeps a clone
-    /// of this multimap's hasher.
+    /// with no reachable `c` is absent. `other` is any [`MultimapSliceRef`]
+    /// over `V`: a multimap of any family in this module. A fiber of `other`
+    /// that is unordered or holds duplicates (a sequence fiber) is read as
+    /// its set of values. The result keeps a clone of this multimap's
+    /// hasher.
     pub fn compose<M>(&self, other: &M) -> FrozenHashSetMultimap<K, M::Value, S>
     where
         K: Clone,
         S: Clone,
-        M: SetFibers<V> + ?Sized,
+        M: MultimapSliceRef<V> + ?Sized,
         M::Value: Ord + Clone,
     {
         let (keys, csr) = compose_groups(self.iter(), other);
         FrozenHashSetMultimap(FrozenCore::from_parts(keys, csr, self.hasher().clone()))
-    }
-}
-
-impl<K, V, S, Q> SetFibers<Q> for FrozenHashSetMultimap<K, V, S>
-where
-    K: Eq + Hash + Borrow<Q>,
-    Q: Hash + Eq + ?Sized,
-    S: BuildHasher,
-{
-    type Value = V;
-    fn set_fiber(&self, key: &Q) -> &[V] {
-        self.get_values(key)
     }
 }
 
