@@ -106,7 +106,7 @@ fn moves_only_clone_winners_with_multiple_surviving_runs() {
     );
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Rep(u8, u8, Rc<Cell<usize>>);
 impl Drop for Rep {
     fn drop(&mut self) {
@@ -146,11 +146,11 @@ fn disjoint_recovery_and_normalization_preserve_left_representatives() {
     assert_eq!(canonical, normalized);
     assert_eq!(canonical.get(&7).unwrap().1, 1);
     assert_eq!(normalized.get(&7).unwrap().1, 1);
-    let raw = RawIntervalMap::from_entries_by([(0..5, (1, 1)), (5..10, (1, 1))], |_, _| false);
-    assert_eq!(
-        raw.normalize(),
-        FrozenIntervalMap::from_entries([(0..10, (1, 1))])
-    );
+    let raw = RawIntervalMap::from_entries_by([make(0, 5, 4), make(5, 10, 5)], |_, _| false);
+    assert_eq!(raw.entry_count(), 2);
+    let normalized = raw.normalize();
+    assert_eq!(normalized.entry_count(), 1);
+    assert_eq!(normalized.get(&7).unwrap().1, 4);
 
     let raw = RawIntervalMap::from_entries_by([(1..4, Label(11)), (4..8, Label(12))], |a, b| {
         a.0 / 10 == b.0 / 10
@@ -370,7 +370,8 @@ fn planning_and_deferred_drop_sweeps_have_distinct_commit_oracles() {
                 map.try_insert(4 * i..4 * i + 3, Value::new(1, &ledger))
                     .unwrap();
             }
-            let range = if hook == Hook::Drop { 1..250 } else { 1..2 };
+            // Cloning is needed when one existing entry survives on both sides.
+            let range = if hook == Hook::Clone { 1..2 } else { 1..250 };
             ledger.borrow_mut().armed = Some((hook, fail));
             let result = catch_unwind(AssertUnwindSafe(|| {
                 map.insert(range.clone(), Value::new(2, &ledger));
@@ -394,6 +395,41 @@ fn planning_and_deferred_drop_sweeps_have_distinct_commit_oracles() {
                 assert!(fail > 1);
                 break;
             }
+        }
+    }
+}
+
+#[test]
+fn update_callback_panic_rolls_back_across_multiple_leaves() {
+    for fail in 1.. {
+        let mut map = IntervalMap::empty();
+        for i in 0..100 {
+            map.try_insert(4 * i..4 * i + 3, i).unwrap();
+        }
+        let calls = Cell::new(0);
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            map.update_range(1..350, |value| {
+                let step = calls.get() + 1;
+                calls.set(step);
+                assert_ne!(step, fail, "planned update callback");
+                value.map(|v| v + 1000)
+            });
+        }));
+        if result.is_ok() {
+            assert!(fail > 2, "positive control must observe multiple callbacks");
+            assert_eq!(map.get(&2), Some(&1000));
+            assert_eq!(map.get(&348), Some(&1087));
+            break;
+        }
+        assert_eq!(
+            calls.get(),
+            fail,
+            "an unexpected panic preceded the injected failure"
+        );
+        assert_eq!(map.entry_count(), 100);
+        for i in 0..100 {
+            assert_eq!(map.get(&(4 * i)), Some(&i));
+            assert_eq!(map.get(&(4 * i + 3)), None);
         }
     }
 }

@@ -7,10 +7,14 @@
 //! uniformly without specialization:
 //!
 //! - [`FrozenIntervalSet::from_int_set`] streams coalesced encoded word runs from
-//!   `frost_integer::__private::word_runs` in `O(1)` scratch space and merges
-//!   adjacent domain runs whenever `prev_hi.succ() == Some(next_lo)` (for
+//!   `frost_integer::__private::word_runs` with `O(1)` scratch space apart from
+//!   output boundary storage and merges adjacent domain runs whenever
+//!   `prev_hi.succ() == Some(next_lo)` (for
 //!   example collapsing `'\u{D7FF}'` and `'\u{E000}'` across the UTF-16
 //!   surrogate gap into one span).
+//!   If emitted boundaries are not monotonic, conversion falls back to general
+//!   interval normalization, which allocates additional space proportional to
+//!   the number of runs.
 //! - [`FrozenIntervalSet::try_to_int_set`] preflights exact domain cardinality
 //!   over borrowed cuts using bounded allocation-free `succ()` stepping before
 //!   allocating any staging buffer, rejecting oversized intervals such as
@@ -116,7 +120,7 @@
 //! let _ = ivs.try_to_int_set(IntBridgePolicy::default());
 //! ```
 
-use crate::kernel::{Boundaries, BoundariesOf, BoundaryOf, RawCut, RawSet, cut_to_boundary};
+use crate::kernel::{BoundariesOf, RawCut, RawSet, cut_to_boundary};
 use crate::set::FrozenIntervalSet;
 use alloc::vec::Vec;
 use core::fmt;
@@ -214,8 +218,11 @@ fn decode_validated<K: IntKey>(word: &K::Word) -> K {
 
 impl<V: IntervalKey> FrozenIntervalSet<V> {
     /// Convert a [`FrozenIntSet`] into a canonical [`FrozenIntervalSet`] by
-    /// streaming coalesced encoded runs in `O(1)` scratch space and merging
-    /// adjacent domain runs whenever `prev_hi.succ() == Some(next_lo)`.
+    /// streaming coalesced encoded runs with `O(1)` scratch space apart from
+    /// output boundary storage and merging adjacent domain runs whenever
+    /// `prev_hi.succ() == Some(next_lo)`.
+    /// Nonmonotonic boundaries use general normalization with additional space
+    /// proportional to the number of runs.
     #[must_use]
     pub fn from_int_set(set: &FrozenIntSet<V>) -> Self
     where
@@ -229,25 +236,25 @@ impl<V: IntervalKey> FrozenIntervalSet<V> {
         let mut cur_lo = decode_validated::<V>(&first_lo_w);
         let mut cur_hi = decode_validated::<V>(&first_hi_w);
         let mut starts_inside = false;
-        let mut bounds: Vec<BoundaryOf<V>> = Vec::new();
+        let mut bounds: Vec<V::Word> = Vec::new();
         let mut monotonic = true;
 
         let mut emit_merged = |lo: V, hi: V| {
             match cut_to_boundary::<V>(Cut::Below(lo)) {
                 RawCut::BelowAll => starts_inside = true,
                 RawCut::At(b) => {
-                    if bounds.last().is_some_and(|prev| prev >= &b) {
+                    if bounds.last().is_some_and(|prev| prev >= &b.word) {
                         monotonic = false;
                     }
-                    bounds.push(b);
+                    bounds.push(b.word);
                 }
                 RawCut::AboveAll => {}
             }
             if let RawCut::At(b) = cut_to_boundary::<V>(Cut::Above(hi)) {
-                if bounds.last().is_some_and(|prev| prev >= &b) {
+                if bounds.last().is_some_and(|prev| prev >= &b.word) {
                     monotonic = false;
                 }
-                bounds.push(b);
+                bounds.push(b.word);
             }
         };
 
@@ -267,9 +274,10 @@ impl<V: IntervalKey> FrozenIntervalSet<V> {
         if monotonic {
             Self::from_raw(RawSet {
                 starts_inside,
-                bounds: BoundariesOf::<V>::pack(bounds),
+                bounds: BoundariesOf::<V>::from_discrete_words(bounds),
             })
         } else {
+            drop(bounds);
             frost_integer::__private::word_runs(set)
                 .map(|(lo_w, hi_w)| {
                     Interval::closed(decode_validated::<V>(&lo_w), decode_validated::<V>(&hi_w))

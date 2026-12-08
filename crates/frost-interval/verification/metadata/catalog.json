@@ -2323,6 +2323,75 @@
       "target": "tests/int_bridge.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-DISJOINT-011",
+      "file": "tests/disjoint.rs",
+      "selector": "test:update_callback_panic_rolls_back_across_multiple_leaves",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "Unchanged point lookups across all 100 entries after each callback panic",
+      "scenario": "Sweep callback panics across an update spanning multiple leaves",
+      "seed": "none",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-015",
+      "file": "tests/region_ops.rs",
+      "selector": "test:product_recognizes_full_coverage_across_distinct_fiber_tags",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "All u8 points are covered across adjacent full fibers with distinct tags",
+      "scenario": "Distinguish complete first-coordinate coverage from a one-point gap",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-016",
+      "file": "tests/region_ops.rs",
+      "selector": "test:two_point_continuum_has_an_uninhabited_gap_between_cuts",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Both carrier points are present and neither belongs to the structural gap",
+      "scenario": "Inspect the cuts separating two adjacent continuum points",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

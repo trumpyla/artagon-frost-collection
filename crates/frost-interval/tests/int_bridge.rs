@@ -164,20 +164,20 @@ fn verify_char_surrogate_gap_round_trip() {
         expected_chars.extend('\u{D7F0}'..='\u{D7FF}');
         expected_chars.extend('\u{E000}'..='\u{E010}');
         expected_chars.push(char::MAX);
-        if let Ok(wide_set) = FrozenIntSet::try_from_iter(expected_chars.iter().copied(), policy) {
-            let wide_iv = FrozenIntervalSet::from_int_set(&wide_set);
-            assert_eq!(wide_iv.interval_count(), 3);
-            assert_eq!(wide_iv.count(), expected_chars.len() as u128);
-            let wide_back = wide_iv
-                .try_to_int_set(IntBridgePolicy::new(128, policy))
-                .unwrap();
-            assert_eq!(wide_back, wide_set);
-            assert!(
-                wide_back
-                    .encoded_values()
-                    .all(|code| !(0xD800..=0xDFFF).contains(&code))
-            );
-        }
+        let wide_set = FrozenIntSet::try_from_iter(expected_chars.iter().copied(), policy)
+            .expect("all explicit policies accept the valid wide character set");
+        let wide_iv = FrozenIntervalSet::from_int_set(&wide_set);
+        assert_eq!(wide_iv.interval_count(), 3);
+        assert_eq!(wide_iv.count(), expected_chars.len() as u128);
+        let wide_back = wide_iv
+            .try_to_int_set(IntBridgePolicy::new(128, policy))
+            .unwrap();
+        assert_eq!(wide_back, wide_set);
+        assert!(
+            wide_back
+                .encoded_values()
+                .all(|code| !(0xD800..=0xDFFF).contains(&code))
+        );
     }
 
     let direct = FrozenIntervalSet::<char>::of('\u{D7FE}'..='\u{E001}');

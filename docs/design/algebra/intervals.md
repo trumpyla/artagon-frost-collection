@@ -339,8 +339,10 @@ scope identifier S, and `Universe<V>` is a scope identifier.
 [REGION-SCOPE] `ScopedIntervalExt::try_in_universe(universe, values)` returns
 the scoped set when values ⊆ universe. Otherwise it returns
 `OutOfUniverse { outside }`, where `outside` is the first canonical run of
-values \ universe in ascending order. The witness is an interval, so it exists
-on dense and `Continuum` domains that have no rank. Every binary operation on
+values \ universe in ascending order. Checked construction requires an
+`ExtensionalDomain` so the witness contains a value, including on unranked
+dense domains. On a `Continuum` carrier, a gap between cuts can contain no
+values. Every binary operation on
 `Scoped` values (`try_union`, `try_intersection`, `try_difference`,
 `try_symmetric_difference`, `try_is_subset`, `try_is_superset`,
 `try_is_disjoint`) compares the scopes before any shortcut and returns
@@ -416,7 +418,7 @@ Case identifiers are in `crates/frost-interval/verification/metadata/catalog.jso
 | [IMAP-OWN] | clone counts for surviving runs | `T-DISJOINT-003` |
 | [REGION-CYCLIC] | all modular subsets; every endpoint form; dense seam | `T-REGION_OPS-001`, `T-REGION_OPS-002`, `T-REGION_OPS-003`, `T-GENERIC-002` |
 | [REGION-PRODUCT] | pointwise fibers; elision; empty factor; recursive snapshot admission | `T-REGION_OPS-007`, `T-REGION_OPS-008`, `T-REGION_OPS-010`, `T-REGION_OPS-011`, `T-GENERIC-019` |
-| [REGION-SCOPE] | shared universes; interval witnesses on dense and `Continuum` domains | `T-REGION_OPS-006`, `T-REGION_OPS-012`, `T-REGION_OPS-013`, `T-REGION_OPS-014`, `T-STORED_E2_CONTRACTS-012` |
+| [REGION-SCOPE] | shared universes, extensional witnesses and uninhabited `Continuum` gaps | `T-REGION_OPS-006`, `T-REGION_OPS-012`, `T-REGION_OPS-013`, `T-REGION_OPS-014`, `T-REGION_OPS-016`, `T-STORED_E2_CONTRACTS-012` |
 | [BRIDGE-ROUND], [BRIDGE-BOUND] | surrogate seam, {`u64::MAX`}, differential round trip, zero-allocation rejection | `T-INT_BRIDGE-001` |
 
 Two resource observations have tests and no law: the logarithmic seek of the
