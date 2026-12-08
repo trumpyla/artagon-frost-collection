@@ -714,6 +714,50 @@
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-017",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:scoped_complement_and_all_stay_inside_a_checked_universe",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "a checked universe U = {1, 2} scoping {1}: complement is {2}, all is U, is_all follows U, and every result fits U again",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-018",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:scoped_identity_tags_complement_over_the_whole_domain",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "an identity scope tag keeps the whole-domain complement, all and is_all",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [

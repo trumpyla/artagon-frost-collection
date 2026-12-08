@@ -39,7 +39,24 @@
 //!
 //! An interval is an immutable pair of cuts. `Scoped` and `ProductRegion` are
 //! snapshot values exactly when their components are, so a mutable or live
-//! component is rejected at every depth.
+//! component is rejected at every depth. For `Scoped<C, S>` both the
+//! collection `C` and the scope `S` must be snapshot values. The built-in
+//! identity tags (`()`, the integer types and, with `alloc`, `String`) are
+//! immutable values and are snapshot values. A user-defined scope is rejected
+//! even when it is `Clone + Eq`, because it may hold a live, shared
+//! collection:
+//!
+//! ```compile_fail,E0277
+//! use frost_core::SnapshotValue;
+//! use frost_domain::{Interval, ScopeId, Scoped};
+//!
+//! #[derive(Clone, PartialEq, Eq)]
+//! struct LiveScope(std::rc::Rc<std::cell::RefCell<Vec<u8>>>);
+//! impl ScopeId for LiveScope {}
+//!
+//! fn snapshot<T: SnapshotValue>() {}
+//! snapshot::<Scoped<Interval<u8>, LiveScope>>();
+//! ```
 
 #[cfg(feature = "alloc")]
 use alloc::{string::String, vec::Vec};
@@ -138,8 +155,35 @@ where
     }
 }
 
-impl<C: SnapshotValue, S: ScopeId> sealed::SnapshotValue for Scoped<C, S> {}
-impl<C: SnapshotValue, S: ScopeId> SnapshotValue for Scoped<C, S> {}
+impl<C: SnapshotValue, S: ScopeId + SnapshotValue> sealed::SnapshotValue for Scoped<C, S> {}
+impl<C: SnapshotValue, S: ScopeId + SnapshotValue> SnapshotValue for Scoped<C, S> {}
+
+/// Built-in identity scope tags: immutable values with no shared state.
+macro_rules! snapshot_scope_tags {
+    ($($tag:ty),* $(,)?) => {$(
+        impl sealed::SnapshotValue for $tag {}
+        impl SnapshotValue for $tag {}
+    )*};
+}
+
+snapshot_scope_tags!(
+    (),
+    u8,
+    u16,
+    u32,
+    u64,
+    u128,
+    usize,
+    i8,
+    i16,
+    i32,
+    i64,
+    i128,
+    isize
+);
+
+#[cfg(feature = "alloc")]
+snapshot_scope_tags!(String);
 
 // ---------------------------------------------------------------------------
 // ProductRegion<A, B>

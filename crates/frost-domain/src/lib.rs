@@ -295,7 +295,7 @@ pub use region::{
 };
 #[cfg(feature = "alloc")]
 pub use region::{DownSet, UpSet};
-pub use scoped::{OutOfUniverse, ScopeId, ScopeMismatch, Scoped};
+pub use scoped::{OutOfUniverse, ScopeCarrier, ScopeId, ScopeMismatch, Scoped};
 #[cfg(feature = "std")]
 pub use temporal::EpochNanosError;
 pub use temporal::{EpochNanos, MAX_DURATION_NANOS, duration_from_u128_nanos};

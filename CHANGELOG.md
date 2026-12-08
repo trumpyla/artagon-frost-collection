@@ -21,6 +21,19 @@
 - Canonical `FrozenIntervalMap` construction and operations that coalesce
   results require `Eq` where they previously accepted `PartialEq`.
   Use `RawIntervalMap` for custom equivalence or payloads without `Eq`.
+- `Scoped::all`, `Scoped::is_all`, and `Scoped::complement` require
+  `S: ScopeCarrier<C>`. The new `ScopeCarrier` trait names the values a scope
+  admits. The built-in identity tags (`()`, the integer types, and `String`)
+  admit the whole domain, so their results do not change. A checked universe
+  returns its own set from `all`, and `complement` returns the universe minus
+  the region, so the result stays inside the universe. A custom scope needs a
+  `ScopeCarrier` implementation to use these three methods.
+- `Scoped<C, S>` is a `SnapshotValue` only when both `C` and `S` are. The
+  built-in identity tags are now `SnapshotValue`. A custom scope that is only
+  `Clone + Eq` no longer passes the snapshot check.
+- `SortedBimapSide` has a required method, `sorted_pair`, with no default.
+  `Hash for BimapEngine` uses it, so a side cannot claim sorted order without
+  stating it. This trait is implemented only inside the Frost crates.
 
 ### Added
 

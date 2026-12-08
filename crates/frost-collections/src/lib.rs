@@ -283,12 +283,14 @@ pub mod domain {
         NoLeast, NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint,
         OrderedRange, OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain,
         ProductCardSpec, ProductRankSpec, ProductRegion, ProductTable, QueryRange, Ranked, Region,
-        Relation, RelationSet, RelationSetIter, ScopeId, ScopeMismatch, Scoped, Singleton,
-        UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds, by_endpoint_bounds,
-        cut, duration_from_u128_nanos, float, identity_encoding, interval, lex, macros,
-        newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
+        Relation, RelationSet, RelationSetIter, ScopeCarrier, ScopeId, ScopeMismatch, Scoped,
+        Singleton, UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds,
+        by_endpoint_bounds, cut, duration_from_u128_nanos, float, identity_encoding, interval, lex,
+        macros, newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
     };
-    #[cfg(feature = "alloc")]
+    // `interval` and `int-set` enable `frost-domain/alloc` too, so these sets
+    // exist in every build that has `frost::region::{DownSet, UpSet}`.
+    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
     pub use frost_domain::{DownSet, UpSet};
 }
 
@@ -306,7 +308,7 @@ pub mod region {
     };
     #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
     pub use frost_domain::region::{DownSet, UpSet};
-    pub use frost_domain::{OutOfUniverse, ScopeId, Scoped};
+    pub use frost_domain::{OutOfUniverse, ScopeCarrier, ScopeId, Scoped};
     #[cfg(feature = "interval")]
     pub use frost_interval::region::{
         CyclicIntervalExt, CyclicSet, ProductFiber, ProductSet, ScopedIntervalExt, Universe,
