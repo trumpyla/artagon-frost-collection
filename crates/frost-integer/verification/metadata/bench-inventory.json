@@ -15890,7 +15890,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -15970,7 +15970,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16050,7 +16050,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16101,7 +16101,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n0.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n0.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -16111,7 +16111,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=false, drop=false)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16132,7 +16132,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16152,7 +16152,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16172,7 +16172,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16192,7 +16192,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16212,7 +16212,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n0.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n0.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16400,7 +16400,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16560,7 +16560,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16720,7 +16720,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16851,7 +16851,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n1.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n1.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -16861,7 +16861,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16882,7 +16882,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16902,7 +16902,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16922,7 +16922,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16942,7 +16942,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -16962,7 +16962,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17108,7 +17108,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n31.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n31.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17228,7 +17228,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n31.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n31.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n31.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17348,7 +17348,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n31.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n31.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n31.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17616,7 +17616,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17776,7 +17776,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -17936,7 +17936,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18067,7 +18067,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n32.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n32.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -18077,7 +18077,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18098,7 +18098,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18118,7 +18118,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18138,7 +18138,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18158,7 +18158,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18178,7 +18178,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n32.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n32.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18324,7 +18324,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n33.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n33.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18444,7 +18444,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n33.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n33.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n33.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18564,7 +18564,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n33.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n33.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n33.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18790,7 +18790,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n64.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n64.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -18910,7 +18910,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n64.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n64.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n64.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19030,7 +19030,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n64.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n64.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n64.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19298,7 +19298,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19458,7 +19458,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19618,7 +19618,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19749,7 +19749,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n1024.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n1024.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -19759,7 +19759,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19780,7 +19780,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19800,7 +19800,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19820,7 +19820,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19840,7 +19840,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -19860,7 +19860,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1024.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n1024.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20048,7 +20048,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20208,7 +20208,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20368,7 +20368,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20499,7 +20499,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n16384.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n16384.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -20509,7 +20509,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20530,7 +20530,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20550,7 +20550,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20570,7 +20570,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20590,7 +20590,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20610,7 +20610,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n16384.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n16384.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20798,7 +20798,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -20958,7 +20958,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21118,7 +21118,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21249,7 +21249,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.4b.n262144.native_sorted.price_entries",
+        "name": "integer.ranked.random16.4b.n262144.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -21259,7 +21259,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21280,7 +21280,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21300,7 +21300,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21320,7 +21320,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21340,7 +21340,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21360,7 +21360,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n262144.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.4b.n262144.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.4b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21506,7 +21506,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1000000.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1000000.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21626,7 +21626,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1000000.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1000000.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1000000.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21746,7 +21746,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1000000.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1000000.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1000000.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -21972,7 +21972,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1048576.native_sorted; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1048576.native_sorted; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22092,7 +22092,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1048576.dense_superblocks; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1048576.dense_superblocks; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1048576.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22212,7 +22212,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.4b.n1048576.chunked_dir; operation keys_set",
+        "scenario": "family integer; dataset ranked.random16.4b.n1048576.chunked_dir; operation keys_set (cache=warm, alloc=false, drop_arc_clone=true)",
         "control": "integer.ranked.random16.4b.n1048576.native_sorted.keys_set",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22546,7 +22546,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n0.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n0.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -22556,7 +22556,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=false, drop=false)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22577,7 +22577,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22597,7 +22597,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22617,7 +22617,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22637,7 +22637,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -22657,7 +22657,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n0.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n0.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23215,7 +23215,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n1.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n1.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -23225,7 +23225,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23246,7 +23246,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23266,7 +23266,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23286,7 +23286,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23306,7 +23306,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -23326,7 +23326,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24289,7 +24289,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n32.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n32.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -24299,7 +24299,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24320,7 +24320,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24340,7 +24340,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24360,7 +24360,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24380,7 +24380,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -24400,7 +24400,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n32.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n32.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25378,7 +25378,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.native_sorted; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.native_sorted; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25538,7 +25538,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.dense_superblocks; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.dense_superblocks; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1024.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25698,7 +25698,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.chunked_dir; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.chunked_dir; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1024.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25838,7 +25838,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.paged256; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.hit_50.paged256; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1024.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25849,7 +25849,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n1024.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n1024.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -25859,7 +25859,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25880,7 +25880,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25900,7 +25900,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25920,7 +25920,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25940,7 +25940,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -25960,7 +25960,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1024.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n1024.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26128,7 +26128,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.native_sorted; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.native_sorted; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26288,7 +26288,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.dense_superblocks; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.dense_superblocks; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n16384.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26448,7 +26448,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.chunked_dir; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.chunked_dir; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n16384.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26588,7 +26588,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.paged256; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.hit_50.paged256; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n16384.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26599,7 +26599,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n16384.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n16384.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -26609,7 +26609,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26630,7 +26630,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26650,7 +26650,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26670,7 +26670,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26690,7 +26690,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26710,7 +26710,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n16384.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n16384.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -26878,7 +26878,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.native_sorted; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.native_sorted; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27038,7 +27038,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.dense_superblocks; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.dense_superblocks; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n262144.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27198,7 +27198,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.chunked_dir; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.chunked_dir; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n262144.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27338,7 +27338,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.paged256; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.hit_50.paged256; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n262144.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27349,7 +27349,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.64b.n262144.native_sorted.price_entries",
+        "name": "integer.ranked.random16.64b.n262144.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -27359,7 +27359,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27380,7 +27380,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27400,7 +27400,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27420,7 +27420,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27440,7 +27440,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27460,7 +27460,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n262144.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.64b.n262144.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.64b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -27991,7 +27991,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.native_sorted; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.native_sorted; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28111,7 +28111,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.dense_superblocks; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.dense_superblocks; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1048576.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28231,7 +28231,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.chunked_dir; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.chunked_dir; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1048576.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28351,7 +28351,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.paged256; operation cold_get",
+        "scenario": "family integer; dataset ranked.random16.64b.n1048576.hit_50.paged256; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "integer.ranked.random16.64b.n1048576.hit_50.native_sorted.cold_get",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28524,7 +28524,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n0.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n0.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -28534,7 +28534,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=false, drop=false)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28555,7 +28555,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28575,7 +28575,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28595,7 +28595,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28615,7 +28615,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -28635,7 +28635,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n0.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n0.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n0.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29174,7 +29174,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n1.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n1.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -29184,7 +29184,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29205,7 +29205,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29225,7 +29225,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29245,7 +29245,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29265,7 +29265,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -29285,7 +29285,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30229,7 +30229,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n32.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n32.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -30239,7 +30239,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30260,7 +30260,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30280,7 +30280,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30300,7 +30300,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30320,7 +30320,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -30340,7 +30340,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n32.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n32.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n32.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31689,7 +31689,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n1024.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n1024.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -31699,7 +31699,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31720,7 +31720,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31740,7 +31740,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31760,7 +31760,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31780,7 +31780,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -31800,7 +31800,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n1024.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n1024.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n1024.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32339,7 +32339,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n16384.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n16384.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -32349,7 +32349,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32370,7 +32370,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32390,7 +32390,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32410,7 +32410,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32430,7 +32430,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32450,7 +32450,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n16384.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n16384.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n16384.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -32989,7 +32989,7 @@
         ]
       },
       {
-        "name": "integer.ranked.random16.256b.n262144.native_sorted.price_entries",
+        "name": "integer.ranked.random16.256b.n262144.ranked_auto.price_entries",
         "timing": "operation",
         "status": "unreviewed",
         "tags": [
@@ -32999,7 +32999,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.native_sorted; operation price_entries",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.ranked_auto; operation price_entries (policy=auto, cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -33020,7 +33020,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.native_sorted; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.native_sorted; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -33040,7 +33040,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.dense_superblocks; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.dense_superblocks; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -33060,7 +33060,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.chunked_dir; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.chunked_dir; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -33080,7 +33080,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.ranked_auto; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.ranked_auto; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",
@@ -33100,7 +33100,7 @@
           "integer"
         ],
         "features": "inherit",
-        "scenario": "family integer; dataset ranked.random16.256b.n262144.paged256; operation build",
+        "scenario": "family integer; dataset ranked.random16.256b.n262144.paged256; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "integer.ranked.random16.256b.n262144.native_sorted.build",
         "area": "integer",
         "provenance": "discovery:bench-list",

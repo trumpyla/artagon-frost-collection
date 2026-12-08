@@ -509,10 +509,34 @@ fn verify_allen_composition_against_oracles() {
     assert_eq!(RelationSet::ALL.iter().count(), 13);
 }
 
-/// Unbounded dense carrier modeled by half-integers (`n / 2`) for exact endpoint
-/// and midpoint witness sampling without floating-point rounding.
+/// Finite half-integer witness encoding (`k / 2`) for an abstract unbounded
+/// dense carrier (`Density = Dense`, `Lower = NoLeast`, `Upper = NoGreatest`).
+///
+/// Because the Rust test representation is discrete (`i32`), adjacent raw
+/// coordinates such as `0` and `1` have no representable carrier value between
+/// them even though `Dense` cut semantics treat `(DyadicRat(0), DyadicRat(1))`
+/// as nonempty. Matrix tests therefore keep endpoint construction on even
+/// coordinates ([`DyadicRat::endpoint`], `2 * whole`) strictly separated from
+/// interior midpoint witnesses ([`DyadicRat::midpoint_after`], `2 * whole + 1`),
+/// and [`check_dense_carrier_bound_matrix`] enforces that spacing invariant at
+/// the matrix boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct DyadicRat(i32);
+
+impl DyadicRat {
+    /// Even coordinate `2 * whole` reserved for tested interval endpoints
+    /// (and exterior whole-unit witnesses).
+    const fn endpoint(whole: i32) -> Self {
+        Self(whole.checked_mul(2).expect("DyadicRat endpoint overflow"))
+    }
+
+    /// Odd midpoint coordinate `2 * whole + 1` (`whole + 1/2`) reserved for
+    /// strict interior witness sampling between adjacent whole endpoints.
+    const fn midpoint_after(whole: i32) -> Self {
+        let base = whole.checked_mul(2).expect("DyadicRat midpoint overflow");
+        Self(base.checked_add(1).expect("DyadicRat midpoint overflow"))
+    }
+}
 
 impl Domain for DyadicRat {}
 impl OrderedDomain for DyadicRat {
@@ -522,9 +546,30 @@ impl OrderedDomain for DyadicRat {
 }
 impl DenseDomain for DyadicRat {}
 
-/// Bounded dense carrier over `[0, 3]` represented in half-integer steps `0..=6`.
+/// Finite half-integer witness encoding (`k / 2` for `k in 0..=6`) for an
+/// abstract bounded dense carrier over `[0, 3]` (`Density = Dense`,
+/// `Lower = Least`, `Upper = Greatest`).
+///
+/// Tested interval endpoints use even coordinates `{0, 2, 4, 6}` via
+/// [`BoundedDyadic::endpoint`], while odd coordinates `{1, 3, 5}` via
+/// [`BoundedDyadic::midpoint_after`] supply strict interior witnesses for open
+/// intervals between adjacent endpoints.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct BoundedDyadic(u8);
+
+impl BoundedDyadic {
+    /// Even endpoint coordinate `2 * whole` in `{0, 2, 4, 6}` (`whole in 0..=3`).
+    const fn endpoint(whole: u8) -> Self {
+        assert!(whole <= 3, "BoundedDyadic endpoint out of [0, 3]");
+        Self(whole * 2)
+    }
+
+    /// Odd interior midpoint coordinate `2 * whole + 1` in `{1, 3, 5}` (`whole in 0..3`).
+    const fn midpoint_after(whole: u8) -> Self {
+        assert!(whole < 3, "BoundedDyadic midpoint out of [0, 3)");
+        Self(whole * 2 + 1)
+    }
+}
 
 impl Domain for BoundedDyadic {}
 impl OrderedDomain for BoundedDyadic {
@@ -535,13 +580,92 @@ impl OrderedDomain for BoundedDyadic {
 impl DenseDomain for BoundedDyadic {}
 impl LowerBounded for BoundedDyadic {
     fn least() -> Self {
-        Self(0)
+        Self::endpoint(0)
     }
 }
 impl UpperBounded for BoundedDyadic {
     fn greatest() -> Self {
-        Self(6)
+        Self::endpoint(3)
     }
+}
+
+trait DenseWitnessFixture:
+    OrderedDomain<Density = Dense> + ExtensionalDomain + Copy + core::fmt::Debug
+{
+    fn raw_coord(self) -> i64;
+}
+
+impl DenseWitnessFixture for DyadicRat {
+    fn raw_coord(self) -> i64 {
+        i64::from(self.0)
+    }
+}
+
+impl DenseWitnessFixture for BoundedDyadic {
+    fn raw_coord(self) -> i64 {
+        i64::from(self.0)
+    }
+}
+
+fn validate_dense_witness_grid<V: DenseWitnessFixture>(
+    endpoints: &[V],
+    samples: &[V],
+    least: Option<V>,
+    greatest: Option<V>,
+) -> Result<(), &'static str> {
+    if endpoints.is_empty() {
+        return Err("dense witness grid requires at least one endpoint");
+    }
+    for &ep in endpoints {
+        if ep.raw_coord().rem_euclid(2) != 0 {
+            return Err("dense endpoints must lie on the even witness sublattice");
+        }
+        if !samples.contains(&ep) {
+            return Err("every dense endpoint must appear in the sample set");
+        }
+    }
+    for pair in endpoints.windows(2) {
+        if pair[0] >= pair[1] || pair[1].raw_coord() - pair[0].raw_coord() < 2 {
+            return Err("dense endpoints must be strictly ascending with raw spacing >= 2");
+        }
+        if !samples.iter().any(|&s| pair[0] < s && s < pair[1]) {
+            return Err("every adjacent dense endpoint pair requires a strict interior witness");
+        }
+    }
+    if let Some(lo) = least {
+        if endpoints.first() != Some(&lo) || samples.iter().any(|&s| s < lo) {
+            return Err("bounded dense grid must start at Least with no lower samples");
+        }
+    } else {
+        let first_ep = endpoints[0];
+        if !samples.iter().any(|&s| s < first_ep) {
+            return Err("unbounded dense grid requires an exterior witness below first endpoint");
+        }
+    }
+    if let Some(hi) = greatest {
+        if endpoints.last() != Some(&hi) || samples.iter().any(|&s| s > hi) {
+            return Err("bounded dense grid must end at Greatest with no higher samples");
+        }
+    } else {
+        let final_ep = *endpoints.last().expect("nonempty endpoints");
+        if !samples.iter().any(|&s| s > final_ep) {
+            return Err("unbounded dense grid requires an exterior witness above last endpoint");
+        }
+    }
+    Ok(())
+}
+
+fn check_dense_carrier_bound_matrix<V: DenseWitnessFixture>(
+    label: &str,
+    endpoints: &[V],
+    samples: &[V],
+    least: Option<V>,
+    greatest: Option<V>,
+) -> RelationSet {
+    if let Err(reason) = validate_dense_witness_grid(endpoints, samples, least, greatest) {
+        panic!("{label}: invalid dense finite-witness grid: {reason}");
+    }
+    check_carrier_bound_matrix(label, endpoints, samples)
 }
 
 /// Truly unbounded discrete integer window (`NoLeast`, `NoGreatest`) whose `succ`
@@ -726,24 +850,65 @@ fn allen_carrier_membership_oracle_discrete_dense_and_unbounded() {
     );
     assert_eq!(unbounded_int_seen, RelationSet::ALL);
 
+    verify_dense_carrier_bound_matrices();
+}
+
+fn verify_dense_carrier_bound_matrices() {
     // 4. Unbounded dense carrier (`DyadicRat`, Dense + NoLeast + NoGreatest):
-    // endpoints at 0, 1, 2, 3 (represented as 0, 2, 4, 6) with strict midpoints
-    // 1/2, 3/2, 5/2 and outer witnesses -1, 4.
-    let dense_unbounded_samples = [
-        DyadicRat(-2),
-        DyadicRat(0),
-        DyadicRat(1),
-        DyadicRat(2),
-        DyadicRat(3),
-        DyadicRat(4),
-        DyadicRat(5),
-        DyadicRat(6),
-        DyadicRat(8),
+    // even endpoints at whole units 0, 1, 2, 3 separated from odd half-integer
+    // interior midpoint witnesses 1/2, 3/2, 5/2 and exterior witnesses -1, 4.
+    let dense_unbounded_endpoints = [
+        DyadicRat::endpoint(0),
+        DyadicRat::endpoint(1),
+        DyadicRat::endpoint(2),
+        DyadicRat::endpoint(3),
     ];
-    let dense_unbounded_seen = check_carrier_bound_matrix(
+    let dense_unbounded_samples = [
+        DyadicRat::endpoint(-1),
+        DyadicRat::endpoint(0),
+        DyadicRat::midpoint_after(0),
+        DyadicRat::endpoint(1),
+        DyadicRat::midpoint_after(1),
+        DyadicRat::endpoint(2),
+        DyadicRat::midpoint_after(2),
+        DyadicRat::endpoint(3),
+        DyadicRat::endpoint(4),
+    ];
+    // Guard verification: unspaced adjacent raw coordinates or missing interior
+    // midpoints are rejected at the dense matrix boundary.
+    assert!(
+        validate_dense_witness_grid(
+            &[DyadicRat::endpoint(0), DyadicRat::midpoint_after(0)],
+            &dense_unbounded_samples,
+            None,
+            None,
+        )
+        .is_err(),
+        "odd midpoint used as dense endpoint must fail spacing validation"
+    );
+    assert!(
+        validate_dense_witness_grid(
+            &dense_unbounded_endpoints,
+            &[
+                DyadicRat::endpoint(-1),
+                DyadicRat::endpoint(0),
+                DyadicRat::endpoint(1),
+                DyadicRat::endpoint(2),
+                DyadicRat::endpoint(3),
+                DyadicRat::endpoint(4),
+            ],
+            None,
+            None,
+        )
+        .is_err(),
+        "missing interior midpoint witnesses must fail spacing validation"
+    );
+    let dense_unbounded_seen = check_dense_carrier_bound_matrix(
         "dense-unbounded",
-        &[DyadicRat(0), DyadicRat(2), DyadicRat(4), DyadicRat(6)],
+        &dense_unbounded_endpoints,
         &dense_unbounded_samples,
+        None,
+        None,
     );
     assert_eq!(
         dense_unbounded_seen,
@@ -751,25 +916,38 @@ fn allen_carrier_membership_oracle_discrete_dense_and_unbounded() {
         "unbounded dense sweep must realize all 13 Allen relations"
     );
 
-    // 5. Bounded dense carrier (`BoundedDyadic` on `[0, 3]`, Dense + Least + Greatest)
-    let dense_bounded_samples = [
-        BoundedDyadic(0),
-        BoundedDyadic(1),
-        BoundedDyadic(2),
-        BoundedDyadic(3),
-        BoundedDyadic(4),
-        BoundedDyadic(5),
-        BoundedDyadic(6),
+    // 5. Bounded dense carrier (`BoundedDyadic` on `[0, 3]`, Dense + Least + Greatest):
+    // even endpoints `{0, 2, 4, 6}` separated from odd midpoints `{1, 3, 5}`.
+    let dense_bounded_endpoints = [
+        BoundedDyadic::endpoint(0),
+        BoundedDyadic::endpoint(1),
+        BoundedDyadic::endpoint(2),
+        BoundedDyadic::endpoint(3),
     ];
-    let dense_bounded_seen = check_carrier_bound_matrix(
+    let dense_bounded_samples = [
+        BoundedDyadic::endpoint(0),
+        BoundedDyadic::midpoint_after(0),
+        BoundedDyadic::endpoint(1),
+        BoundedDyadic::midpoint_after(1),
+        BoundedDyadic::endpoint(2),
+        BoundedDyadic::midpoint_after(2),
+        BoundedDyadic::endpoint(3),
+    ];
+    assert!(
+        validate_dense_witness_grid(
+            &[BoundedDyadic::endpoint(0), BoundedDyadic::midpoint_after(0)],
+            &dense_bounded_samples,
+            Some(BoundedDyadic::least()),
+            Some(BoundedDyadic::greatest()),
+        )
+        .is_err()
+    );
+    let dense_bounded_seen = check_dense_carrier_bound_matrix(
         "dense-bounded([0,3])",
-        &[
-            BoundedDyadic(0),
-            BoundedDyadic(2),
-            BoundedDyadic(4),
-            BoundedDyadic(6),
-        ],
+        &dense_bounded_endpoints,
         &dense_bounded_samples,
+        Some(BoundedDyadic::least()),
+        Some(BoundedDyadic::greatest()),
     );
     assert_eq!(
         dense_bounded_seen,
@@ -788,7 +966,11 @@ fn verify_allen_dense_endpoints_and_singletons() {
         );
     };
 
-    let (a, b, c) = (DyadicRat(0), DyadicRat(2), DyadicRat(4));
+    let (a, b, c) = (
+        DyadicRat::endpoint(0),
+        DyadicRat::endpoint(1),
+        DyadicRat::endpoint(2),
+    );
 
     // Explicit dense endpoint matrix at shared boundary `b`:
     // Meets vs point-overlap (`Overlaps`) vs strict gap (`Before`).
@@ -925,9 +1107,9 @@ fn verify_allen_bidirectional_extrema() {
     );
     assert_eq!(Interval::<u8>::empty().relate(&Interval::empty()), None);
 
-    let lo = BoundedDyadic(0);
-    let mid = BoundedDyadic(3);
-    let hi = BoundedDyadic(6);
+    let lo = BoundedDyadic::endpoint(0);
+    let mid = BoundedDyadic::midpoint_after(1);
+    let hi = BoundedDyadic::endpoint(3);
     let assert_bd =
         |lhs: Interval<BoundedDyadic>, rhs: Interval<BoundedDyadic>, expected: Relation| {
             assert_eq!(lhs.relate(&rhs), Some(expected));
