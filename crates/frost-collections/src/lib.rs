@@ -295,7 +295,11 @@ pub mod domain {
 }
 
 /// Value domains with order-preserving encodings, and interval sets and maps
-/// over them. This facade path is the supported entry point.
+/// over them. Overlapping records use [`interval::FrozenIntervalTree`] and
+/// [`interval::IntervalTree`]. Queries yield [`interval::TreeEntryRef`] through
+/// [`interval::TreeMatches`], with [`interval::EntryId`] identifying each record.
+/// Checked builds expose [`interval::TreeLimits`], [`interval::TreeError`],
+/// and [`interval::TreeRejection`].
 #[cfg(feature = "interval")]
 pub use frost_interval as interval;
 

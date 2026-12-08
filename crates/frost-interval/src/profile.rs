@@ -10,7 +10,7 @@ use frost_core::profile::{
 /// The map value type needs no bound to name the engine.
 ///
 /// Interval sets represent membership and interval maps associate one value with each point.
-/// `FrozenIntervalTree<V, T>` is planned for overlapping keys with multiple payloads in E3/T34.
+/// Use [`frost::interval::FrozenIntervalTree<V, T>`](crate::FrozenIntervalTree) for overlapping keys with multiple payloads.
 ///
 /// ```compile_fail,E0277
 /// use frost_interval::Intervals;

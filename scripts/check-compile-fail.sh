@@ -1117,6 +1117,8 @@ schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profile
 schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
 schedule_probe "$profile_target" all e0277_intervals_set_multimap E0277 "FrozenIntervalTree" accept
 schedule_probe "$profile_target" all e0277_intervals_bimap E0277 "interval profiles do not provide bimap sides" accept
+schedule_probe "$profile_target" interval e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
+schedule_probe "$profile_target" all e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
 schedule_probe "$profile_target" all e0117_orphan_foreign_profile E0117 "only traits defined in the current crate" accept
 schedule_probe "$profile_target" all e0210_orphan_uncovered_param E0210 "must be covered by another type" accept
 schedule_probe "$profile_target" alloc e0432_hashed_alloc_only E0432 "Hashed" accept

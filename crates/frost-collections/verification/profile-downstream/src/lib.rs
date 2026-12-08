@@ -401,6 +401,16 @@ mod tests {
         assert_eq!(map.get(&2), Some(&"lo"));
         assert_eq!(map.get(&5), None);
 
+        // Public overlap-tree usage and snapshot admission work with interval alone.
+        let tree = frost::interval::FrozenIntervalTree::try_from_entries(vec![
+            (Interval::closed(1_u32, 3), "lo"),
+            (Interval::closed(2, 4), "hi"),
+        ])
+        .unwrap();
+        assert_eq!(tree.stab(&2).count(), 2);
+        fn require_snapshot<T: frost::SnapshotValue>(_: &T) {}
+        require_snapshot(&tree);
+
         // Explicit `Intervals` profile projections work even without facade `alloc`.
         let projected_set: <frost::profile::Intervals as frost::profile::SetProfile<u32>>::Frozen =
             FrozenIntervalSet::of(1..=4);
@@ -422,6 +432,15 @@ mod tests {
             assert_eq!(mmap.get(&2).map(String::as_str), Some("ok"));
         }
     }
+}
+
+#[cfg(all(
+    feature = "interval",
+    frost_compile_fail_probe = "e0277_mutable_interval_tree_snapshot"
+))]
+pub fn __probe_e0277_mutable_interval_tree_snapshot() {
+    fn require_snapshot<T: frost::SnapshotValue>() {}
+    require_snapshot::<frost::interval::IntervalTree<u32, ()>>(); //^ TARGET(e0277_mutable_interval_tree_snapshot)
 }
 
 // ===========================================================================
