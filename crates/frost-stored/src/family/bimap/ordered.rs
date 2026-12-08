@@ -64,17 +64,24 @@ impl<K> RefValueBimapSide for OrderedBimapSide<K> {
         &self.items[pair]
     }
 
+    /// The native order of an ordered side is its ascending key order.
     #[inline]
     fn pair_in_order(&self, index: usize) -> usize {
-        if self.sorted_ids.is_empty() {
-            index
-        } else {
-            self.sorted_ids[index]
-        }
+        self.sorted_pair(index)
     }
 }
 
-impl<K> SortedBimapSide for OrderedBimapSide<K> {}
+impl<K> SortedBimapSide for OrderedBimapSide<K> {
+    #[inline]
+    fn sorted_pair(&self, rank: usize) -> usize {
+        // An empty index means pair order is already ascending key order.
+        if self.sorted_ids.is_empty() {
+            rank
+        } else {
+            self.sorted_ids[rank]
+        }
+    }
+}
 
 impl<K> sealed::EncodedSetSide for OrderedBimapSide<K> {}
 impl<K> EncodedSetSide for OrderedBimapSide<K> {

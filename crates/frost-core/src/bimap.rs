@@ -48,8 +48,9 @@ pub trait RefValueBimapSide: BimapSideInspect + sealed::RefValueBimapSide {
 
     /// Pair at position `index` of this side's native traversal order.
     ///
-    /// The default order is pair order. An ordered side returns its pairs in
-    /// ascending key order and implements [`SortedBimapSide`].
+    /// The default order is pair order. An ordered side traverses in
+    /// ascending key order. Hashing does not use this method; it uses
+    /// [`SortedBimapSide::sorted_pair`], which has no default.
     ///
     /// # Panics
     /// May panic when `index >= self.side_len()`.
@@ -59,12 +60,24 @@ pub trait RefValueBimapSide: BimapSideInspect + sealed::RefValueBimapSide {
     }
 }
 
-/// Side whose native traversal ([`RefValueBimapSide::pair_in_order`]) visits
-/// its keys in strictly ascending order.
+/// Side that can visit its keys in strictly ascending key order.
 ///
 /// The order depends only on the keys, never on pair numbers, so a bimap with
-/// a sorted left side hashes its logical pair set.
-pub trait SortedBimapSide: RefValueBimapSide {}
+/// a sorted left side hashes its logical pair set. The rank method has no
+/// default: a side opts in only by stating its sorted order explicitly.
+///
+/// This trait has no seal of its own. Its supertrait
+/// [`RefValueBimapSide`] is sealed, so only Frost engine crates implement it.
+pub trait SortedBimapSide: RefValueBimapSide {
+    /// Pair whose key has rank `rank` in strictly ascending key order.
+    ///
+    /// For `rank` in `0..self.side_len()` the results are a permutation of
+    /// the pair numbers, and the keys they name strictly ascend.
+    ///
+    /// # Panics
+    /// May panic when `rank >= self.side_len()`.
+    fn sorted_pair(&self, rank: usize) -> usize;
+}
 
 /// Side that reconstructs each key, for example by decoding a word.
 pub trait DecodedValueBimapSide: BimapSideInspect + sealed::DecodedValueBimapSide {
@@ -820,7 +833,7 @@ where
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.len.hash(state);
         for rank in 0..self.len {
-            let pair = self.left.pair_in_order(rank);
+            let pair = self.left.sorted_pair(rank);
             self.left.key_at(pair).hash(state);
             self.right.key_at(pair).hash(state);
         }

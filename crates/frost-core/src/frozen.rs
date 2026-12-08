@@ -34,7 +34,10 @@ pub trait Eligible: sealed::Eligible {}
 ///
 /// This workspace-convention sealed marker covers [`Frozen<B>`] for every
 /// [`Eligible`] backend and Frost's frozen collection families across Tier 2
-/// engine crates. For supported `frost-collections` facade dependents, it
+/// engine crates. With the `domain` feature it also covers the built-in scope
+/// identity tags (`()`, the integer types and, with `alloc`, `String`), so a
+/// `Scoped` collection can name its scope. For supported `frost-collections`
+/// facade dependents, it
 /// prevents publishing a live concurrent collection or an ordinary mutable
 /// backend in `SnapshotStore`. Freezing is structural: stored values may still
 /// use interior mutability. No `unsafe` code relies on this convention seal for

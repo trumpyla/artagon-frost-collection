@@ -164,7 +164,9 @@ An empty search or graph result alone never proves a symbol is unused.
 - Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
   and `CyclicSet` implement `SnapshotValue`. `ProductSet` requires a
   `SnapshotValue` fiber. `ProductRegion` requires both components to implement
-  the marker. `Scoped` requires a snapshot inner value and a `ScopeId`.
+  the marker. `Scoped` requires a snapshot inner value and a scope that is
+  both a `ScopeId` and a `SnapshotValue`. The built-in identity tags qualify;
+  a custom `Clone + Eq` scope does not.
   `BimapEngine` requires two audited snapshot sides. Normalize `RawIntervalMap`
   or freeze a mutable interval collection before publishing it.
   [Interval contracts](../../crates/frost-interval/docs/intervals.md)
