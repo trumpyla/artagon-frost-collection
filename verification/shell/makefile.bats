@@ -28,6 +28,7 @@ setup() {
   export FROST_TEST_TREE_INJECT=
   export FROST_TEST_TREE_INJECT_PROFILE=
   export FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=
+  export FROST_TEST_HARNESS_METADATA=
   export FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs'
   export FROST_TEST_PACKAGE_FILES_INTERVAL=
   export FROST_TEST_LLVM_COV_VERSION='0.9.1'
@@ -72,7 +73,18 @@ if [[ $1 == "$FROST_TEST_FAIL_COMMAND" ]]; then
   exit 31
 fi
 if [[ $1 == metadata ]]; then
-  printf '%s\n' "$FROST_TEST_METADATA"
+  has_manifest_path=0
+  for argument in "$@"; do
+    if [[ $argument == --manifest-path ]]; then
+      has_manifest_path=1
+      break
+    fi
+  done
+  if [[ $has_manifest_path -eq 1 && -n ${FROST_TEST_HARNESS_METADATA:-} ]]; then
+    printf '%s\n' "$FROST_TEST_HARNESS_METADATA"
+  else
+    printf '%s\n' "$FROST_TEST_METADATA"
+  fi
 fi
 if [[ $1 == package ]]; then
   pkg_name=
@@ -95,12 +107,14 @@ if [[ $1 == tree ]]; then
     printf '%s\n' "$FROST_TEST_TREE"
   else
     target_pkg='frost-collections'
-    profile='bare'
+    profile='default'
     color_never=0
     prev=
     for argument in "$@"; do
       if [[ $prev == -p ]]; then
         target_pkg=$argument
+      elif [[ $argument == --no-default-features ]]; then
+        profile='bare'
       elif [[ $argument == --all-features ]]; then
         profile='all'
       elif [[ $prev == --features ]]; then
@@ -116,6 +130,16 @@ if [[ $1 == tree ]]; then
       profile="core-${profile}"
     elif [[ $target_pkg == frost-stored ]]; then
       profile="stored-${profile}"
+    elif [[ $target_pkg == frost-domain ]]; then
+      profile="domain-${profile}"
+    elif [[ $target_pkg == frost-buf ]]; then
+      profile="buf-${profile}"
+    elif [[ $target_pkg == frost-integer ]]; then
+      profile="integer-${profile}"
+    elif [[ $target_pkg == frost-interval ]]; then
+      profile="interval-${profile}"
+    elif [[ $target_pkg == frost-adapters ]]; then
+      profile="adapters-${profile}"
     fi
     dup_suffix=' (*)'
     if [[ -n ${FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED:-} ]] \
@@ -139,6 +163,14 @@ if [[ $1 == tree ]]; then
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
         printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
         printf '1frost-stored v0.4.0 (/work/stored) []\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        ;;
+      default)
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,default,domain,std]\n'
+        printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '3frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [std]\n'
         printf '2frost-buf v0.4.0 (/work/buf) []\n'
         ;;
       int-set)
@@ -245,6 +277,29 @@ if [[ $1 == tree ]]; then
         printf '1frost-buf v0.4.0 (/work/buf) []\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
         printf '2frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        ;;
+      domain-bare)
+        printf '0frost-domain v0.4.0 (/work/domain) []\n'
+        ;;
+      buf-bare)
+        printf '0frost-buf v0.4.0 (/work/buf) []\n'
+        ;;
+      integer-int-set)
+        printf '0frost-integer v0.4.0 (/work/int) [int-set]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1roaring v0.12.0 []\n'
+        printf '2fearless_simd v1.2.0 [libm]\n'
+        printf '3libm v0.2.16 [arch,default]\n'
+        ;;
+      interval-bare)
+        printf '0frost-interval v0.4.0 (/work/interval) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        ;;
+      adapters-bare)
+        printf '0frost-adapters v0.4.0 (/work/adapters) []\n'
+        printf '1frost-core v0.4.0 (/work/core) []\n'
         ;;
     esac
     if [[ -n ${FROST_TEST_TREE_INJECT:-} ]]; then
@@ -576,8 +631,10 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 16 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 23 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <metadata> <--format-version> <1> <--no-deps> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked>'$'\n'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
@@ -591,15 +648,25 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-concurrent>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-core>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-stored>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-domain>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-buf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-integer>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-interval>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-adapters>'* ]]
 }
 
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 16 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 23 ]
+  tree_lines=0
   while IFS= read -r call_line; do
-    [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
+    if [[ $call_line == *'<tree>'* ]]; then
+      [[ "$call_line" == 'CALL COLOR=never <tree> <--color> <never> '* ]]
+      tree_lines=$((tree_lines + 1))
+    fi
   done <"$FROST_TEST_LOG"
+  [ "$tree_lines" -eq 22 ]
   FROST_TEST_TREE_INJECT_PROFILE=all \
     FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation
@@ -1377,4 +1444,399 @@ STUB
     "QMD=$BATS_TEST_TMPDIR/missing-qmd" "KACHE=$BATS_TEST_TMPDIR/missing-kache"
   [ "$status" -eq 0 ]
   [[ "$output" == *'ck: ck 0.8.1 (index present)'* ]]
+}
+
+@test "feature isolation metadata guard rejects forbidden test, fuzz, model, proof, and catalog deps" {
+  local dep
+  for dep in proptest quickcheck libfuzzer-sys loom kani bolero frost-catalog frost-test-support stats_alloc; do
+    : >"$FROST_TEST_LOG"
+    FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+      "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+      "features":{"default":[]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[{"name":"'"$dep"'","kind":null,"optional":true}]}]}' \
+      run_make feature-isolation
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"frost-collections has forbidden normal dependency $dep"* ]]
+    [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+  done
+
+  for dep in loom libfuzzer-sys kani frost-catalog; do
+    : >"$FROST_TEST_LOG"
+    FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+      "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+      "features":{"default":[]},
+      "targets":[{"name":"frost","kind":["lib"]}],
+      "dependencies":[{"name":"'"$dep"'","kind":"dev","optional":false}]}]}' \
+      run_make feature-isolation
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"frost-collections has forbidden dev dependency $dep (CR-DEP-3)"* ]]
+    [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+  done
+
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"bolero","kind":"build","optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden build dependency bolero (CR-DEP-3)'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+}
+
+@test "feature isolation metadata guard rejects ungated arbitrary and frost-test-support workspace deps" {
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-core","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/frost-core/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost_core","kind":["lib"]}],
+    "dependencies":[{"name":"arbitrary","kind":null,"optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-core has ungated normal third-party dependency arbitrary (CR-DEP-1)'* ]]
+
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-core","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/frost-core/Cargo.toml",
+    "features":{"default":["helper"],"helper":["dep:arbitrary"],"arbitrary-1":["dep:arbitrary"]},
+    "targets":[{"name":"frost_core","kind":["lib"]}],
+    "dependencies":[{"name":"arbitrary","kind":null,"optional":true}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-core baseline feature default activates arbitrary without arbitrary-1'* ]]
+
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-core","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-core/Cargo.toml",
+     "features":{},"targets":[{"name":"frost_core","kind":["lib"]}],"dependencies":[]},
+    {"name":"frost-test-support","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-test-support/Cargo.toml",
+     "features":{},"targets":[{"name":"frost_test_support","kind":["lib"]}],
+     "dependencies":[{"name":"frost-core","kind":null,"optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-test-support must not depend on workspace package frost-core (CR-BOUND-1)'* ]]
+}
+
+@test "feature isolation tree guard rejects verification tooling and ungated arbitrary across profiles" {
+  local crate_name
+  for crate_name in loom libfuzzer-sys kani bolero quickcheck frost-catalog; do
+    FROST_TEST_TREE_INJECT_PROFILE=all \
+      FROST_TEST_TREE_INJECT="1${crate_name} v0.1.0 []" \
+      run_make feature-isolation
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"resolves forbidden package $crate_name"* ]]
+  done
+
+  local profile_name
+  for profile_name in default alloc int-set interval imbl-7 concurrent-all; do
+    FROST_TEST_TREE_INJECT_PROFILE="$profile_name" \
+      FROST_TEST_TREE_INJECT='1arbitrary v1.4.2 []' \
+      run_make feature-isolation
+    [ "$status" -ne 0 ]
+    [[ "$output" == *'resolves forbidden package arbitrary'* ]]
+  done
+}
+
+setup_stub_isolated_harness_fixture() {
+  mkdir -p "$frost_fixture/verification/metadata" \
+    "$frost_fixture/verification/demo-harness"
+  cat >"$frost_fixture/verification/metadata/catalog.json" <<'JSON'
+{
+  "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "verification/demo-harness/Cargo.toml"
+  ]
+}
+JSON
+  touch "$frost_fixture/verification/demo-harness/Cargo.toml"
+  printf '# lockfile\nversion = 4\n' >"$frost_fixture/verification/demo-harness/Cargo.lock"
+  export FROST_TEST_METADATA='{"workspace_root":"'"$frost_fixture"'","packages":[{
+    "name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[]
+  }]}'
+  export FROST_TEST_HARNESS_METADATA='{"workspace_root":"'"$frost_fixture"'/verification/demo-harness","packages":[
+    {"name":"frost-demo-harness","version":"0.0.0","source":null,
+     "manifest_path":"'"$frost_fixture"'/verification/demo-harness/Cargo.toml"},
+    {"name":"frost-collections","version":"0.4.0","source":null,
+     "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml"}
+  ]}'
+}
+
+@test "isolated-harnesses validates catalog harnesses, lockfiles, workspace isolation, and production linkage" {
+  setup_stub_isolated_harness_fixture
+  use_crlf_jq
+  run_make isolated-harnesses "JQ=$frost_jq"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'verified isolated harness: frost-demo-harness'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<check> <--locked> <--manifest-path> <'"$frost_fixture"'/verification/demo-harness/Cargo.toml> <--target-dir> <target/isolated-check> <--all-targets>'* ]]
+
+  # Empty catalog list fails closed.
+  printf '{"schema":"frost-verification-catalog/1","isolated":[]}\n' \
+    >"$frost_fixture/verification/metadata/catalog.json"
+  run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'no isolated verification harnesses discovered'* ]]
+
+  # Missing manifest fails closed.
+  setup_stub_isolated_harness_fixture
+  rm -f "$frost_fixture/verification/demo-harness/Cargo.toml"
+  run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'isolated harness manifest missing'* ]]
+
+  # Missing or empty lockfile fails closed.
+  setup_stub_isolated_harness_fixture
+  : >"$frost_fixture/verification/demo-harness/Cargo.lock"
+  run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'isolated harness lockfile missing or empty'* ]]
+
+  # Shared root workspace (missing [workspace]) fails closed.
+  setup_stub_isolated_harness_fixture
+  FROST_TEST_HARNESS_METADATA='{"workspace_root":"'"$frost_fixture"'","packages":[
+    {"name":"frost-demo-harness","version":"0.0.0","source":null,
+     "manifest_path":"'"$frost_fixture"'/verification/demo-harness/Cargo.toml"}
+  ]}' run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'shares root workspace'* ]]
+
+  # External registry source for a workspace package fails closed.
+  setup_stub_isolated_harness_fixture
+  FROST_TEST_HARNESS_METADATA='{"workspace_root":"'"$frost_fixture"'/verification/demo-harness","packages":[
+    {"name":"frost-demo-harness","version":"0.0.0","source":null,
+     "manifest_path":"'"$frost_fixture"'/verification/demo-harness/Cargo.toml"},
+    {"name":"frost-collections","version":"0.4.0","source":"registry+https://github.com/rust-lang/crates.io-index",
+     "manifest_path":"/registry/frost-collections/Cargo.toml"}
+  ]}' run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'from external source'* ]]
+
+  # Shadow path copy for a workspace package fails closed.
+  setup_stub_isolated_harness_fixture
+  FROST_TEST_HARNESS_METADATA='{"workspace_root":"'"$frost_fixture"'/verification/demo-harness","packages":[
+    {"name":"frost-demo-harness","version":"0.0.0","source":null,
+     "manifest_path":"'"$frost_fixture"'/verification/demo-harness/Cargo.toml"},
+    {"name":"frost-collections","version":"0.4.0","source":null,
+     "manifest_path":"/shadow/frost-collections/Cargo.toml"}
+  ]}' run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'instead of production manifest'* ]]
+
+  # Root workspace package referencing an isolated harness fails closed.
+  setup_stub_isolated_harness_fixture
+  FROST_TEST_METADATA='{"workspace_root":"'"$frost_fixture"'","packages":[{
+    "name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"frost-demo-harness","kind":"dev","optional":false}]
+  }]}' run_make isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'is depended on by a root workspace package'* ]]
+}
+
+@test "dep-isolation and check wire all dependency guards without running Cargo on dry run" {
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make dep-isolation'* ]]
+  [[ "$output" == *'make feature-isolation'* ]]
+  [[ "$output" == *'make feature-forwarding'* ]]
+  [[ "$output" == *'make isolated-harnesses'* ]]
+
+  run_make -n dep-isolation feature-isolation isolated-harnesses
+  [ "$status" -eq 0 ]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  run_make -n check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'forbidden_isolated'* ]]
+  [[ "$output" == *'CR-FEAT-4 feature forwarding verified'* ]]
+  [[ "$output" == *'verified isolated harness:'* ]]
+}
+
+@test "non-mutating real-Cargo positive and negative fixtures verify isolation end to end" {
+  local real_cargo
+  real_cargo=$(command -v cargo)
+  local real_cargo_home="$BATS_TEST_TMPDIR/cargo-home"
+  mkdir -p "$real_cargo_home"
+  local real_ws="$BATS_TEST_TMPDIR/real workspace"
+  mkdir -p "$real_ws/crates/frost-core/src" \
+    "$real_ws/crates/frost-collections/src" \
+    "$real_ws/verification/metadata" \
+    "$real_ws/verification/demo-harness/src"
+  cp "$BATS_TEST_DIRNAME/../../Makefile" "$real_ws/Makefile"
+
+  cat >"$real_ws/Cargo.toml" <<'TOML'
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+TOML
+  cat >"$real_ws/crates/frost-core/Cargo.toml" <<'TOML'
+[package]
+name = "frost-core"
+version = "0.4.0"
+edition = "2024"
+publish = false
+TOML
+  printf 'pub fn answer() -> u32 { 42 }\n' >"$real_ws/crates/frost-core/src/lib.rs"
+
+  cat >"$real_ws/crates/frost-collections/Cargo.toml" <<'TOML'
+[package]
+name = "frost-collections"
+version = "0.4.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+frost-core = { path = "../frost-core" }
+TOML
+  printf 'pub fn facade_answer() -> u32 { frost_core::answer() }\n' \
+    >"$real_ws/crates/frost-collections/src/lib.rs"
+
+  cat >"$real_ws/verification/metadata/catalog.json" <<'JSON'
+{
+  "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "verification/demo-harness/Cargo.toml"
+  ]
+}
+JSON
+
+  cat >"$real_ws/verification/demo-harness/Cargo.toml" <<'TOML'
+[package]
+name = "demo-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+frost-collections = { path = "../../crates/frost-collections" }
+TOML
+  printf 'pub fn check() -> u32 { frost_collections::facade_answer() }\n' \
+    >"$real_ws/verification/demo-harness/src/lib.rs"
+
+  CARGO_HOME="$real_cargo_home" "$real_cargo" generate-lockfile --offline --manifest-path "$real_ws/Cargo.toml"
+  CARGO_HOME="$real_cargo_home" "$real_cargo" generate-lockfile --offline --manifest-path "$real_ws/verification/demo-harness/Cargo.toml"
+
+  # Positive fixture: isolated harness has its own [workspace], lockfile, and local linkage.
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$real_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 isolated-harnesses
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'verified isolated harness: demo-harness'* ]]
+
+  # Negative fixture 1: missing isolated Cargo.lock is rejected.
+  mv "$real_ws/verification/demo-harness/Cargo.lock" "$real_ws/verification/demo-harness/Cargo.lock.bak"
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$real_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'isolated harness lockfile missing or empty'* ]]
+  mv "$real_ws/verification/demo-harness/Cargo.lock.bak" "$real_ws/verification/demo-harness/Cargo.lock"
+
+  # Negative fixture 2: removing [workspace] from isolated harness is rejected.
+  cat >"$real_ws/verification/demo-harness/Cargo.toml" <<'TOML'
+[package]
+name = "demo-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+frost-collections = { path = "../../crates/frost-collections" }
+TOML
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$real_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 isolated-harnesses
+  [ "$status" -ne 0 ]
+
+  # Negative fixture 3: pointing isolated harness at a shadow copy outside workspace is rejected.
+  local shadow_dir="$BATS_TEST_TMPDIR/shadow-crates"
+  mkdir -p "$shadow_dir"
+  cp -R "$real_ws/crates/frost-core" "$shadow_dir/frost-core"
+  cp -R "$real_ws/crates/frost-collections" "$shadow_dir/frost-collections"
+  cat >"$real_ws/verification/demo-harness/Cargo.toml" <<TOML
+[package]
+name = "demo-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+frost-collections = { path = "$shadow_dir/frost-collections" }
+TOML
+  rm -f "$real_ws/verification/demo-harness/Cargo.lock"
+  CARGO_HOME="$real_cargo_home" "$real_cargo" generate-lockfile --offline --manifest-path "$real_ws/verification/demo-harness/Cargo.toml"
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$real_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 isolated-harnesses
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'instead of production manifest'* ]]
+
+  # Negative fixture 4: synthetic leaky normal tooling dep and ungated arbitrary in a real Cargo workspace.
+  local leak_ws="$BATS_TEST_TMPDIR/real leak"
+  local ext_deps="$BATS_TEST_TMPDIR/ext-deps"
+  mkdir -p "$leak_ws/crates/frost-collections/src" \
+    "$ext_deps/proptest/src" \
+    "$ext_deps/arbitrary/src"
+  cp "$BATS_TEST_DIRNAME/../../Makefile" "$leak_ws/Makefile"
+  cat >"$leak_ws/Cargo.toml" <<'TOML'
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+TOML
+  cat >"$ext_deps/proptest/Cargo.toml" <<'TOML'
+[package]
+name = "proptest"
+version = "0.1.0"
+edition = "2024"
+publish = false
+TOML
+  : >"$ext_deps/proptest/src/lib.rs"
+  cat >"$ext_deps/arbitrary/Cargo.toml" <<'TOML'
+[package]
+name = "arbitrary"
+version = "0.1.0"
+edition = "2024"
+publish = false
+TOML
+  : >"$ext_deps/arbitrary/src/lib.rs"
+  : >"$leak_ws/crates/frost-collections/src/lib.rs"
+
+  cat >"$leak_ws/crates/frost-collections/Cargo.toml" <<TOML
+[package]
+name = "frost-collections"
+version = "0.4.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+proptest = { path = "$ext_deps/proptest" }
+TOML
+  CARGO_HOME="$real_cargo_home" "$real_cargo" generate-lockfile --offline --manifest-path "$leak_ws/Cargo.toml"
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$leak_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden normal dependency proptest'* ]]
+
+  cat >"$leak_ws/crates/frost-collections/Cargo.toml" <<TOML
+[package]
+name = "frost-collections"
+version = "0.4.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+arbitrary = { path = "$ext_deps/arbitrary" }
+TOML
+  rm -f "$leak_ws/Cargo.lock"
+  CARGO_HOME="$real_cargo_home" "$real_cargo" generate-lockfile --offline --manifest-path "$leak_ws/Cargo.toml"
+  CARGO_HOME="$real_cargo_home" run "$frost_make" --no-print-directory -C "$leak_ws" \
+    "SHELL=$frost_bash" "CARGO=$real_cargo" FROST_KACHE=0 feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has ungated normal third-party dependency arbitrary (CR-DEP-1)'* ]]
 }
