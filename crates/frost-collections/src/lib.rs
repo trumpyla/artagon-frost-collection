@@ -205,7 +205,7 @@ pub mod family {
         BagCountOverflow, DuplicateElement, DuplicateKey, FrozenOrderedBag, FrozenOrderedMap,
         FrozenOrderedMultimap, FrozenOrderedSet, FrozenOrderedSetMultimap, FrozenVec,
         MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap, MutableOrderedSet,
-        MutableOrderedSetMultimap, MutableVec, NotSortedUnique, SetFibers,
+        MutableOrderedSetMultimap, MutableVec, NotSortedUnique,
     };
     #[cfg(feature = "std")]
     pub use frost_stored::family::{

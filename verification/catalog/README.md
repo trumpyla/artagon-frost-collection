@@ -95,6 +95,7 @@ resolve a binding for the same key belongs to `map-algebra`.
 | `set-algebra` | The assertion checks membership, set operations, or which representative an operation retains for an equal key. | `SET-BOOLEAN`, `SET-REP` |
 | `list-algebra` | The assertion observes a sequence of occurrences. Concatenation preserves order and duplicates, and zip pairs positions. List is the catalog spelling for the logical sequence `Seq(V)`. | `SEQ-MONOID`, `SEQ-EFFECT` |
 | `map-algebra` | The assertion observes a key's presence or bound value through lookup, merge, alignment, or join. A merge case specifies what happens when both maps bind the key. | `MAP-LIFT` |
+| `bag-algebra` | The assertion observes a key's multiplicity or the total count: pointwise sum, truncated difference, minimum or maximum of counts, the support, or a count that would exceed the width. | `BAG-LAWS`, `BAG-MONUS`, `BAG-SUPPORT` |
 | `multimap-algebra` | The assertion observes a group of values for a key or composes such groups. Name the fiber in the scenario. Set fibers deduplicate, bag fibers count occurrences, and sequence fibers preserve per-key order. | `MM-SUPPORT`, `REL-COMP`, `BAGREL-COMP` |
 | `bimap-algebra` | The assertion depends on uniqueness at both ends of a partial bijection, as in inversion, composition, or union that can fail on a key or value conflict. | `BIMAP-CLOSED`, `BIMAP-COMPAT` |
 

@@ -12,11 +12,11 @@ use core::hash::{BuildHasherDefault, Hash, Hasher};
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, BTreeSet};
 
-use frost::family::multimap::SetFibers;
 use frost::family::{
     FrozenHashMultimap, FrozenHashSetMultimap, FrozenOrderedMultimap, FrozenOrderedSetMultimap,
     MutableHashMultimap, MutableHashSetMultimap, MutableOrderedMultimap, MutableOrderedSetMultimap,
 };
+use frost::read::MultimapSliceRef;
 use proptest::prelude::*;
 
 type Entries = Vec<(i8, i8)>;
@@ -852,9 +852,9 @@ fn composition_clones_owned_values_and_keeps_the_left_hasher() {
 /// with a duplicate.
 struct Unruly;
 
-impl SetFibers<i8> for Unruly {
+impl MultimapSliceRef<i8> for Unruly {
     type Value = i8;
-    fn set_fiber(&self, key: &i8) -> &[i8] {
+    fn get_values(&self, key: &i8) -> &[i8] {
         match key {
             1 => &[9, 3, 9, 4],
             2 => &[4, 1],
@@ -880,7 +880,7 @@ fn composition_with_any_fiber_source_yields_ascending_distinct_fibers() {
     assert_eq!(hashed.distinct_keys_len(), 1);
 
     // A relation is its own fiber source through the public trait.
-    let as_source: &dyn SetFibers<i8, Value = i8> = &left;
-    assert_eq!(as_source.set_fiber(&0), [1, 2]);
-    assert_eq!(as_source.set_fiber(&7), [0_i8; 0]);
+    let as_source: &dyn MultimapSliceRef<i8, Value = i8> = &left;
+    assert_eq!(as_source.get_values(&0), [1, 2]);
+    assert_eq!(as_source.get_values(&7), [0_i8; 0]);
 }

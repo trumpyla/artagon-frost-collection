@@ -9,9 +9,10 @@ use core::fmt;
 use core::iter::FusedIterator;
 use core::ops::Range;
 
-use super::{Csr, SetFibers, compose_groups, group_sorted, keep_sequence, sort_dedup_tail};
+use super::{Csr, compose_groups, group_sorted, keep_sequence, sort_dedup_tail};
 use crate::SnapshotValue;
 use crate::iter::wrap_iter;
+use crate::read::{BatchMultimapSliceRef, MultimapSliceRef};
 use frost_core::__private::sealed;
 
 // ===========================================================================
@@ -296,6 +297,26 @@ macro_rules! frozen_common {
             }
         }
 
+        impl<K, V, Q> MultimapSliceRef<Q> for $name<K, V>
+        where
+            K: Ord + Borrow<Q>,
+            Q: Ord + ?Sized,
+        {
+            type Value = V;
+            fn get_values(&self, query: &Q) -> &[V] {
+                self.0.get_values(query)
+            }
+        }
+
+        /// The provided batch methods: one length check, then one lookup
+        /// per query, in caller order.
+        impl<K, V, Q> BatchMultimapSliceRef<Q> for $name<K, V>
+        where
+            K: Ord + Borrow<Q>,
+            Q: Ord + ?Sized,
+        {
+        }
+
         impl<K, V> Default for $name<K, V> {
             fn default() -> Self {
                 Self(FrozenCore::from_parts(Vec::new(), Csr::default()))
@@ -377,6 +398,26 @@ macro_rules! mutable_common {
             {
                 self.0.remove_key(key)
             }
+        }
+
+        impl<K, V, Q> MultimapSliceRef<Q> for $name<K, V>
+        where
+            K: Ord + Borrow<Q>,
+            Q: Ord + ?Sized,
+        {
+            type Value = V;
+            fn get_values(&self, query: &Q) -> &[V] {
+                self.0.get_values(query)
+            }
+        }
+
+        /// The provided batch methods: one length check, then one lookup
+        /// per query, in caller order.
+        impl<K, V, Q> BatchMultimapSliceRef<Q> for $name<K, V>
+        where
+            K: Ord + Borrow<Q>,
+            Q: Ord + ?Sized,
+        {
         }
 
         impl<K, V> Default for $name<K, V> {
@@ -560,8 +601,10 @@ impl<K: Ord, V> FrozenOrderedSetMultimap<K, V> {
     /// `other`.
     ///
     /// Each result fiber is strictly ascending without duplicates. A key
-    /// with no reachable `c` is absent. `other` is any [`SetFibers`] over
-    /// `V`, of either frozen set-multimap family.
+    /// with no reachable `c` is absent. `other` is any [`MultimapSliceRef`]
+    /// over `V`: a multimap of any family in this module. A fiber of `other`
+    /// that is unordered or holds duplicates (a sequence fiber) is read as
+    /// its set of values.
     ///
     /// ```
     /// # extern crate frost_stored as frost;
@@ -577,7 +620,7 @@ impl<K: Ord, V> FrozenOrderedSetMultimap<K, V> {
     pub fn compose<M>(&self, other: &M) -> FrozenOrderedSetMultimap<K, M::Value>
     where
         K: Clone,
-        M: SetFibers<V> + ?Sized,
+        M: MultimapSliceRef<V> + ?Sized,
         M::Value: Ord + Clone,
     {
         // The kept keys are a subsequence of `self`'s, so still ascending.
@@ -589,17 +632,6 @@ impl<K: Ord, V> FrozenOrderedSetMultimap<K, V> {
     #[must_use]
     pub fn thaw(self) -> MutableOrderedSetMultimap<K, V> {
         MutableOrderedSetMultimap(self.0.thaw())
-    }
-}
-
-impl<K, V, Q> SetFibers<Q> for FrozenOrderedSetMultimap<K, V>
-where
-    K: Ord + Borrow<Q>,
-    Q: Ord + ?Sized,
-{
-    type Value = V;
-    fn set_fiber(&self, key: &Q) -> &[V] {
-        self.get_values(key)
     }
 }
 

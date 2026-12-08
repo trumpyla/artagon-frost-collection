@@ -18,6 +18,8 @@ pub mod adapters;
 pub mod backend;
 mod backends;
 pub mod bimap;
+#[cfg(feature = "domain")]
+mod domain_impls;
 mod frozen;
 pub mod iter;
 pub mod plan;

@@ -7,7 +7,9 @@ use super::FrozenOrderedMap;
 use super::range::{OrderedBounds, by_bounds};
 use crate::family::DuplicateKey;
 use crate::iter::wrap_iter;
-use crate::read::{Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries};
+use crate::read::{
+    BatchValueRef, Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries, ValueRef,
+};
 use crate::write::{MapInsert, MapRemove};
 use crate::{Compact, FreezeWith};
 
@@ -577,6 +579,24 @@ impl<K: Borrow<Q> + Ord, V, Q: Ord + ?Sized> LookupRef<Q> for MutableOrderedMap<
     fn get_key_value(&self, query: &Q) -> Option<(&K, &V)> {
         self.m.get_key_value(query)
     }
+}
+impl<K, V, Q> ValueRef<Q> for MutableOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, Q> BatchValueRef<Q> for MutableOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
 }
 impl<K, V> Entries for MutableOrderedMap<K, V> {
     type Iter<'a>

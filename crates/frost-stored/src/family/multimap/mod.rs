@@ -23,7 +23,13 @@
 //! an offset per key into a single value slice.
 //!
 //! A frozen set multimap is a finite relation. Its `compose` method is the
-//! Boolean relational join with another relation given as [`SetFibers`].
+//! Boolean relational join with another relation given as a
+//! [`MultimapSliceRef`].
+//!
+//! The eight types implement [`MultimapSliceRef`] and
+//! [`BatchMultimapSliceRef`](crate::read::BatchMultimapSliceRef) for every
+//! borrowed form of their key that their own lookup accepts. A batch call
+//! checks the two slice lengths before it reads a key or writes a slot.
 
 #[cfg(feature = "std")]
 mod hash;
@@ -32,6 +38,8 @@ mod ordered;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
+
+use crate::read::MultimapSliceRef;
 
 #[cfg(feature = "std")]
 pub use hash::{
@@ -42,23 +50,6 @@ pub use ordered::{
     FrozenOrderedMultimap, FrozenOrderedSetMultimap, MutableOrderedFibers, MutableOrderedMultimap,
     MutableOrderedSetMultimap, OrderedFibers,
 };
-
-/// Borrowed lookup of a set fiber: the right operand of `compose`.
-///
-/// Both frozen set multimaps implement it for every borrowed form of their
-/// key that their own lookup accepts.
-///
-/// An implementation returns the values related to `key` as a strictly
-/// ascending slice without duplicates, and an empty slice for an absent key.
-/// `compose` sorts and deduplicates what it reads, so an implementation that
-/// breaks this rule costs time but cannot produce an invalid result.
-pub trait SetFibers<Q: ?Sized> {
-    /// Value type of the fibers.
-    type Value;
-
-    /// The fiber of `key`; empty when `key` is absent.
-    fn set_fiber(&self, key: &Q) -> &[Self::Value];
-}
 
 /// Compressed-sparse-row fibers: fiber `i` is
 /// `values[offsets[i]..offsets[i + 1]]`.
@@ -212,6 +203,10 @@ pub(crate) fn sort_dedup_tail<V: Ord>(values: &mut Vec<V>, start: usize) {
 /// Returns the keys with a nonempty image, in the order of `groups`, and
 /// their strictly ascending deduplicated fibers. Of several equivalent `c`
 /// values, the result clones the first in `(b, c)` traversal order.
+///
+/// `other` may return a fiber in any order and with duplicates (a sequence
+/// multimap does): the image is sorted and deduplicated here, so the result
+/// is the join of the two supports.
 pub(crate) fn compose_groups<'a, A, B, M>(
     groups: impl Iterator<Item = (&'a A, &'a [B])>,
     other: &'a M,
@@ -219,7 +214,7 @@ pub(crate) fn compose_groups<'a, A, B, M>(
 where
     A: Clone + 'a,
     B: 'a,
-    M: SetFibers<B> + ?Sized,
+    M: MultimapSliceRef<B> + ?Sized,
     M::Value: Ord + Clone + 'a,
 {
     let mut keys = Vec::new();
@@ -228,7 +223,7 @@ where
     for (key, fiber) in groups {
         image.clear();
         for middle in fiber {
-            image.extend(other.set_fiber(middle));
+            image.extend(other.get_values(middle));
         }
         if image.is_empty() {
             continue;

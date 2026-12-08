@@ -13,8 +13,8 @@ use crate::Rejected;
 use crate::family::DuplicateKey;
 use crate::iter::{Keys, Values, wrap_iter};
 use crate::read::{
-    ElementType, Elements, Entries, Len, LookupRef, MapTypes, OrderedElements, OrderedEntries,
-    RangeElements, RangeEntries, SetContains, SetGet,
+    BatchContains, BatchValueRef, ElementType, Elements, Entries, Len, LookupRef, MapTypes,
+    OrderedElements, OrderedEntries, RangeElements, RangeEntries, SetContains, SetGet, ValueRef,
 };
 use frost_core::__private::{rejected, set_ops};
 pub use frost_core::plan::NotSortedUnique;
@@ -409,6 +409,24 @@ where
         Self::get_key_value(self, query)
     }
 }
+impl<K, V, Q> ValueRef<Q> for FrozenOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        <Self as LookupRef<Q>>::get(self, query)
+    }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<K, V, Q> BatchValueRef<Q> for FrozenOrderedMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+}
 impl<K, V> Entries for FrozenOrderedMap<K, V> {
     type Iter<'a>
         = SortedIter<'a, K, V>
@@ -791,6 +809,14 @@ where
     fn contains(&self, query: &Q) -> bool {
         Self::contains(self, query)
     }
+}
+/// The provided batch methods: one length check, then one lookup per query,
+/// in caller order.
+impl<T, Q> BatchContains<Q> for FrozenOrderedSet<T>
+where
+    T: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
 }
 impl<T, Q> SetGet<Q> for FrozenOrderedSet<T>
 where
