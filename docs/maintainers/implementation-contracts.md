@@ -132,26 +132,38 @@ An empty search or graph result alone never proves a symbol is unused.
   old-version tests, partial-iterator tests, and both atomic/non-atomic embedded
   builds. FrozenIntSet::new allocates its shared header. Reference counts and
   final-owner release are observable costs, not free operations.
-- Shared ranked storage (`crates/frost-integer/src/integer/storage/{rank.rs,ranked_plan.rs}`,
-  `policy.rs`, Phase `E3` Wave `E3.1`) provides `RankIndex`, `IntRankedKeys`,
-  `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedPrice`,
-  `IntRankedPrices`, and `IntRankedLedger` with zero rank bytes added to
-  `FrozenIntSet`. `RankIndex` supports `SortedZeroCost` (0 rank bytes, binary
-  search), `DenseSuperblocks` (exclusive prefix counts every 512 bits / 8 `u64`
-  words in boxed `u32` or `usize`), and `ChunkedDirectory` (`Box<[u64]>` chunk
-  base ranks plus `[u16; 128]` bitmap prefixes, array binary search, and full
-  chunk arithmetic). Roaring is excluded from ranked layouts. The word-only
-  batch kernel `rank_block` uses a fixed `[usize; 64]` stack block (`RANK_BATCH
-  = 64`) with `RANK_MISS = usize::MAX` and zero heap allocations. Candidate
-  pricing and five-stage live-byte staging preflight (`IntRankedLedger`) use
-  checked `u128` arithmetic and `Layout::array` checks against `isize::MAX`
-  before moving payloads; empty eligibility sets return
-  `IntSetError::BudgetExceeded` and aggregate staging overflow returns
-  `IntSetError::StagingOverflow`. `IntRankedPolicy::auto()` crossover constants
-  remain provisional (`[spike-required]`) until dual-host native `aarch64` and
-  `x86_64` `T33` calibration measurements land. Isolated proof package
-  `crates/frost-integer/verification/kani/` (`frost-integer-kani`) is wired
-  into `make kani` and `make bounded` outside normal workspace edges; grade
+- Shared ranked storage and encoded ranked families
+  (`crates/frost-integer/src/integer/storage/{rank.rs,ranked_plan.rs}`,
+  `policy.rs`, `map.rs`, `bag.rs`, `multimap.rs`, `bimap.rs`, `profile.rs`,
+  Phase `E3`) provide `RankIndex`, `IntRankedKeys` (including crate-internal
+  `try_merge_entries` for single-pass key validation, folding, and omission
+  with zero-drop recovery), `IntRankedPolicy`, `IntRankedLayout`,
+  `IntRankRepr`, `IntRankedPrice`, `IntRankedPrices`, `IntRankedLedger`,
+  `FrozenIntMap`, `FrozenIntBag` (`IntBagBuildError::{Count(BagCountOverflow),
+  Keys(IntSetError)}` on general fallible builders; `IntBagCountRepr` biased
+  count column; borrowed ops returning Tier 1 `BagCountOverflow`),
+  `FrozenIntMultimap`, `FrozenIntSetMultimap` (with `compose`), and
+  `EncodedBimapSide` — with zero rank bytes added to `FrozenIntSet`. `RankIndex`
+  supports `SortedZeroCost` (0 rank bytes, binary search), `DenseSuperblocks`
+  (exclusive prefix counts every 512 bits / 8 `u64` words in boxed `u32` or
+  `usize`), and `ChunkedDirectory` (`Box<[u64]>` chunk base ranks plus
+  `[u16; 128]` bitmap prefixes, array binary search, and full chunk
+  arithmetic). Roaring is excluded from ranked layouts. The word-only batch
+  kernel `rank_block` uses a fixed `[usize; 64]` stack block (`RANK_BATCH = 64`)
+  with `RANK_MISS = usize::MAX` and zero heap allocations. Candidate pricing
+  and five-stage live-byte staging preflight (`IntRankedLedger`) use checked
+  `u128` arithmetic and `Layout::array` checks against `isize::MAX` before
+  moving payloads; empty eligibility sets return `IntSetError::BudgetExceeded`
+  and aggregate staging overflow returns `IntSetError::StagingOverflow`.
+  `IntRankedPolicy::auto()` crossover constants remain provisional
+  (`[spike-required]`) until dual-host native `aarch64` and `x86_64` `T33`
+  calibration measurements land for the bench-only `PROBE-RANKED-01`
+  (`crates/frost-integer/benches/ranked_calibration.rs`) and `PROBE-PACKED-06`
+  (`crates/frost-interval/benches/packed_calibration.rs`) harnesses. The
+  isolated proof package `crates/frost-integer/verification/kani/`
+  (`frost-integer-kani`, wired into `make kani` and `make bounded`) and fuzz
+  target `crates/frost-integer/fuzz/fuzz_targets/encoded_ranked_families.rs`
+  (replayed in `make fuzz-check`) stay outside normal workspace edges; grade
   native tests and Kani proofs separately.
 
 ## Profile and region contracts
@@ -197,12 +209,14 @@ An empty search or graph result alone never proves a symbol is unused.
   cut queries (`stab`, `overlapping`, `contained_in`, `containing`) plus
   event-cut `depth()`.
 - Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
-  `FrozenIntervalTree`, and `CyclicSet` implement `SnapshotValue` (mutable
-  `IntervalSet`, `IntervalMap`, and `IntervalTree` do not). `ProductSet` requires
-  a `SnapshotValue` fiber. `ProductRegion` requires both components to implement
-  the marker. `Scoped` requires a snapshot inner value and a scope that is
-  both a `ScopeId` and a `SnapshotValue`. The built-in identity tags qualify;
-  a custom `Clone + Eq` scope does not.
+  `FrozenIntervalTree`, `CyclicSet`, `FrozenIntSet`, `IntRankedKeys`,
+  `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`,
+  and `EncodedBimapSide` (also `SnapshotBimapSide`) implement `SnapshotValue`
+  (mutable `IntervalSet`, `IntervalMap`, and `IntervalTree` do not).
+  `ProductSet` requires a `SnapshotValue` fiber. `ProductRegion` requires both
+  components to implement the marker. `Scoped` requires a snapshot inner value
+  and a scope that is both a `ScopeId` and a `SnapshotValue`. The built-in
+  identity tags qualify; a custom `Clone + Eq` scope does not.
   `BimapEngine` requires two audited snapshot sides. Normalize `RawIntervalMap`
   or freeze a mutable interval collection before publishing it.
   [Interval contracts](../../crates/frost-interval/docs/intervals.md)

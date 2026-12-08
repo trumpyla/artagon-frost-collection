@@ -5,24 +5,47 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
-- Added the Phase `E3` Wave `E3.1` shared ranked storage foundation under
-  `frost_integer::integer` (`storage/rank.rs`, `storage/ranked_plan.rs`,
-  `policy.rs`): private `RankIndex` (`SortedZeroCost`, `DenseSuperblocks` with
-  512-bit exclusive prefix superblocks, and `ChunkedDirectory` with `Box<[u64]>`
-  chunk base ranks and `[u16; 128]` bitmap prefixes; Roaring excluded),
-  zero-allocation `[usize; 64]` stack batch kernel `rank_block`
-  (`RANK_MISS = usize::MAX`), `IntRankedKeys`, `IntRankedLayout`, `IntRankRepr`,
-  `IntRankedPolicy`, `IntRankedPrice`, `IntRankedPrices`, five-stage checked
-  `u128` + `Layout::array` staging ledger `IntRankedLedger`, and
-  `IntSetError::{BudgetExceeded, StagingOverflow}` — with zero rank bytes added
-  to `FrozenIntSet`. `IntRankedPolicy::auto()` crossover constants remain
-  provisional (`[spike-required]`) pending dual-host native `aarch64` +
-  `x86_64` `T33` calibration. Added `tests/ranked_storage.rs`
-  (`T-RANKED_STORAGE-001`..`020`) and the isolated `verification/kani/`
-  (`frost-integer-kani`) proof package. Concrete encoded ranked collection
-  families (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
-  `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade re-exports are planned
-  for Wave `E3.2`.
+- Added Phase `E3` shared ranked key storage, five frozen encoded collection
+  families, `Encoded` profile projections, calibration benchmark, Kani proofs,
+  and fuzz target under `frost_integer::integer` (re-exported at
+  `frost::integer` and `frost::profile::Encoded`):
+  - Shared ranked storage (`storage/rank.rs`, `storage/ranked_plan.rs`,
+    `policy.rs`, `set.rs`): private `RankIndex` (`SortedZeroCost`,
+    `DenseSuperblocks` with 512-bit exclusive prefix superblocks, and
+    `ChunkedDirectory` with `Box<[u64]>` chunk base ranks and `[u16; 128]`
+    bitmap prefixes; Roaring excluded), zero-allocation `[usize; 64]` stack
+    batch kernel `rank_block` (`RANK_MISS = usize::MAX`), `IntRankedKeys`
+    (with crate-internal `try_merge_entries` for single-pass key validation,
+    folding, and omission), `IntRankedLayout`, `IntRankRepr`, `IntRankedPolicy`,
+    `IntRankedPrice`, `IntRankedPrices`, five-stage checked `u128` +
+    `Layout::array` staging ledger `IntRankedLedger`, and
+    `IntSetError::{BudgetExceeded, StagingOverflow}` — with zero rank bytes
+    added to `FrozenIntSet`.
+  - Encoded ranked families (`map.rs`, `bag.rs`, `multimap.rs`, `bimap.rs`,
+    `profile.rs`): `FrozenIntMap<K, V>` (`IntMapIter`), `FrozenIntBag<K>`
+    (biased `IntBagCountRepr::{AllOne, U8, U16, U32, U64}`,
+    `IntBagBuildError::{Count(BagCountOverflow), Keys(IntSetError)}`, and five
+    borrowed bag operations returning Tier 1 `BagCountOverflow`),
+    `FrozenIntMultimap<K, V>`, `FrozenIntSetMultimap<K, V>` (`IntFibers`,
+    relational `compose`), `EncodedBimapSide<K>` (all implementing local
+    `SnapshotValue`, plus `SnapshotBimapSide` on `EncodedBimapSide`), and
+    frozen-only `MapProfile`, `BagProfile`, `MultimapProfile`, and
+    `BimapSideProfile` impls for `Encoded` plus `FrozenMapEngine` for
+    `FrozenIntMap`.
+  - Verification and benchmarks: added `tests/ranked_storage.rs`
+    (`T-RANKED_STORAGE-001`..`020`), `tests/ranked_map.rs`
+    (`T-RANKED_MAP-001`..`014`), `tests/ranked_bag.rs`
+    (`T-RANKED_BAG-001`..`018`), `tests/ranked_multimap.rs`
+    (`T-RANKED_MULTIMAP-001`..`017`), `tests/policy_mutants.rs`
+    (`T-POLICY_MUTANTS-001`..`003`), `src/integer/bimap.rs` tests
+    (`T-LIB-098`..`102`), `fuzz/fuzz_targets/encoded_ranked_families.rs` with
+    deterministic replay corpus (`T-ENCODED_RANKED_FAMILIES-001`), isolated
+    `verification/kani/` (`frost-integer-kani`, `T-LIB-081`..`097`), and
+    bench-only `benches/ranked_calibration.rs` (`PROBE-RANKED-01`,
+    `B-RANKED_CALIBRATION-001`, `1,357` inventory cases).
+    `IntRankedPolicy::auto()` crossover constants remain provisional
+    (`[spike-required]`) pending dual-host native `aarch64` + `x86_64` `T33`
+    calibration.
 - Unified `IntKey` as a blanket trait `pub trait IntKey: WordCodec<Word: IntWord> + Copy`
   over Tier 0 `frost-domain` (`T15`), keeping `usize`/`isize` mapped
   deterministically to `Word = u64` across target pointer widths, deleting all

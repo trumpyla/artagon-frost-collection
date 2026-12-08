@@ -466,9 +466,9 @@ this chapter has a Verus model.
 These items are not implemented. Do not treat them as source-backed.
 
 - Overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`, `EntryId`)
-  and the `ITREE-*` laws landed in `frost-interval` during Phase `E3` Wave
-  `E3.1` and are now specified in [interval-trees.md](interval-trees.md); facade
-  re-exports under `frost::interval` remain planned for Wave `E3.2`.
+  and the `ITREE-*` laws landed in `frost-interval` and at facade
+  `frost::interval` during Phase `E3` and are specified in
+  [interval-trees.md](interval-trees.md).
 - The `Clone`-free combinator clause of [IMAP-OWN].
 - Longest-prefix-match tables that compile to interval maps
   (`LPM-INTERVAL-PARITY`) belong to Phase `E5`.

@@ -13,21 +13,22 @@ Changes to this package.
 
 ### Added
 
-- Overlapping interval trees (Phase `E3` Wave `E3.1`,
+- Overlapping interval trees (Phase `E3`,
   `crates/frost-interval/src/overlap_tree.rs` and `overlap_tree/{index,mutable}.rs`,
-  re-exported at `frost_interval::*`; facade `frost::interval` re-exports
-  planned for Wave `E3.2`): `FrozenIntervalTree<V, T>`, `IntervalTree<V, T>`,
-  `EntryId(NonZeroU64)`, `TreeLimits`, `TreeError`, `TreeRejection`,
-  `TreeEntryRef`, and `TreeMatches`. Provides zero-allocation stack-cursor
-  canonical-cut queries (`stab`, `overlapping`, `contained_in`, `containing`,
-  with `overlapping(empty) = empty`, `contained_in(empty) = empty`,
+  re-exported at `frost_interval::*` and facade `frost::interval::*`):
+  `FrozenIntervalTree<V, T>`, `IntervalTree<V, T>`, `EntryId(NonZeroU64)`,
+  `TreeLimits`, `TreeError`, `TreeRejection`, `TreeEntryRef`, and
+  `TreeMatches`. Provides zero-allocation stack-cursor canonical-cut queries
+  (`stab`, `overlapping`, `contained_in`, `containing`, with
+  `overlapping(empty) = empty`, `contained_in(empty) = empty`,
   `containing(empty) = all`), event-cut `depth()` sweep grouping tied cuts and
   omitting zero-depth gaps, monotone `EntryId` high-water preservation across
-  `freeze`/`thaw` including empty trees, two-phase deferred-`Drop` mutation and
-  move-only capacity recovery, and `SnapshotValue` admission for
-  `FrozenIntervalTree` (excluding mutable `IntervalTree` and keeping
-  `Intervals` strictly disjoint). Verified by `tests/overlap_tree.rs`
-  (`T-OVERLAP_TREE-001`..`012`) and specified in
+  `freeze`/`thaw` including empty trees, two-phase deferred-`Drop` mutation
+  (`try_insert`/`remove`/`remove_entry`) and move-only capacity recovery, and
+  `SnapshotValue` admission for `FrozenIntervalTree` (excluding mutable
+  `IntervalTree` and keeping `Intervals` strictly disjoint). Verified by
+  `tests/overlap_tree.rs` (`T-OVERLAP_TREE-001`..`012`), facade
+  `interval_zero_alloc.rs`, and specified in
   `docs/design/algebra/interval-trees.md`.
 - Added the `PROBE-PACKED-06` bench-only calibration harness
   `benches/packed_calibration.rs` (`B-PACKED_CALIBRATION-001`), awaiting

@@ -181,11 +181,15 @@ Evidence: `T-MULTIMAP_OPS-001` to `T-MULTIMAP_OPS-019` in
 independent join on every pair of small relations (`T-MULTIMAP_OPS-005`) and
 checked for associativity and identities (`T-MULTIMAP_OPS-002`).
 
+Encoded CSR multimaps (`FrozenIntMultimap<K, V>`, `FrozenIntSetMultimap<K, V>`,
+and `IntFibers`) landed in Phase `E3` (`crates/frost-integer/src/integer/multimap.rs`,
+re-exported at `frost::integer` and selected by `MultimapProfile<K> for Encoded`,
+verified by `T-RANKED_MULTIMAP-001`..`017`). They share `IntRankedKeys` and
+`RankIndex`, implement `MultimapSliceRef<K>`, `BatchMultimapSliceRef<K>`,
+`SnapshotValue`, and `FrozenIntSetMultimap::compose` over any
+`MultimapSliceRef` right operand, and return non-`Clone` inputs intact on
+codec or budget rejection.
+
 Not implemented: pointwise fiber union, intersection, difference and XOR as
-multimap methods; the reverse relation; bag fibers; and Wave `E3.2` `Encoded`
-multimaps (`FrozenIntMultimap<K, V>` and `FrozenIntSetMultimap<K, V>`). The
-shared ranked storage foundation that those encoded CSR multimaps will use
-(`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`) landed in
-`frost-integer` during Phase `E3` Wave `E3.1`, while the concrete encoded
-multimap types and `MultimapProfile<K>` impl for `Encoded` remain Wave `E3.2`
-work.
+multimap methods; the reverse relation; and bag fibers (`BagMultiMap` /
+`BAGREL-COMP` deferred).

@@ -466,7 +466,9 @@ Each package that owns benchmark targets keeps its own
 [facade](crates/frost-collections/verification/metadata/bench-inventory.json):
 2 targets, 152 cases;
 [integer](crates/frost-integer/verification/metadata/bench-inventory.json):
-2 targets, 617 cases;
+3 targets, 1,974 cases;
+[interval](crates/frost-interval/verification/metadata/bench-inventory.json):
+1 target, 751 cases;
 [concurrent](crates/frost-concurrent/verification/metadata/bench-inventory.json):
 1 target, 16 cases; there is no root `bench-inventory.json`). Each file maps
 its package's benchmark targets to every exact case name that
@@ -505,35 +507,42 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Phase E2 catalog reports 676 discovered test and proof declarations,
-  703 case records (106 curated and 597 scaffolded), and 17 contracts.
-  Cases by owner appear below. Three contracts lack a curated case:
-  `C-INTERVAL-REGION-ALGEBRA`, `C-STORED-BIMAP`, and `C-VERIFICATION-TRACKERS`.
-  Curating legacy records is part of `frost-wou.6`.
+  The Phase E3 catalog (`3a535035`) reports 803 discovered test and proof
+  declarations, 9 discovered benchmark targets, 833 case records (106 curated
+  and 727 scaffolded), and 19 contracts (up from the historical Phase E2
+  baseline of 676 discovered declarations, 703 case records [106 curated, 597
+  scaffolded], and 17 contracts). Cases by owner appear below. Five contracts
+  lack a curated case on `3a535035`: `C-FREEZE-PLAN-DIAGNOSTICS`,
+  `C-INTERVAL-REGION-ALGEBRA`, `C-OVERLAPPING-INTERVAL-TREE`, `C-STORED-BIMAP`,
+  and `C-VERIFICATION-TRACKERS`. Curating legacy records is part of
+  `frost-wou.6`.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
   | `frost-adapters` | 46 | 0 | 46 | 0 |
   | `frost-buf` | 11 | 0 | 11 | 0 |
-  | `frost-collections` | 58 | 0 | 58 | 0 |
+  | `frost-collections` | 63 | 0 | 63 | 0 |
   | `frost-concurrent` | 25 | 1 | 24 | 1 |
-  | `frost-core` | 70 | 58 | 12 | 1 |
-  | `frost-domain` | 33 | 0 | 33 | 0 |
-  | `frost-integer` | 85 | 6 | 79 | 2 |
-  | `frost-interval` | 104 | 16 | 88 | 3 |
+  | `frost-core` | 76 | 58 | 18 | 2 |
+  | `frost-domain` | 37 | 0 | 37 | 0 |
+  | `frost-integer` | 187 | 6 | 181 | 2 |
+  | `frost-interval` | 117 | 16 | 101 | 4 |
   | `frost-stored` | 251 | 25 | 226 | 8 |
   | `frost-test-support` | 4 | 0 | 4 | 2 |
   | Root tooling | 16 | 0 | 16 | 0 |
 
-  The catalog registers 11 isolated Cargo harnesses: the catalog tool, four
-  Kani harnesses, one Loom model package, two fuzz workspaces
-  (`frost-fuzz`, `frost-interval-fuzz`), and three facade consumers
+  The catalog registers 12 isolated Cargo harnesses: the catalog tool
+  (`frost-catalog`), five Kani harnesses (`frost-adapters-kani`,
+  `frost-buf-kani`, `frost-domain-kani`, `frost-integer-kani`,
+  `frost-stored-kani`), one Loom model package (`frost-loom`), two fuzz
+  workspaces (`frost-fuzz`, `frost-interval-fuzz`), and three facade consumers
   (`frost-domain-downstream`, `frost-int-downstream`,
   `frost-profile-downstream`). The Verus specifications are outside this Cargo
-  harness count. Seven benchmark targets register 922 names across four
+  harness count. Nine benchmark targets register 3,030 names across five
   inventories (`frost-stored` 2/137, `frost-collections` 2/152,
-  `frost-integer` 2/617, `frost-concurrent` 1/16). Every benchmark inventory
-  entry is `unreviewed`.
+  `frost-integer` 3/1,974, `frost-interval` 1/751, `frost-concurrent` 1/16;
+  up from the historical Phase E2 baseline of 7 targets / 922 names across 4
+  inventories). Every benchmark inventory entry is `unreviewed`.
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.

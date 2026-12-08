@@ -22,11 +22,13 @@ Status labels in this chapter:
 
 - **Source-backed**: the behavior is in `crates/frost-interval/src/overlap_tree.rs`
   and its submodules `overlap_tree/index.rs` and `overlap_tree/mutable.rs`,
-  re-exported at `frost_interval::*`, and asserted by catalogued tests in
-  `crates/frost-interval/verification/metadata/catalog.json`.
-- **Planned (`E3.2`) / Proposed**: wiring or extensions not yet landed at the
-  baseline commit (including facade re-exports at `frost::interval::*` and any
-  future distance or profile-marker contract). Section 8 lists them explicitly.
+  re-exported at `frost_interval::*` and through the facade at
+  `frost::interval::*`, and asserted by catalogued tests in
+  `crates/frost-interval/verification/metadata/catalog.json` and
+  `crates/frost-collections/verification/metadata/catalog.json`.
+- **Deferred / Proposed**: future extensions not part of Phase `E3` (nearest-neighbor
+  distance queries, optional tree profile marker, containment comparison
+  ceiling). Section 8 lists them explicitly.
 
 ## 1. Carrier, identifiers and observations
 
@@ -58,16 +60,16 @@ entry addressed by its `EntryId`.
 
 ### 1.2 Limits, errors and observations
 
-`TreeLimits` caps `max_records: usize`, `max_nodes: usize`, `max_offsets: usize`
-(each defaulting to `u32::MAX as usize - 1`), and `max_id: NonZeroU64`
+`TreeLimits` caps `max_records: u32`, `max_nodes: u32`, `max_offsets: u32`
+(each defaulting to `u32::MAX - 1`), and `max_id: NonZeroU64`
 (defaulting to `NonZeroU64::MAX`). Fallible construction, insertion, freeze, and
 thaw return `TreeRejection<I> = Rejected<I, TreeError>`, where `#[non_exhaustive]`
-`TreeError` distinguishes:
+`TreeError` distinguishes five unit variants:
 
-- `RecordLimit { count, limit }`
-- `NodeLimit { count, limit }`
-- `OffsetLimit { count, limit }`
-- `IdExhausted { limit }`
+- `RecordLimit`
+- `NodeLimit`
+- `OffsetLimit`
+- `IdExhausted`
 - `Allocation`
 
 Observations of `FrozenIntervalTree<V, T>`:
@@ -87,9 +89,9 @@ Observations of mutable `IntervalTree<V, T>`:
 - `len() -> usize`, `is_empty() -> bool`
 - `get(EntryId) -> Option<TreeEntryRef<'_, V, T>>`
 - `entries()` in ascending `EntryId` order
-- `overlaps(&Interval<V>) -> Vec<TreeEntryRef<'_, V, T>>`
+- `overlaps(&Interval<V>) -> bool`
 
-`TreeEntryRef<'a, V, T>` borrows `{ id: EntryId, interval: Interval<V>, value: &'a T }`.
+`TreeEntryRef<'a, V, T>` borrows `{ id: EntryId, interval: &'a Interval<V>, value: &'a T }`.
 
 ## 2. Multiset identity and mutation laws
 
@@ -104,10 +106,11 @@ of nonempty intervals and payloads:
 2. **Duplicate spans remain distinct records.** Inserting two nonempty entries
    with equal intervals produces two distinct `EntryId` handles; both remain
    present and observable.
-3. **Point removal is identity-addressed.** `remove(id)` and `remove_entry(id)`
-   remove only the record keyed by `id` (returning `None` for an absent or
-   previously removed `EntryId`) and leave every other record, including records
-   with identical intervals, untouched.
+3. **Point removal is identity-addressed.** `remove(id) -> Result<bool, TreeError>`
+   and `remove_entry(id) -> Result<Option<(Interval<V>, T)>, TreeError>` remove
+   only the record keyed by `id` (returning `Ok(false)` / `Ok(None)` for an
+   absent or previously removed `EntryId`) and leave every other record,
+   including records with identical intervals, untouched.
 4. **No payload equality or coalescing.** Adjacent or overlapping intervals with
    equal payloads never merge, and `T` requires neither `Eq` nor `Clone`.
 
@@ -188,7 +191,7 @@ overlapping interval trees:
    later insert after thaw.
 3. **Exhaustion boundary:** When `next` exceeds `limits.max_id` (or wraps past
    `NonZeroU64::MAX`), `try_insert` and `try_from_entries_with_limits` fail with
-   `TreeError::IdExhausted { limit }` and return the input intact.
+   `TreeError::IdExhausted` and return the input intact.
 
 ## 6. Two-phase mutation and ownership recovery
 
@@ -205,13 +208,16 @@ overlapping interval trees:
    `IntervalTree::freeze`, and `FrozenIntervalTree::thaw` validate limits and
    reserve storage before mutating structure or moving payloads. On rejection,
    the original entry or tree is returned intact with zero premature drops.
-3. **Panic safety (two-phase commit and deferred `Drop`):** Mutable insert and
-   remove evaluate all key comparisons and reserve all arena/directory space in
-   a planning phase before mutating AVL links, subtree maxima, counts, or the
-   sorted sparse `(EntryId, slot)` directory. An unwind during planning leaves
-   the tree and its `next` high-water mark unchanged. Displaced payloads drop
-   only after the commit completes, so an unwind in `T::drop` leaves the
-   committed tree, arena links, and sparse ID directory internally valid.
+3. **Panic safety (two-phase commit and deferred `Drop`):** Mutable
+   `try_insert`, `remove`, and `remove_entry` evaluate all key comparisons and
+   reserve all arena/directory space in a planning phase before mutating AVL
+   links, subtree maxima, counts, or the sorted sparse `(EntryId, slot)`
+   directory. An unwind during planning leaves the tree and its `next`
+   high-water mark unchanged. Displaced payloads drop only after the commit
+   completes, so an unwind in `T::drop` leaves the committed tree, arena links,
+   and sparse ID directory internally valid. Panics during by-value transitions
+   (`freeze`, `thaw`, `try_from_entries_with_limits`) consume their input safely
+   with zero double-drops or leaks.
 
 ## 7. Snapshot admission and profile boundary
 
@@ -231,7 +237,7 @@ profile boundaries separate from disjoint interval sets and maps:
 
 ## 8. Source bindings and deferred scope
 
-Source-backed implementation (Stage `E3-INT-1`, `frost-interval`):
+Source-backed implementation (Phase `E3`, `frost-interval` and facade `frost::interval`):
 
 - [`crates/frost-interval/src/overlap_tree.rs`](../../../crates/frost-interval/src/overlap_tree.rs):
   `EntryId`, `TreeLimits`, `TreeError`, `TreeRejection`, `TreeEntryRef`,
@@ -242,18 +248,17 @@ Source-backed implementation (Stage `E3-INT-1`, `frost-interval`):
 - `crates/frost-interval/src/overlap_tree/mutable.rs`: owning augmented AVL
   arena, sorted sparse `(EntryId, slot)` directory, two-phase insert/remove,
   `freeze`/`thaw`.
+- Facade re-exports (`crates/frost-collections/src/lib.rs`): all eight items
+  re-exported at `frost::interval::*` under `interval`, covered by facade
+  zero-allocation tests (`interval_zero_alloc.rs`) and `profile-downstream`
+  compile-fail controls.
 - Crate reference guide: [`crates/frost-interval/docs/intervals.md`](../../../crates/frost-interval/docs/intervals.md).
 
-Planned or proposed (not yet landed at this baseline):
+Deferred / proposed (outside Phase `E3`):
 
-- **Wave `E3.2` facade wiring:** Re-exporting `FrozenIntervalTree`,
-  `IntervalTree`, `EntryId`, `TreeLimits`, `TreeError`, `TreeRejection`,
-  `TreeEntryRef`, and `TreeMatches` through `frost::interval` in
-  `crates/frost-collections/src/lib.rs`, plus facade-level zero-allocation and
-  `profile-downstream` compile-fail controls.
 - **Nearest-neighbor / distance queries:** Preceding/following nearest-interval
   queries over `AffineDomain::point_delta` (distinct from `cut_measure`) remain
-  proposed until unbounded-endpoint, unrepresentable-delta, and unattained dense
+  deferred until unbounded-endpoint, unrepresentable-delta, and unattained dense
   endpoint rules are pinned by a spec disposition.
 - **Optional tree profile marker:** Any future `IntervalTrees` profile marker
   requires a separate spec and ADR defining its trait contract without altering

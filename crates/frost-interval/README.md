@@ -26,14 +26,13 @@ exports through the facade's `interval` feature.
   `bounded_domain!` macros.
 - Disjoint collections: `FrozenIntervalSet`, `IntervalSet`,
   `FrozenIntervalMap`, `RawIntervalMap`, and `IntervalMap`.
-- Overlapping interval trees (Phase `E3` Wave `E3.1`, re-exported at
-  `frost_interval::*`; facade `frost::interval` re-export planned for Wave
-  `E3.2`): `FrozenIntervalTree`, `IntervalTree`, `EntryId`, `TreeLimits`,
-  `TreeError`, `TreeRejection`, `TreeEntryRef`, and `TreeMatches` (canonical
-  cut queries `stab`, `overlapping`, `contained_in`, `containing`, event-cut
-  `depth()`, two-phase deferred-`Drop` mutation, monotone `EntryId` high-water
-  preservation across freeze/thaw, and `SnapshotValue` for
-  `FrozenIntervalTree`).
+- Overlapping interval trees (Phase `E3`, re-exported at `frost_interval::*`
+  and facade `frost::interval::*`): `FrozenIntervalTree`, `IntervalTree`,
+  `EntryId`, `TreeLimits`, `TreeError`, `TreeRejection`, `TreeEntryRef`, and
+  `TreeMatches` (canonical cut queries `stab`, `overlapping`, `contained_in`,
+  `containing`, event-cut `depth()`, two-phase deferred-`Drop` mutation,
+  monotone `EntryId` high-water preservation across freeze/thaw, and
+  `SnapshotValue` for `FrozenIntervalTree`).
 - Regions: `CyclicSet` and `CyclicIntervalExt`, interval-indexed `ProductSet`
   and `ProductFiber`, and `Universe` with checked `ScopedIntervalExt`.
 - Integer bridge: `from_int_set`, `try_to_int_set`, `IntBridgePolicy`,

@@ -2,7 +2,7 @@
   "schema": "frost-formal-algebra-catalog/v1",
   "repository_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
   "status": "partial",
-  "status_note": "Mixed since the Phase E2 and Phase E3 Wave E3.1 alignments of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
+  "status_note": "Mixed since the Phase E2 and Phase E3 alignments of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
   "production_api_changed": false,
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
@@ -45,11 +45,11 @@
         "IntRankRepr",
         "IntRankedPrice",
         "IntRankedPrices",
-        "IntRankedLedger"
-      ],
-      "proposed": [
+        "IntRankedLedger",
         "FrozenIntMap",
         "FrozenIntBag",
+        "IntBagBuildError",
+        "IntBagCountRepr",
         "FrozenIntMultimap",
         "FrozenIntSetMultimap",
         "EncodedBimapSide"
@@ -67,7 +67,8 @@
         "MutableOrderedMap",
         "FrozenOrderedMap",
         "MutableHashMap",
-        "FrozenHashMap"
+        "FrozenHashMap",
+        "FrozenIntMap"
       ],
       "proposed": [
         "MapView"
@@ -105,7 +106,10 @@
         "MutableOrderedBag",
         "FrozenHashBag",
         "MutableHashBag",
-        "BagCountOverflow"
+        "FrozenIntBag",
+        "BagCountOverflow",
+        "IntBagBuildError",
+        "IntBagCountRepr"
       ],
       "selected_aliases": [
         "FrozenBag",
@@ -113,9 +117,6 @@
       ],
       "candidate": [
         "BagView"
-      ],
-      "proposed": [
-        "FrozenIntBag"
       ]
     },
     {
@@ -131,6 +132,8 @@
         "MutableHashMultimap",
         "FrozenHashSetMultimap",
         "MutableHashSetMultimap",
+        "FrozenIntMultimap",
+        "FrozenIntSetMultimap",
         "MultimapSliceRef"
       ],
       "selected_aliases": [
@@ -157,15 +160,13 @@
         "BimapEngine",
         "OrderedBimapSide",
         "HashedBimapSide",
+        "EncodedBimapSide",
         "MutableOrderedBimap",
         "MutableHashBimap",
         "BimapThaw",
         "BimapError",
         "SidePlanCause",
         "SidePlanError"
-      ],
-      "proposed": [
-        "EncodedBimapSide"
       ],
       "selected_aliases": [
         "FrozenBimap"
@@ -270,10 +271,9 @@
         "BagProfile",
         "MultimapProfile",
         "BimapSideProfile",
-        "SeqProfile"
-      ],
-      "proposed": [
-        "Encoded profiles for maps, bags, multimaps and bimap sides"
+        "SeqProfile",
+        "FrozenSetEngine",
+        "FrozenMapEngine"
       ]
     },
     {
@@ -745,17 +745,23 @@
       "id": "BAG-WIDTH-OVERFLOW",
       "document": "docs/design/algebra/bags.md",
       "name": "Checked count width",
-      "statement": "With u64 multiplicities and total, an operation returns BagCountOverflow exactly when a result multiplicity or the result total exceeds the width, in every build profile; it never wraps or saturates",
-      "evidence": "Rust tests: per-key and aggregate overflow refusal; five operations against a count oracle on every pair over a small universe",
+      "statement": "With u64 multiplicities and total, an operation returns BagCountOverflow (or IntBagBuildError::Count(BagCountOverflow) on Encoded builders) exactly when a result multiplicity or the result total exceeds the width, in every build profile; it never wraps or saturates",
+      "evidence": "Rust tests: per-key and aggregate overflow refusal; biased count-column transitions; five operations against a count oracle across Stored, Hashed, and Encoded",
       "cases": [
         "T-BAG_OPS-006",
         "T-BAG_OPS-007",
         "T-BAG_OPS-008",
         "T-BAG_OPS-009",
-        "T-BAG_OPS-010"
+        "T-BAG_OPS-010",
+        "T-RANKED_BAG-006",
+        "T-RANKED_BAG-007",
+        "T-RANKED_BAG-014",
+        "T-RANKED_BAG-015",
+        "T-RANKED_BAG-016"
       ],
       "case_catalogs": [
-        "crates/frost-stored/verification/metadata/catalog.json"
+        "crates/frost-stored/verification/metadata/catalog.json",
+        "crates/frost-integer/verification/metadata/catalog.json"
       ]
     },
     {
@@ -763,7 +769,7 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Rejected-input recovery",
       "statement": "A consuming operation that returns an ordinary error returns its input intact, with no element cloned or dropped, and leaves a mutated receiver denoting its prior value",
-      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts; returned errors only, not panics or allocation aborts",
+      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts across stored, encoded ranked, and overlapping interval-tree families; returned errors only, not panics or allocation aborts",
       "cases": [
         "T-BAG_OPS-012",
         "T-BAG_OPS-014",
@@ -774,11 +780,25 @@
         "T-BIMAP_CONFORMANCE-005",
         "T-BIMAP_CONFORMANCE-007",
         "T-DISJOINT-004",
-        "T-REGION_OPS-009"
+        "T-REGION_OPS-009",
+        "T-OVERLAP_TREE-006",
+        "T-OVERLAP_TREE-011",
+        "T-RANKED_STORAGE-004",
+        "T-RANKED_STORAGE-008",
+        "T-RANKED_MAP-003",
+        "T-RANKED_MAP-005",
+        "T-RANKED_BAG-002",
+        "T-RANKED_BAG-005",
+        "T-RANKED_BAG-007",
+        "T-RANKED_MULTIMAP-003",
+        "T-RANKED_MULTIMAP-004",
+        "T-ENCODED_BIMAP_CONFORMANCE-002"
       ],
       "case_catalogs": [
         "crates/frost-stored/verification/metadata/catalog.json",
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-integer/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
       ]
     },
     {
@@ -786,7 +806,7 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Profile selection is fixed and additive",
       "statement": "A profile and a key type select one concrete engine; the reverse engine map returns the same profile; a feature adds markers and never changes what an existing profile selects; a missing mutable partner is a compile error",
-      "evidence": "Rust alias-resolution and partner-type tests; the additive-feature clause is a build gate over feature combinations, not a law test",
+      "evidence": "Rust alias-resolution, GAT map join, and 3x3 bimap partner-type tests; the additive-feature clause is a build gate over feature combinations, not a law test",
       "cases": [
         "T-PROFILE_GAT_JOIN-001",
         "T-PROFILE_GAT_JOIN-002",
@@ -798,7 +818,10 @@
         "T-PROFILE_GAT_JOIN-008",
         "T-PROFILE_GAT_JOIN-009",
         "T-BIMAP_CONFORMANCE-009",
-        "T-BIMAP_CONFORMANCE-010"
+        "T-BIMAP_CONFORMANCE-010",
+        "T-ENCODED_GAT_JOIN-001",
+        "T-ENCODED_GAT_JOIN-002",
+        "T-ENCODED_BIMAP_CONFORMANCE-001"
       ],
       "case_catalogs": [
         "crates/frost-collections/verification/metadata/catalog.json",
