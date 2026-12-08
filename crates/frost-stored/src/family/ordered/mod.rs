@@ -4,7 +4,16 @@
 //!
 //! Range methods take a borrowed range argument ([`OrderedRange`],
 //! [`OrderedBounds`]): `..`, a standard range of keys or borrowed endpoints,
-//! [`by_bounds`], or [`by_endpoint_bounds`].
+//! [`by_bounds`], or [`by_endpoint_bounds`]. Each of these forms works in
+//! every ordered family. The frozen families need only the [`OrderedRange`]
+//! predicates; the mutable families keep the standard tree and need the
+//! bounds of [`OrderedBounds`], which is the trait to implement for a range
+//! type of your own.
+//!
+//! A seek costs at most `2 * ceil(log2(n + 1)) + 4` key comparisons in a
+//! frozen family and at most `22 * ceil(log6(n + 1)) + 4` in a mutable
+//! family (ADR-0019,
+//! `docs/design/adr/0019-mutable-ordered-btree-seek-ceiling.md`).
 
 mod frozen;
 mod mutable;

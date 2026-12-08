@@ -3,6 +3,21 @@
 //! [`OrderedRange`] is the predicate form: a sorted slice locates both ends of
 //! a range with two binary searches. [`OrderedBounds`] adds the typed borrowed
 //! bounds a tree needs for its own seek.
+//!
+//! | Family | `range` argument | Seek |
+//! |---|---|---|
+//! | `FrozenOrderedMap`, `FrozenOrderedSet` | [`OrderedRange`] | two binary searches |
+//! | `MutableOrderedMap`, `MutableOrderedSet` | [`OrderedBounds`] | the standard tree's range seek |
+//! | `AdaptiveOrderedMap` (both representations) | [`OrderedBounds`] | either of the two |
+//!
+//! Both traits are open. Every range form this library provides implements
+//! both, so the same argument works before and after `freeze` or `thaw`. A
+//! range type defined elsewhere is accepted by every ordered family only if
+//! it implements [`OrderedBounds`]; a type with the [`OrderedRange`]
+//! predicates alone is accepted by the frozen families only. The mutable
+//! engines keep the standard tree (ADR-0019,
+//! `docs/design/adr/0019-mutable-ordered-btree-seek-ceiling.md`), and that
+//! tree seeks by bounds, not by predicates.
 
 use core::borrow::Borrow;
 use core::ops::{
@@ -22,8 +37,42 @@ pub use frost_domain::{
 /// `K: Borrow<Self::Query>` to seek by these bounds; the sorted families need
 /// only the [`OrderedRange`] predicates.
 ///
+/// Implement this trait, not [`OrderedRange`] alone, for a range type that
+/// must work in every ordered family: the frozen families accept it through
+/// its [`OrderedRange`] supertrait, and the mutable and adaptive families
+/// require it.
+///
 /// An implementation must return bounds that select exactly the keys its
-/// [`OrderedRange`] predicates accept.
+/// [`OrderedRange`] predicates accept. If the two disagree, a frozen and a
+/// mutable collection with the same keys yield different ranges; no memory
+/// safety depends on the agreement.
+///
+/// ```
+/// # extern crate frost_stored as frost;
+/// use core::ops::Bound;
+/// use frost::family::ordered::{OrderedBounds, OrderedRange};
+/// use frost::family::{FrozenOrderedSet, MutableOrderedSet};
+///
+/// /// The keys in `low..=high`.
+/// struct Span { low: u8, high: u8 }
+///
+/// impl OrderedRange<u8> for Span {
+///     fn satisfies_start(&self, key: &u8) -> bool { *key >= self.low }
+///     fn satisfies_end(&self, key: &u8) -> bool { *key <= self.high }
+///     fn is_invalid_bounds(&self) -> bool { self.low > self.high }
+/// }
+///
+/// impl OrderedBounds<u8> for Span {
+///     type Query = u8;
+///     fn start_query(&self) -> Bound<&u8> { Bound::Included(&self.low) }
+///     fn end_query(&self) -> Bound<&u8> { Bound::Included(&self.high) }
+/// }
+///
+/// let mutable: MutableOrderedSet<u8> = [1, 3, 5, 7].into_iter().collect();
+/// assert_eq!(mutable.range(Span { low: 2, high: 5 }).count(), 2);
+/// let frozen: FrozenOrderedSet<u8> = mutable.freeze();
+/// assert_eq!(frozen.range(Span { low: 2, high: 5 }).count(), 2);
+/// ```
 pub trait OrderedBounds<K>: OrderedRange<K> {
     /// The borrowed type both bounds are compared as.
     type Query: ?Sized + Ord;

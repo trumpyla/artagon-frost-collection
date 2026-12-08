@@ -443,9 +443,13 @@ impl<K> MutableOrderedBag<K> {
         self.counts.is_empty()
     }
     /// Remove every key.
+    ///
+    /// The bag is empty before a key is dropped: if a key's `Drop` panics,
+    /// the bag stays empty with a zero total.
     pub fn clear(&mut self) {
-        self.counts.clear();
+        let detached = core::mem::take(&mut self.counts);
         self.total = 0;
+        drop(detached);
     }
     /// Ascending `(key, multiplicity)` pairs.
     pub fn iter(&self) -> MutableOrderedBagIter<'_, K> {
@@ -507,6 +511,10 @@ impl<K: Ord> MutableOrderedBag<K> {
 
     /// Remove up to `count` occurrences of `key` and return the number
     /// removed. A key whose multiplicity reaches zero is removed.
+    ///
+    /// A panic in a key comparison leaves the bag unchanged. A panic in the
+    /// `Drop` of a removed key leaves the bag without that key and with the
+    /// matching total.
     pub fn remove<Q>(&mut self, key: &Q, count: u64) -> u64
     where
         K: Borrow<Q>,
@@ -515,23 +523,31 @@ impl<K: Ord> MutableOrderedBag<K> {
         let Some(slot) = self.counts.get_mut(key) else {
             return 0;
         };
-        let removed = count.min(*slot);
-        *slot -= removed;
-        if *slot == 0 {
-            self.counts.remove(key);
+        if count < *slot {
+            *slot -= count;
+            self.total -= count;
+            return count;
         }
-        self.total -= removed;
-        removed
+        // The multiplicity reaches zero. The slot keeps its count until the
+        // whole entry is detached, so a comparison that panics in this second
+        // search cannot leave a zero count or a stale total.
+        self.remove_all(key)
     }
 
     /// Remove every occurrence of `key` and return its former multiplicity.
+    ///
+    /// The panic contract of [`remove`](Self::remove) applies.
     pub fn remove_all<Q>(&mut self, key: &Q) -> u64
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        let removed = self.counts.remove(key).unwrap_or(0);
+        let Some((detached, removed)) = self.counts.remove_entry(key) else {
+            return 0;
+        };
         self.total -= removed;
+        // The key's `Drop` runs last, after the total is exact again.
+        drop(detached);
         removed
     }
 

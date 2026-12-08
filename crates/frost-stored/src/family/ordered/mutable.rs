@@ -383,11 +383,17 @@ impl<K: Ord, V> MutableOrderedMap<K, V> {
         }
     }
     /// Entries with keys in `range`, ascending; a double-ended iterator.
-    /// The seek is O(log n) and allocates nothing.
+    /// The seek is O(log n) and allocates nothing: the standard tree's seek,
+    /// at most `22 * ceil(log6(n + 1)) + 4` key comparisons (ADR-0019). The
+    /// frozen partner seeks by binary search, within
+    /// `2 * ceil(log2(n + 1)) + 4`.
     ///
     /// `range` is any [`OrderedBounds`] over `K`: `..`, a standard range of
     /// keys, key references or borrowed endpoints (`"a".."f"` for `String`
-    /// keys), `by_bounds`, or `by_endpoint_bounds`.
+    /// keys), `by_bounds`, or `by_endpoint_bounds`. Each of these forms is
+    /// also accepted by the frozen partner, which needs only the
+    /// [`OrderedRange`](super::OrderedRange) predicates; a range type of your
+    /// own must implement [`OrderedBounds`] to be accepted here.
     ///
     /// ```
     /// # extern crate frost_stored as frost;
@@ -424,7 +430,8 @@ impl<K: Ord, V> MutableOrderedMap<K, V> {
     }
 
     /// Entries with keys in `range` and mutable values, ascending; a
-    /// double-ended iterator. O(log n + k) for `k` yielded entries.
+    /// double-ended iterator. O(log n + k) for `k` yielded entries: the seek
+    /// of [`range`](Self::range), then steps that compare no keys.
     ///
     /// # Panics
     /// As [`range`](Self::range): only on rejected bounds of a nonempty map.

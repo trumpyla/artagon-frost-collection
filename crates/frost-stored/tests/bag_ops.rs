@@ -1,5 +1,6 @@
 //! Bag algebra: the five multiplicity operations against an exact
-//! wide-integer oracle, overflow refusal, and recovery of rejected input.
+//! wide-integer oracle, overflow refusal, recovery of rejected input, and
+//! removal under panicking key callbacks.
 
 #![cfg(feature = "std")]
 #![forbid(unsafe_code)]
@@ -9,8 +10,10 @@ extern crate frost_stored as frost;
 use core::cell::Cell;
 use core::cmp::Ordering;
 use core::fmt::Debug;
-use core::hash::{Hash, Hasher};
+use core::hash::{BuildHasherDefault, Hash, Hasher};
 use std::collections::BTreeMap;
+use std::collections::hash_map::DefaultHasher;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use frost::family::{
@@ -963,4 +966,314 @@ fn hash_bag_equality_ignores_insertion_order() {
         FrozenHashBag::try_from_counts(vec![(1, 2), (2, 3), (3, 2)]).expect("fits");
     assert_eq!(forward, backward);
     assert_ne!(forward, other);
+}
+
+// ---------------------------------------------------------------------------
+// Panics in key callbacks and key drops during removal
+// ---------------------------------------------------------------------------
+
+/// The switch shared by every [`Volatile`] key of one test.
+#[derive(Debug, Default)]
+struct Fuse {
+    /// Comparison, hash and equality calls made so far.
+    calls: Cell<usize>,
+    /// The call number that panics, once.
+    trip_at: Cell<Option<usize>>,
+    /// The key id whose next `Drop` panics, once.
+    drop_of: Cell<Option<u8>>,
+}
+
+impl Fuse {
+    /// Make the callback `after` calls from now panic.
+    fn arm(&self, after: usize) {
+        self.trip_at.set(Some(self.calls.get() + after));
+    }
+
+    fn disarm(&self) {
+        self.trip_at.set(None);
+        self.drop_of.set(None);
+    }
+
+    fn call(&self) {
+        let call = self.calls.get();
+        self.calls.set(call + 1);
+        if self.trip_at.get() == Some(call) {
+            self.trip_at.set(None);
+            panic!("injected key callback panic");
+        }
+    }
+}
+
+/// A key whose comparison, hash, equality or `Drop` panics on demand.
+#[derive(Clone, Debug)]
+struct Volatile {
+    id: u8,
+    fuse: Rc<Fuse>,
+}
+
+impl Drop for Volatile {
+    fn drop(&mut self) {
+        if self.fuse.drop_of.get() == Some(self.id) && !std::thread::panicking() {
+            self.fuse.drop_of.set(None);
+            panic!("injected key drop panic");
+        }
+    }
+}
+
+impl PartialEq for Volatile {
+    fn eq(&self, other: &Self) -> bool {
+        self.fuse.call();
+        self.id == other.id
+    }
+}
+impl Eq for Volatile {}
+impl PartialOrd for Volatile {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for Volatile {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.fuse.call();
+        self.id.cmp(&other.id)
+    }
+}
+impl Hash for Volatile {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.fuse.call();
+        self.id.hash(state);
+    }
+}
+
+/// A fixed hasher: the same table layout, and so the same callbacks, in
+/// every build of a test bag.
+type FixedState = BuildHasherDefault<DefaultHasher>;
+
+/// Number of distinct keys in a [`Volatile`] test bag.
+const VOLATILE_KEYS: u8 = 40;
+/// Keys the removal tests target: multiplicities 1, 3 and 1, at the least
+/// key, an inner key and the greatest key.
+const VOLATILE_TARGETS: [u8; 3] = [0, 17, VOLATILE_KEYS - 1];
+
+/// Multiplicity of key `id` in a [`Volatile`] test bag: 1, 2 or 3.
+fn held(id: u8) -> u64 {
+    u64::from(id % 3) + 1
+}
+
+fn volatile_model() -> BTreeMap<u8, u64> {
+    (0..VOLATILE_KEYS).map(|id| (id, held(id))).collect()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Removal {
+    /// `remove` with exactly the held multiplicity.
+    LastOccurrences,
+    /// `remove` with more than the held multiplicity.
+    MoreThanHeld,
+    /// `remove_all`.
+    All,
+    /// `remove` with one less than the held multiplicity: the key stays.
+    AllButOne,
+}
+
+const REMOVALS: [Removal; 4] = [
+    Removal::LastOccurrences,
+    Removal::MoreThanHeld,
+    Removal::All,
+    Removal::AllButOne,
+];
+
+impl Removal {
+    /// Occurrences this removal takes from a key with multiplicity `held`.
+    fn taken(self, held: u64) -> u64 {
+        match self {
+            Self::AllButOne => held - 1,
+            Self::LastOccurrences | Self::MoreThanHeld | Self::All => held,
+        }
+    }
+
+    /// Key searches the removal makes: `remove` finds the slot, then
+    /// searches again to detach the entry when the multiplicity reaches
+    /// zero.
+    fn searches(self) -> usize {
+        match self {
+            Self::LastOccurrences | Self::MoreThanHeld => 2,
+            Self::All | Self::AllButOne => 1,
+        }
+    }
+}
+
+macro_rules! volatile_bag_checks {
+    ($($module:ident => $bag:ty),* $(,)?) => {$(
+        mod $module {
+            use super::*;
+
+            type Bag = $bag;
+
+            fn key(fuse: &Rc<Fuse>, id: u8) -> Volatile {
+                Volatile { id, fuse: Rc::clone(fuse) }
+            }
+
+            fn build(fuse: &Rc<Fuse>) -> Bag {
+                let mut bag = Bag::default();
+                for id in 0..VOLATILE_KEYS {
+                    assert!(bag.try_add(key(fuse, id), held(id)).is_ok());
+                }
+                bag
+            }
+
+            fn apply(bag: &mut Bag, removal: Removal, probe: &Volatile) -> u64 {
+                match removal {
+                    Removal::LastOccurrences => bag.remove(probe, held(probe.id)),
+                    Removal::MoreThanHeld => bag.remove(probe, u64::MAX),
+                    Removal::All => bag.remove_all(probe),
+                    Removal::AllButOne => bag.remove(probe, held(probe.id) - 1),
+                }
+            }
+
+            /// Every observation of `bag`, and of its frozen form, agrees
+            /// with `model`.
+            fn check(bag: &Bag, model: &BTreeMap<u8, u64>, fuse: &Rc<Fuse>, context: &str) {
+                let total: u64 = model.values().sum();
+                let pairs: Vec<(u8, u64)> =
+                    model.iter().map(|(id, count)| (*id, *count)).collect();
+                assert_eq!(
+                    (bag.distinct_len(), bag.total_count(), bag.is_empty()),
+                    (model.len(), total, model.is_empty()),
+                    "{context}"
+                );
+                let mut seen: Vec<(u8, u64)> =
+                    bag.iter().map(|(key, count)| (key.id, count)).collect();
+                seen.sort_unstable();
+                assert_eq!(seen, pairs, "{context}: no zero count and no stale key");
+
+                let frozen = bag.clone().freeze();
+                assert_eq!(
+                    (frozen.distinct_len(), frozen.total_count()),
+                    (model.len(), total),
+                    "{context}: frozen"
+                );
+                for id in 0..VOLATILE_KEYS {
+                    let probe = key(fuse, id);
+                    let expected = model.get(&id).copied().unwrap_or(0);
+                    assert_eq!(
+                        (bag.count(&probe), bag.contains(&probe)),
+                        (expected, expected != 0),
+                        "{context}: key {id}"
+                    );
+                    assert_eq!(frozen.count(&probe), expected, "{context}: frozen key {id}");
+                }
+            }
+
+            /// Panic at every comparison, hash and equality call of a
+            /// removal, one call per attempt. A removal that unwinds changes
+            /// nothing; the attempt that completes removes exactly its count.
+            pub(super) fn callback_panics_leave_the_bag_unchanged() {
+                let fuse = Rc::new(Fuse::default());
+                let full = volatile_model();
+                for target in VOLATILE_TARGETS {
+                    let probe = key(&fuse, target);
+                    let intact = build(&fuse);
+                    let before = fuse.calls.get();
+                    assert!(intact.contains(&probe));
+                    let lookup = fuse.calls.get() - before;
+                    assert!(lookup > 0, "a lookup calls the key");
+
+                    for removal in REMOVALS {
+                        let context = format!("{removal:?} of key {target}");
+                        let taken = removal.taken(held(target));
+                        let mut after = full.clone();
+                        if taken == held(target) {
+                            after.remove(&target);
+                        } else {
+                            after.insert(target, held(target) - taken);
+                        }
+
+                        let mut unwound = 0;
+                        loop {
+                            let mut bag = build(&fuse);
+                            fuse.arm(unwound);
+                            let outcome =
+                                catch_unwind(AssertUnwindSafe(|| apply(&mut bag, removal, &probe)));
+                            fuse.disarm();
+                            match outcome {
+                                Err(_) => {
+                                    let at = format!("{context}, panic at call {unwound}");
+                                    check(&bag, &full, &fuse, &at);
+                                    unwound += 1;
+                                }
+                                Ok(removed) => {
+                                    assert_eq!(removed, taken, "{context}");
+                                    check(&bag, &after, &fuse, &context);
+                                    break;
+                                }
+                            }
+                        }
+                        // The sweep reached the second search of `remove`.
+                        assert!(
+                            unwound >= removal.searches() * lookup,
+                            "{context}: {unwound} panics, {lookup} calls per lookup"
+                        );
+                    }
+                }
+            }
+
+            /// A removed key whose `Drop` panics is gone, and the total
+            /// matches. `clear` leaves an empty bag that still works.
+            pub(super) fn a_panicking_key_drop_leaves_the_bag_valid() {
+                let fuse = Rc::new(Fuse::default());
+                let full = volatile_model();
+                for target in VOLATILE_TARGETS {
+                    let probe = key(&fuse, target);
+                    let mut without = full.clone();
+                    without.remove(&target);
+                    for removal in [Removal::LastOccurrences, Removal::MoreThanHeld, Removal::All] {
+                        let context = format!("{removal:?} of key {target}, panicking drop");
+                        let mut bag = build(&fuse);
+                        fuse.drop_of.set(Some(target));
+                        let outcome =
+                            catch_unwind(AssertUnwindSafe(|| apply(&mut bag, removal, &probe)));
+                        assert_eq!(fuse.drop_of.get(), None, "{context}: the key was dropped");
+                        assert!(outcome.is_err(), "{context}");
+                        check(&bag, &without, &fuse, &context);
+                    }
+
+                    let context = format!("clear, panicking drop of key {target}");
+                    let mut bag = build(&fuse);
+                    fuse.drop_of.set(Some(target));
+                    let outcome = catch_unwind(AssertUnwindSafe(|| bag.clear()));
+                    assert_eq!(fuse.drop_of.get(), None, "{context}: the key was dropped");
+                    assert!(outcome.is_err(), "{context}");
+                    check(&bag, &BTreeMap::new(), &fuse, &context);
+                    assert_eq!(bag.try_add(key(&fuse, target), 2).ok(), Some(2));
+                    check(&bag, &BTreeMap::from([(target, 2)]), &fuse, &context);
+                }
+            }
+        }
+    )*};
+}
+
+volatile_bag_checks! {
+    volatile_ordered => MutableOrderedBag<Volatile>,
+    volatile_hash => MutableHashBag<Volatile, FixedState>,
+}
+
+#[test]
+fn mutable_ordered_bag_removal_survives_a_panicking_comparison() {
+    volatile_ordered::callback_panics_leave_the_bag_unchanged();
+}
+
+#[test]
+fn mutable_hash_bag_removal_survives_a_panicking_hash_or_equality() {
+    volatile_hash::callback_panics_leave_the_bag_unchanged();
+}
+
+#[test]
+fn mutable_ordered_bag_removal_survives_a_panicking_key_drop() {
+    volatile_ordered::a_panicking_key_drop_leaves_the_bag_valid();
+}
+
+#[test]
+fn mutable_hash_bag_removal_survives_a_panicking_key_drop() {
+    volatile_hash::a_panicking_key_drop_leaves_the_bag_valid();
 }

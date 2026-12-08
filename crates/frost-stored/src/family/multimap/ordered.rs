@@ -224,13 +224,18 @@ impl<K: Ord, V> MutableCore<K, V> {
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        let fiber = self.fibers.remove(key)?;
+        let (detached, fiber) = self.fibers.remove_entry(key)?;
         self.total -= fiber.len();
+        // The key's `Drop` runs last, after the total is exact again.
+        drop(detached);
         Some(fiber)
     }
 
     /// Remove the value at the index `position` selects in the fiber of
     /// `key`, and the key when that empties the fiber.
+    ///
+    /// A panic in a key comparison or in `position` leaves the map
+    /// unchanged: a singleton fiber stays whole until its entry is detached.
     fn remove_at<Q>(&mut self, key: &Q, position: impl FnOnce(&[V]) -> Option<usize>) -> Option<V>
     where
         K: Borrow<Q>,
@@ -238,12 +243,20 @@ impl<K: Ord, V> MutableCore<K, V> {
     {
         let fiber = self.fibers.get_mut(key)?;
         let at = position(fiber)?;
-        let value = fiber.remove(at);
-        if fiber.is_empty() {
-            self.fibers.remove(key);
+        if fiber.len() > 1 {
+            let value = fiber.remove(at);
+            self.total -= 1;
+            return Some(value);
         }
-        self.total -= 1;
-        Some(value)
+        // The last value of the key. Detach the key and its whole fiber in
+        // one step, so a comparison that panics in this second search cannot
+        // leave an empty fiber for `freeze` to publish.
+        let (detached, mut fiber) = self.fibers.remove_entry(key)?;
+        self.total -= fiber.len();
+        let value = fiber.pop();
+        // The key's `Drop` runs last, after the total is exact again.
+        drop(detached);
+        value
     }
 }
 
@@ -362,8 +375,11 @@ macro_rules! mutable_common {
                 self.0.fibers.is_empty()
             }
             /// Remove every key.
+            ///
+            /// The map is empty before a key or a value is dropped: if a
+            /// `Drop` panics, the map stays empty with a zero total.
             pub fn clear(&mut self) {
-                self.0 = MutableCore::new();
+                drop(core::mem::replace(&mut self.0, MutableCore::new()));
             }
             /// Ascending `(key, fiber)` pairs. No fiber is empty.
             pub fn iter(&self) -> MutableOrderedFibers<'_, K, V> {

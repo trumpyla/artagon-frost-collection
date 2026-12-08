@@ -29,7 +29,7 @@ later changes.
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
 | [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
-| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0018`): why the architecture was selected, and later integration decisions | Current |
+| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0019`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, policies, and encoded algebra | Current |
