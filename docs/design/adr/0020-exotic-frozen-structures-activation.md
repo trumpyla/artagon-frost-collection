@@ -52,11 +52,21 @@ and [ADR-0015](0015-unified-option-a-profiles-layout-f1a-and-intervals.md).
    `frost-interval` (zero required external dependencies; optional
    `frost-interval` -> `frost-integer` bridge remains gated on
    `all(feature = "interval", feature = "int-set")`).
-2. **Phase `E6` (`T61`) reservation:** `crates/frost-filter` is reserved
-   strictly for Phase `E6` (`T61`). No `crates/frost-filter` directory or
-   placeholder package is created during Phase `E5`. Phase `E6` `T61` must
-   append a dated activation row to [decisions.md](../decisions.md) before
-   scaffolding `crates/frost-filter`.
+2. **Phase `E6` (`T61`) activation (activated 2026-12-08):** `crates/frost-filter`
+   was reserved strictly for Phase `E6` (`T61`), with no placeholder directory
+   created during Phase `E5`. Following Phase `E5`'s single-revision local
+   `G8-e5-full` receipt in
+   [`E5/a1264f6.json`](../../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E5/a1264f6.json),
+   the dated `2026-12-08` `T61` activation row in
+   [decisions.md](../decisions.md#phase-e6-t61-frost-filter-activation-2026-12-08)
+   authorizes scaffolding `crates/frost-filter` (`#![no_std]+alloc`,
+   `#![forbid(unsafe_code)]`, `publish.workspace = true`, `frost-core` sole
+   normal dep, isolated `filter` facade feature pulling only
+   `frost-collections + frost-core + frost-filter`), adding `MayContain` and
+   `StaticFunction` to `frost-core::read` (preserving the `22`-trait seal
+   inventory), registering `CR-META-7` tags `filter`/`static-func` and area
+   `filter`, and landing `FrozenStaticFunc` in `T62` as a rollback-isolated
+   module inside `crates/frost-mphf`.
 
 ### 2. Binding crate boundaries and dependency rules
 

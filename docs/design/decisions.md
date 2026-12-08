@@ -47,6 +47,7 @@ and verification catalog references remain valid.
 | `ADR-0018` | 2026-12-07 | `active` | `workspace` | [Build-and-test workflow dispositions and compile-fail probe inventory](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md) |
 | `ADR-0019` | 2026-12-08 | `active` | `frost-stored` | [Mutable ordered engines keep the standard tree and its seek ceiling](adr/0019-mutable-ordered-btree-seek-ceiling.md) |
 | `ADR-0020` | 2026-12-08 | `active` | `workspace` | [Exotic frozen structures activation for Phase E5 and E6 reservation](adr/0020-exotic-frozen-structures-activation.md) |
+| `ADR-0020` (`T61`) | 2026-12-08 | `active` | `frost-filter` | [Phase E6 T61 frost-filter activation](#phase-e6-t61-frost-filter-activation-2026-12-08) (`crates/frost-filter`: `#![no_std]+alloc`, `#![forbid(unsafe_code)]`, `publish.workspace = true`, `frost-core` sole normal dep, isolated `filter` facade feature, `MayContain`/`StaticFunction` in `frost-core::read`, `CR-META-7` tags `filter`/`static-func` and area `filter`, rollback-isolated `FrozenStaticFunc` module in `frost-mphf`) |
 
 ## Selected design: Frost 0.3.0
 
@@ -205,6 +206,35 @@ Decision date: 2026-12-08. Canonical record:
 Decision date: 2026-12-08. Canonical record:
 [ADR-0020](adr/0020-exotic-frozen-structures-activation.md).
 
+## Phase E6 T61 frost-filter activation, 2026-12-08
+
+Activation date: 2026-12-08. Governing ADR:
+[ADR-0020](adr/0020-exotic-frozen-structures-activation.md#1-phased-crate-and-feature-activation).
+Authorizes Phase `E6` (`T61`–`T65`, `E6-DOCS`) after Phase `E5` cleared all
+`28` single-revision local `G8-e5-full` gates in
+[`E5/a1264f6.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E5/a1264f6.json):
+
+- **New Tier 2 crate (`crates/frost-filter`):** `#![no_std]` with
+  `extern crate alloc;`, `#![forbid(unsafe_code)]`, `publish.workspace = true`,
+  `exclude = ["verification/**", "fuzz/**"]`, and `frost-core`
+  (`features = ["alloc"]`) as the sole normal workspace dependency (`0`
+  required external dependencies, `0` `frost-domain`, `0` `frost-buf`, `0`
+  sibling Tier 2 edges).
+- **Facade feature isolation:** Activating the additive `filter` facade feature
+  on `frost-collections` pulls only `frost-collections`, `frost-core`, and
+  `frost-filter` (no `frost-stored`, `frost-buf`, or other Tier 2 engines).
+- **`frost-core::read` traits:** Adds `dyn`-compatible `MayContain<Q: ?Sized>`
+  and `StaticFunction<Q: ?Sized>` to `frost-core::read` while preserving the
+  `22`-trait `frost-core` seal inventory unchanged.
+- **`CR-META-7` vocabulary:** Registers first-use tags `filter` and
+  `static-func` (`40 -> 42` tags) and area `filter` (`13 -> 14` areas) across
+  `verification/catalog/src/main.rs`, `verification/catalog/README.md`, and
+  `CRATES.md` §6.
+- **Rollback-isolated `FrozenStaticFunc`:** Keyless `FrozenStaticFunc<K, V>`
+  lands in Phase `E6` `T62` as an additive, rollback-isolated module inside
+  `crates/frost-mphf` reusing `MphfIndex` without modifying `Mphf` exact map or
+  set semantics.
+
 ## Implementation status of recorded decisions, 2026-12-08
 
 This section is a status record. It records no new decision, changes no ADR,
@@ -215,7 +245,7 @@ limits.
 
 | Record | Status on 2026-12-08 |
 | --- | --- |
-| [ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md) and [ADR-0020](adr/0020-exotic-frozen-structures-activation.md), phases | Phases `E0`–`E4` passed their local `G0`–`G7` gates in [`E4/d5b1d3d.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E4/d5b1d3d.json) (with non-host and CI-only lanes kept in `pending_ci`). Phase `E5` activated `11+1` workspace packages by adding Tier 2 `frost-trie` (`prefix`) and `frost-mphf` (`mphf`) plus granular features `frost-integer/succinct` (`EliasFano`, `FrozenRankSelectBitSet`) and `frost-interval/lpm` (with optional `ipnet-2`/`cidr-0_3`), expanding `FrozenBimap` to the `6 x 6 = 36` composable matrix, adding `4` exotic benchmarks (`18/18` targets, `4,885` cases), and adding `6` finite models (`T-FORMAL_MODELS-071`..`076`, `76/76` curated cases). `LpmPolicy::fast_ipv4()` remains deferred `[spike-required]`. Phase `E6` (`crates/frost-filter`, keyless `FrozenStaticFunc`, approximate filters, and `Prefiltered`) remains planned and unimplemented; no `crates/frost-filter` package exists |
+| [ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md) and [ADR-0020](adr/0020-exotic-frozen-structures-activation.md), phases | Phases `E0`–`E4` passed their local `G0`–`G7` gates in [`E4/d5b1d3d.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E4/d5b1d3d.json) (with non-host and CI-only lanes kept in `pending_ci`). Phase `E5` passed all `28` single-revision local `G8-e5-full` gates in [`E5/a1264f6.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E5/a1264f6.json) (with non-host and CI-only lanes kept in `pending_ci`), activating `11+1` workspace packages via Tier 2 `frost-trie` (`prefix`) and `frost-mphf` (`mphf`) plus granular features `frost-integer/succinct` (`EliasFano`, `FrozenRankSelectBitSet`) and `frost-interval/lpm` (with optional `ipnet-2`/`cidr-0_3`), expanding `FrozenBimap` to the `6 x 6 = 36` composable matrix, adding `4` exotic benchmarks (`18/18` targets, `4,885` cases), and adding `6` finite models (`T-FORMAL_MODELS-071`..`076`, `76/76` curated cases). `LpmPolicy::fast_ipv4()` remains deferred `[spike-required]`. On `2026-12-08`, the `T61` activation row above authorized Phase `E6` (`crates/frost-filter`, `MayContain`/`StaticFunction`, rollback-isolated `FrozenStaticFunc` in `frost-mphf`, approximate filters, and `Prefiltered`) prior to `T61` crate scaffolding |
 | ADR-0015, ranked integer storage | The ranked encoded families are implemented. The `IntRankedPolicy::auto()` crossover constants stay provisional: gate `G5-p3-cal` is `[spike-required]` until native `x86_64` and `aarch64` cold-cache calibration with `>= 2x` LLC eviction runs |
 | ADR-0015, zero-allocation harness | In use: `186 + 12` enumerated borrowed hot paths, with a fresh-allocation control and a reallocation control |
 | [ADR-0012](adr/0012-formal-validation-tools.md) | The Kani lane has five isolated packages and 32 harnesses. The two harnesses of `frost-k4n` were rewritten with bounded operands in commit `833cf6b1`; `cargo kani` has not run on them. The Verus lane (`frost-v3s`) has not run on a host with the pinned release |
