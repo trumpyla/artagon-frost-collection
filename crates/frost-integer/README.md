@@ -1,6 +1,6 @@
 # frost-integer
 
-`frost-integer` provides the typed integer-set profile of Frost (`FrozenIntSet`, `IntKey`, `IntSetPolicy`, `IntSetLimits`, and private sorted, dense, Roaring, and explicit chunked storage). The package is `#![no_std]`, always uses `alloc`, enforces `#![forbid(unsafe_code)]`, and depends only on `frost-core` and `frost-domain` within the workspace.
+`frost-integer` provides the typed integer-set profile of Frost (`FrozenIntSet`, `IntKey`, `IntSetPolicy`, `IntSetLimits`, and private sorted, dense, Roaring, and explicit chunked storage) together with the Phase `E3` Wave `E3.1` shared ranked key-storage foundation (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedPrice`, `IntRankedPrices`, `IntRankedLedger`). The package is `#![no_std]`, always uses `alloc`, enforces `#![forbid(unsafe_code)]`, and depends only on `frost-core` and `frost-domain` within the workspace.
 
 This package is internal. Users depend on [frost-collections](../frost-collections/README.md) only.
 
@@ -10,7 +10,15 @@ This package is internal. Users depend on [frost-collections](../frost-collectio
   `IntKey: WordCodec<Word: IntWord> + Copy` (consuming Tier 0 `frost-domain`
   codecs including `bool` and cross-target `usize`/`isize -> u64`, with
   `#[diagnostic::on_unimplemented]` guidance), `IntSetPolicy`, `IntSetLimits`,
-  and private storage.
+  private set storage, and the shared ranked storage foundation
+  (`IntRankedKeys`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`,
+  `IntRankedPrice`, `IntRankedPrices`, `IntRankedLedger`, private `RankIndex`,
+  and `IntSetError::{BudgetExceeded, StagingOverflow}`). `IntRankedPolicy::auto()`
+  crossover constants remain provisional (`[spike-required]`) pending dual-host
+  native `aarch64` + `x86_64` `T33` calibration; concrete encoded ranked
+  families (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
+  `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade re-exports are planned
+  for Wave `E3.2`.
 - Local `SnapshotValue` implementation for `FrozenIntSet<K>` and plan-side
   `TryFreezePlan<S>` implementation for `IntSetPolicy`.
 - Re-exports `frost-core`'s root surface and `frost_domain as domain` so tests
@@ -27,8 +35,9 @@ The default features are `int-set` and `std`.
 
 ## Tests, benches and harnesses
 
-- `tests/` holds `integer_sets`, `integer_output`, and `metadata_and_factories` (`required-features = ["int-set"]`).
+- `tests/` holds `integer_sets`, `integer_output`, `metadata_and_factories`, and `ranked_storage` (`required-features = ["int-set"]`).
 - `benches/` holds `integer_sets` and `integer_output`.
+- `verification/kani/` is the isolated `frost-integer-kani` proof package (wired into `make kani` and `make bounded`, kept outside normal workspace edges).
 - `fuzz/` is the isolated fuzz package (`ordered_set_algebra` and `integer_set_algebra`). `make fuzz-check` runs its library tests; `make fuzz-smoke` runs libFuzzer.
 - The test catalog is `verification/metadata/catalog.json`; the bench inventory is `verification/metadata/bench-inventory.json`.
 

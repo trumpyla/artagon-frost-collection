@@ -1,5 +1,73 @@
 # Changelog
 
+## Unreleased — Phase E3 Wave E3.1 ranked storage foundation, overlapping interval trees, Allen proofs, and core bimap/bag extensions
+
+### Added
+
+- **Shared ranked integer storage (`frost-integer`):** Added crate-private
+  `RankIndex` (`SortedZeroCost`, `DenseSuperblocks` with 512-bit superblocks,
+  and `ChunkedDirectory` with `Box<[u64]>` base ranks and `[u16; 128]` bitmap
+  prefixes; Roaring excluded), zero-allocation `[usize; 64]` stack batch kernel
+  `rank_block` (`RANK_MISS = usize::MAX`), `IntRankedKeys`, `IntRankedLayout`,
+  `IntRankRepr`, `IntRankedPolicy`, `IntRankedPrice`, `IntRankedPrices`,
+  five-stage checked `u128` + `Layout::array` staging ledger `IntRankedLedger`,
+  and `IntSetError::{BudgetExceeded, StagingOverflow}` under
+  `frost_integer::integer` with zero rank bytes added to `FrozenIntSet`. Added
+  `crates/frost-integer/tests/ranked_storage.rs` (`T-RANKED_STORAGE-001`..`020`)
+  and the isolated `crates/frost-integer/verification/kani/`
+  (`frost-integer-kani`) proof package wired into `make kani` and
+  `make bounded`. `IntRankedPolicy::auto()` crossover constants remain
+  provisional (`[spike-required]`) pending dual-host native `aarch64` +
+  `x86_64` `T33` calibration.
+- **Tier 1 bag and bimap protocol extensions (`frost-core`, re-exported at `frost`):**
+  Hoisted canonical `BagCountOverflow` to Tier 1 `crates/frost-core/src/bag.rs`
+  (re-exported unchanged by `frost-stored` and `frost::BagCountOverflow`). Added
+  `BimapSideInspect::KeyView<'a>: Borrow<Self::Key>` + `key_view_at`,
+  `BimapEngine::pair_views`, `SidePlanCause { Codec, Capacity, Domain }`,
+  `SidePlanError::Invalid { index, cause }`, and
+  `BimapError::{LeftInvalid, RightInvalid}` (re-exported at `frost::bimap`) so
+  reference and decoding bimap sides share one equality, union, ordered-hash,
+  and typed-rejection contract.
+- **Overlapping interval trees (`frost-interval`):** Added concrete
+  `FrozenIntervalTree<V, T>`, `IntervalTree<V, T>`, `EntryId(NonZeroU64)`,
+  `TreeLimits`, `TreeError`, `TreeRejection`, `TreeEntryRef`, and `TreeMatches`
+  in `crates/frost-interval/src/overlap_tree.rs` (re-exported at
+  `frost_interval::*`; facade `frost::interval` re-exports planned for Wave
+  `E3.2`). Supports canonical-cut zero-allocation stack-cursor queries (`stab`,
+  `overlapping`, `contained_in`, `containing`, with empty laws
+  `overlapping(empty) = empty`, `contained_in(empty) = empty`,
+  `containing(empty) = all`), event-cut `depth()` sweep grouping tied cuts and
+  omitting zero-depth gaps, monotone `EntryId` high-water preservation across
+  `freeze`/`thaw` including empty trees, two-phase deferred-`Drop` mutation and
+  move-only capacity recovery, and `SnapshotValue` admission for
+  `FrozenIntervalTree` while keeping `Intervals` strictly disjoint. Verified by
+  `crates/frost-interval/tests/overlap_tree.rs` (`T-OVERLAP_TREE-001`..`012`).
+- **Allen 13-relation algebra proofs (`frost-domain`):** Registered the
+  `CR-META-7` `"allen"` catalog tag (`T-DOMAINS_AND_INTERVALS-007`,
+  `-019`..`-022`, `T-LIB-066`, `T-LIB-072`) and expanded verification with an
+  independent carrier-membership oracle across discrete, dense, and covered
+  domains, explicit dense `Meets`/`Overlaps`/`Before` and extrema cases,
+  6-slot (`3,375` placements / `409` normalized weak orders) and 7-slot
+  (`9,261` placements / `409` normalized weak orders) abstract oracles, all
+  `169 × 13 = 2,197` per-cell single-bit flip controls, full relation-algebra
+  axioms (`2,197` triples), and a `Continuum` compile-fail `E0277` doctest.
+- **Calibration harness (`frost-interval`):** Added bench-only
+  `PROBE-PACKED-06` harness `crates/frost-interval/benches/packed_calibration.rs`
+  (`B-PACKED_CALIBRATION-001`), awaiting dual-host native `T33` calibration.
+- **Formal algebra, OpenSpec, and crate documentation (`E3-DOCS`):** Added
+  `docs/design/algebra/interval-trees.md` (`FROST-ALG-INTERVAL-TREES`,
+  registering `ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH`, `ITREE-ID-PHASE`,
+  `ITREE-ATOMIC`, `ITREE-SNAP`) and `ALLEN-PARTITION`/`ALLEN-CONVERSE`/
+  `ALLEN-COMPOSE` in `docs/design/algebra/intervals.md` and `catalog.json`;
+  aligned `openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md`
+  with `IntBagBuildError { Count(BagCountOverflow), Keys(IntSetError) }` on
+  general fallible `Encoded` bag builders while keeping borrowed bag algebra
+  returning `BagCountOverflow` directly; and updated maintainer contracts and
+  crate READMEs/changelogs. Wave `E3.2` encoded ranked collections
+  (`FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`,
+  `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade re-exports for
+  overlapping interval trees remain planned in Wave `E3.2`.
+
 ## Unreleased — Phase E2 profiles, stored families, and interval regions
 
 ### Breaking changes

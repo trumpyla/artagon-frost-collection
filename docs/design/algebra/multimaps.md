@@ -182,5 +182,10 @@ independent join on every pair of small relations (`T-MULTIMAP_OPS-005`) and
 checked for associativity and identities (`T-MULTIMAP_OPS-002`).
 
 Not implemented: pointwise fiber union, intersection, difference and XOR as
-multimap methods; the reverse relation; bag fibers; and `Encoded` multimaps
-(proposed for Phase `E3`).
+multimap methods; the reverse relation; bag fibers; and Wave `E3.2` `Encoded`
+multimaps (`FrozenIntMultimap<K, V>` and `FrozenIntSetMultimap<K, V>`). The
+shared ranked storage foundation that those encoded CSR multimaps will use
+(`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`) landed in
+`frost-integer` during Phase `E3` Wave `E3.1`, while the concrete encoded
+multimap types and `MultimapProfile<K>` impl for `Encoded` remain Wave `E3.2`
+work.
