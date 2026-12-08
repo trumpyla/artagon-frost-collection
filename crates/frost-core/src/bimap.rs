@@ -244,6 +244,8 @@ impl<T: BimapSideInspect> BimapSide for T {}
 /// concatenation of both operands' pairs; for an insertion the new pair has
 /// position [`len`](BimapEngine::len). A pair repeated exactly conflicts on
 /// both sides and is reported as [`BothConflict`](Self::BothConflict).
+/// If both side plans report duplicates, the error includes both witnesses.
+/// For every other combination of side failures, the left failure takes precedence.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum BimapError {
@@ -821,7 +823,8 @@ fn conflict(
             first: pos(first),
             second: pos(second),
         },
-        (None, Some(SidePlanError::Capacity) | None) => BimapError::RightCapacity,
+        (None, Some(SidePlanError::Capacity)) => BimapError::RightCapacity,
+        (None, None) => unreachable!("conflict() requires at least one side error"),
     }
 }
 

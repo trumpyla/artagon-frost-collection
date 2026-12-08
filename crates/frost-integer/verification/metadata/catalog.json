@@ -27,6 +27,20 @@
         "IntSetLimits",
         "IntSetPolicy"
       ]
+    },
+    {
+      "id": "C-ENCODED-RANKED",
+      "title": "Encoded ranked storage and collection families",
+      "source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "obligations": [
+        "IntRankedKeys",
+        "IntRankedPolicy",
+        "FrozenIntMap",
+        "FrozenIntBag",
+        "FrozenIntMultimap",
+        "FrozenIntSetMultimap",
+        "EncodedBimapSide"
+      ]
     }
   ],
   "targets": [
@@ -130,7 +144,9 @@
     {
       "path": "tests/policy_mutants.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "int-set"
+      ]
     },
     {
       "path": "fuzz/fuzz_targets/encoded_ranked_families.rs",
@@ -1962,1954 +1978,2217 @@
       "id": "T-RANKED_STORAGE-001",
       "file": "tests/ranked_storage.rs",
       "selector": "test:auto_follows_the_eligibility_first_precedence",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: auto follows the eligibility first precedence",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected eligibility and selected layout for each price and budget case",
+      "scenario": "Checks auto follows the eligibility first precedence",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-002",
       "file": "tests/ranked_storage.rs",
       "selector": "test:batch_kernel_handles_empty_partial_full_and_multi_block_batches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch kernel handles empty partial full and multi block batches",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Sorted-unique BTreeMap ranks, probe results, and MISS sentinels",
+      "scenario": "Checks batch kernel handles empty partial full and multi block batches",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-003",
       "file": "tests/ranked_storage.rs",
       "selector": "test:batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught length panic, untouched output, and caller location",
+      "scenario": "Checks batch length mismatch panics before writing",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-004",
       "file": "tests/ranked_storage.rs",
       "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Rejected input identity and per-value drop counters",
+      "scenario": "Checks budget rejection returns non clone entries with zero drops",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-005",
       "file": "tests/ranked_storage.rs",
       "selector": "test:chunked_is_chosen_when_sorted_alone_is_over_budget",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chunked is chosen when sorted alone is over budget",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Priced sorted and chunked totals and selected chunked layout",
+      "scenario": "Checks chunked is chosen when sorted alone is over budget",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-006",
       "file": "tests/ranked_storage.rs",
       "selector": "test:chunked_price_counts_two_bytes_per_array_member",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chunked price counts two bytes per array member",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected price delta of two bytes per array member",
+      "scenario": "Checks chunked price counts two bytes per array member",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-007",
       "file": "tests/ranked_storage.rs",
       "selector": "test:codec_panic_during_planning_drops_each_entry_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec panic during planning drops each entry once",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught codec panic and exact per-value drop counts",
+      "scenario": "Checks codec panic during planning drops each entry once",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-008",
       "file": "tests/ranked_storage.rs",
       "selector": "test:codec_rejections_return_the_input_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec rejections return the input with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected codec errors, intact input, and drop counters",
+      "scenario": "Checks codec rejections return the input with zero drops",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-009",
       "file": "tests/ranked_storage.rs",
       "selector": "test:entries_match_a_last_wins_map",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: entries match a last wins map",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Last-wins BTreeMap keys and values across forced layouts",
+      "scenario": "Generated inputs check entries match a last wins map",
+      "seed": "proptest",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_STORAGE-010",
       "file": "tests/ranked_storage.rs",
       "selector": "test:every_forced_layout_ranks_like_the_oracle_across_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every forced layout ranks like the oracle across boundaries",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Sorted-unique BTreeMap ranks and representation at word boundaries",
+      "scenario": "Checks every forced layout ranks like the oracle across boundaries",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-011",
       "file": "tests/ranked_storage.rs",
       "selector": "test:forced_dense_respects_its_payload_budget_boundary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced dense respects its payload budget boundary",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected dense payload limit errors and accepted layout",
+      "scenario": "Checks forced dense respects its payload budget boundary",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-012",
       "file": "tests/ranked_storage.rs",
       "selector": "test:forced_layouts_and_auto_agree_with_the_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced layouts and auto agree with the oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Sorted-unique BTreeMap ranks and cross-layout batch parity",
+      "scenario": "Generated inputs check forced layouts and auto agree with the oracle",
+      "seed": "proptest",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_STORAGE-013",
       "file": "tests/ranked_storage.rs",
       "selector": "test:forced_layouts_respect_total_budget_at_cap_minus_one_cap_and_cap_plus_one",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced layouts respect total budget at cap minus one cap and cap plus one",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Priced cap acceptance, cap-minus-one rejection, and recovered input",
+      "scenario": "Checks forced layouts respect total budget at cap minus one cap and cap plus one",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-014",
       "file": "tests/ranked_storage.rs",
       "selector": "test:grouped_entries_keep_every_value_in_input_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: grouped entries keep every value in input order",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected sorted keys, fiber offsets, input order, and drop counts",
+      "scenario": "Checks grouped entries keep every value in input order",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-015",
       "file": "tests/ranked_storage.rs",
       "selector": "test:key_set_projection_shares_storage_and_keeps_set_behavior",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: key set projection shares storage and keeps set behavior",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Shared-storage checks, set intersection, and ranked lookup",
+      "scenario": "Checks key set projection shares storage and keeps set behavior",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-016",
       "file": "tests/ranked_storage.rs",
       "selector": "test:last_duplicate_wins_and_losers_drop_only_at_commit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: last duplicate wins and losers drop only at commit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected last values and drop counts before and after commit",
+      "scenario": "Checks last duplicate wins and losers drop only at commit",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-017",
       "file": "tests/ranked_storage.rs",
       "selector": "test:ledger_reports_five_stages_with_overlapping_buffers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ledger reports five stages with overlapping buffers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Explicit five-stage buffer sums and payload byte counts",
+      "scenario": "Checks ledger reports five stages with overlapping buffers",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-018",
       "file": "tests/ranked_storage.rs",
       "selector": "test:rank_bytes_match_the_priced_directory_and_the_set_holds_none",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: rank bytes match the priced directory and the set holds none",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Priced rank directory bytes, actual rank bytes, and set projection",
+      "scenario": "Checks rank bytes match the priced directory and the set holds none",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-019",
       "file": "tests/ranked_storage.rs",
       "selector": "test:ranked_keys_debug_and_policy_accessors",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ranked keys debug and policy accessors",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected policy accessors, debug contents, and error display",
+      "scenario": "Checks ranked keys debug and policy accessors",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-020",
       "file": "tests/ranked_storage.rs",
       "selector": "test:trailing_u64_max_singleton_ranks_and_runs_in_every_layout",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: trailing u64 max singleton ranks and runs in every layout",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected singleton ranks and run endpoints at u64::MAX",
+      "scenario": "Checks trailing u64 max singleton ranks and runs in every layout",
+      "seed": "none",
       "target": "tests/ranked_storage.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-081",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::add_bytes_checked",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::add bytes checked",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Checked addition, budget clamp, stage sums, and nested ledger assertions",
+      "scenario": "Kani harness checks add bytes checked on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-082",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::array_bytes_32_bit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::array bytes 32 bit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Wide product against 32-bit allocation maximum",
+      "scenario": "Kani harness checks array bytes 32 bit on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-083",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::array_bytes_64_bit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::array bytes 64 bit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Wide product against 64-bit allocation maximum",
+      "scenario": "Kani harness checks array bytes 64 bit on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-084",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::array_cap_boundaries_both_widths",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::array cap boundaries both widths",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact cap and adjacent allocation limits for both widths",
+      "scenario": "Kani harness checks array cap boundaries both widths on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-085",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::auto_choice",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::auto choice",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Eligibility and precedence assertions for symbolic candidate prices",
+      "scenario": "Kani harness checks auto choice on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-086",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::bitmap_run_end_no_wrap",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::bitmap run end no wrap",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Run end remains within the word and does not wrap",
+      "scenario": "Kani harness checks bitmap run end no wrap on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-087",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::census_totals",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::census totals",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Census member totals across three symbolic chunk kinds",
+      "scenario": "Kani harness checks census totals on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-088",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::chunk_kinds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::chunk kinds",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Chunk type thresholds for symbolic member counts",
+      "scenario": "Kani harness checks chunk kinds on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-089",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::chunked_prices",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::chunked prices",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Chunk storage and rank price arithmetic against wide totals",
+      "scenario": "Kani harness checks chunked prices on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-090",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::dense_local_rank",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::dense local rank",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Local dense rank against count of lower set bits",
+      "scenario": "Kani harness checks dense local rank on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-091",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::dense_rank_width",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::dense rank width",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Rank byte width against superblock count and allocation limits",
+      "scenario": "Kani harness checks dense rank width on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-092",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::dense_window_covers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::dense window covers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Dense window covers the high key with minimal word count",
+      "scenario": "Kani harness checks dense window covers on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-093",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::least_minimum",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::least minimum",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Minimum of present candidate prices",
+      "scenario": "Kani harness checks least minimum on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-094",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::superblock_floor",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::superblock floor",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Superblock index is the floor of the word index",
+      "scenario": "Kani harness checks superblock floor on symbolic inputs under its harness configuration; execution not implied",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-095",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:tests::arithmetic_helpers_hold_on_boundary_inputs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::arithmetic helpers hold on boundary inputs",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Boundary inputs exercise shared allocation and rank arithmetic checks",
+      "scenario": "Deterministic test checks arithmetic helpers hold on boundary inputs",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-096",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:tests::batch_constants_match_the_public_contract",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::batch constants match the public contract",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected MISS sentinel and 64-element batch constant",
+      "scenario": "Deterministic test checks batch constants match the public contract",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-097",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:tests::production_prices_match_the_shared_helpers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::production prices match the shared helpers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/verification/kani/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Production priced directories and auto choice compared with shared helpers",
+      "scenario": "Deterministic test checks production prices match the shared helpers",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-001",
       "file": "tests/ranked_bag.rs",
       "selector": "test:batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught length panics and unchanged count and flag buffers",
+      "scenario": "Checks batch length mismatch panics before writing",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-002",
       "file": "tests/ranked_bag.rs",
       "selector": "test:budget_rejections_return_the_input_unchanged",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budget rejections return the input unchanged",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected budget errors and intact rejected counts",
+      "scenario": "Checks budget rejections return the input unchanged",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-003",
       "file": "tests/ranked_bag.rs",
       "selector": "test:budgets_apply_to_the_support_without_zero_count_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budgets apply to the support without zero count keys",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected budget behavior and positive-count support entries",
+      "scenario": "Checks budgets apply to the support without zero count keys",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-004",
       "file": "tests/ranked_bag.rs",
       "selector": "test:build_error_reports_its_cause",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: build error reports its cause",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected error variants, display text, and source types",
+      "scenario": "Checks build error reports its cause",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-005",
       "file": "tests/ranked_bag.rs",
       "selector": "test:codec_rejections_return_the_input_unchanged",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec rejections return the input unchanged",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected codec errors and intact rejected entries",
+      "scenario": "Checks codec rejections return the input unchanged",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-006",
       "file": "tests/ranked_bag.rs",
       "selector": "test:count_column_takes_the_narrowest_width_at_each_boundary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: count column takes the narrowest width at each boundary",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected count representation and byte widths at each boundary",
+      "scenario": "Checks count column takes the narrowest width at each boundary",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-007",
       "file": "tests/ranked_bag.rs",
       "selector": "test:count_overflow_returns_the_input_unchanged",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: count overflow returns the input unchanged",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected count overflow and unchanged rejected input",
+      "scenario": "Checks count overflow returns the input unchanged",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-008",
       "file": "tests/ranked_bag.rs",
       "selector": "test:empty_bag_and_zero_count_entries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: empty bag and zero count entries",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Empty summing map and zero-count omission",
+      "scenario": "Checks empty bag and zero count entries",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-009",
       "file": "tests/ranked_bag.rs",
       "selector": "test:equality_order_and_hash_do_not_depend_on_the_layout",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equality order and hash do not depend on the layout",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Equality, ordering, and hashes across layouts and BTreeMap ordering",
+      "scenario": "Checks equality order and hash do not depend on the layout",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-010",
       "file": "tests/ranked_bag.rs",
       "selector": "test:every_forced_layout_matches_the_summing_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every forced layout matches the summing oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Summing BTreeMap counts and read paths for each forced layout",
+      "scenario": "Checks every forced layout matches the summing oracle",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-011",
       "file": "tests/ranked_bag.rs",
       "selector": "test:forced_layouts_and_auto_match_the_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced layouts and auto match the oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Summing BTreeMap counts and equality across generated layouts",
+      "scenario": "Generated inputs check forced layouts and auto match the oracle",
+      "seed": "proptest",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_BAG-012",
       "file": "tests/ranked_bag.rs",
       "selector": "test:keys_set_and_support_share_storage_and_hold_no_rank_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: keys set and support share storage and hold no rank bytes",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Shared-storage assertions, support iteration, limits, and projection size",
+      "scenario": "Checks keys set and support share storage and hold no rank bytes",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-013",
       "file": "tests/ranked_bag.rs",
       "selector": "test:operation_results_inherit_the_operand_limits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: operation results inherit the operand limits",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected dense budget inheritance in both operand orders",
+      "scenario": "Checks operation results inherit the operand limits",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-014",
       "file": "tests/ranked_bag.rs",
       "selector": "test:operations_match_the_oracle_and_the_bag_laws",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: operations match the oracle and the bag laws",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Pointwise BTreeMap count operations and bag algebra identities",
+      "scenario": "Generated inputs check operations match the oracle and the bag laws",
+      "seed": "proptest",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_BAG-015",
       "file": "tests/ranked_bag.rs",
       "selector": "test:operations_match_the_pointwise_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: operations match the pointwise oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Pointwise count model across empty, overlapping, and disjoint operands",
+      "scenario": "Checks operations match the pointwise oracle",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-016",
       "file": "tests/ranked_bag.rs",
       "selector": "test:operations_refuse_count_overflow_and_leave_the_operands_unchanged",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: operations refuse count overflow and leave the operands unchanged",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected overflow errors and unchanged operands",
+      "scenario": "Checks operations refuse count overflow and leave the operands unchanged",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_BAG-017",
       "file": "tests/ranked_bag.rs",
       "selector": "test:order_matches_the_oracle_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: order matches the oracle order",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Summing BTreeMap ordering for generated count lists",
+      "scenario": "Generated inputs check order matches the oracle order",
+      "seed": "proptest",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_BAG-018",
       "file": "tests/ranked_bag.rs",
       "selector": "test:snapshot_value_and_thread_safety_markers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot value and thread safety markers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_bag.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Snapshot and Send/Sync trait bounds and result read from a thread",
+      "scenario": "Checks snapshot value and thread safety markers",
+      "seed": "none",
       "target": "tests/ranked_bag.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-001",
       "file": "tests/ranked_map.rs",
       "selector": "test:batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught length panics and unchanged sentinel output",
+      "scenario": "Checks batch length mismatch panics before writing",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-002",
       "file": "tests/ranked_map.rs",
       "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch lookups cover empty partial full and multi block batches",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Last-wins BTreeMap lookups and batch results",
+      "scenario": "Checks batch lookups cover empty partial full and multi block batches",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-003",
       "file": "tests/ranked_map.rs",
       "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected budget error, original input, and drop counters",
+      "scenario": "Checks budget rejection returns non clone entries with zero drops",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-004",
       "file": "tests/ranked_map.rs",
       "selector": "test:codec_panic_during_planning_drops_each_entry_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec panic during planning drops each entry once",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught codec panic and per-value drop counters",
+      "scenario": "Checks codec panic during planning drops each entry once",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-005",
       "file": "tests/ranked_map.rs",
       "selector": "test:codec_rejections_return_non_clone_entries_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec rejections return non clone entries with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected codec errors, recovered input, and drop counters",
+      "scenario": "Checks codec rejections return non clone entries with zero drops",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-006",
       "file": "tests/ranked_map.rs",
       "selector": "test:empty_singleton_and_domain_edges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: empty singleton and domain edges",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Empty and singleton BTreeMap results and signed domain-edge lookups",
+      "scenario": "Checks empty singleton and domain edges",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-007",
       "file": "tests/ranked_map.rs",
       "selector": "test:equality_order_and_hash_do_not_depend_on_the_layout",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equality order and hash do not depend on the layout",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Equality, ordering, and hashes across layouts against BTreeMap ordering",
+      "scenario": "Checks equality order and hash do not depend on the layout",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-008",
       "file": "tests/ranked_map.rs",
       "selector": "test:every_forced_layout_matches_the_last_wins_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every forced layout matches the last wins oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Last-wins BTreeMap and read-path parity for each forced layout",
+      "scenario": "Checks every forced layout matches the last wins oracle",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-009",
       "file": "tests/ranked_map.rs",
       "selector": "test:forced_layouts_and_auto_match_the_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced layouts and auto match the oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Last-wins BTreeMap and equality, hash, and ordering across layouts",
+      "scenario": "Generated inputs check forced layouts and auto match the oracle",
+      "seed": "proptest",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_MAP-010",
       "file": "tests/ranked_map.rs",
       "selector": "test:keys_set_shares_storage_and_holds_no_rank_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: keys set shares storage and holds no rank bytes",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Shared-storage assertions, key iteration, limits, and projection size",
+      "scenario": "Checks keys set shares storage and holds no rank bytes",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-011",
       "file": "tests/ranked_map.rs",
       "selector": "test:last_duplicate_wins_and_losers_drop_only_at_commit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: last duplicate wins and losers drop only at commit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected last values and drop counts before and after commit",
+      "scenario": "Checks last duplicate wins and losers drop only at commit",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-012",
       "file": "tests/ranked_map.rs",
       "selector": "test:order_matches_the_oracle_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: order matches the oracle order",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "BTreeMap ordering for generated left and right entry lists",
+      "scenario": "Generated inputs check order matches the oracle order",
+      "seed": "proptest",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_MAP-013",
       "file": "tests/ranked_map.rs",
       "selector": "test:snapshot_value_and_thread_safety_markers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot value and thread safety markers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Snapshot and Send/Sync trait bounds and result read from a thread",
+      "scenario": "Checks snapshot value and thread safety markers",
+      "seed": "none",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MAP-014",
       "file": "tests/ranked_map.rs",
       "selector": "test:wide_u64_keys_match_the_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: wide u64 keys match the oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_map.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Last-wins BTreeMap lookup and shared key storage for wide u64 keys",
+      "scenario": "Generated inputs check wide u64 keys match the oracle",
+      "seed": "proptest",
       "target": "tests/ranked_map.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_MULTIMAP-001",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught length panics and unchanged sentinel buffers",
+      "scenario": "Checks batch length mismatch panics before writing",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-002",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch lookups cover empty partial full and multi block batches",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Sequence and set grouping models for all batch probe sizes",
+      "scenario": "Checks batch lookups cover empty partial full and multi block batches",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-003",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected budget error, recovered entries, and drop counters",
+      "scenario": "Checks budget rejection returns non clone entries with zero drops",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-004",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:codec_rejections_return_non_clone_entries_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: codec rejections return non clone entries with zero drops",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected codec errors, recovered entries, and drop counters",
+      "scenario": "Checks codec rejections return non clone entries with zero drops",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-005",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:compose_changes_the_value_type_and_chains",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: compose changes the value type and chains",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected composed values, offsets, and chained composition equality",
+      "scenario": "Checks compose changes the value type and chains",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-006",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:compose_matches_the_nested_loop_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: compose matches the nested loop join",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Independent nested-loop relational join and sorted unique results",
+      "scenario": "Generated inputs check compose matches the nested loop join",
+      "seed": "proptest",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_MULTIMAP-007",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:compose_matches_the_relational_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: compose matches the relational join",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Nested-loop join model across diamond, empty, disjoint, and multi-step cases",
+      "scenario": "Checks compose matches the relational join",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-008",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:csr_shape_for_empty_singleton_and_domain_edges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: csr shape for empty singleton and domain edges",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected empty offsets, singleton fibers, and domain-edge grouping",
+      "scenario": "Checks csr shape for empty singleton and domain edges",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-009",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:equality_and_hash_do_not_depend_on_the_layout",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equality and hash do not depend on the layout",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Equality and hash equality across layouts, including differing fibers",
+      "scenario": "Checks equality and hash do not depend on the layout",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-010",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:every_forced_layout_matches_the_grouping_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every forced layout matches the grouping oracles",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Independent sequence and set grouping models for forced layouts",
+      "scenario": "Checks every forced layout matches the grouping oracles",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-011",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:forced_layouts_and_auto_match_the_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced layouts and auto match the oracles",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Independent grouping models and cross-layout equality for generated entries",
+      "scenario": "Generated inputs check forced layouts and auto match the oracles",
+      "seed": "proptest",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-RANKED_MULTIMAP-012",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:keys_set_shares_storage_and_holds_no_rank_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: keys set shares storage and holds no rank bytes",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Shared-storage assertions, key iteration, limits, and projection size",
+      "scenario": "Checks keys set shares storage and holds no rank bytes",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-013",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:sequence_fibers_keep_order_and_duplicates_and_set_fibers_do_not",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: sequence fibers keep order and duplicates and set fibers do not",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected sequence order and duplicate preservation versus set deduplication",
+      "scenario": "Checks sequence fibers keep order and duplicates and set fibers do not",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-014",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:sequence_multimap_keeps_every_non_clone_value",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: sequence multimap keeps every non clone value",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected grouped offsets, move-only value order, and drop counts",
+      "scenario": "Checks sequence multimap keeps every non clone value",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-015",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:set_fibers_keep_the_first_of_equal_values_and_drop_the_rest_at_commit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: set fibers keep the first of equal values and drop the rest at commit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected first representatives, fiber offsets, and drop counts",
+      "scenario": "Checks set fibers keep the first of equal values and drop the rest at commit",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-016",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:snapshot_value_and_thread_safety_markers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot value and thread safety markers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Snapshot and Send/Sync trait bounds and result read from a thread",
+      "scenario": "Checks snapshot value and thread safety markers",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_MULTIMAP-017",
       "file": "tests/ranked_multimap.rs",
       "selector": "test:value_comparison_panic_drops_each_value_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: value comparison panic drops each value once",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/ranked_multimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Caught value-comparison panic and exact per-value drop counts",
+      "scenario": "Checks value comparison panic drops each value once",
+      "seed": "none",
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "B-RANKED_CALIBRATION-001",
       "file": "benches/ranked_calibration.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
         "benchmark"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/benches/ranked_calibration.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Preflight layout parity and budget assertions; timed comparisons include BTreeMap and a paged bitmap control",
+      "scenario": "PROBE-RANKED-01 measures ranked layouts and policy pricing across workload sizes, densities, hit rates, and payloads",
+      "seed": "fixed",
       "target": "benches/ranked_calibration.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "BTreeMap; bench-only paged bitmap directory"
     },
     {
       "id": "T-LIB-098",
       "file": "src/integer/bimap.rs",
       "selector": "test:integer::bimap::tests::encoded_mixed_pair_conformance",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::bimap::tests::encoded mixed pair conformance",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/bimap.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Shared bimap pair conformance checks across mixed side profiles",
+      "scenario": "Checks encoded mixed pair conformance",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-099",
       "file": "src/integer/bimap.rs",
       "selector": "test:integer::bimap::tests::planning_preserves_input_and_distinguishes_failures",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::bimap::tests::planning preserves input and distinguishes failures",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected error variants, original input pointer, and pair order",
+      "scenario": "Checks planning preserves input and distinguishes failures",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-100",
       "file": "src/integer/bimap.rs",
       "selector": "test:integer::bimap::tests::ranked_layouts_preserve_pairs_and_share_key_sets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::bimap::tests::ranked layouts preserve pairs and share key sets",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected key-to-pair mappings, sorted views, and shared key storage",
+      "scenario": "Checks ranked layouts preserve pairs and share key sets",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-101",
       "file": "src/integer/bimap.rs",
       "selector": "test:integer::bimap::tests::sorted_views_and_hash_ignore_pair_ids",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::bimap::tests::sorted views and hash ignore pair ids",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected sorted pairs, ordering equality, and equal hashes",
+      "scenario": "Checks sorted views and hash ignore pair ids",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-102",
       "file": "src/integer/bimap.rs",
       "selector": "test:integer::bimap::tests::union_keeps_left_policy_and_moves_stored_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::bimap::tests::union keeps left policy and moves stored keys",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected capacity rejection, retained left policy, and moved key lookup",
+      "scenario": "Checks union keeps left policy and moves stored keys",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-103",
       "file": "src/integer/set.rs",
       "selector": "test:integer::set::tests::ranked_merge_seam_merges_omits_and_recovers_input",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::set::tests::ranked merge seam merges omits and recovers input",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-integer/src/integer/set.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected merged counts, omissions, rejected inputs, and drop counters",
+      "scenario": "Checks ranked merge seam merges omits and recovers input",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-POLICY_MUTANTS-001",
@@ -3984,127 +4263,158 @@
       "id": "T-ENCODED_RANKED_FAMILIES-001",
       "file": "fuzz/fuzz_targets/encoded_ranked_families.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/fuzz_targets/encoded_ranked_families.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Independent BTree collection models, layout parity, and ownership assertions in fuzz/src/lib.rs",
+      "scenario": "Fuzz-decoded inputs exercise ranked map, bag, multimap, and bimap families across policies and rejection paths",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/encoded_ranked_families.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "slow"
     },
     {
       "id": "T-LIB-104",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::encoded_ranked_bag_width_transitions_and_overflow_matrix",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "bag-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::encoded ranked bag width transitions and overflow matrix",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected count widths, byte sizes, overflow errors, and recovered entries",
+      "scenario": "Checks encoded ranked bag width transitions and overflow matrix",
+      "seed": "none",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-105",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::encoded_ranked_bimap_and_budget_zero_drop_recovery",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::encoded ranked bimap and budget zero drop recovery",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/src/lib.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected codec and budget errors, recovered inputs, and drop counters",
+      "scenario": "Checks encoded ranked bimap and budget zero drop recovery",
+      "seed": "none",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-106",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::encoded_ranked_families_seed_corpus_replays_all_regimes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::encoded ranked families seed corpus replays all regimes",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Decoded seed properties and differential ranked family models",
+      "scenario": "Checks encoded ranked families seed corpus replays all regimes",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-107",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::encoded_ranked_multimap_csr_and_diamond_compose_matrix",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::encoded ranked multimap csr and diamond compose matrix",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Expected CSR offsets, diamond join results, and ordered multimap parity",
+      "scenario": "Checks encoded ranked multimap csr and diamond compose matrix",
+      "seed": "none",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-108",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::encoded_ranked_three_layout_and_extreme_word_parity",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::encoded ranked three layout and extreme word parity",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Differential ranked family models across extreme words and policies",
+      "scenario": "Checks encoded ranked three layout and extreme word parity",
+      "seed": "none",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     }
   ]
 }
