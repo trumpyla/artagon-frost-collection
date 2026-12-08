@@ -19,7 +19,8 @@ or test metadata, this file wins; fix the other document in the same change.
 
 | Scope | State | Where it is decided |
 | --- | --- | --- |
-| A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a`, through Phase E4).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
+| A Cargo workspace whose members live under `crates/`. Its eleven library packages are `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, and Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only | **Current (`Layout F1a`).** Nine library packages carry Phases E0–E4. Phase E5 task `T51` activates `frost-trie` and `frost-mphf`; their engines follow in `T52` and `T54`. All rules below apply to every package now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md), [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
+| Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm`, and the reserved package `frost-filter` | **Features activated by `T51`; `frost-filter` reserved.** Each feature is additive. `frost-filter` has no directory and no placeholder until Phase E6 task `T61` records its activation. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
 | Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
@@ -187,9 +188,9 @@ repository-wide changes, and everything from before the packages existed.
   harness. The workspace denies `unsafe_code`; `crates/frost-buf/src/buf.rs`
   alone allows it, and every other crate (`frost-domain`, `frost-core`,
   `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
-  `frost-interval`, `frost-collections`, `frost-test-support`, and all tests
-  and verification harnesses) forbids it. A new unsafe location needs a written
-  invariant and an ownership review first.
+  `frost-interval`, `frost-trie`, `frost-mphf`, `frost-collections`,
+  `frost-test-support`, and all tests and verification harnesses) forbids it.
+  A new unsafe location needs a written invariant and an ownership review first.
 
 ## 3. Dependency placement and leakage
 
@@ -199,7 +200,9 @@ repository-wide changes, and everything from before the packages existed.
   compatibility-line feature name (`serde-1`, `roaring-0_12`). A semantic
   profile may also use that dependency privately: `int-set` activates `roaring`
   directly for its private storage, needs only `alloc`, and exposes no `roaring`
-  type, while `roaring-0_12` is the separate `std` native adapter. Features that
+  type, while `roaring-0_12` is the separate `std` native adapter. A granular
+  profile feature can also activate no dependency: `frost-integer/succinct` is
+  independent of `int-set` and never resolves `roaring`. Features that
   share a dependency share its one resolved version; enabling one must not
   change the other's types, bounds, or environment requirement. Features are
   additive and never change an existing type's representation, hasher, bounds,
@@ -245,6 +248,14 @@ normal dependencies are `frost-core` and `frost-domain`. The sole workspace
 normal dependency for `frost-concurrent` is `frost-core`. The normal graph
 excludes isolated harnesses and hard-excluded crates such as `chrono`
 (`RUSTSEC-2026-0543`).
+
+[ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) binds
+the Phase E5 packages to the same isolation. `frost-core` is the sole normal
+workspace dependency of `frost-trie` and of `frost-mphf`. Neither has a
+required external dependency, a `frost-domain` or `frost-buf` dependency, or an
+edge to another Tier 2 package. `frost-integer/succinct` adds nothing to the
+normal graph of `frost-integer`: with `succinct` alone that graph is
+`frost-core` and `frost-domain`.
 
 ## 4. Feature and target matrix
 
@@ -445,10 +456,10 @@ isolated packages whose targets the tool also discovers.
 | `selector` | `test:<qualified-name>`, `macro:<qualified-template-name>`, `fuzz:fuzz_target`, `target`, `bench`, `fn:<name>`, or `literal:<text>`; the last two name benchmark source text, not executable names |
 | `status` | `curated` (semantics reviewed) or `unreviewed` (structural only) |
 | `kind` | `differential`, `exhaustive`, `property`, `regression`, `model`, `ownership`, `contract`, `benchmark`, `example`, `unreviewed` |
-| `tags` | Nonempty; each from the 36-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`, `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `bag-algebra`, `multimap-algebra`, `bimap-algebra`, `allen`, `map-entry`, `iterator`, `ownership`, `zero-alloc`, `footprint`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
+| `tags` | Nonempty; each from the 40-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`, `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, `lpm`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `bag-algebra`, `multimap-algebra`, `bimap-algebra`, `allen`, `map-entry`, `iterator`, `ownership`, `zero-alloc`, `footprint`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
 | `features` | An explicit array of the package's features, or `"inherit"` to take the target record's features |
 | `cfg` | The structural enclosing and item conditions the tool discovered, or `none`; must equal the discovered value |
-| `area` | `family`, `adaptive`, `buf`, `domain`, `integer`, `interval`, `backends`, `adapters`, `concurrent`, `verification`, `support` |
+| `area` | `family`, `adaptive`, `buf`, `domain`, `integer`, `interval`, `backends`, `adapters`, `concurrent`, `trie`, `mphf`, `verification`, `support` |
 | `provenance` | An existing path (first token), `review <note>`, or `discovery:scaffold`. The path names a file under the catalog's base if one exists there, and otherwise a file relative to the repository root. A contract's `source` paths resolve the same way |
 | `contracts` | Known contract IDs; a curated case must name at least one |
 | `oracle`, `scenario` | Nonempty; a curated case names a real oracle and scenario |
@@ -548,6 +559,11 @@ specification and seed, so a name replays its input.
   validates answers and names without timing; it supports no performance claim.
 - **CR-META-7.** A new tag, kind, area, seed, or cost value is added to the
   catalog tool's vocabulary, its README, and this section in the same change.
+  [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md)
+  schedules the exotic terms. Phase E5 task `T51` registered the tags `prefix`,
+  `mphf`, `succinct`, and `lpm` (36 to 40 tags) and the areas `trie` and
+  `mphf` (11 to 13 areas). Phase E6 task `T61` registers the tags `filter` and
+  `static-func` and the area `filter`; the tool rejects them until then.
 
 ## 7. Verification tools and proof boundaries
 

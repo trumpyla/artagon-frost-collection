@@ -16,5 +16,10 @@ applyTo: "**/*.rs,**/Cargo.toml"
   `verification/metadata/` in the same change. Existing catalog IDs are kept.
 - `frost-collections` is the only supported entry point. `frost-domain`,
   `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
-  `frost-concurrent`, `frost-interval`, and dev-only `frost-test-support` are
-  internal workspace packages, and every package sets `publish = false`.
+  `frost-concurrent`, `frost-interval`, `frost-trie`, `frost-mphf`, and
+  dev-only `frost-test-support` are internal workspace packages, and every
+  package sets `publish = false`. With the facade that is eleven library
+  packages.
+- Flag any other package directory under `crates/`. `frost-filter` is reserved
+  for Phase `E6` task `T61` (`ADR-0020`) and has no directory or placeholder
+  before that task.

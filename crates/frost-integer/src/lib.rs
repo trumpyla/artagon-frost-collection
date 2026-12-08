@@ -7,11 +7,16 @@
 //! against `frost`.
 //!
 //! The root mirrors the paths of `frost`: it re-exports `frost-core` and adds
-//! the `integer` module under `int-set`.
+//! the `integer` module under `int-set` and the `succinct` module under
+//! `succinct`. The two features are independent: `succinct` needs no `std`
+//! and never resolves `roaring`.
 #![no_std]
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
+// The `succinct` module has no allocating item yet, and an unused
+// `extern crate` is a warning. The change that adds the first one widens
+// this gate to `any(feature = "int-set", feature = "succinct")`.
 #[cfg(feature = "int-set")]
 extern crate alloc;
 
@@ -27,6 +32,9 @@ pub use frost_domain as domain;
 
 #[cfg(feature = "int-set")]
 pub mod integer;
+
+#[cfg(feature = "succinct")]
+pub mod succinct;
 
 /// Workspace-internal encoded run streaming entry point for `frost-interval`.
 ///

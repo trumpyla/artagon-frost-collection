@@ -73,15 +73,16 @@ Statuses are `curated` or `unreviewed`; scaffolding never establishes semantic
 coverage. Kinds are differential, exhaustive, property, regression, model,
 ownership, contract, benchmark, example, and unreviewed. Areas are family,
 adaptive, buf, domain, integer, interval, backends, adapters, concurrent,
-verification, and support. Seeds are none, fixed, proptest, factory, or
+trie, mphf, verification, and support. Seeds are none, fixed, proptest, factory, or
 unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
 operation, destructive-with-setup, or aggregate-readers. Curated cases require
 an oracle, scenario, and contract.
 
 The [crate standard](../../CRATES.md#6-test-and-benchmark-metadata) defines the
-controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+40 controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
 `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`,
-`snapshot`, `adapters`, and `backends` identify the affected family, profile,
+`snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, and `lpm`
+identify the affected family, profile,
 storage, or access area (`profile` marks the Option A profile traits, markers,
 and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
 `footprint`, and the algebra tags below name contract topics; `factory` and `catalog`
@@ -96,6 +97,26 @@ at and above its inclusive limit, or bits per key against a binding threshold
 (for example `crates/frost-collections/tests/footprint_bounds.rs`). Use
 `zero-alloc` instead when the assertion counts allocations and reallocations
 of a query. A case that checks both carries both tags.
+
+### Phase E5 tags and areas
+
+Phase `E5` task `T51` registered four tags and two areas before their first
+case, as
+[ADR-0020](../../docs/design/adr/0020-exotic-frozen-structures-activation.md)
+schedules. Registration makes a term valid. It does not show that a case uses
+the term or that the code it names exists.
+
+| Term | Vocabulary | When to use it |
+| --- | --- | --- |
+| `prefix` | tag | The case exercises the `Prefix` profile of `frost-trie`: a prefix trie or a prefix query. |
+| `mphf` | tag and area | Tag: the case exercises the runtime exact `Mphf` profile of `frost-mphf`. Area: `frost-mphf` owns the case. |
+| `succinct` | tag | The case exercises the `frost-integer/succinct` feature: the `EliasFano` profile or `FrozenRankSelectBitSet`. The area stays `integer`. |
+| `lpm` | tag | The case exercises the `frost-interval/lpm` feature: a longest-prefix-match map or set. The area stays `interval`. |
+| `trie` | area | `frost-trie` owns the case. |
+
+The tags `filter` and `static-func` and the area `filter` belong to Phase `E6`.
+They are not registered: `T61` adds them, and the checker rejects them until
+then.
 
 ### Collection algebra tags
 

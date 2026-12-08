@@ -14,6 +14,10 @@ points below repeat the ones that must not be missed.
 - All unsafe code is in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`). Add none
   elsewhere.
+- The library packages are the eleven that `docs/maintainers/agent-rules.md`
+  lists; `frost-trie` and `frost-mphf` are the Phase `E5` additions
+  (`ADR-0020`). Create no other package directory. `frost-filter` is reserved
+  for Phase `E6` task `T61` and has no directory or placeholder before it.
 - Do not push, force-push or publish without the maintainer's explicit
   approval. Never push to `main`.
 - Add no agent or tool attribution to commits, pull requests, comments, code
