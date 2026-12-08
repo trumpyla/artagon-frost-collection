@@ -1,0 +1,147 @@
+{
+  "schema": "frost-receipt/v1",
+  "change": "unify-profiles-domains-intervals",
+  "phase": "E4",
+  "round": "R1-local",
+  "tested_commit": "d5b1d3de875b0a72ead2760cb31774e3655aa9e1",
+  "captured_at": "2026-12-08T14:27:52Z",
+  "host": "aarch64-apple-darwin",
+  "rustc": "1.99.1",
+  "gates": [
+    {
+      "target": "make check",
+      "exit": 0,
+      "summary": "fmt-check, doc-links (1613), doc-check (30 rules / 88 front-matter docs), dep-isolation, clippy -D warnings, docs -D warnings, workspace tests/doctests/examples, zero-alloc (6/6), compile-fail-check (180/134), catalog (839 test fns / 14 bench targets / 874 cases: 302 curated, 572 scaffolded / 36 tags / 20 contracts, 0 uncurated), catalog-inventory (14/14 targets, 4338/4338)"
+    },
+    {
+      "target": "make docs",
+      "exit": 0,
+      "summary": "RUSTDOCFLAGS=-D warnings across all 10 workspace crates"
+    },
+    {
+      "target": "make doc-links",
+      "exit": 0,
+      "summary": "1613 repository-local documentation links verified"
+    },
+    {
+      "target": "make doc-check",
+      "exit": 0,
+      "summary": "30 rules paths, 145 @spec refs, 74 active docs, 79 indexed docs, 88 front-matter docs"
+    },
+    {
+      "target": "make compile-fail-check",
+      "exit": 0,
+      "summary": "180 structured compile-fail probe runs across 134 probes (15 positive sibling runs, 1 fail-closed decoy, 3 unexpected_cfgs gates, 3 dep-info source-inventory checks, 4 isolated dep-graph checks)"
+    },
+    {
+      "target": "make zero-alloc",
+      "exit": 0,
+      "summary": "6/6 debug and release zero-alloc harnesses (zero_alloc_queries 186 hot paths x 50/50, interval_zero_alloc 12 hot paths x 50/50, frost-interval int_bridge; separate allocations==0 and reallocations==0 plus fresh-alloc and realloc failure controls)"
+    },
+    {
+      "target": "make bench-footprint",
+      "exit": 0,
+      "summary": "3/3 debug and 3/3 release footprint_bounds tests (dense-window and priced ranked total-budget cap-1/cap/cap+1 across SortedZeroCost/DenseSuperblocks/ChunkedDirectory for random16/two_clusters/outlier, plus FrozenIntervalSet RETAIN <= 256 B)"
+    },
+    {
+      "target": "make test-examples",
+      "exit": 0,
+      "summary": "13/13 runnable facade examples passed under --all-features (incl. interval and profiles)"
+    },
+    {
+      "target": "cargo test -p frost-collections --locked --no-default-features --features interval --example interval -- interval_readme_scenario --exact",
+      "exit": 0,
+      "summary": "exact 1/1 passed under isolated interval feature"
+    },
+    {
+      "target": "make feature-forwarding",
+      "exit": 0,
+      "summary": "CR-FEAT-4 forwarding verified across facade and internal packages"
+    },
+    {
+      "target": "make feature-isolation",
+      "exit": 0,
+      "summary": "23 feature profiles verified across facade and internal packages"
+    },
+    {
+      "target": "make isolated-harnesses",
+      "exit": 0,
+      "summary": "12/12 isolated Cargo harnesses verified"
+    },
+    {
+      "target": "make fuzz-check",
+      "exit": 0,
+      "summary": "frost-integer/fuzz 9/9 (incl. encoded_ranked_families 6-seed corpus) and frost-interval/fuzz 2/2 seed corpus regressions"
+    },
+    {
+      "target": "make package",
+      "exit": 0,
+      "summary": "extracted scratch workspace build and all-features test suite across all 10 members (verification/** and fuzz/** excluded)"
+    },
+    {
+      "target": "make bounded",
+      "exit": 0,
+      "summary": "bounded proptest, 5 Kani host helper suites, and downstream profiles (incl. int-key-downstream roaring-0_12 and profile-downstream arc-swap-1)"
+    },
+    {
+      "target": "make integers",
+      "exit": 0,
+      "summary": "debug/release integer sets, release snapshots, and int-key-downstream (default + roaring-0_12)"
+    },
+    {
+      "target": "make loom",
+      "exit": 0,
+      "summary": "6/6 unbounded Loom publication models passed (incl. ABA-by-value distinct-allocation schedule)"
+    },
+    {
+      "target": "make catalog-inventory",
+      "exit": 0,
+      "summary": "14/14 benchmark targets / 4338 measured cases matched bench-inventory.json exactly"
+    },
+    {
+      "target": "make tools-check",
+      "exit": 0,
+      "summary": "ast-grep 3/3 rule tests, 0 findings across 275 scanned files (unsafe confined to crates/frost-buf/src/buf.rs)"
+    },
+    {
+      "target": "make shell-check",
+      "exit": 0,
+      "summary": "FROST_REQUIRE_KACHE_TEST=1 Bash 5.x shellcheck --severity=info, shfmt, 175/175 Bats (0 skips)"
+    },
+    {
+      "target": "make shell-check (Bash 3.2)",
+      "exit": 0,
+      "summary": "SHELL_TEST_BASH=/bin/bash Bash 3.2 shellcheck, shfmt, 175/175 Bats (0 skips)"
+    },
+    {
+      "target": "make coverage-gate (portable floor)",
+      "exit": 0,
+      "summary": "cargo-llvm-cov 0.9.3 with Homebrew LLVM_COV/LLVM_PROFDATA (ratchet_mode=portable_adoption_floor_only_cross_target): lines 86.0509% (20413/23722), regions 86.6431% (31889/36805), functions 80.7631% (3556/4403), instantiations 68.9347% (26808/38889); crates/frost-buf/src/buf.rs lines 96.1538% (125/130)"
+    },
+    {
+      "target": "actionlint",
+      "exit": 0,
+      "summary": "GitHub Actions workflow lint clean"
+    },
+    {
+      "target": "openspec validate --all --strict --json",
+      "exit": 0,
+      "summary": "valid: true, issues: []"
+    },
+    {
+      "target": "git diff --check 43d5324b..HEAD",
+      "exit": 0,
+      "summary": "zero whitespace or conflict-marker errors"
+    }
+  ],
+  "pending_ci": [
+    "G5-p3-cal [spike-required]: paired dual-host (aarch64 + x86_64) PROBE-RANKED-01 and PROBE-PACKED-06 cold-cache calibration with verified >=2x LLC eviction (aarch64-apple-darwin warm smoke only; no native x86_64 host available; IntRankedPolicy::auto() crossover constants remain provisional)",
+    "make embedded (spike-required: Cortex-M targets thumbv7em-none-eabihf and thumbv6m-none-eabi run on CI)",
+    "make doctest-codes (CI pinned nightly-2026-11-08 lane)",
+    "make miri (Tier 2 CI lane: 88-shard + i686-unknown-linux-gnu)",
+    "make kani (Tier 2 CI proofs.yml lane, including frost-k4n and all 5 Kani packages)",
+    "make mutants (Tier 3 CI nightly-mutation lane, including frost-m8d)",
+    "make fuzz-smoke (Tier 3 CI lane, including encoded_ranked_families)",
+    "coverage-exact-ratchet (frost-c7b: host has cargo-llvm-cov 0.9.3 without rustup llvm-tools-preview vs pinned cargo-llvm-cov 0.9.1 in Makefile and verification.yml; local portable floor passed at 86.0509% lines / 86.6431% regions / 80.7631% functions)"
+  ]
+}
