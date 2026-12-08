@@ -11,7 +11,7 @@ updated: 2026-12-08
 
 This document maps the specification to inspected source (`reviewed_base`
 `27b1439` for the original pre-refactor algebra audit, reconciled through
-`Layout F1a` Phases `E1`, `E2`, and `E3` Wave `E3.1`;
+`Layout F1a` Phases `E1`, `E2`, and `E3`;
 see the [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 and machine-generated `frost-receipt/v1` receipts under
 `openspec/changes/unify-profiles-domains-intervals/evidence/receipts/`, starting
@@ -105,8 +105,8 @@ and memory safety are separate proof obligations.
 | Value domains, order-preserving word codecs, canonical cuts, Allen 13-relation algebra, temporal codecs | `crates/frost-domain` (`frost-domain`, Tier 0, landed) |
 | Existing binary family methods | The crate defining each family (`crates/frost-stored`, `crates/frost-integer`, `crates/frost-interval`) |
 | Generic sorted-slice kernels | `crates/frost-core/src/set_ops.rs` (landed); candidate `frost-set-kernels` |
-| Typed integer storage, blanket `IntKey`, and ranked storage foundation (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`) | `crates/frost-integer/src/integer` (`frost-integer`, Tier 2, landed); encoded map/bag/multimap/bimap consumers planned for Wave `E3.2` |
-| Disjoint interval sets/maps, regions, integer bridge, and overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`) | `crates/frost-interval` (`frost-interval`, Tier 2, landed; facade re-exports for overlapping trees planned for Wave `E3.2`) |
+| Typed integer storage, blanket `IntKey`, shared ranked storage (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`), and encoded ranked families (`FrozenIntMap`, `FrozenIntBag`, `IntBagBuildError`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`, `Encoded` `*Profile` impls) | `crates/frost-integer/src/integer` (`frost-integer`, Tier 2, landed and re-exported at `frost::integer` / `frost::profile`) |
+| Disjoint interval sets/maps, regions, integer bridge, and overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`) | `crates/frost-interval` (`frost-interval`, Tier 2, landed and re-exported at `frost::interval`) |
 | New composed set expressions | Deferred post-`E4` (`ADR-0017`); candidate `frost-set-algebra` |
 | New map expressions and joins | Deferred post-`E4` (`ADR-0017`); candidate `frost-map-algebra` |
 | Sequence expression composition | Unimplemented; candidate `frost-sequence-algebra`; do not move `Vec` storage merely for the name |

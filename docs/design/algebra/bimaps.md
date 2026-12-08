@@ -152,7 +152,8 @@ the Rust implementation.
 ## 5. Landed bimap family
 
 This section is source-backed (`crates/frost-core/src/bimap.rs`,
-`crates/frost-stored/src/family/bimap/`, Phase `E2` and Phase `E3` Wave `E3.1`).
+`crates/frost-stored/src/family/bimap/`, `crates/frost-integer/src/integer/bimap.rs`,
+Phase `E2` and Phase `E3`).
 
 **Carrier.** `BimapEngine<LS, RS>` joins a left side and a right side. A bimap
 of n pairs numbers its pairs 0..n; each side stores its key of each pair and an
@@ -161,12 +162,14 @@ and the other side returns its key. Pair numbers are not observable: equality
 and hashing compare the logical set of pairs.
 
 **Sides and profiles.** A side is chosen for each endpoint independently
-through `BimapSideProfile<K>`: `Stored` gives `OrderedBimapSide<K>` and
-`Hashed<S>` gives `HashedBimapSide<K, S>`. The alias is
-`FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`, so the four
-ordered and hashed combinations are four instances of one engine. The side
-protocol traits are sealed, so no caller can supply a side that breaks the two
-uniqueness implications.
+through `BimapSideProfile<K>`: `Stored` gives `OrderedBimapSide<K>`,
+`Hashed<S>` gives `HashedBimapSide<K, S>`, and `Encoded` gives
+`EncodedBimapSide<K>` (`crates/frost-integer/src/integer/bimap.rs`, re-exported
+at `frost::integer::EncodedBimapSide`). The alias is
+`FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`, so all nine
+ordered `(PL, PR)` combinations across `{Stored, Hashed<S>, Encoded}` are
+instances of one engine. The side protocol traits are sealed, so no caller can
+supply a side that breaks the two uniqueness implications.
 
 **Observations and Tier 1 side protocols.** `len`, `is_empty`, `contains_left`,
 `contains_right`, `get_by_left`, `get_by_right`, the key sets `left_set` and
@@ -229,14 +232,15 @@ bimaps. A mixed-side frozen bimap has no mutable partner. There is no
 sides implement `SnapshotBimapSide`.
 
 Evidence: `T-BIMAP_CONFORMANCE-001` to `T-BIMAP_CONFORMANCE-010` in
-`crates/frost-stored/verification/metadata/catalog.json`: conformance for the
-four side combinations, the logarithmic comparison bound of ordered lookup,
-independence of projection and hash from pair numbers, and rejection before
-writing in the mutable form.
+`crates/frost-stored/verification/metadata/catalog.json`, `T-LIB-098` to
+`T-LIB-102` in `crates/frost-integer/verification/metadata/catalog.json`, and
+`T-ENCODED_BIMAP_CONFORMANCE-001` to `T-ENCODED_BIMAP_CONFORMANCE-002` in
+`crates/frost-collections/verification/metadata/catalog.json`: conformance for
+all nine `{Stored, Hashed<S>, Encoded}` side combinations, the logarithmic
+comparison bound of ordered lookup, independence of projection and hash from
+pair numbers, move-only rejection recovery, and rejection before writing in the
+mutable form.
 
 Not implemented: `compose`, `intersection_pairs`, `difference_pairs`,
-`restrict_left`, `restrict_right`, and Wave `E3.2` `EncodedBimapSide<K>` (backed
-by the landed `frost-integer` ranked storage foundation and the Tier 1
-`BimapSideInspect::KeyView`/`SortedBimapSide::sorted_pair`/`SidePlanError::Invalid`
-protocols above). [BIMAP-IDENTITY] and the composition clause of [BIMAP-CLOSED]
-keep their finite-model evidence only.
+`restrict_left`, and `restrict_right`. [BIMAP-IDENTITY] and the composition
+clause of [BIMAP-CLOSED] keep their finite-model evidence only.

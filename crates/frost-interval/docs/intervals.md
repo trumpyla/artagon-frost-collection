@@ -55,13 +55,12 @@ construction and point lookup. Counting an interval set requires `Ranked` for
 See [sets](../src/set.rs), [maps](../src/map.rs), and the
 [mutable map tests](../tests/disjoint.rs).
 
-## Overlapping interval trees (Phase E3 Wave E3.1)
+## Overlapping interval trees (Phase E3)
 
-Phase `E3` Wave `E3.1` landed overlapping interval trees as concrete types in
+Phase `E3` landed overlapping interval trees as concrete types in
 `frost-interval` ([`src/overlap_tree.rs`](../src/overlap_tree.rs),
-`overlap_tree/index.rs`, `overlap_tree/mutable.rs`, re-exported at
-`frost_interval::*`; facade `frost::interval` re-exports are planned for Wave
-`E3.2`):
+`overlap_tree/index.rs`, `overlap_tree/mutable.rs`), re-exported at
+`frost_interval::*` and through the facade at `frost::interval::*`:
 
 | Type | Meaning and ownership |
 | --- | --- |
@@ -82,10 +81,14 @@ Phase `E3` Wave `E3.1` landed overlapping interval trees as concrete types in
   zero-depth gaps, and counts duplicate intervals.
 - **Two-phase mutation and ownership:** Empty inserts return `Ok(None)` without
   consuming an `EntryId`. Duplicate spans receive distinct `EntryId`s and never
-  coalesce. Mutable insert/remove and `freeze`/`thaw` preflight comparisons,
-  limits, and reservations before committing and defer payload disposal so
-  planning panics preserve pre-state and destructor panics leave committed
-  structure valid.
+  coalesce. Mutable `try_insert`, `remove`, and `remove_entry` preflight
+  comparisons, limits, and reservations before committing and defer payload
+  disposal, so planning panics in `try_insert`/`remove`/`remove_entry` preserve
+  pre-state and destructor panics leave the committed structure valid. By-value
+  transitions (`freeze`, `thaw`, `try_from_entries_with_limits`) return their
+  input intact on ordinary `TreeError` rejections, while panics during those
+  by-value transitions consume their input safely with zero double-drops or
+  leaks.
 - **Formal specification and verification:** Laws `[ITREE-BAG]` through
   `[ITREE-SNAP]` are specified in
   [docs/design/algebra/interval-trees.md](../../../docs/design/algebra/interval-trees.md)

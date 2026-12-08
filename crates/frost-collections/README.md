@@ -274,7 +274,7 @@ historical evidence.
 | Naming | [Naming dispositions](../../docs/design/collection-algebra.md#naming-dispositions) | Stable public capabilities and distinct proposed collection names | Current decision; future types marked |
 | Formal domains | [Formal model](../../docs/design/algebra/formal-model.md), [value domains](../../docs/design/algebra/domains.md), [domain chapters](../../docs/design/algebra/README.md), [interval trees](../../docs/design/algebra/interval-trees.md) | Denotations, validity, closure, observations, source-backed Phase `E2`/`E3.1` laws, and refinement obligations | Mixed (source-backed and proposed) |
 | Algebra | [Set operations](../frost-stored/docs/set-operations.md), [collection algebra](../../docs/design/collection-algebra.md), [general set algebra](../../docs/design/proposals/set-algebra.md) | Implemented set contracts; proposed algebra for other collections | Implemented and proposal |
-| Integers | [Integer design](../frost-integer/docs/integer-sets.md), [integer views](../../docs/design/proposals/integer-views.md), [roadmap](../../docs/design/proposals/integer-roadmap.md) | Codecs, storage, Wave `E3.1` ranked storage foundation, policies; deferred expressions | Implemented and proposal |
+| Integers | [Integer design](../frost-integer/docs/integer-sets.md), [integer views](../../docs/design/proposals/integer-views.md), [roadmap](../../docs/design/proposals/integer-roadmap.md) | Codecs, storage, ranked encoded sets/maps/bags/multimaps/bimap sides, policies; deferred expressions | Implemented and proposal |
 | Intervals | [Interval contract](../frost-interval/docs/intervals.md), [interval trees](../../docs/design/algebra/interval-trees.md), [interval fuzz harness](../frost-interval/fuzz/README.md) | Disjoint sets and maps, overlapping interval trees, regions, scope checks, integer conversion | Current contracts |
 | Versions | [Snapshots](../frost-concurrent/docs/snapshots.md), [persistent storage](../../docs/design/proposals/persistent-integer-storage.md) | Publication, retries, sharing, and retention | Implemented and proposal |
 | Research | [Research index](../../docs/research/README.md), [sources](../../docs/research/SOURCES.md) | Active prompts, cited reports, and source evidence | Research; not accepted design |
@@ -413,8 +413,8 @@ when their features select those engines directly.
 | --- | --- |
 | `Stored` (default) | Ordered sets, maps, bags, multimaps, and bimap sides. Lists use the vector families. |
 | `Hashed<S>` | Hashed sets, maps, bags, multimaps, and bimap sides under `std` |
-| `Encoded` | Frozen integer sets under `int-set` (ranked encoded map, bag, multimap, and bimap-side projections are planned for Phase `E3` Wave `E3.2` over the landed `frost-integer` ranked storage foundation) |
-| `Intervals` | Disjoint interval sets and maps under `interval` (concrete overlapping `FrozenIntervalTree`/`IntervalTree` landed in `frost-interval` Wave `E3.1`; facade `frost::interval` re-exports are planned for Wave `E3.2`) |
+| `Encoded` | Frozen integer sets (`FrozenIntSet`), maps (`FrozenIntMap`), bags (`FrozenIntBag`), multimaps (`FrozenIntMultimap`, `FrozenIntSetMultimap`), and bimap sides (`EncodedBimapSide`) under `int-set` (frozen-only; mutable aliases fail `E0277`) |
+| `Intervals` | Disjoint interval sets and maps under `interval` (concrete overlapping `FrozenIntervalTree`/`IntervalTree` are exported at `frost::interval` under `interval`) |
 | `Inline<N>` | The inline list family |
 
 Choose `FrozenSet` or `MutableSet`, `FrozenMap` or `MutableMap`, `FrozenList`

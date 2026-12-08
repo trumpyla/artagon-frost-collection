@@ -26,8 +26,8 @@ declarations.
 | Consistent observation | Evaluation context θ | Engine/adaptor contract, not Eq implementation |
 | Set families | MutableOrderedSet/FrozenOrderedSet; MutableHashSet/FrozenHashSet | Implemented |
 | Generic set computation | SetView | Existing proposal; no current universal view API |
-| Integer owned set and ranked storage foundation | `FrozenIntSet`; `IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedLedger` | Implemented (`FrozenIntSet` at facade; ranked storage landed in `frost-integer` Wave `E3.1`, facade/encoded families planned for Wave `E3.2`) |
-| Encoded bag builder error | `IntBagBuildError { Count(BagCountOverflow), Keys(IntSetError) }` | Spec-aligned for Wave `E3.2` (`FrozenIntBag`); borrowed bag ops return Tier 1 `BagCountOverflow` directly |
+| Integer owned set and ranked encoded families | `FrozenIntSet`, `IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedLedger`, `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide` | Implemented in Phase `E3` (`frost-integer` and facade `frost::integer` / `frost::profile`) |
+| Encoded bag builder error and count width | `IntBagBuildError { Count(BagCountOverflow), Keys(IntSetError) }`, `IntBagCountRepr` | Implemented in Phase `E3` (`FrozenIntBag`); borrowed bag ops return Tier 1 `BagCountOverflow` directly |
 | Integer query / storage view / persistent family | IntSetExpr / FrozenIntSetView / PersistentIntSet | Three distinct proposals |
 | Map families | MutableOrderedMap/FrozenOrderedMap; MutableHashMap/FrozenHashMap | Implemented |
 | Map composition | MapView | Proposed expression; no container rename |
@@ -39,7 +39,7 @@ declarations.
 | Interval set | FrozenIntervalSet / IntervalSet | Implemented in Phase `E2`; see [intervals](intervals.md) |
 | Interval map | FrozenIntervalMap / IntervalMap; RawIntervalMap for uncoalesced segments | Implemented in Phase `E2` |
 | Region | Region / BooleanRegion; CyclicSet, ProductSet, Universe, Scoped | Implemented in Phase `E2` |
-| Interval tree for overlapping entries | `FrozenIntervalTree` / `IntervalTree` / `EntryId` / `TreeLimits` / `TreeError` | Implemented in `frost-interval` (Phase `E3` Wave `E3.1`; facade `frost::interval` re-export planned for Wave `E3.2`); see [interval-trees](interval-trees.md) |
+| Interval tree for overlapping entries | `FrozenIntervalTree` / `IntervalTree` / `EntryId` / `TreeLimits` / `TreeError` | Implemented in Phase `E3` (`frost-interval` and facade `frost::interval`); see [interval-trees](interval-trees.md) |
 | Allen interval algebra | `Relation`, `RelationSet`, `Interval::relate`, `COMPOSE_TABLE` | Implemented in `frost-domain` (`ExtensionalDomain` gate); see [intervals](intervals.md) |
 | Profile marker | Stored, Hashed<S>, Encoded, Intervals, Inline<N> | Implemented; see the profile table below |
 | Batch read | BatchContains, BatchValueRef, BatchMultimapSliceRef | Implemented in Phase `E2` |
@@ -67,7 +67,7 @@ implements them.
 | --- | --- | --- |
 | `Stored` | `alloc` | Ordered set, map, bag, multimap, set multimap, bimap side; vector list |
 | `Hashed<S>` | `std` | Hash set, map, bag, multimap, set multimap, bimap side; no list (`E0277`) |
-| `Encoded` | `int-set` | `FrozenIntSet<K>` as the frozen set; no mutable partner |
+| `Encoded` | `int-set` | `FrozenIntSet`, `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, and `EncodedBimapSide`; frozen-only (no mutable partner, `E0277`) |
 | `Intervals` | `interval` | Interval set and interval map, frozen and mutable; no bag, multimap or bimap side (`E0277`) |
 | `Inline<N>` | `alloc` | `InlineFrozenVec` and `InlineVec` as the list |
 | `AdaptiveOrderedProfile` | `alloc` | `FrozenOrderedMap` and `AdaptiveOrderedMap` as the map |
@@ -80,10 +80,9 @@ The family aliases take the profile as a parameter that defaults to `Stored`:
 `FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`. There is no
 `MutableBimap` alias; the mutable bimaps are the concrete
 `MutableOrderedBimap` and `MutableHashBimap`. A frozen-only profile implements
-no `Mutable*Profile` trait. `Encoded` projections for maps (`FrozenIntMap`),
-bags (`FrozenIntBag`), multimaps (`FrozenIntMultimap`, `FrozenIntSetMultimap`),
-and bimap sides (`EncodedBimapSide`) are planned for Phase `E3` Wave `E3.2`
-over the landed Wave `E3.1` ranked storage and Tier 1 bimap/bag foundations.
+no `Mutable*Profile` trait (`Encoded` implements `SetProfile`, `MapProfile`,
+`BagProfile`, `MultimapProfile`, and `BimapSideProfile` in Phase `E3` and
+rejects all five `Mutable*` aliases with `E0277`).
 
 ## Established terms recorded as aliases
 

@@ -138,11 +138,11 @@ equivalences by construction), and `SEQ-EFFECT`. `FM-REFINE`, `FM-OBS`,
 counterexample. `FROZEN-DENOTE` is checked for the ordered and hash set
 families only in `formal_models`.
 
-### Phase E2 and E3 Wave E3.1 source-backed evidence
+### Phase E2 and E3 source-backed evidence
 
 Package-level integration tests, isolated Kani harnesses, and property models
 supply executable evidence for the 30 source-backed laws added in Phase `E2`
-and Phase `E3` Wave `E3.1` (exact case lists live in [catalog.json](catalog.json)):
+and Phase `E3` (exact case lists live in [catalog.json](catalog.json)):
 
 - **Phase `E2` core, bag, multimap, bimap, and disjoint intervals (21 laws):**
   verified by `frost-stored`, `frost-interval`, and `frost-collections`
@@ -161,25 +161,27 @@ and Phase `E3` Wave `E3.1` (exact case lists live in [catalog.json](catalog.json
   doctest, and a bounded `u8` Kani harness.
 - **Overlapping interval trees (`ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH`,
   `ITREE-ID-PHASE`, `ITREE-ATOMIC`, `ITREE-SNAP`):** verified in
-  `frost-interval` (`T-OVERLAP_TREE-001`..`012`) across dense/empty query
+  `frost-interval` (`T-OVERLAP_TREE-001`..`012`) and facade `frost::interval`
+  zero-allocation / `profile-downstream` probes across dense/empty query
   cases, tied-event `depth()` sweeps, move-only limit recovery, planning and
   deferred-drop panic sweeps, `EntryId` high-water preservation across empty
   freeze/thaw cycles, proptest linear and identity-map oracles, `stats_alloc`
   zero-allocation checks, logarithmic stab/overlap comparison ceilings at
   `N = 1,000` and `10,000` with linear negative controls, and `SnapshotValue`
   admission/rejection checks.
-- **Shared ranked storage foundation (`frost-integer`):** verified by
-  `T-RANKED_STORAGE-001`..`020` and isolated Kani package
-  `crates/frost-integer/verification/kani/` (`T-LIB-081`+, wired into
-  `make kani` and `make bounded`). Native Rust tests and Kani proofs are graded
-  separately. `IntRankedPolicy::auto()` crossover thresholds remain provisional
-  (`[spike-required]`) until dual-host native `aarch64` + `x86_64` `T33`
-  calibration measurements land.
-
-Wave `E3.2` encoded ranked collections (`FrozenIntMap`, `FrozenIntBag`,
-`FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`) and facade
-interval-tree re-exports are not yet landed at this baseline and have no
-executable evidence here yet.
+- **Encoded ranked storage and families (`frost-integer` and facade `frost`):**
+  verified by `T-RANKED_STORAGE-001`..`020`, `T-RANKED_MAP-001`..`014`,
+  `T-RANKED_BAG-001`..`018`, `T-RANKED_MULTIMAP-001`..`017`, `T-LIB-098`..`102`,
+  `T-ENCODED_GAT_JOIN-001`..`002`, `T-ENCODED_BIMAP_CONFORMANCE-001`..`002`,
+  fuzz replay target `T-ENCODED_RANKED_FAMILIES-001`
+  (`crates/frost-integer/fuzz/fuzz_targets/encoded_ranked_families.rs`), and
+  isolated Kani package `crates/frost-integer/verification/kani/`
+  (`T-LIB-081`..`097`, wired into `make kani` and `make bounded`). Native Rust
+  tests and Kani proofs are graded separately. `IntRankedPolicy::auto()`
+  crossover thresholds remain provisional (`[spike-required]`) until dual-host
+  native `aarch64` + `x86_64` `T33` calibration measurements land for
+  `PROBE-RANKED-01` (`B-RANKED_CALIBRATION-001`) and `PROBE-PACKED-06`
+  (`B-PACKED_CALIBRATION-001`).
 
 ## Before implementing any public API
 
