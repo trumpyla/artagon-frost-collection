@@ -78,6 +78,20 @@ required-features = ["interval", "time-0_3"]
 name = "tree"
 required-features = ["interval"]
 
+[[test]]
+name = "lpm"
+required-features = ["lpm"]
+
+[[test]]
+name = "lpm_zero_alloc"
+harness = false
+required-features = ["lpm"]
+
+[[bench]]
+name = "exotic_lpm"
+harness = false
+required-features = ["lpm"]
+
 [[example]]
 name = "readme"
 test = true

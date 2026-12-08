@@ -20493,6 +20493,4454 @@
           "C-OVERLAPPING-INTERVAL-TREE"
         ]
       }
+    ],
+    "benches/exotic_lpm.rs": [
+      {
+        "name": "lpm.ipv4_nested.zst.n0.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n0.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n0.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n64.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1024.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n16384.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n262144.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.zst.n1048576.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n0.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n0.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n0.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n0.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n0.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n0.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n64.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1024.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n16384.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n262144.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.64b.n1048576.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n0.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n0.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n0.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n64.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1024.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n16384.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n262144.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia build on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_0.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_10.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_50.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_90.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.256b.n1048576.patricia.hit_100.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia cold_get on ipv4_nested",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_bgp.4b.n10000.patricia.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv4_bgp",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv6_bgp.4b.n2000.patricia.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm"
+        ],
+        "features": "inherit",
+        "scenario": "Checked Patricia get on ipv6_bgp",
+        "control": "none",
+        "area": "interval",
+        "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      }
     ]
   }
 }
