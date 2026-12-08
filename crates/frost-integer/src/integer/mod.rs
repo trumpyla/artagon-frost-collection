@@ -53,15 +53,22 @@ use alloc::rc::Rc as Shared;
 #[cfg(target_has_atomic = "ptr")]
 use alloc::sync::Arc as Shared;
 
+mod bag;
 mod chunked;
 mod dense;
 mod key;
+mod map;
+mod multimap;
 mod policy;
 mod profile;
 mod set;
 mod storage;
 
+pub use bag::{FrozenIntBag, IntBagBuildError, IntBagCountRepr, IntBagIter};
+pub use frost_core::bag::BagCountOverflow;
 pub use key::{IntKey, IntWord};
+pub use map::{FrozenIntMap, IntMapIter};
+pub use multimap::{FrozenIntMultimap, FrozenIntSetMultimap, IntFibers};
 pub use policy::{
     IntRankRepr, IntRankedLayout, IntRankedLedger, IntRankedPolicy, IntRankedPrice,
     IntRankedPrices, IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr,
