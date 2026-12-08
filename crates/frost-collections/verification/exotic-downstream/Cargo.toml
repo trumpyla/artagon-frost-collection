@@ -1,0 +1,38 @@
+[package]
+name = "frost-exotic-downstream"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated downstream compile-fail and positive-sibling harness for the E5 frozen-only exotic structures (prefix tries, MPHF, succinct and LPM) through the frost facade"
+
+# Standalone workspace: this harness is not a member of the root workspace and
+# keeps its own committed lockfile.
+[workspace]
+
+[features]
+default = ["std", "prefix", "mphf", "succinct", "lpm", "arc-swap-1"]
+alloc = ["frost/alloc"]
+std = ["alloc", "frost/std"]
+int-set = ["frost/int-set"]
+interval = ["frost/interval"]
+prefix = ["frost/prefix"]
+mphf = ["frost/mphf"]
+succinct = ["frost/succinct"]
+lpm = ["frost/lpm"]
+jiff-0_2 = ["frost/jiff-0_2"]
+time-0_3 = ["frost/time-0_3"]
+serde-1 = ["frost/serde-1"]
+arc-swap-1 = ["std", "frost/arc-swap-1"]
+dashmap-6 = ["std", "frost/dashmap-6"]
+scc-3 = ["std", "frost/scc-3"]
+crossbeam-skiplist-0_1 = ["std", "frost/crossbeam-skiplist-0_1"]
+arrayvec-0_7 = ["frost/arrayvec-0_7"]
+
+[dependencies]
+frost = { package = "frost-collections", path = "../..", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = "forbid"

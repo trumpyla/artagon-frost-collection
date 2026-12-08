@@ -22,7 +22,69 @@ fn zero<T>(name: &str, mut query: impl FnMut() -> T) {
     }
 }
 
+/// Minimal libtest-compatible CLI handling for this `harness = false` binary,
+/// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`,
+/// `--skip`) and `cargo test` (no arguments, or `--nocapture`) both run
+/// without libtest threads under the instrumented `#[global_allocator]`.
+fn should_run(test_name: &str) -> bool {
+    let mut list = false;
+    let mut ignored = false;
+    let mut exact = false;
+    let mut after_double_dash = false;
+    let mut filters: Vec<String> = Vec::new();
+    let mut skips: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+
+    while let Some(arg) = args.next() {
+        if after_double_dash {
+            filters.push(arg);
+            continue;
+        }
+        if let Some(skip) = arg.strip_prefix("--skip=") {
+            skips.push(skip.to_owned());
+            continue;
+        }
+        match arg.as_str() {
+            "--" => after_double_dash = true,
+            "--list" => list = true,
+            "--ignored" => ignored = true,
+            "--exact" => exact = true,
+            "--skip" => {
+                if let Some(skip) = args.next() {
+                    skips.push(skip);
+                }
+            }
+            "--format" | "--color" | "--test-threads" | "--logfile" => {
+                let _ = args.next();
+            }
+            flag if flag.starts_with('-') => {}
+            _ => filters.push(arg),
+        }
+    }
+
+    let matches_pattern = |pattern: &str| {
+        if exact {
+            pattern == test_name
+        } else {
+            test_name.contains(pattern)
+        }
+    };
+    let selected = !skips.iter().any(|skip| matches_pattern(skip))
+        && (filters.is_empty() || filters.iter().any(|filter| matches_pattern(filter)));
+
+    if list {
+        if !ignored && selected {
+            println!("{test_name}: test");
+        }
+        return false;
+    }
+    !ignored && selected
+}
+
 fn main() {
+    if !should_run("lpm_zero_alloc") {
+        return;
+    }
     let region = Region::new(GLOBAL);
     let mut control = Vec::with_capacity(black_box(1));
     control.push(black_box(1_u64));

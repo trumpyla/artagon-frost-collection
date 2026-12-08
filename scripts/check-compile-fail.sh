@@ -628,6 +628,10 @@ profile_manifest="$root/crates/frost-collections/verification/profile-downstream
 profile_src_dir="$root/crates/frost-collections/verification/profile-downstream/src"
 profile_source="$profile_src_dir/lib.rs"
 profile_target="frost_profile_downstream"
+exotic_manifest="$root/crates/frost-collections/verification/exotic-downstream/Cargo.toml"
+exotic_src_dir="$root/crates/frost-collections/verification/exotic-downstream/src"
+exotic_source="$exotic_src_dir/lib.rs"
+exotic_target="frost_exotic_downstream"
 
 sched_target=()
 sched_profile=()
@@ -640,6 +644,7 @@ sched_forbid=()
 domain_expected_probes=''
 int_expected_probes=''
 profile_expected_probes=''
+exotic_expected_probes=''
 
 schedule_probe() {
   local target_name=$1 profile=$2 probe=$3 code=$4 needle=$5 mode=$6 forbid=${7:-}
@@ -667,6 +672,11 @@ schedule_probe() {
     "$profile_target")
       if [[ $'\n'"$profile_expected_probes"$'\n' != *$'\n'"$probe"$'\n'* ]]; then
         profile_expected_probes+="${profile_expected_probes:+$'\n'}${probe}"
+      fi
+      ;;
+    "$exotic_target")
+      if [[ $'\n'"$exotic_expected_probes"$'\n' != *$'\n'"$probe"$'\n'* ]]; then
+        exotic_expected_probes+="${exotic_expected_probes:+$'\n'}${probe}"
       fi
       ;;
     *)
@@ -814,7 +824,7 @@ emit_profile_dep_info() {
     default) ;;
     no-default) cmd+=(--no-default-features) ;;
     all) cmd+=(--all-features) ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
       cmd+=(--no-default-features --features "$profile")
       ;;
     *)
@@ -870,7 +880,7 @@ run_positive_sibling() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked >"$log_file" 2>&1; then
         status=0
@@ -934,7 +944,7 @@ run_negative_probe() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --cfg "$cfg_arg" >"$out_file" 2>"$err_file"; then
@@ -976,7 +986,7 @@ run_negative_probe() {
         --manifest-path "$manifest" --profile test --lib --all-features --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
       FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --profile test --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
@@ -1189,6 +1199,57 @@ schedule_probe "$profile_target" alloc e0432_hashed_alloc_only E0432 "Hashed" ac
 schedule_probe "$profile_target" int-set e0432_stored_alias_without_alloc E0432 "FrozenSet" accept
 schedule_probe "$profile_target" interval e0432_stored_alias_without_alloc E0432 "FrozenSet" accept
 
+# E5 exotic frozen-only structures, through the facade only.
+# Frozen-only firewalls: no `Mutable*` family alias resolves for `Prefix`,
+# `Mphf` or `EliasFano`.
+for exotic in prefix mphf elias_fano; do
+  for family in set map bag multimap set_multimap; do
+    schedule_probe "$exotic_target" all "e0277_mutable_${family}_${exotic}" E0277 "fallible freeze plan" accept
+  done
+done
+# LPM firewall: the tables answer network-prefix queries, never address
+# queries, through the generic read traits, with and without facade `alloc`.
+for profile in lpm all; do
+  for table in map set; do
+    for family in 4 6; do
+      schedule_probe "$exotic_target" "$profile" "e0277_lpm_${table}_set_contains_ipv${family}_addr" E0277 \
+        "SetContains<Ipv${family}Addr>" accept
+      schedule_probe "$exotic_target" "$profile" "e0277_lpm_${table}_value_ref_ipv${family}_addr" E0277 \
+        "ValueRef<Ipv${family}Addr>" accept
+    done
+  done
+done
+# Option A: an LPM table is never a profile marker of a family alias.
+for table in map set; do
+  schedule_probe "$exotic_target" all "e0277_lpm_${table}_set_profile_marker" E0277 "is not a set profile" accept
+  schedule_probe "$exotic_target" all "e0277_lpm_${table}_map_profile_marker" E0277 "is not a map profile" accept
+done
+# `SnapshotStore<F>` admission: mutable and non-`SnapshotValue` values.
+for rejected in mutable_set vec_of_prefix_sets local_wrapper mphf_tuple option_elias_fano \
+  lpm_rules ipv4_net; do
+  schedule_probe "$exotic_target" all "e0277_snapshot_store_${rejected}" E0277 \
+    "cannot be published in \`SnapshotStore\`" accept
+done
+schedule_probe "$exotic_target" all e0277_forge_snapshot_value E0277 "sealed::SnapshotValue" accept
+schedule_probe "$exotic_target" prefix e0277_forge_snapshot_value E0277 "sealed::SnapshotValue" accept
+# Privacy: each exotic module, alone and with every feature, hides its
+# `__private` and `sealed` paths, and the facade links no exotic package by name.
+schedule_probe "$exotic_target" all e0433_root_private E0433 "\`__private\` in \`frost\`" accept
+schedule_probe "$exotic_target" all e0433_root_sealed E0433 "\`sealed\` in \`frost\`" accept
+for module in prefix mphf succinct lpm; do
+  for profile in "$module" all; do
+    schedule_probe "$exotic_target" "$profile" "e0433_${module}_private" E0433 "\`__private\` in \`${module}\`" accept
+    schedule_probe "$exotic_target" "$profile" "e0433_${module}_sealed" E0433 "\`sealed\` in \`${module}\`" accept
+  done
+done
+for profile in mphf all; do
+  schedule_probe "$exotic_target" "$profile" e0432_mphf_plan E0432 "frost::mphf::MphfPlan" accept
+  schedule_probe "$exotic_target" "$profile" e0433_mphf_crate_unlinked E0433 "crate \`frost_mphf\`" accept
+done
+for profile in prefix all; do
+  schedule_probe "$exotic_target" "$profile" e0433_trie_crate_unlinked E0433 "crate \`frost_trie\`" accept
+done
+
 # Fail-closed wrong-span decoy: MUST match ACTUAL and MUST be rejected at TARGET.
 schedule_probe "$domain_target" no-default decoy_wrong_span_e0277 E0277 "ExtensionalDomain" reject
 
@@ -1197,6 +1258,7 @@ schedule_probe "$domain_target" no-default decoy_wrong_span_e0277 E0277 "Extensi
 verify_unexpected_cfgs_gate "$domain_manifest" "$domain_target" no-default
 verify_unexpected_cfgs_gate "$int_manifest" "$int_target" default
 verify_unexpected_cfgs_gate "$profile_manifest" "$profile_target" all
+verify_unexpected_cfgs_gate "$exotic_manifest" "$exotic_target" all
 
 # 1b. Isolated downstream dependency-graph checks: `int-set`-only and
 #     `interval`-only consumers without facade `alloc` MUST omit `frost-stored`
@@ -1209,6 +1271,18 @@ verify_isolated_dep_graph "$profile_manifest" "$profile_target" interval "frost-
 verify_isolated_dep_graph "$int_manifest" "$int_target" default "frost-integer" \
   "frost-adapters frost-stored frost-buf frost-concurrent"
 verify_isolated_dep_graph "$int_manifest" "$int_target" roaring-0_12 "frost-adapters" ""
+#     Each exotic feature alone MUST resolve its own package and omit the
+#     stored, buffer, adapter and concurrent packages and the other three
+#     exotic packages.
+exotic_common_forbidden="frost-stored frost-buf frost-adapters frost-concurrent"
+verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" prefix "frost-trie" \
+  "$exotic_common_forbidden frost-mphf frost-integer frost-interval"
+verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" mphf "frost-mphf" \
+  "$exotic_common_forbidden frost-trie frost-integer frost-interval"
+verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" succinct "frost-integer" \
+  "$exotic_common_forbidden frost-trie frost-mphf frost-interval"
+verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" lpm "frost-interval" \
+  "$exotic_common_forbidden frost-trie frost-mphf frost-integer"
 
 # 2. Emit fresh compiler `dep-info` files across scheduled feature profiles
 #    (lib + test) and verify every `*.rs` file under each downstream `src/` is
@@ -1257,6 +1331,18 @@ check_source_inventory "$profile_src_dir" \
   "$profile_dep_all_lib" "$profile_dep_all_test"
 source_inventory_checks=$((source_inventory_checks + 1))
 
+exotic_dep_files=()
+for profile in prefix mphf succinct lpm all; do
+  for cargo_profile in lib test; do
+    dep_file="$temporary/exotic_${profile}_${cargo_profile}.d"
+    emit_profile_dep_info "$exotic_manifest" "$exotic_target" "$profile" "$cargo_profile" \
+      "$exotic_expected_probes" "$dep_file"
+    exotic_dep_files+=("$dep_file")
+  done
+done
+check_source_inventory "$exotic_src_dir" "${exotic_dep_files[@]}"
+source_inventory_checks=$((source_inventory_checks + 1))
+
 # 3. Execute positive sibling unit test suites under exact per-target allowlists
 #    so `rustc` enforces `forbid(unexpected_cfgs)` across all `cfg`-active code
 #    (including `#[path]`, `include!`, macro expansions, and test-mode items)
@@ -1277,6 +1363,9 @@ run_positive_sibling "$profile_manifest" "$profile_target" int-set "$profile_exp
 run_positive_sibling "$profile_manifest" "$profile_target" interval "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" arc-swap-1 "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" all "$profile_expected_probes"
+for profile in default prefix mphf succinct lpm all; do
+  run_positive_sibling "$exotic_manifest" "$exotic_target" "$profile" "$exotic_expected_probes"
+done
 
 # 4. Execute all scheduled negative compile-fail probes and wrong-span decoys
 #    under the exact per-target allowlist, unconditional `unexpected_cfgs` veto,
@@ -1298,6 +1387,11 @@ for ((idx = 0; idx < ${#sched_probe[@]}; idx++)); do
       run_manifest=$profile_manifest
       run_source=$profile_source
       run_expected=$profile_expected_probes
+      ;;
+    "$exotic_target")
+      run_manifest=$exotic_manifest
+      run_source=$exotic_source
+      run_expected=$exotic_expected_probes
       ;;
     *)
       printf 'error: unknown scheduled target %s\n' "${sched_target[idx]}" >&2
