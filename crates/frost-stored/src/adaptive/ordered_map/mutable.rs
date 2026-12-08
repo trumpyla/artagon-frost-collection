@@ -11,7 +11,7 @@ use core::iter::FusedIterator;
 use core::ops::RangeBounds;
 
 use crate::FreezeWith;
-use crate::family::ordered::range_indices;
+use crate::family::ordered::{OrderedBounds, by_bounds, range_indices};
 use crate::family::{FrozenOrderedMap, MutableOrderedMap};
 use crate::iter::{Keys, Values};
 use crate::read::{Entries, Len, LookupRef, MapTypes, OrderedEntries, RangeEntries};
@@ -303,27 +303,52 @@ impl<K: Ord, V> AdaptiveOrderedMap<K, V> {
 
     /// Entries with keys in `range`, ascending.
     ///
+    /// `range` is any [`OrderedBounds`] over `K`: `..`, a standard range of
+    /// keys, key references or borrowed endpoints (`"a".."f"` for `String`
+    /// keys), `by_bounds`, or `by_endpoint_bounds`. The sorted representation
+    /// locates both ends with at most `2 * ceil(log2(n + 1))` key
+    /// comparisons; the tree uses its own O(log n) seek.
+    ///
     /// # Panics
     /// On inverted bounds, or equal excluded bounds, when the map is nonempty:
     /// the bounds `BTreeMap::range` rejects. An empty map never panics in
     /// either representation. (A std tree emptied by removal still validates
     /// its bounds; this map does not expose that difference.)
-    pub fn range<Q, R>(&self, range: R) -> Range<'_, K, V>
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range<R>(&self, range: R) -> Range<'_, K, V>
     where
-        K: Borrow<Q>,
-        Q: Ord + ?Sized,
-        R: RangeBounds<Q>,
+        R: OrderedBounds<K>,
+        K: Borrow<R::Query>,
     {
         Range(match &self.repr {
             Repr::Sorted(v) => {
-                let (s, e) = range_indices(v, |(k, _)| k.borrow(), &range);
+                let (s, e) = range_indices(v, |(k, _)| k, &range);
                 IterRepr::Sorted(v[s..e].iter())
             }
             // A tree emptied by removal keeps its root and would validate
             // the bounds; the sorted form and a new tree do not.
             Repr::Tree(t) if t.is_empty() => IterRepr::Sorted([].iter()),
-            Repr::Tree(t) => IterRepr::TreeRange(t.range(range)),
+            Repr::Tree(t) => IterRepr::TreeRange(
+                t.range::<R::Query, _>((range.start_query(), range.end_query())),
+            ),
         })
+    }
+
+    /// Entries with keys in `range`, where the bounds are of the borrowed
+    /// query type `Q`. Equivalent to `range(by_bounds::<Q, _>(range))`.
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_by_bounds<Q, R>(&self, range: R) -> Range<'_, K, V>
+    where
+        K: Borrow<Q>,
+        Q: Ord + ?Sized,
+        R: RangeBounds<Q>,
+    {
+        self.range(by_bounds::<Q, R>(range))
     }
 
     /// Value for `key`, inserting `f()` if absent (may promote).
@@ -357,24 +382,43 @@ impl<K: Ord, V> AdaptiveOrderedMap<K, V> {
         }
     }
 
-    /// Entries in `range` with mutable values.
+    /// Entries in `range` with mutable values; a double-ended iterator.
+    /// O(log n + k) for `k` yielded entries.
     ///
     /// # Panics
     /// As [`range`](Self::range): only on rejected bounds of a nonempty map.
-    pub fn range_mut<Q, R>(&mut self, range: R) -> RangeMut<'_, K, V>
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a range is passed by value, as to the standard collections"
+    )]
+    pub fn range_mut<R>(&mut self, range: R) -> RangeMut<'_, K, V>
+    where
+        R: OrderedBounds<K>,
+        K: Borrow<R::Query>,
+    {
+        RangeMut(match &mut self.repr {
+            Repr::Sorted(v) => {
+                let (s, e) = range_indices(v, |(k, _)| k, &range);
+                RangeMutRepr::Sorted(v[s..e].iter_mut())
+            }
+            Repr::Tree(t) if t.is_empty() => RangeMutRepr::Sorted([].iter_mut()),
+            Repr::Tree(t) => RangeMutRepr::Tree(
+                t.range_mut::<R::Query, _>((range.start_query(), range.end_query())),
+            ),
+        })
+    }
+
+    /// Mutable-value form of [`range_by_bounds`](Self::range_by_bounds).
+    ///
+    /// # Panics
+    /// As [`range`](Self::range).
+    pub fn range_mut_by_bounds<Q, R>(&mut self, range: R) -> RangeMut<'_, K, V>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
         R: RangeBounds<Q>,
     {
-        RangeMut(match &mut self.repr {
-            Repr::Sorted(v) => {
-                let (s, e) = range_indices(v, |(k, _)| k.borrow(), &range);
-                RangeMutRepr::Sorted(v[s..e].iter_mut())
-            }
-            Repr::Tree(t) if t.is_empty() => RangeMutRepr::Sorted([].iter_mut()),
-            Repr::Tree(t) => RangeMutRepr::Tree(t.range_mut(range)),
-        })
+        self.range_mut(by_bounds::<Q, R>(range))
     }
 
     /// Release excess capacity; a tree with `len <= sorted_max` is demoted to
@@ -792,7 +836,7 @@ impl<K: Borrow<Q> + Ord, V, Q: Ord + ?Sized> RangeEntries<Q> for AdaptiveOrdered
     where
         Self: 'a;
     fn range_entries<R: RangeBounds<Q>>(&self, range: R) -> Self::Range<'_> {
-        self.range(range)
+        self.range_by_bounds(range)
     }
 }
 impl<K: Ord, V> MapInsert for AdaptiveOrderedMap<K, V> {
