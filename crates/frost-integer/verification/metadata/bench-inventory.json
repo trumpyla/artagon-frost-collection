@@ -61341,6 +61341,1487 @@
           "C-ENCODED-RANKED"
         ]
       }
+    ],
+    "benches/exotic_elias_fano.rs": [
+      {
+        "name": "ef.gap16.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation contains",
+        "control": "btree.gap16.contains",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap16.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap16; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap16.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap16; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation rank",
+        "control": "sorted_vec.gap16.rank",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap16.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap16; operation rank",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation select",
+        "control": "sorted_vec.gap16.select",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap16.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap16; operation select",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation next_geq",
+        "control": "btree.gap16.next_geq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap16.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap16; operation next_geq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation prev_leq",
+        "control": "btree.gap16.prev_leq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap16.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap16; operation prev_leq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation iter",
+        "control": "btree.gap16.iter",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap16.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap16; operation iter",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap16.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap16; operation build",
+        "control": "btree.gap16.build",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap16.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap16; operation build",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef_map.gap16.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef_map; dataset gap16; operation get",
+        "control": "btree_map.gap16.get",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree_map.gap16.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree_map; dataset gap16; operation get",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation contains",
+        "control": "btree.gap256.contains",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap256.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap256; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap256.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap256; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation rank",
+        "control": "sorted_vec.gap256.rank",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap256.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap256; operation rank",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation select",
+        "control": "sorted_vec.gap256.select",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.gap256.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset gap256; operation select",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation next_geq",
+        "control": "btree.gap256.next_geq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap256.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap256; operation next_geq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation prev_leq",
+        "control": "btree.gap256.prev_leq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap256.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap256; operation prev_leq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation iter",
+        "control": "btree.gap256.iter",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap256.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap256; operation iter",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.gap256.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset gap256; operation build",
+        "control": "btree.gap256.build",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.gap256.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset gap256; operation build",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef_map.gap256.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef_map; dataset gap256; operation get",
+        "control": "btree_map.gap256.get",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree_map.gap256.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree_map; dataset gap256; operation get",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation contains",
+        "control": "btree.seam.contains",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.seam.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset seam; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.seam.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset seam; operation contains",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation rank",
+        "control": "sorted_vec.seam.rank",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.seam.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset seam; operation rank",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation select",
+        "control": "sorted_vec.seam.select",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.seam.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset seam; operation select",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation next_geq",
+        "control": "btree.seam.next_geq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.seam.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset seam; operation next_geq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation prev_leq",
+        "control": "btree.seam.prev_leq",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.seam.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset seam; operation prev_leq",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation iter",
+        "control": "btree.seam.iter",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.seam.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset seam; operation iter",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.seam.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset seam; operation build",
+        "control": "btree.seam.build",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.seam.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset seam; operation build",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef_map.seam.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family ef_map; dataset seam; operation get",
+        "control": "btree_map.seam.get",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree_map.seam.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family btree_map; dataset seam; operation get",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_256k.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_256k; operation rank1",
+        "control": "sorted_positions.sparse_256k.rank1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_256k.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_256k; operation rank1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_256k.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_256k; operation select1",
+        "control": "sorted_positions.sparse_256k.select1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_256k.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_256k; operation select1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_256k.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_256k; operation select0",
+        "control": "sorted_positions.sparse_256k.select0",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_256k.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_256k; operation select0",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_256k.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_256k; operation rank1",
+        "control": "sorted_positions.dense_256k.rank1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_256k.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_256k; operation rank1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_256k.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_256k; operation select1",
+        "control": "sorted_positions.dense_256k.select1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_256k.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_256k; operation select1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_256k.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_256k; operation select0",
+        "control": "sorted_positions.dense_256k.select0",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_256k.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_256k; operation select0",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_1m.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_1m; operation rank1",
+        "control": "sorted_positions.sparse_1m.rank1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_1m.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_1m; operation rank1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_1m.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_1m; operation select1",
+        "control": "sorted_positions.sparse_1m.select1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_1m.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_1m; operation select1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.sparse_1m.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset sparse_1m; operation select0",
+        "control": "sorted_positions.sparse_1m.select0",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.sparse_1m.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset sparse_1m; operation select0",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_1m.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_1m; operation rank1",
+        "control": "sorted_positions.dense_1m.rank1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_1m.rank1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_1m; operation rank1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_1m.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_1m; operation select1",
+        "control": "sorted_positions.dense_1m.select1",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_1m.select1",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_1m; operation select1",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "rank_select.dense_1m.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family rank_select; dataset dense_1m; operation select0",
+        "control": "sorted_positions.dense_1m.select0",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_positions.dense_1m.select0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "integer",
+          "succinct"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_positions; dataset dense_1m; operation select0",
+        "control": "none",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      }
     ]
   }
 }
