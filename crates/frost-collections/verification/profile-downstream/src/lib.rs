@@ -1275,15 +1275,15 @@ pub fn __probe_e0603_interval_overlap_tree_sealed() {
 
 #[cfg(all(
     feature = "interval",
-    frost_compile_fail_probe = "e0603_interval_kernel"
+    frost_compile_fail_probe = "e0432_interval_kernel"
 ))]
-pub fn __probe_e0603_interval_kernel() {
-    use frost::interval::kernel as _; //^ TARGET(e0603_interval_kernel)
+pub fn __probe_e0432_interval_kernel() {
+    use frost::interval::kernel as _; //^ TARGET(e0432_interval_kernel)
 }
 
-#[cfg(all(feature = "interval", frost_compile_fail_probe = "e0603_interval_tree"))]
-pub fn __probe_e0603_interval_tree() {
-    use frost::interval::tree as _; //^ TARGET(e0603_interval_tree)
+#[cfg(all(feature = "interval", frost_compile_fail_probe = "e0432_interval_tree"))]
+pub fn __probe_e0432_interval_tree() {
+    use frost::interval::tree as _; //^ TARGET(e0432_interval_tree)
 }
 
 // --- 5. Feature gating & capability mismatches -----------------------------

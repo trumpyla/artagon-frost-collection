@@ -413,13 +413,13 @@ if [[ $subcmd == rustc ]]; then
       code_json='{"code":"E0603"}'
       msg='module `sealed` is private'
       ;;
-    frost_profile_downstream:e0603_interval_kernel)
-      code_json='{"code":"E0603"}'
-      msg='module `kernel` is private'
+    frost_profile_downstream:e0432_interval_kernel)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::interval::kernel`'
       ;;
-    frost_profile_downstream:e0603_interval_tree)
-      code_json='{"code":"E0603"}'
-      msg='module `tree` is private'
+    frost_profile_downstream:e0432_interval_tree)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::interval::tree`'
       ;;
     frost_profile_downstream:e0277_mutable_interval_tree_snapshot)
       code_json='{"code":"E0277"}'

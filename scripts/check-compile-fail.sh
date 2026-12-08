@@ -1144,14 +1144,14 @@ for crate in domain buf core stored adapters integer interval concurrent; do
 done
 schedule_probe "$profile_target" all e0603_bimap_side_build E0603 "BimapSideBuild" accept
 schedule_probe "$profile_target" all e0603_borrowed_bimap_side E0603 "BorrowedBimapSide" accept
-# Private imports of the seal module and crate-private modules inside facade
-# modules that are re-exported whole.
+# Private imports of the seal module inside re-exported submodules, and
+# crate-private `frost-interval` modules omitted by the explicit `frost::interval` facade.
 schedule_probe "$profile_target" all e0603_adapters_serde_sealed E0603 "module \`sealed\` is private" accept
 schedule_probe "$profile_target" all e0603_interval_region_sealed E0603 "module \`sealed\` is private" accept
 schedule_probe "$profile_target" all e0603_interval_profile_sealed E0603 "module \`sealed\` is private" accept
 schedule_probe "$profile_target" all e0603_interval_overlap_tree_sealed E0603 "module \`sealed\` is private" accept
-schedule_probe "$profile_target" all e0603_interval_kernel E0603 "module \`kernel\` is private" accept
-schedule_probe "$profile_target" all e0603_interval_tree E0603 "module \`tree\` is private" accept
+schedule_probe "$profile_target" all e0432_interval_kernel E0432 "frost::interval::kernel" accept
+schedule_probe "$profile_target" all e0432_interval_tree E0432 "frost::interval::tree" accept
 schedule_probe "$profile_target" all e0277_hashed_frozen_list E0277 "Inline" accept
 schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profiles do not provide bags" accept
 schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
