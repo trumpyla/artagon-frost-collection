@@ -135,6 +135,69 @@
       "cost": "fast"
     },
     {
+      "id": "T-EXOTIC_READS-004",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:approximate_reads_accept_erased_strings_bytes_and_sized_batches",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Scalar results, ordered batch flags, distinct key count and model bound",
+      "scenario": "Erased str, byte slices and sized keys through Frozen, including collision and empty filter",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_READS-005",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:keyless_reads_cover_empty_singleton_and_multi_key_domains",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Member values, stored fallback on misses, None and panic on empty",
+      "scenario": "Erased Frozen static function with zero, one or two build keys and unsized values",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_READS-006",
+      "file": "tests/exotic_reads.rs",
+      "selector": "test:approximate_and_keyless_batch_length_checks_precede_reads_and_writes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "tests/exotic_reads.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Unchanged sentinels and zero scalar calls after each mismatch",
+      "scenario": "Short and long output slices on empty and nonempty backends for all three batch methods",
+      "seed": "none",
+      "target": "tests/exotic_reads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-PLAN_MUTANTS-001",
       "file": "tests/plan_mutants.rs",
       "selector": "test:length_mismatch_display_distinguishes_expected_and_actual",
