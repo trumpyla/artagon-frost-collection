@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bench;
+pub mod bench_workloads;
 pub mod trackers;
 pub mod workload;
 
