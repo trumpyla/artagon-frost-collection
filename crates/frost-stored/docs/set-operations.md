@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: frost-stored
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frozen set operations
@@ -48,6 +48,27 @@ Inputs remain unchanged throughout every operation.
 The borrowed iterators are named crate-owned types, implement fused forward
 iteration and give conservative size hints. Set-operation iterators do not claim
 an exact remaining length merely because their inputs know their lengths.
+
+## Profiles and borrowed reads
+
+`frost::profile::FrozenSet<K>` defaults to `Stored` and projects to
+`FrozenOrderedSet<K>`. `FrozenSet<K, Hashed<S>>` selects the hash family
+under `std`. The `Encoded` and `Intervals` markers select distinct set
+engines with their own materialization and complement contracts.
+See the [integer contract](../../frost-integer/docs/integer-sets.md) and
+[interval contract](../../frost-interval/docs/intervals.md).
+
+`BatchContains` accepts queries in caller order, including borrowed
+unsized queries through `contains_ref_batch`. Output length must equal
+query length. A mismatch panics before lookup or writes, even when one
+slice is empty.
+
+`FrozenOrderedSet::range` and `MutableOrderedSet::range` accept one range
+argument. Sorted storage matches `OrderedRange` predicates. Mutable tree
+storage reads borrowed endpoints through `OrderedBounds`. Explicit query
+types use `range_by_bounds`. Ordered ranges preserve the standard-library
+panic behavior for inverted bounds or equal excluded endpoints, including
+empty-collection behavior.
 
 ## Representative and ordering laws
 

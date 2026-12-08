@@ -21,7 +21,8 @@ or test metadata, this file wins; fix the other document in the same change.
 | --- | --- | --- |
 | A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a` Phase E1 / `T11`–`T15`).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
-| Full API obligation curation, branch/profile/Linux baselines, mutation baseline, high-target tests, dependency-isolation guard | **Open adoption work**: `frost-wou.6`–`.10` | Beads epic `frost-wou` |
+| Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
+| Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
 | Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). An adaptive package remains an open decision (`frost-adp`). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADR: [decisions](docs/design/decisions.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
@@ -103,12 +104,13 @@ repository-wide changes, and everything from before the packages existed.
   the `InlineBuf` Kani package under `crates/frost-buf/verification/kani`,
   the stored-family Kani package under `crates/frost-stored/verification/kani`,
   the dense-padding Kani package under `crates/frost-adapters/verification/kani`,
-  the Verus proofs under `crates/frost-core/verification/verus`, the fuzz package at
-  [`crates/frost-integer/fuzz`](crates/frost-integer/fuzz/README.md),
-  Loom under `crates/frost-concurrent/verification/loom`, and the downstream
-  domain and codec checks under `crates/frost-collections/verification/`. The catalog tool
-  is repository tooling and stays in `verification/catalog`. A harness exists
-  in one location only.
+  the Verus proofs under `crates/frost-core/verification/verus`, fuzz packages
+  for [integer sets](crates/frost-integer/fuzz/README.md) and
+  [interval collections](crates/frost-interval/fuzz/README.md), and Loom under
+  `crates/frost-concurrent/verification/loom`. The facade owns
+  `domain-downstream`, `int-key-downstream`, and `profile-downstream` under
+  `crates/frost-collections/verification/`. The catalog tool lives in
+  `verification/catalog`. Each harness has one canonical location.
 - **CR-LAYOUT-7.** A verification harness that must execute private production
   code includes the exact production file (`#[path]` or `include!`) instead of
   copying the algorithm or widening its visibility. The publication model test
@@ -233,16 +235,16 @@ repository-wide changes, and everything from before the packages existed.
   inheritance ([Cargo workspaces][cargo-workspaces]). A member must not loosen an
   inherited lint without a recorded reason.
 
-Evidence on this checkout: `make feature-isolation` checks resolved normal
-dependency graphs across workspace members: `--no-default-features` on
-`frost-collections` resolves only `frost-collections -> frost-core`;
-`--features domain` adds only Tier 0 `frost-domain` (zero `alloc`);
-`--features int-set` pulls `frost-integer` and `roaring` without `frost-buf`;
-`--features interval` pulls `frost-interval`, `frost-domain`, and `frost-core`
-without `frost-buf`; `frost-concurrent` has `frost-core` as its sole workspace
-normal dependency; and `Cargo.lock` contains zero `chrono` entries
-(`RUSTSEC-2026-0543`). The isolated catalog, Kani, Loom, and fuzz packages
-never enter any library normal tree.
+`make dep-isolation` runs feature isolation, feature forwarding, and isolated
+harness validation. The bare facade depends only on `frost-core`. The core-only
+`domain` feature adds `frost-domain`. The `int-set` and `interval` features
+each allocate internally without enabling facade `alloc` or pulling
+`frost-stored` or `frost-buf`. Enabling both activates the one-way optional
+`frost-interval` → `frost-integer` bridge. The base `frost-interval`
+normal dependencies are `frost-core` and `frost-domain`. The sole workspace
+normal dependency for `frost-concurrent` is `frost-core`. The normal graph
+excludes isolated harnesses and hard-excluded crates such as `chrono`
+(`RUSTSEC-2026-0543`).
 
 ## 4. Feature and target matrix
 
@@ -285,15 +287,12 @@ or is compiled out in each profile; it never fails because a feature is absent.
 
   `make profiles` and `make features` run once per library package, each in its
   own Cargo invocation, so one package's features never reach another's build.
-  `make feature-isolation` audits every resolved package and feature across the
-  facade's normal dependency graph (`cargo tree -p frost-collections -e
-  normal,no-proc-macro --prefix none -f '{p} [{f}]' --locked`) for core,
-  `domain`, `alloc`, `int-set`, `interval`, temporal (`jiff-0_2`, `time-0_3`),
-  core/std adapter (`arrayvec-0_7`, `fst-0_4`, `roaring-0_12`), and
-  `--all-features` profiles, plus `frost-concurrent`'s own bare and
-  `--all-features` normal graphs, rejecting unrequested `std`/`alloc`,
-  unrequested adapters or workspace engines, and forbidden comparator or
-  hard-excluded crates.
+  `make feature-isolation` audits resolved normal dependencies across 23
+  profiles. The facade matrix covers core, `domain`, `alloc`, default,
+  `int-set`, `interval`, `int-set,interval`, temporal and selected adapter
+  features, and all features. Internal library checks cover normal graphs
+  separately. The gate rejects unrequested `std` or `alloc`, unrequested
+  adapters or engines, and forbidden crates.
 
 ## 5. Public API coverage
 
@@ -499,27 +498,42 @@ specification and seed, so a name replays its input.
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
   Positive sibling `#[test]` items in
-  `crates/frost-collections/verification/{domain,int-key}-downstream` are
+  `crates/frost-collections/verification/{domain,int-key,profile}-downstream` are
   registered via `isolated[]` in
   [`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json),
   while negative compile-fail probes are inventoried and compiler-enforced by
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
-- **CR-META-5.** Counts are not coverage. On this checkout `check` reports 519
-  discovered structural test and proof declarations and 542 case records (106
-  `curated`, 436 `unreviewed`): `frost-core` 59 (58/1), `frost-stored` 170
-  (25/145), `frost-adapters` 46 (0/46), `frost-buf` 11 (0/11), `frost-domain` 31
-  (0/31), `frost-integer` 84 (6/78), `frost-concurrent` 25 (1/24), the facade
-  `frost-collections` 28 (0/28), `frost-interval` 71 (16/55), the support
-  package (`frost-test-support`) 1 (0/1), and 16 (0/16) in the root catalog.
-  There are 14 contracts (`frost-core` 1, `frost-stored` 7, `frost-integer` 2,
-  `frost-concurrent` 1, `frost-interval` 2, `frost-test-support` 1; none in the
-  facade, `frost-adapters`, `frost-buf`, `frost-domain`, or root catalog) and
-  922 benchmark names across seven targets in four per-package inventories
-  (`frost-stored` 2/137, `frost-collections` 2/152, `frost-integer` 2/617,
-  `frost-concurrent` 1/16), with every inventory entry `unreviewed`. Every
-  contract has at least one curated case. Curating the unreviewed legacy
-  records is part of `frost-wou.6`.
+- **CR-META-5.** Structural registration and semantic coverage are separate.
+  The Phase E2 catalog reports 654 discovered test and proof declarations,
+  680 case records (106 curated and 574 scaffolded), and 17 contracts.
+  Cases by owner appear below. Three contracts lack a curated case:
+  `C-INTERVAL-REGION-ALGEBRA`, `C-STORED-BIMAP`, and `C-VERIFICATION-TRACKERS`.
+  Curating legacy records is part of `frost-wou.6`.
+
+  | Owner | Cases | Curated | Scaffolded | Contracts |
+  | --- | ---: | ---: | ---: | ---: |
+  | `frost-adapters` | 46 | 0 | 46 | 0 |
+  | `frost-buf` | 11 | 0 | 11 | 0 |
+  | `frost-collections` | 57 | 0 | 57 | 0 |
+  | `frost-concurrent` | 25 | 1 | 24 | 1 |
+  | `frost-core` | 70 | 58 | 12 | 1 |
+  | `frost-domain` | 31 | 0 | 31 | 0 |
+  | `frost-integer` | 85 | 6 | 79 | 2 |
+  | `frost-interval` | 100 | 16 | 84 | 3 |
+  | `frost-stored` | 235 | 25 | 210 | 8 |
+  | `frost-test-support` | 4 | 0 | 4 | 2 |
+  | Root tooling | 16 | 0 | 16 | 0 |
+
+  The catalog registers 11 isolated Cargo harnesses: the catalog tool, four
+  Kani harnesses, one Loom model package, two fuzz workspaces
+  (`frost-fuzz`, `frost-interval-fuzz`), and three facade consumers
+  (`frost-domain-downstream`, `frost-int-downstream`,
+  `frost-profile-downstream`). The Verus specifications are outside this Cargo
+  harness count. Seven benchmark targets register 922 names across four
+  inventories (`frost-stored` 2/137, `frost-collections` 2/152,
+  `frost-integer` 2/617, `frost-concurrent` 1/16). Every benchmark inventory
+  entry is `unreviewed`.
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.
@@ -536,7 +550,7 @@ specification and seed, so a name replays its input.
 | Loom | `make loom` | The production retry loop under the stated writer bound and store assumption |
 | Kani | `make kani` | Bounded symbolic results with stated unwind limits, only when the verifier ran |
 | Verus, pinned by `VERUS_VERSION` | `make verus` | A law holds for its reference definition over vstd types; says nothing about Frost code |
-| Fuzzing ([fuzz harness](crates/frost-integer/fuzz/README.md)) | `make fuzz-check` replays the seed corpus on stable; `make fuzz-smoke` runs bounded libFuzzer on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run; no absence-of-bugs claim |
+| Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md)) | `make fuzz-check` replays both seed corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the integer harness on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
 | Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
 | Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
 | Catalog | `make catalog`, `make catalog-inventory` | Structural registration and metadata validity (section 6) |
@@ -582,9 +596,10 @@ specification and seed, so a name replays its input.
   `verification/archive/results/crate-split/`, are not build tooling. No recipe calls
   them, and they may use Python.
 
-`make check` runs formatting, `doc-links`, `doc-check`, Clippy, rustdoc, tests,
-examples, `zero-alloc`, `compile-fail-check`, `catalog`, and `catalog-inventory`. `make verify` adds profiles,
-isolated features, integers, temporal, examples, and the package test. The
+`make check` runs formatting, `doc-links`, `doc-check`, `dep-isolation`,
+Clippy, rustdoc, tests, examples, `zero-alloc`, `compile-fail-check`, `catalog`,
+and `catalog-inventory`. `make verify` adds profiles, isolated features,
+integers, temporal, examples, and the package test. The
 [testing standard](docs/maintainers/testing.md#6-gate-tiers-and-make-commands)
 assigns every target to the pull-request, nightly, or release tier, and
 [CONTRIBUTING.md](CONTRIBUTING.md#verification-scopes) lists each command.

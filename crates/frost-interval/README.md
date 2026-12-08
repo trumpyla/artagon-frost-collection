@@ -1,18 +1,15 @@
 # frost-interval
 
-`frost-interval` provides interval sets and maps (`FrozenIntervalSet`,
-`FrozenIntervalMap`, `IntervalSet`) over unified Tier 0
-[`frost-domain`](../frost-domain/README.md) value domains. A value type
-declares its domain at the type level: its extrema, its compiler-sealed
-4-way density (`Discrete`, `Covered`, `Dense`, `Continuum`), and an
-order-preserving `WordCodec`. The sets and maps store words only (with zero
-side-bit overhead on `Discrete` and `Covered` topologies), so every domain with
-the same word type shares one compiled kernel.
+`frost-interval` provides mutable and frozen disjoint interval sets and maps
+over [`frost-domain`](../frost-domain/README.md) value domains. The
+`Intervals` profile selects these engines. Ordered word encodings back
+canonical runs. `Discrete` and `Covered` domains store zero endpoint side bits.
 
 The package is `#![no_std]`, always uses `alloc`, enforces
-`#![forbid(unsafe_code)]`, and depends on `frost-domain` and `frost-core`
-within the workspace (zero `frost-buf` dependency). The facade re-exports it as
-`frost::interval` behind the feature `interval`.
+`#![forbid(unsafe_code)]`, and has normal dependencies on `frost-domain`
+and `frost-core`. Its optional `int-set` feature adds `frost-integer`.
+Applications use `frost::interval` and the interval-backed `frost::region`
+exports through the facade's `interval` feature.
 
 ## Contents
 
@@ -25,14 +22,19 @@ within the workspace (zero `frost-buf` dependency). The facade re-exports it as
   `LatticeInterval`, `ProductRegion`, `CyclicInterval`, `Region`, `Convex`,
   `BooleanRegion`, and hygienic `newtype_codec!`/`newtype_domain!`/
   `bounded_domain!` macros.
-- Interval collections: `FrozenIntervalSet`, `FrozenIntervalMap`, mutable
-  two-phase deferred-`Drop` B+tree `IntervalSet`, and `CyclicIntervalExt`.
+- Disjoint collections: `FrozenIntervalSet`, `IntervalSet`,
+  `FrozenIntervalMap`, `RawIntervalMap`, and `IntervalMap`.
+- Regions: `CyclicSet` and `CyclicIntervalExt`, interval-indexed `ProductSet`
+  and `ProductFiber`, and `Universe` with checked `ScopedIntervalExt`.
+- Integer bridge: `from_int_set`, `try_to_int_set`, `IntBridgePolicy`,
+  `IntBridgeError`, and `FreezeWith<Intervals>`.
 
 ## Features
 
 | Feature | Adds |
 | --- | --- |
-| `std` (default) | Forwards `std` to `frost-core` and `frost-domain` (`SystemTime` and `Instant` `Continuum` domains) |
+| `std` (default) | Forwards `std` to `frost-core`, `frost-domain`, and `frost-integer` when the integer dependency is active |
+| `int-set` | Adds the bounded discrete integer bridge; enable both `interval` and `int-set` through the facade |
 | `jiff-0_2` | Forwards `jiff-0_2` to `frost-domain` (jiff date, time, timestamp and duration domains) |
 | `time-0_3` | Forwards `time-0_3` to `frost-domain` (time-crate date, time and duration domains) |
 
@@ -45,7 +47,13 @@ feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"`.
 Targets with native pointer-width atomics (such as `thumbv7em-none-eabihf`) and
 `time-0_3` need no extra flags.
 
-## Design
+## Design and verification
+
+Read the [interval collection contract](docs/intervals.md) for canonical
+construction, snapshot admission, scoped witnesses, and bridge limits.
+The [isolated interval fuzz workspace](fuzz/README.md) records corpus replay
+and its oracles. See [CRATES.md](../../CRATES.md) for feature isolation and
+harness registration.
 
 See [decisions.md](../../docs/design/decisions.md) (`Layout F1a` ADR) and the
 superseded historical prototype record
