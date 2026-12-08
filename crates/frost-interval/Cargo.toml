@@ -17,6 +17,8 @@ alloc = []
 std = ["frost-core/std", "frost-domain/std", "frost-integer?/std"]
 # Acyclic bounded-discrete integer-interval bridge (`CR-FEAT-4`).
 int-set = ["dep:frost-integer", "frost-integer/int-set"]
+# Longest-prefix-match collections.
+lpm = []
 # Third-party temporal domains forwarded to `frost-domain`.
 jiff-0_2 = ["frost-domain/jiff-0_2"]
 time-0_3 = ["frost-domain/time-0_3"]
