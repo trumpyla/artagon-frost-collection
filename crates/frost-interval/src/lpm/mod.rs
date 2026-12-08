@@ -1,8 +1,19 @@
 //! Longest-prefix matching for canonical bit prefixes.
 //!
-//! The `lpm` feature makes the construction policy available without any
-//! third-party dependencies. Prefix types, frozen tables, and queries will
-//! follow in the CIDR/LPM implementation.
+//! Frozen Patricia tables preserve each stored rule and its hierarchy.
+//! Exact prefix lookup and address coverage use separate methods.
+
+extern crate alloc;
+
+#[cfg(feature = "interval")]
+mod bridge;
+#[cfg(any(feature = "cidr-0_3", feature = "ipnet-2"))]
+mod interop;
+mod prefix;
+mod table;
+
+pub use prefix::{BitNet, BitPrefix, BitWord, Ipv4Net, Ipv6Net, PrefixError};
+pub use table::{BatchLpm, FrozenLpmMap, FrozenLpmSet, LpmBuildError};
 
 /// Construction policy for frozen longest-prefix-match tables.
 ///

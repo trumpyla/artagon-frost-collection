@@ -69,6 +69,20 @@
         "EntryId",
         "SnapshotValue"
       ]
+    },
+    {
+      "id": "C-LPM-CANONICAL-ROUTING",
+      "title": "Canonical frozen prefixes preserve longest-match hierarchy, exact lookup, and disjoint interval parity",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md; crates/frost-interval/src/lpm/mod.rs",
+      "obligations": [
+        "BitPrefix",
+        "FrozenLpmMap",
+        "FrozenLpmSet",
+        "BatchLpm",
+        "LPM-CANON",
+        "LPM-SPECIFICITY",
+        "LPM-INTERVAL-PARITY"
+      ]
     }
   ],
   "targets": [
@@ -177,6 +191,27 @@
       "kind": "bench",
       "features": [
         "interval"
+      ]
+    },
+    {
+      "path": "tests/lpm.rs",
+      "kind": "test",
+      "features": [
+        "lpm"
+      ]
+    },
+    {
+      "path": "tests/lpm_zero_alloc.rs",
+      "kind": "test",
+      "features": [
+        "lpm"
+      ]
+    },
+    {
+      "path": "benches/exotic_lpm.rs",
+      "kind": "bench",
+      "features": [
+        "lpm"
       ]
     }
   ],
@@ -2791,6 +2826,238 @@
       "target": "benches/interval_indexes.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-LPM-001",
+      "file": "tests/lpm.rs",
+      "selector": "test:canonical_prefixes_validate_mask_order_and_format",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent 4-bit masking plus IPv4 and IPv6 network endpoints",
+      "scenario": "Reject wrong widths, host bits and out-of-domain addresses, with canonical masks and range endpoints",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-002",
+      "file": "tests/lpm.rs",
+      "selector": "test:bitnet4_all_addresses_and_prefixes_match_independent_oracles",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear max-prefix oracle and BTreeMap representatives over 16 addresses and 31 prefixes",
+      "scenario": "Check exact, longest, ancestor and descendant reads over 64 tables, including unstored queries and last-value duplicates",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-003",
+      "file": "tests/lpm.rs",
+      "selector": "test:batch_preflight_preserves_output_and_lookup_order",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact caller-ordered result slices and unchanged sentinels after caught length mismatch",
+      "scenario": "Verify batched longest-match on both tables, panic before writes, and SnapshotValue admission",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-004",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipv4_bgp_oracle_and_retained_footprint",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent linear IPv4 oracle and size_of_val plus heap bytes <= 45 B per rule",
+      "scenario": "Check 10,000 overlapping IPv4 rules with and without a default route and retained footprint",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LPM-005",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipv6_bgp_oracle_across_word_seams_and_domain_edges",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent linear IPv6 oracle for deterministic word seams and boundary probes",
+      "scenario": "Check 2,000 overlapping IPv6 rules with and without a default route",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LPM-006",
+      "file": "tests/lpm.rs",
+      "selector": "test:interval_compilation_keeps_holes_extrema_and_equal_neighbors",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear 4-bit max-prefix oracle, coalesced adjacent values and explicit IPv6 maximum",
+      "scenario": "Compare disjoint map and set compilation to the independent oracle and exercise reduced domain, IPv6 and coalescing seams",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-007",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipnet_interop_rejects_host_bits_and_masks_explicitly",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "ipnet truncated canonical networks and explicit host-bit rejection",
+      "scenario": "Verify IPv4 and IPv6 strict conversions and masked round trips",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"ipnet-2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-008",
+      "file": "tests/lpm.rs",
+      "selector": "test:cidr_interop_round_trips_canonical_networks",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact equality of original and round-tripped cidr network values",
+      "scenario": "Verify infallible IPv4 and IPv6 value conversion",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"cidr-0_3\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM_ZERO_ALLOC-001",
+      "file": "tests/lpm_zero_alloc.rs",
+      "selector": "target",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "zero-alloc"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Global allocator counters, calibrated with fresh allocation and growth controls",
+      "scenario": "Check 13 borrowed map and set query paths for zero allocations and reallocations over 50 runs",
+      "seed": "none",
+      "target": "tests/lpm_zero_alloc.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "B-EXOTIC_LPM-001",
+      "file": "benches/exotic_lpm.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "lpm"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact hit schedules and per-query stored rule/payload checks; independent BGP linear max-prefix oracles",
+      "scenario": "Answer-checked Patricia build and lookup matrix with warm and cold inventory rows",
+      "seed": "fixed",
+      "target": "benches/exotic_lpm.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "none"
     }
   ]
 }
