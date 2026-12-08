@@ -10,11 +10,11 @@
 //!   verification catalog, shared [`FilterPolicy`], [`FilterError`], and
 //!   deterministic 64-bit SipHash-1-3 hashing seam.
 //! - **Wave `E6.2` (`T63`):** Adds the frozen approximate filters of design
-//!   Bucket 3: `FrozenBinaryFuse8<K>`, `FrozenBinaryFuse16<K>`,
-//!   `FrozenXor8<K>`, `FrozenXor16<K>` and the cache-line blocked
+//!   Bucket 3: [`FrozenBinaryFuse8<K>`], [`FrozenBinaryFuse16<K>`],
+//!   [`FrozenXor8<K>`], [`FrozenXor16<K>`] and the cache-line blocked
 //!   `FrozenBlockedBloom<K>`. They are built once from a key set under a
-//!   deterministic, bounded-retry `FilterPolicy`, and they have zero false
-//!   negatives.
+//!   deterministic, bounded-retry [`FilterPolicy`], and they have zero false
+//!   negatives. Each exposes `retained_bytes()` and `bits_per_key()`.
 //! - **Wave `E6.3` (`T64`):** Adds `Prefiltered<F, C>`, which pairs a filter
 //!   `F` with a frozen exact container `C`. It answers exact queries with the
 //!   same results as `C`, and it never exposes `&mut C` or a write trait.
@@ -46,14 +46,23 @@
 //! ```
 //! use std::collections::BTreeSet;
 //!
-//! // Stand-in for a filter answer: `false` is final, `true` is "maybe".
-//! let may_contain = |key: &str| key.len() == 5;
-//! let exact: BTreeSet<&str> = ["alice", "carol"].into_iter().collect();
+//! use frost_core::read::MayContain;
+//! use frost_filter::{FilterPolicy, FrozenBinaryFuse8};
 //!
-//! let allowed = |key: &str| may_contain(key) && exact.contains(key);
+//! let names = ["alice", "carol"];
+//! // Use a secret per-deployment seed for untrusted input.
+//! let policy = FilterPolicy::new().with_seed(0x0123_4567_89ab_cdef);
+//! let filter = FrozenBinaryFuse8::try_from_keys_with_policy(
+//!     names.map(String::from).to_vec(),
+//!     policy,
+//! )
+//! .expect("build");
+//! let exact: BTreeSet<&str> = names.into_iter().collect();
+//!
+//! // `false` is final; `true` is "maybe" and goes to the exact store.
+//! let allowed = |key: &str| filter.may_contain(key) && exact.contains(key);
 //! assert!(allowed("alice"));
-//! assert!(!allowed("bobby")); // a false positive that the exact store rejects
-//! assert!(!allowed("dave")); // a definite negative that skips the exact store
+//! assert!(!allowed("mallory"));
 //! ```
 //!
 //! This package is internal. Depend on `frost-collections` (imported as
@@ -62,16 +71,13 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[cfg_attr(
-    not(test),
-    expect(
-        unused_extern_crates,
-        reason = "scaffold before T63/T64 allocating filters"
-    )
-)]
 extern crate alloc;
 
+mod binary_fuse;
 mod hash;
 mod policy;
+mod xor;
 
+pub use binary_fuse::{FrozenBinaryFuse8, FrozenBinaryFuse16};
 pub use policy::{FilterError, FilterPolicy};
+pub use xor::{FrozenXor8, FrozenXor16};
