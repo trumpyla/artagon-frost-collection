@@ -4,13 +4,13 @@ kind: spec
 status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Value domains and collection algebra
 
 This is a formal-first refinement of the research corpus and prior review
-artifacts, reconciled with `Layout F1a` Phase `E1` (see the
+artifacts, reconciled with `Layout F1a` Phases `E1` and `E2` (see the
 [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 for tested commit receipts; the historical research supplement is archived in
 git history under `docs/research/formal-models/`). Epic `frost-wlt` completed
@@ -19,8 +19,28 @@ five-package workspace split on 2026-11-14 ([crate split plan](../crate-split-pl
 Phase `E1` of the superseding `Layout F1a` ADR ([decisions](../decisions.md))
 activated the uniform `frost-*` core workspace packages, including Tier 0
 `frost-domain` (re-exported as `frost::domain`) and unified `WordCodec`/blanket
-`IntKey` codecs. The proposed collection-algebra families (`Bag`, `Multimap`,
-`BiMap`, expression plans) remain future contracts outside Phase `E1`.
+`IntKey` codecs.
+
+Phase `E2` (tasks `T21`–`T24`) landed the families that these chapters
+specified as proposals. They are now source-backed:
+
+| Landed item | Chapter |
+| --- | --- |
+| Option A profile markers `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>`; `*Profile<K>` traits; `MapProfile::Frozen<V2>` | [Frozen values](frozen.md#6-profiles-and-fixed-partners), [terminology](terminology.md) |
+| `BatchContains`, `BatchValueRef`, `BatchMultimapSliceRef` | [Sets](sets.md#batch-reads) |
+| `OrderedRange`, `OrderedBounds`, `range_by_bounds` | [Sets](sets.md#ordered-ranges) |
+| Bags with `u64` counts and `BagCountOverflow` | [Bags](bags.md#landed-bag-family) |
+| Sequence-fiber and set-fiber multimaps in CSR form; `compose` | [Multimaps](multimaps.md#7-landed-multimap-family) |
+| `BimapEngine`, `BimapSideProfile`, `BimapThaw`, `BimapError` | [BiMaps](bimaps.md#5-landed-bimap-family) |
+| `SnapshotValue` admission | [Frozen values](frozen.md#5-frozen-algebra-and-result-policy) |
+| Interval sets, interval maps, regions, integer bridge | [Intervals](intervals.md) |
+
+These items stay proposed: expression plans and views (`SetView`, `MapView`,
+`BagView`), stored-map algebra, `BagMultiMap` and weighted composition, and
+every Phase `E3`–`E6` family (encoded maps and bags, interval trees, prefix
+tries, minimal perfect hashing, succinct sets, longest-prefix match, filters).
+A chapter with `status: partial` mixes source-backed sections and proposed
+sections, and each section says which it is.
 
 These chapters were written under an API-compatibility constraint that no longer
 applies: the [decision of 2026-11-12](../decisions.md#api-compatibility-is-not-a-constraint-2026-11-12)
@@ -39,6 +59,7 @@ and benchmarks.
 | Values and identity | [Domains](domains.md) | Which values are admitted, what identifies them, and which conversions preserve laws? |
 | Collection carriers | [Sets](sets.md), [sequences / lists](sequences.md), [maps](maps.md), [bags](bags.md) | What is the denotation and operation-specific contract? |
 | Relations and uniqueness | [Multimaps](multimaps.md), [BiMaps](bimaps.md) | What changes with fibers, witnesses, and two-sided uniqueness? |
+| Ordered regions | [Intervals](intervals.md) | How do interval sets, interval maps and regions denote point sets over an ordered domain? |
 | Ownership | [Frozen values](frozen.md) | What does freezing preserve, and what does it not guarantee? |
 | Execution | [Computed sets](execution-and-computed-sets.md), [rewrite contracts](rewrite-contracts.md) | What may stream, short-circuit, be reordered, or require a snapshot? |
 | Rust integration | [Capabilities and placement](rust-integration.md), [terminology](terminology.md) | How does this fit current Frost without a universal trait or new mandatory parameters? |
@@ -59,6 +80,17 @@ The prior-art survey of 2026-11-12 added four laws: `BAG-MONUS`,
 `BIMAP-COMPAT`, `CLOSURE-STABLE` and `CTX-KEY`. It renamed nothing. Chapters
 cite `SRC-…` ids from the [source catalog](../../research/SOURCES.md) and say
 when a source was not reread.
+
+The Phase `E2` alignment of 2026-12-08 added 21 laws and renamed nothing. The
+[intervals chapter](intervals.md) states 16: `IV-CANON`, `ISET-MINIMAL`,
+`ISET-BOOLEAN`, `ISET-COUNT`, `ISET-STORE`, `IV-PHASE`, `IV-ATOMIC`,
+`IMAP-POINT`, `IMAP-COALESCE`, `IMAP-RECOVER`, `IMAP-OWN`, `REGION-CYCLIC`,
+`REGION-PRODUCT`, `REGION-SCOPE`, `BRIDGE-ROUND` and `BRIDGE-BOUND`. The
+other five are the unified core laws: `BATCH-PARITY` and `ORD-RANGE-PARITY`
+in [sets](sets.md), `BAG-WIDTH-OVERFLOW` in [bags](bags.md), and
+`REJECT-OWNERSHIP` and `PROF-ADDITIVE` in [frozen values](frozen.md). Their
+evidence is Rust integration tests in the owning packages, not the finite
+models.
 
 ## The core separation
 
@@ -91,7 +123,8 @@ Public naming and lifecycle partners are governed by the
 [2026-12-01 ADR](../decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
 (`FrozenMultimap`/`MutableMultimap`, `FrozenSetMultimap`/`MutableSetMultimap`,
 `FrozenBimap`, `MutableOrderedBimap`/`MutableHashBimap`, and
-`FrozenList`/`MutableList`), superseding the earlier 2026-11-09 research
+`FrozenList`/`MutableList`; all implemented since Phase `E2`), superseding the
+earlier 2026-11-09 research
 selections (`SeqMultiMap`, `SetMultiMap`, `MutableBiMap`, `FrozenBiMap`;
 `BagMultiMap` remains deferred and earlier `MutableSeqMultiMap` spellings
 remain historical). Research originals, archived patches, and historical logs

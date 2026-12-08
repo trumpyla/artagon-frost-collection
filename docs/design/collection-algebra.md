@@ -1,17 +1,20 @@
 ---
 id: FROST-DESIGN-COLLECTION-ALGEBRA
 kind: proposal
-status: proposed
+status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Collection algebra research integration
 
-Status: proposed contracts and implementation roadmap. No new collection family,
-expression API, or package is implemented by this document. Revised
-2026-11-09 against source revision `82becb9`.
+Status: research integration and roadmap, written as a proposal on 2026-11-09
+against source revision `82becb9`. This document implements nothing. Since
+then, Phase `E2` of the `Layout F1a` plan implemented part of the roadmap; the
+section [Implementation status after Phase E2](#implementation-status-after-phase-e2)
+says which part. The remaining text is kept as written, and its statements
+that a family is unimplemented describe the 2026-11-09 baseline.
 
 This synthesizes the supplied Frost1 and Frost2 research reports (archived in
 git history under `docs/reviews/supplied/` along with their curated survey,
@@ -41,10 +44,39 @@ behavior and source context. [The catalog](algebra/catalog.json) registers the
 terms and obligations; [proof obligations](algebra/proof-obligations.md) records
 bounded evidence (point-in-time reviews are archived in git history).
 
-These are proposed contracts, not implemented APIs. The historical synthesis
-below remains provenance; its selected names are retained. The new specification
+The formal chapters began as proposed contracts. The historical synthesis
+below remains provenance; its selected names are retained. The specification
 uses `absolute_difference` for bag counts and recommends `difference_by_key`
-for map restriction. Neither spelling renames an existing public method.
+for map restriction. `absolute_difference` is now the implemented bag method
+name; `difference_by_key` is still a recommendation. Neither spelling renames
+an existing public method.
+
+## Implementation status after Phase E2
+
+Tasks `T21`–`T24` are source-backed. The chapter in the last column states the
+landed contract and its test evidence. Package roles are in
+[CRATES.md](../../CRATES.md); this table does not repeat them.
+
+| Roadmap item | State | Chapter |
+| --- | --- | --- |
+| Profile markers `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>` and the Option A `*Profile<K>` traits, with `MapProfile::Frozen<V2>` | Source-backed | [Terminology](algebra/terminology.md#profile-markers-and-family-aliases), [frozen values](algebra/frozen.md#6-profiles-and-fixed-partners) |
+| Batch reads `BatchContains`, `BatchValueRef`, `BatchMultimapSliceRef` | Source-backed | [Sets](algebra/sets.md#batch-reads) |
+| Ordered range arguments `OrderedRange`, `OrderedBounds`, `range_by_bounds` | Source-backed | [Sets](algebra/sets.md#ordered-ranges) |
+| Bag family with five count operations and `BagCountOverflow` | Source-backed | [Bags](algebra/bags.md#landed-bag-family) |
+| Sequence-fiber and set-fiber multimaps in CSR form; `compose` over `MultimapSliceRef` | Source-backed | [Multimaps](algebra/multimaps.md#7-landed-multimap-family) |
+| `BimapEngine`, `BimapSideProfile`, `BimapThaw`, `BimapError`; `try_union`, `inverse` | Source-backed | [BiMaps](algebra/bimaps.md#5-landed-bimap-family) |
+| `SnapshotValue` payload admission | Source-backed | [Frozen values](algebra/frozen.md#5-frozen-algebra-and-result-policy) |
+| Interval sets, interval maps, regions, integer-interval bridge | Source-backed | [Intervals](algebra/intervals.md) |
+| Map merge, alignment, joins, `difference_by_key`, `MapView` | Proposed; deferred by [ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) | [Maps](algebra/maps.md) |
+| Expression views `SetView`, `BagView`, `IntSetExpr` | Proposed | [Sets](algebra/sets.md), [set-algebra proposal](proposals/set-algebra.md) |
+| Bag-valued multimap and weighted composition | Deferred | [Multimaps](algebra/multimaps.md) |
+| Bimap composition, pair intersection and difference, restrictions | Proposed | [BiMaps](algebra/bimaps.md) |
+| Encoded integer maps and bags, `Encoded` multimaps and bimap sides, interval trees | Proposed for Phase `E3` | none yet |
+| Prefix tries, minimal perfect hashing, succinct sets, longest-prefix match, filters | Proposed for Phases `E4`–`E6` | none yet |
+
+The landed families live in existing `Layout F1a` packages. No package per
+algebra was created, so the package-name alternatives recorded below
+(`frost-bags` and `frost-bag`, and so on) were not used.
 
 ## Package layout and naming
 
@@ -62,24 +94,28 @@ proposed family needs its own design record. See
 The reports disagree on package names: Frost1 uses `frost-bags`,
 `frost-multimaps`, and `frost-bimaps`; Frost2 uses `frost-bag`,
 `frost-multimap`, and `frost-bimap`. Both lists are preserved as alternatives.
-No package is created for those proposed families, and their naming remains
-open. A future proposal should pick one rule (for example, singular names for
-collection domains) and apply it to every domain at once. Suggested names are
-responsibility boundaries, not public namespaces.
+No package was created for those families: Phase `E2` implemented them inside
+the existing `Layout F1a` packages. A future proposal for a new package should
+pick one rule (for example, singular names for collection domains) and apply
+it to every domain at once. Suggested names are responsibility boundaries, not
+public namespaces.
 
 ## Naming dispositions
 
-These decisions preserve the current API and name distinct proposed contracts;
-they do not implement any future collection or expression API. The report
-spellings below are historical alternatives, not additional public names.
+These decisions preserve the current API and name distinct contracts. The
+decisions themselves implement nothing; the multimap and bimap rows name
+families that Phase `E2` later implemented. The report spellings below are
+historical alternatives, not additional public names.
 
 | Area | Disposition | Contract and limit |
 | --- | --- | --- |
 | Map lookup | Retain `LookupRef<Q>` instead of report names `MapGet<Q>` or `Get<Q>` | Returns the stored key and value; each implementation defines its query relation. |
 | Set lookup | Retain `SetContains<Q>` and `SetGet<Q>` instead of historical `Contains<Q>` and set `Get<Q>`, respectively | Membership does not promise a reference; retrieval returns the stored representative. |
 | Ordered map traversal | Retain `Entries` plus `OrderedEntries` instead of `SortedMapEntries` | Together they promise ascending key traversal; `OrderedEntries` also provides both endpoints. |
-| Multimap fibers | Adopt `FrozenMultimap`/`MutableMultimap` (sequence fibers) and `FrozenSetMultimap`/`MutableSetMultimap` (set fibers) per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research names `SeqMultiMap` and `SetMultiMap` (and rejecting `ListMultiMap`); `BagMultiMap` remains deferred | Sequence fibers preserve order and duplicates without implying linked-list storage. Proposed fiber semantics are in [multimap algebra](algebra/multimaps.md). |
-| Bimap lifecycle | Adopt `FrozenBimap` and concrete mutable partners `MutableOrderedBimap`/`MutableHashBimap` per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research spellings `MutableBiMap` and `FrozenBiMap` | `FrozenBimap` remains structurally immutable; conflict and failure contracts follow [bimap algebra](algebra/bimaps.md) and the active OpenSpec change. |
+| Multimap fibers | Adopt `FrozenMultimap`/`MutableMultimap` (sequence fibers) and `FrozenSetMultimap`/`MutableSetMultimap` (set fibers) per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research names `SeqMultiMap` and `SetMultiMap` (and rejecting `ListMultiMap`); `BagMultiMap` remains deferred | Implemented in Phase `E2`. Sequence fibers preserve order and duplicates without implying linked-list storage. Fiber semantics and the landed contract are in [multimap algebra](algebra/multimaps.md). |
+| Bimap lifecycle | Adopt `FrozenBimap` and concrete mutable partners `MutableOrderedBimap`/`MutableHashBimap` per the [2026-12-01 ADR](decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01), superseding the earlier 2026-11-09 research spellings `MutableBiMap` and `FrozenBiMap` | Implemented in Phase `E2`. `FrozenBimap` is structurally immutable; conflict and failure contracts follow [bimap algebra](algebra/bimaps.md). |
+| Bag lifecycle | `FrozenBag`/`MutableBag` per the same ADR | Implemented in Phase `E2`; counts are `u64` and overflow returns `BagCountOverflow`. See [bag algebra](algebra/bags.md). |
+| Interval families | `FrozenIntervalSet`/`IntervalSet`, `FrozenIntervalMap`/`IntervalMap`, `RawIntervalMap` per the same ADR | Implemented in Phase `E2`. See [interval algebra](algebra/intervals.md). |
 | Integer sets | Retain implemented `FrozenIntSet`; keep proposed `IntSetExpr`, `FrozenIntSetView`, and `PersistentIntSet` distinct | Respectively: owned eager set, borrowed algebra query, validated borrowed storage view, and owned persistent set. The last three remain unimplemented. |
 
 Epic `frost-wlt` closed on 2026-11-14 with the approved
@@ -150,7 +186,10 @@ traits in [`read`](../../crates/frost-core/src/read.rs) rather than silently ren
 | `MapEntries`, `Entries` | `Entries` | Already shares `MapTypes` with lookup and mutation |
 | `SortedMapEntries` | `Entries` plus `OrderedEntries` | Together promise ascending traversal; `OrderedEntries` provides endpoints |
 | `Len` | `Len`; `Cardinality` for `u64` counts | Counts are never truncated to `usize` |
-| `BagCount`, `PrefixIndex` | None | New capabilities; need their own proposal |
+| `BagCount` | None as a trait; the bag types have inherent `count` and `total_count` | Implemented in Phase `E2` as inherent methods, not as a shared capability trait |
+| `PrefixIndex` | None | New capability; proposed for Phase `E5` |
+| Bulk lookup (not named in the reports) | `BatchContains<Q>`, `BatchValueRef<Q>`, `BatchMultimapSliceRef<Q>` | Implemented in Phase `E2`; each equals the scalar method per query |
+| Fiber lookup of a multimap | `MultimapSliceRef<Q>` | Implemented in Phase `E2`; returns a borrowed slice, empty for an absent key |
 | `difference_by_key` (Frost1), `difference_keys` (Frost2) | None | Formal refinement recommends `difference_by_key`; no implemented API is renamed |
 
 Ordinary families continue to keep the first equivalent key or element and the
@@ -182,7 +221,7 @@ not copy them.
 
 | Supplied sketch | Problem | Disposition |
 | --- | --- | --- |
-| Frost1 `FrozenBiMap::try_insert(&mut self, ...)` | Mutation on a frozen type contradicts frozen semantics | Put insertion on `MutableBiMap` or a builder; frozen algebra consumes or borrows and returns a new value. See the [Frozen API guide](../../crates/frost-core/docs/frozen-api.md#11-proposals-not-current-api). |
+| Frost1 `FrozenBiMap::try_insert(&mut self, ...)` | Mutation on a frozen type contradicts frozen semantics | Put insertion on a mutable bimap (implemented as `MutableOrderedBimap` and `MutableHashBimap`); frozen algebra consumes or borrows and returns a new value. See the [Frozen API guide](../../crates/frost-core/docs/frozen-api.md#11-proposals-not-current-api). |
 | Frost1 `#[derive(Hash, Eq, PartialEq)]` key whose equality "depends only on `logical_id`" | Derived traits compare and hash every field, including `display` | Write `PartialEq`, `Eq`, and `Hash` by hand over the same fields. The README's [representative example](../../crates/frost-collections/README.md#contracts-that-matter) is a compiled doctest. |
 | Lookup traits over unconstrained `Q` (`MapGet<Q>`, `get_by_left<Q>`, `get_left<Q: ?Sized>`) | No relation ties `Q` to the stored key, so an implementation cannot look anything up correctly | Keep the relation on each implementation, as `LookupRef` does. Do not add a blanket `Borrow` bound that excludes `Equivalent`-style backends. |
 | Frost1 `model_inner_join(a: &BTreeMap, b: &BTreeMap) -> Vec<(&K, &A, &B)>` | Two reference inputs and no `self`: lifetime elision fails, so the sketch does not compile | Name the lifetimes explicitly. Treat every report snippet as a sketch until compiled. |
@@ -268,6 +307,11 @@ representation, hasher, public bounds, or frozen partner.
 5. Add persistent or concurrent variants only with retained-version ownership
    tests and relevant Miri or scheduler-model checks. State bounds and the exact
    production code each model executes.
+
+Steps 2 and 3 are complete for bags, sequence-fiber and set-fiber multimaps,
+bimaps and the interval families (Phase `E2`). Step 1 is open for stored maps
+(ADR-0017), step 4 is open for the proposed expression plans, and step 5 is
+open for every new family.
 
 The selected names above are settled; other proposed signatures and semantics
 remain open design questions. The [research index](../research/README.md) lists

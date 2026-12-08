@@ -1,7 +1,8 @@
 {
   "schema": "frost-formal-algebra-catalog/v1",
   "repository_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
-  "status": "proposed-contract",
+  "status": "partial",
+  "status_note": "Mixed since the Phase E2 alignment of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
   "production_api_changed": false,
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
@@ -84,16 +85,41 @@
         "multiset"
       ],
       "model": "finite-support natural counts",
-      "candidate": [
-        "MutableBag",
+      "document": "docs/design/algebra/bags.md",
+      "implemented": [
+        "FrozenOrderedBag",
+        "MutableOrderedBag",
+        "FrozenHashBag",
+        "MutableHashBag",
+        "BagCountOverflow"
+      ],
+      "selected_aliases": [
         "FrozenBag",
+        "MutableBag"
+      ],
+      "candidate": [
         "BagView"
+      ],
+      "proposed": [
+        "FrozenIntBag"
       ]
     },
     {
       "name": "Multimap",
       "model": "finite-support fiber map",
-      "selected_proposed_names": [
+      "document": "docs/design/algebra/multimaps.md",
+      "implemented": [
+        "FrozenOrderedMultimap",
+        "MutableOrderedMultimap",
+        "FrozenOrderedSetMultimap",
+        "MutableOrderedSetMultimap",
+        "FrozenHashMultimap",
+        "MutableHashMultimap",
+        "FrozenHashSetMultimap",
+        "MutableHashSetMultimap",
+        "MultimapSliceRef"
+      ],
+      "selected_aliases": [
         "FrozenMultimap",
         "MutableMultimap",
         "FrozenSetMultimap",
@@ -112,10 +138,25 @@
     {
       "name": "BiMap",
       "model": "finite partial bijection",
-      "selected_proposed_names": [
-        "FrozenBimap",
+      "document": "docs/design/algebra/bimaps.md",
+      "implemented": [
+        "BimapEngine",
+        "OrderedBimapSide",
+        "HashedBimapSide",
         "MutableOrderedBimap",
-        "MutableHashBimap"
+        "MutableHashBimap",
+        "BimapThaw",
+        "BimapError"
+      ],
+      "selected_aliases": [
+        "FrozenBimap"
+      ],
+      "proposed_operations": [
+        "compose",
+        "intersection_pairs",
+        "difference_pairs",
+        "restrict_left",
+        "restrict_right"
       ],
       "historical_research_names": [
         "MutableBiMap",
@@ -123,10 +164,106 @@
       ]
     },
     {
+      "name": "Interval set",
+      "model": "finite unions of convex runs over an ordered value domain, one canonical representation per point set",
+      "document": "docs/design/algebra/intervals.md",
+      "implemented": [
+        "FrozenIntervalSet",
+        "IntervalSet"
+      ]
+    },
+    {
+      "name": "Interval map",
+      "model": "piecewise-constant finite partial function over an ordered value domain",
+      "document": "docs/design/algebra/intervals.md",
+      "implemented": [
+        "FrozenIntervalMap",
+        "RawIntervalMap",
+        "IntervalMap"
+      ],
+      "proposed": [
+        "FrozenIntervalTree",
+        "IntervalTree"
+      ]
+    },
+    {
+      "name": "Region",
+      "model": "carrier that denotes a set of values; Boolean regions are closed under the Boolean operations",
+      "document": "docs/design/algebra/intervals.md",
+      "implemented": [
+        "Region",
+        "BooleanRegion",
+        "CyclicSet",
+        "ProductSet",
+        "Universe",
+        "Scoped",
+        "ScopedIntervalExt",
+        "OutOfUniverse"
+      ]
+    },
+    {
+      "name": "Integer-interval bridge",
+      "model": "conversion between the encoded set and the interval set of one bounded discrete integer-keyed domain",
+      "document": "docs/design/algebra/intervals.md",
+      "implemented": [
+        "FrozenIntervalSet::from_int_set",
+        "FrozenIntervalSet::try_to_int_set",
+        "IntBridgePolicy",
+        "IntBridgeError"
+      ]
+    },
+    {
+      "name": "Profile marker",
+      "model": "zero-sized selector of the frozen and mutable engines of a family, by key type",
+      "document": "docs/design/algebra/terminology.md",
+      "implemented": [
+        "Stored",
+        "Hashed",
+        "Encoded",
+        "Intervals",
+        "Inline",
+        "AdaptiveOrderedProfile",
+        "AdaptiveHashProfile",
+        "SetProfile",
+        "MapProfile",
+        "BagProfile",
+        "MultimapProfile",
+        "BimapSideProfile",
+        "SeqProfile"
+      ],
+      "proposed": [
+        "Encoded profiles for maps, bags, multimaps and bimap sides"
+      ]
+    },
+    {
+      "name": "Batch read",
+      "model": "pointwise application of a scalar read to a query slice",
+      "document": "docs/design/algebra/sets.md",
+      "implemented": [
+        "BatchContains",
+        "BatchValueRef",
+        "BatchMultimapSliceRef"
+      ]
+    },
+    {
+      "name": "Ordered range argument",
+      "model": "convex subset of a key order given by two bounds",
+      "document": "docs/design/algebra/sets.md",
+      "implemented": [
+        "OrderedRange",
+        "OrderedBounds",
+        "ByBounds",
+        "ByEndpointBounds",
+        "range_by_bounds"
+      ]
+    },
+    {
       "name": "Frozen",
       "model": "structural access/lifecycle refinement, not separate collection carrier",
       "implemented": [
-        "Frozen"
+        "Frozen",
+        "SnapshotValue",
+        "SnapshotBimapSide"
       ],
       "not_introduced": [
         "FrozenValue",
@@ -513,14 +650,408 @@
       "cases": [
         "T-FORMAL_MODELS-058"
       ]
+    },
+    {
+      "id": "BATCH-PARITY",
+      "document": "docs/design/algebra/sets.md",
+      "name": "Batch read parity",
+      "statement": "A batch read writes out[i] = scalar(queries[i]) for every i in caller order; unequal lengths panic before any query is evaluated or any slot is written",
+      "evidence": "Rust integration tests with mismatch sentinels and comparison counters; not exercised by the finite models",
+      "cases": [
+        "T-STORED_E2_CONTRACTS-001",
+        "T-STORED_E2_CONTRACTS-002",
+        "T-STORED_E2_CONTRACTS-003",
+        "T-STORED_E2_CONTRACTS-005",
+        "T-STORED_E2_CONTRACTS-007",
+        "T-STORED_E2_CONTRACTS-008",
+        "T-STORED_E2_CONTRACTS-009",
+        "T-INTERVAL_GAT_JOIN-002"
+      ],
+      "case_catalogs": [
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ORD-RANGE-PARITY",
+      "document": "docs/design/algebra/sets.md",
+      "name": "Ordered range parity",
+      "statement": "range(r) returns exactly the keys in r in ascending order and equals the standard ordered collection; a nonempty collection panics for exactly the bound pairs the standard collection rejects; an empty collection accepts every bound pair",
+      "evidence": "Rust differential tests against the standard ordered set on a small universe and by property; rejection oracle; comparison ceilings",
+      "cases": [
+        "T-ORDERED_RANGE_PARITY-001",
+        "T-ORDERED_RANGE_PARITY-002",
+        "T-ORDERED_RANGE_PARITY-003",
+        "T-ORDERED_RANGE_PARITY-004",
+        "T-ORDERED_RANGE_PARITY-005",
+        "T-ORDERED_RANGE_PARITY-006",
+        "T-ORDERED_RANGE_PARITY-007",
+        "T-ORDERED_RANGE_PARITY-008",
+        "T-ORDERED_RANGE_PARITY-009",
+        "T-ORDERED_RANGE_PARITY-010",
+        "T-ORDERED_RANGE_PARITY-011",
+        "T-ORDERED_RANGE_PARITY-012",
+        "T-ORDERED_RANGE_PARITY-013",
+        "T-ORDERED_RANGE_PARITY-014",
+        "T-STORED_E2_CONTRACTS-010",
+        "T-STORED_E2_CONTRACTS-011"
+      ],
+      "case_catalogs": [
+        "crates/frost-stored/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "BAG-WIDTH-OVERFLOW",
+      "document": "docs/design/algebra/bags.md",
+      "name": "Checked count width",
+      "statement": "With u64 multiplicities and total, an operation returns BagCountOverflow exactly when a result multiplicity or the result total exceeds the width, in every build profile; it never wraps or saturates",
+      "evidence": "Rust tests: per-key and aggregate overflow refusal; five operations against a count oracle on every pair over a small universe",
+      "cases": [
+        "T-BAG_OPS-006",
+        "T-BAG_OPS-007",
+        "T-BAG_OPS-008",
+        "T-BAG_OPS-009",
+        "T-BAG_OPS-010"
+      ],
+      "case_catalogs": [
+        "crates/frost-stored/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "REJECT-OWNERSHIP",
+      "document": "docs/design/algebra/frozen.md",
+      "name": "Rejected-input recovery",
+      "statement": "A consuming operation that returns an ordinary error returns its input intact, with no element cloned or dropped, and leaves a mutated receiver denoting its prior value",
+      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts; returned errors only, not panics or allocation aborts",
+      "cases": [
+        "T-BAG_OPS-012",
+        "T-BAG_OPS-014",
+        "T-BAG_OPS-017",
+        "T-BAG_OPS-018",
+        "T-BAG_OPS-021",
+        "T-BAG_OPS-022",
+        "T-BIMAP_CONFORMANCE-005",
+        "T-BIMAP_CONFORMANCE-007",
+        "T-DISJOINT-004",
+        "T-REGION_OPS-009"
+      ],
+      "case_catalogs": [
+        "crates/frost-stored/verification/metadata/catalog.json",
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "PROF-ADDITIVE",
+      "document": "docs/design/algebra/frozen.md",
+      "name": "Profile selection is fixed and additive",
+      "statement": "A profile and a key type select one concrete engine; the reverse engine map returns the same profile; a feature adds markers and never changes what an existing profile selects; a missing mutable partner is a compile error",
+      "evidence": "Rust alias-resolution and partner-type tests; the additive-feature clause is a build gate over feature combinations, not a law test",
+      "cases": [
+        "T-PROFILE_GAT_JOIN-001",
+        "T-PROFILE_GAT_JOIN-002",
+        "T-PROFILE_GAT_JOIN-003",
+        "T-PROFILE_GAT_JOIN-004",
+        "T-PROFILE_GAT_JOIN-005",
+        "T-PROFILE_GAT_JOIN-006",
+        "T-PROFILE_GAT_JOIN-007",
+        "T-PROFILE_GAT_JOIN-008",
+        "T-PROFILE_GAT_JOIN-009",
+        "T-BIMAP_CONFORMANCE-009",
+        "T-BIMAP_CONFORMANCE-010"
+      ],
+      "case_catalogs": [
+        "crates/frost-collections/verification/metadata/catalog.json",
+        "crates/frost-stored/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IV-CANON",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Canonical cuts",
+      "statement": "Cut canonicalization is idempotent and preserves the denoted lower set; the empty interval has one representation; on an extensional domain interval equality is equality of point sets and Hash agrees with it",
+      "evidence": "Rust tests over every shipped domain and over string intervals; compile-fail doctests for Continuum domains",
+      "cases": [
+        "T-DOMAINS-001",
+        "T-DOMAINS-006",
+        "T-DOMAINS-027"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ISET-MINIMAL",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Minimal run representation",
+      "statement": "Runs are nonempty, ascending, pairwise disjoint and maximal; each denotable set has exactly one representation; equality is equality of point sets for the frozen form and for every tree shape of the mutable form",
+      "evidence": "Rust exhaustive subsets of a twelve-value domain and exhaustive insert and remove sequences",
+      "cases": [
+        "T-DOMAINS-013",
+        "T-TREE-006"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ISET-BOOLEAN",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Interval set Boolean algebra",
+      "statement": "Union, intersection, difference, symmetric difference and complement in the admitted carrier are pointwise; subset and disjointness agree with the pointwise definitions; every result is canonical",
+      "evidence": "Rust set-law tests across families and regions; exhaustive subsets; zero-allocation membership queries",
+      "cases": [
+        "T-DOMAINS-013",
+        "T-DOMAINS-015",
+        "T-GENERIC-017",
+        "T-INTERVAL_ZERO_ALLOC-001"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ISET-COUNT",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Exact wide cardinality",
+      "statement": "checked_count returns Some(cardinality) below 2^128 and None exactly at 2^128; count exists only for domains whose cardinality always fits u128",
+      "evidence": "Rust tests: counts use rank; full u128 set returns None; full u64 set returns 2^64",
+      "cases": [
+        "T-DOMAINS-009",
+        "T-DISJOINT-007"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ISET-STORE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Zero-slack boundary storage",
+      "statement": "A frozen set stores n boundaries in exact-length boxed slices: n words, plus one packed side bit per boundary on dense and continuum domains; construction retains at most 256 bytes above a directly built reference",
+      "evidence": "Rust heap_bytes tests: one word per boundary; 100,000 inputs collapsing to one run. A resource bound, not a denotational law",
+      "cases": [
+        "T-GENERIC-012",
+        "T-DISJOINT-001"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IV-PHASE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Interval freeze and thaw",
+      "statement": "freeze of interval sets and maps and thaw of interval sets preserve the denotation and the ascending run order; a frozen value is unaffected by later edits of its source. Entry-identifier and partition-policy clauses are proposed for interval trees",
+      "evidence": "Rust profile test reading batches before and after freeze; refines FROZEN-DENOTE",
+      "cases": [
+        "T-INTERVAL_GAT_JOIN-002"
+      ],
+      "case_catalogs": [
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IV-ATOMIC",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Two-phase mutation",
+      "statement": "A mutation plans with every caller-supplied call and allocation, then commits with moves and drops displaced values last; an unwind while planning leaves the prior value, and an unwind in a deferred drop leaves the committed value",
+      "evidence": "Rust panic-injection sweeps over every planning comparison and every deferred drop; not a Miri or Kani result",
+      "cases": [
+        "T-DISJOINT-009",
+        "T-DISJOINT-010",
+        "T-TREE-012"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IMAP-POINT",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Interval map point semantics",
+      "statement": "Construction (later entry wins), overlay, merge_with, restriction, removal and mutable range updates agree with a point table from values to optional payloads; merge_with lifts MAP-LIFT with a resolver that sees absent sides",
+      "evidence": "Rust point-model tests for frozen maps and for mutable range updates; winner tracking; profile join",
+      "cases": [
+        "T-GENERIC-014",
+        "T-GENERIC-015",
+        "T-DISJOINT-002",
+        "T-DISJOINT-008",
+        "T-INTERVAL_GAT_JOIN-001"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IMAP-COALESCE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Left-representative coalescing",
+      "statement": "A canonical map has no adjacent runs with equal values; a merged run keeps the left representative (SET-REP along the order); uncoalesced segments stay in RawIntervalMap until normalize",
+      "evidence": "Rust test with metadata ignored by equality, after disjoint recovery and after normalize",
+      "cases": [
+        "T-DISJOINT-004"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IMAP-RECOVER",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Overlap recovery",
+      "statement": "Disjoint construction that finds an overlap returns every input entry in input order with a witness interval; no payload is cloned or dropped",
+      "evidence": "Rust tests with payloads that are not Clone, for interval maps and product sets; instance of REJECT-OWNERSHIP",
+      "cases": [
+        "T-DISJOINT-004",
+        "T-REGION_OPS-009"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "IMAP-OWN",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Payload ownership",
+      "statement": "Disjoint construction and consuming freeze move every payload; only a run that survives in more than one place is cloned, and the clone runs while planning. Clone-free read-only combinators are proposed",
+      "evidence": "Rust clone-count test for surviving runs",
+      "cases": [
+        "T-DISJOINT-003"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "REGION-CYCLIC",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Cyclic sets",
+      "statement": "A cyclic set is a canonical set of disjoint maximal arcs with the seam arc last; membership and Boolean operations agree with the modular point-set model; two arcs intersect in at most two runs",
+      "evidence": "Rust exhaustive modular subsets, every endpoint form, dense seam",
+      "cases": [
+        "T-REGION_OPS-001",
+        "T-REGION_OPS-002",
+        "T-REGION_OPS-003",
+        "T-GENERIC-002"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "REGION-PRODUCT",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Product sets",
+      "statement": "A product set is an interval-indexed fiber map in which a run is present iff its fiber is nonempty; Boolean operations are pointwise on fibers; snapshot admission is recursive in the fiber type",
+      "evidence": "Rust pointwise-fiber, elision, empty-factor and recursive snapshot tests",
+      "cases": [
+        "T-REGION_OPS-007",
+        "T-REGION_OPS-008",
+        "T-REGION_OPS-010",
+        "T-REGION_OPS-011",
+        "T-GENERIC-019"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "REGION-SCOPE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Universe scoping",
+      "statement": "Scoping succeeds iff the values lie in the universe and otherwise returns the first canonical run outside it; binary operations on scoped values compare scopes before any shortcut; instance of CTX-KEY",
+      "evidence": "Rust tests with shared universes and interval witnesses on dense and continuum domains",
+      "cases": [
+        "T-REGION_OPS-006",
+        "T-REGION_OPS-012",
+        "T-REGION_OPS-013",
+        "T-REGION_OPS-014",
+        "T-STORED_E2_CONTRACTS-012"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "BRIDGE-ROUND",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Integer-interval round trip",
+      "statement": "from_int_set denotes exactly the members of the encoded set and merges runs adjacent in the admitted carrier; try_to_int_set emits only admitted values; the round trip is the identity within the policy limit, including the top of the code space",
+      "evidence": "Rust differential round trip, char surrogate seam, sparse domains and the u64::MAX singleton; one catalog case for the whole target",
+      "cases": [
+        "T-INT_BRIDGE-001"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "BRIDGE-BOUND",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Bounded materialization",
+      "statement": "try_to_int_set counts members without allocation against the policy limit before it materializes anything; a set above the limit is rejected before any allocation",
+      "evidence": "Rust allocation-counting test that rejects the full u64 set with zero allocations, with positive controls; one catalog case for the whole target",
+      "cases": [
+        "T-INT_BRIDGE-001"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
     }
   ],
   "implementation_plan": "docs/design/algebra/rust-integration.md",
-  "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR in docs/design/decisions.md (Phase E1 core workspace packages active); future algebra collection packages remain unapproved beyond the ADR",
+  "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR in docs/design/decisions.md (Phase E1 core packages and Phase E2 bag, multimap, bimap and interval families active inside existing packages); a package for a further algebra family remains unapproved beyond the ADR",
+  "reserved_law_ids": {
+    "note": "Identifiers named by the design record with no statement in this layer yet. They are not laws of this catalog.",
+    "convex_interval_and_allen": [
+      "RANGE-CUT",
+      "RANGE-BORROW",
+      "IV-OPS",
+      "ALLEN-PARTITION",
+      "ALLEN-CONVERSE",
+      "ALLEN-COMPOSE"
+    ],
+    "domain_ladder": [
+      "DOM-ORDER",
+      "DOM-STEP",
+      "DOM-DENSITY",
+      "DOM-COVER",
+      "DOM-RANK",
+      "DOM-CYCLE",
+      "DOM-FINITE",
+      "DOM-POSET",
+      "DOM-LATTICE",
+      "DOM-NEWTYPE"
+    ],
+    "phase_e3_interval_trees": [
+      "ITREE-BAG",
+      "ITREE-QUERY"
+    ],
+    "phases_e5_e6_exotic": [
+      "PREFIX-COMMON",
+      "MPHF-EXACT",
+      "STATIC-FUNC-DOMAIN",
+      "EF-SELECT",
+      "LPM-CANON",
+      "LPM-SPECIFICITY",
+      "LPM-INTERVAL-PARITY",
+      "FILTER-NO-FN",
+      "FILTER-NON-SET",
+      "PREFILTER-EXACT"
+    ]
+  },
   "checks": {
     "target": "crates/frost-core/tests/formal_models/main.rs",
     "contract": "C-ALGEBRA-FORMAL-MODELS",
     "catalog": "crates/frost-core/verification/metadata/catalog.json",
+    "implementation_case_catalogs": [
+      "crates/frost-stored/verification/metadata/catalog.json",
+      "crates/frost-interval/verification/metadata/catalog.json",
+      "crates/frost-collections/verification/metadata/catalog.json"
+    ],
     "unmapped_cases": [
       "T-FORMAL_MODELS-010",
       "T-FORMAL_MODELS-013",
