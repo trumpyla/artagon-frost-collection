@@ -5,6 +5,39 @@ to the Frost workspace and follows the workspace version in the root `Cargo.toml
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Adopt `frost_core::bimap::BimapEngine<LS, RS>` for frozen bimaps.
+  Use `get_by_left` and `get_by_right` in place of `get_right` and
+  `get_left`, respectively, and `BimapError` in place of `BimapConflict`.
+  Thaw into a matching ordered or hashed mutable bimap via `BimapThaw`
+  or `From`. Facade `frost::family` keeps `BimapSideBuild` and
+  `BorrowedBimapSide` private.
+- Replace `family::multimap::SetFibers` with
+  `frost_core::read::MultimapSliceRef` and use `get_values` to borrow a fiber.
+- `FrozenOrderedMap`, `FrozenOrderedSet`, `MutableOrderedMap`,
+  `MutableOrderedSet`, and `AdaptiveOrderedMap` accept a single range
+  parameter implementing `OrderedRange` or `OrderedBounds`. Mutable maps
+  apply the same change to `range_mut`. Use `range_by_bounds` or
+  `range_mut_by_bounds` for explicit borrowed query types.
+
+### Added
+
+- `Stored`, `Hashed<S>`, and `Inline<N>` profile markers, adaptive profile
+  markers, and frozen and mutable family aliases for sets, maps, lists, bags,
+  and multimaps. `FrozenBimap` projects independently selected sides.
+- Ordered and hashed bags with checked `u64` counts. Sequence and set
+  multimaps have contiguous frozen fibers with offsets. Frozen set multimaps
+  compose as relations.
+- Ordered and hashed bimap sides and mutable builders, plus snapshot
+  admission for their frozen engines.
+- Batched membership, value lookups, and fiber reads. Ordered mutable map
+  ranges seek before traversing in either direction.
+- Fixed-size operands and stack result buffers in the ordered set algebra
+  Kani harness (`frost-k4n`).
+
+### Earlier changes in this release
+
 - Created by splitting `frost-collections-core` into `frost-core`, `frost-stored`,
   and `frost-adapters` under Layout F1a (`frost-wlt`).
 - Enforced `#![forbid(unsafe_code)]` across library, tests, benchmarks, and Kani

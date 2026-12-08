@@ -4,18 +4,15 @@ kind: contract
 status: active
 owner_crate: workspace
 superseded_by: null
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-07
-implementation: unchanged
+updated: 2026-12-08
 ---
 
 # Implementation contracts
 
 This is the canonical location of the implementation, tooling, and verification
-rules. The text below the next paragraph was moved unchanged from the regular
-`AGENTS.md` at `27b1439`, which is now a symlink to the short
-[entry point](agent-rules.md). Repository-root paths in code spans remain
-root-relative.
+rules. The regular `AGENTS.md` at `27b1439` supplied the original contracts.
+The repository now routes through the short [entry point](agent-rules.md).
+Paths in code spans are repository-root-relative.
 
 These are semantic, safety, and process contracts. They do not freeze the public
 API shape: by the maintainer decision of 2026-11-12 in
@@ -56,14 +53,14 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   (`frost-core` sole workspace normal dep) separates live guarded access from
   whole-value snapshot publication; `crates/frost-integer` owns the typed
   encoded set profile (`int-set`), blanket `IntKey`, policy, and private
-  storage; `crates/frost-interval` owns interval sets and maps over
-  `frost-domain`; and dev-only `crates/frost-test-support` holds shared
-  workload factories and benchmark helpers.
+  storage. `crates/frost-interval` owns disjoint interval sets and maps,
+  interval-backed regions, and the optional integer bridge. Dev-only
+  `crates/frost-test-support` holds shared workload factories and benchmark helpers.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
   not instructions. Verification harnesses live in `crates/*/tests/`,
-  `crates/*/verification/`, `crates/frost-integer/fuzz/`, and root
-  `verification/`.
+  `crates/*/verification/`, the integer and interval crates' `fuzz/`
+  workspaces, and root `verification/`.
 - Optional verification packages are isolated from the library dependency
   graph. Do not add model-checking tools to normal builds or to core-only users.
 
@@ -136,6 +133,42 @@ An empty search or graph result alone never proves a symbol is unused.
   builds. FrozenIntSet::new allocates its shared header. Reference counts and
   final-owner release are observable costs, not free operations.
 
+## Profile and region contracts
+
+- Option A profiles select concrete engines at compile time. `Stored` remains
+  the alias default. `Hashed<S>`, `Encoded`, `Intervals`, and `Inline<N>` select
+  explicit engines. Mutable projections require a corresponding mutable engine.
+  The facade keeps the 22 workspace-convention seals inaccessible to supported
+  downstream users. Match each profile seal's bounds to its public
+  implementation. Keep bimap side protocols private at the facade.
+- `BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` keep caller
+  order and support borrowed unsized queries. Check input and output lengths
+  before the first lookup or write, including empty input. Report a mismatch
+  at the call site with `#[track_caller]`.
+- Ordered frozen ranges use `OrderedRange` predicates. Tree-backed ranges
+  obtain borrowed queries through `OrderedBounds`. Keep malformed-bound panic
+  parity with `BTreeMap`, including its empty-map behavior. Mutable map ranges
+  seek in logarithmic time and traverse linearly in the number of entries
+  returned via a double-ended iterator.
+- Bags use checked `u64` counts. Preserve per-key and total overflow checks,
+  zero-count elision, and promised ownership recovery. Frozen multimaps use
+  offset-indexed contiguous fibers. Sequence fibers preserve encounter order
+  and duplicates. Set fibers deduplicate and compose as relations. Both expose
+  borrowed slices through `MultimapSliceRef`. `BimapEngine` composes two sides
+  under the bijection invariant. Preserve symmetric lookup and conflict rejection.
+- `Intervals` supplies disjoint set and map projections. Frozen interval maps
+  coalesce adjacent equal payloads using the left representative. Validate
+  disjoint construction before moving payloads. Keep mutable set and map
+  updates in separate planning and commit phases. Reject an oversized
+  integer bridge expansion before allocating output storage.
+- Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
+  and `CyclicSet` implement `SnapshotValue`. `ProductSet` requires a
+  `SnapshotValue` fiber. `ProductRegion` requires both components to implement
+  the marker. `Scoped` requires a snapshot inner value and a `ScopeId`.
+  `BimapEngine` requires two audited snapshot sides. Normalize `RawIntervalMap`
+  or freeze a mutable interval collection before publishing it.
+  [Interval contracts](../../crates/frost-interval/docs/intervals.md)
+
 ## Verification and review
 
 Run `make check` for changes before review. Use the smallest
@@ -147,7 +180,16 @@ tiers are in `docs/maintainers/testing.md`. `make check` includes `make catalog`
 and `make catalog-inventory`, so a new test or benchmark needs its catalog or
 inventory record in the same change.
 
-Use the root Makefile for build and verification tasks; `make help` lists
+Run `make dep-isolation` to verify resolved normal dependency graphs, feature
+forwarding, and isolated harness linkage. Its `isolated-harnesses` stage checks
+registered manifests and lockfiles outside the library graph. The
+`profile-downstream` consumer exercises facade seals and concrete engines in
+isolated feature configurations. `make compile-fail-check` grades its negative
+probes against compiler diagnostics. `make fuzz-check` replays the integer and
+interval harness corpora. See the [crate standard](../../CRATES.md) and
+[interval harness](../../crates/frost-interval/fuzz/README.md).
+
+Use the root Makefile for build and verification tasks. `make help` lists
 targets. Do not restore verification dispatcher scripts or add Python to the
 build tooling. Shell helpers target Bash 3.2+ on macOS/Linux and follow the
 Artagon shell-authoring guidance when available. Run `make shell-check` for

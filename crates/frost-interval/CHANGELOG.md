@@ -4,6 +4,33 @@ Changes to this package.
 
 ## Unreleased
 
+### Breaking changes
+
+- Canonical `FrozenIntervalMap` constructors and operations that coalesce
+  results require `Eq` where they previously accepted `PartialEq`.
+  `RawIntervalMap` provides custom-equivalence construction and can
+  normalize into a canonical map when `T: Eq`.
+
+### Added
+
+- Zero-slack frozen set and map runs, interval entry cursors, and canonical
+  disjoint map construction with move-only payload recovery. Equal adjacent
+  segments retain the left representative.
+- Mutable `IntervalMap` with two-phase updates and deferred disposal, plus
+  the `Intervals` profile for mutable and frozen sets and maps.
+- Snapshot admission for frozen interval sets, frozen interval maps,
+  `CyclicSet`, and `ProductSet` with snapshot fibers. Added cyclic
+  wraparound algebra, disjoint product construction with empty-fiber
+  elision, and checked shared universes with interval witnesses.
+- Optional `int-set` bridge with `from_int_set`, `try_to_int_set`,
+  `IntBridgePolicy`, `IntBridgeError`, and `FreezeWith<Intervals>`.
+  Oversized expansion is rejected before allocation.
+- Isolated interval fuzz workspace with seed replay for disjoint interval
+  algebra and the integer bridge. Added the
+  [interval contract](docs/intervals.md).
+
+### Earlier changes in this release
+
 - Adapted `frost-interval` onto unified Tier 0 `frost-domain` (`T15`): deleted
   the 9 duplicate domain, cut, float, finite, order, interval, and temporal
   modules; wired `frost-domain` and `frost-core` (`alloc`, `domain`) workspace
