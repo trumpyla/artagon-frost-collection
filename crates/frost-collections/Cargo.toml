@@ -115,6 +115,11 @@ name = "zero_alloc_queries"
 harness = false
 required-features = ["std", "domain"]
 
+[[test]]
+name = "interval_zero_alloc"
+harness = false
+required-features = ["interval"]
+
 [[bench]]
 name = "set_operations"
 required-features = ["std", "roaring-0_12", "fixedbitset-0_5"]
