@@ -2164,6 +2164,164 @@
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
       "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-071",
+      "file": "tests/formal_models/prefix.rs",
+      "selector": "test:prefix::prefix_queries_match_byte_prefix_oracle_and_preserve_utf8_boundaries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "prefix",
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "BTreeSet and BTreeMap byte-prefix queries over all 128 subsets of seven binary edge keys plus multi-byte UTF-8 and binary corpora",
+      "scenario": "PREFIX-COMMON: Check longest_prefix, shortest-first common_prefixes, keys_with_prefix, values_with_prefix and prefix_count, rejecting omitted empty root, reversed order, dropped in-edge prefixes and mid-codepoint UTF-8 slicing",
+      "seed": "fixed",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-072",
+      "file": "tests/formal_models/elias_fano.rs",
+      "selector": "test:elias_fano::rank_select_and_elias_fano_match_ordered_set_within_probe_and_u32_caps",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "BTreeSet order statistics over 64 finite subsets, u64::MAX-shifted sets, 8,192-key span-32,767 seam, and 1M-bit dense/sparse probe counters",
+      "scenario": "EF-SELECT: Check zero-based select, strict-less rank, next_geq, prev_leq, <= 9 rank and <= 20 select probes and u32::MAX CapacityExceeded cap, rejecting inclusive rank, unclamped OOB rank, u64 span overflow and strict prev_leq",
+      "seed": "fixed",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-073",
+      "file": "tests/formal_models/mphf.rs",
+      "selector": "test:mphf::mphf_bijection_and_key_verification_match_exact_hash_collections",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "mphf",
+        "hash",
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Slot bijection onto 0..n and HashSet/HashMap equality across all 64 subsets of six colliding keys plus 1,000 random u64 keys and 10,000 absent queries",
+      "scenario": "MPHF-EXACT: Check two-level pilot-seed bijection, exact stored-key verification with zero false positives and duplicate rejection, rejecting keyless lookup, colliding slots and unvalidated duplicates",
+      "seed": "fixed",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-074",
+      "file": "tests/formal_models/lpm.rs",
+      "selector": "test:lpm::bit_prefix_constructors_enforce_length_bounds_and_zero_host_bits",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "lpm",
+        "interval",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Canonical bit-mask arithmetic across all 4-bit addr/length pairs plus IPv4 /0..=/32 and IPv6 /0..=/128 word-seam boundaries",
+      "scenario": "LPM-CANON: Check prefix_len <= MAX_PREFIX_LEN and zero host-bit rejection in new() with idempotent new_masked(), rejecting unmasked host bits, off-by-one max length and broken /0 masking",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-075",
+      "file": "tests/formal_models/lpm.rs",
+      "selector": "test:lpm::overlapping_prefix_hierarchies_preserve_specificity_and_relatives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "lpm",
+        "interval",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Linear max-prefix oracle and deduplicated BTreeMap over 64 overlapping 4-bit BitNet tables and all 31 canonical query prefixes",
+      "scenario": "LPM-SPECIFICITY: Check longest_match, strictly descending all_matches, exact_match and unstored-query subnets/supernets, rejecting shortest match, ascending matches, coalesced shadowed supernets and stored-only relative queries",
+      "seed": "fixed",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-076",
+      "file": "tests/formal_models/lpm.rs",
+      "selector": "test:lpm::compiled_disjoint_intervals_match_longest_prefix_oracle_exhaustively",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "lpm",
+        "interval",
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Independent linear max-prefix oracle over all 16 4-bit addresses across 64 sample tables and all 243 ternary hierarchy assignments",
+      "scenario": "LPM-INTERVAL-PARITY: Check compile_to_interval_map, compile_to_interval_set and maximal equal-value coalescing, rejecting dropped supernet right remainders, outer precedence and unmerged touching siblings",
+      "seed": "fixed",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
     }
   ]
 }
