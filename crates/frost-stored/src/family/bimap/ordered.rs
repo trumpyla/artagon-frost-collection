@@ -50,6 +50,15 @@ impl<K> SnapshotValue for OrderedBimapSide<K> {}
 impl<K> sealed::BimapSideInspect for OrderedBimapSide<K> {}
 impl<K> BimapSideInspect for OrderedBimapSide<K> {
     type Key = K;
+    type KeyView<'a>
+        = &'a K
+    where
+        Self: 'a;
+
+    #[inline]
+    fn key_view_at(&self, pair: usize) -> &K {
+        self.key_at(pair)
+    }
 
     #[inline]
     fn side_len(&self) -> usize {
@@ -117,8 +126,12 @@ impl<K: Ord> BimapSideBuild<K> for OrderedBimapSide<K> {
     type Config = ();
     type Plan = Box<[usize]>;
 
-    fn plan_from_keys((): &(), items: &[K]) -> Result<Self::Plan, SidePlanError> {
-        plan(items, |key| key)
+    fn plan_from_keys<I>(
+        (): &(),
+        items: &[I],
+        key: impl Fn(&I) -> &K,
+    ) -> Result<Self::Plan, SidePlanError> {
+        plan(items, key)
     }
 
     fn commit(sorted_ids: Self::Plan, items: Vec<K>) -> Self {
@@ -128,12 +141,12 @@ impl<K: Ord> BimapSideBuild<K> for OrderedBimapSide<K> {
 
 impl<K: Ord> sealed::BimapSideBuildUnion<K> for OrderedBimapSide<K> {}
 impl<K: Ord> BimapSideBuildUnion<K> for OrderedBimapSide<K> {
-    fn plan_union(&self, items: &[&K]) -> Result<Self::Plan, SidePlanError> {
-        plan(items, |&key| key)
+    fn plan_union<V: Borrow<K>>(&self, items: &[V]) -> Result<Self::Plan, SidePlanError> {
+        plan(items, Borrow::borrow)
     }
 
-    fn into_keys(self) -> Vec<K> {
-        self.items.into_vec()
+    fn into_keys(self) -> impl Iterator<Item = K> {
+        self.items.into_vec().into_iter()
     }
 }
 

@@ -166,7 +166,7 @@ pub mod profile {
 /// ```
 pub mod bimap {
     pub use frost_core::bimap::{
-        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanError,
+        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanCause, SidePlanError,
     };
 }
 
@@ -315,6 +315,7 @@ pub mod region {
     };
 }
 
+pub use frost_core::BagCountOverflow;
 pub use frost_core::{
     DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
     NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,

@@ -17,6 +17,7 @@ extern crate std;
 pub mod adapters;
 pub mod backend;
 mod backends;
+pub mod bag;
 pub mod bimap;
 #[cfg(feature = "domain")]
 mod domain_impls;
@@ -28,6 +29,7 @@ pub mod read;
 mod set_ops;
 pub mod write;
 
+pub use bag::BagCountOverflow;
 pub use frozen::{Eligible, Frozen, SnapshotBimapSide, SnapshotValue};
 pub use plan::{
     DuplicateElement, DuplicateKey, ExactLen, FreezeWith, LengthMismatch, NotSortedUnique,

@@ -86,6 +86,7 @@ impl<L, R> MutableOrderedBimap<L, R> {
     }
 
     /// Freeze both indexes without comparing or cloning endpoints.
+    /// The frozen side views borrow the moved endpoints in current pair order.
     pub fn freeze(self) -> BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>> {
         let (left, right) = self.pairs.into_iter().unzip();
         frost_core::bimap::__private::from_sides(
@@ -266,6 +267,7 @@ mod hash {
         }
 
         /// Freeze both indexes without hashing or cloning endpoints.
+        /// The frozen side views borrow the moved endpoints in current pair order.
         pub fn freeze(self) -> BimapEngine<HashedBimapSide<L, SL>, HashedBimapSide<R, SR>> {
             let (left, right) = self.pairs.into_iter().unzip();
             frost_core::bimap::__private::from_sides(

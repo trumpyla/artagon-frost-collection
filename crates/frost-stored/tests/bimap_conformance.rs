@@ -265,6 +265,12 @@ fn ordered_projection_and_hash_are_independent_of_pair_ids() {
         a.right_set().iter().rev().copied().collect::<Vec<_>>(),
         [13, 12, 11]
     );
+    assert_eq!(a.cmp(&b), Ordering::Equal);
+    assert!(a.sorted_pair_views().eq([(&1, &13), (&2, &12), (&3, &11)]));
+    let larger = FrozenBimap::<_, _>::try_from_pairs(vec![(1, 14)]).unwrap();
+    assert!(a < larger);
+    let prefix = FrozenBimap::<_, _>::try_from_pairs(vec![(1, 13)]).unwrap();
+    assert!(prefix < a);
     let hasher = RandomState::new();
     assert_eq!(hasher.hash_one(&a), hasher.hash_one(&b));
     assert_eq!(a.iter().rev().collect::<BTreeSet<_>>(), b.iter().collect());
@@ -292,6 +298,10 @@ fn frozen_bimap_alias_names_the_engine_over_profile_sides() {
     let inverse: FrozenBimap<String, u8> = frozen.clone().inverse();
     assert_eq!(inverse.get_by_left("b"), Some(&2));
     assert_eq!(inverse, frozen.clone().inverse());
+    let source = String::from("borrowed endpoint");
+    let make = || FrozenBimap::<_, u8>::try_from_pairs(vec![(source.as_str(), 1)]).unwrap();
+    let union = make().try_union_owned(make()).unwrap();
+    assert_eq!(union.pair_views().next(), Some((&source.as_str(), &1)));
     let mutable = MutableOrderedBimap::from(frozen.clone());
     assert_eq!(mutable.get_by_left(&2).map(String::as_str), Some("b"));
     assert_eq!(mutable.freeze(), frozen);

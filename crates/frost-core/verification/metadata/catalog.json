@@ -1656,6 +1656,48 @@
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-012",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::decoded_sides_compare_iterate_and_union_with_borrowed_sides",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/profile_protocols.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Both equality directions, sorted logical pairs, matching hashes, inversion and union with move-only keys",
+      "scenario": "Compose a byte-decoding side with a reference side and permute their pair IDs",
+      "seed": "none",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PROFILE_PROTOCOLS-013",
+      "file": "tests/profile_protocols.rs",
+      "selector": "test:bimap::indexed_side_errors_preserve_original_inputs_and_union_positions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/profile_protocols.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Exact side, original input position, codec/domain/capacity cause and recovered operands",
+      "scenario": "Reject invalid constructor and union keys, including after an equal pair is skipped",
+      "seed": "none",
+      "target": "tests/profile_protocols.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
     }
   ]
 }

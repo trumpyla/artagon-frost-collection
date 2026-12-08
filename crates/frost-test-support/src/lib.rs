@@ -16,6 +16,10 @@ pub mod workload;
 #[macro_export]
 macro_rules! assert_bimap_pair_conformance {
     ($pairs:expr, $make:expr, $get_right:expr, $get_left:expr $(,)?) => {{
+        fn matches_view<K: PartialEq>(view: impl core::borrow::Borrow<K>, expected: &K) -> bool {
+            view.borrow() == expected
+        }
+
         let pairs = $pairs;
         let make = $make;
         let forward = make(pairs.to_vec());
@@ -24,6 +28,11 @@ macro_rules! assert_bimap_pair_conformance {
         assert_eq!(forward.len(), pairs.len());
         assert_eq!(forward.is_empty(), pairs.is_empty());
 
+        assert_eq!(forward.pair_views().len(), pairs.len());
+        for ((left, right), (l, r)) in forward.pair_views().rev().zip(pairs.iter().rev()) {
+            assert!(matches_view(left, l));
+            assert!(matches_view(right, r));
+        }
         let get_right = $get_right;
         let get_left = $get_left;
         for &(left, right) in &pairs {
