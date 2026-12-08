@@ -2385,6 +2385,101 @@
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-077",
+      "file": "tests/formal_models/static_func.rs",
+      "selector": "test:static_func::keyless_evaluation_obeys_build_domain_and_batch_preflight",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "All 27 partial maps on three keys and two values, an extra absent key, stored references, panic observations, evaluation counts and untouched batch sentinels",
+      "scenario": "STATIC-FUNC-DOMAIN: Reject a shifted build slot, rejected nonmember, returned value on empty, and a write before batch preflight",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-078",
+      "file": "tests/formal_models/filters.rs",
+      "selector": "test:filters::inserted_keys_survive_digest_collisions_and_duplicates",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Direct membership and distinct-key enumeration for all 341 sequences of length zero through four on four keys and two fingerprints",
+      "scenario": "FILTER-NO-FN: Reject a dropped fingerprint, digest-based length, empty positive probe and nonzero empty bound",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-079",
+      "file": "tests/formal_models/filters.rs",
+      "selector": "test:filters::false_positives_separate_filter_observations_from_exact_set_algebra",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Every four-key build set, every sound probe superset and every exact operand; singleton witnesses distinguish false positives",
+      "scenario": "FILTER-NON-SET: Reject one-sided admission as exact membership and inclusion in place of equality for complement, difference and intersection",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-080",
+      "file": "tests/formal_models/prefiltered.rs",
+      "selector": "test:prefiltered::verified_pairs_preserve_exact_owned_borrowed_and_batch_reads",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Independent BTreeMap reads across 27 exact maps and eight filter masks, including repeated and reordered pairs",
+      "scenario": "PREFILTER-EXACT: Reject unchecked pairing, trusting a positive probe and post-verification growth outside filter coverage",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
     }
   ]
 }
