@@ -1,0 +1,30 @@
+[package]
+name = "frost-mphf-fuzz"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated differential fuzz harness for frost-mphf"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+frost-mphf = { path = "..", default-features = false }
+libfuzzer-sys = "0.4.13"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lib]
+doc = false
+
+[[bin]]
+name = "mphf_exact"
+path = "fuzz_targets/mphf_exact.rs"
+test = false
+doc = false
+bench = false

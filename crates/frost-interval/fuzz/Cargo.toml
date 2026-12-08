@@ -14,7 +14,7 @@ cargo-fuzz = true
 
 [dependencies]
 arbitrary = { version = "1.4", features = ["derive"] }
-frost = { package = "frost-collections", path = "../../frost-collections", features = ["arbitrary-1", "int-set", "interval"] }
+frost = { package = "frost-collections", path = "../../frost-collections", features = ["arbitrary-1", "int-set", "interval", "lpm"] }
 libfuzzer-sys = "0.4.13"
 
 [lints.rust]
@@ -35,6 +35,13 @@ bench = false
 [[bin]]
 name = "integer_interval_bridge"
 path = "fuzz_targets/integer_interval_bridge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "lpm_patricia"
+path = "fuzz_targets/lpm_patricia.rs"
 test = false
 doc = false
 bench = false
