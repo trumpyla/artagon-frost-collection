@@ -117,6 +117,10 @@ name = "encoded_bimap_conformance"
 required-features = ["std", "int-set"]
 
 [[test]]
+name = "exotic_bimap_conformance"
+required-features = ["std", "int-set", "prefix", "mphf", "succinct"]
+
+[[test]]
 name = "footprint_bounds"
 required-features = ["std", "int-set", "interval"]
 
@@ -215,3 +219,8 @@ test = true
 name = "profiles"
 required-features = ["std", "int-set", "interval", "arc-swap-1"]
 test = true
+
+[[example]]
+name = "exotic_indexes"
+test = true
+required-features = ["std", "prefix", "mphf", "succinct", "lpm", "interval"]
