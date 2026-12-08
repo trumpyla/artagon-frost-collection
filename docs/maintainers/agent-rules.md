@@ -9,7 +9,7 @@ path_base: repository-root
 canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
-reviewed_base: 1934c0911d78e92f7aef340c7b6ec19d06c4140e
+reviewed_base: 03e7344c105fd42a5147b63a2132b091dbc625b5
 updated: 2026-12-08
 ---
 
@@ -58,8 +58,9 @@ full:
   split a package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
-  The E0–E4 facade names its exports explicitly. Preserve the feature gates
-  on `frost::prelude`, including independent `int-set` and `interval` builds.
+  The E0–E5 facade names its exports explicitly. Preserve the feature gates
+  on `frost::prelude`, including independent `int-set`, `succinct`, `interval`,
+  `lpm`, `prefix`, and `mphf` builds.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written
   invariant and an ownership review. Unsafe stays in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`).

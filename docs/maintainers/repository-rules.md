@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: workspace
 superseded_by: null
-reviewed_base: 1934c0911d78e92f7aef340c7b6ec19d06c4140e
+reviewed_base: 03e7344c105fd42a5147b63a2132b091dbc625b5
 updated: 2026-12-08
 implementation: unchanged
 ---
