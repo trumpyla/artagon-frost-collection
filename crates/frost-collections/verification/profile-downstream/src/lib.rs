@@ -780,12 +780,16 @@ mod tests {
         assert_eq!(map.get(&2), Some(&"lo"));
         assert_eq!(map.get(&5), None);
 
-        // Public overlap-tree usage and snapshot admission work with interval alone.
-        let tree = frost::interval::FrozenIntervalTree::try_from_entries(vec![
-            (Interval::closed(1_u32, 3), "lo"),
-            (Interval::closed(2, 4), "hi"),
-        ])
-        .unwrap();
+        // Public overlap-tree usage, prelude re-exports, and snapshot admission work with interval alone.
+        use frost::prelude::*;
+        let mut mutable_tree = IntervalTree::<u32, &str>::new();
+        mutable_tree
+            .try_insert(Interval::closed(1_u32, 3), "lo")
+            .unwrap();
+        mutable_tree
+            .try_insert(Interval::closed(2, 4), "hi")
+            .unwrap();
+        let tree: FrozenIntervalTree<u32, &str> = mutable_tree.freeze().unwrap();
         assert_eq!(tree.stab(&2).count(), 2);
         fn require_snapshot<T: frost::SnapshotValue>(_: &T) {}
         require_snapshot(&tree);
