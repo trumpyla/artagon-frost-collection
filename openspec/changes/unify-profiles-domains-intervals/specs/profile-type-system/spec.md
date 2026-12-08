@@ -57,9 +57,9 @@ A downstream crate depending solely on `frost-collections` MUST fail with `E0277
 - THEN every call panics naming the method and both lengths with zero scalar evaluations and every sentinel slot unchanged
 
 ### Requirement: Zero-allocation borrowed ordered ranges with BTreeMap parity
-`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, return empty on invalid bounds of empty collections while panicking on non-empty ones, and satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 `range_mut` seek comparison ceiling.
+`Stored` ordered sets and maps SHALL accept `.range("a".."f")`, `.range(..)`, `by_bounds`, `by_endpoint_bounds`, and `range_by_bounds` with zero heap allocation, preserve `'static` key lifetimes under short-lived prefixes, match empty non-panic / non-empty panic parity, and satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 and `ADR-0019` seek ceilings.
 
 #### Scenario: Borrowed string ranges preserve static lifetimes, empty parity, and bounded range_mut seeks
-- GIVEN empty and populated `FrozenMap<String, u32>`, `FrozenMap<&'static str, u32>`, `FrozenSet<String>`, and `MutableOrderedMap<MeasuredKey<String>, u32>` at sizes `N = 1,000` and `N = 10,000`
+- GIVEN empty and populated `FrozenMap<String, u32>`, `FrozenMap<&'static str, u32>`, `FrozenSet<String>`, `MutableOrderedSet<MeasuredKey<String>>`, and `MutableOrderedMap<MeasuredKey<String>, u32>` at sizes `N = 1,000` and `N = 10,000`
 - WHEN queried with literals, a short-lived local prefix, inverted or `(Excluded("x"), Excluded("x"))` bounds, and double-ended `range_mut`
-- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and `range_mut` seeks satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 comparison bound
+- THEN valid ranges match ascending and descending order with zero allocations, `'static` keys stay `'static`, empty collections return empty without panicking, non-empty invalid bounds panic, and range seeks satisfy the `design/03-domains-encoded-and-intervals.md` §4.2 / `ADR-0019` comparison bounds

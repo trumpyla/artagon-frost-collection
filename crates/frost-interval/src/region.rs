@@ -20,7 +20,7 @@ pub use frost_domain::region::{
     BooleanRegion, Convex, CyclicInterval, DownSet, FiniteSet, LatticeInterval, ProductRegion,
     Region, UpSet,
 };
-pub use frost_domain::{OutOfUniverse, ScopeId, Scoped};
+pub use frost_domain::{OutOfUniverse, ScopeCarrier, ScopeId, Scoped};
 
 impl<V: IntervalKey + ExtensionalDomain> Region for FrozenIntervalSet<V> {
     type Value = V;
@@ -546,6 +546,12 @@ impl<V: IntervalKey> PartialEq for Universe<V> {
 
 impl<V: IntervalKey> Eq for Universe<V> {}
 impl<V: IntervalKey> ScopeId for Universe<V> {}
+
+impl<V: IntervalKey + ExtensionalDomain> ScopeCarrier<FrozenIntervalSet<V>> for Universe<V> {
+    fn carrier(&self) -> FrozenIntervalSet<V> {
+        self.as_set().clone()
+    }
+}
 
 /// Checked universe construction for [`Scoped`] interval sets.
 pub trait ScopedIntervalExt<V: IntervalKey + ExtensionalDomain>: Sized {

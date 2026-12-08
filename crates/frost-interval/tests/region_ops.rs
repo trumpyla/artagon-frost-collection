@@ -661,3 +661,28 @@ fn product_recognizes_full_coverage_across_distinct_fiber_tags() {
     assert!((u8::MIN..=u8::MAX).all(|key| full.contains(&(key, ()))));
     assert!(!product(5).is_all());
 }
+
+#[test]
+fn scoped_universe_complement_and_all_stay_inside_universe() {
+    fn assert_snapshot<T: SnapshotValue>(_: &T) {}
+
+    let universe = Universe::new(FrozenIntervalSet::of(2u8..=8));
+    let inner = FrozenIntervalSet::of(3u8..=5);
+    let scoped = universe.try_scope(inner).expect("3..=5 fits inside 2..=8");
+    assert_snapshot(&scoped);
+
+    let comp = scoped.complement();
+    assert_eq!(comp.inner().closed_intervals(), vec![(2, 2), (6, 8)]);
+    for x in [2u8, 6, 7, 8] {
+        assert!(comp.contains(&x), "{x} must belong to U \\ A");
+    }
+    for x in [0u8, 1, 3, 4, 5, 9, 255] {
+        assert!(!comp.contains(&x), "{x} must not escape U \\ A");
+    }
+    assert!(universe.try_scope(comp.into_inner()).is_ok());
+
+    let full = Scoped::<FrozenIntervalSet<u8>, _>::all(universe);
+    assert_eq!(full.inner().closed_intervals(), vec![(2, 8)]);
+    assert!(full.is_all());
+    assert!(!scoped.is_all());
+}

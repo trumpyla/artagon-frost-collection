@@ -1,5 +1,5 @@
 ---
-id: FROST-ADR-0019
+id: FROST-DOC-ADR-0019
 kind: adr
 status: active
 owner_crate: frost-stored

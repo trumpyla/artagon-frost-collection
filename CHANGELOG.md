@@ -46,10 +46,16 @@
 - `BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` borrowed
   reads. All write-to-slice operations validate output length before lookups
   or writes.
-- Ordered and hashed bags with checked multiplicities and totals. Contiguous
-  frozen sequence and set multimaps expose borrowed fibers and set-fiber
-  relation composition. Ordered and hashed bimap sides support the shared
-  frozen engine and their own mutable builders.
+- Ordered and hashed bags with checked multiplicities and totals, hardened so
+  entry removal and `clear` detach entries and update totals before running user
+  `Drop`s. Contiguous frozen sequence and set multimaps expose borrowed fibers
+  and set-fiber relation composition, with single-lookup last-fiber removal and
+  deferred drops. Ordered and hashed bimap sides support the shared frozen
+  engine and their own mutable builders.
+- Ordered range parity across `FrozenOrderedMap`, `FrozenOrderedSet`,
+  `MutableOrderedMap`, `MutableOrderedSet`, and `AdaptiveOrderedMap`, with
+  `ADR-0019` recording the binary-search seek ceiling for sorted-slice engines
+  and the B-tree seek ceiling for standard-tree mutable engines.
 - Zero-slack frozen interval sets and maps, `RawIntervalMap::normalize`,
   transactional mutable `IntervalMap` updates, and interval profile and
   snapshot implementations. Interval sets and maps retain storage

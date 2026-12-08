@@ -192,8 +192,8 @@ pub use frost_domain::{
     NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt, OrderedEndpoint, OrderedRange,
     OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset, PrefixDomain, ProductCardSpec,
     ProductRankSpec, ProductTable, QueryRange, Ranked, Relation, RelationSet, RelationSetIter,
-    ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded, UpperEnd, WordCodec, allen,
-    bounded_domain, by_bounds, by_endpoint_bounds, cut, duration_from_u128_nanos, float,
+    ScopeCarrier, ScopeId, ScopeMismatch, Scoped, Singleton, UpperBounded, UpperEnd, WordCodec,
+    allen, bounded_domain, by_bounds, by_endpoint_bounds, cut, duration_from_u128_nanos, float,
     identity_encoding, interval, lex, macros, newtype_codec, newtype_domain, query, scoped,
     temporal,
 };

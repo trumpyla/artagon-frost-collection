@@ -505,8 +505,8 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Phase E2 catalog reports 654 discovered test and proof declarations,
-  680 case records (106 curated and 574 scaffolded), and 17 contracts.
+  The Phase E2 catalog reports 676 discovered test and proof declarations,
+  703 case records (106 curated and 597 scaffolded), and 17 contracts.
   Cases by owner appear below. Three contracts lack a curated case:
   `C-INTERVAL-REGION-ALGEBRA`, `C-STORED-BIMAP`, and `C-VERIFICATION-TRACKERS`.
   Curating legacy records is part of `frost-wou.6`.
@@ -515,13 +515,13 @@ specification and seed, so a name replays its input.
   | --- | ---: | ---: | ---: | ---: |
   | `frost-adapters` | 46 | 0 | 46 | 0 |
   | `frost-buf` | 11 | 0 | 11 | 0 |
-  | `frost-collections` | 57 | 0 | 57 | 0 |
+  | `frost-collections` | 58 | 0 | 58 | 0 |
   | `frost-concurrent` | 25 | 1 | 24 | 1 |
   | `frost-core` | 70 | 58 | 12 | 1 |
-  | `frost-domain` | 31 | 0 | 31 | 0 |
+  | `frost-domain` | 33 | 0 | 33 | 0 |
   | `frost-integer` | 85 | 6 | 79 | 2 |
-  | `frost-interval` | 100 | 16 | 84 | 3 |
-  | `frost-stored` | 235 | 25 | 210 | 8 |
+  | `frost-interval` | 104 | 16 | 88 | 3 |
+  | `frost-stored` | 251 | 25 | 226 | 8 |
   | `frost-test-support` | 4 | 0 | 4 | 2 |
   | Root tooling | 16 | 0 | 16 | 0 |
 

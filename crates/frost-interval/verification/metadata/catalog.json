@@ -2392,6 +2392,31 @@
       "target": "tests/region_ops.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-REGION_OPS-017",
+      "file": "tests/region_ops.rs",
+      "selector": "test:scoped_universe_complement_and_all_stay_inside_universe",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "interval",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/region_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Checked complement U \\ A on U = 2..=8 and A = 3..=5 equals [(2, 2), (6, 8)] and Scoped::all equals U",
+      "scenario": "Verify ScopeCarrier for Universe<u8> keeps Scoped::complement and Scoped::all inside the universe and admits SnapshotValue",
+      "seed": "none",
+      "target": "tests/region_ops.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }
