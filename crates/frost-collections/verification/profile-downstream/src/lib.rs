@@ -42,7 +42,8 @@
 //! Negative check: downstream custom marker cannot forge `SetProfile` (`E0277`):
 //! ```compile_fail,E0277
 //! use frost::profile::SetProfile;
-//! use frost_profile_downstream::{LocalKey, LocalProfileMarker};
+//! struct LocalKey;
+//! struct LocalProfileMarker;
 //! impl SetProfile<LocalKey> for LocalProfileMarker {
 //!     type Frozen = ();
 //! }
@@ -58,7 +59,8 @@
 //! # #[cfg(not(all(feature = "alloc", feature = "int-set")))]
 //! # {
 //! #   use frost::profile::SetProfile;
-//! #   use frost_profile_downstream::{LocalKey, LocalProfileMarker};
+//! #   struct LocalKey;
+//! #   struct LocalProfileMarker;
 //! #   impl SetProfile<LocalKey> for LocalProfileMarker {
 //! #       type Frozen = ();
 //! #   }
@@ -75,7 +77,8 @@
 //! # #[cfg(not(all(feature = "alloc", feature = "int-set")))]
 //! # {
 //! #   use frost::profile::SetProfile;
-//! #   use frost_profile_downstream::{LocalKey, LocalProfileMarker};
+//! #   struct LocalKey;
+//! #   struct LocalProfileMarker;
 //! #   impl SetProfile<LocalKey> for LocalProfileMarker {
 //! #       type Frozen = ();
 //! #   }
@@ -92,7 +95,8 @@
 //! # #[cfg(not(feature = "std"))]
 //! # {
 //! #   use frost::profile::SetProfile;
-//! #   use frost_profile_downstream::{LocalKey, LocalProfileMarker};
+//! #   struct LocalKey;
+//! #   struct LocalProfileMarker;
 //! #   impl SetProfile<LocalKey> for LocalProfileMarker {
 //! #       type Frozen = ();
 //! #   }

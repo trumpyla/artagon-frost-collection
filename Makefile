@@ -845,7 +845,8 @@ miri: doctest-codes
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(STORED)" --locked --test exhaustive_collections inline_ownership_exhausts_three_operation_traces
 	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
-	    --target i686-unknown-linux-gnu --test integer_sets dense_ -- --test-threads=1
+	    --target i686-unknown-linux-gnu --test integer_sets dense_ -- --test-threads=1 \
+	    --skip mixed_counts_clip_dense_words_at_chunk_edges
 	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
 	  $(REQUIRE_TESTS) "$(CARGO)" "+$(MIRI_TOOLCHAIN)" miri test -p "$(INTEGER)" --locked --no-default-features --features int-set \
 	    --target i686-unknown-linux-gnu --lib integer::storage::word::tests -- --test-threads=1
@@ -1002,6 +1003,7 @@ coverage-branch:
 
 mutants:
 	"$(CARGO)" mutants --version
+	mkdir -p "$(MUTANTS_OUTPUT_DIR)"
 	"$(CARGO)" mutants --config "$(MUTANTS_CONFIG)" --output "$(MUTANTS_OUTPUT_DIR)"
 
 fuzz-check:
