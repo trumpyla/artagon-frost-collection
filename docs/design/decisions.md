@@ -197,3 +197,21 @@ Decision date: 2026-12-07. Canonical record:
 
 Decision date: 2026-12-08. Canonical record:
 [ADR-0019](adr/0019-mutable-ordered-btree-seek-ceiling.md).
+
+## Implementation status of recorded decisions, 2026-12-08
+
+This section is a status record. It records no new decision, changes no ADR,
+and rewrites no section above; the canonical ADR files govern. It states how
+far the recorded decisions are implemented at Phase `E4` revision
+`5b307fa700751eee2826d22406581970407203cd`. [Verification](../verification.md)
+holds the evidence and the limits.
+
+| Record | Status on 2026-12-08 |
+| --- | --- |
+| [ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md), phases | Phases `E0`–`E4` are implemented in the ten `Layout F1a` packages. The `T45` single-revision release verification has not run, and Phase `E4` has no receipt. Phases `E5` and `E6` are planned: the packages `frost-trie`, `frost-mphf`, and `frost-filter` that the ADR names do not exist |
+| ADR-0015, ranked integer storage | The ranked encoded families are implemented. The `IntRankedPolicy::auto()` crossover constants stay provisional: gate `G5-p3-cal` is `[spike-required]` until native `x86_64` and `aarch64` cold-cache calibration with `>= 2x` LLC eviction runs |
+| ADR-0015, zero-allocation harness | In use: `186 + 12` enumerated borrowed hot paths, with a fresh-allocation control and a reallocation control |
+| [ADR-0012](adr/0012-formal-validation-tools.md) | The Kani lane has five isolated packages and 32 harnesses. The two harnesses of `frost-k4n` were rewritten with bounded operands in commit `833cf6b1`; `cargo kani` has not run on them. The Verus lane (`frost-v3s`) has not run on a host with the pinned release |
+| [ADR-0013](adr/0013-crate-split-execution.md), unrun lanes | The three lanes that the maintainer waived for epic `frost-wlt` on 2026-11-14 are still open: Verus (`frost-v3s`), the exact coverage ratchet (`frost-c7b`; a dry run with `cargo-llvm-cov 0.9.3` was measured, and the baseline is not re-recorded), and the two Kani harnesses (`frost-k4n`). That waiver named `frost-wlt`. The tracker records `frost-k4n` and `frost-c7b` as blockers of `T45` |
+| [ADR-0018](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md) | The compile-fail inventory grew from the 34 probes in 60 runs that the ADR records to 134 probes in 180 runs. The ADR keeps its dated count |
+| Mutation testing (`frost-m8d`) | Seven tests for the eight recorded mutants landed in commit `44732d65`. `cargo mutants` has not run on them |

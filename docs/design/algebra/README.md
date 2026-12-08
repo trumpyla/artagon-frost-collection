@@ -10,7 +10,7 @@ updated: 2026-12-08
 # Value domains and collection algebra
 
 This is a formal-first refinement of the research corpus and prior review
-artifacts, reconciled with `Layout F1a` Phases `E1` and `E2` (see the
+artifacts, reconciled with `Layout F1a` Phases `E1` through `E4` (see the
 [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 for tested commit receipts; the historical research supplement is archived in
 git history under `docs/research/formal-models/`). Epic `frost-wlt` completed
@@ -44,8 +44,16 @@ pending `AffineDomain::point_delta` rules); expression plans and views
 (`SetView`, `MapView`, `BagView`); stored-map algebra; `BagMultiMap` and
 weighted composition (`BAGREL-COMP`); and Phase `E5`–`E6` families (prefix
 tries, minimal perfect hashing, succinct sets, longest-prefix match, filters).
+Phases `E5` and `E6` are planned: no package, feature, or type for those
+families exists, and no chapter here states a contract for them.
 A chapter with `status: partial` mixes source-backed sections and proposed
 sections, and each section says which it is.
+
+Phase `E4` (tasks `T41`–`T44`) added no family. It finalized the facade
+re-exports and prelude, verified `SnapshotValue` admission against the real
+`SnapshotStore`, and consolidated the tests, benchmarks, and finite models of
+the Phase `E0`–`E3` families. The `T45` single-revision release verification
+has not run.
 
 These chapters were written under an API-compatibility constraint that no longer
 applies: the [decision of 2026-11-12](../decisions.md#api-compatibility-is-not-a-constraint-2026-11-12)
@@ -102,8 +110,24 @@ relation-algebra laws in [intervals](intervals.md) (`ALLEN-PARTITION`,
 `ITREE-DEPTH`, `ITREE-ID-PHASE`, `ITREE-ATOMIC`, `ITREE-SNAP`), and extended
 `BAG-WIDTH-OVERFLOW` and `REJECT-OWNERSHIP` evidence to the landed encoded
 ranked families (`T-RANKED_BAG-*`, `T-RANKED_MAP-*`, `T-RANKED_MULTIMAP-*`,
-`T-OVERLAP_TREE-006`, `T-OVERLAP_TREE-011`). Their evidence is Rust integration
-tests in the owning packages, not the finite models.
+`T-OVERLAP_TREE-006`, `T-OVERLAP_TREE-011`). At that alignment their evidence
+was Rust integration tests in the owning packages, not the finite models.
+
+The Phase `E4` consolidation (task `T44`) added no law and renamed nothing; the
+[contract catalog](catalog.json) still registers 61 laws. It added 12
+finite-model cases (`T-FORMAL_MODELS-059`..`070`), for 70 curated cases. Twelve
+of the 70 exercise real Frost types and 58 test pure reference models, so most
+finite-model evidence is evidence about the reference definitions. The new
+cases add finite-model and wrong-definition checks for bag, bimap, map,
+multimap, sequence, set, frozen, and interval laws. They also give the Allen
+laws `ALLEN-PARTITION` and `ALLEN-CONVERSE` and the interval-tree laws
+`ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH`, and `ITREE-ID-PHASE` their first
+finite-model evidence. `BAGREL-COMP` stays deferred for production engines
+and is checked as mathematics only. [Proof obligations](proof-obligations.md)
+maps each new case to its laws. The `SnapshotValue` admission evidence of
+Phase `E4` is Rust tests and bounded Loom models, described in
+[verification](../../verification.md#optional-loom-lane); it is not
+finite-model evidence.
 
 ## The core separation
 
