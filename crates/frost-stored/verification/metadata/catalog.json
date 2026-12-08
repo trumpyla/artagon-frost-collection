@@ -2,6 +2,35 @@
   "schema": "frost-verification-catalog/1",
   "contracts": [
     {
+      "id": "C-STORED-BIMAP",
+      "title": "Stored bimap indexes preserve partial bijections, pair-set equality and ownership on conflicting builds and unions",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md; src/family/bimap/mod.rs",
+      "obligations": [
+        "FrozenBimap::try_from_pairs",
+        "FrozenBimap::try_from_pairs_with",
+        "FrozenBimap::inverse",
+        "FrozenBimap::try_union",
+        "FrozenBimap::try_union_owned",
+        "FrozenBimap::left_set",
+        "FrozenBimap::right_set",
+        "FrozenBimap::get_left",
+        "FrozenBimap::get_right",
+        "FrozenBimap::iter",
+        "FrozenBimap::eq",
+        "FrozenBimap::hash",
+        "MutableOrderedBimap::try_insert",
+        "MutableHashBimap::try_insert",
+        "MutableOrderedBimap::remove_left",
+        "MutableOrderedBimap::remove_right",
+        "MutableHashBimap::remove_left",
+        "MutableHashBimap::remove_right",
+        "MutableOrderedBimap::freeze",
+        "MutableHashBimap::freeze",
+        "FrozenBimap::thaw",
+        "SnapshotValue"
+      ]
+    },
+    {
       "id": "C-ORDERED-SET-ALGEBRA",
       "title": "Frozen ordered set algebra agrees with BTreeSet and keeps the left representative",
       "source": "docs/set-operations.md; docs/maintainers/implementation-contracts.md 'Families keep the first equivalent key/element'",
@@ -228,6 +257,11 @@
     {
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/bimap_conformance.rs",
+      "kind": "test",
       "features": []
     }
   ],
@@ -3889,6 +3923,216 @@
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-001",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:hash_sides::configured_hashers_support_collisions_removal_and_heterogeneous_equality",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "hash",
+        "freeze-thaw"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "regression",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed endpoint relation under two constant hash builders and an ordered map",
+      "scenario": "Exercise collision chains through growth, rejection, removal, freeze and thaw.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-002",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:hash_sides::hashed_hashed_conformance",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "hash",
+        "ownership",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed pair relation, exact conflict indices and tracked ownership counts",
+      "scenario": "Check directional lookup, projections and inverse across input orders. Verify strict build and union rejection recover all endpoints and compatible union retains left representatives.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-003",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:hash_sides::hashed_ordered_conformance",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "hash",
+        "ownership",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed pair relation, exact conflict indices and tracked ownership counts",
+      "scenario": "Check directional lookup, projections and inverse across input orders. Verify strict build and union rejection recover all endpoints and compatible union retains left representatives.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-004",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:hash_sides::ordered_hashed_conformance",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "hash",
+        "ownership",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed pair relation, exact conflict indices and tracked ownership counts",
+      "scenario": "Check directional lookup, projections and inverse across input orders. Verify strict build and union rejection recover all endpoints and compatible union retains left representatives.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-005",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:mutable_ordered_rejects_before_writing_and_repairs_both_indexes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "ordered",
+        "freeze-thaw"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Expected pairs and conflict witness for three borrowed string keys",
+      "scenario": "Reject a crossed insert, remove from each direction and verify the indexes across freeze and thaw.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-006",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:ordered_lookup_has_a_logarithmic_comparison_bound",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "ordered"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "regression",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Successful and absent lookups take at most 16 ordering comparisons on 4096 reversed entries",
+      "scenario": "Exercise binary search over a nonidentity ordered pair index.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-007",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:ordered_ordered_conformance",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "ownership",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed pair relation, exact conflict indices and tracked ownership counts",
+      "scenario": "Check directional lookup, projections and inverse across input orders. Verify strict build and union rejection recover all endpoints and compatible union retains left representatives.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP_CONFORMANCE-008",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:ordered_projection_and_hash_are_independent_of_pair_ids",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "bimap-algebra",
+        "ordered",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Fixed sorted endpoint sequences, BTreeSet pair equality and same-builder hash parity",
+      "scenario": "Compare inverse-independent ordered endpoint traversals and the canonical hash across pair ID assignments.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ],
   "isolated": [

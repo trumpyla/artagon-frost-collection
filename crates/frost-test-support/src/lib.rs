@@ -7,4 +7,37 @@
 #![forbid(unsafe_code)]
 
 pub mod bench;
+pub mod trackers;
 pub mod workload;
+
+/// Check logical equality, endpoint projections, directional lookups and
+/// inversion over one fixture. Supply a constructor and lookup adapters so
+/// borrowed and decoded endpoints can share the same suite.
+#[macro_export]
+macro_rules! assert_bimap_pair_conformance {
+    ($pairs:expr, $make:expr, $get_right:expr, $get_left:expr $(,)?) => {{
+        let pairs = $pairs;
+        let make = $make;
+        let forward = make(pairs.to_vec());
+        let reverse = make(pairs.iter().rev().copied().collect());
+        assert_eq!(forward, reverse);
+        assert_eq!(forward.len(), pairs.len());
+        assert_eq!(forward.is_empty(), pairs.is_empty());
+
+        let get_right = $get_right;
+        let get_left = $get_left;
+        for &(left, right) in &pairs {
+            assert_eq!(get_right(&forward, left), Some(right));
+            assert_eq!(get_left(&forward, right), Some(left));
+            assert!(forward.left_set().contains(&left));
+            assert!(forward.right_set().contains(&right));
+        }
+
+        let swapped = forward.inverse();
+        for &(left, right) in &pairs {
+            assert!(swapped.left_set().contains(&right));
+            assert!(swapped.right_set().contains(&left));
+        }
+        assert_eq!(swapped.inverse(), reverse);
+    }};
+}
