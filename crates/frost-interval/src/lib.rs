@@ -174,6 +174,8 @@ pub mod domain;
 pub mod interval_map;
 pub mod interval_set;
 pub(crate) mod kernel;
+#[cfg(feature = "lpm")]
+pub mod lpm;
 pub mod map;
 pub mod overlap_tree;
 pub mod profile;
