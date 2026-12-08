@@ -11,10 +11,13 @@ updated: 2026-12-08
 
 Status: research integration and roadmap, written as a proposal on 2026-11-09
 against source revision `82becb9`. This document implements nothing. Since
-then, Phase `E2` of the `Layout F1a` plan implemented part of the roadmap; the
-section [Implementation status after Phase E2](#implementation-status-after-phase-e2)
-says which part. The remaining text is kept as written, and its statements
-that a family is unimplemented describe the 2026-11-09 baseline.
+then, Phases `E2` and `E3` of the `Layout F1a` plan implemented part of the
+roadmap, and Phase `E4` finalized the facade and consolidated the verification
+of those families without adding one. The section
+[Implementation status after Phase E4](#implementation-status-after-phase-e4)
+says which part. Phases `E5` and `E6` are planned, and no package for them
+exists. The remaining text is kept as written, and its statements that a
+family is unimplemented describe the 2026-11-09 baseline.
 
 This synthesizes the supplied Frost1 and Frost2 research reports (archived in
 git history under `docs/reviews/supplied/` along with their curated survey,
@@ -51,10 +54,12 @@ for map restriction. `absolute_difference` is now the implemented bag method
 name; `difference_by_key` is still a recommendation. Neither spelling renames
 an existing public method.
 
-## Implementation status after Phase E2
+## Implementation status after Phase E4
 
-Tasks `T21`–`T24` are source-backed. The chapter in the last column states the
-landed contract and its test evidence. Package roles are in
+Tasks `T21`–`T24` (Phase `E2`) and `T31`–`T34` (Phase `E3`) are source-backed.
+Phase `E4` (tasks `T41`–`T44`) added no roadmap item; its `T45` release
+verification has not run. The chapter in the last column states the landed
+contract and its test evidence. Package roles are in
 [CRATES.md](../../CRATES.md); this table does not repeat them.
 
 | Roadmap item | State | Chapter |
@@ -67,12 +72,14 @@ landed contract and its test evidence. Package roles are in
 | `BimapEngine`, `BimapSideProfile`, `BimapThaw`, `BimapError`; `try_union`, `inverse` | Source-backed | [BiMaps](algebra/bimaps.md#5-landed-bimap-family) |
 | `SnapshotValue` payload admission | Source-backed | [Frozen values](algebra/frozen.md#5-frozen-algebra-and-result-policy) |
 | Interval sets, interval maps, regions, integer-interval bridge | Source-backed | [Intervals](algebra/intervals.md) |
+| Encoded integer maps and bags (`FrozenIntMap`, `FrozenIntBag`), `Encoded` multimaps (`FrozenIntMultimap`, `FrozenIntSetMultimap`) and bimap sides (`EncodedBimapSide`) over shared ranked storage | Source-backed (Phase `E3`). The `IntRankedPolicy::auto()` crossover constants are provisional until the `T33` dual-host calibration runs | [Bags](algebra/bags.md#landed-bag-family), [multimaps](algebra/multimaps.md#7-landed-multimap-family), [BiMaps](algebra/bimaps.md#5-landed-bimap-family), [Rust integration](algebra/rust-integration.md) |
+| Allen 13-relation algebra and overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`) | Source-backed (Phase `E3`) | [Intervals](algebra/intervals.md), [overlapping interval trees](algebra/interval-trees.md) |
+| Facade re-exports and prelude, `SnapshotStore` admission of the landed frozen families, and consolidated zero-allocation, footprint, benchmark, and finite-model evidence | Verified in Phase `E4`; no new family | [Verification](../verification.md#phase-e4-local-gate-record), [proof obligations](algebra/proof-obligations.md) |
 | Map merge, alignment, joins, `difference_by_key`, `MapView` | Proposed; deferred by [ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) | [Maps](algebra/maps.md) |
 | Expression views `SetView`, `BagView`, `IntSetExpr` | Proposed | [Sets](algebra/sets.md), [set-algebra proposal](proposals/set-algebra.md) |
 | Bag-valued multimap and weighted composition | Deferred | [Multimaps](algebra/multimaps.md) |
 | Bimap composition, pair intersection and difference, restrictions | Proposed | [BiMaps](algebra/bimaps.md) |
-| Encoded integer maps and bags, `Encoded` multimaps and bimap sides, interval trees | Proposed for Phase `E3` | none yet |
-| Prefix tries, minimal perfect hashing, succinct sets, longest-prefix match, filters | Proposed for Phases `E4`–`E6` | none yet |
+| Prefix tries, minimal perfect hashing, succinct sets, longest-prefix match (Phase `E5`); filters and keyless static functions (Phase `E6`) | Planned. No package, feature, or type exists | none yet |
 
 The landed families live in existing `Layout F1a` packages. No package per
 algebra was created, so the package-name alternatives recorded below
@@ -286,9 +293,11 @@ live per-key access does not establish a coherent whole-collection snapshot.
 The existing [snapshot publication contract](../../crates/frost-concurrent/docs/snapshots.md) continues to govern
 whole-value publication and retry callbacks.
 
-Encoded integer maps, rank/select, FST streams, and radix/prefix indexes remain
-specialized proposals. They need their own codec, cardinality, ownership, and
-query contracts. No feature may silently change an ordinary family's type,
+Encoded integer maps and rank indexes landed in Phase `E3` with their own
+codec, cardinality, ownership, and query contracts; see the
+[integer profile](../../crates/frost-integer/docs/integer-sets.md).
+Select-capable succinct sets, FST streams, and radix/prefix indexes remain
+specialized proposals that need the same four contracts. No feature may silently change an ordinary family's type,
 representation, hasher, public bounds, or frozen partner.
 
 ## Implementation sequence and acceptance gates
@@ -309,9 +318,14 @@ representation, hasher, public bounds, or frozen partner.
    production code each model executes.
 
 Steps 2 and 3 are complete for bags, sequence-fiber and set-fiber multimaps,
-bimaps and the interval families (Phase `E2`). Step 1 is open for stored maps
-(ADR-0017), step 4 is open for the proposed expression plans, and step 5 is
-open for every new family.
+bimaps and the interval families (Phase `E2`), and for the encoded ranked
+families and overlapping interval trees (Phase `E3`). Phase `E4` consolidated
+the reference models of those families into 70 finite-model cases; see
+[proof obligations](algebra/proof-obligations.md). Step 1 is open for stored
+maps (ADR-0017), step 4 is open for the proposed expression plans, and step 5
+is open for every new family. Phase `E4` also verified whole-value snapshot
+publication of the landed frozen families. That is the existing snapshot
+contract; it is not a persistent or concurrent variant of a family.
 
 The selected names above are settled; other proposed signatures and semantics
 remain open design questions. The [research index](../research/README.md) lists

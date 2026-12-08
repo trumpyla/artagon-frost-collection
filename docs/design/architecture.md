@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frost 0.4.0 architecture
@@ -51,6 +51,30 @@ reports' algebra-per-crate split and API sketches remain unimplemented.
 The [research corpus](../research/README.md) holds the curated reports, source
 catalog, templates, and prompts that motivate these proposals; research there
 is not accepted architecture.
+
+## Implementation phases of the unified plan
+
+[ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md)
+and the
+[phased task checklist](../../openspec/changes/unify-profiles-domains-intervals/tasks.md)
+divide the work into phases `E0`–`E6`. Sections 1 through 8 below state the
+boundaries that every phase keeps. The families added in Phases `E2` and `E3`
+are specified in the [formal-algebra chapters](algebra/README.md) and the
+crate guides; this document does not repeat their contracts.
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| `E0` | Reconciliation, the superseding `Layout F1a` decision, and baseline repair | Implemented |
+| `E1` | Tier 0 leaves `frost-domain` and `frost-buf`, the split of the core into `frost-core`, `frost-stored`, and `frost-adapters`, and unified `WordCodec`/`IntKey` codecs | Implemented |
+| `E2` | Option A profile markers, the stored bag, multimap, and bimap families in `frost-stored`, and disjoint interval sets, maps, and regions in `frost-interval` | Implemented |
+| `E3` | Ranked encoded integer families in `frost-integer`, overlapping interval trees, and the Allen relation algebra in `frost-interval` | Implemented. The `IntRankedPolicy::auto()` crossover constants are provisional until the `T33` dual-host calibration runs |
+| `E4` | Decoupled `frost-concurrent` snapshots, explicit facade re-exports and prelude, and consolidated tests, benchmarks, and finite models | Implemented (tasks `T41`–`T44`). The `T45` single-revision release verification has not run; [verification](../verification.md#open-and-provisional-verification-status) lists the open lanes |
+| `E5` | Prefix tries, runtime minimal perfect hashing, succinct integer sets, and longest-prefix match | Planned. No package, feature, or type exists |
+| `E6` | Approximate-membership filters and a keyless static function | Planned. No package, feature, or type exists |
+
+The workspace therefore has exactly the ten packages that
+[CRATES.md](../../CRATES.md) lists. A later phase adds a package only with its
+own design record.
 
 The subsequent performance review (archived in git history) keeps these public
 boundaries. It adds shape-aware ordered kernels and simpler dense word loops,
@@ -396,6 +420,18 @@ ordinary mutable families and live concurrent collections do not.
 `FrozenIntSet<K>` also qualifies when `int-set` is enabled; its `Send` and `Sync`
 behavior retains the logical key's restrictions through `PhantomData<K>`.
 
+`frost-core` defines `SnapshotValue` and its seal. Each Tier 2 package
+implements it for its own frozen types, so `frost-core` is the only workspace
+package that `frost-concurrent` depends on; its other normal dependencies are
+the optional native concurrency crates. Since Phases `E2` and `E3` the
+admitted types also include the frozen bag, multimap, and bimap families, the
+frozen interval sets, interval maps, regions, and overlapping interval trees,
+and the encoded ranked integer families. `RawIntervalMap`, the mutable
+families, and the live concurrent collections stay rejected, and a downstream
+crate cannot implement the sealed marker. Phase `E4` checks both directions
+through the facade: admission tests against the real `SnapshotStore`, and
+compile-fail probes for each rejection.
+
 `load()` returns an owned `Arc<F>`. A reader loads once and reuses that version
 for queries that must observe the same collection structure. `publish(value)`
 atomically replaces the current version and returns the version displaced by
@@ -419,7 +455,17 @@ structural versions; it does not deep-freeze elements or shared interior state.
 See [the complete snapshot contract](../../crates/frost-concurrent/docs/snapshots.md) and
 [verification scope](../verification.md) for the linearization and model boundary.
 
-Source: [concurrent access and snapshot publication](../../crates/frost-concurrent/src/concurrent/mod.rs).
+The retry loop and the conditional-publication ownership policy are one
+source file, behind the crate-private `VersionHandle` trait. `SnapshotStore`
+and the Loom models call both functions; the native retry model calls the
+retry loop. The models replace only the atomic store, so they check the
+policy under an
+atomic-store assumption and say nothing about arc-swap's memory ordering,
+reference counting, or reclamation
+([Loom lane](../verification.md#optional-loom-lane)).
+
+Sources: [concurrent access and snapshot publication](../../crates/frost-concurrent/src/concurrent/mod.rs),
+[publication policy](../../crates/frost-concurrent/src/concurrent/publication.rs).
 
 ## 7. Five framework contracts
 
@@ -507,6 +553,16 @@ run their actual scenarios as tests. README and source Rust examples are
 doctested, including compile-fail checks for forbidden mutation and invalid
 capability use. Ownership-sensitive inline paths receive Miri checks alongside
 functional and panic regressions.
+
+Four further checks guard boundaries that a functional test does not observe.
+Downstream compile-fail probes, graded from structured compiler output, hold
+the facade privacy boundary and the sealed eligibility boundaries. Counted
+allocator runs hold the zero-allocation promise of the enumerated borrowed
+query paths. Footprint tests hold the stated byte bounds. Dependency-graph
+checks hold the package tiers. [Verification](../verification.md) gives the
+domain and the limit of each check, the counts recorded for Phase `E4`, and the
+lanes that have not run: the Kani solver, `cargo mutants`, the exact coverage
+ratchet, and the dual-host calibration.
 
 Historical point-in-time reviews and verification narratives (archived in git
 history) record earlier findings, before-fix reproductions, checks actually
