@@ -108,6 +108,97 @@ pub(crate) const fn saturating_sum(parts: &[u128]) -> u128 {
     total
 }
 
+/// Logical sizes of the staging buffers of one ranked construction, one term
+/// per buffer.
+///
+/// Each stage of the five-stage ledger is a fixed selection of these terms,
+/// and [`stage_sum`] totals one selection. The construction plan and the
+/// Kani harness both use these selections, so a buffer added to or removed
+/// from a stage changes the proved composition too. A term that a stage
+/// does not reach yet is zero.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct LedgerTerms {
+    /// The owned input.
+    pub(crate) input: u128,
+    /// One `(code, input index)` pair per entry.
+    pub(crate) pairs: u128,
+    /// The unique codes.
+    pub(crate) words: u128,
+    /// The per-key plan: winners, or entry order and fiber offsets.
+    pub(crate) plan: u128,
+    /// One selection accumulator per distinct key.
+    pub(crate) accumulators: u128,
+    /// The stored layout and its rank directory.
+    pub(crate) layout: u128,
+    /// The shared storage header and its two reference counts.
+    pub(crate) header: u128,
+    /// The input-to-slot map of the commit.
+    pub(crate) slot_map: u128,
+    /// One `Option` slot per output value.
+    pub(crate) slots: u128,
+    /// The output values.
+    pub(crate) output: u128,
+    /// The sorted layout takes over the unique-code buffer in stage 4.
+    pub(crate) reuses_words: bool,
+}
+
+impl LedgerTerms {
+    /// Stage 1: the input and the order pairs.
+    #[must_use]
+    pub(crate) const fn stage1(self) -> [u128; 2] {
+        [self.input, self.pairs]
+    }
+
+    /// Stage 2: stage 1 plus the unique codes, the plan and the accumulators.
+    #[must_use]
+    pub(crate) const fn stage2(self) -> [u128; 5] {
+        [
+            self.input,
+            self.pairs,
+            self.words,
+            self.plan,
+            self.accumulators,
+        ]
+    }
+
+    /// Stage 3: stage 2 without the pairs.
+    #[must_use]
+    pub(crate) const fn stage3(self) -> [u128; 4] {
+        [self.input, self.words, self.plan, self.accumulators]
+    }
+
+    /// Stage 4: stage 3 plus the stored layout and the shared header. The
+    /// code buffer is not counted twice when the sorted layout takes it over.
+    #[must_use]
+    pub(crate) const fn stage4(self) -> [u128; 6] {
+        let words = if self.reuses_words { 0 } else { self.words };
+        [
+            self.input,
+            words,
+            self.plan,
+            self.accumulators,
+            self.layout,
+            self.header,
+        ]
+    }
+
+    /// Stage 5: the input being consumed, the plan, the accumulators, the
+    /// stored layout, the header, the slot map, the slots and the outputs.
+    #[must_use]
+    pub(crate) const fn stage5(self) -> [u128; 8] {
+        [
+            self.input,
+            self.plan,
+            self.accumulators,
+            self.layout,
+            self.header,
+            self.slot_map,
+            self.slots,
+            self.output,
+        ]
+    }
+}
+
 /// Superblocks covering `words` dense words.
 #[must_use]
 pub(crate) const fn superblock_count(words: u128) -> u128 {
@@ -250,11 +341,22 @@ pub(crate) const fn chunked_storage_bytes(
 
 /// Chunked rank-directory bytes: one `u64` base rank per chunk, and per
 /// bitmap container `[u16; 128]` prefixes plus one `u32` chunk slot.
+///
+/// `None` beyond `max_alloc`, and also beyond [`MAX_RANKED_CHUNKS`] chunks,
+/// whose slots a `u32` cannot index.
 #[must_use]
 pub(crate) const fn chunked_rank_bytes(census: ChunkCensus, max_alloc: u128) -> Option<u128> {
     if census.chunks > MAX_RANKED_CHUNKS {
         return None;
     }
+    chunked_directory_bytes(census, max_alloc)
+}
+
+/// Chunked rank-directory bytes without the `u32` slot guard: the size the
+/// directory would have. With `max_alloc = u128::MAX` this is the wide size
+/// that a rejected candidate reports.
+#[must_use]
+pub(crate) const fn chunked_directory_bytes(census: ChunkCensus, max_alloc: u128) -> Option<u128> {
     let Some(bases) = array_bytes(census.chunks, CHUNK_BASE_RANK_BYTES, max_alloc) else {
         return None;
     };
@@ -344,8 +446,9 @@ pub(crate) const fn choose_auto(prices: Prices) -> Option<Candidate> {
     }
 }
 
-/// Least eligible total, for the `BudgetExceeded` diagnostic: the smallest
-/// price among all candidates when none is eligible.
+/// Least of the present totals, for the `BudgetExceeded` diagnostic. The
+/// caller passes only the candidates that the total budget alone rejects,
+/// so the result exceeds that budget and a budget of the result admits it.
 #[must_use]
 pub(crate) const fn least(a: u128, b: Option<u128>, c: Option<u128>) -> u128 {
     let mut least = a;

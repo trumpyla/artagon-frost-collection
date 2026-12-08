@@ -1413,5 +1413,39 @@ mod tests {
         .unwrap();
         assert_eq!(seen, [(10, 11), (1011, 12)]);
         assert_eq!(&*values, &[101_112, 20]);
+
+        // A panic in the n-th merge unwinds through the plan: every input
+        // entry and every total made before the panic drops exactly once
+        // (a second drop of a tracked value would panic in its destructor).
+        {
+            extern crate std;
+            use std::panic::{AssertUnwindSafe, catch_unwind};
+
+            let raw = [(1, 1), (2, 4), (1, 2), (3, 7), (1, 3), (2, 5), (3, 8)];
+            // Four merges in ascending key order; the two totals of key 1 chain.
+            for panic_at in 1..=4 {
+                for policy in [IntRankedPolicy::auto(), IntRankedPolicy::chunked()] {
+                    let tracker = DropTracker::default();
+                    let totals = DropTracker::default();
+                    let entries = counted(&tracker, &raw);
+                    let mut merges = 0;
+                    let unwound = catch_unwind(AssertUnwindSafe(|| {
+                        IntRankedKeys::try_merge_entries(
+                            entries,
+                            policy,
+                            |left: &DropTracked<u64>, right: &DropTracked<u64>| {
+                                merges += 1;
+                                assert!(merges != panic_at, "merge {panic_at} panics");
+                                Ok::<_, &str>(totals.track(left.value() + right.value()))
+                            },
+                            |_| Ok(true),
+                        )
+                    }));
+                    assert!(unwound.is_err(), "merge {panic_at} did not panic");
+                    tracker.assert_all_dropped(raw.len());
+                    totals.assert_all_dropped(panic_at - 1);
+                }
+            }
+        }
     }
 }
