@@ -10,6 +10,7 @@
 
 /// The workload factories, re-exported so a benchmark target can reach them
 /// through the same module as the timing helpers.
+pub use crate::bench_workloads;
 pub use crate::workload;
 
 use std::hint::black_box;

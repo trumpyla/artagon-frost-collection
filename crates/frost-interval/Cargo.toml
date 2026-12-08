@@ -52,5 +52,9 @@ test = true
 name = "packed_calibration"
 harness = false
 
+[[bench]]
+name = "interval_indexes"
+harness = false
+
 [lints]
 workspace = true

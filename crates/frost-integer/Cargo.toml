@@ -60,5 +60,25 @@ name = "ranked_calibration"
 required-features = ["int-set"]
 harness = false
 
+[[bench]]
+name = "integer_maps"
+required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "integer_bags"
+required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "integer_multimaps"
+required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "integer_bimaps"
+required-features = ["int-set"]
+harness = false
+
 [lints]
 workspace = true

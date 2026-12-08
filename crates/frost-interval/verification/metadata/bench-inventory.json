@@ -15407,6 +15407,5092 @@
           "C-INTERVAL-DISJOINT-ALGEBRA"
         ]
       }
+    ],
+    "benches/interval_indexes.rs": [
+      {
+        "name": "interval_idx.disjoint.4b.n0.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n0.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n0.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n0.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.btree_interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.btree_interval_set; operation union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.interval_set; operation union",
+        "control": "interval_idx.disjoint.4b.n0.btree_interval_set.union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.btree_interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.btree_interval_map; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n0.interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n0.interval_map; operation build",
+        "control": "interval_idx.disjoint.4b.n0.btree_interval_map.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n64.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n64.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_10.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_10.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_10.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_10.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n64.hit_10.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_10.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_10.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_10.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_10.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n64.hit_10.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_50.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_50.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_50.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_50.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n64.hit_50.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_50.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n64.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_90.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_90.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_90.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_90.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n64.hit_90.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_90.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_90.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_90.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_90.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n64.hit_90.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_100.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_100.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_100.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_100.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n64.hit_100.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_100.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_100.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.hit_100.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.hit_100.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n64.hit_100.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n64.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.btree_interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.btree_interval_set; operation union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.interval_set; operation union",
+        "control": "interval_idx.disjoint.4b.n64.btree_interval_set.union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.btree_interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.btree_interval_map; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n64.interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n64.interval_map; operation build",
+        "control": "interval_idx.disjoint.4b.n64.btree_interval_map.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1024.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1024.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_10.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_10.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_10.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_10.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1024.hit_10.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_10.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_10.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_10.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_10.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1024.hit_10.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_50.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_50.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_50.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_50.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1024.hit_50.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_50.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1024.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_90.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_90.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_90.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_90.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1024.hit_90.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_90.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_90.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_90.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_90.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1024.hit_90.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_100.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_100.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_100.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_100.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1024.hit_100.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_100.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_100.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.hit_100.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.hit_100.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1024.hit_100.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n1024.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.btree_interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.btree_interval_set; operation union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.interval_set; operation union",
+        "control": "interval_idx.disjoint.4b.n1024.btree_interval_set.union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.btree_interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.btree_interval_map; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1024.interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1024.interval_map; operation build",
+        "control": "interval_idx.disjoint.4b.n1024.btree_interval_map.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n16384.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n16384.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_10.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_10.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_10.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_10.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n16384.hit_10.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_10.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_10.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_10.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_10.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n16384.hit_10.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_50.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_50.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_50.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_50.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n16384.hit_50.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_50.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n16384.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_90.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_90.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_90.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_90.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n16384.hit_90.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_90.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_90.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_90.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_90.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n16384.hit_90.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_100.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_100.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_100.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_100.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n16384.hit_100.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_100.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_100.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.hit_100.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.hit_100.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n16384.hit_100.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n16384.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.btree_interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.btree_interval_set; operation union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.interval_set; operation union",
+        "control": "interval_idx.disjoint.4b.n16384.btree_interval_set.union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.btree_interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.btree_interval_map; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n16384.interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n16384.interval_map; operation build",
+        "control": "interval_idx.disjoint.4b.n16384.btree_interval_map.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n262144.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n262144.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_10.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_10.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_10.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_10.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n262144.hit_10.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_10.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_10.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_10.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_10.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n262144.hit_10.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_50.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_50.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_50.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_50.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n262144.hit_50.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_50.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n262144.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_90.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_90.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_90.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_90.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n262144.hit_90.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_90.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_90.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_90.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_90.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n262144.hit_90.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_100.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_100.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_100.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_100.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n262144.hit_100.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_100.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_100.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.hit_100.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.hit_100.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n262144.hit_100.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n262144.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.btree_interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.btree_interval_set; operation union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.interval_set.union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.interval_set; operation union",
+        "control": "interval_idx.disjoint.4b.n262144.btree_interval_set.union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.btree_interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.btree_interval_map; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n262144.interval_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n262144.interval_map; operation build",
+        "control": "interval_idx.disjoint.4b.n262144.btree_interval_map.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_0.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_0.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_0.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_0.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_0.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_0.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_10.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_10.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_10.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_10.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_10.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_10.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_10.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_10.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_10.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_10.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_50.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_50.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_50.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_50.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_50.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_50.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_90.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_90.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_90.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_90.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_90.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_90.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_90.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_90.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_90.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_90.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_100.btree_interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_100.btree_interval_set; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_100.interval_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_100.interval_set; operation contains",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_100.btree_interval_set.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_100.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_100.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.hit_100.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.hit_100.interval_map; operation get",
+        "control": "interval_idx.disjoint.4b.n1048576.hit_100.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.btree_interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.btree_interval_map; operation entries_overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.4b.n1048576.interval_map.entries_overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.4b.n1048576.interval_map; operation entries_overlapping",
+        "control": "interval_idx.disjoint.4b.n1048576.btree_interval_map.entries_overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.hit_0.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.hit_0.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.hit_0.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.hit_0.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n0.hit_0.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.sorted_spans_control; operation overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.interval_tree; operation overlapping",
+        "control": "interval_idx.tree.4b.n0.sorted_spans_control.overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.sorted_spans_control; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.interval_tree; operation build",
+        "control": "interval_idx.tree.4b.n0.sorted_spans_control.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_0.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_0.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_0.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_0.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n64.hit_0.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_10.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_10.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_10.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_10.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n64.hit_10.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_50.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_50.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n64.hit_50.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_90.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_90.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_90.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_90.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n64.hit_90.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_100.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_100.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.hit_100.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.hit_100.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n64.hit_100.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.sorted_spans_control; operation overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.interval_tree; operation overlapping",
+        "control": "interval_idx.tree.4b.n64.sorted_spans_control.overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.sorted_spans_control; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.interval_tree; operation build",
+        "control": "interval_idx.tree.4b.n64.sorted_spans_control.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_0.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_0.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_0.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_0.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n1024.hit_0.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_10.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_10.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_10.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_10.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n1024.hit_10.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_50.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_50.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n1024.hit_50.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_90.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_90.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_90.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_90.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n1024.hit_90.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_100.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_100.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.hit_100.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.hit_100.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n1024.hit_100.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.sorted_spans_control; operation overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.interval_tree; operation overlapping",
+        "control": "interval_idx.tree.4b.n1024.sorted_spans_control.overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.sorted_spans_control; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.interval_tree; operation build",
+        "control": "interval_idx.tree.4b.n1024.sorted_spans_control.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_0.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_0.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_0.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_0.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n16384.hit_0.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_10.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_10.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_10.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_10.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n16384.hit_10.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_50.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_50.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n16384.hit_50.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_90.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_90.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_90.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_90.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n16384.hit_90.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_100.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_100.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.hit_100.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.hit_100.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n16384.hit_100.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.sorted_spans_control; operation overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.interval_tree; operation overlapping",
+        "control": "interval_idx.tree.4b.n16384.sorted_spans_control.overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.sorted_spans_control; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.interval_tree; operation build",
+        "control": "interval_idx.tree.4b.n16384.sorted_spans_control.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_0.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_0.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_0.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_0.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n262144.hit_0.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_10.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_10.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_10.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_10.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n262144.hit_10.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_50.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_50.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n262144.hit_50.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_90.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_90.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_90.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_90.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n262144.hit_90.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_100.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_100.sorted_spans_control; operation stab",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.hit_100.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.hit_100.interval_tree; operation stab",
+        "control": "interval_idx.tree.4b.n262144.hit_100.sorted_spans_control.stab",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.sorted_spans_control; operation overlapping",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.interval_tree; operation overlapping",
+        "control": "interval_idx.tree.4b.n262144.sorted_spans_control.overlapping",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.sorted_spans_control; operation build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.interval_tree; operation build",
+        "control": "interval_idx.tree.4b.n262144.sorted_spans_control.build",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n0.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n0.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n0.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n0.hit_0.interval_map; operation get",
+        "control": "interval_idx.payload.zst.n0.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n0.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n0.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n0.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n0.hit_0.interval_map; operation get",
+        "control": "interval_idx.payload.4b.n0.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n0.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n0.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n0.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n0.hit_0.interval_map; operation get",
+        "control": "interval_idx.payload.64b.n0.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n0.hit_0.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n0.hit_0.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n0.hit_0.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n0.hit_0.interval_map; operation get",
+        "control": "interval_idx.payload.256b.n0.hit_0.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n1024.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n1024.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n1024.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n1024.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.zst.n1024.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n1024.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n1024.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n1024.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n1024.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.4b.n1024.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n1024.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n1024.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n1024.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n1024.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.64b.n1024.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n1024.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n1024.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n1024.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n1024.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.256b.n1024.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n16384.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n16384.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n16384.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n16384.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.zst.n16384.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n16384.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n16384.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n16384.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n16384.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.4b.n16384.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n16384.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n16384.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n16384.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n16384.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.64b.n16384.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n16384.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n16384.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n16384.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n16384.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.256b.n16384.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n262144.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n262144.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.zst.n262144.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.zst.n262144.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.zst.n262144.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n262144.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n262144.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.4b.n262144.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.4b.n262144.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.4b.n262144.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n262144.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n262144.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.64b.n262144.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.64b.n262144.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.64b.n262144.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n262144.hit_50.btree_interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n262144.hit_50.btree_interval_map; operation get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.payload.256b.n262144.hit_50.interval_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset payload.256b.n262144.hit_50.interval_map; operation get",
+        "control": "interval_idx.payload.256b.n262144.hit_50.btree_interval_map.get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.region.cyclic_n64.btree_cyclic_control.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset region.cyclic_n64.btree_cyclic_control; operation contains",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-REGION-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.region.cyclic_n64.cyclic_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset region.cyclic_n64.cyclic_set; operation contains",
+        "control": "interval_idx.region.cyclic_n64.btree_cyclic_control.contains",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-REGION-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.region.cyclic_n64.btree_cyclic_control.complement_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset region.cyclic_n64.btree_cyclic_control; operation complement_union",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-REGION-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.region.cyclic_n64.cyclic_set.complement_union",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset region.cyclic_n64.cyclic_set; operation complement_union",
+        "control": "interval_idx.region.cyclic_n64.btree_cyclic_control.complement_union",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-REGION-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n1024.hit_50.btree_interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n1024.hit_50.btree_interval_map; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n1024.hit_50.interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n1024.hit_50.interval_map; operation cold_get",
+        "control": "interval_idx.disjoint.64b.n1024.hit_50.btree_interval_map.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n16384.hit_50.btree_interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n16384.hit_50.btree_interval_map; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n16384.hit_50.interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n16384.hit_50.interval_map; operation cold_get",
+        "control": "interval_idx.disjoint.64b.n16384.hit_50.btree_interval_map.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n262144.hit_50.btree_interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n262144.hit_50.btree_interval_map; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n262144.hit_50.interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n262144.hit_50.interval_map; operation cold_get",
+        "control": "interval_idx.disjoint.64b.n262144.hit_50.btree_interval_map.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n1048576.hit_50.btree_interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n1048576.hit_50.btree_interval_map; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.disjoint.64b.n1048576.hit_50.interval_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset disjoint.64b.n1048576.hit_50.interval_map; operation cold_get",
+        "control": "interval_idx.disjoint.64b.n1048576.hit_50.btree_interval_map.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INTERVAL-DISJOINT-ALGEBRA"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n1024.hit_50.sorted_spans_control.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n1024.hit_50.sorted_spans_control; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n1024.hit_50.interval_tree.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n1024.hit_50.interval_tree; operation cold_get",
+        "control": "interval_idx.tree.64b.n1024.hit_50.sorted_spans_control.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n16384.hit_50.sorted_spans_control.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n16384.hit_50.sorted_spans_control; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n16384.hit_50.interval_tree.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n16384.hit_50.interval_tree; operation cold_get",
+        "control": "interval_idx.tree.64b.n16384.hit_50.sorted_spans_control.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n262144.hit_50.sorted_spans_control.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n262144.hit_50.sorted_spans_control; operation cold_get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      },
+      {
+        "name": "interval_idx.tree.64b.n262144.hit_50.interval_tree.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "interval"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.64b.n262144.hit_50.interval_tree; operation cold_get",
+        "control": "interval_idx.tree.64b.n262144.hit_50.sorted_spans_control.cold_get",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-OVERLAPPING-INTERVAL-TREE"
+        ]
+      }
     ]
   }
 }
