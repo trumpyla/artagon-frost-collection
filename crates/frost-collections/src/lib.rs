@@ -140,6 +140,8 @@ pub mod profile {
     };
     #[cfg(feature = "int-set")]
     pub use frost_integer::integer::Encoded;
+    #[cfg(feature = "interval")]
+    pub use frost_interval::Intervals;
     #[cfg(feature = "std")]
     pub use frost_stored::profile::{AdaptiveHashProfile, Hashed};
     #[cfg(feature = "alloc")]

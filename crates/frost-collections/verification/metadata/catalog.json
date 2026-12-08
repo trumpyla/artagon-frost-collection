@@ -161,6 +161,21 @@
       "path": "tests/profile_gat_join.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/interval_gat_join.rs",
+      "kind": "test",
+      "features": [
+        "alloc",
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/interval_zero_alloc.rs",
+      "kind": "test",
+      "features": [
+        "interval"
+      ]
     }
   ],
   "cases": [
@@ -911,6 +926,69 @@
       "seed": "unreviewed",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-001",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_gat_heterogeneous_map_join",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Four expected pointwise matches across the full u8 domain",
+      "scenario": "Join two disjoint interval maps with different payload types through the same profile",
+      "seed": "unreviewed",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_GAT_JOIN-002",
+      "file": "tests/interval_gat_join.rs",
+      "selector": "test:interval_profile_batches_before_and_after_freeze",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Fixed membership and duplicate counts, unchanged output on a length mismatch",
+      "scenario": "Query mutable and frozen interval sets and maps through both batch input forms",
+      "seed": "unreviewed",
+      "target": "tests/interval_gat_join.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTERVAL_ZERO_ALLOC-001",
+      "file": "tests/interval_zero_alloc.rs",
+      "selector": "test:frozen_interval_queries_allocate_nothing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Zero allocator deltas for scalar and batch reads with positive allocation and reallocation controls",
+      "scenario": "Measure point lookups on disjoint frozen sets and maps in debug and release",
+      "seed": "unreviewed",
+      "target": "tests/interval_zero_alloc.rs",
+      "cfg": "cfg (feature = \"interval\")",
       "cost": "unreviewed"
     }
   ],

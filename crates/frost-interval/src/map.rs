@@ -196,6 +196,17 @@ pub struct FrozenIntervalMap<V: IntervalKey, T> {
     _v: PhantomData<V>,
 }
 
+impl<V: IntervalKey, T> frost_core::read::SetContains<V> for FrozenIntervalMap<V, T> {
+    fn contains(&self, query: &V) -> bool {
+        self.contains(query)
+    }
+}
+
+impl<V: IntervalKey, T> frost_core::read::BatchContains<V> for FrozenIntervalMap<V, T> {}
+
+impl<V: IntervalKey, T> frost_core::__private::sealed::SnapshotValue for FrozenIntervalMap<V, T> {}
+impl<V: IntervalKey, T> frost_core::SnapshotValue for FrozenIntervalMap<V, T> {}
+
 impl<V: IntervalKey, T: Clone> Clone for FrozenIntervalMap<V, T> {
     fn clone(&self) -> Self {
         Self::from_raw(self.raw.clone())

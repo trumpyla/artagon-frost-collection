@@ -142,10 +142,26 @@ impl<V, T> Node<V, T> {
 
 /// A mutable B+tree of nonempty, disjoint intervals. Whole-entry operations
 /// move arbitrary payloads. Range-splitting writes coalesce equal neighbors.
+///
+/// Freeze before publishing a snapshot.
+///
+/// ```compile_fail,E0277
+/// use frost_interval::IntervalMap;
+/// fn snapshot<T: frost_core::SnapshotValue>() {}
+/// snapshot::<IntervalMap<u8, u8>>();
+/// ```
 pub struct IntervalMap<V: IntervalKey, T> {
     root: Node<V, T>,
     height: u32,
 }
+
+impl<V: IntervalKey, T> frost_core::read::SetContains<V> for IntervalMap<V, T> {
+    fn contains(&self, query: &V) -> bool {
+        self.point(query).is_some()
+    }
+}
+
+impl<V: IntervalKey, T> frost_core::read::BatchContains<V> for IntervalMap<V, T> {}
 
 impl<V: IntervalKey, T> Default for IntervalMap<V, T> {
     fn default() -> Self {
