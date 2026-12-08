@@ -1503,6 +1503,296 @@
       "cost": "fast"
     },
     {
+      "id": "T-FORMAL_MODELS-059",
+      "file": "tests/formal_models/bags.rs",
+      "selector": "test:bags::bag_construction_omits_zeros_and_rejects_both_width_overflows",
+      "status": "unreviewed",
+      "tags": [
+        "bag-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Exact u128 counts and totals across 125 bounded inputs",
+      "scenario": "BAG-SUPPORT, BAG-WIDTH-OVERFLOW: Model duplicate counts, zero omission and per-key and aggregate u64 rejection, with zero-retention and unchecked-total controls",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-060",
+      "file": "tests/formal_models/bimaps.rs",
+      "selector": "test:bimaps::core_bimap_inverse_equality_and_owned_union_refine_relations",
+      "status": "unreviewed",
+      "tags": [
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "All 512 relations and 1,156 pairs of valid partial bijections over three-by-three keys",
+      "scenario": "BIMAP-CLOSED, BIMAP-PARTIAL, BIMAP-COMPAT: Run BimapEngine with a test side and compare inverse, logical equality, checked owned union and recovery to the finite relations",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-061",
+      "file": "tests/formal_models/bimaps.rs",
+      "selector": "test:bimaps::core_bimap_conflicts_report_first_witnesses_and_left_precedence",
+      "status": "unreviewed",
+      "tags": [
+        "bimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Original pair indices and distinct injected left and right causes",
+      "scenario": "BIMAP-PARTIAL, BIMAP-COMPAT: Check duplicate witness precedence and retained settings across BimapEngine construction and owned union",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-062",
+      "file": "tests/formal_models/frozen.rs",
+      "selector": "test:frozen::exact_length_rejection_preserves_non_clone_input_and_defers_drops",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Vec pointer, element order, mismatch lengths and per-element Drop counters",
+      "scenario": "REJECT-OWNERSHIP: Reject an ExactLen plan with move-only input and detect a bad path that drops one element before returning",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-063",
+      "file": "tests/formal_models/interval_trees.rs",
+      "selector": "test:interval_trees::labeled_tree_queries_and_depth_agree_with_point_models",
+      "status": "unreviewed",
+      "tags": [
+        "interval",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Point masks and per-point depth counts on a five-point carrier",
+      "scenario": "ITREE-BAG, ITREE-QUERY, ITREE-DEPTH: Model labeled duplicate spans, all four queries, empty queries and equal-depth joining with wrong containment and depth controls",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-064",
+      "file": "tests/formal_models/interval_trees.rs",
+      "selector": "test:interval_trees::tree_identity_survives_empty_freeze_thaw_and_exhaustion",
+      "status": "unreviewed",
+      "tags": [
+        "interval",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Append-only issued-ID history through 1,024 five-step traces and a u64::MAX boundary",
+      "scenario": "ITREE-BAG, ITREE-ID-PHASE: Model empty insertion, removal, freeze and thaw, reject a reset high-water mark and verify exhaustion survives an empty cycle",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-065",
+      "file": "tests/formal_models/intervals.rs",
+      "selector": "test:intervals::disjoint_cuts_are_maximal_and_preserve_boolean_denotation",
+      "status": "unreviewed",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point bit masks and maximal membership runs on five points",
+      "scenario": "IV-CANON, ISET-MINIMAL, ISET-BOOLEAN: Normalize triples of spans and compare Boolean region operations over all subsets, detecting unmerged adjacent runs",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-066",
+      "file": "tests/formal_models/intervals.rs",
+      "selector": "test:intervals::allen_partition_and_converse_match_discrete_and_dense_witnesses",
+      "status": "unreviewed",
+      "tags": [
+        "interval",
+        "allen",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Independent membership predicates over discrete spans and finite dense endpoint and gap witnesses",
+      "scenario": "ALLEN-PARTITION, ALLEN-CONVERSE: Require exactly one relation per nonempty pair, all thirteen relations and converse involution, and reject swapped Before and Meets",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-067",
+      "file": "tests/formal_models/maps.rs",
+      "selector": "test:maps::ordered_bindings_preserve_last_values_and_map_algebra",
+      "status": "unreviewed",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "Reverse search per key through every history of length up to three",
+      "scenario": "MAP-LIFT: Check sorted key order, last values and left-biased union, intersection and difference, rejecting first-wins construction",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-068",
+      "file": "tests/formal_models/relations.rs",
+      "selector": "test:relations::canonical_fibers_match_boolean_composition",
+      "status": "unreviewed",
+      "tags": [
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS"
+      ],
+      "oracle": "Boolean matrices over two-by-two keys plus an explicit diamond and missing-fiber witnesses",
+      "scenario": "MM-SUPPORT, REL-COMP: Check joins, associativity, identity and sequence fiber order, rejecting duplicate output values and retained empty images",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-069",
+      "file": "tests/formal_models/sequences.rs",
+      "selector": "test:sequences::freeze_preserves_indices_order_and_duplicates",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "All fifteen binary words of length up to three and their valid and first invalid indices",
+      "scenario": "SEQ-MONOID, FROZEN-DENOTE, FROZEN-STABLE: Exercise Retain, SnapshotValue and consuming recovery, rejecting reorder and deduplication",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FORMAL_MODELS-070",
+      "file": "tests/formal_models/stateful.rs",
+      "selector": "test:stateful::freeze_thaw_law_rejects_losing_a_key",
+      "status": "unreviewed",
+      "tags": [
+        "set-algebra",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/proof-obligations.md",
+      "kind": "model",
+      "contracts": [
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Every subset of three keys compared before, during and after Retain",
+      "scenario": "SET-BOOLEAN, FROZEN-DENOTE: Check structural denotation and reject deleting one key during the transition",
+      "seed": "none",
+      "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
       "id": "T-LIB-059",
       "file": "src/lib.rs",
       "selector": "target",

@@ -171,3 +171,75 @@ fn stored_none_is_not_a_missing_binding() {
     assert_eq!(map.get(&0), Some(&None));
     assert_eq!(map.get(&1), None);
 }
+
+type OrderedBindings = std::collections::BTreeMap<u8, u8>;
+
+#[test]
+fn ordered_bindings_preserve_last_values_and_map_algebra() {
+    let histories: Vec<Vec<_>> = (0..=3)
+        .flat_map(|len| {
+            (0u8..(1 << (2 * len))).map(move |sample| {
+                (0..len)
+                    .map(|i| {
+                        let slot = (sample >> (2 * i)) & 3;
+                        (slot / 2, slot % 2)
+                    })
+                    .collect()
+            })
+        })
+        .collect();
+    let check = |build: fn(&[(u8, u8)]) -> OrderedBindings| {
+        histories.iter().all(|left| {
+            histories.iter().all(|right| {
+                let last = |input: &[(u8, u8)], key| {
+                    input
+                        .iter()
+                        .rev()
+                        .find(|&&(k, _)| k == key)
+                        .map(|&(_, v)| v)
+                };
+                let a = build(left);
+                let b = build(right);
+                let observe =
+                    |map: &OrderedBindings| map.iter().map(|(&k, &v)| (k, v)).collect::<Vec<_>>();
+                let expected = |select: &dyn Fn(Option<u8>, Option<u8>) -> Option<u8>| {
+                    (0..2)
+                        .filter_map(|k| select(last(left, k), last(right, k)).map(|v| (k, v)))
+                        .collect::<Vec<_>>()
+                };
+
+                // The union keeps the left operand's value for a shared key.
+                let mut union = b.clone();
+                union.extend(&a);
+                let intersection = a
+                    .iter()
+                    .filter(|(k, _)| b.contains_key(*k))
+                    .map(|(&k, &v)| (k, v))
+                    .collect();
+                let difference = a
+                    .iter()
+                    .filter(|(k, _)| !b.contains_key(*k))
+                    .map(|(&k, &v)| (k, v))
+                    .collect();
+                observe(&a) == expected(&|x, _| x)
+                    && observe(&union) == expected(&Option::or)
+                    && observe(&intersection) == expected(&|x, y| y.and(x))
+                    && observe(&difference) == expected(&|x, y| y.is_none().then_some(x).flatten())
+            })
+        })
+    };
+    assert!(check(|history| {
+        let mut map = OrderedBindings::new();
+        for &(key, value) in history {
+            map.insert(key, value);
+        }
+        map
+    }));
+    assert!(!check(|history| {
+        let mut map = OrderedBindings::new();
+        for &(key, value) in history {
+            map.entry(key).or_insert(value);
+        }
+        map
+    }));
+}
