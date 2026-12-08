@@ -13,7 +13,7 @@
 #![forbid(unsafe_code)]
 
 use core::hint::black_box;
-use frost::interval::{FrozenIntervalMap, FrozenIntervalSet};
+use frost::interval::{FrozenIntervalMap, FrozenIntervalSet, FrozenIntervalTree, Interval};
 use frost::prelude::BatchContains;
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, Stats, StatsAlloc};
 use std::alloc::System;
@@ -142,7 +142,51 @@ fn verify_frozen_interval_queries() {
     });
 }
 
+fn verify_frozen_tree_queries() {
+    let tree = FrozenIntervalTree::try_from_entries(vec![
+        (Interval::closed(1_u32, 8), 1_u32),
+        (Interval::closed(3, 5), 2),
+        (Interval::closed(9, 11), 4),
+    ])
+    .unwrap();
+    let query = Interval::closed(3, 5);
+    // Payload bits identify the complete set of hits, independent of visit order.
+    assert_zero_alloc("FrozenIntervalTree::stab", || {
+        assert_eq!(
+            tree.stab(black_box(&4))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+    });
+    assert_zero_alloc("FrozenIntervalTree::overlapping", || {
+        assert_eq!(
+            tree.overlapping(black_box(&query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+    });
+    assert_zero_alloc("FrozenIntervalTree::contained_in", || {
+        assert_eq!(
+            tree.contained_in(black_box(&query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            2
+        );
+    });
+    assert_zero_alloc("FrozenIntervalTree::containing", || {
+        assert_eq!(
+            tree.containing(black_box(&query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+    });
+}
+
 fn main() {
     verify_positive_alloc_and_realloc_controls();
     verify_frozen_interval_queries();
+    verify_frozen_tree_queries();
 }

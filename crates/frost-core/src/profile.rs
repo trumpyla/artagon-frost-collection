@@ -94,7 +94,7 @@ pub trait MutableBagProfile<K>: BagProfile<K> + sealed::MutableBagProfile<K> {
 /// multimap); `FrozenSet<V>` keeps a strictly ascending set of values per key.
 #[diagnostic::on_unimplemented(
     message = "`{Self}` is not a multimap profile for keys of type `{K}`",
-    note = "interval profiles do not provide multimaps; `FrozenIntervalTree<V, T>` for overlapping interval keys is planned for phase E3 (T34) and is not available yet"
+    note = "use `frost::interval::FrozenIntervalTree<V, T>` for overlapping interval keys with multiple payloads"
 )]
 pub trait MultimapProfile<K>: sealed::MultimapProfile<K> {
     /// The frozen sequence multimap from `K` to `V` under this profile.
