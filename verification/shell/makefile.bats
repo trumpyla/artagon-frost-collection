@@ -1378,3 +1378,68 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *'ck: ck 0.8.1 (index present)'* ]]
 }
+
+@test "miri skips the 100k dense chunk-edge test in the 32-bit integer_sets selector" {
+  cat >"$frost_fixture/scripts/check-compile-fail.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'CALL <check-compile-fail>\n' >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
+  run_make miri MIRI_SURVEY_JOBS=1 MIRI_SURVEY_SHARDS=miri-survey-0-32-0
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <+nightly-2026-11-08> <miri> <test> <-p> <frost-integer> <--locked> <--no-default-features> <--features> <int-set> <--target> <i686-unknown-linux-gnu> <--test> <integer_sets> <dense_> <--> <--test-threads=1> <--skip> <mixed_counts_clip_dense_words_at_chunk_edges>'* ]]
+}
+
+@test "mutants creates its output directory before invoking cargo mutants" {
+  local mutants_cargo="$BATS_TEST_TMPDIR/cargo mutants stub"
+  cat >"$mutants_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'CALL' >>"$FROST_TEST_LOG"
+printf ' <%s>' "$@" >>"$FROST_TEST_LOG"
+printf '\n' >>"$FROST_TEST_LOG"
+if [[ $1 == "${FROST_TEST_FAIL_COMMAND:-}" ]]; then
+  exit 31
+fi
+if [[ $1 == mutants && ${2:-} != --version ]]; then
+  prev=
+  out_dir=
+  for argument in "$@"; do
+    if [[ $prev == --output ]]; then
+      out_dir=$argument
+      break
+    fi
+    prev=$argument
+  done
+  if [[ -z $out_dir || ! -d $out_dir ]]; then
+    printf 'error: output directory missing before cargo mutants: %s\n' "$out_dir" >&2
+    exit 42
+  fi
+fi
+STUB
+  chmod +x "$mutants_cargo"
+
+  FROST_TEST_FAIL_COMMAND=mutants run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$mutants_cargo" mutants
+  [ "$status" -ne 0 ]
+  [ ! -e "$frost_fixture/target/mutants" ]
+
+  : >"$FROST_TEST_LOG"
+  [ ! -e "$frost_fixture/target" ]
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$mutants_cargo" mutants
+  [ "$status" -eq 0 ]
+  [ -d "$frost_fixture/target/mutants" ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <mutants> <--version>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <mutants> <--config> <.config/mutants.toml> <--output> <target/mutants>'* ]]
+
+  : >"$FROST_TEST_LOG"
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$mutants_cargo" \
+    "MUTANTS_OUTPUT_DIR=nested area/mutants" mutants
+  [ "$status" -eq 0 ]
+  [ -d "$frost_fixture/nested area/mutants" ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <mutants> <--config> <.config/mutants.toml> <--output> <nested area/mutants>'* ]]
+}
