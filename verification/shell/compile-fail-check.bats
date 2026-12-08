@@ -1069,7 +1069,7 @@ if [[ $subcmd == rustc ]]; then
 
   msg='__private sealed BimapSideBuild BorrowedBimapSide Inline Hashed FrozenSet fallible freeze plan cannot be sent between threads safely SetProfile<LocalKey> sealed::SetProfile sealed::MutableSetProfile interval profiles do not provide bags FrozenIntervalTree SnapshotValue interval profiles do not provide bimap sides only traits defined in the current crate must be covered by another type ExtensionalDomain Interval<LocalContinuum> LowerEnd UpperEnd DensityFor Discrete CoveredDomain IntervalKey WordCodec OrderedDomain BoundedCardinality Ranked CoverSpec BoundedSpec is_cover_query bounded_domain! lower bound must be <= upper bound invalid `bounded_domain!` syntax Interval<Instant> OrderId IntKey IntWord'
   # Privacy, Roaring-isolation and snapshot-admission needles.
-  msg+=' module `sealed` is private module `kernel` is private module `tree` is private `buf` in `frost` `roaring` in `backend` RoaringBitmapAdapter cannot be published in `SnapshotStore` is not an audited `Eligible` backend sealed::SnapshotValue sealed::SnapshotBimapSide sealed::Eligible'
+  msg+=' module `sealed` is private unresolved import `frost::interval::kernel` unresolved import `frost::interval::tree` `buf` in `frost` `roaring` in `backend` RoaringBitmapAdapter cannot be published in `SnapshotStore` is not an audited `Eligible` backend sealed::SnapshotValue sealed::SnapshotBimapSide sealed::Eligible'
   for module in frost domain traits region read write plan iter prelude adapters backend adaptive mutable \
     profile family bimap concurrent integer interval; do
     msg+=" \`__private\` in \`${module}\` \`sealed\` in \`${module}\`"
