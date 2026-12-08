@@ -6,7 +6,7 @@
 //! `DomainQuery` completeness, facade privacy, and pre-shortcut `Scoped` guards
 //! with paired positive and negative sibling doctests.
 //!
-//! # Facade Privacy (`E0433` + positive sibling)
+//! # Facade Privacy (`E0433`, `E0603` + positive siblings)
 //!
 //! Positive control: public `my_frost::domain::Interval` resolves cleanly:
 //! ```
@@ -22,6 +22,32 @@
 //! Negative check: `my_frost::domain::traits::__private` is unreachable (`E0433`):
 //! ```compile_fail,E0433
 //! let _ = core::any::type_name::<my_frost::domain::traits::__private::True>();
+//! ```
+//!
+//! Negative check: `my_frost::domain::sealed` is unreachable (`E0433`):
+//! ```compile_fail,E0433
+//! let _ = core::any::type_name::<my_frost::domain::sealed::Density>();
+//! ```
+//!
+//! Negative check: the compiler-private `traits::sealed` module is private (`E0603`):
+//! ```compile_fail,E0603
+//! use my_frost::domain::traits::sealed::LowerEnd as _;
+//! ```
+//!
+//! Positive control: public `my_frost::region::FiniteSet` resolves cleanly:
+//! ```
+//! use my_frost::region::FiniteSet;
+//! let universe = FiniteSet::<bool>::all();
+//! assert!(universe.contains(&true));
+//! ```
+//!
+//! Negative check: `my_frost::region::__private` and `my_frost::region::sealed`
+//! are unreachable (`E0433`):
+//! ```compile_fail,E0433
+//! let _ = core::any::type_name::<my_frost::region::__private::True>();
+//! ```
+//! ```compile_fail,E0433
+//! let _ = core::any::type_name::<my_frost::region::sealed::Density>();
 //! ```
 //!
 //! # Topology Seals & `ExtensionalDomain` Firewall (`E0277`, `E0369` + positive siblings)
@@ -782,6 +808,9 @@ mod tests {
         // Opaque codec round-trips.
         let id = SnowflakeId(42);
         assert_eq!(SnowflakeId::decode(&id.encode()), Some(id));
+
+        // The public siblings of the facade privacy probes.
+        domain_traits_and_region_public_siblings_compile();
     }
 
     #[test]
@@ -846,11 +875,46 @@ mod tests {
         assert_eq!(left.try_is_superset(&right), Err(mismatch));
         assert_eq!(left.try_is_disjoint(&right), Err(mismatch));
     }
+
+    /// Public siblings of the `domain`, `domain::traits` and `region` privacy
+    /// probes: the sealed topology traits are public as bounds, and both
+    /// modules export the region carriers.
+    fn domain_traits_and_region_public_siblings_compile() {
+        fn lower<V, L: ::my_frost::domain::traits::LowerEnd<V>>() {}
+        fn upper<V, U: ::my_frost::domain::UpperEnd<V>>() {}
+        lower::<u8, ::my_frost::domain::Least>();
+        upper::<u8, ::my_frost::domain::Greatest>();
+
+        let through_region = ::my_frost::region::FiniteSet::<bool>::all();
+        let through_domain: FiniteSet<bool> = FiniteSet::all();
+        assert!(through_region.contains(&true));
+        assert!(through_region == through_domain);
+    }
 }
 
 #[cfg(frost_compile_fail_probe = "e0433_private_path")]
 pub fn __probe_e0433_private_path() {
     let _ = ::core::any::type_name::<my_frost::domain::__private::True>(); //^ TARGET(e0433_private_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0433_sealed_path")]
+pub fn __probe_e0433_sealed_path() {
+    let _ = ::core::any::type_name::<my_frost::domain::sealed::Density>(); //^ TARGET(e0433_sealed_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0603_traits_sealed_path")]
+pub fn __probe_e0603_traits_sealed_path() {
+    use my_frost::domain::traits::sealed::LowerEnd as _; //^ TARGET(e0603_traits_sealed_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0433_region_private_path")]
+pub fn __probe_e0433_region_private_path() {
+    let _ = ::core::any::type_name::<my_frost::region::__private::True>(); //^ TARGET(e0433_region_private_path)
+}
+
+#[cfg(frost_compile_fail_probe = "e0433_region_sealed_path")]
+pub fn __probe_e0433_region_sealed_path() {
+    let _ = ::core::any::type_name::<my_frost::region::sealed::Density>(); //^ TARGET(e0433_region_sealed_path)
 }
 
 #[cfg(frost_compile_fail_probe = "e0277_continuum_is_subset")]

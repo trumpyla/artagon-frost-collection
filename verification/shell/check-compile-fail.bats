@@ -142,9 +142,13 @@ if [[ $subcmd == tree ]]; then
   printf 'frost-collections v0.4.0\n'
   printf 'frost-core v0.4.0\n'
   printf 'frost-domain v0.4.0\n'
-  case "$feat_val" in
-    int-set) printf 'frost-integer v0.4.0\n' ;;
-    interval) printf 'frost-interval v0.4.0\n' ;;
+  case "${target}:${feat_val:-default}" in
+    frost_profile_downstream:int-set | frost_int_downstream:default) printf 'frost-integer v0.4.0\n' ;;
+    frost_profile_downstream:interval) printf 'frost-interval v0.4.0\n' ;;
+    frost_int_downstream:roaring-0_12)
+      printf 'frost-integer v0.4.0\n'
+      printf 'frost-adapters v0.4.0\n'
+      ;;
   esac
   exit 0
 fi
@@ -236,9 +240,29 @@ if [[ $subcmd == rustc ]]; then
   done <"$STUB_LINE_MAP"
 
   case "${target}:${probe}" in
-    frost_domain_downstream:e0433_private_path | frost_domain_downstream:e0433_traits_private_path)
+    frost_domain_downstream:e0433_private_path)
       code_json='{"code":"E0433"}'
-      msg='module `__private` is private'
+      msg='cannot find `__private` in `domain`'
+      ;;
+    frost_domain_downstream:e0433_traits_private_path)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `__private` in `traits`'
+      ;;
+    frost_domain_downstream:e0433_sealed_path)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `sealed` in `domain`'
+      ;;
+    frost_domain_downstream:e0603_traits_sealed_path)
+      code_json='{"code":"E0603"}'
+      msg='module `sealed` is private'
+      ;;
+    frost_domain_downstream:e0433_region_private_path)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `__private` in `region`'
+      ;;
+    frost_domain_downstream:e0433_region_sealed_path)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `sealed` in `region`'
       ;;
     frost_domain_downstream:e0277_local_continuum_extensional | frost_domain_downstream:e0277_continuum_is_subset | frost_domain_downstream:e0277_std_system_time_is_subset | frost_domain_downstream:decoy_wrong_span_e0277)
       code_json='{"code":"E0277"}'
@@ -332,6 +356,14 @@ if [[ $subcmd == rustc ]]; then
       code_json='{"code":"E0277"}'
       msg='the trait bound `IntWord` is not satisfied'
       ;;
+    frost_int_downstream:e0433_backend_roaring_without_feature)
+      code_json='{"code":"E0433"}'
+      msg='cannot find `roaring` in `backend`'
+      ;;
+    frost_int_downstream:e0432_roaring_adapter_without_feature)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::adapters::RoaringBitmapAdapter`'
+      ;;
     frost_profile_downstream:e0277_encoded_*_not_send)
       code_json='{"code":"E0277"}'
       msg='cannot be sent between threads safely'
@@ -353,13 +385,65 @@ if [[ $subcmd == rustc ]]; then
       code_json='{"code":"E0277"}'
       msg='sealed::MutableSetProfile is not implemented'
       ;;
-    frost_profile_downstream:e0433_*_private)
+    frost_profile_downstream:e0433_*_private | frost_profile_downstream:e0433_*_sealed)
+      # `e0433_<module>_<segment>`; the root probes name the facade crate.
       code_json='{"code":"E0433"}'
-      msg='cannot find `__private`'
+      module=${probe#e0433_}
+      module=${module%_*}
+      segment=${probe##*_}
+      if [[ $module == root ]]; then
+        module=frost
+      fi
+      if [[ $segment == private ]]; then
+        segment=__private
+      fi
+      msg="cannot find \`${segment}\` in \`${module}\`"
       ;;
-    frost_profile_downstream:e0433_*_sealed)
+    frost_profile_downstream:e0433_buf_facade_path)
       code_json='{"code":"E0433"}'
-      msg='cannot find `sealed`'
+      msg='cannot find `buf` in `frost`'
+      ;;
+    frost_profile_downstream:e0433_*_crate_unlinked)
+      code_json='{"code":"E0433"}'
+      crate=${probe#e0433_}
+      crate=${crate%_crate_unlinked}
+      msg="cannot find module or crate \`frost_${crate}\` in this scope"
+      ;;
+    frost_profile_downstream:e0603_adapters_serde_sealed | frost_profile_downstream:e0603_interval_*_sealed)
+      code_json='{"code":"E0603"}'
+      msg='module `sealed` is private'
+      ;;
+    frost_profile_downstream:e0603_interval_kernel)
+      code_json='{"code":"E0603"}'
+      msg='module `kernel` is private'
+      ;;
+    frost_profile_downstream:e0603_interval_tree)
+      code_json='{"code":"E0603"}'
+      msg='module `tree` is private'
+      ;;
+    frost_profile_downstream:e0277_mutable_interval_tree_snapshot)
+      code_json='{"code":"E0277"}'
+      msg='the trait bound `IntervalTree<u32, u8>: SnapshotValue` is not satisfied'
+      ;;
+    frost_profile_downstream:e0277_snapshot_store_frozen_dashmap)
+      code_json='{"code":"E0277"}'
+      msg='`DashMap<u32, u8>` is not an audited `Eligible` backend for `Frozen<B>`'
+      ;;
+    frost_profile_downstream:e0277_snapshot_store_*)
+      code_json='{"code":"E0277"}'
+      msg='`F` cannot be published in `SnapshotStore`'
+      ;;
+    frost_profile_downstream:e0277_forge_snapshot_value | frost_profile_downstream:e0277_forge_concurrent_snapshot_value)
+      code_json='{"code":"E0277"}'
+      msg='the trait bound `LocalSnapshot: frost_core::__private::sealed::SnapshotValue` is not satisfied'
+      ;;
+    frost_profile_downstream:e0277_forge_snapshot_bimap_side)
+      code_json='{"code":"E0277"}'
+      msg='the trait bound `LocalSnapshot: frost_core::__private::sealed::SnapshotBimapSide` is not satisfied'
+      ;;
+    frost_profile_downstream:e0277_forge_eligible)
+      code_json='{"code":"E0277"}'
+      msg='the trait bound `LocalSnapshot: frost_core::__private::sealed::Eligible` is not satisfied'
       ;;
     frost_profile_downstream:e0603_bimap_side_build)
       code_json='{"code":"E0603"}'
@@ -750,6 +834,27 @@ DEP
   [ -z "$stdout_text" ]
   [[ "$stderr_text" == *'negative probe e0433_traits_private_path'*'unexpectedly compiled'* ]]
   [[ "$stderr_text" == *'sentinel: stopped on e0433_traits_private_path'* ]]
+  assert_no_compile_fail_tmpdirs "$tmp_dir"
+}
+
+@test "strict cargo stub grades the complete production schedule with one probe-specific diagnostic for each probe" {
+  local stub_cargo="$frost_ccf_fixture/stub full schedule"
+  local line_map="$frost_ccf_fixture/line_map.tsv"
+  local tmp_dir="$BATS_TEST_TMPDIR/tmp"
+  local repo_root="$BATS_TEST_DIRNAME/../.."
+  mkdir -p "$tmp_dir"
+  build_stub_line_map "$repo_root" "$line_map"
+  write_stub_cargo "$stub_cargo"
+
+  # The stub table has one diagnostic text for each scheduled probe, and the
+  # privacy texts name one module each. A probe without a table entry stops the
+  # stub with exit 97, and a needle that its own text does not hold fails
+  # grading, so this run keeps the table and the schedule synchronized.
+  run_capture env TMPDIR="$tmp_dir" CARGO="$stub_cargo" STUB_LINE_MAP="$line_map" \
+    "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 0 ]
+  [ -z "$stderr_text" ]
+  [ "$stdout_text" = 'Verified 180 structured compile-fail probe runs across 134 probes (15 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 4 isolated dep-graph checks).' ]
   assert_no_compile_fail_tmpdirs "$tmp_dir"
 }
 
