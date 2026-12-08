@@ -822,6 +822,8 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
 	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
@@ -892,6 +894,10 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features int-set --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features interval --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked

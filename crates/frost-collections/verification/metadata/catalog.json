@@ -161,6 +161,11 @@
       "path": "tests/profile_gat_join.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "verification/profile-downstream/src/lib.rs",
+      "kind": "lib",
+      "features": []
     }
   ],
   "cases": [
@@ -912,10 +917,123 @@
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-074",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::alloc_profile_siblings_and_covariance_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::alloc profile siblings and covariance compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"alloc\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-075",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::core_facade_public_siblings_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::core facade public siblings compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-076",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::isolated_int_set_works_with_or_without_facade_alloc",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integer",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::isolated int set works with or without facade alloc",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-077",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::isolated_interval_works_with_or_without_facade_alloc",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "interval",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::isolated interval works with or without facade alloc",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"interval\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-078",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::std_hashed_and_concurrent_public_siblings_compile",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::std hashed and concurrent public siblings compile",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"std\")",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [
     "verification/domain-downstream/Cargo.toml",
-    "verification/int-key-downstream/Cargo.toml"
+    "verification/int-key-downstream/Cargo.toml",
+    "verification/profile-downstream/Cargo.toml"
   ]
 }
