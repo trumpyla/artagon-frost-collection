@@ -1515,47 +1515,67 @@ fn verify_lpm_queries() {
     });
 }
 
-// Expose this single-process allocator harness as one test for libtest runners.
-fn selected_for_execution() -> bool {
-    const NAME: &str = "zero_alloc_queries";
-    let mut args = std::env::args().skip(1);
-    let mut filters = Vec::new();
-    let mut skips = Vec::new();
-    let mut exact = false;
+/// Minimal libtest-compatible CLI handling for `harness = false` test binaries
+/// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`) and
+/// `cargo test` (no arguments) both run cleanly without spawning libtest
+/// threads under `#[global_allocator]`.
+fn should_run(test_name: &str) -> bool {
     let mut list = false;
     let mut ignored = false;
+    let mut exact = false;
+    let mut after_double_dash = false;
+    let mut filters: Vec<String> = Vec::new();
+    let mut skips: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+
     while let Some(arg) = args.next() {
+        if after_double_dash {
+            filters.push(arg);
+            continue;
+        }
+        if let Some(skip) = arg.strip_prefix("--skip=") {
+            skips.push(skip.to_owned());
+            continue;
+        }
         match arg.as_str() {
+            "--" => after_double_dash = true,
             "--list" => list = true,
             "--ignored" => ignored = true,
             "--exact" => exact = true,
-            "--skip" => skips.push(args.next().expect("--skip requires a filter")),
-            "--format" | "--test-threads" | "--color" | "--logfile" => {
-                args.next();
+            "--skip" => {
+                if let Some(skip) = args.next() {
+                    skips.push(skip);
+                }
             }
-            _ if arg.starts_with("--skip=") => skips.push(arg[7..].to_string()),
-            _ if !arg.starts_with('-') => filters.push(arg),
-            _ => {}
+            "--format" | "--color" | "--test-threads" | "--logfile" => {
+                let _ = args.next();
+            }
+            flag if flag.starts_with('-') => {}
+            _ => filters.push(arg),
         }
     }
-    let matches = |s: &String| {
+
+    let matches_pattern = |pattern: &str| {
         if exact {
-            NAME == s
+            pattern == test_name
         } else {
-            NAME.contains(s.as_str())
+            test_name.contains(pattern)
         }
     };
-    let selected = !ignored
-        && (filters.is_empty() || filters.iter().any(matches))
-        && !skips.iter().any(matches);
-    if list && selected {
-        println!("{NAME}: test");
+    let selected = !skips.iter().any(|skip| matches_pattern(skip))
+        && (filters.is_empty() || filters.iter().any(|filter| matches_pattern(filter)));
+
+    if list {
+        if !ignored && selected {
+            println!("{test_name}: test");
+        }
+        return false;
     }
-    selected && !list
+    !ignored && selected
 }
 
 fn main() {
-    if !selected_for_execution() {
+    if !should_run("zero_alloc_queries") {
         return;
     }
     #[cfg(feature = "prefix")]

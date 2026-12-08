@@ -417,7 +417,69 @@ fn verify_freeze_with_intervals_plan() {
     assert_eq!(from_owned.count(), 2);
 }
 
+/// Minimal libtest-compatible CLI handling for `harness = false` test binaries
+/// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`) and
+/// `cargo test` (no arguments) both run cleanly without spawning libtest
+/// threads under `#[global_allocator]`.
+fn should_run(test_name: &str) -> bool {
+    let mut list = false;
+    let mut ignored = false;
+    let mut exact = false;
+    let mut after_double_dash = false;
+    let mut filters: Vec<String> = Vec::new();
+    let mut skips: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+
+    while let Some(arg) = args.next() {
+        if after_double_dash {
+            filters.push(arg);
+            continue;
+        }
+        if let Some(skip) = arg.strip_prefix("--skip=") {
+            skips.push(skip.to_owned());
+            continue;
+        }
+        match arg.as_str() {
+            "--" => after_double_dash = true,
+            "--list" => list = true,
+            "--ignored" => ignored = true,
+            "--exact" => exact = true,
+            "--skip" => {
+                if let Some(skip) = args.next() {
+                    skips.push(skip);
+                }
+            }
+            "--format" | "--color" | "--test-threads" | "--logfile" => {
+                let _ = args.next();
+            }
+            flag if flag.starts_with('-') => {}
+            _ => filters.push(arg),
+        }
+    }
+
+    let matches_pattern = |pattern: &str| {
+        if exact {
+            pattern == test_name
+        } else {
+            test_name.contains(pattern)
+        }
+    };
+    let selected = !skips.iter().any(|skip| matches_pattern(skip))
+        && (filters.is_empty() || filters.iter().any(|filter| matches_pattern(filter)));
+
+    if list {
+        if !ignored && selected {
+            println!("{test_name}: test");
+        }
+        return false;
+    }
+    !ignored && selected
+}
+
 fn main() {
+    if !should_run("int_bridge") {
+        return;
+    }
     verify_zero_alloc_u64_all_rejection_and_positive_alloc_controls();
     verify_char_surrogate_gap_round_trip();
     verify_sparse_domains_and_sparse_u64();

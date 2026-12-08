@@ -66,8 +66,11 @@ immediately rather than reporting a skipped or fabricated pass. Full
 anchored at `6ab0918dbbf655894d8d3176b81091bd28899c5f`; the scheduled
 `nightly-mutation` job in
 [`.github/workflows/verification.yml`](../../.github/workflows/verification.yml)
-covers only the three priority files `buf.rs`, `publication.rs`, and
-`set_ops.rs` rather than the full `.config/mutants.toml` scope).
+covers the five priority and `frost-m8d` files `crates/frost-buf/src/buf.rs`,
+`crates/frost-concurrent/src/concurrent/publication.rs`,
+`crates/frost-core/src/set_ops.rs`, `crates/frost-core/src/plan.rs`, and
+`crates/frost-integer/src/integer/policy.rs`, and does not replace full
+workspace `make mutants` over the complete `.config/mutants.toml` scope).
 
 For **`frost-m8d`**, all `8/8` standalone mutant-kill controls landed in commit
 `44732d65` across [`crates/frost-core/tests/plan_mutants.rs`](../../crates/frost-core/tests/plan_mutants.rs)
@@ -75,5 +78,7 @@ For **`frost-m8d`**, all `8/8` standalone mutant-kill controls landed in commit
 [`crates/frost-integer/tests/policy_mutants.rs`](../../crates/frost-integer/tests/policy_mutants.rs)
 (`3/3` tests, curated under `C-INT-SET-POLICY-LIMITS`) and were verified killed
 via standalone `rustc` mutation controls during Phase `E3`. Confirmation under
-`cargo-mutants 25.3.1` remains pending CI `nightly-mutation` / full `make mutants`
-execution because `cargo-mutants 25.3.1` is absent on the local host.
+`cargo-mutants 25.3.1` remains pending the CI `nightly-mutation` run (which
+mutates `crates/frost-core/src/plan.rs` and
+`crates/frost-integer/src/integer/policy.rs`) or a full `make mutants` run,
+because `cargo-mutants 25.3.1` is absent on the local host.

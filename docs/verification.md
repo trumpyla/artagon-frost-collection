@@ -609,11 +609,14 @@ confirmed killed with standalone `rustc` mutation controls. That is not a
 `cargo-mutants 25.3.1` is not installed on the validation host, so
 `make mutants` was not run and no mutation score is claimed. The scheduled
 `nightly-mutation` job in
-[`verification.yml`](../.github/workflows/verification.yml) mutates three
-other files (`buf.rs`, `publication.rs`, and `set_ops.rs`); as configured it
-does not mutate `plan.rs` or `policy.rs`. `frost-m8d` stays open until a
-`cargo mutants` run that includes those two files reports the eight mutants
-caught.
+[`verification.yml`](../.github/workflows/verification.yml) mutates five files
+(`crates/frost-buf/src/buf.rs`,
+`crates/frost-concurrent/src/concurrent/publication.rs`,
+`crates/frost-core/src/set_ops.rs`, `crates/frost-core/src/plan.rs`, and
+`crates/frost-integer/src/integer/policy.rs`); it covers the two `frost-m8d`
+files without replacing full workspace `make mutants`. `frost-m8d` stays open
+until a CI `nightly-mutation` or full `make mutants` run reports the eight
+mutants caught.
 
 ### Tool availability and fail-closed recipes
 

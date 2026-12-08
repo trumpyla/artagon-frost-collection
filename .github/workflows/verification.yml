@@ -112,6 +112,7 @@ jobs:
         run: |
           make fuzz-smoke FUZZ_TARGET=ordered_set_algebra FUZZ_RUNS=256 FUZZ_MAX_TIME=20
           make fuzz-smoke FUZZ_TARGET=integer_set_algebra FUZZ_RUNS=256 FUZZ_MAX_TIME=20
+          make fuzz-smoke FUZZ_TARGET=encoded_ranked_families FUZZ_RUNS=256 FUZZ_MAX_TIME=20
       - name: Deep property-test and finite-model exploration
         run: |
           PROPTEST_CASES=1024 make test
@@ -125,9 +126,10 @@ jobs:
           path: target/coverage/branch-summary.json
           if-no-files-found: warn
 
-  # Tier 2 (Nightly / Scheduled Gate): Focused 3-file mutation suite over
-  # priority algorithmic modules. This nightly subset does not replace full
-  # `make mutants` coverage over the complete `.config/mutants.toml` scope.
+  # Tier 2 (Nightly / Scheduled Gate): Focused 5-file mutation suite over
+  # priority algorithmic modules and frost-m8d targets. This nightly subset
+  # does not replace full `make mutants` coverage over the complete
+  # `.config/mutants.toml` scope.
   nightly-mutation:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release'))
     runs-on: ubuntu-latest
@@ -142,10 +144,13 @@ jobs:
         run: cargo install cargo-mutants --locked --version 25.3.1
       - name: Run mutation suite over priority algorithmic modules
         run: |
+          mkdir -p target/mutants
           cargo mutants --config .config/mutants.toml \
             --file crates/frost-buf/src/buf.rs \
             --file crates/frost-concurrent/src/concurrent/publication.rs \
             --file crates/frost-core/src/set_ops.rs \
+            --file crates/frost-core/src/plan.rs \
+            --file crates/frost-integer/src/integer/policy.rs \
             --output target/mutants
       - name: Upload cargo-mutants results
         if: always()
