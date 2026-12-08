@@ -5,13 +5,20 @@ Changes to this package. Repository-wide entries live in the
 
 ## Unreleased
 
-- Activated Tier 2 package `frost-mphf` under `ADR-0020` (`T51`, Phase `E5`):
-  `#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, `publish.workspace = true`,
-  `exclude = ["verification/**", "fuzz/**"]`, `frost-core` (`alloc`) as sole
-  normal workspace dependency with zero external dependencies, framework feature
-  forwarding (`std`, `serde-1`, `rayon-1`, `arbitrary-1`, `borsh-1`,
-  `schemars-1`), the frozen-only `Mphf` profile marker scaffold, and baseline
-  verification catalog (`verification/metadata/catalog.json`).
-- `T54` runtime exact MPHF engines (`FrozenMphfSet`, `FrozenMphfMap`,
-  `MphfBimapSide`) follow in Wave `E5.2`; keyless `FrozenStaticFunc` follows in
-  Phase `E6` (`T62`).
+- Implemented `T54` (`G8-mphf`) runtime-constructed minimal perfect hash index
+  and exact frozen collections (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`,
+  `frost-core` sole normal dependency):
+  - Pure-`core` two-level skewed pilot-seed `MphfIndex` (`SipHash-1-3-128`,
+    compact `u8` pilots, sorted `u32` overflow, excess-slot remap) meeting
+    normative `<= 3.8 bits/key` (`n = 100_000`) and `<= 4.5 bits/key`
+    (`n = 1_000`) space bounds, factored for `E6` (`T62`) `FrozenStaticFunc`.
+  - Deterministic `MphfPolicy`, `MphfError`, `FrozenMphfSet<K>`,
+    `FrozenMphfMap<K, V>`, `MphfBimapSide<K>`, `MphfPlan`, and frozen-only
+    Option A profile `Mphf` (`SetProfile`, GAT `MapProfile`,
+    `BimapSideProfile`, `SnapshotValue`, `SnapshotBimapSide`, zero-copy
+    `keys_set()`, non-`Clone` `Rejected` zero-drop recovery, and `E0277`
+    compile-fail firewalls on `Mutable*Profile`).
+  - Added conformance suite (`tests/mphf_conformance.rs`), `exotic_mphf`
+    benchmark (`benches/exotic_mphf.rs`), curated `C-MPHF-EXACT` catalog
+    (`verification/metadata/catalog.json`), and verified `bench-inventory.json`.
+- Activated Tier 2 package `frost-mphf` under `ADR-0020` (`T51`, Phase `E5`).

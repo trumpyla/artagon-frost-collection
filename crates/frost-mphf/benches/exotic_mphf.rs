@@ -1,0 +1,326 @@
+//! Benchmark suite for runtime-constructed [`FrozenMphfSet`] and
+//! [`FrozenMphfMap`] minimal perfect hash collections (`T54`).
+//!
+//! Compares Frost MPHF collections against native `std::collections::HashSet`
+//! and `std::collections::HashMap` controls across:
+//! - Sizes `N in {0, 64, 1_024, 16_384, 262_144}` (`0%` hit only at `N = 0`,
+//!   rejecting positive requested hit rates in preflight)
+//! - Exact hit rates `0%`, `10%`, `50%`, `90%`, `100%`
+//! - Payloads `()` (`zst`), `u32` (`4b`), `Payload64B` (`64b`)
+//! - Operations: `contains`, `get`, `get_batch`, `build`, and gated `.cold_get`
+//!   (`FROST_BENCH_LLC_BYTES >= 65_536`).
+//!
+//! Every candidate and control is checked against exact expected digests
+//! outside timed loops.
+#![forbid(unsafe_code)]
+
+use frost_core::read::BatchValueRef;
+use frost_mphf::{FrozenMphfMap, FrozenMphfSet};
+use frost_test_support::bench as support;
+use frost_test_support::bench_workloads::{
+    BenchFilter, BenchPayload, BenchWorkloadError, ColdCacheGate, ColdEvictor, Payload64B,
+    try_build_query_batch,
+};
+use frost_test_support::exotic_workloads::random_u64_keys;
+use std::collections::{HashMap, HashSet};
+use std::hint::black_box;
+
+const SEED_BASE: u64 = 0x4d50_4846_4245_4e43;
+const BATCH_LEN: usize = 1_000;
+const SIZES: [usize; 5] = [0, 64, 1_024, 16_384, 262_144];
+const PAYLOAD_SIZES: [usize; 4] = [0, 1_024, 16_384, 262_144];
+const COLD_SIZES: [usize; 3] = [1_024, 16_384, 262_144];
+const ALL_HITS: [usize; 5] = [0, 10, 50, 90, 100];
+const ZERO_HITS: [usize; 1] = [0];
+
+struct BenchCtx {
+    filter: BenchFilter,
+    cold_gate: ColdCacheGate,
+    evictor: Option<ColdEvictor>,
+}
+
+impl BenchCtx {
+    fn from_env() -> Self {
+        let filter = BenchFilter::from_env();
+        let cold_gate = ColdCacheGate::from_env("exotic_mphf", &filter);
+        let evictor = match cold_gate {
+            ColdCacheGate::Admitted { llc_bytes } => Some(ColdEvictor::new(llc_bytes)),
+            ColdCacheGate::ListOnly | ColdCacheGate::SkippedWarm => None,
+        };
+        Self {
+            filter,
+            cold_gate,
+            evictor,
+        }
+    }
+
+    fn run_op(&self, name: &str, expected: u64, kernel: impl FnMut() -> u64) {
+        if self.filter.matches(name) {
+            support::measure(name, expected, kernel);
+        }
+    }
+
+    fn run_setup<T>(
+        &self,
+        name: &str,
+        expected: u64,
+        setup: impl FnMut() -> T,
+        kernel: impl FnMut(&mut T) -> u64,
+    ) {
+        if self.filter.matches(name) {
+            support::measure_with_setup(name, expected, setup, kernel);
+        }
+    }
+
+    fn run_cold(&mut self, name: &str, expected: u64, mut kernel: impl FnMut() -> u64) {
+        if !self.filter.matches(name) {
+            return;
+        }
+        match self.cold_gate {
+            ColdCacheGate::ListOnly => {
+                assert_eq!(kernel(), expected, "cold benchmark answer: {name}");
+                let _ = support::list_case(name, "destructive-with-setup");
+            }
+            ColdCacheGate::SkippedWarm => {}
+            ColdCacheGate::Admitted { .. } => {
+                let evictor = self
+                    .evictor
+                    .as_mut()
+                    .expect("admitted cold gate owns an evictor");
+                support::measure_with_setup(name, expected, || evictor.evict(), |_digest| kernel());
+            }
+        }
+    }
+}
+
+fn bench_set_size(ctx: &mut BenchCtx, n: usize) {
+    let seed = SEED_BASE ^ u64::try_from(n).expect("n fits u64");
+    let corpus = random_u64_keys(n, 0, seed);
+    let sorted = &corpus.sorted_keys;
+
+    // Preflight invariant: positive hit rates MUST be rejected on N = 0.
+    if n == 0 {
+        assert_eq!(
+            try_build_query_batch(seed ^ 1, sorted, BATCH_LEN, 10),
+            Err(BenchWorkloadError::PositiveHitRateOnEmptySet { hit_pct: 10 })
+        );
+    }
+
+    let std_set: HashSet<u64> = corpus.keys.iter().copied().collect();
+    let mphf_set =
+        FrozenMphfSet::try_from_unique(corpus.keys.clone()).expect("build FrozenMphfSet");
+    assert_eq!(mphf_set.len(), std_set.len());
+
+    let hits: &[usize] = if n == 0 { &ZERO_HITS } else { &ALL_HITS };
+    for &hit_pct in hits {
+        let batch = try_build_query_batch(
+            seed ^ u64::try_from(hit_pct).expect("hit fits u64"),
+            sorted,
+            BATCH_LEN,
+            hit_pct,
+        )
+        .expect("valid query batch");
+        let expected = u64::try_from(batch.expected_hits).expect("hits fit u64");
+
+        // Exact answer verification outside timed loops.
+        let std_hits: u64 = batch.queries.iter().filter(|k| std_set.contains(k)).count() as u64;
+        let mphf_hits: u64 = batch
+            .queries
+            .iter()
+            .filter(|k| mphf_set.contains(k))
+            .count() as u64;
+        assert_eq!(std_hits, expected);
+        assert_eq!(mphf_hits, expected);
+
+        let ctrl_name = format!("mphf.random_u64.n{n}.hit_{hit_pct}.std_hash_set.contains");
+        ctx.run_op(&ctrl_name, expected, || {
+            let mut acc = 0_u64;
+            for &q in black_box(&batch.queries) {
+                acc += u64::from(black_box(&std_set).contains(&q));
+            }
+            acc
+        });
+
+        let cand_name = format!("mphf.random_u64.n{n}.hit_{hit_pct}.mphf_set.contains");
+        ctx.run_op(&cand_name, expected, || {
+            let mut acc = 0_u64;
+            for &q in black_box(&batch.queries) {
+                acc += u64::from(black_box(&mphf_set).contains(&q));
+            }
+            acc
+        });
+    }
+
+    // Build benchmark (amortized setup clones plain Vec<u64> outside timed region).
+    let expected_len = u64::try_from(n).expect("n fits u64");
+    let ctrl_build = format!("mphf.random_u64.n{n}.std_hash_set.build");
+    ctx.run_setup(
+        &ctrl_build,
+        expected_len,
+        || corpus.keys.clone(),
+        |keys| {
+            let set: HashSet<u64> = keys.iter().copied().collect();
+            black_box(set).len() as u64
+        },
+    );
+
+    let cand_build = format!("mphf.random_u64.n{n}.mphf_set.build");
+    ctx.run_setup(
+        &cand_build,
+        expected_len,
+        || corpus.keys.clone(),
+        |keys| {
+            let owned = core::mem::take(keys);
+            let set = FrozenMphfSet::try_from_unique(owned).expect("build set");
+            black_box(set).len() as u64
+        },
+    );
+}
+
+fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
+    let payload_label = V::TAG;
+    let seed = SEED_BASE ^ 0x2222_0000 ^ u64::try_from(n).expect("n fits u64");
+    let corpus = random_u64_keys(n, 0, seed);
+    let sorted = &corpus.sorted_keys;
+
+    let entries: Vec<(u64, V)> = corpus
+        .keys
+        .iter()
+        .enumerate()
+        .map(|(i, &k)| (k, V::from_rank(i)))
+        .collect();
+    let std_map: HashMap<u64, V> = entries.iter().cloned().collect();
+    let mphf_map = FrozenMphfMap::try_from_unique_entries(entries).expect("build FrozenMphfMap");
+
+    let hits: &[usize] = if n == 0 { &ZERO_HITS } else { &ALL_HITS };
+    for &hit_pct in hits {
+        let batch = try_build_query_batch(
+            seed ^ 0x3333 ^ u64::try_from(hit_pct).expect("hit fits u64"),
+            sorted,
+            BATCH_LEN,
+            hit_pct,
+        )
+        .expect("valid map query batch");
+
+        let expected: u64 = batch
+            .queries
+            .iter()
+            .filter_map(|q| std_map.get(q))
+            .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
+        let check: u64 = batch
+            .queries
+            .iter()
+            .filter_map(|q| mphf_map.get(q))
+            .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
+        assert_eq!(check, expected);
+
+        let ctrl_get =
+            format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.std_hash_map.get");
+        ctx.run_op(&ctrl_get, expected, || {
+            let mut acc = 0_u64;
+            for &q in black_box(&batch.queries) {
+                if let Some(v) = black_box(&std_map).get(&q) {
+                    acc = acc.wrapping_add(v.checksum());
+                }
+            }
+            acc
+        });
+
+        let cand_get = format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.mphf_map.get");
+        ctx.run_op(&cand_get, expected, || {
+            let mut acc = 0_u64;
+            for &q in black_box(&batch.queries) {
+                if let Some(v) = black_box(&mphf_map).get(&q) {
+                    acc = acc.wrapping_add(v.checksum());
+                }
+            }
+            acc
+        });
+
+        if hit_pct == 50 || n == 0 {
+            let mut out: Vec<Option<&V>> = vec![None; batch.queries.len()];
+            mphf_map.get_batch(&batch.queries, &mut out);
+            let batch_check: u64 = out
+                .iter()
+                .filter_map(|opt| *opt)
+                .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
+            assert_eq!(batch_check, expected);
+
+            let cand_batch =
+                format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.mphf_map.get_batch");
+            ctx.run_op(&cand_batch, expected, || {
+                let mut slots: Vec<Option<&V>> = vec![None; batch.queries.len()];
+                black_box(&mphf_map).get_batch(black_box(&batch.queries), &mut slots);
+                slots
+                    .iter()
+                    .filter_map(|opt| *opt)
+                    .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()))
+            });
+        }
+
+        if COLD_SIZES.contains(&n) && payload_label == "4b" && (hit_pct == 0 || hit_pct == 50) {
+            bench_map_cold(
+                ctx,
+                n,
+                payload_label,
+                hit_pct,
+                expected,
+                &batch.queries,
+                &std_map,
+                &mphf_map,
+            );
+        }
+    }
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "cold benchmark helper receives explicit dataset dimensions and maps"
+)]
+fn bench_map_cold<V: BenchPayload>(
+    ctx: &mut BenchCtx,
+    n: usize,
+    payload_label: &str,
+    hit_pct: usize,
+    expected: u64,
+    queries: &[u64],
+    std_map: &HashMap<u64, V>,
+    mphf_map: &FrozenMphfMap<u64, V>,
+) {
+    let ctrl_cold =
+        format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.std_hash_map.cold_get");
+    ctx.run_cold(&ctrl_cold, expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(queries) {
+            if let Some(v) = black_box(std_map).get(&q) {
+                acc = acc.wrapping_add(v.checksum());
+            }
+        }
+        acc
+    });
+
+    let cand_cold = format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.mphf_map.cold_get");
+    ctx.run_cold(&cand_cold, expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(queries) {
+            if let Some(v) = black_box(mphf_map).get(&q) {
+                acc = acc.wrapping_add(v.checksum());
+            }
+        }
+        acc
+    });
+}
+
+fn main() {
+    let mut ctx = BenchCtx::from_env();
+
+    for &n in &SIZES {
+        bench_set_size(&mut ctx, n);
+    }
+
+    for &n in &PAYLOAD_SIZES {
+        bench_map_payload::<()>(&mut ctx, n);
+        bench_map_payload::<u32>(&mut ctx, n);
+        bench_map_payload::<Payload64B>(&mut ctx, n);
+    }
+}

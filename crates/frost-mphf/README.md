@@ -2,7 +2,7 @@
 
 `frost-mphf` is an internal Tier 2 `#![no_std]` + `alloc` crate activated under
 [ADR-0020](../../docs/design/adr/0020-exotic-frozen-structures-activation.md)
-(`Layout F1a`, Phase `E5`) for runtime-constructed minimal perfect hash
+(`Layout F1a`, Phase `E5`) providing runtime-constructed minimal perfect hash
 functions and exact frozen collections.
 
 The package enforces `#![forbid(unsafe_code)]`, inherits `publish = false` from
@@ -14,16 +14,27 @@ This package is internal: depend on
 [`frost-collections`](../frost-collections/README.md) rather than on
 `frost-mphf` directly.
 
-## Phased delivery
+## Implemented (`T51`, `T54`)
 
-- **Wave `E5.1` (`T51`):** Package scaffold, manifest and feature forwarding,
-  baseline verification catalog, and the frozen-only `Mphf` profile marker.
-- **Wave `E5.2` (`T54`):** Pure-`core` two-level pilot-seed `MphfIndex`,
-  deterministic `MphfPolicy`, exact stored-key verified `FrozenMphfSet`,
-  `FrozenMphfMap`, and `MphfBimapSide` with zero false positives, zero-copy
-  `keys_set()`, and non-`Clone` `Rejected` recovery.
-- **Phase `E6` (`T62`):** Keyless `FrozenStaticFunc<K, V>`, isolated via
-  `StaticFunction` and statically separated from exact map/set traits.
+- **`MphfIndex`:** Pure-`core` two-level skewed pilot-seed minimal perfect
+  hash index (`SipHash-1-3-128`, `u8` pilots with sorted `u32` overflow and
+  excess-slot remapping) meeting the normative index space bounds
+  (`<= 3.8 bits/key` at `n = 100_000`, `<= 4.5 bits/key` at `n = 1_000`) and
+  factored for direct reuse by Phase `E6` (`T62`) keyless `FrozenStaticFunc`.
+- **`MphfPolicy` & `MphfError`:** Deterministic seeded construction with
+  bounded retries and exact duplicate-key / retry-exhaustion reporting.
+- **`FrozenMphfSet<K>` & `FrozenMphfMap<K, V>`:** Exact stored-key verified
+  frozen collections (`0` false positives), O(1) zero-copy `keys_set()` and
+  `map_values()`, borrowed `K: Borrow<Q>` lookups, dyn-compatible read/batch
+  capabilities, `SnapshotValue`, and non-`Clone` `Rejected` input recovery with
+  zero drops.
+- **`MphfBimapSide<K>` & `MphfPlan`:** Cross-crate composable reference-value
+  bimap side (`BimapEngine`, `SnapshotBimapSide`).
+- **`Mphf`:** Frozen-only Option A profile marker (`SetProfile`, GAT
+  `MapProfile`, `BimapSideProfile`; `Mutable*Profile` fails `E0277`).
+
+Phase `E6` (`T62`) adds keyless `FrozenStaticFunc<K, V>` isolated via
+`StaticFunction` and statically separated from exact map/set traits.
 
 ## Features
 
