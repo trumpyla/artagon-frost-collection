@@ -41,6 +41,22 @@
         "FrozenIntSetMultimap",
         "EncodedBimapSide"
       ]
+    },
+    {
+      "id": "C-SUCCINCT-ELIAS-FANO",
+      "title": "Succinct rank/select bitsets and Elias-Fano sorted-integer engines obey probe bounds, space limits, universe caps, and BTree/BimapEngine parity without roaring",
+      "source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-integer/src/succinct/mod.rs; crates/frost-integer/src/succinct/elias_fano.rs; crates/frost-integer/src/succinct/rank_select.rs",
+      "obligations": [
+        "EliasFano",
+        "FrozenEliasFanoSet",
+        "FrozenEliasFanoMap",
+        "EliasFanoBimapSide",
+        "EliasFanoError",
+        "FrozenRankSelectBitSet",
+        "RankSelectLayout",
+        "ProbeCounts",
+        "CapacityExceeded"
+      ]
     }
   ],
   "targets": [
@@ -4553,652 +4569,786 @@
       "id": "B-EXOTIC_ELIAS_FANO-001",
       "file": "benches/exotic_elias_fano.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
         "benchmark"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/benches/exotic_elias_fano.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet, BTreeMap, and bit-position digest oracles checked outside timed regions via support::measure",
+      "scenario": "Benchmark FrozenEliasFanoSet, FrozenEliasFanoMap, and FrozenRankSelectBitSet against BTreeSet/BTreeMap and sorted-Vec controls on gap16, gap256, seam_8k_span_32767, and 256k/1M long-run bitsets",
+      "seed": "fixed",
       "target": "benches/exotic_elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "none"
     },
     {
       "id": "T-LIB-113",
       "file": "src/succinct/elias_fano.rs",
       "selector": "test:succinct::elias_fano::tests::a_key_count_above_the_high_bit_cap_is_rejected_before_allocation",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "ownership"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::elias fano::tests::a key count above the high bit cap is rejected before allocation",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "CapacityExceeded error with universe_len == 2^32 returned before allocation",
+      "scenario": "Reject Storage::build when n + high_count exceeds u32::MAX high bits before allocating bit arrays",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-114",
       "file": "src/succinct/elias_fano.rs",
       "selector": "test:succinct::elias_fano::tests::low_parts_round_trip_at_every_width",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::elias fano::tests::low parts round trip at every width",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact low-part u128 round-trip equality across all 40 packed slots per width",
+      "scenario": "Pack and unpack 40 low-bit values across word seams at widths 1, 7, 63, 64, 65, 100, and 127 bits",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-115",
       "file": "src/succinct/rank_select.rs",
       "selector": "test:succinct::rank_select::tests::select_in_word_finds_every_set_bit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "bitmap"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::rank select::tests::select in word finds every set bit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/rank_select.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Iterative trailing_zeros bit-clearing oracle on each 64-bit word",
+      "scenario": "Verify 6-step popcount halving select_in_word locates every set bit rank on boundary and mixed 64-bit words",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-116",
       "file": "src/succinct/rank_select.rs",
       "selector": "test:succinct::rank_select::tests::sparse_slots_are_owned_by_at_most_one_block",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "bitmap",
+        "footprint"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::rank select::tests::sparse slots are owned by at most one block",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact block-start and sparse-slot ownership assertions across two consecutive 1025-superblock sparse blocks",
+      "scenario": "Two adjacent 1025-superblock sparse select1 blocks own distinct 1024-entry sparse slots with empty select0_sparse",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-001",
       "file": "tests/elias_fano.rs",
       "selector": "test:bimap_engine_pair_conformance_with_elias_fano_sides",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap engine pair conformance with elias fano sides",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact forward/backward lookup, inversion, and composition agreement across paired BimapEngine sides",
+      "scenario": "Pair EliasFanoBimapSide with Ordered, Hash, and EliasFano sides in BimapEngine across lookup, inverse, and compose",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-002",
       "file": "tests/elias_fano.rs",
       "selector": "test:bimap_engine_views_hash_order_and_union_ignore_pair_numbers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap engine views hash order and union ignore pair numbers",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Extensional BimapEngine Eq, Ord, Hash, and try_union independent of insertion pair numbering",
+      "scenario": "BimapEngine views, equality, ordering, hashing, and conflict-checked union ignore internal pair numbers on EliasFano sides",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-003",
       "file": "tests/elias_fano.rs",
       "selector": "test:bimap_planning_returns_the_input_and_names_the_failure",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap planning returns the input and names the failure",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact duplicate/codec failure witness and intact input recovery on rejected bimap side planning",
+      "scenario": "EliasFanoBimapSide planning rejects duplicate and unencodable keys while returning input pairs intact",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-004",
       "file": "tests/elias_fano.rs",
       "selector": "test:bimap_side_keeps_pairs_ranks_and_a_shared_key_set",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap side keeps pairs ranks and a shared key set",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact rank-to-pair bijection and Arc pointer identity for keys_set",
+      "scenario": "EliasFanoBimapSide preserves rank-to-pair bijection and zero-copy shared FrozenEliasFanoSet projection",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-005",
       "file": "tests/elias_fano.rs",
       "selector": "test:calibrated_corpora_stay_within_their_bits_per_key_limits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: calibrated corpora stay within their bits per key limits",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Normative bits_per_key ceilings: <= 6.8 on gap16, <= 10.8 on gap256, and <= 3.85 + l worst-case",
+      "scenario": "Verify FrozenEliasFanoSet bits_per_key satisfies ADR-0020 ceilings on monotone_gap16, monotone_gap256, and seam_8k_span_32767",
+      "seed": "fixed",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-006",
       "file": "tests/elias_fano.rs",
       "selector": "test:constructors_reject_keys_that_do_not_round_trip",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: constructors reject keys that do not round trip",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "EliasFanoError::InvalidKey with exact offending index and intact non-Clone input recovery",
+      "scenario": "Set and map constructors reject custom WordCodec keys that fail round-trip validation and return owned inputs intact",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-007",
       "file": "tests/elias_fano.rs",
       "selector": "test:ef_select_holds_for_every_machine_word_width",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ef select holds for every machine word width",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet differential parity across u8, u16, u32, u64, u128, usize, i8..i128, isize, and NonZero integers",
+      "scenario": "Verify EF-SELECT, rank, predecessor, successor, and range queries across every signed, unsigned, and NonZero machine word width",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-008",
       "file": "tests/elias_fano.rs",
       "selector": "test:ef_select_matches_btreeset_at_the_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ef select matches btreeset at the boundaries",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet differential oracle on empty, singleton, extremal MIN/MAX, and 64-bit seam boundary sets",
+      "scenario": "Verify FrozenEliasFanoSet membership, rank, select, predecessor, successor, and range bounds at empty, singleton, and extremal word boundaries",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-009",
       "file": "tests/elias_fano.rs",
       "selector": "test:ef_select_matches_btreeset_on_random_and_clustered_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ef select matches btreeset on random and clustered keys",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "property",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet differential oracle across generated uniform, clustered, and wide-gap key distributions",
+      "scenario": "Verify FrozenEliasFanoSet EF-SELECT, rank, predecessor, successor, and arbitrary range bounds on random and clustered key sequences",
+      "seed": "fixed",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-ELIAS_FANO-010",
       "file": "tests/elias_fano.rs",
       "selector": "test:ef_select_matches_btreeset_on_the_calibrated_corpora",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ef select matches btreeset on the calibrated corpora",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet differential oracle on monotone_gap16, monotone_gap256, and elias_fano_seam_8k_span_32767",
+      "scenario": "Verify FrozenEliasFanoSet contains, rank, get_by_rank, predecessor, successor, and range parity on calibrated E5 corpora",
+      "seed": "fixed",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-011",
       "file": "tests/elias_fano.rs",
       "selector": "test:from_iter_sorts_and_removes_duplicates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: from iter sorts and removes duplicates",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet deduplication and BTreeMap last-wins duplicate-key overwrite parity",
+      "scenario": "Unsorted duplicate inputs deduplicate in FrozenEliasFanoSet and retain last value in FrozenEliasFanoMap",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-012",
       "file": "tests/elias_fano.rs",
       "selector": "test:int_set_bridge::elias_fano_and_encoded_sides_pair_in_one_bimap",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bimap-algebra",
+        "roaring",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: int set bridge::elias fano and encoded sides pair in one bimap",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact forward/backward bijection and inversion parity between EliasFanoBimapSide and EncodedBimapSide",
+      "scenario": "Cross-feature bridge pairs EliasFanoBimapSide with EncodedBimapSide inside one FrozenBimap under succinct + int-set",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-013",
       "file": "tests/elias_fano.rs",
       "selector": "test:int_set_bridge::keys_round_trip_between_elias_fano_and_int_sets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "set-algebra",
+        "roaring",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: int set bridge::keys round trip between elias fano and int sets",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact sorted key sequence preservation across FrozenEliasFanoSet and FrozenIntSet conversions",
+      "scenario": "Round-trip keys losslessly between FrozenEliasFanoSet and FrozenIntSet when both succinct and int-set features are enabled",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-014",
       "file": "tests/elias_fano.rs",
       "selector": "test:map_lookups_match_btreemap_and_share_the_key_set",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "map-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: map lookups match btreemap and share the key set",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeMap lookup, rank, range, and entry parity plus zero-copy shared FrozenEliasFanoSet keys_set",
+      "scenario": "Verify FrozenEliasFanoMap get, get_key_value, get_by_rank, range, and shared keys_set against BTreeMap",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-015",
       "file": "tests/elias_fano.rs",
       "selector": "test:the_profile_projects_to_the_engines_and_they_are_snapshot_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "profile",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: the profile projects to the engines and they are snapshot values",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Compile-time and runtime SetProfile/MapProfile/BimapSideProfile projections and SnapshotValue admission",
+      "scenario": "Verify EliasFano profile projects FrozenSet/FrozenMap/FrozenBimap aliases and admits engines plus FrozenRankSelectBitSet as SnapshotValue",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ELIAS_FANO-016",
       "file": "tests/elias_fano.rs",
       "selector": "test:try_from_sorted_unique_rejects_unsorted_and_duplicate_keys_intact",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: try from sorted unique rejects unsorted and duplicate keys intact",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "EliasFanoError::NotStrictlySorted at exact failing index with non-Clone input elements returned intact",
+      "scenario": "try_from_sorted_unique on set and map rejects descending and duplicate keys while returning non-Clone inputs intact",
+      "seed": "none",
       "target": "tests/elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-001",
       "file": "tests/rank_select.rs",
       "selector": "test:a_block_is_sparse_from_1025_aligned_superblocks_in_both_polarities",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: a block is sparse from 1025 aligned superblocks in both polarities",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact dense (<= 1024 superblocks) vs sparse (>= 1025 superblocks) threshold and probe bound in both 1 and 0 polarities",
+      "scenario": "Verify 1024-superblock block stays dense while 1025-superblock block switches to sparse directory in both select1 and select0",
+      "seed": "none",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-002",
       "file": "tests/rank_select.rs",
       "selector": "test:a_linear_scan_control_exceeds_the_select_probe_limit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: a linear scan control exceeds the select probe limit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Anti-vacuity linear-scan control exceeds 20 probes while FrozenRankSelectBitSet stays <= 20 probes on identical corpus",
+      "scenario": "Confirm naive word scan exceeds the 20-probe ceiling on long opposite-polarity runs where FrozenRankSelectBitSet stays bounded",
+      "seed": "fixed",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-003",
       "file": "tests/rank_select.rs",
       "selector": "test:a_universe_above_the_cap_returns_its_input_intact",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: a universe above the cap returns its input intact",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "CapacityExceeded error with intact Box<[u64]> word buffer returned on 64-bit targets when universe_len > u32::MAX",
+      "scenario": "try_from_words rejects universe_len = u32::MAX + 1 and returns the caller boxed word slice without reallocation",
+      "seed": "none",
       "target": "tests/rank_select.rs",
       "cfg": "cfg (target_pointer_width = \"64\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-004",
       "file": "tests/rank_select.rs",
       "selector": "test:bits_at_or_after_the_universe_are_not_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bits at or after the universe are not members",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Out-of-range contains == false, rank1 == cardinality, rank0 == count_zeros, and trailing padding bits masked",
+      "scenario": "Verify non-word-aligned universes mask trailing padding bits and clamp rank1/rank0 at and above universe_len",
+      "seed": "none",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-005",
       "file": "tests/rank_select.rs",
       "selector": "test:every_universe_up_to_256_matches_the_bit_array_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every universe up to 256 matches the bit array oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Explicit Vec<bool> bit-array oracle for contains, rank1, rank0, select1, select0, and iter",
+      "scenario": "Check every universe length 0..=256 across empty, full, alternating, and pseudo-random bit patterns against bit-array oracle",
+      "seed": "fixed",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-006",
       "file": "tests/rank_select.rs",
       "selector": "test:long_opposite_bit_runs_stay_within_nine_and_twenty_probes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: long opposite bit runs stay within nine and twenty probes",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Deterministic ProbeCounts <= 9 array reads for rank1/rank0 and <= 20 array reads for select1/select0 plus exact answer agreement",
+      "scenario": "Verify rank1/rank0 <= 9 probes and select1/select0 <= 20 probes across sparse_long_zero_runs and dense_long_one_runs at 256k and 1M bits",
+      "seed": "fixed",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-007",
       "file": "tests/rank_select.rs",
       "selector": "test:read_traits_agree_with_the_inherent_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "set-algebra",
+        "iterator",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: read traits agree with the inherent queries",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Agreement across Collection, SetEngine, OrderedSetRead, ValueElements, IntoIterator, Eq, Ord, Hash, and SnapshotValue",
+      "scenario": "Verify FrozenRankSelectBitSet trait implementations match inherent contains, rank, select, and exact-size iteration",
+      "seed": "none",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-008",
       "file": "tests/rank_select.rs",
       "selector": "test:stored_size_stays_within_the_layout_limit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: stored size stays within the layout limit",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "stored_bytes == RankSelectLayout::stored_bytes and bits_per_universe_bit <= 1.25 at 262,144 and 1,048,576 bits",
+      "scenario": "Verify FrozenRankSelectBitSet retained directory + payload bytes match RankSelectLayout and stay <= 1.25 bits per universe bit",
+      "seed": "fixed",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-009",
       "file": "tests/rank_select.rs",
       "selector": "test:the_layout_accepts_u32_max_bits_and_rejects_one_more",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: the layout accepts u32 max bits and rejects one more",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "RankSelectLayout::for_universe(u32::MAX) succeeds without overflow while u32::MAX + 1 returns CapacityExceeded",
+      "scenario": "Check RankSelectLayout boundary arithmetic at universe_len = u32::MAX and rejection at u32::MAX + 1",
+      "seed": "none",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANK_SELECT-010",
       "file": "tests/rank_select.rs",
       "selector": "test:word_and_superblock_seams_match_the_bit_array_oracle",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: word and superblock seams match the bit array oracle",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/rank_select.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Bit-position oracle across 64-bit word, 512-bit superblock, and 1024-bit select-block boundaries",
+      "scenario": "Verify rank1, rank0, select1, and select0 at 63/64/65, 511/512/513, and multi-superblock seam positions",
+      "seed": "fixed",
       "target": "tests/rank_select.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     }
   ]
 }

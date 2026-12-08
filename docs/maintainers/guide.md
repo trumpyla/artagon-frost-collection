@@ -25,8 +25,10 @@ API obligations it must cover, and the catalog record it needs. The
 `make catalog-inventory` run in `make check`; the
 [catalog README](../../verification/catalog/README.md) explains `scaffold`,
 `inventory-scaffold`, and the difference between `unreviewed` and `curated`
-records. Through E4, the workspace has nine library crates plus dev-only
-`frost-test-support`. The [layout standard](../../CRATES.md) and the
+records. Through E5, the workspace has eleven library crates (adding
+`frost-trie` and `frost-mphf`) plus dev-only `frost-test-support`;
+`frost-filter` remains reserved for Phase E6 task `T61`. The
+[layout standard](../../CRATES.md) and the
 [layout decision](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
 distinguish active packages from future phases. For focused runs and local
 workflow tools, see [agent testing routing](agent-testing.md),
@@ -36,7 +38,7 @@ workflow tools, see [agent testing routing](agent-testing.md),
 
 | Area | Files | Invariants to review |
 | --- | --- | --- |
-| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-collections/examples/profiles.rs`, `crates/frost-core/src/{read,write,plan,frozen}.rs` | The E0–E4 `frost::prelude` exports common traits, profile markers and collection types under their owning features. Keep construction seals private. |
+| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-collections/examples/profiles.rs`, `crates/frost-collections/examples/exotic_indexes.rs`, `crates/frost-core/src/{read,write,plan,frozen}.rs` | The E0–E5 `frost::prelude` exports common traits, profile markers and collection types under their owning features. Keep construction seals private. |
 | Value domains | `crates/frost-domain/src/` | Sibling `WordCodec`/`OrderedDomain`, compiler-sealed 4-way `Density`/`ExtensionalDomain`, canonical cuts, temporal codecs |
 | Ordinary families | `crates/frost-stored/src/family/` | Fixed pairings, representative policy, borrowed keys, owned iterator contracts |
 | Ordered set kernels | `crates/frost-core/src/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
@@ -46,6 +48,10 @@ workflow tools, see [agent testing routing](agent-testing.md),
 | Integer profile | `crates/frost-integer/src/integer/{key,policy,set,storage}.rs` and `storage/word.rs` | Blanket `IntKey`, canonical codecs, checked imports, wide counts/spans, compact pair outputs, retained minimum/left limits, canonical Hash events, policy-compatible root reuse |
 | Integer Dense/Chunked storage | `crates/frost-integer/src/integer/{dense,chunked}.rs` | Absolute dense coordinates, immutable shared containers, sorted flat directory, unchanged old versions, partial cursors, bounded conversions |
 | Interval collections | `crates/frost-interval/src/{kernel,tree,set,map,interval_map,overlap_tree}.rs` | Canonical cuts and deferred drops for disjoint intervals, stable entry IDs and allocation-free queries for overlapping records |
+| Succinct rank/select & Elias-Fano | `crates/frost-integer/src/succinct/` | `universe_len <= u32::MAX` cap, `<= 9` rank and `<= 20` select probe bounds, `EF-SELECT` sorted-integer codec, `EliasFanoBimapSide`, no `roaring` dependency |
+| Prefix radix tries | `crates/frost-trie/src/` | Compressed byte radix trie, UTF-8 character-boundary prefix queries, zero-allocation hot lookups, `PrefixBimapSide` |
+| Minimal perfect hashing | `crates/frost-mphf/src/` | Two-level pilot-seed `0..n` bijection (`MphfIndex`), mandatory stored-key verification (`FrozenMphfSet`/`FrozenMphfMap`), `MphfBimapSide` |
+| CIDR & longest-prefix match | `crates/frost-interval/src/lpm/` | Canonical zero host-bit `BitPrefix`, overlapping `/0..=/128` Patricia hierarchy (`FrozenLpmMap`/`FrozenLpmSet`), interval compilation, `cidr/no_unsafe` |
 | Frameworks & third-party adapters | `crates/frost-core/src/adapters/`, `crates/frost-stored/src/adapters/`, `crates/frost-adapters/src/` | Logical encoding, canonical strict decoding, safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` |
 | Live concurrency | `crates/frost-concurrent/src/concurrent/{live,dashmap,scc,skiplist}.rs` | Guard scope, no escaping references, native reentrancy constraints |
 | Snapshots | `crates/frost-concurrent/src/concurrent/{snapshot,publication}.rs` | Identity CAS, candidate ownership, exact displaced version, retry callback semantics |
@@ -71,8 +77,10 @@ a std dependency. The integer checks cover targets with and without pointer
 atomics. `make miri` and the formal-tool targets are also separate gates.
 Independent feature checks and all-features tests are complementary; neither
 enumerates every possible subset of features.
-For space regressions, `make bench-footprint` checks integer payloads and
-interval retention. For query allocation regressions, use `make zero-alloc`.
+For space regressions, `make bench-footprint` checks integer payloads,
+interval retention, and Phase E5 exotic space bounds (`Prefix`, `Mphf`,
+`EliasFano`, `FrozenRankSelectBitSet`, and `Lpm`). For query allocation
+regressions, use `make zero-alloc`.
 The [E4 host verification table](testing.md#e4-host-verification-at-5b307fa7)
 records the gate results and names the remaining CI and calibration work.
 
@@ -130,7 +138,7 @@ make one benchmark win. Default Cargo profiles remain the baseline.
 
 Verification and coverage tools never become library dependencies; see the
 dependency rules in [CRATES.md](../../CRATES.md#3-dependency-placement-and-leakage).
-The five Kani packages under `crates/frost-{buf,domain,stored,adapters,integer}/verification/kani`
+The eight Kani packages under `crates/frost-{buf,domain,stored,adapters,integer,interval,trie,mphf}/verification/kani`
 and `crates/frost-concurrent/verification/loom` are isolated tooling packages.
 Resolve and record their tool/dependency versions before claiming their results.
 Each package's archive excludes verification and fuzz artifacts; the source

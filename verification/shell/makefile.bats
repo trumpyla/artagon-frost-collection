@@ -1323,33 +1323,39 @@ RUST
     and all(.[]; .ruleId == "rust-facade-no-glob-reexport" and .file == "crates/frost-collections/src/lib.rs")'
 }
 
-@test "zero-alloc runs zero_alloc_queries, interval_zero_alloc, and int_bridge in debug and release modes" {
+@test "zero-alloc runs facade, interval, and trie zero-alloc targets in debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 6 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <lpm_zero_alloc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <lpm_zero_alloc> <--all-features> <--release> <--locked>'* ]]
 }
 
-@test "fuzz-check runs both fuzz manifests and fuzz-smoke honors FUZZ_DIR and FUZZ_TARGET" {
+@test "fuzz-check runs all four fuzz manifests and fuzz-smoke honors FUZZ_DIR and FUZZ_TARGET" {
   local kache_stub="$BATS_TEST_TMPDIR/kache stub"
   printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
   chmod +x "$kache_stub"
 
   run_make fuzz-check
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-integer/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-interval/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-trie/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-mphf/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
 
   : >"$FROST_TEST_LOG"
   run_make fuzz-smoke
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 6 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <fuzz> <--version>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-integer/fuzz> <--target-dir> <target/fuzz> <ordered_set_algebra> <target/fuzz-corpus/ordered_set_algebra> <crates/frost-integer/fuzz/corpus/ordered_set_algebra> <--> <-runs=64> <-max_total_time=10>'* ]]
 
@@ -1358,7 +1364,7 @@ RUST
     FUZZ_DIR=crates/frost-interval/fuzz FUZZ_TARGET=disjoint_interval_algebra \
     FUZZ_RUNS=16 FUZZ_MAX_TIME=5
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 6 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-interval/fuzz> <--target-dir> <target/fuzz> <disjoint_interval_algebra> <target/fuzz-corpus/disjoint_interval_algebra> <crates/frost-interval/fuzz/corpus/disjoint_interval_algebra> <--> <-runs=16> <-max_total_time=5>'* ]]
 }
 
@@ -1380,7 +1386,7 @@ STUB
   chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
   run_make doctest-codes
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 11 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <check-compile-fail>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
@@ -1390,6 +1396,8 @@ STUB
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <alloc> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <arc-swap-1> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/exotic-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/exotic-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
 }
 
 @test "FROST_KACHE auto-detects kache, degrades when absent, and honors overrides and opt-out" {
@@ -1458,7 +1466,10 @@ STUB
     "$frost_fixture/crates/frost-buf/verification/kani" \
     "$frost_fixture/crates/frost-stored/verification/kani" \
     "$frost_fixture/crates/frost-adapters/verification/kani" \
-    "$frost_fixture/crates/frost-integer/verification/kani"
+    "$frost_fixture/crates/frost-integer/verification/kani" \
+    "$frost_fixture/crates/frost-interval/verification/kani" \
+    "$frost_fixture/crates/frost-trie/verification/kani" \
+    "$frost_fixture/crates/frost-mphf/verification/kani"
 
   FROST_TEST_LOG_KACHE=1 run_make miri-survey-0-32-0 "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
@@ -1690,6 +1701,23 @@ STUB
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-profile-downstream'* ]]
+
+  # Negative: E5 isolated packages (exotic-downstream, trie-fuzz, mphf-kani) fail metadata and tree guards.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"frost-exotic-downstream","kind":"dev","optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden dev dependency frost-exotic-downstream (CR-DEP-3)'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1frost-mphf-kani v0.0.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-mphf-kani'* ]]
 }
 
 @test "feature isolation metadata guard rejects ungated arbitrary and frost-test-support workspace deps" {

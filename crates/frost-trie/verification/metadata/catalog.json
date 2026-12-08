@@ -74,22 +74,24 @@
       "id": "T-TRIE_LIB-001",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
         "integration"
       ],
       "features": "inherit",
       "area": "trie",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-trie/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
+      "scenario": "frost-trie crate root exports and rustdoc examples for Prefix, PrefixKey, FrozenPrefixSet, FrozenPrefixMap, and PrefixBimapSide",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFIX-001",

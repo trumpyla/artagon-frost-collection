@@ -52,15 +52,25 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   for the ten non-concurrent third-party crates; `crates/frost-concurrent`
   (`frost-core` sole workspace normal dep) separates live guarded access from
   whole-value snapshot publication. `crates/frost-integer` owns the encoded set,
-  ranked maps, bags, multimaps and bimap sides, with a blanket `IntKey` and
-  private storage. `crates/frost-interval` owns disjoint sets and maps,
-  overlap trees, interval-backed regions and the optional integer bridge. Dev-only
-  `crates/frost-test-support` holds shared workload factories and benchmark helpers.
+  ranked maps, bags, multimaps and bimap sides (`int-set`), plus succinct
+  rank/select bitsets and Elias-Fano sorted-integer engines (`succinct`,
+  independent of `int-set` and `roaring`). `crates/frost-interval` owns disjoint
+  sets and maps, overlap trees, interval-backed regions, CIDR/longest-prefix
+  match tables (`lpm`, plus optional `ipnet-2` and `cidr-0_3` with
+  `cidr/no_unsafe`), and the optional integer bridges. `crates/frost-trie`
+  (`#![forbid(unsafe_code)]`, `frost-core` sole workspace normal dep) owns
+  compressed byte radix tries (`Prefix`) and `PrefixBimapSide`;
+  `crates/frost-mphf` (`#![forbid(unsafe_code)]`, `frost-core` sole workspace
+  normal dep) owns two-level pilot-seed minimal perfect hash indexes
+  (`MphfIndex`), exact stored-key sets and maps (`Mphf`), and `MphfBimapSide`.
+  `frost-filter` remains reserved for Phase E6 task `T61` (`ADR-0020`) with no
+  directory or placeholder before then. Dev-only `crates/frost-test-support`
+  holds shared workload factories and benchmark helpers.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
   not instructions. Verification harnesses live in `crates/*/tests/`,
-  `crates/*/verification/`, the integer and interval crates' `fuzz/`
-  workspaces, and root `verification/`.
+  `crates/*/verification/`, the `fuzz/` workspaces under `frost-integer`,
+  `frost-interval`, `frost-trie`, and `frost-mphf`, and root `verification/`.
 - Optional verification packages are isolated from the library dependency
   graph. Do not add model-checking tools to normal builds or to core-only users.
 
@@ -170,16 +180,23 @@ An empty search or graph result alone never proves a symbol is unused.
 ## Profile and region contracts
 
 - Option A profiles select concrete engines at compile time. `Stored` remains
-  the alias default. `Hashed<S>`, `Encoded`, `Intervals`, and `Inline<N>` select
-  explicit engines. Mutable projections require a corresponding mutable engine.
-  The facade keeps the 22 workspace-convention seals inaccessible to supported
+  the alias default. `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>`, `Prefix`,
+  `Mphf`, and `EliasFano` select explicit engines (`FrozenBimap<L, R, PL, PR>`
+  supports all `6 x 6 = 36` side combinations across `Stored`, `Hashed<S>`,
+  `Encoded`, `Prefix`, `Mphf`, and `EliasFano`). Mutable projections require a
+  corresponding mutable engine.
+  The facade keeps the workspace-convention seals inaccessible to supported
   downstream users. Match each profile seal's bounds to its public
   implementation. Keep bimap side protocols private at the facade.
-  The E0–E4 `frost::prelude` exports the core profile bounds in a bare build.
+  The E0–E5 `frost::prelude` exports the core profile bounds in a bare build.
   `alloc` adds stored family aliases, `int-set` adds `Encoded` and ranked
-  families, and `interval` adds `Intervals` and concrete interval collections.
-  `std` adds live concurrent traits. `arc-swap-1` adds `SnapshotStore` and
-  `SnapshotGuard`. Keep `backend::roaring` gated on `roaring-0_12`.
+  families, `succinct` adds `EliasFano` and `FrozenRankSelectBitSet`, `interval`
+  adds `Intervals` and concrete interval collections, `lpm` adds `BitPrefix`,
+  `FrozenLpmMap`, and `FrozenLpmSet`, `prefix` adds `Prefix`, `FrozenPrefixSet`,
+  and `FrozenPrefixMap`, and `mphf` adds `Mphf`, `MphfIndex`, `FrozenMphfSet`,
+  and `FrozenMphfMap`. `std` adds live concurrent traits. `arc-swap-1` adds
+  `SnapshotStore` and `SnapshotGuard`. Keep `backend::roaring` gated on
+  `roaring-0_12`.
 - `BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` keep caller
   order and support borrowed unsized queries. Check input and output lengths
   before the first lookup or write, including empty input. Report a mismatch
@@ -214,11 +231,49 @@ An empty search or graph result alone never proves a symbol is unused.
   deferred `Drop` and move-only recovery, and serve zero-allocation stack-cursor
   cut queries (`stab`, `overlapping`, `contained_in`, `containing`). `depth()`
   allocates its event sweep buffers.
+- Phase E5 exotic frozen engines (`ADR-0020`) preserve exactness, ownership
+  recovery, zero-allocation hot queries, and deterministic space/probe bounds:
+  - **Prefix tries (`frost-trie`, `prefix`):** `FrozenPrefixSet<K>`,
+    `FrozenPrefixMap<K, V>`, and `PrefixBimapSide<K>` store keys in a compressed
+    byte radix trie. `PrefixKey` preserves every byte for binary keys and
+    enforces UTF-8 character boundaries for `str`/`String` prefix queries
+    (`longest_prefix`, `common_prefixes`, `keys_with_prefix`, `prefix_count`).
+    Hot borrowed lookups allocate zero heap bytes, and `hierarchical_urn_8k`
+    retained bytes stay `<= 0.55x` raw `Box<[String]>` payload.
+  - **Minimal perfect hashing (`frost-mphf`, `mphf`):** `MphfIndex<K>` maps `N`
+    distinct keys bijectively onto `0..N` via a two-level pilot-seed hash
+    (`index_bits_per_key <= 4.5` at `1k` and `<= 3.8` at `100k` on
+    `random_u64_*`). `FrozenMphfSet<K, S>` and `FrozenMphfMap<K, V, S>` retain
+    stored keys and verify key equality on every query (`0` false positives).
+    `keys_set()` and `MphfBimapSide::keys_set` share key storage zero-copy.
+  - **Succinct bitsets and Elias-Fano (`frost-integer`, `succinct`):**
+    `FrozenRankSelectBitSet` enforces `universe_len <= u32::MAX` (returning
+    `CapacityExceeded` with caller `Box<[u64]>` intact above the cap), `<= 1.25`
+    stored bits per universe bit at `262,144` and `1,048,576` bits, and
+    deterministic `<= 9` array reads for `rank1`/`rank0` and `<= 20` array reads
+    for `select1`/`select0`. `FrozenEliasFanoSet<K>`,
+    `FrozenEliasFanoMap<K, V>`, and `EliasFanoBimapSide<K>` resolve no `roaring`
+    dependency, obey `EF-SELECT` and `BTreeSet`/`BTreeMap` range parity, and
+    stay `<= 6.8` bits/key on `monotone_gap16`, `<= 10.8` bits/key on
+    `monotone_gap256`, and `<= 3.85 + l` bits/key worst-case.
+  - **CIDR and longest-prefix match (`frost-interval`, `lpm`):**
+    `BitPrefix<const BITS: usize>` enforces canonical zero host bits
+    (`LPM-CANON`). `FrozenLpmMap<P, V>` and `FrozenLpmSet<P>` preserve
+    overlapping `/0..=/128` hierarchies and select the unique maximum-length
+    matching prefix (`LPM-SPECIFICITY`) with zero-allocation hot lookups and
+    canonical disjoint-interval compilation (`LPM-INTERVAL-PARITY`). `cidr-0_3`
+    activates `cidr/no_unsafe`, and `lpm + int-set` bridges prefixes to
+    `FrozenIntSet` without requiring `interval`.
 - Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
   `FrozenIntervalTree`, `CyclicSet`, `FrozenIntSet`, `IntRankedKeys`,
   `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`,
-  and `EncodedBimapSide` (also `SnapshotBimapSide`) implement `SnapshotValue`
-  (mutable `IntervalSet`, `IntervalMap`, and `IntervalTree` do not).
+  `EncodedBimapSide`, `FrozenRankSelectBitSet`, `FrozenEliasFanoSet`,
+  `FrozenEliasFanoMap`, `EliasFanoBimapSide`, `FrozenPrefixSet`,
+  `FrozenPrefixMap`, `PrefixBimapSide`, `MphfIndex`, `FrozenMphfSet`,
+  `FrozenMphfMap`, `MphfBimapSide`, `FrozenLpmSet`, and `FrozenLpmMap` (with the
+  six bimap sides also implementing `SnapshotBimapSide`) implement
+  `SnapshotValue` (mutable `IntervalSet`, `IntervalMap`, and `IntervalTree` do
+  not).
   `ProductSet` requires a `SnapshotValue` fiber. `ProductRegion` requires both
   components to implement the marker. `Scoped` requires a snapshot inner value
   and a scope that is both a `ScopeId` and a `SnapshotValue`. The built-in
@@ -243,11 +298,12 @@ record these checks separately from pending proof, mutation, coverage and calibr
 
 Run `make dep-isolation` to verify resolved normal dependency graphs, feature
 forwarding, and isolated harness linkage. Its `isolated-harnesses` stage checks
-registered manifests and lockfiles outside the library graph. The
-`profile-downstream` consumer exercises facade seals and concrete engines in
-isolated feature configurations. `make compile-fail-check` grades its negative
-probes against compiler diagnostics. `make fuzz-check` replays the integer and
-interval harness corpora. See the [crate standard](../../CRATES.md) and
+registered manifests and lockfiles outside the library graph. The `profile-downstream` and `exotic-downstream` consumers exercise facade seals
+and concrete engines in isolated feature configurations.
+`make compile-fail-check` grades negative downstream probes against compiler
+diagnostics. `make fuzz-check` replays all four fuzz workspaces (`frost-integer`,
+`frost-interval`, `frost-trie`, and `frost-mphf`). See the
+[crate standard](../../CRATES.md) and
 [interval harness](../../crates/frost-interval/fuzz/README.md).
 
 Use the root Makefile for build and verification tasks. `make help` lists

@@ -39,22 +39,24 @@
       "id": "T-MPHF_LIB-001",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "mphf"
+        "mphf",
+        "integration"
       ],
       "features": "inherit",
       "area": "mphf",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-mphf/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
+      "scenario": "frost-mphf crate root exports and rustdoc examples for Mphf, MphfIndex, MphfPolicy, FrozenMphfSet, FrozenMphfMap, and MphfBimapSide",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MPHF_CONFORMANCE-001",

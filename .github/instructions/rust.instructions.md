@@ -10,8 +10,9 @@ applyTo: "**/*.rs,**/Cargo.toml"
   any new `unsafe` block, or any manual `Send` or `Sync` implementation,
   anywhere else.
 - A Cargo feature is additive: enabling one must not change an existing type's
-  representation, hasher, bounds or freeze/thaw partner. Each package declares
-  and forwards the features of the packages below it.
+  representation, hasher, bounds or freeze/thaw partner (`succinct` never pulls
+  `roaring`, and `lpm` does not require `interval`). Each package declares and
+  forwards the features of the packages below it.
 - A new test or benchmark needs its record in that package's
   `verification/metadata/` in the same change. Existing catalog IDs are kept.
 - `frost-collections` is the only supported entry point. `frost-domain`,

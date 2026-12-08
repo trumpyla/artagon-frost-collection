@@ -19,8 +19,8 @@ or test metadata, this file wins; fix the other document in the same change.
 
 | Scope | State | Where it is decided |
 | --- | --- | --- |
-| A Cargo workspace whose members live under `crates/`. Its eleven library packages are `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, and Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only | **Current (`Layout F1a`).** Nine library packages carry Phases E0–E4. Phase E5 task `T51` activates `frost-trie` and `frost-mphf`; their engines follow in `T52` and `T54`. All rules below apply to every package now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md), [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
-| Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm`, and the reserved package `frost-filter` | **Features activated by `T51`; `frost-filter` reserved.** Each feature is additive. `frost-filter` has no directory and no placeholder until Phase E6 task `T61` records its activation. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
+| A Cargo workspace whose members live under `crates/`. Its eleven library packages are `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, and Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only | **Current (`Layout F1a`).** Eleven library packages carry Phases E0–E5: Phases E0–E4 across the initial nine library packages, plus Phase E5 (`T51`–`T56`) in `frost-trie` (`Prefix` compressed radix trie) and `frost-mphf` (`Mphf` exact minimal perfect hash). All rules below apply to every package now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md), [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
+| Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm`, and the reserved package `frost-filter` | **Features implemented in Phase E5 (`T51`, `T53`, `T55`); `frost-filter` reserved.** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. `frost-filter` has no directory and no placeholder until Phase E6 task `T61` records its activation. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
 | Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
@@ -105,13 +105,20 @@ repository-wide changes, and everything from before the packages existed.
   the `InlineBuf` Kani package under `crates/frost-buf/verification/kani`,
   the stored-family Kani package under `crates/frost-stored/verification/kani`,
   the dense-padding Kani package under `crates/frost-adapters/verification/kani`,
+  the integer/succinct Kani package under `crates/frost-integer/verification/kani`,
+  the interval/LPM Kani package under `crates/frost-interval/verification/kani`,
+  the prefix-trie Kani package under `crates/frost-trie/verification/kani`,
+  the MPHF Kani package under `crates/frost-mphf/verification/kani`,
   the Verus proofs under `crates/frost-core/verification/verus`, fuzz packages
-  for [integer sets](crates/frost-integer/fuzz/README.md) and
-  [interval collections](crates/frost-interval/fuzz/README.md), and Loom under
+  for [integer sets](crates/frost-integer/fuzz/README.md),
+  [interval collections](crates/frost-interval/fuzz/README.md), prefix tries
+  (`crates/frost-trie/fuzz`), and minimal perfect hashes
+  (`crates/frost-mphf/fuzz`), and Loom under
   `crates/frost-concurrent/verification/loom`. The facade owns
-  `domain-downstream`, `int-key-downstream`, and `profile-downstream` under
-  `crates/frost-collections/verification/`. The catalog tool lives in
-  `verification/catalog`. Each harness has one canonical location.
+  `domain-downstream`, `int-key-downstream`, `profile-downstream`, and
+  `exotic-downstream` under `crates/frost-collections/verification/`. The
+  catalog tool lives in `verification/catalog`. Each harness has one canonical
+  location.
 - **CR-LAYOUT-7.** A verification harness that must execute private production
   code includes the exact production file (`#[path]` or `include!`) instead of
   copying the algorithm or widening its visibility. The publication model test
@@ -175,7 +182,8 @@ repository-wide changes, and everything from before the packages existed.
   distinct copies of its types.
 - **CR-BOUND-2.** The facade package (`frost-collections`) re-exports public
   items from `frost-domain`, `frost-core`, `frost-stored`, `frost-adapters`,
-  `frost-integer`, `frost-concurrent`, and `frost-interval` explicitly by name
+  `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and
+  `frost-mphf` explicitly by name
   and forwards features; it holds no algorithms and never re-exports any
   `__private` or `sealed` module. Public paths under `frost::` are part of the
   API contract. Internal packages (`frost-stored`, `frost-integer`,
@@ -250,12 +258,16 @@ excludes isolated harnesses and hard-excluded crates such as `chrono`
 (`RUSTSEC-2026-0543`).
 
 [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) binds
-the Phase E5 packages to the same isolation. `frost-core` is the sole normal
-workspace dependency of `frost-trie` and of `frost-mphf`. Neither has a
-required external dependency, a `frost-domain` or `frost-buf` dependency, or an
-edge to another Tier 2 package. `frost-integer/succinct` adds nothing to the
-normal graph of `frost-integer`: with `succinct` alone that graph is
-`frost-core` and `frost-domain`.
+the Phase E5 packages and features to the same isolation. `frost-core` is the
+sole normal workspace dependency of `frost-trie` and of `frost-mphf`. Neither
+has a required external dependency, a `frost-domain` or `frost-buf` dependency,
+or an edge to another Tier 2 package. `frost-integer/succinct` adds nothing to
+the normal graph of `frost-integer` (never pulling `roaring`): with `succinct`
+alone that graph is `frost-core` and `frost-domain`. `frost-interval/lpm`
+similarly adds no third-party crate (`frost-core` and `frost-domain` only);
+optional `ipnet-2` activates `ipnet`, optional `cidr-0_3` activates `cidr` with
+`cidr/no_unsafe`, and enabling both `lpm` and `int-set` activates the one-way
+prefix-to-integer-set bridge without enabling general `interval`.
 
 ## 4. Feature and target matrix
 
@@ -298,12 +310,14 @@ or is compiled out in each profile; it never fails because a feature is absent.
 
   `make profiles` and `make features` run once per library package, each in its
   own Cargo invocation, so one package's features never reach another's build.
-  `make feature-isolation` audits resolved normal dependencies across 23
-  profiles. The facade matrix covers core, `domain`, `alloc`, default,
-  `int-set`, `interval`, `int-set,interval`, temporal and selected adapter
-  features, and all features. Internal library checks cover normal graphs
-  separately. The gate rejects unrequested `std` or `alloc`, unrequested
-  adapters or engines, and forbidden crates.
+  `make feature-isolation` audits resolved normal dependencies across 33
+  profiles (21 facade checks and 12 internal package checks). The facade matrix
+  covers core, `domain`, `alloc`, default, `int-set`, `succinct`, `interval`,
+  `lpm`, `int-set,interval`, `int-set,lpm`, `lpm,ipnet-2`, `lpm,cidr-0_3`,
+  `prefix`, `mphf`, temporal and selected adapter features, and all features.
+  Internal library checks cover normal graphs separately. The gate rejects
+  unrequested `std` or `alloc`, unrequested adapters or engines, and forbidden
+  crates.
 
 ## 5. Public API coverage
 
@@ -477,11 +491,15 @@ Each package that owns benchmark targets keeps its own
 [facade](crates/frost-collections/verification/metadata/bench-inventory.json):
 2 targets, 152 cases;
 [integer](crates/frost-integer/verification/metadata/bench-inventory.json):
-7 targets, 3,034 cases;
+8 targets, 3,109 cases;
 [interval](crates/frost-interval/verification/metadata/bench-inventory.json):
-2 targets, 999 cases;
+3 targets, 1,233 cases;
 [concurrent](crates/frost-concurrent/verification/metadata/bench-inventory.json):
-1 target, 16 cases; there is no root `bench-inventory.json`). Each file maps
+1 target, 16 cases;
+[trie](crates/frost-trie/verification/metadata/bench-inventory.json):
+1 target, 66 cases;
+[mphf](crates/frost-mphf/verification/metadata/bench-inventory.json):
+1 target, 172 cases; there is no root `bench-inventory.json`). Each file maps
 its package's benchmark targets to every exact case name that
 `FROST_BENCH_LIST=1` prints. Each entry has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost` (always
@@ -511,49 +529,57 @@ specification and seed, so a name replays its input.
   doctests (including `compile_fail` examples), evaluate `cfg` for a profile, or
   run anything. A `macro:` record names a template, not an executed expansion.
   Positive sibling `#[test]` items in
-  `crates/frost-collections/verification/{domain,int-key,profile}-downstream` are
+  `crates/frost-collections/verification/{domain,int-key,profile,exotic}-downstream` are
   registered via `isolated[]` in
   [`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json),
   while negative compile-fail probes are inventoried and compiler-enforced by
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The E4 catalog reports 839 discovered test functions, 14 benchmark targets,
-  and 874 catalog cases (302 curated, 572 scaffolded). It tracks 20 contracts,
-  with 0 contracts without a curated case. Coverage of individual public API
-  obligations remains unmeasured. Legacy case curation continues under
-  `frost-wou.6`. The historical Phase E3 baseline was 803
+  The E5 catalog reports 926 discovered test functions, 18 benchmark targets,
+  and 969 catalog cases (379 curated, 590 scaffolded) prior to Wave E5.3
+  isolated-harness merge. It tracks 26 contracts, with 0 contracts without a
+  curated case. Coverage of individual public API obligations remains
+  unmeasured. Legacy case curation continues under `frost-wou.6`. The
+  historical Phase E4 baseline was 839 declarations, 14 benchmark targets,
+  874 cases (302 curated, 572 scaffolded), and 20 contracts; Phase E3 had 803
   declarations, 9 benchmark targets, 833 cases (217 curated, 616 scaffolded),
-  and 20 contracts. Phase E2 had 676 declarations, 703 cases (106 curated,
+  and 20 contracts; Phase E2 had 676 declarations, 703 cases (106 curated,
   597 scaffolded), and 17 contracts. Cases by owner appear below.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
-  | `frost-adapters` | 46 | 5 | 41 | 0 |
+  | `frost-adapters` | 49 | 5 | 44 | 0 |
   | `frost-buf` | 11 | 10 | 1 | 0 |
   | `frost-collections` | 78 | 0 | 78 | 0 |
   | `frost-concurrent` | 34 | 10 | 24 | 1 |
-  | `frost-core` | 88 | 74 | 14 | 2 |
+  | `frost-core` | 97 | 74 | 23 | 2 |
   | `frost-domain` | 37 | 13 | 24 | 0 |
-  | `frost-integer` | 191 | 108 | 83 | 3 |
-  | `frost-interval` | 118 | 44 | 74 | 4 |
+  | `frost-integer` | 222 | 139 | 83 | 4 |
+  | `frost-interval` | 128 | 54 | 74 | 5 |
+  | `frost-mphf` | 13 | 13 | 0 | 1 |
   | `frost-stored` | 251 | 35 | 216 | 8 |
-  | `frost-test-support` | 4 | 3 | 1 | 2 |
+  | `frost-test-support` | 10 | 3 | 7 | 2 |
+  | `frost-trie` | 23 | 23 | 0 | 3 |
   | Root tooling | 16 | 0 | 16 | 0 |
 
-  The catalog registers 12 isolated Cargo harnesses: the catalog tool
-  (`frost-catalog`), five Kani harnesses (`frost-adapters-kani`,
-  `frost-buf-kani`, `frost-domain-kani`, `frost-integer-kani`,
-  `frost-stored-kani`), one Loom model package (`frost-loom`), two fuzz
-  workspaces (`frost-fuzz`, `frost-interval-fuzz`), and three facade consumers
-  (`frost-domain-downstream`, `frost-int-downstream`,
-  `frost-profile-downstream`). The Verus specifications are outside this Cargo
-  harness count. Fourteen benchmark targets register 4,338 names across five
-  inventories (`frost-stored` 2/137, `frost-collections` 2/152,
-  `frost-integer` 7/3,034, `frost-interval` 2/999, `frost-concurrent` 1/16).
-  The historical Phase E3 baseline was 9 targets / 3,030 names across five
-  inventories; Phase E2 had 7 targets / 922 names across four inventories.
-  Every benchmark inventory entry is `unreviewed`.
+  The Phase E5 harness roster spans 18 isolated Cargo harnesses (12 registered
+  from E4 plus 6 added in Wave E5.3): the catalog tool (`frost-catalog`), eight
+  Kani harnesses (`frost-adapters-kani`, `frost-buf-kani`, `frost-domain-kani`,
+  `frost-integer-kani`, `frost-interval-kani`, `frost-mphf-kani`,
+  `frost-stored-kani`, `frost-trie-kani`), one Loom model package
+  (`frost-loom`), four fuzz workspaces (`frost-fuzz`, `frost-interval-fuzz`,
+  `frost-mphf-fuzz`, `frost-trie-fuzz`), and four facade consumers
+  (`frost-domain-downstream`, `frost-exotic-downstream`,
+  `frost-int-downstream`, `frost-profile-downstream`). The Verus specifications
+  are outside this Cargo harness count. Eighteen benchmark targets register
+  4,885 names across seven inventories (`frost-stored` 2/137,
+  `frost-collections` 2/152, `frost-integer` 8/3,109, `frost-interval` 3/1,233,
+  `frost-concurrent` 1/16, `frost-trie` 1/66, `frost-mphf` 1/172). The
+  historical Phase E4 baseline was 14 targets / 4,338 names across five
+  inventories; Phase E3 had 9 targets / 3,030 names across five inventories;
+  Phase E2 had 7 targets / 922 names across four inventories. Every benchmark
+  inventory entry is `unreviewed`.
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.
@@ -575,7 +601,7 @@ specification and seed, so a name replays its input.
 | Loom | `make loom` | The production retry loop under the stated writer bound and store assumption |
 | Kani | `make kani` | Bounded symbolic results with stated unwind limits, only when the verifier ran |
 | Verus, pinned by `VERUS_VERSION` | `make verus` | A law holds for its reference definition over vstd types; says nothing about Frost code |
-| Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md)) | `make fuzz-check` replays both seed corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the integer harness on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
+| Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`) | `make fuzz-check` replays all four seed/unit corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the selected `FUZZ_DIR`/`FUZZ_TARGET` on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
 | Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
 | Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
 | Catalog | `make catalog`, `make catalog-inventory` | Structural registration and metadata validity (section 6) |

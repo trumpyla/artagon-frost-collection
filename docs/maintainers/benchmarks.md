@@ -21,6 +21,10 @@ cargo bench --locked --all-features --bench set_operations
 cargo bench --locked --all-features --bench performance_review
 cargo bench --locked --features int-set --bench integer_sets
 cargo bench --locked --features int-set,std --bench integer_output
+cargo bench --locked -p frost-trie --bench exotic_prefix
+cargo bench --locked -p frost-mphf --bench exotic_mphf
+cargo bench --locked -p frost-integer --features succinct --bench exotic_elias_fano
+cargo bench --locked -p frost-interval --features lpm --bench exotic_lpm
 ```
 
 `ordered_sets` covers ratio boundaries, balanced input, prefix/tail clusters,
@@ -44,21 +48,29 @@ identical-harness reproduction script, comparing baseline
 x86-64 and x86-64-v3 separately; changing the target CPU is not a source-level
 speedup and must not be hidden in the aggregate.
 
-At the E4 base, `make catalog-inventory` matched **14/14 targets and 4,338 cases** against the five package inventories. [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
+At the E5 base (`03e7344c`), `make catalog-inventory` matches **18/18 targets and 4,885 cases** against the seven package inventories (up from **14/14 targets and 4,338 cases** across five inventories at E4). [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
 
 | Package | Targets / cases | Cases by executable |
 | --- | ---: | --- |
 | `frost-collections` | 2 / 152 | `performance_review` 140, `set_operations` 12 |
 | `frost-concurrent` | 1 / 16 | `snapshots` 16 |
-| `frost-integer` | 7 / 3,034 | `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
-| `frost-interval` | 2 / 999 | `interval_indexes` 248, `packed_calibration` 751 |
+| `frost-integer` | 8 / 3,109 | `exotic_elias_fano` 75, `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
+| `frost-interval` | 3 / 1,233 | `exotic_lpm` 234, `interval_indexes` 248, `packed_calibration` 751 |
+| `frost-mphf` | 1 / 172 | `exotic_mphf` 172 |
 | `frost-stored` | 2 / 137 | `adaptive_maps` 8, `ordered_sets` 129 |
+| `frost-trie` | 1 / 66 | `exotic_prefix` 66 |
 
-Run `make bench-footprint` for deterministic space bounds. It runs the three
+Run `make bench-footprint` for deterministic space bounds. It runs
 [footprint tests](../../crates/frost-collections/tests/footprint_bounds.rs) in
-debug and release (3/3 in each at E4). They check exact integer payloads,
-zero rank bytes, the dense budget below, at and above its limit, and retained
-interval slack. `make catalog-inventory` checks case names without timing them.
+debug and release with `--features std,int-set,interval,prefix,mphf,succinct,lpm`
+(3/3 at E4, extended in Wave E5.3 with Phase E5 exotic bounds: `FrozenPrefixSet`
+`<= 0.55x` raw `Box<[String]>` on `hierarchical_urn_8k`, `MphfIndex` `<= 4.5`
+bits/key at `1k` and `<= 3.8` bits/key at `100k`, `FrozenEliasFanoSet` `<= 6.8`
+bits/key on `gap16`, `<= 10.8` bits/key on `gap256`, and `<= 3.85 + l`
+worst-case, and `FrozenRankSelectBitSet` `<= 1.25` bits per universe bit at
+`256k` and `1M`). They check exact integer payloads, zero rank bytes, the dense
+budget below, at and above its limit, retained interval slack, and exotic index
+footprints. `make catalog-inventory` checks case names without timing them.
 `G5-p3-cal` remains `[spike-required]` until native `aarch64` and `x86_64`
 runs record raw samples with verified eviction of at least twice the host LLC.
 
@@ -109,8 +121,10 @@ tests when they express the intended algorithmic complexity.
   ([frost-stored](../../crates/frost-stored/verification/metadata/bench-inventory.json),
   [frost-collections](../../crates/frost-collections/verification/metadata/bench-inventory.json),
   [frost-integer](../../crates/frost-integer/verification/metadata/bench-inventory.json),
-  [frost-interval](../../crates/frost-interval/verification/metadata/bench-inventory.json), and
-  [frost-concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json))
+  [frost-interval](../../crates/frost-interval/verification/metadata/bench-inventory.json),
+  [frost-concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json),
+  [frost-trie](../../crates/frost-trie/verification/metadata/bench-inventory.json), and
+  [frost-mphf](../../crates/frost-mphf/verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),
