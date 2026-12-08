@@ -20,7 +20,8 @@ governed by [CRATES.md](../../CRATES.md) and the latest active ADRs
 [ADR-0016](adr/0016-verification-archive-and-doc-guardrails.md),
 [ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md),
 [ADR-0018](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md),
-[ADR-0019](adr/0019-mutable-ordered-btree-seek-ceiling.md)). Every
+[ADR-0019](adr/0019-mutable-ordered-btree-seek-ceiling.md),
+[ADR-0020](adr/0020-exotic-frozen-structures-activation.md)). Every
 historical section heading below is preserved verbatim so existing anchor links
 and verification catalog references remain valid.
 
@@ -45,6 +46,7 @@ and verification catalog references remain valid.
 | `ADR-0017` | 2026-12-07 | `active` | `workspace` | [Pre-E2 proposal scope and GAT map join ownership](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) |
 | `ADR-0018` | 2026-12-07 | `active` | `workspace` | [Build-and-test workflow dispositions and compile-fail probe inventory](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md) |
 | `ADR-0019` | 2026-12-08 | `active` | `frost-stored` | [Mutable ordered engines keep the standard tree and its seek ceiling](adr/0019-mutable-ordered-btree-seek-ceiling.md) |
+| `ADR-0020` | 2026-12-08 | `active` | `workspace` | [Exotic frozen structures activation for Phase E5 and E6 reservation](adr/0020-exotic-frozen-structures-activation.md) |
 
 ## Selected design: Frost 0.3.0
 
@@ -197,6 +199,11 @@ Decision date: 2026-12-07. Canonical record:
 
 Decision date: 2026-12-08. Canonical record:
 [ADR-0019](adr/0019-mutable-ordered-btree-seek-ceiling.md).
+
+## Exotic frozen structures activation for Phase E5 and E6 reservation, 2026-12-08
+
+Decision date: 2026-12-08. Canonical record:
+[ADR-0020](adr/0020-exotic-frozen-structures-activation.md).
 
 ## Implementation status of recorded decisions, 2026-12-08
 
