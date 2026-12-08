@@ -1,14 +1,26 @@
-# cargo-mutants configuration for frost-collections.
+# cargo-mutants configuration for the active Layout F1a (E0-E4) workspace.
 # Reference: https://mutants.rs/config.html
 #
 # Invoke with: cargo mutants --config .config/mutants.toml
 # (or `make mutants`).
+#
+# Covers all nine active E0-E4 library crates; dev-only `frost-test-support`
+# is excluded below. Planned E5-E6 crates are added in their respective phases.
 
 examine_globs = [
-    "crates/*/src/**/*.rs",
+    "crates/frost-buf/src/**/*.rs",
+    "crates/frost-domain/src/**/*.rs",
+    "crates/frost-core/src/**/*.rs",
+    "crates/frost-stored/src/**/*.rs",
+    "crates/frost-adapters/src/**/*.rs",
+    "crates/frost-integer/src/**/*.rs",
+    "crates/frost-concurrent/src/**/*.rs",
+    "crates/frost-interval/src/**/*.rs",
+    "crates/frost-collections/src/**/*.rs",
 ]
 
 exclude_globs = [
+    "crates/frost-test-support/**",
     "crates/*/tests/**",
     "crates/*/benches/**",
     "crates/*/examples/**",

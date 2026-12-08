@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Verification scope and reproducible checks
@@ -12,8 +12,8 @@ updated: 2026-12-07
 Frost uses executable finite models, property tests, native concurrency tests,
 and Miri checks. Optional Loom and Kani harnesses add independent verification
 tools. A green unit-test run does not establish memory safety for every safe
-caller, and a model of the retry protocol does not establish the correctness of
-arc-swap's implementation.
+caller, and a model of the publication policy does not establish the
+correctness of arc-swap's implementation.
 
 Use the root [Makefile](../Makefile) for current execution: `make check` is the
 normal gate, `make verify` runs the broader host matrix, and `make embedded`,
@@ -22,7 +22,14 @@ normal gate, `make verify` runs the broader host matrix, and `make embedded`,
 `make test-group`, `make nextest`, `make coverage`, `make coverage-gate`,
 `make coverage-branch`, `make mutants`, `make fuzz-check`, `make fuzz-smoke`,
 `make catalog`, `make catalog-inventory`, and `make integer-ab` are explicit
-additional scopes. `make help` lists the targets. The contributor guide describes
+additional scopes. `make check` itself includes `make test-examples`,
+`make zero-alloc`, `make compile-fail-check`, `make catalog`, and
+`make catalog-inventory`; `make bench-footprint`, `make isolated-harnesses`,
+and `make shell-check` run separately. `make help` lists the targets. The
+[Phase `E4` gate record](#phase-e4-local-gate-record) gives the counts these
+targets reported on one revision, and
+[open and provisional status](#open-and-provisional-verification-status) lists
+the lanes that have not run. The contributor guide describes
 [tool prerequisites and shell checks](../CONTRIBUTING.md), while
 [maintainer testing standards](maintainers/testing.md) and the
 [Rust verification strategy report](research/reports/rust-verification-strategy.md)
@@ -71,18 +78,23 @@ checkout; record any fresh execution separately.
 | `crates/frost-integer/tests/integer_sets.rs` | Actual typed constructors, all 16 ordered storage pairs, all four materialized operations, counts, predicates, and cached bounds | All pairs of subsets of five boundary values for both unsigned widths: 32,768 input/representation combinations, plus generated, codec, sharing, and adversarial cases | Arbitrary codecs, every integer input, all allocations, or internals of the Roaring dependency |
 | `crates/frost-integer/tests/integer_output.rs` and integer storage unit tests | Actual result planning, byte promotion, minimum/left limit inheritance, native equality, canonical Hash, policy-compatible sharing, and snapshot updates | All 16 input representation pairs and four forced outputs across four boundary windows; explicit budget/identity cases; endian/chunk regressions; exact Hasher event sequences | Minimal memory for every workload, bounded process memory, arbitrary codecs, or the complete dependency implementation |
 | Integer Dense/Chunked unit regressions | Actual shared containers, saved iterator cursors, conversion kernels, and run visitors | Empty and maximum-code boundaries, overlapping-container reuse, partial Array/Bitmap/Full folds, and early breaks; six bounded cases also selected by `make miri` | Persistent-tree complexity, every container size or cursor position, or all allocator behavior |
-| `crates/frost-concurrent/tests/concurrent.rs` | Actual snapshot wrapper and dependency | Native regression histories, forced conflict/retry, and bounded concurrent writer workloads | Exhaustive operating-system schedules or a proof of the dependency |
+| `crates/frost-concurrent/tests/concurrent.rs` (modules `concurrent/live.rs` and `concurrent/snapshot.rs`) | Actual snapshot wrapper and the real arc-swap dependency | Native regression histories, forced conflict/retry, and bounded concurrent writer workloads. `T-CONCURRENT-023`–`T-CONCURRENT-027` add a drop-counted guard that outlives the store, rejection of an equal value in a distinct allocation, one winner among racing conditional publications, and one forced `update` retry | Exhaustive operating-system schedules or a proof of the dependency |
 | `crates/frost-stored/tests/inline_safety.rs` and `crates/frost-buf/tests/inline_buf.rs` under Miri | Actual unsafe inline storage through public APIs | Concrete ownership, alignment, zero-sized-value, partial-iterator, and panic paths | Soundness for every safe caller or a complete model of Rust's semantics |
 | Three-operation inline test under Miri | Actual inline transitions and per-element ownership counters | All 7^3 traces at capacities 0 and 2; 686 traces total | The larger native five-operation domain, arbitrary capacities, or every unwind path |
-| `crates/frost-concurrent/verification/loom` | The same production retry loop with Loom-instrumented synchronization | Two and three one-shot incrementing writers; no preemption, permutation, or duration truncation | arc-swap's pointer publication, reference counting, reclamation, or lock-free progress |
-| `crates/frost-buf/verification/kani`, `crates/frost-domain/verification/kani`, `crates/frost-stored/verification/kani`, and `crates/frost-adapters/verification/kani` | Public `InlineBuf` (`frost-buf`), value domains (`frost-domain`), stored collections (`frost-stored`), and dense adapters (`frost-adapters`) under `#![forbid(unsafe_code)]` | Bounded harnesses across the isolated Kani packages, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
+| `crates/frost-concurrent/verification/loom` | The production `publication::update` retry loop and `publication::publish_if_current` ownership policy with Loom-instrumented synchronization. The model store is a Loom mutex that holds Loom `Arc` version handles | Six models: two and three one-shot incrementing writers (`T-LIB-031`, `T-LIB-030`), conditional publication race (`T-LIB-110`), equal-value distinct-allocation rejection (`T-LIB-109`), update retry under contention (`T-LIB-112`), and reader survival across store drop (`T-LIB-111`); no preemption, permutation, or duration truncation | arc-swap's pointer publication, memory ordering, reference counting, reclamation, or lock-free progress. The std tests in `crates/frost-concurrent/tests/concurrent/snapshot.rs` run the real `arc_swap` store |
+| `crates/frost-buf/verification/kani`, `crates/frost-domain/verification/kani`, `crates/frost-stored/verification/kani`, `crates/frost-adapters/verification/kani`, and `crates/frost-integer/verification/kani` | Public `InlineBuf` (`frost-buf`), value domains (`frost-domain`), stored collections (`frost-stored`), and dense adapters (`frost-adapters`) under `#![forbid(unsafe_code)]`; for `frost-integer`, the production ranked-storage arithmetic file `ranked_math.rs`, included by path | Bounded harnesses across the isolated Kani packages, described below | Unbounded collection correctness, arbitrary callbacks/destructors, or concurrent memory ordering |
 | `crates/frost-stored/tests/api_contracts.rs` | Public `MutableVec`, `MutableOrderedMap` entries/ranges/iterators, and generic `MapInsert`/`MapRemove`/`LookupRef` capabilities | Five initial vectors across all 16^3 three-step traces (20,480 traces); deterministic `usize::MAX` reservation overflow; 8-element non-`Clone` partial drain drop counters; explicit key-representative tags and lazy callback counters ([obligations](../verification/crate-standards-validation/api-contracts.md)) | Arbitrary trace lengths, allocator OOM behavior, panic unwinding, or unexercised families |
 | `crates/frost-integer/fuzz` (`make fuzz-check`, `make fuzz-smoke`) | Public `MutableOrderedSet`, `FrozenOrderedSet`, `MutableOrderedMap`, `FrozenOrderedMap`, and `FrozenIntSet<i32>` across all five `IntSetPolicy` modes | Deterministic seed-corpus and boundary replay on stable 1.99.1 plus coverage-guided `libFuzzer` runs on `nightly-2026-11-08` against `BTreeMap`/`BTreeSet` and `Hasher` event-stream oracles | Exhaustive proof over unbounded inputs or non-instrumented target architectures |
+| `crates/frost-collections/tests/zero_alloc_queries.rs` and `interval_zero_alloc.rs` (`make zero-alloc`, which also runs the `frost-interval` `int_bridge` test) | Borrowed query hot paths of the stored, hashed, adaptive, inline, encoded, ranked, bimap, domain, and interval families, counted by the pinned `stats_alloc` global allocator wrapper | `186 + 12` enumerated hot paths. Each runs once to warm up and then 50 measured times, in debug and in `--release`; each measured run must report zero allocations and zero reallocations. A fresh-allocation control and a reallocation control prove that the assertion rejects both | Materializing reads (`depth()`, `intervals()`, conversions), construction, paths that are not enumerated, or timing |
+| `crates/frost-collections/tests/footprint_bounds.rs` (`make bench-footprint`) | Exact `FrozenIntSet<u64>` payload bytes, zero rank bytes, the dense-cap boundary, and the `FrozenIntervalSet` retain bound from the binding footprint table | Three tests on fixed-seed, fixed-layout workloads. Each bound is checked below, at, and above its inclusive limit, in debug and in `--release` | Footprint of other families, allocator overhead, process memory, or arbitrary workloads |
+| [`scripts/check-compile-fail.sh`](../scripts/check-compile-fail.sh) over the downstream crates in `crates/frost-collections/verification/` (`make compile-fail-check`) | Negative compile probes graded from structured `rustc` JSON: exact Cargo target, relative path, error code, and `TARGET` marker | 134 probes in 180 scheduled runs across feature profiles, with 15 compiling positive siblings, 1 decoy, 3 `unexpected_cfgs` gates, 3 dep-info inventory checks, and 4 dependency-graph checks | That every forbidden use has a probe. One probe shows one rejection at one site with the pinned compiler |
+| `crates/frost-collections/examples/` (`make test-examples`) | The 13 facade examples, compiled with their required features and run as tests | 13 example targets, including the exact `interval_readme_scenario` test of `examples/interval.rs` | Behavior outside the scripted scenarios |
+| `verification/shell/*.bats` (`make shell-check`) | The repository shell scripts and Make recipes | 175 Bats cases on Bash 5, and the same 175 on Bash 3.2 (`make SHELL=/bin/bash shell-check`) | The Rust results that those scripts report, or shells that were not run |
 
 The ordinary tests and the standalone Kani property helpers are executable
-without installing Loom or Kani. The two optional packages are isolated from
-the main dependency graph. Installing a verifier must not change the crate's
-runtime dependencies or supported Rust version.
+without installing Loom or Kani. The optional Loom and Kani packages are
+isolated from the main dependency graph. Installing a verifier must not change
+the crate's runtime dependencies or supported Rust version.
 
 ## Finite exhaustive collection checks
 
@@ -176,22 +188,49 @@ progress properties remain outside this model.
 make loom
 ```
 
-This isolated package pins Loom 0.7.3. Its backend implements the trusted store
-with `loom::sync::Mutex` and uses Loom threads and shared ownership. It explores
-the same production retry loop with two and three writers and checks the final
-value and the complete set of displaced versions.
+This isolated package pins Loom 0.7.3 and includes the production file
+[`publication.rs`](../crates/frost-concurrent/src/concurrent/publication.rs)
+by path. That file holds the retry loop (`publication::update`) and the
+conditional-publication ownership policy (`publication::publish_if_current`)
+behind the crate-private `VersionHandle` trait. `SnapshotStore` and the Loom
+model both call those two functions, so the model runs the production policy
+and not a copy.
 
-The builder explicitly clears permutation, duration, preemption, and checkpoint
-limits inherited from the environment. Its 256-branch ceiling is a failure
-condition if exceeded. Do not lower the exploration coverage to obtain a green
-release check. The Make target uses the isolated package's committed lockfile
-with `--locked`; preserve that dependency resolution with the recorded result.
+The trusted store is the only replaced part. `ModelStore` holds its current
+version behind `loom::sync::Mutex`, so each load, swap, and compare-and-swap is
+one atomic step. Version handles are `loom::sync::Arc`: Loom explores every
+order of their clones and drops, and fails an execution that leaks one. A model
+guard is an owned handle, which is the form a production guard can always fall
+back to.
+
+`make loom` runs six models:
+
+| Catalog ID | Model | Threads | What every explored schedule must show |
+| --- | --- | ---: | --- |
+| `T-LIB-031`, `T-LIB-030` | Two and three one-shot incrementing writers | 3, 4 | The final value and identity equal the writer count, and the set of displaced versions is complete: no lost update |
+| `T-LIB-110` | Conditional publication race | 3 | Two `publish_if_current` writers from one loaded version have exactly one winner. The winner receives the displaced version; the loser receives its own input back, undropped, with the published version |
+| `T-LIB-109` | Equal-value distinct-allocation rejection | 3 | An equal value in an allocation that the store never held does not match the current version, in any order with an unconditional publication of an equal value. The candidate returns undropped |
+| `T-LIB-112` | Update retry under contention | 3 | `update` against a concurrent `publish` returns the version it displaced. A rejected candidate is dropped once and is never published; each version is released once. The run also asserts that both commit orders, including a forced retry, were reached |
+| `T-LIB-111` | Reader survival across store drop | 2 | A loaded version stays intact after the store is dropped on either thread and is released once. The run also asserts that both the old and the new version were read |
+
+The thread column is the model's `max_threads`, which counts the main thread.
+It is not a preemption bound. The builder explicitly clears permutation,
+duration, preemption, and checkpoint limits inherited from the environment.
+Its 256-branch ceiling is a failure condition if exceeded. Do not lower the
+exploration coverage to obtain a green release check. The Make target uses the
+isolated package's committed lockfile with `--locked` and `--release`; preserve
+that dependency resolution with the recorded result.
 
 Loom can only observe operations implemented using its instrumented types.
 Merely running ordinary `std` atomics or arc-swap under `loom::model` would not
-verify those operations. This harness deliberately claims protocol coverage
-under an atomic-store assumption. See the [Loom documentation][loom] and
-[builder controls][loom-builder].
+verify those operations. This harness deliberately claims coverage of the
+publication policy under an atomic-store assumption: it does not verify
+arc-swap's memory ordering, reference counting, or reclamation. The real
+`arc_swap` store is exercised by the std tests in
+[`crates/frost-concurrent/tests/concurrent/snapshot.rs`](../crates/frost-concurrent/tests/concurrent/snapshot.rs),
+including the counterparts `T-CONCURRENT-023`–`T-CONCURRENT-027` of the four
+newer models; those tests run native schedules and are not exhaustive. See the
+[Loom documentation][loom] and [builder controls][loom-builder].
 
 ## Unsafe storage under Miri
 
@@ -288,29 +327,41 @@ execution. Neither target replaces isolated host feature checks.
 
 ## Optional Kani proofs
 
-The four isolated proof packages (`crates/frost-buf/verification/kani`,
+Four isolated proof packages (`crates/frost-buf/verification/kani`,
 `crates/frost-domain/verification/kani`,
 `crates/frost-stored/verification/kani`, and
 `crates/frost-adapters/verification/kani`) call `frost-buf`, `frost-domain`,
 `frost-stored`, and `frost-adapters` through path dependencies under
 `#![forbid(unsafe_code)]`, so an implementation change changes the program
 submitted to the verifier. They do not stub the algorithms under test or
-substitute copied collection implementations.
+substitute copied collection implementations. A fifth package,
+`crates/frost-integer/verification/kani`, includes the production arithmetic
+file `crates/frost-integer/src/integer/storage/ranked_math.rs` by path, also
+under `#![forbid(unsafe_code)]`. One of its harnesses,
+`bitmap_run_end_no_wrap`, is a model: it restates the run-end arithmetic of the
+dense and chunked run visitors, which cannot reach that private module, so it
+proves the formula and not their copies.
 
 | Package / Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
-| `frost-stored`: `ordered_set_algebra` | Every pair of subsets of four ordered values | Four set operations, counts, and three relations agree with bit membership | 16 |
+| `frost-stored`: `ordered_set_algebra` | Every pair of subsets of four ordered values (256 pairs). Operands are partitioned by concrete cardinality 0 through 4 into fixed-size arrays | Four set operations, counts, and three relations agree with bit membership | 9 |
 | `frost-stored`: `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
 | `frost-buf`: `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
 | `frost-buf`: `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
 | `frost-buf`: `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
-| `frost-adapters`: `dense_padding_does_not_create_members` | Lengths 0 through 6; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 32 |
+| `frost-adapters`: `dense_padding_does_not_create_members` | All 49 pairs of concrete logical lengths 0 through 6, built as zero-word or one-word bitsets; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 9 |
 | `frost-stored`: `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
 | `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
 | `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
 | `frost-domain`: `signed_i32_word_codec`, `nonzero_i8_word_codec`, `not_nan_f32_codec` (three harnesses) | Symbolic `i32`, `NonZeroI8`, and non-NaN `f32` values | Order-preserving `WordCodec` round-trip, canonical decode, and `-0.0 -> 0.0` normalization | 1 |
 | `frost-domain`: `cut_canonicalize_subrange` | Symbolic `SubRange(0..=10)` cuts (`Discrete`, `Lower = Least`, `Upper = NoGreatest`) | Maximal upper cut canonicalization (`Cut::Above(10) -> Cut::Top`), absence of `Cut::Above`, idempotence, `le_below`/`ge_above` comparison preservation, and `Interval::closed(0, 10)` membership | 4 |
 | `frost-domain`: `interval_u8_allen_laws`, `temporal_duration_max_boundary`, `scoped_empty_mismatch` (three harnesses) | Symbolic `u8` intervals, `Duration::MAX`/`+1ns` boundaries, and `Scoped` pairs | Allen converse/symmetry laws, non-wrapping `AffineDomain` bounds, and pre-shortcut scope mismatch rejection | 1 |
+| `frost-integer`: `array_bytes_64_bit`, `array_bytes_32_bit`, `array_cap_boundaries_both_widths` (three harnesses) | Symbolic `u64` element count and `u16` element size against `isize::MAX` of a 64-bit and of a 32-bit target | `array_bytes` is the exact product at or below the allocation limit, else `None`; the largest legal count, one less, and one more | 1 |
+| `frost-integer`: `add_bytes_checked` | Symbolic byte counts and stage parts for both allocation limits; the longest stage has eight parts | `add_bytes` never wraps and never exceeds the limit; the budget clamp is bounded; a stage sum is exact or `None` and monotone; the stage selections of the five-stage ledger nest | 9 |
+| `frost-integer`: `dense_rank_width`, `dense_window_covers`, `dense_local_rank`, `superblock_floor` (four harnesses) | Symbolic member counts, word counts, window bounds, 64-bit words, and bit positions | Dense rank width, aligned window coverage, local rank equal to a naive count of lower bits (a reference model), and 8-word superblock floors | 65 for `dense_local_rank`; 1 otherwise |
+| `frost-integer`: `bitmap_run_end_no_wrap` | Symbolic block, start bit, and run length inside one 64-bit word | The run end `lo + (run_len - 1)` cannot overflow, including at `u64::MAX`. This is the model harness named above | 1 |
+| `frost-integer`: `chunk_kinds`, `census_totals`, `chunked_prices` (three harnesses) | Symbolic member counts, chunk census, node shape, and both allocation limits | Container shapes switch at 4,097 and 65,536 members; the census accounts for every member and container once; chunked directory, storage, and rank prices are exact | 4 for `census_totals`; 1 otherwise |
+| `frost-integer`: `auto_choice`, `least_minimum` (two harnesses) | Symbolic candidate prices, each present or absent | `auto()` returns an eligible candidate, or `None` exactly when none is eligible; `least` is the minimum of its present arguments | 4 for `least_minimum`; 1 otherwise |
 
 Kani also checks the supported classes of memory errors, panics, and arithmetic
 errors in the explored program. The inline destruction harness uses a bounded
@@ -329,9 +380,9 @@ make kani
 The first target includes a check that the property helpers compile and execute
 against the real implementations. It does not exercise `kani::any`, the proof
 attributes, or symbolic verification. A release must report the Kani target
-separately and require all eighteen expected harnesses (`3` in `frost-buf`, `7`
-in `frost-domain`, `7` in `frost-stored`, `1` in `frost-adapters`) to be
-discovered and pass.
+separately and require all thirty-two expected harnesses (`3` in `frost-buf`,
+`7` in `frost-domain`, `7` in `frost-stored`, `1` in `frost-adapters`, `14` in
+`frost-integer`) to be discovered and pass.
 
 As reviewed on 2026-11-09, Kani 0.68.0 is the published release and uses its own
 nightly compiler dated 2026-08-21. This crate requires Rust 1.99.1. Compatibility
@@ -398,9 +449,37 @@ Limits of the `set_laws` results:
   prefers the right operand, and failed as expected at the refinement
   assertion.
 
-Every harness states an unwind limit, and the package defaults otherwise to one
-iteration so newly added loops cannot silently receive an arbitrary generous
-bound. Keep unwinding assertions enabled. If a bound fails, inspect why, increase
+### Harness rewrite of 2026-12-07 (`frost-k4n`): no solver result yet
+
+The recorded run above is historical for the two harnesses that did not
+finish. Commit `833cf6b1` replaced their symbolic-length allocations:
+
+- `ordered_set_algebra` builds each operand from a fixed-size strictly
+  ascending array, partitioned by cardinality 0 through 4, and writes results
+  to fixed stack buffers. It keeps all 256 subset pairs of four keys. The
+  seeking strategy stays unreachable at this size, as in the `set_laws`
+  harnesses.
+- `dense_padding_does_not_create_members` builds each bitset with a concrete
+  logical length 0 through 6 (zero words or one word) and keeps two symbolic
+  machine words, so padding coverage is unchanged.
+
+Both harnesses now state `#[kani::unwind(9)]`; the table above gives the
+current bounds.
+
+`cargo kani` was not run on these harnesses on the validation host, where the
+verifier is not installed, so the bounds are stated and not yet confirmed by
+the solver. Tracker issue `frost-k4n` records only native evidence for commit
+`833cf6b1`: `make bounded` and the ordinary checks of both packages. This
+document records no solver run for the two rewritten harnesses, the seven
+`frost-domain` harnesses, or the fourteen `frost-integer` harnesses. The
+manually dispatched [`proofs.yml`](../.github/workflows/proofs.yml) workflow
+runs `make kani` over all five packages. `frost-k4n` stays open until that run
+verifies both rewritten harnesses.
+
+Every harness outside `frost-integer` states an unwind limit; ten of the
+fourteen `frost-integer` harnesses use the package default. Each package
+defaults to one iteration so newly added loops cannot silently receive an
+arbitrary generous bound. Keep unwinding assertions enabled. If a bound fails, inspect why, increase
 it only to cover the intended finite execution, and rerun. Never disable
 unwinding assertions to turn an incomplete analysis into a green result. See
 [Kani's bounded-proof and loop-unwinding explanation][kani-unwind].
@@ -478,17 +557,123 @@ tracks re-recording the exact-ratchet baseline for the workspace layout on
 functions, `>= 90%` regions). High coverage is **not** claimed as achieved at
 the baseline.
 
+### Workspace-layout dry run during Phase `E4` (`frost-c7b`): not a baseline
+
+A dry run of the coverage gate on `aarch64-apple-darwin` (Rust `1.99.1`,
+`--all-features`, the live exclusion regex) was recorded with Phase `E4`
+benchmark commit `62218b80`. It is an observation for `frost-c7b`. It is not
+the exact-ratchet baseline, and
+[`baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json)
+is unchanged.
+
+- **Tool:** the host had `cargo-llvm-cov 0.9.3`; the pinned ratchet scope
+  requires `0.9.1`. `make coverage-gate` therefore selected
+  `portable_adoption_floor_only_cross_target`, and the exact ratchet did not
+  run.
+- **Blocker of the bare run:** exit code `2`. The `1.99.1-aarch64-apple-darwin`
+  toolchain lacked the rustup component `llvm-tools-preview`. With the host
+  `LLVM_COV` and `LLVM_PROFDATA` tools supplied from a separate LLVM
+  installation, the run exited `0`. Those tools are not the pinned toolchain's
+  own.
+- **Lines:** `20,381 / 23,722` (`85.92%`)
+- **Regions:** `31,851 / 36,805` (`86.54%`)
+- **Functions:** `3,548 / 4,403` (`80.58%`)
+- **Instantiations:** `25,207 / 36,913` (`68.29%`, report-only; not gated)
+
+These values are above the portable floor (`77 / 70 / 77`) and below the
+[`CRATES.md`](../CRATES.md) §5 targets (`90 / 85 / 90`). Do not compare them
+with the `6ab0918` baseline as a trend: the workspace denominator is about 2.6
+times larger in lines, and the tool version and LLVM tools differ. `frost-c7b`
+stays open until either a reference run with `cargo-llvm-cov 0.9.1` and the
+toolchain's own `llvm-tools-preview` re-records the baseline, or the
+maintainer bumps the pinned tool version with a recorded decision.
+
+### Mutation status (`frost-m8d`): kill tests landed, `cargo mutants` not run
+
+Tracker issue `frost-m8d` lists eight uncaught mutants from the crate-split
+baseline: the `Display`, `Debug`, and `Error::source` implementations of
+`Rejected` and the `Display` of `LengthMismatch` in
+`crates/frost-core/src/plan.rs`, and in
+`crates/frost-integer/src/integer/policy.rs` the `Display` of `IntSetError`,
+`IntSetPolicy::max_roaring_partitions` replaced by `0` and by `1`, and one
+operator in the default dense budget of `IntSetPolicy::auto`.
+
+Commit `44732d65` added seven cataloged tests that target all eight:
+[`plan_mutants.rs`](../crates/frost-core/tests/plan_mutants.rs) (4 tests) and
+[`policy_mutants.rs`](../crates/frost-integer/tests/policy_mutants.rs)
+(3 tests; `roaring_partition_caps_are_reported_and_enforced` targets both
+partition-cap mutants). The tracker records that all eight mutants were
+confirmed killed with standalone `rustc` mutation controls. That is not a
+`cargo mutants` result.
+
+`cargo-mutants 25.3.1` is not installed on the validation host, so
+`make mutants` was not run and no mutation score is claimed. The scheduled
+`nightly-mutation` job in
+[`verification.yml`](../.github/workflows/verification.yml) mutates five files
+(`crates/frost-buf/src/buf.rs`,
+`crates/frost-concurrent/src/concurrent/publication.rs`,
+`crates/frost-core/src/set_ops.rs`, `crates/frost-core/src/plan.rs`, and
+`crates/frost-integer/src/integer/policy.rs`); it covers the two `frost-m8d`
+files without replacing full workspace `make mutants`. `frost-m8d` stays open
+until a CI `nightly-mutation` or full `make mutants` run reports the eight
+mutants caught.
+
 ### Tool availability and fail-closed recipes
 
 Every optional verification target in [`Makefile`](../Makefile) checks the
 required tool binary first (`cargo nextest --version`, `cargo llvm-cov --version`,
 `cargo mutants --version`, `cargo fuzz --version`, `cargo kani --version`,
 `verus --version` matching `VERUS_VERSION`) and exits non-zero if the tool is
-absent. On the `aarch64-apple-darwin` validation host, `cargo-llvm-cov 0.9.1`,
-`cargo-nextest 0.9.151`, `cargo-fuzz 0.13.2`, `llvm-tools-preview`, and
-`nightly-2026-11-08` are installed and verified; `cargo-mutants`,
-`kani-verifier`, and `verus` (`frost-v3s`) are not installed locally and fail
-closed when invoked.
+absent. As checked on 2026-12-08, the `aarch64-apple-darwin` validation host
+has `cargo-llvm-cov 0.9.3` (the ratchet scope pins `0.9.1`),
+`cargo-nextest 0.9.152`, `cargo-fuzz 0.13.2`, and `nightly-2026-11-08`. Its
+`1.99.1` toolchain does not have the `llvm-tools-preview` component.
+`cargo-mutants`, `kani-verifier`, and `verus` (`frost-v3s`) are not installed
+there and fail closed when invoked. An earlier revision of this section
+recorded `cargo-llvm-cov 0.9.1`, `cargo-nextest 0.9.151`, and
+`llvm-tools-preview` on that host; that state no longer holds.
+
+## Phase `E4` local gate record
+
+These counts were recorded on revision
+`5b307fa700751eee2826d22406581970407203cd` on the `aarch64-apple-darwin`
+validation host with Rust `1.99.1`, after the Phase `E4` implementation tasks
+`T41`–`T44` were integrated. They describe that revision only. They are not
+the `T45` single-revision release verification, and no `frost-receipt/v1`
+receipt for Phase `E4` exists yet.
+
+| Command | Recorded result |
+| --- | --- |
+| `make catalog` | `839` test functions, `14` benchmark targets, `874` cases (`302` curated, `572` scaffolded), `36` controlled tags (the `footprint` tag is new), `20` contracts, `0` contracts without a curated case |
+| `make catalog-inventory` | `14` of `14` benchmark targets and `4,338` measured cases: `frost-collections` 2 targets / 152 cases, `frost-concurrent` 1 / 16, `frost-integer` 7 / 3,034, `frost-interval` 2 / 999, `frost-stored` 2 / 137 |
+| `make compile-fail-check` | `180` runs across `134` probes: `15` positive siblings, `1` decoy, `3` `unexpected_cfgs` gates, `3` dep-info checks, `4` dependency-graph checks |
+| `make zero-alloc` | `186 + 12` hot paths, `50` of `50` runs each, in debug and in release; the fresh-allocation and the reallocation failure controls passed |
+| `make bench-footprint` | `3` of `3` tests, in debug and in release |
+| `make test-examples` | `13` of `13` example targets, including the exact `interval_readme_scenario` |
+| `make loom` | `6` of `6` models |
+| `make shell-check` | `175` of `175` Bats cases on Bash 5, and `175` of `175` on Bash 3.2 |
+
+A benchmark inventory count shows that each case is listed by
+`FROST_BENCH_LIST=1` and matches its inventory record. It is not a timing
+result; [benchmarks](maintainers/benchmarks.md) governs measurements. A
+scaffolded catalog case is discovered and recorded but has not had a
+maintainer's curation review.
+
+## Open and provisional verification status
+
+No item below is a passing result. Each one names what landed, what did not
+run, and the event that closes it.
+
+| Item | Landed | Not run or not settled | Closes when |
+| --- | --- | --- | --- |
+| `frost-k4n` (Kani) | Bounded rewrites of `ordered_set_algebra` and `dense_padding_does_not_create_members`, commit `833cf6b1` ([details](#harness-rewrite-of-2026-12-07-frost-k4n-no-solver-result-yet)) | `cargo kani` was not run locally; the verifier is absent on the host | The [`proofs.yml`](../.github/workflows/proofs.yml) run of `make kani` verifies both harnesses with their stated bounds |
+| `frost-m8d` (mutation) | Seven cataloged tests for the eight recorded mutants, commit `44732d65`: `plan_mutants.rs` 4 of 4 and `policy_mutants.rs` 3 of 3 ([details](#mutation-status-frost-m8d-kill-tests-landed-cargo-mutants-not-run)) | `cargo mutants` was not run; `cargo-mutants 25.3.1` is absent on the host | A `cargo mutants` run that includes `plan.rs` and `policy.rs` reports the eight mutants caught |
+| `frost-c7b` (coverage ratchet) | A measured dry run with `cargo-llvm-cov 0.9.3`: lines `85.92%`, regions `86.54%`, functions `80.58%`, in `portable_adoption_floor_only_cross_target` mode with host `LLVM_COV` and `LLVM_PROFDATA` ([details](#workspace-layout-dry-run-during-phase-e4-frost-c7b-not-a-baseline)) | The exact ratchet did not run, because the scope pins `0.9.1`; the baseline is not re-recorded | A `0.9.1` reference run re-records the baseline, or the maintainer bumps the pin |
+| `G5-p3-cal` (`T33` calibration) | The `PROBE-RANKED-01` and `PROBE-PACKED-06` harnesses and inventories, with a warm smoke run on `aarch64-apple-darwin` ([receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`: no native `x86_64` run and no cold-cache run with verified `>= 2x` LLC eviction on either architecture. The `IntRankedPolicy::auto()` crossover constants are provisional | Paired native `x86_64` and `aarch64` cold-cache calibration, with raw samples and host metadata, locks the constants |
+
+The Phase `E3` receipt also lists the `embedded`, `doctest-codes`, `miri`,
+and `fuzz-smoke` lanes as pending for that revision. This document records no
+run of those lanes on the Phase `E4` revision above.
 
 ## Recording and maintaining evidence
 

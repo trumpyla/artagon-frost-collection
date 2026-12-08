@@ -1258,13 +1258,15 @@ STUB
   chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
   run_make doctest-codes
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 7 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <check-compile-fail>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/int-key-downstream/Cargo.toml> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/int-key-downstream/Cargo.toml> <--features> <roaring-0_12> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <alloc> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <arc-swap-1> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
 }
 

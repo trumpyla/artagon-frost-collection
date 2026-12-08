@@ -9,6 +9,12 @@ description = "Separate downstream compilation fixture for extensible Frost inte
 
 [workspace]
 
+[features]
+# The default build has `int-set` alone. This feature adds the public Roaring
+# adapter and backend path: the compiling sibling of the `int-set`-only
+# `frost::backend::roaring` rejection probes.
+roaring-0_12 = ["frost/roaring-0_12"]
+
 [dependencies]
 frost = { package = "frost-collections", path = "../..", default-features = false, features = ["int-set"] }
 

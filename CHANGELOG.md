@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — Phase E4 facade, snapshots, and verification
+
+- **Facade.** Finalized the feature-gated prelude and explicit exports for
+  `frost::{profile,bimap,integer,interval,domain,region,concurrent}`.
+  Stored parallel iterators are available at `frost::adapters::rayon` with
+  `rayon-1`. Added the tested `profiles` example and registered the
+  `interval` example, including interval-only builds.
+- **Snapshots.** The ArcSwap store and the Loom mutex model share the
+  conditional publication and retry policy. `publish_if_current` compares
+  allocation identity and returns `Err((input, observed))` on a mismatch.
+  The original input can contain move-only values. Added Loom cases
+  `T-LIB-109` through `T-LIB-112`, real-backend facade admission and
+  contention tests, and tests that retain encoded storage projections after
+  publication and store drop.
+- **Public boundary.** Added isolated downstream integer-key probes and
+  facade-only compile-fail cases for private workspace interfaces and
+  rejected `SnapshotStore` types. Positive siblings exercise public paths.
+- **Allocation and footprint.** Consolidated borrowed-query allocation
+  checks with separate allocation and reallocation controls. Added
+  `make bench-footprint` for deterministic debug and release footprint
+  bounds, and the `footprint` catalog tag.
+- **Benchmarks.** Added `integer_maps`, `integer_bags`, `integer_multimaps`,
+  `integer_bimaps`, and `interval_indexes` with deterministic fixtures and
+  listing inventories. These inventories describe benchmark cases.
+- **Formal models and catalog.** Added finite models for E0–E4 laws
+  (`T-FORMAL_MODELS-059` through `T-FORMAL_MODELS-070`) and linked them to the
+  algebra obligations. The catalog reports 0 uncurated contracts. See [CRATES.md](CRATES.md) for canonical counts.
+
+
 ## Unreleased — Phase E3 ranked encoded families, overlapping interval trees, Allen proofs, and calibration harnesses
 
 ### Added
@@ -13,7 +42,12 @@
   `IntRankedPolicy`, `IntRankedPrice`, `IntRankedPrices`, five-stage checked
   `u128` + `Layout::array` staging ledger `IntRankedLedger`, and
   `IntSetError::{BudgetExceeded, StagingOverflow}` with zero rank bytes added
-  to `FrozenIntSet`. Landed all five frozen encoded ranked families —
+  to `FrozenIntSet`. The ranked planner now separates budget rejection from
+  staging and addressability overflow. `BudgetExceeded` reports an actionable
+  `required_bytes: u128` for retrying the recovered input with a larger total
+  budget. `StagingOverflow` carries the stage and wide required size and can
+  require a different layout or smaller input. Landed all five frozen encoded
+  ranked families —
   `FrozenIntMap<K, V>` (`IntMapIter`), `FrozenIntBag<K>` (biased
   `IntBagCountRepr::{AllOne, U8, U16, U32, U64}`, `IntBagBuildError::{Count(BagCountOverflow), Keys(IntSetError)}`,
   and five borrowed bag operations returning Tier 1 `BagCountOverflow`),

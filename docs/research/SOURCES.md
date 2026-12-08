@@ -4,7 +4,7 @@ kind: research
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Source catalog
@@ -64,14 +64,15 @@ Conventions:
 | `SRC-DID-CORE-1_0` | [Decentralized Identifiers (DIDs) v1.0](https://www.w3.org/TR/did/), W3C Recommendation, 19 July 2022 (the `/TR/did-core/` URL redirects here) | Section 5.3, Verification Relationships, defines a verification relationship as the relationship between the DID subject and a verification method; relationships are purpose-specific. | Lead-checked; rechecked (title, status, section). | A DID is not a PeerId; cryptographic binding is a separate concern. |
 | `SRC-LIBP2P-PEER-IDS` | [libp2p peer-ids specification](https://github.com/libp2p/specs/blob/master/peer-ids/peer-ids.md), status Active, latest revision r2 (2021-04-30), read from mutable `master` | A peer id is the multihash of the encoded public key: keys that serialize to more than 42 bytes are hashed with sha256, keys of at most 42 bytes use the identity multihash. | Inspected by this lane (the lead had retrieved but not inspected it). | Mutable branch, not a pinned commit. Nothing about DIDs or authorization. |
 
-## Frost repository sources (baseline `82becb9`)
+## Frost repository sources (historical baseline `82becb9` & `E0`–`E4` workspace `5b307fa`)
 
-Historical provenance is anchored at single-package baseline `82becb9`
-(`SRC-FROST-CARGO` describes that revision); after the `frost-wlt` workspace
-split (2026-11-14) and the superseding `Layout F1a` Phase `E1` split
-(2026-12-01 ADR), repository links and display labels below resolve to the
-current `Layout F1a` `crates/...` paths.
-
+Historical provenance in the first table below is anchored at single-package
+baseline `82becb9` (`SRC-FROST-CARGO` describes that revision); after the
+`frost-wlt` workspace split (2026-11-14) and the superseding `Layout F1a`
+`E0`–`E4` implementation (2026-12-01 ADR), repository links and display labels
+resolve to the current `Layout F1a` `crates/...` paths. The `E0`–`E4` table
+below records the implemented `Layout F1a` workspace and verification evidence
+at `5b307fa` separately from unimplemented `E5`–`E6` research and proposals.
 | ID | Source | Supports |
 | --- | --- | --- |
 | `SRC-FROST-CARGO` | [`Cargo.toml`](../../Cargo.toml), [`Cargo.lock`](../../Cargo.lock), [`rust-toolchain.toml`](../../rust-toolchain.toml), [`Makefile`](../../Makefile), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/workflows/proofs.yml`](../../.github/workflows/proofs.yml) | One package `frost-collections` 0.4.0, library name `frost`, `rust-version = "1.99.1"`, edition 2024, toolchain channel 1.99.1; features including `fst-0_4`, `roaring-0_12`, `int-set`, `arc-swap-1`, `hashbrown-0_17`, `indexmap-2`, `imbl-7`; locked `fst` 0.4.7, `roaring` 0.12.0, `arc-swap` 1.9.4; `make check` = formatting, links, Clippy, rustdoc, tests, examples; embedded targets `thumbv7em-none-eabihf` and `thumbv6m-none-eabi`. |
@@ -99,6 +100,15 @@ current `Layout F1a` `crates/...` paths.
 | `SRC-FROST-DOC-GENERIC-REVIEW` | `docs/reviews/generic-set-algebra-review.md` (archived in git history) | Findings on universal bounds, FST references, dyn compatibility, n-ary probes; executed baseline; existing executable contracts by test name. |
 | `SRC-FROST-VERIFICATION-SET-ALGEBRA` | [`verification/archive/set-algebra/README.md`](../../verification/archive/set-algebra/README.md) | Independent finite oracle reproducing representative and order counterexamples. |
 | `SRC-FROST-ATTACHMENT-RECORD` | [`verification/archive/attachment-integration-2026-11-09/README.md`](../../verification/archive/attachment-integration-2026-11-09/README.md) | Byte-exact preservation of Frost1/Frost2 and the checks executed on that earlier checkout. |
+
+### Phase `E0`–`E4` implemented workspace & evidence sources (`5b307fa`)
+
+| ID | Source | Supports | Status |
+| --- | --- | --- | --- |
+| `SRC-FROST-E4-WORKSPACE` | [`CRATES.md`](../../CRATES.md), [`Cargo.toml`](../../Cargo.toml), [`crates/frost-collections/src/lib.rs`](../../crates/frost-collections/src/lib.rs) | Active `Layout F1a` `E0`–`E4` workspace: 9 library crates (`frost-domain`, `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, facade `frost-collections`) plus dev-only `frost-test-support`; unsafe confined to `crates/frost-buf/src/`; `0` `chrono` entries in `Cargo.lock`. | Implemented (`E0`–`E4`, verified at `5b307fa`). |
+| `SRC-FROST-E4-EVIDENCE` | [`openspec/changes/unify-profiles-domains-intervals/evidence/README.md`](../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md) | Phase `E1`–`E3` committed `frost-receipt/v1` receipts (`de99ee4`, `bd204fb`, `4bda272`) and Wave `E4.1` host-verified counts at `5b307fa`: `839` test fns, `14` bench targets / `4,338` bench cases, `874` catalog cases (`302` curated, `572` scaffolded, `36` tags incl. `footprint`, `20` contracts with `0` uncurated), `180` compile-fail runs / `134` probes (`15` positive siblings), `186 + 12` x `50/50` zero-alloc checks, `3/3` footprint bounds (debug+release), `13/13` examples, `6/6` Loom models, and `175/175` Bash 5 & 3.2 shell-check. | Implemented (`E0`–`E4`); `E4` receipt pending `T45`; `E5`–`E6` planned. |
+| `SRC-FROST-E4-ALGEBRA-PROOFS` | [`docs/design/algebra/catalog.json`](../design/algebra/catalog.json), [`docs/design/algebra/proof-obligations.md`](../design/algebra/proof-obligations.md) | 61 registered algebraic laws with `T-FORMAL_MODELS-001..070` (`12` core-type `T44` models wired to 22 laws; `BAGREL-COMP` explicitly deferred for engines / math-only). | Implemented (`E4`, verified at `5b307fa`). |
+| `SRC-FROST-E4-MUTATION` | [`verification/mutation/README.md`](../../verification/mutation/README.md), [`.config/mutants.toml`](../../.config/mutants.toml), [`verification/mutation/survivor-triage.json`](../../verification/mutation/survivor-triage.json) | `Layout F1a` `E0`–`E4` mutation scope (9 library crates; `frost-test-support` excluded) and `frost-m8d` standalone kill tests (`44732d65`: `plan_mutants.rs` `4/4` + `policy_mutants.rs` `3/3`, `8/8` standalone `rustc` mutation controls killed). Full `cargo-mutants 25.3.1` score remains unmeasured locally (pending CI). | Implemented (`E3`–`E4` tests); full `cargo-mutants` pending CI. |
 
 ## Bibliography supplied by the inputs (not verified here)
 
@@ -224,7 +234,7 @@ duplicating their raw audit tables.
 
 | ID | Source | Supports | Checked | Limits |
 | --- | --- | --- | --- | --- |
-| `SRC-OPENSPEC-CRATE-ECOSYSTEM-2026-12-01` | [`openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md`](../../openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md) (`@change:unify-profiles-domains-intervals`) | Primary-source ecosystem audit of 56 queried Rust crates (55 distinct published crates plus `treebitmap` verified absent on crates.io) across FST/radix tries, runtime MPHF/static functions, Elias-Fano/succinct rank-select, CIDR/LPM, probabilistic filters, and secondary candidates (`StaticBitSet`, spatial, `SegmentTree`/RMQ), evaluating `#![no_std]`/`alloc`, license compatibility, MSRV, required dependencies, yank counts, and non-test `unsafe` counts against Frost `0.4.0` (`Layout F1a`, `CR-BOUND-3`, `CR-DEP-4`). Basis for native-vs-adapter decisions, hard exclusions (`pthash`, `qp-trie`, `clubcard`, `rart`, `sbbf-rs*`, `bitvec`, `iptrie`), optional `ipnet-2`/`cidr-0_3` interop, and isolated SOTA benchmark baselines. | Verified `2026-12-01` (UTC) from Cargo's crates.io sparse index and published `.crate` tarballs (release dates from crates.io API JSON or tarball `CHANGELOG.md`, with web-indexed dates marked `(web)` and unresolved dates marked `[not checked]`). | Direct GitHub API `archived` booleans and offline `cargo audit` against a local `advisory-db` checkout were `[not checked]` (RustSec advisories checked via `rustsec.org` web search on `2026-12-01`). Point-in-time snapshot of crates.io as of `2026-12-01`; revalidate versions and advisories before adopting any new optional dependency. |
+| `SRC-OPENSPEC-CRATE-ECOSYSTEM-2026-12-01` | [`openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md`](../../openspec/changes/unify-profiles-domains-intervals/evidence/research/crate-ecosystem-survey.md) (`@change:unify-profiles-domains-intervals`, planned `E5`–`E6` scope) | Primary-source ecosystem audit of 56 queried Rust crates (55 distinct published crates plus `treebitmap` verified absent on crates.io) across FST/radix tries, runtime MPHF/static functions, Elias-Fano/succinct rank-select, CIDR/LPM, probabilistic filters, and secondary candidates (`StaticBitSet`, spatial, `SegmentTree`/RMQ), evaluating `#![no_std]`/`alloc`, license compatibility, MSRV, required dependencies, yank counts, and non-test `unsafe` counts against Frost `0.4.0` (`Layout F1a`, `CR-BOUND-3`, `CR-DEP-4`). Basis for planned `E5`–`E6` native-vs-adapter decisions, hard exclusions (`pthash`, `qp-trie`, `clubcard`, `rart`, `sbbf-rs*`, `bitvec`, `iptrie`), optional `ipnet-2`/`cidr-0_3` interop, and isolated SOTA benchmark baselines (none adopted in `E0`–`E4`). | Verified `2026-12-01` (UTC) from Cargo's crates.io sparse index and published `.crate` tarballs (release dates from crates.io API JSON or tarball `CHANGELOG.md`, with web-indexed dates marked `(web)` and unresolved dates marked `[not checked]`). | Direct GitHub API `archived` booleans and offline `cargo audit` against a local `advisory-db` checkout were `[not checked]` (RustSec advisories checked via `rustsec.org` web search on `2026-12-01`). Point-in-time snapshot of crates.io as of `2026-12-01`; revalidate versions and advisories before adopting any new optional dependency in `E5`–`E6`. |
 
 ## Security and maintenance advisories
 

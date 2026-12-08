@@ -51,10 +51,10 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers
   for the ten non-concurrent third-party crates; `crates/frost-concurrent`
   (`frost-core` sole workspace normal dep) separates live guarded access from
-  whole-value snapshot publication; `crates/frost-integer` owns the typed
-  encoded set profile (`int-set`), blanket `IntKey`, policy, and private
-  storage. `crates/frost-interval` owns disjoint interval sets and maps,
-  interval-backed regions, and the optional integer bridge. Dev-only
+  whole-value snapshot publication. `crates/frost-integer` owns the encoded set,
+  ranked maps, bags, multimaps and bimap sides, with a blanket `IntKey` and
+  private storage. `crates/frost-interval` owns disjoint sets and maps,
+  overlap trees, interval-backed regions and the optional integer bridge. Dev-only
   `crates/frost-test-support` holds shared workload factories and benchmark helpers.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
@@ -99,9 +99,10 @@ An empty search or graph result alone never proves a symbol is unused.
 - Do not expose mutable keys or introduce backend types into family signatures
   unless the public contract deliberately names that backend.
 - Snapshot `publish` is unconditional. `publish_if_current` compares allocation
-  identity; failure returns an observed version that may already be superseded.
-  `update` may repeat the callback and returns the displaced version. Keep the
-  shared retry helper connected to the real production implementation.
+  identity. A mismatch returns `Err((input, observed))`, preserving the input
+  without cloning it. A reader guard keeps its version alive after store drop.
+  `update` may retry its callback and returns the version it displaced. Both
+  the real store and the Loom model use the publication logic in `publication.rs`.
 - No manual Send/Sync implementations or new unsafe blocks without a written
   invariant and a focused ownership review. Unsafe is confined to
   `crates/frost-buf/src/buf.rs`; retain its safety comments and Miri coverage.
@@ -155,11 +156,11 @@ An empty search or graph result alone never proves a symbol is unused.
   `u128` arithmetic and `Layout::array` checks against `isize::MAX` before
   moving payloads; empty eligibility sets return `IntSetError::BudgetExceeded`
   and aggregate staging overflow returns `IntSetError::StagingOverflow`.
-  `IntRankedPolicy::auto()` crossover constants remain provisional
-  (`[spike-required]`) until dual-host native `aarch64` and `x86_64` `T33`
-  calibration measurements land for the bench-only `PROBE-RANKED-01`
-  (`crates/frost-integer/benches/ranked_calibration.rs`) and `PROBE-PACKED-06`
-  (`crates/frost-interval/benches/packed_calibration.rs`) harnesses. The
+  `IntRankedPolicy::auto()` crossover constants remain provisional.
+  `G5-p3-cal` is `[spike-required]` pending paired native `aarch64` and `x86_64`
+  runs of `PROBE-RANKED-01` (`ranked_calibration.rs`) and `PROBE-PACKED-06`
+  (`packed_calibration.rs`) with verified cold-cache eviction of at least twice
+  the host LLC. The
   isolated proof package `crates/frost-integer/verification/kani/`
   (`frost-integer-kani`, wired into `make kani` and `make bounded`) and fuzz
   target `crates/frost-integer/fuzz/fuzz_targets/encoded_ranked_families.rs`
@@ -174,6 +175,11 @@ An empty search or graph result alone never proves a symbol is unused.
   The facade keeps the 22 workspace-convention seals inaccessible to supported
   downstream users. Match each profile seal's bounds to its public
   implementation. Keep bimap side protocols private at the facade.
+  The E0–E4 `frost::prelude` exports the core profile bounds in a bare build.
+  `alloc` adds stored family aliases, `int-set` adds `Encoded` and ranked
+  families, and `interval` adds `Intervals` and concrete interval collections.
+  `std` adds live concurrent traits. `arc-swap-1` adds `SnapshotStore` and
+  `SnapshotGuard`. Keep `backend::roaring` gated on `roaring-0_12`.
 - `BatchContains`, `BatchValueRef`, and `BatchMultimapSliceRef` keep caller
   order and support borrowed unsized queries. Check input and output lengths
   before the first lookup or write, including empty input. Report a mismatch
@@ -206,8 +212,8 @@ An empty search or graph result alone never proves a symbol is unused.
   types separate from `Intervals`, preserve monotone `EntryId` high-water marks
   across freeze/thaw including empty trees, execute two-phase commits with
   deferred `Drop` and move-only recovery, and serve zero-allocation stack-cursor
-  cut queries (`stab`, `overlapping`, `contained_in`, `containing`) plus
-  event-cut `depth()`.
+  cut queries (`stab`, `overlapping`, `contained_in`, `containing`). `depth()`
+  allocates its event sweep buffers.
 - Snapshot admission is structural. `FrozenIntervalSet`, `FrozenIntervalMap`,
   `FrozenIntervalTree`, `CyclicSet`, `FrozenIntSet`, `IntRankedKeys`,
   `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`,
@@ -231,6 +237,9 @@ The exact commands and evidence limits are in `docs/verification.md`; gate
 tiers are in `docs/maintainers/testing.md`. `make check` includes `make catalog`
 and `make catalog-inventory`, so a new test or benchmark needs its catalog or
 inventory record in the same change.
+Use `make zero-alloc` to check hot query paths and `make bench-footprint` to
+check retained-space bounds in debug and release. The [E4 host results](testing.md#e4-host-verification-at-5b307fa7)
+record these checks separately from pending proof, mutation, coverage and calibration evidence.
 
 Run `make dep-isolation` to verify resolved normal dependency graphs, feature
 forwarding, and isolated harness linkage. Its `isolated-harnesses` stage checks

@@ -411,7 +411,8 @@
         "T-FORMAL_MODELS-038",
         "T-FORMAL_MODELS-037",
         "T-FORMAL_MODELS-044",
-        "T-FORMAL_MODELS-045"
+        "T-FORMAL_MODELS-045",
+        "T-FORMAL_MODELS-070"
       ],
       "kani": [
         "proofs::ordered_set_algebra",
@@ -460,7 +461,8 @@
       "cases": [
         "T-FORMAL_MODELS-027",
         "T-FORMAL_MODELS-025",
-        "T-FORMAL_MODELS-028"
+        "T-FORMAL_MODELS-028",
+        "T-FORMAL_MODELS-067"
       ]
     },
     {
@@ -498,7 +500,8 @@
       "statement": "Preserves sum/max as union and min as intersection; not monus/XOR",
       "evidence": "pointwise proof and finite model",
       "cases": [
-        "T-FORMAL_MODELS-005"
+        "T-FORMAL_MODELS-005",
+        "T-FORMAL_MODELS-059"
       ],
       "verus": [
         "support_follows_the_lattice"
@@ -513,7 +516,8 @@
       "cases": [
         "T-FORMAL_MODELS-033",
         "T-FORMAL_MODELS-035",
-        "T-FORMAL_MODELS-034"
+        "T-FORMAL_MODELS-034",
+        "T-FORMAL_MODELS-069"
       ],
       "verus": [
         "concatenation_is_a_monoid"
@@ -534,7 +538,8 @@
       "statement": "Canonical proposed multimap absent iff fiber empty; native maps may differ",
       "evidence": "definition and present-empty counterexample",
       "cases": [
-        "T-FORMAL_MODELS-030"
+        "T-FORMAL_MODELS-030",
+        "T-FORMAL_MODELS-068"
       ]
     },
     {
@@ -545,15 +550,16 @@
       "evidence": "witness proof argument and finite Boolean matrices",
       "cases": [
         "T-FORMAL_MODELS-029",
-        "T-FORMAL_MODELS-032"
+        "T-FORMAL_MODELS-032",
+        "T-FORMAL_MODELS-068"
       ]
     },
     {
       "id": "BAGREL-COMP",
       "document": "docs/design/algebra/multimaps.md",
       "name": "Weighted composition",
-      "statement": "Sum of products counts derivations; cycle convergence is a separate question in computed sets",
-      "evidence": "finite double-sum argument; 2×2 matrices with weights 0..2, cross-checked against Boolean composition",
+      "statement": "Sum of products counts derivations; cycle convergence is a separate question in computed sets (deferred for engines; math-only)",
+      "evidence": "finite double-sum argument; 2×2 matrices with weights 0..2, cross-checked against Boolean composition; deferred for production engines",
       "cases": [
         "T-FORMAL_MODELS-031",
         "T-FORMAL_MODELS-032"
@@ -569,7 +575,8 @@
         "T-FORMAL_MODELS-008",
         "T-FORMAL_MODELS-009",
         "T-FORMAL_MODELS-006",
-        "T-FORMAL_MODELS-043"
+        "T-FORMAL_MODELS-043",
+        "T-FORMAL_MODELS-060"
       ]
     },
     {
@@ -590,7 +597,9 @@
       "evidence": "subset proof argument; enumeration against validity of the three-way union; explicit conflict counterexample",
       "cases": [
         "T-FORMAL_MODELS-007",
-        "T-FORMAL_MODELS-006"
+        "T-FORMAL_MODELS-006",
+        "T-FORMAL_MODELS-060",
+        "T-FORMAL_MODELS-061"
       ],
       "verus": [
         "partial_bijections_are_downward_closed",
@@ -602,10 +611,12 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Phase transition",
       "statement": "Successful freeze of lawful family preserves denotation, not all representation details",
-      "evidence": "typed contract; set-family freeze and thaw executed in operation sequences",
+      "evidence": "typed contract; set-family and sequence/core Retain freeze and thaw executed in operation sequences",
       "cases": [
         "T-FORMAL_MODELS-044",
-        "T-FORMAL_MODELS-045"
+        "T-FORMAL_MODELS-045",
+        "T-FORMAL_MODELS-069",
+        "T-FORMAL_MODELS-070"
       ]
     },
     {
@@ -613,10 +624,11 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Structural versus deep stability",
       "statement": "Fixed structure is not fixed heap payload or source revision",
-      "evidence": "abstract heap counterexample; no Rust aliasing proof",
+      "evidence": "abstract heap counterexample and core Retain sequence freeze check; no Rust aliasing proof",
       "cases": [
         "T-FORMAL_MODELS-023",
-        "T-FORMAL_MODELS-024"
+        "T-FORMAL_MODELS-024",
+        "T-FORMAL_MODELS-069"
       ]
     },
     {
@@ -662,12 +674,14 @@
       "document": "docs/design/algebra/bimaps.md",
       "name": "Compatibility",
       "statement": "Functional pair union iff both mixed products are partial identities; orthogonal implies compatible; not transitive; composition distributes over compatible union",
-      "evidence": "proof argument; finite checks on all 34 partial bijections on three keys",
+      "evidence": "proof argument; finite checks on all 34 partial bijections on three keys plus core BimapEngine refinement",
       "cases": [
         "T-FORMAL_MODELS-050",
         "T-FORMAL_MODELS-051",
         "T-FORMAL_MODELS-052",
-        "T-FORMAL_MODELS-053"
+        "T-FORMAL_MODELS-053",
+        "T-FORMAL_MODELS-060",
+        "T-FORMAL_MODELS-061"
       ]
     },
     {
@@ -757,11 +771,13 @@
         "T-RANKED_BAG-007",
         "T-RANKED_BAG-014",
         "T-RANKED_BAG-015",
-        "T-RANKED_BAG-016"
+        "T-RANKED_BAG-016",
+        "T-FORMAL_MODELS-059"
       ],
       "case_catalogs": [
         "crates/frost-stored/verification/metadata/catalog.json",
-        "crates/frost-integer/verification/metadata/catalog.json"
+        "crates/frost-integer/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -769,7 +785,7 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Rejected-input recovery",
       "statement": "A consuming operation that returns an ordinary error returns its input intact, with no element cloned or dropped, and leaves a mutated receiver denoting its prior value",
-      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts across stored, encoded ranked, and overlapping interval-tree families; returned errors only, not panics or allocation aborts",
+      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts across stored, encoded ranked, core ExactLen, and overlapping interval-tree families; returned errors only, not panics or allocation aborts",
       "cases": [
         "T-BAG_OPS-012",
         "T-BAG_OPS-014",
@@ -792,13 +808,15 @@
         "T-RANKED_BAG-007",
         "T-RANKED_MULTIMAP-003",
         "T-RANKED_MULTIMAP-004",
-        "T-ENCODED_BIMAP_CONFORMANCE-002"
+        "T-ENCODED_BIMAP_CONFORMANCE-002",
+        "T-FORMAL_MODELS-062"
       ],
       "case_catalogs": [
         "crates/frost-stored/verification/metadata/catalog.json",
         "crates/frost-interval/verification/metadata/catalog.json",
         "crates/frost-integer/verification/metadata/catalog.json",
-        "crates/frost-collections/verification/metadata/catalog.json"
+        "crates/frost-collections/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -833,14 +851,16 @@
       "document": "docs/design/algebra/intervals.md",
       "name": "Canonical cuts",
       "statement": "Cut canonicalization is idempotent and preserves the denoted lower set; the empty interval has one representation; on an extensional domain interval equality is equality of point sets and Hash agrees with it",
-      "evidence": "Rust tests over every shipped domain and over string intervals; compile-fail doctests for Continuum domains",
+      "evidence": "Rust tests over every shipped domain and over string intervals; compile-fail doctests for Continuum domains; finite interval model",
       "cases": [
         "T-DOMAINS-001",
         "T-DOMAINS-006",
-        "T-DOMAINS-027"
+        "T-DOMAINS-027",
+        "T-FORMAL_MODELS-065"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -848,13 +868,15 @@
       "document": "docs/design/algebra/intervals.md",
       "name": "Minimal run representation",
       "statement": "Runs are nonempty, ascending, pairwise disjoint and maximal; each denotable set has exactly one representation; equality is equality of point sets for the frozen form and for every tree shape of the mutable form",
-      "evidence": "Rust exhaustive subsets of a twelve-value domain and exhaustive insert and remove sequences",
+      "evidence": "Rust exhaustive subsets of a twelve-value domain and exhaustive insert and remove sequences; finite interval model",
       "cases": [
         "T-DOMAINS-013",
-        "T-TREE-006"
+        "T-TREE-006",
+        "T-FORMAL_MODELS-065"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -862,16 +884,18 @@
       "document": "docs/design/algebra/intervals.md",
       "name": "Interval set Boolean algebra",
       "statement": "Union, intersection, difference, symmetric difference and complement in the admitted carrier are pointwise; subset and disjointness agree with the pointwise definitions; every result is canonical",
-      "evidence": "Rust set-law tests across families and regions; exhaustive subsets; zero-allocation membership queries",
+      "evidence": "Rust set-law tests across families and regions; exhaustive subsets; zero-allocation membership queries; finite interval model",
       "cases": [
         "T-DOMAINS-013",
         "T-DOMAINS-015",
         "T-GENERIC-017",
-        "T-INTERVAL_ZERO_ALLOC-001"
+        "T-INTERVAL_ZERO_ALLOC-001",
+        "T-FORMAL_MODELS-065"
       ],
       "case_catalogs": [
         "crates/frost-interval/verification/metadata/catalog.json",
-        "crates/frost-collections/verification/metadata/catalog.json"
+        "crates/frost-collections/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1070,17 +1094,19 @@
       "document": "docs/design/algebra/intervals.md",
       "name": "Allen thirteen-relation partition",
       "statement": "On every ExtensionalDomain, Interval::relate returns None iff an operand is empty and otherwise partitions pairs of nonempty canonical intervals into thirteen mutually exclusive relations agreeing with carrier membership; Continuum rejects relate at compile time",
-      "evidence": "Rust independent carrier-membership oracle across discrete, dense, and covered domains, dense Meets/Overlaps/Before and extrema cases, Continuum E0277 doctest, and bounded u8 Kani harness",
+      "evidence": "Rust independent carrier-membership oracle across discrete, dense, and covered domains, dense Meets/Overlaps/Before and extrema cases, Continuum E0277 doctest, bounded u8 Kani harness, and finite Allen model",
       "cases": [
         "T-DOMAINS_AND_INTERVALS-007",
         "T-DOMAINS_AND_INTERVALS-019",
         "T-DOMAINS_AND_INTERVALS-020",
         "T-DOMAINS_AND_INTERVALS-022",
         "T-LIB-066",
-        "T-LIB-072"
+        "T-LIB-072",
+        "T-FORMAL_MODELS-066"
       ],
       "case_catalogs": [
-        "crates/frost-domain/verification/metadata/catalog.json"
+        "crates/frost-domain/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1088,17 +1114,19 @@
       "document": "docs/design/algebra/intervals.md",
       "name": "Allen converse symmetry",
       "statement": "Relation::converse is an involution fixing Equal and swapping each asymmetric pair, and A.relate(B) equals B.relate(A).map(Relation::converse)",
-      "evidence": "Rust exhaustive carrier-matrix checks across discrete, dense, and covered domains plus u8 Kani harness",
+      "evidence": "Rust exhaustive carrier-matrix checks across discrete, dense, and covered domains, u8 Kani harness, and finite Allen model",
       "cases": [
         "T-DOMAINS_AND_INTERVALS-007",
         "T-DOMAINS_AND_INTERVALS-019",
         "T-DOMAINS_AND_INTERVALS-020",
         "T-DOMAINS_AND_INTERVALS-022",
         "T-LIB-066",
-        "T-LIB-072"
+        "T-LIB-072",
+        "T-FORMAL_MODELS-066"
       ],
       "case_catalogs": [
-        "crates/frost-domain/verification/metadata/catalog.json"
+        "crates/frost-domain/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1120,13 +1148,16 @@
       "document": "docs/design/algebra/interval-trees.md",
       "name": "Overlapping interval multiset identity",
       "statement": "An overlapping interval tree stores nonempty intervals keyed by distinct EntryId handles without coalescing; empty inserts are no-ops consuming no ID, duplicate spans stay distinct, and removal deletes only the addressed EntryId",
-      "evidence": "Rust ID-budget tests and proptest differential BTreeMap<EntryId, _> model",
+      "evidence": "Rust ID-budget tests, proptest differential BTreeMap<EntryId, _> model, and finite labeled-tree models",
       "cases": [
         "T-OVERLAP_TREE-005",
-        "T-OVERLAP_TREE-012"
+        "T-OVERLAP_TREE-012",
+        "T-FORMAL_MODELS-063",
+        "T-FORMAL_MODELS-064"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1134,15 +1165,17 @@
       "document": "docs/design/algebra/interval-trees.md",
       "name": "Canonical cut interval-tree queries",
       "statement": "stab, overlapping, contained_in, and containing follow exact canonical-cut inequalities with overlapping(empty)=empty, contained_in(empty)=empty, containing(empty)=all; TreeMatches allocates nothing on construction or traversal and stab/overlapping stay within 4*ceil(log2(N+1))+k+8 comparisons at N=1,000 and 10,000",
-      "evidence": "Rust dense/empty regression tests, proptest linear oracle, isolated stats_alloc zero-alloc check with positive control, and instrumented logarithmic comparison ceiling with linear negative control",
+      "evidence": "Rust dense/empty regression tests, proptest linear oracle, isolated stats_alloc zero-alloc check with positive control, instrumented logarithmic comparison ceiling with linear negative control, and finite labeled-tree model",
       "cases": [
         "T-OVERLAP_TREE-001",
         "T-OVERLAP_TREE-007",
         "T-OVERLAP_TREE-009",
-        "T-OVERLAP_TREE-010"
+        "T-OVERLAP_TREE-010",
+        "T-FORMAL_MODELS-063"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1150,13 +1183,15 @@
       "document": "docs/design/algebra/interval-trees.md",
       "name": "Overlap depth event sweep",
       "statement": "depth() groups tied cut events and emits ascending pairwise-disjoint maximal nonzero-depth runs (Interval<V>, u32), omitting zero-depth gaps and counting duplicate spans",
-      "evidence": "Rust tied-event regression and proptest exhaustive u8 pointwise membership-count oracle",
+      "evidence": "Rust tied-event regression, proptest exhaustive u8 pointwise membership-count oracle, and finite labeled-tree model",
       "cases": [
         "T-OVERLAP_TREE-002",
-        "T-OVERLAP_TREE-007"
+        "T-OVERLAP_TREE-007",
+        "T-FORMAL_MODELS-063"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {
@@ -1164,13 +1199,15 @@
       "document": "docs/design/algebra/interval-trees.md",
       "name": "EntryId high-water preservation across freeze and thaw",
       "statement": "freeze and thaw preserve exact (EntryId, Interval<V>, T) entries and monotone next high-water mark even across empty trees; exhaustion returns TreeError::IdExhausted intact",
-      "evidence": "Rust empty freeze/thaw cycle and exhaustion tests plus proptest identity-model differential check",
+      "evidence": "Rust empty freeze/thaw cycle and exhaustion tests, proptest identity-model differential check, and finite high-water model",
       "cases": [
         "T-OVERLAP_TREE-005",
-        "T-OVERLAP_TREE-012"
+        "T-OVERLAP_TREE-012",
+        "T-FORMAL_MODELS-064"
       ],
       "case_catalogs": [
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
       ]
     },
     {

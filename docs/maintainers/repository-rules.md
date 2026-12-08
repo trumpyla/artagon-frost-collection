@@ -4,8 +4,8 @@ kind: contract
 status: active
 owner_crate: workspace
 superseded_by: null
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-07
+reviewed_base: 5b307fa700751eee2826d22406581970407203cd
+updated: 2026-12-08
 implementation: unchanged
 ---
 
@@ -22,6 +22,8 @@ or the preserved [implementation contracts](implementation-contracts.md).
    and dev-only `frost-test-support` ([decisions](../design/decisions.md),
    [crate split plan](../design/crate-split-plan.md)). Do not create unapproved
    packages or copy historical research layouts without a design record.
+   Check public imports through `frost` and its feature-gated `prelude`.
+   The bare facade has only `frost-core` as a normal dependency.
 2. **Code.** Keep features additive and preserve the semantic contracts:
    representatives, borrowed queries, iterator contracts, recovery and panic/drop
    behavior. Public API shape (names, paths, signatures, bounds, type parameters,
@@ -35,7 +37,8 @@ or the preserved [implementation contracts](implementation-contracts.md).
    See [testing](testing.md) and [verification](../verification.md).
 5. **Benchmarks.** Validate answers outside timing, retain native controls and
    raw/slower observations, record construction/allocation/drop and host/profile
-   boundaries. No universal speedups; see [benchmarks](benchmarks.md).
+   boundaries. Use `make bench-footprint` for deterministic byte bounds and
+   `make catalog-inventory` for registered workloads. See [benchmarks](benchmarks.md).
 6. **Dependencies and tools.** Keep verifier packages isolated as CRATES requires;
    use Make orchestration, the pinned toolchain, and feature/embedded checks.
    An optional research model is not a build dependency or proof of production.

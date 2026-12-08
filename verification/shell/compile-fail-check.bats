@@ -926,13 +926,18 @@ if [[ $subcmd == tree ]]; then
   printf 'frost-collections v0.4.0\n'
   printf 'frost-core v0.4.0\n'
   printf 'frost-domain v0.4.0\n'
-  if [[ ${STUB_TREE_OMIT_REQ:-} != "$feat_val" ]]; then
-    case "$feat_val" in
-      int-set) printf 'frost-integer v0.4.0\n' ;;
-      interval) printf 'frost-interval v0.4.0\n' ;;
+  tree_key=${feat_val:-default}
+  if [[ ${STUB_TREE_OMIT_REQ:-} != "$tree_key" ]]; then
+    case "${target}:${tree_key}" in
+      frost_profile_downstream:int-set | frost_int_downstream:default) printf 'frost-integer v0.4.0\n' ;;
+      frost_profile_downstream:interval) printf 'frost-interval v0.4.0\n' ;;
+      frost_int_downstream:roaring-0_12)
+        printf 'frost-integer v0.4.0\n'
+        printf 'frost-adapters v0.4.0\n'
+        ;;
     esac
   fi
-  if [[ -n ${STUB_TREE_LEAK_PKG:-} && ${STUB_TREE_LEAK_FEAT:-$feat_val} == "$feat_val" ]]; then
+  if [[ -n ${STUB_TREE_LEAK_PKG:-} && ${STUB_TREE_LEAK_FEAT:-$tree_key} == "$tree_key" ]]; then
     printf '%s v0.4.0\n' "$STUB_TREE_LEAK_PKG"
   fi
   exit 0
@@ -1063,6 +1068,15 @@ if [[ $subcmd == rustc ]]; then
   esac
 
   msg='__private sealed BimapSideBuild BorrowedBimapSide Inline Hashed FrozenSet fallible freeze plan cannot be sent between threads safely SetProfile<LocalKey> sealed::SetProfile sealed::MutableSetProfile interval profiles do not provide bags FrozenIntervalTree SnapshotValue interval profiles do not provide bimap sides only traits defined in the current crate must be covered by another type ExtensionalDomain Interval<LocalContinuum> LowerEnd UpperEnd DensityFor Discrete CoveredDomain IntervalKey WordCodec OrderedDomain BoundedCardinality Ranked CoverSpec BoundedSpec is_cover_query bounded_domain! lower bound must be <= upper bound invalid `bounded_domain!` syntax Interval<Instant> OrderId IntKey IntWord'
+  # Privacy, Roaring-isolation and snapshot-admission needles.
+  msg+=' module `sealed` is private unresolved import `frost::interval::kernel` unresolved import `frost::interval::tree` `buf` in `frost` `roaring` in `backend` RoaringBitmapAdapter cannot be published in `SnapshotStore` is not an audited `Eligible` backend sealed::SnapshotValue sealed::SnapshotBimapSide sealed::Eligible'
+  for module in frost domain traits region read write plan iter prelude adapters backend adaptive mutable \
+    profile family bimap concurrent integer interval; do
+    msg+=" \`__private\` in \`${module}\` \`sealed\` in \`${module}\`"
+  done
+  for crate in domain buf core stored adapters integer interval concurrent; do
+    msg+=" crate \`frost_${crate}\`"
+  done
   printf '{"reason":"compiler-message","target":{"name":"%s"},"message":{"level":"error","code":%s,"message":"%s","spans":[{"file_name":"src/lib.rs","line_start":%s,"line_end":%s,"is_primary":true,"label":null,"expansion":null}],"children":[]}}\n' \
     "$target" "$code_json" "$msg" "$found" "$found"
 
@@ -1082,17 +1096,26 @@ STUB
 
   repo_root="$BATS_TEST_DIRNAME/../.."
 
-  # 1. Clean baseline exercises all 106 runs / 73 probes / 13 positive / 1 decoy / 3 gates / 3 inventory / 2 dep-graph checks.
+  # 1. Clean baseline exercises all 180 runs / 134 probes / 15 positive / 1 decoy / 3 gates / 3 inventory / 4 dep-graph checks.
   test_log="$BATS_TEST_TMPDIR/prod_test_profiles.log"
   : >"$test_log"
   run_capture env CARGO="$stub_cargo" STUB_TEST_LOG="$test_log" "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
-  [[ "$(<"$stdout_file")" == *'Verified 106 structured compile-fail probe runs across 73 probes (13 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 2 isolated dep-graph checks).'* ]]
+  [[ "$(<"$stdout_file")" == *'Verified 180 structured compile-fail probe runs across 134 probes (15 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 4 isolated dep-graph checks).'* ]]
   test_log_text=$(<"$test_log")
   for expected_profile in \
-    alloc std alloc,jiff-0_2 alloc,time-0_3 alloc,serde-1 alloc,int-set alloc,interval int-set interval all; do
+    alloc std alloc,jiff-0_2 alloc,time-0_3 alloc,serde-1 alloc,int-set alloc,interval int-set interval \
+    arc-swap-1 all; do
     [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_profile_downstream:${expected_profile}"$'\n'* ]]
   done
+  for expected_profile in default roaring-0_12; do
+    [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_int_downstream:${expected_profile}"$'\n'* ]]
+  done
+  for expected_profile in no-default all; do
+    [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_domain_downstream:${expected_profile}"$'\n'* ]]
+  done
+  positive_run_count=$(wc -l <"$test_log")
+  [ "$((positive_run_count))" -eq 15 ]
 
   # 1b. Isolated dep-graph checks fail closed on leaked frost-stored/frost-buf or missing engine crate.
   run_capture env CARGO="$stub_cargo" STUB_TREE_LEAK_PKG=frost-stored STUB_TREE_LEAK_FEAT=int-set \
@@ -1112,6 +1135,29 @@ STUB
   [ "$status" -eq 1 ]
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'missing required package frost-interval'* ]]
+
+  # 1c. Roaring isolation: the `int-set`-only integer fixture fails closed on a
+  #     leaked adapter or concurrent package and on a missing engine crate; its
+  #     `roaring-0_12` build fails closed when `frost-adapters` is absent.
+  for leaked_pkg in frost-adapters frost-stored frost-buf frost-concurrent; do
+    run_capture env CARGO="$stub_cargo" STUB_TREE_LEAK_PKG="$leaked_pkg" STUB_TREE_LEAK_FEAT=default \
+      "$frost_bash" "$frost_script" "$repo_root"
+    [ "$status" -eq 1 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *"isolated frost_int_downstream (default) unexpectedly depends on forbidden package ${leaked_pkg}"* ]]
+  done
+
+  run_capture env CARGO="$stub_cargo" STUB_TREE_OMIT_REQ=default \
+    "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'isolated frost_int_downstream (default) missing required package frost-integer'* ]]
+
+  run_capture env CARGO="$stub_cargo" STUB_TREE_OMIT_REQ=roaring-0_12 \
+    "$frost_bash" "$frost_script" "$repo_root"
+  [ "$status" -eq 1 ]
+  [ ! -s "$stdout_file" ]
+  [[ "$stderr_text" == *'isolated frost_int_downstream (roaring-0_12) missing required package frost-adapters'* ]]
 
   # 2. Anti-vacuity gate fails closed if empty allowlist compiles or lacks unexpected_cfgs.
   run_capture env CARGO="$stub_cargo" STUB_GATE_MODE=compile_ok "$frost_bash" "$frost_script" "$repo_root"

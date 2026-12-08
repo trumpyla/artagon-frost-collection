@@ -325,3 +325,60 @@ fn product_does_not_distribute_over_monus_on_the_max_min_chain() {
         Some(([1, 2, 1], 1, 0))
     );
 }
+
+type CanonicalBag = std::collections::BTreeMap<u8, u64>;
+type BuildBag = fn(&[(u8, u64)]) -> Result<CanonicalBag, frost_core::BagCountOverflow>;
+
+fn checked_bag(
+    entries: &[(u8, u64)],
+    keep_zero: bool,
+    check_total: bool,
+) -> Result<CanonicalBag, frost_core::BagCountOverflow> {
+    let mut bag = CanonicalBag::new();
+    for &(key, count) in entries {
+        if count > 0 || keep_zero {
+            let slot = bag.entry(key).or_default();
+            *slot = slot
+                .checked_add(count)
+                .ok_or(frost_core::BagCountOverflow)?;
+        }
+    }
+    if check_total {
+        bag.values()
+            .try_fold(0u64, |total, &count| total.checked_add(count))
+            .ok_or(frost_core::BagCountOverflow)?;
+    }
+    Ok(bag)
+}
+
+#[test]
+fn bag_construction_omits_zeros_and_rejects_both_width_overflows() {
+    let check = |build: BuildBag| {
+        const COUNTS: [u64; 5] = [0, 1, 2, u64::MAX - 1, u64::MAX];
+        for a in COUNTS {
+            for b in COUNTS {
+                for c in COUNTS {
+                    let same_key = u128::from(a) + u128::from(b);
+                    let total = same_key + u128::from(c);
+                    let expected = if let Ok(same_key) = u64::try_from(same_key)
+                        && u64::try_from(total).is_ok()
+                    {
+                        Ok([(0, same_key), (1, c)]
+                            .into_iter()
+                            .filter(|&(_, count)| count != 0)
+                            .collect())
+                    } else {
+                        Err(frost_core::BagCountOverflow)
+                    };
+                    if build(&[(0, a), (1, c), (0, b)]) != expected {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    };
+    assert!(check(|entries| checked_bag(entries, false, true)));
+    assert!(!check(|entries| checked_bag(entries, true, true)));
+    assert!(!check(|entries| checked_bag(entries, false, false)));
+}

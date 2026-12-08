@@ -202,6 +202,28 @@ fn membership_laws_hold_for_every_subset_of_four_keys() {
             }
         }
     }
+    let check_difference = |diff: fn(u32, u32) -> u32| -> bool {
+        for a in all.clone() {
+            for b in all.clone() {
+                if (a ^ b) != (diff(a, b) | diff(b, a))
+                    || (diff(a, b) | (a & b)) != a
+                    || (diff(a, b) & b) != 0
+                {
+                    return false;
+                }
+                for c in all.clone() {
+                    if diff(a, b | c) != diff(diff(a, b), c)
+                        || diff(a, b & c) != (diff(a, b) | diff(a, c))
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    };
+    assert!(check_difference(|x, y| apply(Op::Difference, x, y)));
+    assert!(!check_difference(|x, y| x & y));
     // Difference is neither commutative nor associative.
     assert_ne!(apply(Op::Difference, 1, 0), apply(Op::Difference, 0, 1));
     let d = |x, y| apply(Op::Difference, x, y);

@@ -676,16 +676,23 @@ schedule_probe() {
   esac
 }
 
+# Checks the resolved normal-dependency graph of one downstream crate.
+# `<feature>` is one feature name (built with `--no-default-features`), or
+# `default` for the manifest's own default feature set. `<forbidden_pkgs>` is a
+# space-separated list and may be empty.
 verify_isolated_dep_graph() {
   local manifest=$1 target_name=$2 feature=$3 required_pkg=$4 forbidden_pkgs=$5
   local tree_file="$temporary/dep_graph_${target_name}_${feature}.txt"
   local err_file="$temporary/dep_graph_${target_name}_${feature}.stderr"
   local status=0 line='' pkg='' req_seen=0 forbidden=''
+  local -a cmd=("$CARGO_BIN" tree --color never --manifest-path "$manifest")
 
-  if CARGO_TERM_COLOR=never "$CARGO_BIN" tree --color never \
-    --manifest-path "$manifest" --no-default-features --features "$feature" \
-    -e normal,no-proc-macro --prefix none -f '{p}' --locked \
-    >"$tree_file" 2>"$err_file"; then
+  if [[ $feature != default ]]; then
+    cmd+=(--no-default-features --features "$feature")
+  fi
+  cmd+=(-e "normal,no-proc-macro" --prefix none -f '{p}' --locked)
+
+  if CARGO_TERM_COLOR=never "${cmd[@]}" >"$tree_file" 2>"$err_file"; then
     status=0
   else
     status=$?
@@ -807,7 +814,7 @@ emit_profile_dep_info() {
     default) ;;
     no-default) cmd+=(--no-default-features) ;;
     all) cmd+=(--all-features) ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
       cmd+=(--no-default-features --features "$profile")
       ;;
     *)
@@ -863,7 +870,7 @@ run_positive_sibling() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked >"$log_file" 2>&1; then
         status=0
@@ -927,7 +934,7 @@ run_negative_probe() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --cfg "$cfg_arg" >"$out_file" 2>"$err_file"; then
@@ -969,7 +976,7 @@ run_negative_probe() {
         --manifest-path "$manifest" --profile test --lib --all-features --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12)
       FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --profile test --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
@@ -1048,8 +1055,14 @@ run_negative_probe() {
 #    execution and the per-target `FROST_COMPILE_FAIL_EXPECTED_PROBES` allowlist
 #    enforced by each crate's `build.rs` + `[lints.rust] unexpected_cfgs = "forbid"`).
 for profile in no-default all; do
-  schedule_probe "$domain_target" "$profile" e0433_private_path E0433 "__private" accept
-  schedule_probe "$domain_target" "$profile" e0433_traits_private_path E0433 "__private" accept
+  # Each privacy needle names the missing segment and its parent module, so a
+  # failure deeper in a reachable `__private` or `sealed` module cannot pass.
+  schedule_probe "$domain_target" "$profile" e0433_private_path E0433 "\`__private\` in \`domain\`" accept
+  schedule_probe "$domain_target" "$profile" e0433_traits_private_path E0433 "\`__private\` in \`traits\`" accept
+  schedule_probe "$domain_target" "$profile" e0433_sealed_path E0433 "\`sealed\` in \`domain\`" accept
+  schedule_probe "$domain_target" "$profile" e0603_traits_sealed_path E0603 "module \`sealed\` is private" accept
+  schedule_probe "$domain_target" "$profile" e0433_region_private_path E0433 "\`__private\` in \`region\`" accept
+  schedule_probe "$domain_target" "$profile" e0433_region_sealed_path E0433 "\`sealed\` in \`region\`" accept
   schedule_probe "$domain_target" "$profile" e0277_local_continuum_extensional E0277 "ExtensionalDomain" accept
   schedule_probe "$domain_target" "$profile" e0119_manual_extensional E0119 "ExtensionalDomain" accept
   schedule_probe "$domain_target" "$profile" e0277_continuum_is_subset E0277 "ExtensionalDomain" accept
@@ -1087,6 +1100,10 @@ schedule_probe "$int_target" default e0277_snowflake_interval_key E0277 "Interva
 schedule_probe "$int_target" default e0277_big_rational_int_key E0277 "IntKey" accept
 schedule_probe "$int_target" default e0277_big_rational_interval_key E0277 "IntervalKey" accept
 schedule_probe "$int_target" default e0277_tick_u128_int_key E0277 "IntWord" accept
+# Roaring isolation: `int-set` alone exposes no public Roaring path. The
+# `roaring-0_12` positive sibling run below compiles both paths.
+schedule_probe "$int_target" default e0433_backend_roaring_without_feature E0433 "\`roaring\` in \`backend\`" accept
+schedule_probe "$int_target" default e0432_roaring_adapter_without_feature E0432 "RoaringBitmapAdapter" accept
 
 for profile in int-set all; do
   schedule_probe "$profile_target" "$profile" e0277_encoded_map_not_send E0277 "cannot be sent between threads safely" accept
@@ -1107,19 +1124,34 @@ schedule_probe "$profile_target" all e0277_forge_encoded_set_profile E0277 "seal
 schedule_probe "$profile_target" all e0277_forge_encoded_mutable_set_profile E0277 "sealed::MutableSetProfile" accept
 schedule_probe "$profile_target" all e0277_forge_local_marker_set_profile E0277 "sealed::SetProfile" accept
 schedule_probe "$profile_target" all e0277_forge_intervals_set_profile E0277 "sealed::SetProfile" accept
-schedule_probe "$profile_target" all e0433_root_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_profile_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_profile_sealed E0433 "sealed" accept
-schedule_probe "$profile_target" all e0433_family_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_family_sealed E0433 "sealed" accept
-schedule_probe "$profile_target" all e0433_bimap_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_bimap_sealed E0433 "sealed" accept
-schedule_probe "$profile_target" all e0433_concurrent_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_concurrent_sealed E0433 "sealed" accept
-schedule_probe "$profile_target" all e0433_integer_private E0433 "__private" accept
-schedule_probe "$profile_target" all e0433_interval_private E0433 "__private" accept
+# Facade privacy matrix: the `__private` and `sealed` paths of the facade root
+# and of every facade module, which together re-export all nine packages.
+schedule_probe "$profile_target" all e0433_root_private E0433 "\`__private\` in \`frost\`" accept
+schedule_probe "$profile_target" all e0433_root_sealed E0433 "\`sealed\` in \`frost\`" accept
+for module in read write plan iter prelude adapters backend adaptive mutable \
+  profile family bimap concurrent integer interval; do
+  schedule_probe "$profile_target" all "e0433_${module}_private" E0433 "\`__private\` in \`${module}\`" accept
+  schedule_probe "$profile_target" all "e0433_${module}_sealed" E0433 "\`sealed\` in \`${module}\`" accept
+done
+# Without facade `alloc`, `frost::iter` is the core module, not the stored one.
+schedule_probe "$profile_target" int-set e0433_iter_private E0433 "\`__private\` in \`iter\`" accept
+schedule_probe "$profile_target" int-set e0433_iter_sealed E0433 "\`sealed\` in \`iter\`" accept
+# `frost-buf` has no facade module, and a facade-only crate links none of the
+# eight internal packages, so their real `__private` modules stay out of reach.
+schedule_probe "$profile_target" all e0433_buf_facade_path E0433 "\`buf\` in \`frost\`" accept
+for crate in domain buf core stored adapters integer interval concurrent; do
+  schedule_probe "$profile_target" all "e0433_${crate}_crate_unlinked" E0433 "crate \`frost_${crate}\`" accept
+done
 schedule_probe "$profile_target" all e0603_bimap_side_build E0603 "BimapSideBuild" accept
 schedule_probe "$profile_target" all e0603_borrowed_bimap_side E0603 "BorrowedBimapSide" accept
+# Private imports of the seal module inside re-exported submodules, and
+# crate-private `frost-interval` modules omitted by the explicit `frost::interval` facade.
+schedule_probe "$profile_target" all e0603_adapters_serde_sealed E0603 "module \`sealed\` is private" accept
+schedule_probe "$profile_target" all e0603_interval_region_sealed E0603 "module \`sealed\` is private" accept
+schedule_probe "$profile_target" all e0603_interval_profile_sealed E0603 "module \`sealed\` is private" accept
+schedule_probe "$profile_target" all e0603_interval_overlap_tree_sealed E0603 "module \`sealed\` is private" accept
+schedule_probe "$profile_target" all e0432_interval_kernel E0432 "frost::interval::kernel" accept
+schedule_probe "$profile_target" all e0432_interval_tree E0432 "frost::interval::tree" accept
 schedule_probe "$profile_target" all e0277_hashed_frozen_list E0277 "Inline" accept
 schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profiles do not provide bags" accept
 schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
@@ -1127,6 +1159,30 @@ schedule_probe "$profile_target" all e0277_intervals_set_multimap E0277 "FrozenI
 schedule_probe "$profile_target" all e0277_intervals_bimap E0277 "interval profiles do not provide bimap sides" accept
 schedule_probe "$profile_target" interval e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
 schedule_probe "$profile_target" all e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
+# `SnapshotStore<F>` admission: unnormalized, mutable, live concurrent and
+# wrapped mutable values are rejected by the `F: SnapshotValue` struct bound.
+for rejected in raw_interval_map mutable_set mutable_map interval_set interval_map interval_tree \
+  dashmap scc_hash_map skip_map tuple_wrapped_mutable local_wrapper \
+  product_region_mutable scoped_mutable product_set_mutable; do
+  schedule_probe "$profile_target" all "e0277_snapshot_store_${rejected}" E0277 \
+    "cannot be published in \`SnapshotStore\`" accept
+done
+schedule_probe "$profile_target" all e0277_snapshot_store_frozen_dashmap E0277 \
+  "is not an audited \`Eligible\` backend" accept
+# The same rejections with `arc-swap-1` alone, for the types that need no
+# other feature.
+for rejected in mutable_set mutable_map tuple_wrapped_mutable local_wrapper product_region_mutable; do
+  schedule_probe "$profile_target" arc-swap-1 "e0277_snapshot_store_${rejected}" E0277 \
+    "cannot be published in \`SnapshotStore\`" accept
+done
+# Facade-only seal forgery: a downstream type cannot implement the snapshot
+# traits, because their compiler-private supertraits are out of reach.
+schedule_probe "$profile_target" all e0277_forge_snapshot_value E0277 "sealed::SnapshotValue" accept
+schedule_probe "$profile_target" int-set e0277_forge_snapshot_value E0277 "sealed::SnapshotValue" accept
+schedule_probe "$profile_target" all e0277_forge_concurrent_snapshot_value E0277 "sealed::SnapshotValue" accept
+schedule_probe "$profile_target" arc-swap-1 e0277_forge_concurrent_snapshot_value E0277 "sealed::SnapshotValue" accept
+schedule_probe "$profile_target" all e0277_forge_snapshot_bimap_side E0277 "sealed::SnapshotBimapSide" accept
+schedule_probe "$profile_target" all e0277_forge_eligible E0277 "sealed::Eligible" accept
 schedule_probe "$profile_target" all e0117_orphan_foreign_profile E0117 "only traits defined in the current crate" accept
 schedule_probe "$profile_target" all e0210_orphan_uncovered_param E0210 "must be covered by another type" accept
 schedule_probe "$profile_target" alloc e0432_hashed_alloc_only E0432 "Hashed" accept
@@ -1147,6 +1203,12 @@ verify_unexpected_cfgs_gate "$profile_manifest" "$profile_target" all
 #     and `frost-buf`.
 verify_isolated_dep_graph "$profile_manifest" "$profile_target" int-set "frost-integer" "frost-stored frost-buf"
 verify_isolated_dep_graph "$profile_manifest" "$profile_target" interval "frost-interval" "frost-stored frost-buf"
+#     The integer fixture's default build (`int-set` alone) MUST also omit
+#     `frost-adapters` and `frost-concurrent`; its `roaring-0_12` build MUST
+#     resolve `frost-adapters`, which owns the public Roaring adapter.
+verify_isolated_dep_graph "$int_manifest" "$int_target" default "frost-integer" \
+  "frost-adapters frost-stored frost-buf frost-concurrent"
+verify_isolated_dep_graph "$int_manifest" "$int_target" roaring-0_12 "frost-adapters" ""
 
 # 2. Emit fresh compiler `dep-info` files across scheduled feature profiles
 #    (lib + test) and verify every `*.rs` file under each downstream `src/` is
@@ -1203,6 +1265,7 @@ source_inventory_checks=$((source_inventory_checks + 1))
 run_positive_sibling "$domain_manifest" "$domain_target" no-default "$domain_expected_probes"
 run_positive_sibling "$domain_manifest" "$domain_target" all "$domain_expected_probes"
 run_positive_sibling "$int_manifest" "$int_target" default "$int_expected_probes"
+run_positive_sibling "$int_manifest" "$int_target" roaring-0_12 "$int_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" alloc "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" std "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" alloc,jiff-0_2 "$profile_expected_probes"
@@ -1212,6 +1275,7 @@ run_positive_sibling "$profile_manifest" "$profile_target" alloc,int-set "$profi
 run_positive_sibling "$profile_manifest" "$profile_target" alloc,interval "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" int-set "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" interval "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" arc-swap-1 "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" all "$profile_expected_probes"
 
 # 4. Execute all scheduled negative compile-fail probes and wrong-span decoys

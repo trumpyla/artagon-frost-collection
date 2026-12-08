@@ -143,3 +143,81 @@ fn empty_fibers_and_grouping_are_explicit_conversions() {
     assert_eq!(flattened, [('a', 1), ('a', 3), ('b', 2)]);
     assert_ne!(flattened, entries);
 }
+
+// BAGREL-COMP remains deferred for engines. The abstract weighted model above
+// is mathematical evidence only. See docs/design/algebra/multimaps.md.
+
+type Fibers = BTreeMap<usize, Vec<usize>>;
+
+fn group_pairs(pairs: impl IntoIterator<Item = (usize, usize)>) -> Fibers {
+    let mut fibers = Fibers::new();
+    for (key, value) in pairs {
+        fibers.entry(key).or_default().push(value);
+    }
+    fibers
+}
+
+fn relation_fibers(mask: u32) -> Fibers {
+    group_pairs((0..N).flat_map(|k| {
+        (0..N).filter_map(move |v| (mask & (1 << (k * N + v)) != 0).then_some((k, v)))
+    }))
+}
+
+fn compose_fibers(left: &Fibers, right: &Fibers, dedup: bool, keep_empty: bool) -> Fibers {
+    let mut out = Fibers::new();
+    for (&key, middle) in left {
+        let mut image = middle
+            .iter()
+            .filter_map(|m| right.get(m))
+            .flatten()
+            .copied()
+            .collect::<Vec<_>>();
+        image.sort_unstable();
+        if dedup {
+            image.dedup();
+        }
+        if keep_empty || !image.is_empty() {
+            out.insert(key, image);
+        }
+    }
+    out
+}
+
+#[test]
+fn canonical_fibers_match_boolean_composition() {
+    let all = 0..1 << PAIRS;
+    let check = |join: fn(&Fibers, &Fibers) -> Fibers| {
+        all.clone().all(|r| {
+            all.clone().all(|s| {
+                join(&relation_fibers(r), &relation_fibers(s)) == relation_fibers(compose(r, s))
+            })
+        })
+    };
+    let join = |r: &Fibers, s: &Fibers| compose_fibers(r, s, true, false);
+    assert!(check(join));
+    assert!(!check(|r, s| compose_fibers(r, s, false, false)));
+    assert!(!check(|r, s| compose_fibers(r, s, true, true)));
+
+    let identity = relation_fibers(0b1001);
+    for r in all.clone().map(relation_fibers) {
+        assert_eq!(join(&identity, &r), r);
+        assert_eq!(join(&r, &identity), r);
+        for s in all.clone().map(relation_fibers) {
+            for t in all.clone().map(relation_fibers) {
+                assert_eq!(join(&join(&r, &s), &t), join(&r, &join(&s, &t)));
+            }
+        }
+    }
+    let sequence = group_pairs([(0, 1), (1, 0), (0, 0), (0, 1)]);
+    assert_eq!(sequence[&0], [1, 0, 1]);
+    assert_eq!(join(&sequence, &identity)[&0], [0, 1]);
+    assert_eq!(
+        join(&relation_fibers(0b1011), &relation_fibers(0b0101)),
+        BTreeMap::from([(0, vec![0]), (1, vec![0])])
+    );
+
+    let mut removed = sequence;
+    removed.get_mut(&1).unwrap().pop();
+    removed.retain(|_, fiber| !fiber.is_empty());
+    assert_eq!(removed.get(&1), None);
+}

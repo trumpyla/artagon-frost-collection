@@ -17,6 +17,14 @@ This package is internal. Application crates should depend on [frost-collections
 
 ## Verification
 
+The facade exposes enabled wrappers at `frost::adapters` and the versioned
+dependencies at `frost::backend`. The facade's
+[snapshot tests](../frost-collections/tests/snapshots.rs) exercise
+`Frozen<Adapter<B>>` admission for supported backend types.
+`bitmap_performance` is a test target requiring `fixedbitset-0_5`.
+The isolated `verification/kani` package checks dense padding.
+
+
 ```sh
 cargo test -p frost-adapters --all-features --locked
 cargo test -p frost-adapters --no-default-features --locked

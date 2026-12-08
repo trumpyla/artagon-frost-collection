@@ -1,6 +1,27 @@
 //! Zero-allocation borrowed query verification using the pinned `stats_alloc`
 //! global allocator wrapper under `#![forbid(unsafe_code)]`.
 //!
+//! Every enumerated borrowed hot path runs once to warm up and then 50 times
+//! under measurement. Each measured run must report zero allocations and,
+//! separately, zero reallocations. Two positive controls prove that the
+//! allocator records a fresh allocation and a reallocation, and a harness
+//! self-check proves that the assertion rejects each of them.
+//!
+//! Inventory (this file; disjoint interval sets, maps and the overlap tree are
+//! in `interval_zero_alloc.rs`):
+//! - stored ordered and hashed sets, maps, bags, multimaps, set multimaps and
+//!   bimaps, including `&str` / `&[u8]` borrowed queries and batch traits;
+//! - adaptive ordered maps in sorted and tree mode, adaptive hash maps in
+//!   linear and table mode (mutable and frozen), and inline sequences;
+//! - encoded `FrozenIntSet` in each representation, ranked maps, bags,
+//!   multimaps, set multimaps, ranked key ranks, and every stored, hashed and
+//!   encoded bimap side pair with `inverse()`;
+//! - domain intervals, `with_word`, `OrderedRange`, `Scoped` and
+//!   `ProductRegion`.
+//!
+//! Materializing reads such as `depth()`, `intervals()` and conversions are
+//! not borrowed hot paths and are not measured here.
+//!
 //! Run in both debug and `--release`:
 //! - `cargo test -p frost-collections --test zero_alloc_queries --all-features --locked`
 //! - `cargo test -p frost-collections --test zero_alloc_queries --all-features --release --locked`
@@ -36,6 +57,9 @@ static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
 
 const CALIBRATION_RUNS: usize = 50;
 
+/// Hot paths that passed all calibrated runs, for the closing summary line.
+static MEASURED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct Label(String);
 newtype_domain!(Label(String): covered);
@@ -62,6 +86,7 @@ fn assert_zero_alloc<T>(name: &str, mut f: impl FnMut() -> T) {
             "{name} run {run}: unexpected allocated bytes: {delta:?}"
         );
     }
+    MEASURED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
 fn verify_positive_alloc_and_realloc_controls() {
@@ -100,6 +125,49 @@ fn verify_positive_alloc_and_realloc_controls() {
         realloc_delta.reallocations >= 1,
         "positive realloc control failed to record reallocation: {realloc_delta:?}"
     );
+    assert_eq!(
+        realloc_delta.allocations, 0,
+        "growing an existing buffer reallocates without a fresh allocation: {realloc_delta:?}"
+    );
+
+    verify_harness_rejects_allocating_queries();
+}
+
+/// The measured assertion itself must fail for a query that allocates and,
+/// separately, for a query that only reallocates.
+fn verify_harness_rejects_allocating_queries() {
+    use std::cell::RefCell;
+    use std::panic::{AssertUnwindSafe, catch_unwind, set_hook, take_hook};
+
+    fn failure(run: impl FnOnce()) -> String {
+        let outcome = catch_unwind(AssertUnwindSafe(run));
+        let payload = outcome.expect_err("the zero-allocation assertion must fail");
+        payload
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| {
+                payload
+                    .downcast_ref::<&str>()
+                    .map(|text| (*text).to_owned())
+            })
+            .unwrap_or_default()
+    }
+
+    let hook = take_hook();
+    set_hook(Box::new(|_| {}));
+    let fresh =
+        failure(|| assert_zero_alloc("fresh-allocation control", || Box::new(black_box(7_u64))));
+    let buffer = RefCell::new(vec![black_box(1_u64)]);
+    let grown = failure(|| {
+        assert_zero_alloc("reallocation control", || {
+            let mut buffer = buffer.borrow_mut();
+            let additional = buffer.capacity();
+            buffer.reserve_exact(additional);
+        });
+    });
+    set_hook(hook);
+    assert!(fresh.contains("unexpected allocation"), "{fresh}");
+    assert!(grown.contains("unexpected reallocation"), "{grown}");
 }
 
 fn verify_string_interval_queries() {
@@ -1060,6 +1128,154 @@ fn verify_stored_batch_queries() {
     });
 }
 
+/// Adaptive maps in both of their representations, and inline sequences on
+/// both sides of their spill point.
+fn verify_adaptive_and_inline_queries() {
+    use frost::adaptive::{
+        AdaptiveHash, AdaptiveOrdered, HashRepr, InlineFrozenVec, InlineVec, OrderedRepr,
+    };
+
+    for (policy, repr) in [
+        (AdaptiveOrdered::sorted_up_to(8), OrderedRepr::Sorted),
+        (AdaptiveOrdered::sorted_up_to(0), OrderedRepr::Tree),
+    ] {
+        let mut map = AdaptiveOrderedMap::with_policy(policy);
+        for (key, value) in word_entries::<Vec<(String, u32)>>() {
+            map.insert(key, value);
+        }
+        assert_eq!(map.representation(), repr);
+        assert_zero_alloc(
+            &format!("AdaptiveOrderedMap ({repr:?}) get, contains_key, iter"),
+            || {
+                assert_eq!(map.get(black_box("gamma")), Some(&2));
+                assert_eq!(map.get(black_box("zzz")), None);
+                assert!(map.contains_key(black_box("beta")));
+                assert_eq!(
+                    black_box(&map).iter().map(|(_, value)| value).sum::<u32>(),
+                    6
+                );
+            },
+        );
+    }
+
+    for (policy, repr) in [
+        (AdaptiveHash::linear_up_to(8), HashRepr::Linear),
+        (AdaptiveHash::linear_up_to(0), HashRepr::Table),
+    ] {
+        let mut map = AdaptiveHashMap::with_policy(policy);
+        for (key, value) in word_entries::<Vec<(String, u32)>>() {
+            map.insert(key, value);
+        }
+        assert_eq!(map.representation(), repr);
+        assert_zero_alloc(
+            &format!("AdaptiveHashMap ({repr:?}) get, contains_key"),
+            || {
+                assert_eq!(map.get(black_box("gamma")), Some(&2));
+                assert_eq!(map.get(black_box("zzz")), None);
+                assert!(map.contains_key(black_box("alpha")));
+            },
+        );
+        let frozen = map.freeze();
+        assert_eq!(frozen.representation(), repr);
+        assert_zero_alloc(
+            &format!("AdaptiveFrozenHashMap ({repr:?}) get, contains_key"),
+            || {
+                assert_eq!(frozen.get(black_box("beta")), Some(&3));
+                assert!(!frozen.contains_key(black_box("zzz")));
+                assert_eq!(
+                    black_box(&frozen)
+                        .iter()
+                        .map(|(_, value)| value)
+                        .sum::<u32>(),
+                    6
+                );
+            },
+        );
+    }
+
+    for (values, inline) in [(&[1_u32, 2][..], true), (&[3, 4, 5, 6, 7][..], false)] {
+        let mutable: InlineVec<u32, 4> = values.iter().copied().collect();
+        assert_eq!(mutable.is_inline(), inline);
+        let frozen: InlineFrozenVec<u32, 4> =
+            values.iter().copied().collect::<InlineVec<_, 4>>().freeze();
+        assert_eq!(frozen.is_inline(), inline);
+        let last = values[values.len() - 1];
+        assert_zero_alloc(
+            &format!("InlineVec / InlineFrozenVec (inline = {inline}) reads"),
+            || {
+                assert_eq!(black_box(&mutable).as_slice(), values);
+                assert_eq!(black_box(&frozen).as_slice(), values);
+                assert!(frozen.as_slice().contains(black_box(&last)));
+                assert_eq!(black_box(&mutable).len(), values.len());
+            },
+        );
+    }
+}
+
+/// Scalar region and codec reads beside the batch forms above.
+fn verify_region_and_codec_queries() {
+    let product = ProductRegion::new(Interval::closed(0_u8, 3), Interval::closed(5_u8, 9));
+    let scoped = Scoped::new(7_u8, Interval::closed(10_u32, 20));
+    assert_zero_alloc("ProductRegion and Scoped scalar contains", || {
+        assert!(black_box(&product).contains(black_box(&(2, 6))));
+        assert!(!black_box(&product).contains(black_box(&(4, 6))));
+        assert!(SetContains::contains(black_box(&scoped), black_box(&15)));
+        assert!(!SetContains::contains(black_box(&scoped), black_box(&21)));
+    });
+    assert_zero_alloc("u64 and Interval<u32> with_word and relate", || {
+        assert_eq!(black_box(41_u64).with_word(|word| *word + 1), 42);
+        let left = Interval::closed(black_box(1_u32), 4);
+        let right = Interval::closed(black_box(4_u32), 9);
+        assert!(left.relate(&right).is_some());
+        assert!(left.intersects(&right));
+    });
+}
+
+#[cfg(feature = "int-set")]
+fn verify_int_set_queries() {
+    use frost::integer::{FrozenIntSet, IntRankedKeys, IntRankedPolicy, IntSetPolicy, IntSetRepr};
+
+    let keys: Vec<u64> = (0..300).map(|i| 1_000 + i * 3).collect();
+    for (policy, repr) in [
+        (IntSetPolicy::sorted(), IntSetRepr::Sorted),
+        (IntSetPolicy::dense(), IntSetRepr::Dense),
+        (IntSetPolicy::roaring(), IntSetRepr::Roaring),
+        (IntSetPolicy::chunked(), IntSetRepr::Chunked),
+    ] {
+        let set = FrozenIntSet::try_from_iter(keys.iter().copied(), policy).unwrap();
+        assert_eq!(set.representation(), repr);
+        assert_zero_alloc(
+            &format!("FrozenIntSet<u64> ({repr:?}) contains, cardinality"),
+            || {
+                assert!(set.contains(black_box(&1_003)));
+                assert!(!set.contains(black_box(&1_004)));
+                assert!(!set.contains(black_box(&u64::MAX)));
+                assert!(SetContains::contains(black_box(&set), black_box(&1_897)));
+                assert_eq!(black_box(&set).cardinality(), 300);
+                assert_eq!(black_box(&set).payload_bytes(), set.payload_bytes());
+            },
+        );
+    }
+
+    let queries = [1_003_u64, 1_004, 1_000, 1_897];
+    for policy in [
+        IntRankedPolicy::sorted(),
+        IntRankedPolicy::dense(),
+        IntRankedPolicy::chunked(),
+    ] {
+        let ranked = IntRankedKeys::try_from_keys(keys.clone(), policy).unwrap();
+        let projected = ranked.keys_set();
+        assert_zero_alloc("IntRankedKeys rank, rank_batch and key projection", || {
+            let mut out = [0_usize; 4];
+            ranked.rank_batch(black_box(&queries), &mut out);
+            assert_eq!(out, [1, IntRankedKeys::<u64>::MISS, 0, 299]);
+            assert_eq!(ranked.rank(black_box(&1_006)), Some(2));
+            assert_eq!(ranked.rank(black_box(&7)), None);
+            assert!(projected.contains(black_box(&1_000)));
+        });
+    }
+}
+
 #[cfg(feature = "int-set")]
 fn verify_ranked_queries() {
     use frost::integer::{
@@ -1164,13 +1380,78 @@ fn verify_profile_bimap_queries_and_inverse() {
     check!(Encoded, Encoded, decode_by_left decoded, decode_by_right decoded);
 }
 
+/// Minimal libtest-compatible CLI handling for `harness = false` test binaries
+/// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`) and
+/// `cargo test` (no arguments) both run cleanly without spawning libtest
+/// threads under `#[global_allocator]`.
+fn should_run(test_name: &str) -> bool {
+    let mut list = false;
+    let mut ignored = false;
+    let mut exact = false;
+    let mut after_double_dash = false;
+    let mut filters: Vec<String> = Vec::new();
+    let mut skips: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+
+    while let Some(arg) = args.next() {
+        if after_double_dash {
+            filters.push(arg);
+            continue;
+        }
+        if let Some(skip) = arg.strip_prefix("--skip=") {
+            skips.push(skip.to_owned());
+            continue;
+        }
+        match arg.as_str() {
+            "--" => after_double_dash = true,
+            "--list" => list = true,
+            "--ignored" => ignored = true,
+            "--exact" => exact = true,
+            "--skip" => {
+                if let Some(skip) = args.next() {
+                    skips.push(skip);
+                }
+            }
+            "--format" | "--color" | "--test-threads" | "--logfile" => {
+                let _ = args.next();
+            }
+            flag if flag.starts_with('-') => {}
+            _ => filters.push(arg),
+        }
+    }
+
+    let matches_pattern = |pattern: &str| {
+        if exact {
+            pattern == test_name
+        } else {
+            test_name.contains(pattern)
+        }
+    };
+    let selected = !skips.iter().any(|skip| matches_pattern(skip))
+        && (filters.is_empty() || filters.iter().any(|filter| matches_pattern(filter)));
+
+    if list {
+        if !ignored && selected {
+            println!("{test_name}: test");
+        }
+        return false;
+    }
+    !ignored && selected
+}
+
 fn main() {
+    if !should_run("zero_alloc_queries") {
+        return;
+    }
+    verify_positive_alloc_and_realloc_controls();
     #[cfg(feature = "int-set")]
     {
+        verify_int_set_queries();
         verify_ranked_queries();
         verify_profile_bimap_queries_and_inverse();
     }
-    verify_positive_alloc_and_realloc_controls();
+    verify_adaptive_and_inline_queries();
+    verify_region_and_codec_queries();
     verify_string_interval_queries();
     verify_bytes_interval_queries();
     verify_newtype_and_ordered_range_queries();
@@ -1181,4 +1462,9 @@ fn main() {
     verify_stored_set_multimap_queries();
     verify_stored_bimap_queries();
     verify_stored_batch_queries();
+    let measured = MEASURED.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "zero_alloc_queries: {measured} hot paths x {CALIBRATION_RUNS}/{CALIBRATION_RUNS} runs, \
+         0 allocations and 0 reallocations each; fresh-allocation and reallocation controls passed"
+    );
 }

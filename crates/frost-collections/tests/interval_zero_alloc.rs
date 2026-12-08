@@ -6,6 +6,15 @@
 //! never observes background allocations from `libtest`'s multi-threaded test
 //! dispatcher.
 //!
+//! Every hot path runs once to warm up and then 50 times under measurement;
+//! each measured run must report zero allocations and, separately, zero
+//! reallocations. Inventory: disjoint `FrozenIntervalSet` / `FrozenIntervalMap`
+//! scalar and batch reads (sized and `dyn`), the `FrozenIntervalTree` entry
+//! iterator, its four query iterators (`stab`, `overlapping`, `contained_in`,
+//! `containing`) and Allen `relate` over their matches, and, with `int-set`,
+//! reads of an interval set bridged from a `FrozenIntSet`. The bridge
+//! conversion and `depth()` materialize and are not measured.
+//!
 //! Run in both debug and `--release`:
 //! - `cargo test -p frost-collections --test interval_zero_alloc --all-features --locked`
 //! - `cargo test -p frost-collections --test interval_zero_alloc --all-features --release --locked`
@@ -22,6 +31,9 @@ use std::alloc::System;
 static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
 
 const CALIBRATION_RUNS: usize = 50;
+
+/// Hot paths that passed all calibrated runs, for the closing summary line.
+static MEASURED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 fn assert_zero_alloc<T>(name: &str, mut f: impl FnMut() -> T) {
     // Warm up once before measuring, then assert 50/50 calibrated runs allocate
@@ -45,6 +57,7 @@ fn assert_zero_alloc<T>(name: &str, mut f: impl FnMut() -> T) {
             "{name} run {run}: unexpected allocated bytes: {delta:?}"
         );
     }
+    MEASURED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
 fn verify_positive_alloc_and_realloc_controls() {
@@ -83,6 +96,49 @@ fn verify_positive_alloc_and_realloc_controls() {
         realloc_delta.reallocations >= 1,
         "positive realloc control failed to record reallocation: {realloc_delta:?}"
     );
+    assert_eq!(
+        realloc_delta.allocations, 0,
+        "growing an existing buffer reallocates without a fresh allocation: {realloc_delta:?}"
+    );
+
+    verify_harness_rejects_allocating_queries();
+}
+
+/// The measured assertion itself must fail for a query that allocates and,
+/// separately, for a query that only reallocates.
+fn verify_harness_rejects_allocating_queries() {
+    use std::cell::RefCell;
+    use std::panic::{AssertUnwindSafe, catch_unwind, set_hook, take_hook};
+
+    fn failure(run: impl FnOnce()) -> String {
+        let outcome = catch_unwind(AssertUnwindSafe(run));
+        let payload = outcome.expect_err("the zero-allocation assertion must fail");
+        payload
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| {
+                payload
+                    .downcast_ref::<&str>()
+                    .map(|text| (*text).to_owned())
+            })
+            .unwrap_or_default()
+    }
+
+    let hook = take_hook();
+    set_hook(Box::new(|_| {}));
+    let fresh =
+        failure(|| assert_zero_alloc("fresh-allocation control", || Box::new(black_box(7_u64))));
+    let buffer = RefCell::new(vec![black_box(1_u64)]);
+    let grown = failure(|| {
+        assert_zero_alloc("reallocation control", || {
+            let mut buffer = buffer.borrow_mut();
+            let additional = buffer.capacity();
+            buffer.reserve_exact(additional);
+        });
+    });
+    set_hook(hook);
+    assert!(fresh.contains("unexpected allocation"), "{fresh}");
+    assert!(grown.contains("unexpected reallocation"), "{grown}");
 }
 
 fn check_batch_sized(collection: &impl BatchContains<u32>, queries: &[u32; 5]) {
@@ -183,10 +239,121 @@ fn verify_frozen_tree_queries() {
             3
         );
     });
+    assert_zero_alloc("FrozenIntervalTree::entries fwd+rev, len, height", || {
+        let tree = black_box(&tree);
+        assert_eq!(tree.entries().map(|entry| *entry.value).sum::<u32>(), 7);
+        assert_eq!(
+            tree.entries().rev().map(|entry| *entry.value).next(),
+            Some(4)
+        );
+        assert_eq!((tree.len(), tree.is_empty()), (3, false));
+        assert!(tree.height() >= 1);
+    });
+    assert_zero_alloc("FrozenIntervalTree matches with Allen relate", || {
+        let query = black_box(&query);
+        let related = tree
+            .overlapping(query)
+            .filter(|entry| entry.interval.relate(query).is_some())
+            .count();
+        assert_eq!(related, 2);
+        let equal = tree
+            .stab(black_box(&4))
+            .filter(|entry| entry.interval == query)
+            .map(|entry| entry.value)
+            .sum::<u32>();
+        assert_eq!(equal, 2);
+    });
+}
+
+/// Reads of a disjoint set bridged from an encoded integer set. The bridge
+/// conversion materializes and runs outside the measurement.
+#[cfg(feature = "int-set")]
+fn verify_bridged_queries() {
+    use frost::integer::{FrozenIntSet, IntSetPolicy};
+
+    let encoded = FrozenIntSet::try_from_iter([2_u32, 3, 4, 8, 9], IntSetPolicy::auto()).unwrap();
+    let bridged = FrozenIntervalSet::from(&encoded);
+    assert_eq!(bridged.interval_count(), 2);
+    let queries = [8, 7, 2, 8, 10];
+    assert_zero_alloc("FrozenIntervalSet bridged from FrozenIntSet", || {
+        assert!(bridged.contains(black_box(&3)));
+        assert!(!bridged.contains(black_box(&5)));
+        check_batch_sized(black_box(&bridged), black_box(&queries));
+        assert!(encoded.contains(black_box(&9)));
+    });
+}
+
+/// Minimal libtest-compatible CLI handling for `harness = false` test binaries
+/// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`) and
+/// `cargo test` (no arguments) both run cleanly without spawning libtest
+/// threads under `#[global_allocator]`.
+fn should_run(test_name: &str) -> bool {
+    let mut list = false;
+    let mut ignored = false;
+    let mut exact = false;
+    let mut after_double_dash = false;
+    let mut filters: Vec<String> = Vec::new();
+    let mut skips: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+
+    while let Some(arg) = args.next() {
+        if after_double_dash {
+            filters.push(arg);
+            continue;
+        }
+        if let Some(skip) = arg.strip_prefix("--skip=") {
+            skips.push(skip.to_owned());
+            continue;
+        }
+        match arg.as_str() {
+            "--" => after_double_dash = true,
+            "--list" => list = true,
+            "--ignored" => ignored = true,
+            "--exact" => exact = true,
+            "--skip" => {
+                if let Some(skip) = args.next() {
+                    skips.push(skip);
+                }
+            }
+            "--format" | "--color" | "--test-threads" | "--logfile" => {
+                let _ = args.next();
+            }
+            flag if flag.starts_with('-') => {}
+            _ => filters.push(arg),
+        }
+    }
+
+    let matches_pattern = |pattern: &str| {
+        if exact {
+            pattern == test_name
+        } else {
+            test_name.contains(pattern)
+        }
+    };
+    let selected = !skips.iter().any(|skip| matches_pattern(skip))
+        && (filters.is_empty() || filters.iter().any(|filter| matches_pattern(filter)));
+
+    if list {
+        if !ignored && selected {
+            println!("{test_name}: test");
+        }
+        return false;
+    }
+    !ignored && selected
 }
 
 fn main() {
+    if !should_run("interval_zero_alloc") {
+        return;
+    }
     verify_positive_alloc_and_realloc_controls();
     verify_frozen_interval_queries();
     verify_frozen_tree_queries();
+    #[cfg(feature = "int-set")]
+    verify_bridged_queries();
+    let measured = MEASURED.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "interval_zero_alloc: {measured} hot paths x {CALIBRATION_RUNS}/{CALIBRATION_RUNS} runs, \
+         0 allocations and 0 reallocations each; fresh-allocation and reallocation controls passed"
+    );
 }

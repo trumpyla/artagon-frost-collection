@@ -12,8 +12,10 @@ This package is internal. Application crates should depend on [frost-collections
 ## Features
 
 - `alloc`: fixed-tier marker (this crate always allocates).
-- `std`: enables hash families (`FrozenHashMap`, `MutableHashMap`, `FrozenHashSet`, `MutableHashSet`) and `AdaptiveHashMap`/`AdaptiveFrozenHashMap`.
-- `serde-1`, `rayon-1`, `arbitrary-1`, `borsh-1`, `schemars-1`: optional framework integrations for stored families and adaptive types.
+- `std` (default) enables hashed families and the adaptive hash maps.
+- `serde-1`, `rayon-1`, `arbitrary-1`, `borsh-1`, `schemars-1` enable
+  framework integrations for stored families and adaptive types.
+  The facade exports stored parallel iterator types at `frost::adapters::rayon`.
 
 ## Stored family contracts
 
@@ -36,6 +38,10 @@ This package is internal. Application crates should depend on [frost-collections
 - [docs/design/proposals/set-algebra.md](../../docs/design/proposals/set-algebra.md) — general set-algebra semantics and design (proposal).
 
 ## Verification
+
+The `ordered_sets` and `adaptive_maps` benchmarks require `std`. The
+`rayon_performance` test target requires `rayon-1`. The catalog tracks
+assertions for owned and borrowed operations, including bimap side conformance.
 
 ```sh
 cargo test -p frost-stored --all-features --locked

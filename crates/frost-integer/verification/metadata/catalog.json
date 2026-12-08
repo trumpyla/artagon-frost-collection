@@ -152,6 +152,34 @@
       "path": "fuzz/fuzz_targets/encoded_ranked_families.rs",
       "kind": "bin",
       "features": []
+    },
+    {
+      "path": "benches/integer_bags.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "benches/integer_bimaps.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "benches/integer_maps.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "benches/integer_multimaps.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
     }
   ],
   "cases": [
@@ -4194,7 +4222,7 @@
       "id": "T-POLICY_MUTANTS-001",
       "file": "tests/policy_mutants.rs",
       "selector": "test:auto_and_default_dense_budget_is_eight_mib",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"
@@ -4217,7 +4245,7 @@
       "id": "T-POLICY_MUTANTS-002",
       "file": "tests/policy_mutants.rs",
       "selector": "test:int_set_error_display_identifies_each_variant_and_fields",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"
@@ -4240,7 +4268,7 @@
       "id": "T-POLICY_MUTANTS-003",
       "file": "tests/policy_mutants.rs",
       "selector": "test:roaring_partition_caps_are_reported_and_enforced",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"
@@ -4415,6 +4443,90 @@
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "bounded"
+    },
+    {
+      "id": "B-INTEGER_BAGS-001",
+      "file": "benches/integer_bags.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/integer_bags.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-INTEGER_BIMAPS-001",
+      "file": "benches/integer_bimaps.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/integer_bimaps.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-INTEGER_MAPS-001",
+      "file": "benches/integer_maps.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/integer_maps.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-INTEGER_MULTIMAPS-001",
+      "file": "benches/integer_multimaps.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/integer_multimaps.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }

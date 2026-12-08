@@ -202,6 +202,25 @@
         "std",
         "int-set"
       ]
+    },
+    {
+      "path": "examples/profiles.rs",
+      "kind": "example",
+      "features": [
+        "std",
+        "int-set",
+        "interval",
+        "arc-swap-1"
+      ]
+    },
+    {
+      "path": "tests/footprint_bounds.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "int-set",
+        "interval"
+      ]
     }
   ],
   "cases": [
@@ -1596,6 +1615,327 @@
       "seed": "unreviewed",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PROFILES-001",
+      "file": "examples/profiles.rs",
+      "selector": "test:tests::profiles_example_runs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::profiles example runs",
+      "seed": "unreviewed",
+      "target": "examples/profiles.rs",
+      "cfg": "cfg (all (test , feature = \"std\" , feature = \"int-set\" , feature = \"interval\" , feature = \"arc-swap-1\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-001",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:int_set_dense_cap_is_exact_below_at_and_above",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "footprint",
+        "integer"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: int set dense cap is exact below at and above",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-002",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:int_set_workloads_retain_exact_payloads_and_zero_rank_bytes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "footprint",
+        "integer"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: int set workloads retain exact payloads and zero rank bytes",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-003",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:interval_set_retain_slack_is_bounded_below_at_and_above",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration",
+        "footprint",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: interval set retain slack is bounded below at and above",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-002",
+      "file": "tests/snapshots.rs",
+      "selector": "test:competing_publish_forces_update_to_retry_and_return_the_displaced_arc",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: competing publish forces update to retry and return the displaced arc",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-003",
+      "file": "tests/snapshots.rs",
+      "selector": "test:encoded_and_mixed_bimaps_publish_and_read",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: encoded and mixed bimaps publish and read",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-004",
+      "file": "tests/snapshots.rs",
+      "selector": "test:encoded_families_publish_and_read",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: encoded families publish and read",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-005",
+      "file": "tests/snapshots.rs",
+      "selector": "test:encoded_inner_storage_projections_outlive_updates_and_the_store",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: encoded inner storage projections outlive updates and the store",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-006",
+      "file": "tests/snapshots.rs",
+      "selector": "test:equal_foreign_arc_rejects_move_only_snapshot_without_dropping_it",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: equal foreign arc rejects move only snapshot without dropping it",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-007",
+      "file": "tests/snapshots.rs",
+      "selector": "test:frozen_map_adapters_publish_and_read",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: frozen map adapters publish and read",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"indexmap-2\" , feature = \"hashbrown-0_17\" , feature = \"slotmap-1\" , feature = \"phf-0_14\" , feature = \"fst-0_4\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-008",
+      "file": "tests/snapshots.rs",
+      "selector": "test:frozen_sequence_and_bitset_adapters_publish_and_read",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: frozen sequence and bitset adapters publish and read",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"arrayvec-0_7\" , feature = \"smallvec-1\" , feature = \"imbl-7\" , feature = \"fixedbitset-0_5\" , feature = \"roaring-0_12\"))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-009",
+      "file": "tests/snapshots.rs",
+      "selector": "test:interval_engines_and_scoped_region_fibers_publish",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: interval engines and scoped region fibers publish",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"interval\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-010",
+      "file": "tests/snapshots.rs",
+      "selector": "test:read_guards_keep_both_versions_alive_after_store_drop",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: read guards keep both versions alive after store drop",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-011",
+      "file": "tests/snapshots.rs",
+      "selector": "test:recursive_domain_wrappers_and_frozen_lattice_sets_publish",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: recursive domain wrappers and frozen lattice sets publish",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-012",
+      "file": "tests/snapshots.rs",
+      "selector": "test:stored_and_hashed_families_publish_and_read",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored and hashed families publish and read",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
       "cost": "unreviewed"
     }
   ],

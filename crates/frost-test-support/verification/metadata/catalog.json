@@ -60,15 +60,14 @@
       "id": "T-TRACKERS-001",
       "file": "tests/trackers.rs",
       "selector": "test:comparison_allocation_and_copy_counts_are_independent",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "ownership"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
+      "provenance": "src/trackers.rs",
       "kind": "contract",
       "contracts": [
         "C-VERIFICATION-TRACKERS"
@@ -84,15 +83,14 @@
       "id": "T-TRACKERS-002",
       "file": "tests/trackers.rs",
       "selector": "test:each_panic_sentinel_fires_once_at_its_selected_call",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "ownership"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
+      "provenance": "src/trackers.rs",
       "kind": "contract",
       "contracts": [
         "C-VERIFICATION-TRACKERS"
@@ -108,15 +106,14 @@
       "id": "T-TRACKERS-003",
       "file": "tests/trackers.rs",
       "selector": "test:ownership_counts_final_drop_and_detects_a_live_value",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "ownership"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
+      "provenance": "src/trackers.rs",
       "kind": "contract",
       "contracts": [
         "C-VERIFICATION-TRACKERS"

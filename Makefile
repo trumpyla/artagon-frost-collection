@@ -128,7 +128,7 @@ endif
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
-	build-cached bench-build-cache test-group-list test-group bench-profile
+	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint
 
 all: build
 
@@ -169,6 +169,7 @@ help:
 	  'make feature-forwarding Check CR-FEAT-4 feature forwarding across facade and internal packages (requires jq)' \
 	  'make isolated-harnesses Check every isolated verification harness lockfile, linkage, and buildability (requires jq)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
+	  'make bench-footprint Debug and release deterministic space-bound checks (footprint_bounds)' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
 	  'make temporal     Isolated release exhaustive calendar + Duration::MAX/+1ns checks' \
 	  'make profiles     Core-only, alloc-only, and default profiles' \
@@ -247,6 +248,10 @@ zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
+
+bench-footprint:
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval --locked
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval --release --locked
 
 compile-fail-check:
 	CARGO="$(CARGO)" JQ="$(JQ)" "$(SHELL)" scripts/check-compile-fail.sh
@@ -723,6 +728,7 @@ integers:
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --release --test integer_sets --test integer_output --test ranked_storage --test ranked_map --test ranked_bag --test ranked_multimap --test policy_mutants
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --locked --release --features int-set,arc-swap-1 --test integer_sets --test integer_output
 	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml
+	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --features roaring-0_12
 
 # Nothing is published, and `cargo package` cannot resolve unpublished path
 # siblings. So the file set each member would package is copied into a fresh
@@ -829,7 +835,9 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --features roaring-0_12 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
@@ -906,6 +914,7 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features int-set --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features interval --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 loom:

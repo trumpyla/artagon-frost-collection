@@ -92,6 +92,26 @@
 //! use frost_int_downstream::Tick;
 //! let _ = FrozenIntSet::<Tick>::new();
 //! ```
+//!
+//! Positive sibling: `int-set` alone builds the roaring-style layout through
+//! `IntSetPolicy`, and names no type of the `roaring` crate:
+//!
+//! ```
+//! use frost::integer::{FrozenIntSet, IntSetPolicy};
+//! let set = FrozenIntSet::try_from_iter([1_u32, 70_000], IntSetPolicy::roaring()).unwrap();
+//! assert!(set.contains(&70_000));
+//! ```
+//!
+//! Negative control: `int-set` alone does not expose the public Roaring
+//! backend path (`E0433`). The `roaring-0_12` feature of this crate adds it;
+//! the hidden branch keeps the fixture failing with the same code there:
+//!
+//! ```compile_fail,E0433
+//! # #[cfg(not(feature = "roaring-0_12"))]
+//! let _ = frost::backend::roaring::RoaringBitmap::new();
+//! # #[cfg(feature = "roaring-0_12")]
+//! # let _ = frost::__private::frozen_new;
+//! ```
 
 use core::cmp::Ordering;
 use frost::domain::{
@@ -231,7 +251,14 @@ impl Ranked for Tick {
 
 // Generic consumers do not need to name any private backend associated type.
 pub fn build<K: IntKey>(input: impl IntoIterator<Item = K>) -> FrozenIntSet<K> {
-    FrozenIntSet::try_from_iter(input, IntSetPolicy::auto()).unwrap()
+    build_with(input, IntSetPolicy::auto())
+}
+
+pub fn build_with<K: IntKey>(
+    input: impl IntoIterator<Item = K>,
+    policy: IntSetPolicy,
+) -> FrozenIntSet<K> {
+    FrozenIntSet::try_from_iter(input, policy).unwrap()
 }
 
 pub fn generic_send_sync<K: IntKey + Send + Sync>() {
@@ -288,6 +315,12 @@ mod tests {
         assert_eq!(sorted, dense);
         assert_eq!(dense, roaring);
         assert_eq!(sorted.union(&roaring), dense);
+
+        // The siblings of the Roaring rejection probes: one for each side of
+        // the `roaring-0_12` feature.
+        int_set_alone_selects_the_roaring_layout_without_a_roaring_type();
+        #[cfg(feature = "roaring-0_12")]
+        roaring_feature_exposes_the_public_backend_and_adapter();
     }
 
     #[test]
@@ -298,6 +331,44 @@ mod tests {
         assert_eq!(Tick(u128::MAX).rank(), u128::MAX);
         assert_eq!(Interval::<Tick>::all().checked_count(), None);
     }
+
+    /// Same-feature sibling of the Roaring rejection probes: `int-set` alone
+    /// selects the roaring-style layout and needs no `roaring` type.
+    fn int_set_alone_selects_the_roaring_layout_without_a_roaring_type() {
+        let set = build_with([UserId(1), UserId(70_000)], IntSetPolicy::roaring());
+        assert!(set.contains(&UserId(70_000)));
+        assert_eq!(set.iter().collect::<Vec<_>>(), [UserId(1), UserId(70_000)]);
+    }
+
+    /// Compiling sibling under `roaring-0_12`: the public backend path and the
+    /// adapter that the `int-set`-only probes reject both exist.
+    #[cfg(feature = "roaring-0_12")]
+    fn roaring_feature_exposes_the_public_backend_and_adapter() {
+        use frost::adapters::{Adapter, RoaringBitmapAdapter};
+        use frost::backend::roaring::RoaringBitmap;
+
+        let mut bitmap = RoaringBitmap::new();
+        assert!(bitmap.insert(7));
+        let adapter: RoaringBitmapAdapter = Adapter::from(bitmap);
+        assert!(adapter.into_inner().contains(7));
+    }
+}
+
+#[cfg(all(
+    not(feature = "roaring-0_12"),
+    frost_compile_fail_probe = "e0433_backend_roaring_without_feature"
+))]
+pub fn __probe_e0433_backend_roaring_without_feature() {
+    let _ = frost::backend::roaring::RoaringBitmap::new(); //^ TARGET(e0433_backend_roaring_without_feature)
+}
+
+#[cfg(all(
+    not(feature = "roaring-0_12"),
+    frost_compile_fail_probe = "e0432_roaring_adapter_without_feature"
+))]
+pub fn __probe_e0432_roaring_adapter_without_feature() {
+    use frost::adapters::RoaringBitmapAdapter; //^ TARGET(e0432_roaring_adapter_without_feature)
+    let _ = core::any::type_name::<RoaringBitmapAdapter>();
 }
 
 #[cfg(frost_compile_fail_probe = "e0308_distinct_domains")]

@@ -8,6 +8,12 @@
 #![forbid(unsafe_code)]
 #![cfg(feature = "std")]
 
+// This model drives the retry loop only. `tests/concurrent/snapshot.rs` and
+// the Loom package run the conditional publication policy of the same file.
+#[allow(
+    dead_code,
+    reason = "the model uses the retry loop of the shared file only"
+)]
 #[path = "../src/concurrent/publication.rs"]
 mod publication;
 

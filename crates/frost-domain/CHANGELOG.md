@@ -5,6 +5,11 @@ Changes to this package. Repository-wide entries live in the
 
 ## Unreleased
 
+- Added independent Allen relation and composition checks under the
+  `allen` tag, including dense and covered domain boundaries. Added a
+  compile-fail doctest for `Interval::relate` on a non-extensional
+  `Continuum` domain.
+- Curated domain and interval assertions in the E4 verification catalog.
 - Scaffolded Tier 0 leaf crate `frost-domain` under `Layout F1a` (`#![no_std]`,
   zero-`alloc` default, `#![forbid(unsafe_code)]`, `exclude = ["verification/**"]`).
 - Wired optional `alloc`, `std`, `jiff-0_2`, `time-0_3`, `serde-1`, `borsh-1`,

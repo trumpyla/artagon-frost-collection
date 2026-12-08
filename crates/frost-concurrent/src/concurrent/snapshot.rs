@@ -4,6 +4,22 @@ use core::ops::Deref;
 
 pub use frost_core::SnapshotValue;
 
+use super::publication::VersionHandle;
+
+impl<F> VersionHandle<F> for Arc<F> {
+    fn new(value: F) -> Self {
+        Arc::new(value)
+    }
+
+    fn same_allocation(left: &Self, right: &Self) -> bool {
+        Arc::ptr_eq(left, right)
+    }
+
+    fn into_unique(self) -> Option<F> {
+        Arc::try_unwrap(self).ok()
+    }
+}
+
 /// A protected view of one complete frozen version.
 ///
 /// Dereferencing the guard borrows its collection. Publications do not alter
@@ -235,20 +251,12 @@ impl<F: SnapshotValue> SnapshotStore<F> {
     /// assert_eq!(&**observed, &[1]);
     /// ```
     pub fn publish_if_current(&self, expected: &Arc<F>, value: F) -> Result<Arc<F>, (F, Arc<F>)> {
-        // Keep a private owner so rejection can recover F without cloning it.
-        let next = Arc::new(value);
-        let previous = self.current.compare_and_swap(expected, Arc::clone(&next));
-        let previous = arc_swap::Guard::into_inner(previous);
-        if Arc::ptr_eq(&previous, expected) {
-            Ok(previous)
-        } else {
-            // ArcSwap drops its candidate on failure; it never publishes that
-            // candidate. No reader can have acquired an owner, so this private
-            // Arc is unique. This relies on ArcSwap's CAS ownership contract.
-            let value = Arc::try_unwrap(next)
-                .unwrap_or_else(|_| unreachable!("a rejected version has one owner"));
-            Err((value, previous))
-        }
+        // ArcSwap compares the stored pointer with `expected`. On a mismatch it
+        // drops its candidate and never publishes it: the ownership contract
+        // that the shared policy needs to return `value` without a clone.
+        super::publication::publish_if_current(expected, value, |expected, next| {
+            arc_swap::Guard::into_inner(self.current.compare_and_swap(expected, next))
+        })
     }
 
     /// Derive and conditionally publish a replacement, retrying on conflict.

@@ -152,6 +152,11 @@
       "path": "benches/packed_calibration.rs",
       "kind": "bench",
       "features": []
+    },
+    {
+      "path": "benches/interval_indexes.rs",
+      "kind": "bench",
+      "features": []
     }
   ],
   "cases": [
@@ -1903,9 +1908,8 @@
       "id": "T-REGION_OPS-001",
       "file": "tests/region_ops.rs",
       "selector": "test:cyclic_arcs_match_modular_distance_with_all_endpoint_forms",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -1928,9 +1932,8 @@
       "id": "T-REGION_OPS-002",
       "file": "tests/region_ops.rs",
       "selector": "test:cyclic_boolean_ops_exhaust_modular_subsets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -1953,9 +1956,8 @@
       "id": "T-REGION_OPS-003",
       "file": "tests/region_ops.rs",
       "selector": "test:cyclic_dense_seam_coalesces_around_a_single_excluded_point",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -1978,9 +1980,8 @@
       "id": "T-REGION_OPS-004",
       "file": "tests/region_ops.rs",
       "selector": "test:downsets_and_upsets_match_exhaustive_partial_order_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2003,9 +2004,8 @@
       "id": "T-REGION_OPS-005",
       "file": "tests/region_ops.rs",
       "selector": "test:finite_set_of_infallible_obeys_the_single_element_boolean_algebra",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2028,9 +2028,8 @@
       "id": "T-REGION_OPS-006",
       "file": "tests/region_ops.rs",
       "selector": "test:not_nan_universe_returns_the_gap_between_inclusive_tails",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "domain"
@@ -2053,9 +2052,8 @@
       "id": "T-REGION_OPS-007",
       "file": "tests/region_ops.rs",
       "selector": "test:product_boolean_ops_match_pointwise_fibers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2078,9 +2076,8 @@
       "id": "T-REGION_OPS-008",
       "file": "tests/region_ops.rs",
       "selector": "test:product_disjoint_elides_empty_fibers_and_keeps_the_left_representative",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2103,9 +2100,8 @@
       "id": "T-REGION_OPS-009",
       "file": "tests/region_ops.rs",
       "selector": "test:product_disjoint_recovery_keeps_all_nonclone_inputs_in_original_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2128,9 +2124,8 @@
       "id": "T-REGION_OPS-010",
       "file": "tests/region_ops.rs",
       "selector": "test:product_with_uninhabited_fibers_is_both_empty_and_full",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2153,9 +2148,8 @@
       "id": "T-REGION_OPS-011",
       "file": "tests/region_ops.rs",
       "selector": "test:region_snapshots_accept_cyclic_sets_and_recursive_products",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "snapshot"
@@ -2178,9 +2172,8 @@
       "id": "T-REGION_OPS-012",
       "file": "tests/region_ops.rs",
       "selector": "test:system_time_universe_returns_open_interval_witness_without_a_rank",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "domain"
@@ -2203,9 +2196,8 @@
       "id": "T-REGION_OPS-013",
       "file": "tests/region_ops.rs",
       "selector": "test:unbounded_dense_universe_returns_exact_open_interval_and_tail_witnesses",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "domain"
@@ -2228,9 +2220,8 @@
       "id": "T-REGION_OPS-014",
       "file": "tests/region_ops.rs",
       "selector": "test:universes_share_storage_compare_by_cuts_and_validate_scope_first",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "domain"
@@ -2381,10 +2372,11 @@
       "id": "T-REGION_OPS-015",
       "file": "tests/region_ops.rs",
       "selector": "test:product_recognizes_full_coverage_across_distinct_fiber_tags",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integration",
+        "interval",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "interval",
@@ -2404,10 +2396,11 @@
       "id": "T-REGION_OPS-016",
       "file": "tests/region_ops.rs",
       "selector": "test:two_point_continuum_has_an_uninhabited_gap_between_cuts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integration",
+        "interval",
+        "domain"
       ],
       "features": "inherit",
       "area": "interval",
@@ -2754,6 +2747,27 @@
       "scenario": "scaffold: bench",
       "seed": "unreviewed",
       "target": "benches/packed_calibration.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-INTERVAL_INDEXES-001",
+      "file": "benches/interval_indexes.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/interval_indexes.rs",
       "cfg": "none",
       "cost": "unreviewed"
     }
