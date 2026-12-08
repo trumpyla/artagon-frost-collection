@@ -31,11 +31,13 @@ pub mod plan {
     pub use frost_stored::plan::{Compact, CompactExt, Sorted};
 }
 
-/// Framework adapters (`serde` strict decoding) and safe `#[repr(transparent)]`
-/// adapters for the ten non-concurrent third-party collection crates.
+/// Strict Serde decoding, Rayon iterators for stored collections, and adapters
+/// for third-party collection backends, each under its versioned feature.
 pub mod adapters {
     #[cfg(feature = "serde-1")]
     pub use frost_core::adapters::serde;
+    #[cfg(feature = "rayon-1")]
+    pub use frost_stored::adapters::rayon;
 
     #[cfg(any(
         feature = "arrayvec-0_7",
@@ -221,6 +223,8 @@ pub mod family {
     pub use frost_stored::family::{hash_map, hash_set};
 }
 
+/// Live concurrent map and set capabilities (`std`) and immutable snapshot
+/// publication (`arc-swap-1`).
 #[cfg(feature = "std")]
 #[cfg_attr(
     feature = "arc-swap-1",
@@ -252,14 +256,28 @@ let _store = SnapshotStore::new(AdaptiveOrderedMap::<u8, u8>::new());
 ```
 "
 )]
-pub use frost_concurrent::concurrent;
+pub mod concurrent {
+    pub use frost_concurrent::concurrent::{
+        ConcurrentLookup, ConcurrentSetLookup, ConcurrentUpdate, LiveElementType, LiveMapTypes,
+    };
+    #[cfg(feature = "arc-swap-1")]
+    pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore, SnapshotValue};
+}
 
 /// Integer-encoded collections with ranked key storage. The map, bag, multimap,
 /// set multimap and bimap side are available with `int-set` alone through
 /// this module, alongside [`integer::IntRankedKeys`], [`integer::IntRankedPolicy`]
 /// and [`integer::IntBagBuildError`].
 #[cfg(feature = "int-set")]
-pub use frost_integer::integer;
+pub mod integer {
+    pub use frost_integer::integer::{
+        BagCountOverflow, Encoded, EncodedBimapSide, EncodedValues, FrozenIntBag, FrozenIntMap,
+        FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntBagBuildError, IntBagCountRepr,
+        IntBagIter, IntFibers, IntKey, IntMapIter, IntRankRepr, IntRankedKeys, IntRankedLayout,
+        IntRankedLedger, IntRankedPolicy, IntRankedPrice, IntRankedPrices, IntSetBackend,
+        IntSetError, IntSetIter, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
+    };
+}
 
 /// Value domains, order-preserving word codecs, canonical cuts, intervals,
 /// Allen interval algebra, borrowed ranges, and temporal domains. This facade
@@ -308,7 +326,43 @@ pub mod domain {
 /// Checked builds expose [`interval::TreeLimits`], [`interval::TreeError`],
 /// and [`interval::TreeRejection`].
 #[cfg(feature = "interval")]
-pub use frost_interval as interval;
+pub mod interval {
+    #[cfg(feature = "std")]
+    pub use crate::domain::EpochNanosError;
+    pub use crate::domain::{
+        Above64, AffineDomain, Below64, BoundedCardinality, BoundedDomain, BoundedLattice,
+        ByBounds, ByEndpointBounds, CardClass, Continuum, CoverPreserving, Covered, CoveredDomain,
+        Cut, CyclicDomain, Dense, DenseDomain, Density, DensityFor, Discrete, DiscreteDomain,
+        Domain, DomainEndpoint, DomainQuery, EpochNanos, Exact64, Extensional, ExtensionalDomain,
+        FiniteDomain, FullU128, Greatest, HasCover, IntWord, Interval, IntervalKey, IntoInterval,
+        Lattice, Least, Lex, LowerBounded, LowerEnd, MAX_DURATION_NANOS, MachineWord, NanError,
+        NoGreatest, NoLeast, NotNanF32, NotNanF64, OrderedDomain, OrderedDomainExt,
+        OrderedEndpoint, OrderedRange, OutOfRange, OutOfUniverse, Pieces, PiecesIter, Poset,
+        PrefixDomain, ProductCardSpec, ProductRankSpec, ProductTable, QueryRange, Ranked, Relation,
+        RelationSet, RelationSetIter, ScopeCarrier, ScopeId, ScopeMismatch, Scoped, Singleton,
+        UpperBounded, UpperEnd, WordCodec, allen, bounded_domain, by_bounds, by_endpoint_bounds,
+        cut, duration_from_u128_nanos, float, identity_encoding, interval, lex, macros,
+        newtype_codec, newtype_domain, query, scoped, temporal,
+    };
+    pub use frost_interval::{
+        BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, CyclicSet, DisjointError,
+        DownSet, EntryId, FiniteSet, FrozenIntervalMap, FrozenIntervalSet, FrozenIntervalTree,
+        IntervalMap, IntervalSet, IntervalTree, Intervals, LatticeInterval, Overlap, ProductFiber,
+        ProductRegion, ProductSet, RawIntervalMap, Region, ScopedIntervalExt, TreeEntryRef,
+        TreeError, TreeLimits, TreeMatches, TreeRejection, Universe, UpSet, domain, interval_map,
+        interval_set, map, overlap_tree, profile, region, set,
+    };
+    #[cfg(feature = "int-set")]
+    pub use frost_interval::{IntBridgeError, IntBridgePolicy, bridge};
+
+    /// Temporal backends selected by the corresponding versioned feature.
+    pub mod backend {
+        #[cfg(feature = "jiff-0_2")]
+        pub use crate::backend::jiff;
+        #[cfg(feature = "time-0_3")]
+        pub use crate::backend::time;
+    }
+}
 
 /// Region algebra traits and carriers: domain regions from `frost-domain`, and
 /// under `interval`, cyclic sets, product sets, and runtime universes.
@@ -393,8 +447,33 @@ pub mod backend {
     pub use frost_domain::backend::time;
 }
 
-/// Glob-importable names for everyday use.
+/// Common read and freeze traits, profile bounds, and collection types.
+///
+/// `domain` adds interval construction and ordered queries. `alloc` adds the
+/// stored family aliases. `int-set` and `interval` each add their concrete
+/// collections and profile marker independently. Live concurrent traits require
+/// `std`, and snapshot publication requires `arc-swap-1`.
 pub mod prelude {
+    #[cfg(feature = "domain")]
+    pub use crate::domain::{
+        Domain, Interval, IntervalKey, IntoInterval, OrderedDomain, OrderedDomainExt, OrderedRange,
+        Scoped, WordCodec, by_bounds, by_endpoint_bounds,
+    };
+    #[cfg(feature = "interval")]
+    pub use crate::interval::{
+        CyclicIntervalExt, CyclicSet, FrozenIntervalMap, FrozenIntervalSet, FrozenIntervalTree,
+        IntervalMap, IntervalSet, IntervalTree, Intervals, ProductSet, ScopedIntervalExt, Universe,
+    };
+    #[cfg(feature = "alloc")]
+    pub use crate::profile::AdaptiveOrderedProfile;
+    #[cfg(feature = "std")]
+    pub use crate::profile::{AdaptiveHashProfile, Hashed};
+    pub use crate::profile::{
+        BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
+        MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
+        MutableSetProfile, SeqProfile, SetProfile,
+    };
+
     pub use frost_core::read::{
         BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
         DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
@@ -467,7 +546,7 @@ pub mod prelude {
 
     #[cfg(feature = "int-set")]
     pub use crate::integer::{
-        FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
-        IntSetPolicy,
+        Encoded, FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap,
+        IntKey, IntRankedPolicy, IntSetPolicy,
     };
 }
