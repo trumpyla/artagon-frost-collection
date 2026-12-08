@@ -2,6 +2,17 @@
   "schema": "frost-verification-catalog/1",
   "contracts": [
     {
+      "id": "C-FREEZE-PLAN-DIAGNOSTICS",
+      "title": "Fallible freeze plans preserve mismatch diagnostics and the underlying error",
+      "source": "src/plan.rs",
+      "obligations": [
+        "Rejected::fmt (Display)",
+        "Rejected::fmt (Debug)",
+        "Rejected::source",
+        "LengthMismatch::fmt"
+      ]
+    },
+    {
       "id": "C-ALGEBRA-FORMAL-MODELS",
       "title": "Proposed collection-algebra laws checked by finite models; obligations name law IDs from docs/design/algebra/catalog.json, not public items",
       "source": "docs/design/algebra/proof-obligations.md; docs/design/algebra/catalog.json",
@@ -32,6 +43,11 @@
   ],
   "targets": [
     {
+      "path": "tests/plan_mutants.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
       "path": "src/lib.rs",
       "kind": "lib",
       "features": []
@@ -50,6 +66,98 @@
     }
   ],
   "cases": [
+    {
+      "id": "T-PLAN_MUTANTS-001",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:length_mismatch_display_distinguishes_expected_and_actual",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact message for four distinct length pairs",
+      "scenario": "Change either length and swap the fields",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-002",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:rejected_debug_shows_error_and_marks_input_omitted",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact Debug structure and recovered opaque input",
+      "scenario": "Format without a Debug implementation on the input",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-003",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:rejected_display_forwards_the_inner_message",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact text equal to the underlying error Display",
+      "scenario": "Format an owned rejection wrapping LengthMismatch",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-004",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:rejected_source_borrows_the_inner_error",
+      "status": "unreviewed",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Concrete inner type, pointer identity, and equal Display text",
+      "scenario": "Read the chained error through core::error::Error",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
     {
       "id": "T-FORMAL_MODELS-001",
       "file": "tests/formal_models/bags.rs",
