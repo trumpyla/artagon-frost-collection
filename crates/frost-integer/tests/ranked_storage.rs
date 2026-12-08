@@ -103,6 +103,11 @@ fn every_forced_layout_ranks_like_the_oracle_across_boundaries() {
     u32_keys.extend(0x0001_0000..0x0001_0000 + 5_000); // bitmap chunk
     u32_keys.extend(0x0003_0000..0x0004_0000); // full chunk
     u32_keys.extend([0, 511, 512, 513]);
+    // Sparse bitmap chunks: the rank inside the chunk differs from the low
+    // 16 bits, so the prefix directory, the in-superblock popcount and the
+    // in-word count all decide the result.
+    u32_keys.extend((0..5_000).map(|i| 0x0007_0000 + i * 2 + 1)); // odd codes
+    u32_keys.extend((0..6_000).map(|i| 0x0008_FFFF - i * 5)); // stride 5, ends at 0xFFFF
     let mut probes: Vec<u32> = u32_keys.iter().copied().step_by(7).collect();
     probes.extend([
         1,
@@ -114,6 +119,19 @@ fn every_forced_layout_ranks_like_the_oracle_across_boundaries() {
         u32::MAX,
         0x0001_0000 + 5_000,
     ]);
+    // 512-bit prefix boundaries of both sparse chunks, low part 0xFFFF, and
+    // misses beside members.
+    for chunk in [0x0007_0000_u32, 0x0008_0000] {
+        for low in [
+            0, 1, 2, 63, 64, 65, 511, 512, 513, 1_023, 1_024, 1_025, 0xFFFE, 0xFFFF,
+        ] {
+            probes.push(chunk + low);
+        }
+        for superblock in [1_u32, 7, 64, 127] {
+            probes.extend((0..6).map(|offset| chunk + superblock * 512 + offset));
+            probes.extend((1..4).map(|offset| chunk + superblock * 512 - offset));
+        }
+    }
     let expected = oracle(&u32_keys);
     for (policy, rank, repr) in FORCED {
         let keys = build(&u32_keys, policy);
@@ -387,6 +405,9 @@ fn forced_dense_respects_its_payload_budget_boundary() {
 }
 
 #[test]
+// One registered case covers every precedence rule and the boundary of
+// each of its constants.
+#[allow(clippy::too_many_lines)]
 fn auto_follows_the_eligibility_first_precedence() {
     // Contiguous codes: dense is no larger than sorted.
     let contiguous: Vec<u32> = (0..4_096).collect();
@@ -447,6 +468,141 @@ fn auto_follows_the_eligibility_first_precedence() {
     assert_eq!(empty.rank_repr(), IntRankRepr::SortedZeroCost);
     assert_eq!(empty.rank_bytes(), 0);
     assert_eq!(IntRankedPolicy::default().layout(), IntRankedLayout::Auto);
+
+    // A dense layout over its dense budget is not the required size: the
+    // diagnostic names a size above the budget, and that budget succeeds.
+    let keys: Vec<u32> = (0..40).map(|i| i * 16).collect();
+    let policy = IntRankedPolicy::auto()
+        .with_dense_budget(8)
+        .with_total_budget(100);
+    let prices = IntRankedKeys::price_keys(&keys, IntRankedPolicy::auto()).unwrap();
+    let total = |layout| prices.price(layout).total_bytes();
+    assert_eq!(total(IntRankRepr::SortedZeroCost), 160);
+    assert_eq!(total(IntRankRepr::DenseSuperblocks), 88);
+    let rejected = IntRankedKeys::try_from_keys(keys.clone(), policy).unwrap_err();
+    let IntSetError::BudgetExceeded {
+        required_bytes,
+        max_bytes,
+    } = rejected.error
+    else {
+        panic!("unexpected error {:?}", rejected.error);
+    };
+    assert_eq!(max_bytes, 100);
+    assert!(required_bytes > max_bytes as u128, "{required_bytes}");
+    assert_eq!(
+        required_bytes,
+        total(IntRankRepr::SortedZeroCost).min(total(IntRankRepr::ChunkedDirectory))
+    );
+    assert_eq!(rejected.input, keys);
+    let retry = policy.with_total_budget(usize::try_from(required_bytes).unwrap());
+    let retried = build(&keys, retry);
+    assert_ne!(retried.rank_repr(), IntRankRepr::DenseSuperblocks);
+    assert_eq!(retried.iter().collect::<Vec<_>>(), keys);
+
+    // Rule 1 constants. Keys only, so the payload is zero; a dense window
+    // of `w` words costs `8 * w + 4 * ceil(w / 8)` and sorted `4 * distinct`.
+    let auto_choice = |keys: &[u32]| {
+        let prices = IntRankedKeys::price_keys(keys, IntRankedPolicy::auto()).unwrap();
+        assert_eq!(prices.payload_bytes(), 0);
+        prices
+    };
+    let spread = |count: u32, step: u32, last: u32| -> Vec<u32> {
+        let mut keys: Vec<u32> = (0..count - 1).map(|i| i * step).collect();
+        keys.push(last);
+        keys
+    };
+    // `dense <= sorted`: 8 words cost 68 bytes, so 17 keys tie and 16 lose.
+    for (count, expected) in [
+        (17, IntRankRepr::DenseSuperblocks),
+        (16, IntRankRepr::SortedZeroCost),
+    ] {
+        let prices = auto_choice(&spread(count, 29, 500));
+        assert_eq!(
+            prices.price(IntRankRepr::DenseSuperblocks).total_bytes(),
+            68
+        );
+        assert_eq!(prices.selected(), expected, "{count} keys");
+    }
+    // `distinct >= 32`: 16 words cost 136 bytes, above 4 * distinct, and
+    // within (5 * sorted) / 4 for both 31 and 32 keys; only 32 keys qualify.
+    for (count, expected) in [
+        (32, IntRankRepr::DenseSuperblocks),
+        (31, IntRankRepr::SortedZeroCost),
+    ] {
+        let prices = auto_choice(&spread(count, 33, 1_023));
+        let dense = prices.price(IntRankRepr::DenseSuperblocks).total_bytes();
+        let sorted = prices.price(IntRankRepr::SortedZeroCost).total_bytes();
+        assert_eq!(dense, 136);
+        assert!(dense > sorted && 4 * dense <= 5 * sorted);
+        assert_eq!(prices.selected(), expected, "{count} keys");
+    }
+    // `4 * dense <= 5 * sorted + payload`: 21 words cost 180 bytes; 36 keys
+    // meet the bound with equality, 35 keys miss it by 20 bytes.
+    for (count, expected) in [
+        (36, IntRankRepr::DenseSuperblocks),
+        (35, IntRankRepr::SortedZeroCost),
+    ] {
+        let prices = auto_choice(&spread(count, 37, 1_300));
+        let dense = prices.price(IntRankRepr::DenseSuperblocks).total_bytes();
+        let sorted = prices.price(IntRankRepr::SortedZeroCost).total_bytes();
+        assert_eq!(dense, 180);
+        assert_eq!(4 * dense == 5 * sorted, count == 36);
+        assert_eq!(prices.selected(), expected, "{count} keys");
+    }
+
+    // Rule 2 constants, with dense disabled. One sparse bitmap chunk of
+    // 4,097 members, `singles` one-member chunks, and `extra` more members
+    // in the first of them. One extra member adds 12 bytes to three times
+    // sorted and 8 to four times chunked.
+    let no_dense = IntRankedPolicy::auto().with_dense_budget(0);
+    let rule2 = |singles: u32, extra: u32| -> Vec<u32> {
+        let mut keys: Vec<u32> = (0..4_097).map(|i| 0x0001_0000 + i * 3).collect();
+        keys.extend((0..singles).map(|chunk| (chunk + 2) << 16));
+        keys.extend((1..=extra).map(|low| (2 << 16) + low));
+        keys
+    };
+    let gap = |keys: &[u32]| -> (i128, IntRankRepr) {
+        let prices = IntRankedKeys::price_keys(keys, no_dense).unwrap();
+        let sorted = prices.price(IntRankRepr::SortedZeroCost).total_bytes();
+        let chunked = prices.price(IntRankRepr::ChunkedDirectory).total_bytes();
+        let gap = 3 * i128::try_from(sorted).unwrap() - 4 * i128::try_from(chunked).unwrap();
+        (gap, prices.selected())
+    };
+    let mut singles = 1;
+    while gap(&rule2(singles, 0)).0 >= 0 {
+        singles += 1;
+    }
+    let extra = u32::try_from(-gap(&rule2(singles, 0)).0 / 4).unwrap();
+    assert!(singles + extra <= 4_097, "the bitmap keeps its majority");
+    // `4 * chunked == 3 * sorted`: chunked is chosen.
+    assert_eq!(
+        gap(&rule2(singles, extra)),
+        (0, IntRankRepr::ChunkedDirectory)
+    );
+    // One byte more chunked (`4 * chunked == 3 * sorted + 4`): sorted.
+    assert_eq!(
+        gap(&rule2(singles, extra - 1)),
+        (-4, IntRankRepr::SortedZeroCost)
+    );
+
+    // `2 * bitmap_or_full_members >= distinct`: 4,097 bitmap members beside
+    // 4,097 array members tie; one more array member loses.
+    for (arrays, expected) in [
+        (4_097_u32, IntRankRepr::ChunkedDirectory),
+        (4_098, IntRankRepr::SortedZeroCost),
+    ] {
+        let mut keys: Vec<u32> = (0..4_097).map(|i| 0x0001_0000 + i * 3).collect();
+        keys.extend((0..4_096).map(|low| (2 << 16) + low));
+        keys.extend((0..arrays - 4_096).map(|low| (3 << 16) + low));
+        let prices = IntRankedKeys::price_keys(&keys, no_dense).unwrap();
+        assert_eq!(prices.bitmap_or_full_members(), 4_097);
+        assert_eq!(prices.distinct_keys(), 4_097 + u64::from(arrays));
+        let sorted = prices.price(IntRankRepr::SortedZeroCost).total_bytes();
+        let chunked = prices.price(IntRankRepr::ChunkedDirectory).total_bytes();
+        assert!(4 * chunked <= 3 * sorted, "the price ratio holds");
+        assert_eq!(prices.selected(), expected, "{arrays} array members");
+        assert_eq!(build(&keys, no_dense).rank_repr(), expected);
+    }
 }
 
 #[test]
@@ -734,7 +890,24 @@ fn codec_panic_during_planning_drops_each_entry_once() {
 // Ledger and handoff.
 // ---------------------------------------------------------------------------
 
+/// A zero-sized key: a slice of `usize::MAX` of them allocates nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Nil;
+impl Domain for Nil {}
+impl WordCodec for Nil {
+    type Word = u32;
+    fn encode(&self) -> u32 {
+        0
+    }
+    fn decode(word: &u32) -> Option<Self> {
+        (*word == 0).then_some(Self)
+    }
+}
+
 #[test]
+// One registered case covers every stage of the ledger, its exact late
+// stages per layout, and the non-allocating overflow path.
+#[allow(clippy::too_many_lines)]
 fn ledger_reports_five_stages_with_overlapping_buffers() {
     let entries: Vec<(u64, [u64; 4])> = (0..1_000).map(|i| (i % 400, [i; 4])).collect();
     let prices = IntRankedKeys::price_entries(&entries, IntRankedPolicy::sorted()).unwrap();
@@ -771,6 +944,62 @@ fn ledger_reports_five_stages_with_overlapping_buffers() {
     assert!(stage(1) <= stage(2));
     assert_eq!(stage(2) - stage(3), pairs);
     assert!((1..=5).all(|s| stage(s) <= ledger.peak()));
+
+    // Exact stages 4 and 5 for every forced layout. The sorted layout takes
+    // over the code buffer, so its stage 4 fixes the shared header: the
+    // storage header and two reference counts (104 bytes on 64-bit targets).
+    let sorted_layout = prices.price(IntRankRepr::SortedZeroCost).total_bytes();
+    assert_eq!(sorted_layout, words);
+    let header = stage(4) - (input + winners + sorted_layout);
+    if cfg!(target_pointer_width = "64") {
+        assert_eq!(header, 104);
+    }
+    let slot_map = n * 8;
+    let slots = unique * 40; // `Option<[u64; 4]>`
+    let output = unique * 32;
+    for (policy, repr) in [
+        (IntRankedPolicy::sorted(), IntRankRepr::SortedZeroCost),
+        (IntRankedPolicy::dense(), IntRankRepr::DenseSuperblocks),
+        (IntRankedPolicy::chunked(), IntRankRepr::ChunkedDirectory),
+    ] {
+        let prices = IntRankedKeys::price_entries(&entries, policy).unwrap();
+        assert_eq!(prices.selected(), repr);
+        let layout = prices.price(repr).total_bytes();
+        let codes = if repr == IntRankRepr::SortedZeroCost {
+            0
+        } else {
+            words
+        };
+        let ledger = prices.ledger();
+        assert_eq!(
+            ledger.stage(4),
+            Some(input + codes + winners + layout + header),
+            "{repr:?}"
+        );
+        assert_eq!(
+            ledger.stage(5),
+            Some(input + winners + layout + header + slot_map + slots + output),
+            "{repr:?}"
+        );
+    }
+
+    // A staging overflow is found before anything is allocated: `usize::MAX`
+    // zero-sized entries need `usize::MAX` order pairs.
+    let nothing = [(Nil, ()); usize::MAX];
+    assert_eq!(
+        IntRankedKeys::price_entries(&nothing, IntRankedPolicy::auto()),
+        Err(IntSetError::StagingOverflow {
+            stage: 1,
+            required_bytes: usize::MAX as u128 * size_of::<(u32, usize)>() as u128,
+        })
+    );
+    assert_eq!(
+        IntRankedKeys::<Nil>::price_keys(&[Nil; usize::MAX], IntRankedPolicy::sorted()),
+        Err(IntSetError::StagingOverflow {
+            stage: 1,
+            required_bytes: usize::MAX as u128 * size_of::<(u32, usize)>() as u128,
+        })
+    );
 
     // Fibers keep all `n` entries.
     let tracker = DropTracker::default();
@@ -849,9 +1078,23 @@ proptest! {
             0..400,
         ),
         probes in prop::collection::vec(any::<u32>(), 0..80),
+        // One chunk of more than 4,096 non-contiguous members (a bitmap
+        // container whose ranks differ from the low 16 bits).
+        sparse in prop::option::of((2_u32..18, 2_u32..9, 4_097_u32..6_500, any::<u16>())),
     ) {
-        let expected = oracle(&input);
+        let mut input = input;
         let mut all_probes = probes.clone();
+        if let Some((chunk, stride, members, phase)) = sparse {
+            let base = (chunk << 16) + u32::from(phase) % stride;
+            let start = input.len();
+            input.extend((0..members).map(|i| base + i * stride));
+            // Members, their neighbours, and the chunk ends.
+            for &member in input[start..].iter().step_by(97) {
+                all_probes.extend([member, member + 1, member - 1]);
+            }
+            all_probes.extend([chunk << 16, (chunk << 16) | 0xFFFF]);
+        }
+        let expected = oracle(&input);
         all_probes.extend(input.iter().copied().take(80));
         let mut reference = None;
         for policy in [

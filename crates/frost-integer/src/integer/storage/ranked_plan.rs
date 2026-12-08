@@ -48,9 +48,9 @@ use super::super::policy::{
 use super::super::{IntKey, IntSetError};
 use super::rank::RankIndex;
 use super::ranked_math::{
-    Candidate, ChunkCensus, ChunkShape, Prices, RANK_MISS, add_bytes, array_bytes, choose_auto,
-    chunked_rank_bytes, chunked_storage_bytes, clamp_budget, dense_rank_bytes, dense_words, least,
-    saturating_sum, stage_sum,
+    Candidate, ChunkCensus, ChunkShape, LedgerTerms, Prices, RANK_MISS, add_bytes, array_bytes,
+    choose_auto, chunked_directory_bytes, chunked_rank_bytes, chunked_storage_bytes, clamp_budget,
+    dense_rank_bytes, dense_words, least, saturating_sum, stage_sum,
 };
 use super::{Storage, Word};
 
@@ -129,23 +129,59 @@ fn stage_total(stage: u8, parts: &[u128]) -> Result<u128, IntSetError> {
     })
 }
 
-/// One candidate price; `None` parts saturate and make it ineligible.
-fn price(storage: Option<u128>, rank: Option<u128>, cap: u128) -> IntRankedPrice {
-    match (storage, rank) {
-        (Some(storage_bytes), Some(rank_bytes)) => {
-            let total = add_bytes(storage_bytes, rank_bytes, MAX_ALLOC);
-            IntRankedPrice {
-                storage_bytes,
-                rank_bytes,
+/// One priced candidate, with the limits it meets besides the total budget.
+#[derive(Clone, Copy)]
+struct Priced {
+    price: IntRankedPrice,
+    /// Storage and rank directory are addressable allocations whose sum is
+    /// at most `isize::MAX`, and a chunked directory fits its `u32` slots.
+    addressable: bool,
+    /// Every limit except the total budget holds: the candidate is
+    /// addressable and, for dense, its payload fits the dense budget.
+    within_limits: bool,
+}
+
+impl Priced {
+    /// Price one candidate. `storage` and `rank` are `None` beyond the
+    /// addressable limit (or, for a chunked rank directory, beyond `u32`
+    /// slots); the report then carries the wide size, never a sentinel.
+    fn new(
+        storage: Option<u128>,
+        wide_storage: u128,
+        rank: Option<u128>,
+        wide_rank: u128,
+        cap: u128,
+    ) -> Self {
+        let total = match (storage, rank) {
+            (Some(storage), Some(rank)) => add_bytes(storage, rank, MAX_ALLOC),
+            _ => None,
+        };
+        Self {
+            price: IntRankedPrice {
+                storage_bytes: storage.unwrap_or(wide_storage),
+                rank_bytes: rank.unwrap_or(wide_rank),
                 eligible: total.is_some_and(|total| total <= cap),
-            }
+            },
+            addressable: total.is_some(),
+            within_limits: total.is_some(),
         }
-        (storage, rank) => IntRankedPrice {
-            storage_bytes: storage.unwrap_or(u128::MAX),
-            rank_bytes: rank.unwrap_or(u128::MAX),
-            eligible: false,
-        },
     }
+
+    /// The total when the candidate is eligible.
+    fn eligible_total(self) -> Option<u128> {
+        self.price.eligible.then(|| self.price.total_bytes())
+    }
+
+    /// The total when only the total budget can reject the candidate.
+    fn budget_limited_total(self) -> Option<u128> {
+        self.within_limits.then(|| self.price.total_bytes())
+    }
+}
+
+/// A clamped cap as the `usize` that a budget error reports.
+fn reported_cap(cap: u128) -> usize {
+    // `clamp_budget` keeps every cap at or below `isize::MAX`.
+    usize::try_from(cap).unwrap_or(usize::MAX)
 }
 
 fn census<W: Word>(words: &[W]) -> ChunkCensus {
@@ -227,7 +263,12 @@ impl StagingShape {
         let n = input.len();
         let input_bytes = bytes(shape.input.size(), n, 1)?;
         let pair_bytes = bytes(size_of::<(K::Word, usize)>(), n, 1)?;
-        stage_total(1, &[input_bytes, pair_bytes])?;
+        let mut terms = LedgerTerms {
+            input: input_bytes,
+            pairs: pair_bytes,
+            ..LedgerTerms::default()
+        };
+        let stage1 = stage_total(1, &terms.stage1())?;
 
         // Stage 1: encode and validate in input order.
         let mut pairs = Vec::with_capacity(n);
@@ -259,16 +300,10 @@ impl StagingShape {
             }
         };
         let accumulator_bytes = bytes(size_of::<A>(), distinct, 2)?;
-        let stage2 = stage_total(
-            2,
-            &[
-                input_bytes,
-                pair_bytes,
-                word_bytes,
-                plan_bytes,
-                accumulator_bytes,
-            ],
-        )?;
+        terms.words = word_bytes;
+        terms.plan = plan_bytes;
+        terms.accumulators = accumulator_bytes;
+        let stage2 = stage_total(2, &terms.stage2())?;
 
         let mut words = Vec::with_capacity(distinct);
         for (position, &(word, _)) in pairs.iter().enumerate() {
@@ -331,117 +366,98 @@ impl StagingShape {
         }
         words.truncate(kept);
         drop(pairs);
-        let stage3 = stage_total(3, &[input_bytes, word_bytes, plan_bytes, accumulator_bytes])?;
+        let stage3 = stage_total(3, &terms.stage3())?;
 
-        // Price every kept candidate before allocating any of them.
+        // Price every kept candidate before allocating any of them. A part
+        // beyond the addressable limit is also priced by its wide size
+        // (`max_alloc = u128::MAX`); counts are far below `u128` overflow,
+        // so the `u128::MAX` fallbacks are unreachable.
         let cap = clamp_budget(policy.max_total_bytes as u128, MAX_ALLOC);
         let dense_cap = clamp_budget(policy.max_dense_bytes as u128, MAX_ALLOC);
         let distinct_u128 = kept as u128;
+        let usize_bytes = size_of::<usize>() as u128;
         let kept_word_bytes = bytes(size_of::<K::Word>(), kept, 3)?;
-        let sorted = price(Some(kept_word_bytes), Some(0), cap);
+        let sorted = Priced::new(Some(kept_word_bytes), kept_word_bytes, Some(0), 0, cap);
         let (dense, dense_payload) = match (words.first(), words.last()) {
             (Some(low), Some(high)) => {
                 let window = dense_words(low.to_u64(), high.to_u64());
-                let payload = array_bytes(window, 8, MAX_ALLOC);
-                let rank =
-                    dense_rank_bytes(window, distinct_u128, size_of::<usize>() as u128, MAX_ALLOC);
-                let mut dense = price(payload, rank, cap);
-                dense.eligible &= payload.is_some_and(|bytes| bytes <= dense_cap);
-                (dense, window.saturating_mul(8))
+                let wide_payload = window.saturating_mul(8);
+                let mut dense = Priced::new(
+                    array_bytes(window, 8, MAX_ALLOC),
+                    wide_payload,
+                    dense_rank_bytes(window, distinct_u128, usize_bytes, MAX_ALLOC),
+                    dense_rank_bytes(window, distinct_u128, usize_bytes, u128::MAX)
+                        .unwrap_or(u128::MAX),
+                    cap,
+                );
+                let within_dense_budget = wide_payload <= dense_cap;
+                dense.price.eligible &= within_dense_budget;
+                dense.within_limits &= within_dense_budget;
+                (dense, wide_payload)
             }
-            _ => (price(Some(0), Some(0), cap), 0),
+            _ => (Priced::new(Some(0), 0, Some(0), 0, cap), 0),
         };
         let census = census(&words);
-        let chunked = price(
+        let chunked = Priced::new(
             chunked_storage_bytes(census, chunk_shape(), MAX_ALLOC),
+            chunked_storage_bytes(census, chunk_shape(), u128::MAX).unwrap_or(u128::MAX),
             chunked_rank_bytes(census, MAX_ALLOC),
+            chunked_directory_bytes(census, u128::MAX).unwrap_or(u128::MAX),
             cap,
         );
         let values = order.len();
         let payload_bytes = (values as u128).saturating_mul(shape.output.size() as u128);
-        let eligible_total = |price: IntRankedPrice| price.eligible.then(|| price.total_bytes());
         let candidate = match policy.layout {
             IntRankedLayout::Auto => choose_auto(Prices {
                 distinct: distinct_u128,
-                sorted_total: sorted.total_bytes(),
-                sorted: eligible_total(sorted),
-                dense: eligible_total(dense),
-                chunked: eligible_total(chunked),
+                sorted_total: sorted.price.total_bytes(),
+                sorted: sorted.eligible_total(),
+                dense: dense.eligible_total(),
+                chunked: chunked.eligible_total(),
                 payload: payload_bytes,
                 bitmap_or_full_members: census.bitmap_or_full_members,
             })
+            // Only candidates that the total budget alone rejects are
+            // compared. Sorted is always among them, so the least is at most
+            // `isize::MAX`, exceeds the cap, and a budget of it succeeds.
             .ok_or(IntSetError::BudgetExceeded {
                 required_bytes: least(
-                    sorted.total_bytes(),
-                    Some(dense.total_bytes()),
-                    Some(chunked.total_bytes()),
+                    sorted.price.total_bytes(),
+                    dense.budget_limited_total(),
+                    chunked.budget_limited_total(),
                 ),
-                max_bytes: policy.max_total_bytes,
+                max_bytes: reported_cap(cap),
             })?,
-            IntRankedLayout::Sorted => forced(Candidate::Sorted, sorted, policy)?,
+            IntRankedLayout::Sorted => forced(Candidate::Sorted, sorted, cap)?,
             IntRankedLayout::Dense => {
                 if dense_payload > dense_cap {
                     return Err(IntSetError::DenseBudgetExceeded {
                         required_bytes: dense_payload,
-                        max_bytes: dense_cap as usize,
+                        max_bytes: reported_cap(dense_cap),
                     }
                     .into());
                 }
-                forced(Candidate::Dense, dense, policy)?
+                forced(Candidate::Dense, dense, cap)?
             }
-            IntRankedLayout::Chunked => forced(Candidate::Chunked, chunked, policy)?,
+            IntRankedLayout::Chunked => forced(Candidate::Chunked, chunked, cap)?,
         };
         let selected = match candidate {
-            Candidate::Sorted => sorted,
-            Candidate::Dense => dense,
-            Candidate::Chunked => chunked,
+            Candidate::Sorted => sorted.price,
+            Candidate::Dense => dense.price,
+            Candidate::Chunked => chunked.price,
         };
 
-        // Stages 4 and 5 for the selected layout.
-        let header = (size_of::<Storage<K::Word>>() + 2 * size_of::<usize>()) as u128;
-        let layout_bytes = selected.total_bytes();
-        let stage4 = match candidate {
-            // The code buffer becomes the sorted storage. If keys were omitted,
-            // shrinking it can hold the old and the new buffer at once.
-            Candidate::Sorted if kept == distinct => stage_total(
-                4,
-                &[
-                    input_bytes,
-                    plan_bytes,
-                    accumulator_bytes,
-                    layout_bytes,
-                    header,
-                ],
-            )?,
-            Candidate::Sorted | Candidate::Dense | Candidate::Chunked => stage_total(
-                4,
-                &[
-                    input_bytes,
-                    word_bytes,
-                    plan_bytes,
-                    accumulator_bytes,
-                    layout_bytes,
-                    header,
-                ],
-            )?,
-        };
-        let slot_map = bytes(size_of::<usize>(), n, 5)?;
-        let slots = bytes(shape.slot.size(), values, 5)?;
-        let output = bytes(shape.output.size(), values, 5)?;
-        let stage5 = stage_total(
-            5,
-            &[
-                input_bytes,
-                plan_bytes,
-                accumulator_bytes,
-                layout_bytes,
-                header,
-                slot_map,
-                slots,
-                output,
-            ],
-        )?;
-        let stage1 = input_bytes + pair_bytes;
+        // Stages 4 and 5 for the selected layout. The code buffer becomes
+        // the sorted storage; if keys were omitted, shrinking it can hold the
+        // old and the new buffer at once, so it is counted again.
+        terms.layout = selected.total_bytes();
+        terms.header = (size_of::<Storage<K::Word>>() + 2 * size_of::<usize>()) as u128;
+        terms.reuses_words = candidate == Candidate::Sorted && kept == distinct;
+        let stage4 = stage_total(4, &terms.stage4())?;
+        terms.slot_map = bytes(size_of::<usize>(), n, 5)?;
+        terms.slots = bytes(shape.slot.size(), values, 5)?;
+        terms.output = bytes(shape.output.size(), values, 5)?;
+        let stage5 = stage_total(5, &terms.stage5())?;
 
         let chunks = usize::try_from(census.chunks).map_err(|_| IntSetError::StagingOverflow {
             stage: 4,
@@ -459,9 +475,9 @@ impl StagingShape {
                 distinct_keys: saturate(distinct_u128),
                 payload_bytes,
                 bitmap_or_full_members: saturate(census.bitmap_or_full_members),
-                sorted,
-                dense,
-                chunked,
+                sorted: sorted.price,
+                dense: dense.price,
+                chunked: chunked.price,
                 selected: repr(candidate),
                 ledger: IntRankedLedger {
                     stages: [stage1, stage2, stage3, stage4, stage5],
@@ -472,17 +488,22 @@ impl StagingShape {
     }
 }
 
-fn forced(
-    candidate: Candidate,
-    price: IntRankedPrice,
-    policy: IntRankedPolicy,
-) -> Result<Candidate, IntSetError> {
-    if price.eligible {
+/// The forced candidate, or why it cannot be built: a stored layout beyond
+/// the addressable limit (or beyond `u32` chunk slots) is a stage-4 staging
+/// overflow, and an addressable layout over the clamped cap is a budget
+/// excess whose `required_bytes` exceeds `max_bytes`.
+fn forced(candidate: Candidate, priced: Priced, cap: u128) -> Result<Candidate, IntSetError> {
+    if priced.price.eligible {
         Ok(candidate)
-    } else {
+    } else if priced.addressable {
         Err(IntSetError::BudgetExceeded {
-            required_bytes: price.total_bytes(),
-            max_bytes: policy.max_total_bytes,
+            required_bytes: priced.price.total_bytes(),
+            max_bytes: reported_cap(cap),
+        })
+    } else {
+        Err(IntSetError::StagingOverflow {
+            stage: 4,
+            required_bytes: priced.price.total_bytes(),
         })
     }
 }

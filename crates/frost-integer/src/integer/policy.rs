@@ -240,15 +240,25 @@ pub enum IntSetError {
     CardinalityOverflow,
     /// No ranked layout fits the policy's byte budgets, or the forced layout
     /// does not. The input is returned unchanged.
+    ///
+    /// `required_bytes` always exceeds `max_bytes`, and the same policy with
+    /// a total budget of `required_bytes` passes the budget check (the
+    /// staging limits still apply).
     BudgetExceeded {
-        /// Storage plus rank bytes of the cheapest candidate that was
-        /// considered (the forced layout, or every layout under `auto()`).
+        /// Storage plus rank bytes of the cheapest candidate that only the
+        /// total budget rejects: the forced layout, or under `auto()` every
+        /// layout that meets its other limits (a dense layout over its dense
+        /// budget is not considered).
         required_bytes: u128,
-        /// Configured total byte budget.
+        /// Effective total byte budget: the configured budget, clamped to
+        /// the target's addressable allocation size.
         max_bytes: usize,
     },
     /// One staging allocation, or the bytes live at once in one staging
-    /// stage, would exceed the target's addressable allocation size.
+    /// stage, would exceed the target's addressable allocation size. A
+    /// forced layout whose stored size exceeds that size, or whose chunked
+    /// rank directory would need more than `u32::MAX` chunk slots, is
+    /// reported at stage 4 with its wide size.
     StagingOverflow {
         /// Staging stage, 1 to 5 (see [`IntRankedLedger`]).
         stage: u8,
@@ -344,10 +354,20 @@ pub enum IntRankRepr {
 
 /// Construction policy for ranked integer keys and the families built on them.
 ///
-/// The budgets cap the stored layout: key storage plus rank directory. They
-/// do not cap input staging, payload values, allocator overhead, or process
-/// memory; staging is checked separately against the target's addressable
-/// allocation size (see [`IntRankedLedger`]).
+/// The budgets cap the stored layout: the shared key storage plus its rank
+/// directory. They do not cap input staging, payload values, allocator
+/// overhead, or process memory; staging is checked separately against the
+/// target's addressable allocation size (see [`IntRankedLedger`]). In
+/// particular, the pair columns of an encoded bimap side (the pair-ordered
+/// codes and the rank-to-pair permutation) are not priced against them.
+///
+/// A budget above `isize::MAX` is clamped to `isize::MAX`. Budget errors
+/// report the clamped value.
+///
+/// The budgets apply to the construction that receives the policy. A
+/// collection does not keep its total budget: the results of bag operations
+/// and of multimap composition are built under `auto()` with the operands'
+/// dense budget and no total budget.
 ///
 /// `auto()` first removes every layout that exceeds a budget, then applies
 /// a deterministic precedence among the eligible layouts. Its constants are
@@ -399,6 +419,12 @@ impl IntRankedPolicy {
         }
     }
     /// Set the limit on key storage plus rank-directory bytes.
+    ///
+    /// The limit covers the shared key storage and its rank directory only,
+    /// not the values, fiber offsets or count columns stored beside them,
+    /// and not the pair columns of an encoded bimap side. It holds for this
+    /// construction only: bag operations and multimap composition build
+    /// their results without a total budget.
     #[must_use]
     pub const fn with_total_budget(self, bytes: usize) -> Self {
         Self {
@@ -438,7 +464,9 @@ impl Default for IntRankedPolicy {
 ///
 /// Logical bytes are the sizes of the Rust allocations the layout makes,
 /// computed from the target's type sizes. They exclude allocator bookkeeping
-/// and resident-memory effects.
+/// and resident-memory effects. A part beyond the target's addressable
+/// allocation size is reported by its exact wide size, and the candidate is
+/// ineligible.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct IntRankedPrice {
     pub(crate) storage_bytes: u128,
@@ -478,8 +506,9 @@ impl IntRankedPrice {
 ///    `Option` slot per output value, and the output values, while the input
 ///    is consumed.
 ///
-/// Every single allocation is also checked with `Layout::array`. Allocator
-/// bookkeeping is not included.
+/// The size of every single allocation is also checked against `isize::MAX`
+/// (the size rule of `Layout::array`); no `Layout::array` call is made, and
+/// alignment rounding is not added. Allocator bookkeeping is not included.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct IntRankedLedger {
     pub(crate) stages: [u128; 5],
