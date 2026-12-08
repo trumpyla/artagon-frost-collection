@@ -15,15 +15,44 @@
 //!   `skewed_gaps`), scalar `get`, batch `get_batch`, key-domain projection
 //!   (`key_set` and zero-allocation identity projection), construction
 //!   (`try_from_disjoint` vs `PackedSegments::from_disjoint`), and optional
-//!   cold-cache LLC eviction (`FROST_BENCH_LLC_BYTES`, `>= 2x` host LLC touched
-//!   in `setup` outside the timed interval).
+//!   (`try_from_disjoint` vs `PackedSegments::from_disjoint`), and gated
+//!   cold-cache LLC eviction (`FROST_BENCH_LLC_BYTES >= 65_536` with optional
+//!   `FROST_BENCH_LLC_SOURCE` / `FROST_BENCH_LLC_PROVENANCE`, touching `>= 2x`
+//!   configured LLC in `setup` outside the timed interval).
+//!
+//! Cold-cache admission and reduced-matrix scope (`751` registered cases):
+//! - `FROST_BENCH_LIST=1` lists all `751` registered rows (including the 16
+//!   `.cold_get` rows) without running timed loops.
+//! - Timed runs require `FROST_BENCH_LLC_BYTES >= 65_536` (`64 KiB`) to execute
+//!   `.cold_get` rows. When unset, malformed, or below `64 KiB`, zero
+//!   `.cold_get` CSV rows are emitted: unfiltered/warm runs skip `.cold_get`
+//!   with a stderr notice, and an explicit cold filter exits non-zero.
+//! - The 16-row cold subset samples only `50%` hits at
+//!   `n in {1_024, 16_384, 262_144, 1_048_576}` across `64 B` and `256 B`
+//!   payloads (`native_frozen_map` vs `packed_map`), omitting the
+//!   `n in {31, 32, 33}` crossover, `0 B`/`4 B` payloads, and `0%/10%/90%/100%`
+//!   cold hit-rate cells. Unmeasured cold crossovers and layout constants
+//!   remain provisional (`[spike-required]`) until dual-host calibration runs.
+//!
+//! Per-operation allocation and destruction semantics inside timed regions:
+//! - `get`, `get_batch`, `proj_ident`: `timing=operation`, `cache=warm`,
+//!   `alloc=false`, `drop=false`.
+//! - `key_set`: `timing=operation`, `cache=warm`, `alloc=true`, `drop=true`
+//!   for `n > 0` (allocates and drops the projected boundary-word slice inside
+//!   the measured closure).
+//! - `build`: `timing=destructive-with-setup`, `cache=warm`, `alloc=true`,
+//!   `drop_input=true`, `drop_built_output=true` (input `Vec` is cloned in
+//!   `setup` outside timing; construction and destruction of the built map
+//!   occur inside the timed kernel).
+//! - `cold_get`: `timing=destructive-with-setup`, `cache=cold` (only when
+//!   admitted), `alloc=false`, `drop=false`, LLC eviction in `setup` outside
+//!   the timed region.
 //!
 //! Run inventory listing without timing:
 //! `FROST_BENCH_LIST=1 cargo bench -p frost-interval --all-features --locked --bench packed_calibration`
 //!
 //! Run a targeted timed subset on one host without altering inventory registration:
 //! `FROST_BENCH_FILTER=gapped.256b.n16384 cargo bench -p frost-interval --all-features --locked --bench packed_calibration`
-
 #![forbid(unsafe_code)]
 
 use frost_core::read::BatchValueRef;
@@ -488,34 +517,71 @@ fn try_build_query_batch(
     Ok(queries)
 }
 
+const MIN_COLD_LLC_BYTES: usize = 64 * 1024;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum ColdLlcState {
+    Listing,
+    Admitted { llc_bytes: usize, source: String },
+    Rejected { reason: String },
+}
+
+fn parse_cold_llc_config(raw_bytes: Option<&str>, raw_source: Option<&str>) -> ColdLlcState {
+    let explicit_source = raw_source
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned);
+    let Some(raw) = raw_bytes.map(str::trim).filter(|s| !s.is_empty()) else {
+        return ColdLlcState::Rejected {
+            reason: "FROST_BENCH_LLC_BYTES_unset".to_string(),
+        };
+    };
+    let Ok(bytes) = raw.parse::<usize>() else {
+        return ColdLlcState::Rejected {
+            reason: format!("FROST_BENCH_LLC_BYTES_malformed({raw})"),
+        };
+    };
+    if bytes < MIN_COLD_LLC_BYTES {
+        return ColdLlcState::Rejected {
+            reason: format!("FROST_BENCH_LLC_BYTES_below_64kib({bytes}<{MIN_COLD_LLC_BYTES})"),
+        };
+    }
+    let source = explicit_source
+        .unwrap_or_else(|| "env:FROST_BENCH_LLC_BYTES(host_llc_unverified)".to_string());
+    ColdLlcState::Admitted {
+        llc_bytes: bytes,
+        source,
+    }
+}
+
 struct ColdEvictor {
-    llc_bytes: Option<usize>,
-    provenance: String,
+    state: ColdLlcState,
     buffer: Vec<u64>,
     salt: u64,
 }
 
 impl ColdEvictor {
     fn from_env() -> Self {
-        let provenance = std::env::var("FROST_BENCH_LLC_PROVENANCE")
-            .ok()
-            .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "unverified(FROST_BENCH_LLC_BYTES unset)".to_string());
         if support::listing() {
             return Self {
-                llc_bytes: None,
-                provenance,
+                state: ColdLlcState::Listing,
                 buffer: Vec::new(),
                 salt: 1,
             };
         }
-        let llc_bytes = std::env::var("FROST_BENCH_LLC_BYTES")
+        let raw_bytes = std::env::var("FROST_BENCH_LLC_BYTES").ok();
+        let raw_source = std::env::var("FROST_BENCH_LLC_SOURCE")
             .ok()
-            .and_then(|raw| raw.trim().parse::<usize>().ok())
-            .filter(|&bytes| bytes >= 64 * 1024);
-        let buffer = if let Some(llc) = llc_bytes {
-            // Allocate >= 2x verified host LLC and touch every 64-byte cache line.
-            let target_bytes = llc.saturating_mul(2).max(16 * 1024 * 1024);
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| {
+                std::env::var("FROST_BENCH_LLC_PROVENANCE")
+                    .ok()
+                    .filter(|s| !s.trim().is_empty())
+            });
+        let state = parse_cold_llc_config(raw_bytes.as_deref(), raw_source.as_deref());
+        let buffer = if let ColdLlcState::Admitted { llc_bytes, .. } = &state {
+            // Allocate >= 2x configured LLC (at least 16 MiB) and touch every 64-byte cache line.
+            let target_bytes = llc_bytes.saturating_mul(2).max(16 * 1024 * 1024);
             let words = target_bytes.div_ceil(size_of::<u64>());
             (0..words)
                 .map(|i| as_u64(i).wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1)
@@ -524,19 +590,31 @@ impl ColdEvictor {
             Vec::new()
         };
         Self {
-            llc_bytes,
-            provenance,
+            state,
             buffer,
             salt: 0xC01D_CAFE_BAAD_F00D,
         }
     }
 
-    /// Touches every 64-byte cache line (`stride = 8` `u64` words) outside the
-    /// timed window when verified `FROST_BENCH_LLC_BYTES` is configured.
-    fn evict_outside_timed(&mut self) -> u64 {
-        if self.buffer.is_empty() {
-            return 0;
+    fn is_admitted(&self) -> bool {
+        matches!(self.state, ColdLlcState::Admitted { .. })
+    }
+
+    fn rejection_reason(&self) -> &str {
+        match &self.state {
+            ColdLlcState::Rejected { reason } => reason.as_str(),
+            ColdLlcState::Admitted { .. } => "admitted",
+            ColdLlcState::Listing => "listing_mode",
         }
+    }
+
+    /// Touches every 64-byte cache line (`stride = 8` `u64` words) outside the
+    /// timed window when `ColdLlcState::Admitted` is active.
+    fn evict_outside_timed(&mut self) -> u64 {
+        debug_assert!(
+            !self.buffer.is_empty(),
+            "cold_get timed execution requires a non-empty LLC eviction buffer"
+        );
         self.salt = self.salt.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut acc = self.salt;
         let mut idx = 0_usize;
@@ -548,6 +626,13 @@ impl ColdEvictor {
         }
         black_box(acc)
     }
+}
+
+#[derive(Default)]
+struct RunAccounting {
+    warm_measured: usize,
+    cold_measured: usize,
+    cold_skipped: usize,
 }
 
 fn read_sysctl(key: &str) -> Option<String> {
@@ -580,24 +665,29 @@ fn emit_host_provenance(evictor: &ColdEvictor, filter: Option<&str>) {
         .ok()
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| "uncontrolled".to_string());
-    let cold_status = match evictor.llc_bytes {
-        Some(llc) => format!(
-            "active(llc_bytes={llc},evict_buffer_bytes={},provenance={})",
-            evictor.buffer.len() * size_of::<u64>(),
-            evictor.provenance
+    let (cache_modes, cold_status) = match &evictor.state {
+        ColdLlcState::Listing => ("listing", "listing_only(not_timed)".to_string()),
+        ColdLlcState::Admitted { llc_bytes, source } => (
+            "warm+cold",
+            format!(
+                "admitted(llc_bytes={llc_bytes},evict_buffer_bytes={},source={source})",
+                evictor.buffer.len() * size_of::<u64>()
+            ),
         ),
-        None => format!(
-            "unavailable_without_verified_llc(l2_hint={l2_bytes},provenance={})",
-            evictor.provenance
+        ColdLlcState::Rejected { reason } => (
+            "warm_only",
+            format!("skipped_without_valid_llc(reason={reason},l2_hint={l2_bytes})"),
         ),
     };
     eprintln!(
         "probe=PROBE-PACKED-06 seed=0x{PROBE_SEED_BASE:016x} batch_len={QUERY_BATCH_LEN} \
          arch={arch} os={os} host_model={host_model} cpu_pin={cpu_pin} freq_mode={freq_mode} \
-         cold_cache={cold_status} filter={} \
-         timed_semantics={{operation:alloc=false/drop=false/evict=false, \
-         build_destructive:alloc=true/drop_input=true/evict=false, \
-         cold_get_destructive:alloc=false/drop=false/evict_in_setup_outside_timed=true}}",
+         cache_modes={cache_modes} cold_cache={cold_status} filter={} \
+         cold_matrix_scope=reduced_16_rows(n=[1024,16384,262144,1048576],hit_pct=[50],payloads=[64b,256b],omits=[n0_1_31_32_33_64_1000000,zst,4b,hit_0_10_90_100],disposition=provisional_spike_required) \
+         op_semantics={{get|get_batch|proj_ident:timing=operation/cache=warm/alloc=false/drop=false/evict=false, \
+         key_set:timing=operation/cache=warm/alloc=true_nonempty/drop_output=true_nonempty/evict=false, \
+         build:timing=destructive-with-setup/cache=warm/alloc=true/drop_input=true/drop_built_output=true/evict=false, \
+         cold_get:timing=destructive-with-setup/cache=cold_when_admitted/alloc=false/drop=false/evict_in_setup_outside_timed=true}}",
         filter.unwrap_or("none")
     );
 }
@@ -729,6 +819,26 @@ fn build_entries<P: CalPayload>(spans: &[ClosedSpan], regime: Regime) -> Vec<(In
         .collect()
 }
 
+#[inline]
+fn oracle_span_lookup<P: CalPayload>(
+    spans: &[ClosedSpan],
+    regime: Regime,
+    query: u64,
+) -> Option<P> {
+    let idx = spans.partition_point(|span| span.lo <= query);
+    if idx == 0 {
+        return None;
+    }
+    let span = spans[idx - 1];
+    (query <= span.hi).then(|| P::from_run(idx - 1, regime == Regime::CoalescedEqual))
+}
+
+#[inline]
+fn btree_span_lookup(btree: &BTreeMap<u64, (u64, Payload256)>, query: u64) -> Option<&Payload256> {
+    let (_, (hi, val)) = btree.range(..=query).next_back()?;
+    (query <= *hi).then_some(val)
+}
+
 // ---------------------------------------------------------------------------
 // Preflight self-checks (run once before any benchmark case)
 // ---------------------------------------------------------------------------
@@ -791,6 +901,34 @@ fn preflight_self_checks() {
         assert_eq!(full_frozen.get(&probe), Some(&99));
         assert_eq!(full_packed.get(probe), Some(&99));
     }
+
+    // 3. Cold-cache admission parser rejects unset, malformed, and < 64 KiB values.
+    assert!(matches!(
+        parse_cold_llc_config(None, None),
+        ColdLlcState::Rejected { .. }
+    ));
+    assert!(matches!(
+        parse_cold_llc_config(Some("not-a-number"), Some("manual")),
+        ColdLlcState::Rejected { .. }
+    ));
+    assert!(matches!(
+        parse_cold_llc_config(Some("32768"), Some("manual")),
+        ColdLlcState::Rejected { .. }
+    ));
+    assert_eq!(
+        parse_cold_llc_config(Some("16777216"), None),
+        ColdLlcState::Admitted {
+            llc_bytes: 16_777_216,
+            source: "env:FROST_BENCH_LLC_BYTES(host_llc_unverified)".to_string(),
+        }
+    );
+    assert_eq!(
+        parse_cold_llc_config(Some("16777216"), Some("sysfs:index3")),
+        ColdLlcState::Admitted {
+            llc_bytes: 16_777_216,
+            source: "sysfs:index3".to_string(),
+        }
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -813,30 +951,73 @@ fn active_filter() -> Option<String> {
         .filter(|arg| !arg.trim().is_empty())
 }
 
-fn measure_filtered(filter: Option<&str>, name: &str, expected: u64, kernel: impl FnMut() -> u64) {
-    if !support::listing()
-        && let Some(pat) = filter
-        && !name.contains(pat)
-    {
-        return;
+fn measure_filtered(
+    filter: Option<&str>,
+    accounting: &mut RunAccounting,
+    name: &str,
+    expected: u64,
+    kernel: impl FnMut() -> u64,
+) {
+    if !support::listing() {
+        if let Some(pat) = filter
+            && !name.contains(pat)
+        {
+            return;
+        }
+        accounting.warm_measured += 1;
     }
     support::measure(name, expected, kernel);
 }
 
 fn measure_with_setup_filtered<T>(
     filter: Option<&str>,
+    accounting: &mut RunAccounting,
     name: &str,
     expected: u64,
     setup: impl FnMut() -> T,
     kernel: impl FnMut(&mut T) -> u64,
 ) {
-    if !support::listing()
-        && let Some(pat) = filter
+    if !support::listing() {
+        if let Some(pat) = filter
+            && !name.contains(pat)
+        {
+            return;
+        }
+        accounting.warm_measured += 1;
+    }
+    support::measure_with_setup(name, expected, setup, kernel);
+}
+
+fn measure_cold_filtered(
+    filter: Option<&str>,
+    evictor: &mut ColdEvictor,
+    accounting: &mut RunAccounting,
+    name: &str,
+    expected: u64,
+    mut kernel: impl FnMut() -> u64,
+) {
+    if support::listing() {
+        assert_eq!(kernel(), expected, "benchmark answer: {name}");
+        let listed = support::list_case(name, "destructive-with-setup");
+        debug_assert!(listed);
+        return;
+    }
+    if let Some(pat) = filter
         && !name.contains(pat)
     {
         return;
     }
-    support::measure_with_setup(name, expected, setup, kernel);
+    if !evictor.is_admitted() {
+        accounting.cold_skipped += 1;
+        return;
+    }
+    accounting.cold_measured += 1;
+    support::measure_with_setup(
+        name,
+        expected,
+        || evictor.evict_outside_timed(),
+        |_evict_tag| kernel(),
+    );
 }
 
 #[inline]
@@ -876,6 +1057,13 @@ fn eval_interleaved_get<P: CalPayload>(map: &InterleavedSegments<P>, queries: &[
 // Primary full PROBE-PACKED-06 matrix + focused structural & operational rows
 // ---------------------------------------------------------------------------
 
+struct PackedQueryBatch<P> {
+    pct: usize,
+    queries: Vec<u64>,
+    expected_checksum: u64,
+    ref_answers: Vec<Option<P>>,
+}
+
 #[allow(
     clippy::too_many_lines,
     reason = "single linear benchmark cell driver keeps peak RSS bounded by dropping one candidate before building the next"
@@ -883,6 +1071,7 @@ fn eval_interleaved_get<P: CalPayload>(map: &InterleavedSegments<P>, queries: &[
 fn run_gapped_payload_matrix<P: CalPayload>(
     filter: Option<&str>,
     evictor: &mut ColdEvictor,
+    accounting: &mut RunAccounting,
     include_zst_set_control: bool,
     include_boxed_and_btree_controls: bool,
 ) {
@@ -897,13 +1086,14 @@ fn run_gapped_payload_matrix<P: CalPayload>(
             &NONZERO_HIT_RATES
         };
 
-        // Prebuild and verify exact hit-rate query batches once per (payload, n).
+        // Prebuild and verify exact hit-rate query batches and per-slot reference
+        // answers once per (payload, n) before any timing runs.
         let entries = build_entries::<P>(&generated.spans, Regime::Gapped);
         let frozen_map = FrozenIntervalMap::try_from_disjoint(entries)
             .expect("generated gapped spans are disjoint");
         assert_eq!(frozen_map.entry_count(), n);
 
-        let mut query_batches: Vec<(usize, Vec<u64>, u64)> = Vec::with_capacity(hit_rates.len());
+        let mut query_batches: Vec<PackedQueryBatch<P>> = Vec::with_capacity(hit_rates.len());
         for &pct in hit_rates {
             let batch_seed = cell_seed ^ as_u64(pct).wrapping_mul(0xBF58_476D_1CE4_E5B9);
             let queries = try_build_query_batch(
@@ -914,73 +1104,119 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 batch_seed,
             )
             .expect("valid (n, hit_pct) query schedule");
-            let actual_hits = queries.iter().filter(|q| frozen_map.contains(q)).count();
+            let mut actual_hits = 0_usize;
+            let mut ref_answers = Vec::with_capacity(queries.len());
+            for &q in &queries {
+                let oracle_val = oracle_span_lookup::<P>(&generated.spans, Regime::Gapped, q);
+                let frozen_val = frozen_map.get(&q);
+                assert!(
+                    frozen_val == oracle_val.as_ref(),
+                    "FrozenIntervalMap disagreed with span oracle at payload={}, n={n}, pct={pct}, q={q}",
+                    P::TAG
+                );
+                assert_eq!(frozen_map.contains(&q), oracle_val.is_some());
+                if oracle_val.is_some() {
+                    actual_hits += 1;
+                }
+                ref_answers.push(oracle_val);
+            }
             assert_eq!(
                 actual_hits * 100,
                 queries.len() * pct,
                 "exact hit percentage mismatch at payload={}, n={n}, pct={pct}",
                 P::TAG
             );
-            let expected = eval_frozen_get(&frozen_map, &queries);
-            query_batches.push((pct, queries, expected));
+            let expected_checksum = eval_frozen_get(&frozen_map, &queries);
+            query_batches.push(PackedQueryBatch {
+                pct,
+                queries,
+                expected_checksum,
+                ref_answers,
+            });
         }
 
         let logical_payload_bytes = n * size_of::<P>();
         let frozen_inline_bytes = frozen_map.heap_bytes();
-        let expected_key_words_len = as_u64(frozen_map.key_set().words().len());
+        let expected_key_words: Box<[u64]> = frozen_map.key_set().words().into();
+        let expected_key_words_len = as_u64(expected_key_words.len());
         let expected_ident_len = as_u64(frozen_map.boundary_count());
 
         // 1. Native production FrozenIntervalMap<u64, P> scalar lookup rows.
-        for (pct, queries, expected) in &query_batches {
+        for batch in &query_batches {
             let name = format!(
-                "interval.packed.gapped.{}.n{n}.hit_{pct}.native_frozen_map.get",
-                P::TAG
+                "interval.packed.gapped.{}.n{n}.hit_{}.native_frozen_map.get",
+                P::TAG,
+                batch.pct
             );
-            measure_filtered(filter, &name, *expected, || {
-                eval_frozen_get(black_box(&frozen_map), black_box(queries.as_slice()))
+            measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
+                eval_frozen_get(black_box(&frozen_map), black_box(batch.queries.as_slice()))
             });
         }
 
         // Batch, projection, and cold-cache rows on FrozenIntervalMap before dropping it.
-        let (_, mid_queries, mid_expected) = query_batches
+        let mid_batch = query_batches
             .iter()
-            .find(|(pct, _, _)| *pct == if n == 0 { 0 } else { 50 })
+            .find(|b| b.pct == if n == 0 { 0 } else { 50 })
             .expect("0% or 50% batch present");
 
         if SECONDARY_SIZES.contains(&n) {
-            let mut batch_out: Vec<Option<&P>> = vec![None; mid_queries.len()];
+            let mut batch_out: Vec<Option<&P>> = vec![None; mid_batch.queries.len()];
+            frozen_map.get_batch(mid_batch.queries.as_slice(), batch_out.as_mut_slice());
+            for (slot_idx, (actual_slot, expected_slot)) in
+                batch_out.iter().zip(&mid_batch.ref_answers).enumerate()
+            {
+                assert!(
+                    *actual_slot == expected_slot.as_ref(),
+                    "FrozenIntervalMap::get_batch slot {slot_idx} mismatch at payload={}, n={n}",
+                    P::TAG
+                );
+            }
             let batch_name = format!(
                 "interval.packed.gapped.{}.n{n}.native_frozen_map.get_batch",
                 P::TAG
             );
-            measure_filtered(filter, &batch_name, *mid_expected, || {
-                black_box(&frozen_map).get_batch(
-                    black_box(mid_queries.as_slice()),
-                    black_box(batch_out.as_mut_slice()),
-                );
-                let mut sum = 0_u64;
-                for val in black_box(batch_out.as_slice()).iter().flatten() {
-                    sum = sum.wrapping_add(val.checksum());
-                }
-                sum
-            });
+            measure_filtered(
+                filter,
+                accounting,
+                &batch_name,
+                mid_batch.expected_checksum,
+                || {
+                    black_box(&frozen_map).get_batch(
+                        black_box(mid_batch.queries.as_slice()),
+                        black_box(batch_out.as_mut_slice()),
+                    );
+                    let mut sum = 0_u64;
+                    for val in black_box(batch_out.as_slice()).iter().flatten() {
+                        sum = sum.wrapping_add(val.checksum());
+                    }
+                    sum
+                },
+            );
             drop(batch_out);
 
             if size_of::<P>() >= 64 || n == 16_384 {
+                // Note: `key_set()` allocates and drops the projected boundary-word
+                // buffer inside the measured closure whenever `n > 0` (`alloc=true, drop=true`).
                 let key_set_name = format!(
                     "interval.packed.gapped.{}.n{n}.native_frozen_map.key_set",
                     P::TAG
                 );
-                measure_filtered(filter, &key_set_name, expected_key_words_len, || {
-                    let projected = black_box(&frozen_map).key_set();
-                    as_u64(black_box(projected.words()).len())
-                });
+                measure_filtered(
+                    filter,
+                    accounting,
+                    &key_set_name,
+                    expected_key_words_len,
+                    || {
+                        let projected = black_box(&frozen_map).key_set();
+                        as_u64(black_box(projected.words()).len())
+                    },
+                );
 
                 let ident_name = format!(
                     "interval.packed.gapped.{}.n{n}.native_frozen_map.proj_ident",
                     P::TAG
                 );
-                measure_filtered(filter, &ident_name, expected_ident_len, || {
+                measure_filtered(filter, accounting, &ident_name, expected_ident_len, || {
                     as_u64(black_box(&frozen_map).boundary_count())
                 });
             }
@@ -991,13 +1227,17 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 "interval.packed.gapped.{}.n{n}.hit_50.native_frozen_map.cold_get",
                 P::TAG
             );
-            measure_with_setup_filtered(
+            measure_cold_filtered(
                 filter,
+                evictor,
+                accounting,
                 &cold_name,
-                *mid_expected,
-                || evictor.evict_outside_timed(),
-                |_evict_tag| {
-                    eval_frozen_get(black_box(&frozen_map), black_box(mid_queries.as_slice()))
+                mid_batch.expected_checksum,
+                || {
+                    eval_frozen_get(
+                        black_box(&frozen_map),
+                        black_box(mid_batch.queries.as_slice()),
+                    )
                 },
             );
         }
@@ -1009,10 +1249,8 @@ fn run_gapped_payload_matrix<P: CalPayload>(
         let packed_map =
             PackedSegments::from_disjoint(build_entries::<P>(&generated.spans, Regime::Gapped));
         assert_eq!(packed_map.entry_count(), n);
-        assert_eq!(
-            as_u64(packed_map.key_set_words().1.len()),
-            expected_key_words_len
-        );
+        assert_eq!(&*packed_map.key_set_words().1, &*expected_key_words);
+        drop(expected_key_words);
         let packed_inline_bytes = packed_map.heap_bytes();
 
         if !support::listing()
@@ -1029,48 +1267,81 @@ fn run_gapped_payload_matrix<P: CalPayload>(
             );
         }
 
-        for (pct, queries, expected) in &query_batches {
+        for batch in &query_batches {
+            for (&q, expected_val) in batch.queries.iter().zip(&batch.ref_answers) {
+                assert!(
+                    packed_map.get(q) == expected_val.as_ref(),
+                    "PackedSegments::get mismatch at payload={}, n={n}, pct={}, q={q}",
+                    P::TAG,
+                    batch.pct
+                );
+            }
             let name = format!(
-                "interval.packed.gapped.{}.n{n}.hit_{pct}.packed_map.get",
-                P::TAG
+                "interval.packed.gapped.{}.n{n}.hit_{}.packed_map.get",
+                P::TAG,
+                batch.pct
             );
-            measure_filtered(filter, &name, *expected, || {
-                eval_packed_get(black_box(&packed_map), black_box(queries.as_slice()))
+            measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
+                eval_packed_get(black_box(&packed_map), black_box(batch.queries.as_slice()))
             });
         }
 
         if SECONDARY_SIZES.contains(&n) {
-            let mut batch_out: Vec<Option<&P>> = vec![None; mid_queries.len()];
+            let mut batch_out: Vec<Option<&P>> = vec![None; mid_batch.queries.len()];
+            packed_map.get_batch(mid_batch.queries.as_slice(), batch_out.as_mut_slice());
+            for (slot_idx, (actual_slot, expected_slot)) in
+                batch_out.iter().zip(&mid_batch.ref_answers).enumerate()
+            {
+                assert!(
+                    *actual_slot == expected_slot.as_ref(),
+                    "PackedSegments::get_batch slot {slot_idx} mismatch at payload={}, n={n}",
+                    P::TAG
+                );
+            }
             let batch_name = format!(
                 "interval.packed.gapped.{}.n{n}.packed_map.get_batch",
                 P::TAG
             );
-            measure_filtered(filter, &batch_name, *mid_expected, || {
-                black_box(&packed_map).get_batch(
-                    black_box(mid_queries.as_slice()),
-                    black_box(batch_out.as_mut_slice()),
-                );
-                let mut sum = 0_u64;
-                for val in black_box(batch_out.as_slice()).iter().flatten() {
-                    sum = sum.wrapping_add(val.checksum());
-                }
-                sum
-            });
+            measure_filtered(
+                filter,
+                accounting,
+                &batch_name,
+                mid_batch.expected_checksum,
+                || {
+                    black_box(&packed_map).get_batch(
+                        black_box(mid_batch.queries.as_slice()),
+                        black_box(batch_out.as_mut_slice()),
+                    );
+                    let mut sum = 0_u64;
+                    for val in black_box(batch_out.as_slice()).iter().flatten() {
+                        sum = sum.wrapping_add(val.checksum());
+                    }
+                    sum
+                },
+            );
             drop(batch_out);
 
             if size_of::<P>() >= 64 || n == 16_384 {
+                // Note: `key_set_words()` allocates and drops the projected
+                // boundary-word slice inside the measured closure when `n > 0` (`alloc=true, drop=true`).
                 let key_set_name =
                     format!("interval.packed.gapped.{}.n{n}.packed_map.key_set", P::TAG);
-                measure_filtered(filter, &key_set_name, expected_key_words_len, || {
-                    let (_, words) = black_box(&packed_map).key_set_words();
-                    as_u64(black_box(&words).len())
-                });
+                measure_filtered(
+                    filter,
+                    accounting,
+                    &key_set_name,
+                    expected_key_words_len,
+                    || {
+                        let (_, words) = black_box(&packed_map).key_set_words();
+                        as_u64(black_box(&words).len())
+                    },
+                );
 
                 let ident_name = format!(
                     "interval.packed.gapped.{}.n{n}.packed_map.proj_ident",
                     P::TAG
                 );
-                measure_filtered(filter, &ident_name, expected_ident_len, || {
+                measure_filtered(filter, accounting, &ident_name, expected_ident_len, || {
                     as_u64(black_box(&packed_map).cuts_slice().len())
                 });
             }
@@ -1081,13 +1352,17 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 "interval.packed.gapped.{}.n{n}.hit_50.packed_map.cold_get",
                 P::TAG
             );
-            measure_with_setup_filtered(
+            measure_cold_filtered(
                 filter,
+                evictor,
+                accounting,
                 &cold_name,
-                *mid_expected,
-                || evictor.evict_outside_timed(),
-                |_evict_tag| {
-                    eval_packed_get(black_box(&packed_map), black_box(mid_queries.as_slice()))
+                mid_batch.expected_checksum,
+                || {
+                    eval_packed_get(
+                        black_box(&packed_map),
+                        black_box(mid_batch.queries.as_slice()),
+                    )
                 },
             );
         }
@@ -1112,16 +1387,26 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 &[50]
             };
             for &pct in target_rates {
-                let (_, queries, expected) = query_batches
+                let batch = query_batches
                     .iter()
-                    .find(|(p, _, _)| *p == pct)
+                    .find(|b| b.pct == pct)
                     .expect("requested hit rate exists");
+                for (&q, expected_val) in batch.queries.iter().zip(&batch.ref_answers) {
+                    assert!(
+                        interleaved.get(q) == expected_val.as_ref(),
+                        "InterleavedSegments::get mismatch at payload={}, n={n}, pct={pct}, q={q}",
+                        P::TAG
+                    );
+                }
                 let name = format!(
                     "interval.packed.gapped.{}.n{n}.hit_{pct}.interleaved_map.get",
                     P::TAG
                 );
-                measure_filtered(filter, &name, *expected, || {
-                    eval_interleaved_get(black_box(&interleaved), black_box(queries.as_slice()))
+                measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
+                    eval_interleaved_get(
+                        black_box(&interleaved),
+                        black_box(batch.queries.as_slice()),
+                    )
                 });
             }
         } else {
@@ -1129,6 +1414,8 @@ fn run_gapped_payload_matrix<P: CalPayload>(
         }
 
         // 4. Construction (`try_from_disjoint` vs `PackedSegments::from_disjoint`) on representative sizes.
+        // Note: `setup` clones the input vector outside timing; the timed closure
+        // allocates, builds, and drops the constructed map (`alloc=true, drop_input=true, drop_built_output=true`).
         if SECONDARY_SIZES.contains(&n) {
             let template = build_entries::<P>(&generated.spans, Regime::Gapped);
             let expected_entries = as_u64(n);
@@ -1138,6 +1425,7 @@ fn run_gapped_payload_matrix<P: CalPayload>(
             );
             measure_with_setup_filtered(
                 filter,
+                accounting,
                 &build_frozen_name,
                 expected_entries,
                 || template.clone(),
@@ -1152,6 +1440,7 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 format!("interval.packed.gapped.{}.n{n}.packed_map.build", P::TAG);
             measure_with_setup_filtered(
                 filter,
+                accounting,
                 &build_packed_name,
                 expected_entries,
                 || template.clone(),
@@ -1173,15 +1462,22 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 &FOCUSED_NONZERO_HIT_RATES
             };
             for &pct in rates {
-                let (_, queries, expected) = query_batches
+                let batch = query_batches
                     .iter()
-                    .find(|(p, _, _)| *p == pct)
+                    .find(|b| b.pct == pct)
                     .expect("hit rate batch present");
+                for (&q, expected_val) in batch.queries.iter().zip(&batch.ref_answers) {
+                    assert_eq!(
+                        frozen_set.contains(&q),
+                        expected_val.is_some(),
+                        "FrozenIntervalSet::contains mismatch at n={n}, pct={pct}, q={q}"
+                    );
+                }
                 let name =
                     format!("interval.packed.gapped.zst.n{n}.hit_{pct}.native_frozen_set.get");
-                measure_filtered(filter, &name, *expected, || {
+                measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
                     let mut hits = 0_u64;
-                    for q in black_box(queries.as_slice()) {
+                    for q in black_box(batch.queries.as_slice()) {
                         hits += u64::from(black_box(&frozen_set).contains(q));
                     }
                     hits
@@ -1213,15 +1509,24 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 &FOCUSED_NONZERO_HIT_RATES
             };
             for &pct in rates {
-                let (_, queries, expected) = query_batches
+                let batch = query_batches
                     .iter()
-                    .find(|(p, _, _)| *p == pct)
+                    .find(|b| b.pct == pct)
                     .expect("hit rate batch present");
+                for &q in &batch.queries {
+                    let expected_256 =
+                        oracle_span_lookup::<Payload256>(&generated.spans, Regime::Gapped, q);
+                    assert_eq!(
+                        boxed_map.get(&q).map(Box::as_ref),
+                        expected_256.as_ref(),
+                        "boxed 256B control mismatch at n={n}, pct={pct}, q={q}"
+                    );
+                }
                 let name =
                     format!("interval.packed.gapped.256b.n{n}.hit_{pct}.native_frozen_boxed.get");
-                measure_filtered(filter, &name, *expected, || {
+                measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
                     let mut sum = 0_u64;
-                    for q in black_box(queries.as_slice()) {
+                    for q in black_box(batch.queries.as_slice()) {
                         if let Some(val) = black_box(&boxed_map).get(q) {
                             sum = sum.wrapping_add(val.checksum());
                         }
@@ -1238,17 +1543,24 @@ fn run_gapped_payload_matrix<P: CalPayload>(
                 .map(|(i, span)| (span.lo, (span.hi, Payload256::from_run(i, false))))
                 .collect();
             for &pct in rates {
-                let (_, queries, expected) = query_batches
+                let batch = query_batches
                     .iter()
-                    .find(|(p, _, _)| *p == pct)
+                    .find(|b| b.pct == pct)
                     .expect("hit rate batch present");
+                for &q in &batch.queries {
+                    let expected_256 =
+                        oracle_span_lookup::<Payload256>(&generated.spans, Regime::Gapped, q);
+                    assert_eq!(
+                        btree_span_lookup(&btree, q),
+                        expected_256.as_ref(),
+                        "BTreeMap 256B control mismatch at n={n}, pct={pct}, q={q}"
+                    );
+                }
                 let name = format!("interval.packed.gapped.256b.n{n}.hit_{pct}.std_btree.get");
-                measure_filtered(filter, &name, *expected, || {
+                measure_filtered(filter, accounting, &name, batch.expected_checksum, || {
                     let mut sum = 0_u64;
-                    for q in black_box(queries.as_slice()) {
-                        if let Some((_, (hi, val))) = black_box(&btree).range(..=*q).next_back()
-                            && *q <= *hi
-                        {
+                    for q in black_box(batch.queries.as_slice()) {
+                        if let Some(val) = btree_span_lookup(black_box(&btree), *q) {
                             sum = sum.wrapping_add(val.checksum());
                         }
                     }
@@ -1261,6 +1573,7 @@ fn run_gapped_payload_matrix<P: CalPayload>(
 
 fn run_occupancy_regime_sweep<P: CalPayload>(
     filter: Option<&str>,
+    accounting: &mut RunAccounting,
     regime: Regime,
     sizes: &[usize],
 ) {
@@ -1288,7 +1601,22 @@ fn run_occupancy_regime_sweep<P: CalPayload>(
             _ => n,
         };
         assert_eq!(frozen_map.entry_count(), expected_entries);
-        let actual_hits = queries.iter().filter(|q| frozen_map.contains(q)).count();
+
+        let mut actual_hits = 0_usize;
+        let mut ref_answers = Vec::with_capacity(queries.len());
+        for &q in &queries {
+            let oracle_val = oracle_span_lookup::<P>(&generated.spans, regime, q);
+            assert!(
+                frozen_map.get(&q) == oracle_val.as_ref(),
+                "FrozenIntervalMap regime={} mismatch at payload={}, n={n}, q={q}",
+                regime.tag(),
+                P::TAG
+            );
+            if oracle_val.is_some() {
+                actual_hits += 1;
+            }
+            ref_answers.push(oracle_val);
+        }
         assert_eq!(actual_hits * 100, queries.len() * pct);
         let expected = eval_frozen_get(&frozen_map, &queries);
         let frozen_bytes = frozen_map.heap_bytes();
@@ -1298,7 +1626,7 @@ fn run_occupancy_regime_sweep<P: CalPayload>(
             regime.tag(),
             P::TAG
         );
-        measure_filtered(filter, &frozen_name, expected, || {
+        measure_filtered(filter, accounting, &frozen_name, expected, || {
             eval_frozen_get(black_box(&frozen_map), black_box(queries.as_slice()))
         });
         drop(frozen_map);
@@ -1306,6 +1634,14 @@ fn run_occupancy_regime_sweep<P: CalPayload>(
         let packed_map =
             PackedSegments::from_disjoint(build_entries::<P>(&generated.spans, regime));
         assert_eq!(packed_map.entry_count(), expected_entries);
+        for (&q, expected_val) in queries.iter().zip(&ref_answers) {
+            assert!(
+                packed_map.get(q) == expected_val.as_ref(),
+                "PackedSegments regime={} mismatch at payload={}, n={n}, q={q}",
+                regime.tag(),
+                P::TAG
+            );
+        }
         let packed_bytes = packed_map.heap_bytes();
 
         if !support::listing() && filter.is_none() {
@@ -1323,9 +1659,43 @@ fn run_occupancy_regime_sweep<P: CalPayload>(
             regime.tag(),
             P::TAG
         );
-        measure_filtered(filter, &packed_name, expected, || {
+        measure_filtered(filter, accounting, &packed_name, expected, || {
             eval_packed_get(black_box(&packed_map), black_box(queries.as_slice()))
         });
+    }
+}
+
+fn enforce_explicit_cold_filter_guard(evictor: &ColdEvictor, filter: Option<&str>) {
+    if !support::listing()
+        && !evictor.is_admitted()
+        && let Some(pat) = filter
+        && pat.contains("cold")
+    {
+        eprintln!(
+            "error: explicit cold_get benchmark filter {pat:?} requires valid FROST_BENCH_LLC_BYTES >= {MIN_COLD_LLC_BYTES} ({})",
+            evictor.rejection_reason()
+        );
+        std::process::exit(2);
+    }
+}
+
+fn finish_cold_accounting(evictor: &ColdEvictor, accounting: &RunAccounting, filter: Option<&str>) {
+    if !support::listing() && !evictor.is_admitted() && accounting.cold_skipped > 0 {
+        if accounting.warm_measured == 0 {
+            eprintln!(
+                "error: filter {:?} matched only cold_get rows ({}) without valid FROST_BENCH_LLC_BYTES >= {MIN_COLD_LLC_BYTES} ({})",
+                filter.unwrap_or(""),
+                accounting.cold_skipped,
+                evictor.rejection_reason()
+            );
+            std::process::exit(2);
+        }
+        eprintln!(
+            "cold_cache_skip skipped_cold_get_rows={} warm_measured_rows={} reason={}",
+            accounting.cold_skipped,
+            accounting.warm_measured,
+            evictor.rejection_reason()
+        );
     }
 }
 
@@ -1334,35 +1704,78 @@ fn main() {
     let filter = active_filter();
     let mut evictor = ColdEvictor::from_env();
     emit_host_provenance(&evictor, filter.as_deref());
+    enforce_explicit_cold_filter_guard(&evictor, filter.as_deref());
+
     support::header();
+    let mut accounting = RunAccounting::default();
 
     // Full 11-cardinality x 5-hit-rate x 4-payload PROBE-PACKED-06 matrix + controls.
-    run_gapped_payload_matrix::<()>(filter.as_deref(), &mut evictor, true, false);
-    run_gapped_payload_matrix::<u32>(filter.as_deref(), &mut evictor, false, false);
-    run_gapped_payload_matrix::<Payload64>(filter.as_deref(), &mut evictor, false, false);
-    run_gapped_payload_matrix::<Payload256>(filter.as_deref(), &mut evictor, false, true);
+    run_gapped_payload_matrix::<()>(
+        filter.as_deref(),
+        &mut evictor,
+        &mut accounting,
+        true,
+        false,
+    );
+    run_gapped_payload_matrix::<u32>(
+        filter.as_deref(),
+        &mut evictor,
+        &mut accounting,
+        false,
+        false,
+    );
+    run_gapped_payload_matrix::<Payload64>(
+        filter.as_deref(),
+        &mut evictor,
+        &mut accounting,
+        false,
+        false,
+    );
+    run_gapped_payload_matrix::<Payload256>(
+        filter.as_deref(),
+        &mut evictor,
+        &mut accounting,
+        false,
+        true,
+    );
 
     // Occupancy, equal-run coalescing, and skewed-gap controls on 64B and 256B payloads.
     run_occupancy_regime_sweep::<Payload64>(
         filter.as_deref(),
+        &mut accounting,
         Regime::DenseAdjacent,
         &SECONDARY_SIZES,
     );
     run_occupancy_regime_sweep::<Payload256>(
         filter.as_deref(),
+        &mut accounting,
         Regime::DenseAdjacent,
         &SECONDARY_SIZES,
     );
     run_occupancy_regime_sweep::<Payload64>(
         filter.as_deref(),
+        &mut accounting,
         Regime::CoalescedEqual,
         &COALESCE_SIZES,
     );
     run_occupancy_regime_sweep::<Payload256>(
         filter.as_deref(),
+        &mut accounting,
         Regime::CoalescedEqual,
         &COALESCE_SIZES,
     );
-    run_occupancy_regime_sweep::<Payload64>(filter.as_deref(), Regime::SkewedGaps, &SKEWED_SIZES);
-    run_occupancy_regime_sweep::<Payload256>(filter.as_deref(), Regime::SkewedGaps, &SKEWED_SIZES);
+    run_occupancy_regime_sweep::<Payload64>(
+        filter.as_deref(),
+        &mut accounting,
+        Regime::SkewedGaps,
+        &SKEWED_SIZES,
+    );
+    run_occupancy_regime_sweep::<Payload256>(
+        filter.as_deref(),
+        &mut accounting,
+        Regime::SkewedGaps,
+        &SKEWED_SIZES,
+    );
+
+    finish_cold_accounting(&evictor, &accounting, filter.as_deref());
 }

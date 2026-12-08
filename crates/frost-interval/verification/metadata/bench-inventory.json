@@ -115,7 +115,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n0.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n0.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -135,7 +135,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n0.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n0.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n0.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -443,7 +443,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n1.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n1.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -463,7 +463,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n1.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n1.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n1.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -1081,7 +1081,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n32.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n32.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -1101,7 +1101,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n32.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n32.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n32.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -1987,7 +1987,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n1024.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n1024.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2007,7 +2007,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n1024.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n1024.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n1024.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2217,7 +2217,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n16384.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.zst.n16384.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2378,7 +2378,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n16384.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.zst.n16384.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.zst.n16384.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2479,7 +2479,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n16384.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n16384.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2499,7 +2499,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n16384.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n16384.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n16384.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2889,7 +2889,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n262144.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n262144.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -2909,7 +2909,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.zst.n262144.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.zst.n262144.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.zst.n262144.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -3651,7 +3651,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n0.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n0.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -3671,7 +3671,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n0.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n0.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n0.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -3958,7 +3958,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n1.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n1.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -3978,7 +3978,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n1.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n1.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n1.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -4470,7 +4470,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n32.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n32.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -4490,7 +4490,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n32.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n32.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n32.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5187,7 +5187,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n1024.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n1024.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5207,7 +5207,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n1024.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n1024.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n1024.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5354,7 +5354,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n16384.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.4b.n16384.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5515,7 +5515,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n16384.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.4b.n16384.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.4b.n16384.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5616,7 +5616,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n16384.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n16384.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5636,7 +5636,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n16384.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n16384.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n16384.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5963,7 +5963,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n262144.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n262144.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -5983,7 +5983,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.4b.n262144.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.4b.n262144.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.4b.n262144.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6476,7 +6476,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n0.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n0.native_frozen_map; operation key_set (cache=warm, alloc=false, drop=false)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6557,7 +6557,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n0.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n0.packed_map; operation key_set (cache=warm, alloc=false, drop=false)",
         "control": "interval.packed.gapped.64b.n0.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6618,7 +6618,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n0.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n0.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6638,7 +6638,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n0.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n0.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n0.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6785,7 +6785,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n1.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -6946,7 +6946,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n1.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.64b.n1.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7007,7 +7007,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n1.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7027,7 +7027,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n1.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n1.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7379,7 +7379,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n32.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n32.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7540,7 +7540,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n32.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n32.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.64b.n32.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7601,7 +7601,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n32.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n32.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -7621,7 +7621,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n32.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n32.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n32.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8178,7 +8178,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8220,7 +8220,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8360,7 +8360,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.64b.n1024.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8400,7 +8400,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.64b.n1024.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8441,7 +8441,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8461,7 +8461,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1024.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n1024.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n1024.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8608,7 +8608,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8650,7 +8650,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8790,7 +8790,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.64b.n16384.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8830,7 +8830,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.64b.n16384.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8911,7 +8911,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -8931,7 +8931,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n16384.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n16384.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n16384.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9078,7 +9078,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9120,7 +9120,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9260,7 +9260,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.64b.n262144.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9300,7 +9300,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.64b.n262144.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9381,7 +9381,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9401,7 +9401,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n262144.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.64b.n262144.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.64b.n262144.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9732,7 +9732,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1048576.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n1048576.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9852,7 +9852,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.64b.n1048576.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.64b.n1048576.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.64b.n1048576.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -9935,7 +9935,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n0.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n0.native_frozen_map; operation key_set (cache=warm, alloc=false, drop=false)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10016,7 +10016,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n0.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n0.packed_map; operation key_set (cache=warm, alloc=false, drop=false)",
         "control": "interval.packed.gapped.256b.n0.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10077,7 +10077,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n0.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n0.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10097,7 +10097,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n0.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n0.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n0.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10286,7 +10286,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n1.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10447,7 +10447,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n1.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.256b.n1.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10508,7 +10508,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n1.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -10528,7 +10528,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n1.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n1.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11006,7 +11006,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n32.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n32.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11167,7 +11167,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n32.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n32.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.256b.n32.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11228,7 +11228,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n32.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n32.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11248,7 +11248,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n32.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n32.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n32.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11931,7 +11931,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -11973,7 +11973,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12113,7 +12113,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.256b.n1024.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12153,7 +12153,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.256b.n1024.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12194,7 +12194,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12214,7 +12214,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1024.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n1024.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n1024.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12487,7 +12487,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12529,7 +12529,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12669,7 +12669,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.256b.n16384.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12709,7 +12709,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.256b.n16384.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12790,7 +12790,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -12810,7 +12810,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n16384.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n16384.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n16384.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13083,7 +13083,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.native_frozen_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.native_frozen_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13125,7 +13125,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13265,7 +13265,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.packed_map; operation key_set",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.packed_map; operation key_set (cache=warm, alloc=true, drop=true)",
         "control": "interval.packed.gapped.256b.n262144.native_frozen_map.key_set",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13305,7 +13305,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.256b.n262144.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13386,7 +13386,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.native_frozen_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.native_frozen_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13406,7 +13406,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n262144.packed_map; operation build",
+        "scenario": "family interval; dataset packed.gapped.256b.n262144.packed_map; operation build (cache=warm, alloc=true, drop_input=true, drop_built_output=true)",
         "control": "interval.packed.gapped.256b.n262144.native_frozen_map.build",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13863,7 +13863,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1048576.hit_50.native_frozen_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n1048576.hit_50.native_frozen_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "none",
         "area": "interval",
         "provenance": "discovery:bench-list",
@@ -13983,7 +13983,7 @@
           "interval"
         ],
         "features": "inherit",
-        "scenario": "family interval; dataset packed.gapped.256b.n1048576.hit_50.packed_map; operation cold_get",
+        "scenario": "family interval; dataset packed.gapped.256b.n1048576.hit_50.packed_map; operation cold_get (cache=cold_when_admitted, alloc=false, drop=false, reduced_16_row_subset)",
         "control": "interval.packed.gapped.256b.n1048576.hit_50.native_frozen_map.cold_get",
         "area": "interval",
         "provenance": "discovery:bench-list",
