@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frost research corpus
@@ -17,12 +17,21 @@ verification, and maintenance document; the
 [crate README](../../crates/frost-collections/README.md) explains the
 implemented library.
 
-The current
-[naming dispositions](../design/collection-algebra.md#naming-dispositions)
-resolve selected research spellings without implementing the proposed types.
-Earlier raw supplied attachments, point-in-time reviews, formal-model
-supplement manifests, the initial synthesis, and superseded Frost1/2/3
-derivatives are archived in git history.
+The active `Layout F1a` core workspace (`E0`–`E4`) now implements the nine
+library crates listed in [CRATES.md](../../CRATES.md) (`frost-domain`,
+`frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
+`frost-concurrent`, `frost-interval`, and facade `frost-collections`, plus
+dev-only `frost-test-support`), backed by curated verification catalogs (`20/20`
+contracts curated, `0` uncurated; `839` discovered test functions, `874`
+catalog cases, `14` benchmark targets / `4,338` cases at `E4.1` base `5b307fa`)
+and the [proof obligations](../design/algebra/proof-obligations.md). The
+[naming dispositions](../design/collection-algebra.md#naming-dispositions) and
+proposals for `E5`–`E6` exotic structures (`frost-trie`, `frost-mphf`,
+`frost-filter`, succinct Elias-Fano, CIDR/LPM) and computed-set/authorization
+layers remain unimplemented research or design proposals. Earlier raw supplied
+attachments, point-in-time reviews, formal-model supplement manifests, the
+initial synthesis, and superseded Frost1/2/3 derivatives are archived in git
+history.
 
 ## Status labels
 
@@ -50,11 +59,18 @@ Research status per artifact: `curated` (cited report, template, or prompt),
 | [Deep-dive report template](templates/deep-dive-report.md) | template | curated | Required sections for a deep dive or validation |
 | [Subtopic handoff template](templates/subtopic-handoff.md) | template | curated | Hand one question to a child researcher with stable ids |
 | [Review checklist](templates/review-checklist.md) | template | curated | Review any research or rationale change |
-| [Prompt: algebraic foundations](prompts/algebraic-foundations.md) | prompt | planned task `Q-ALG-1` | Law tables, counterexamples, rewrite permissions per domain and terminal |
-| [Collection algebra implementation swarm](prompts/collection-algebra-implementation-swarm.md) | prompt | planned task `Q-ALG-2` | Compare Rust APIs, value domains, storage, and crate boundaries for List, Map, Bag, BiMap, and MultiMap |
-| [Prompt: Frozen API contracts](prompts/frozen-api-contracts.md) | prompt | planned task `Q-FROZEN-1` | A written standard for new frozen families and wrappers |
-| [Prompt: computed sets and durable execution](prompts/computed-sets-and-durable-execution.md) | prompt | planned tasks `Q-CSET-1`, `Q-NARY-1` | Evaluation model, revisions, overlays, budgets, cursors, n-ary cost model |
-| [Prompt: authorization-engine integration](prompts/authorization-engine-integration.md) | prompt | planned task `Q-AUTHZ-1` | Data contracts at the engine boundary; influences sourced or marked influence-only |
+| [Prompt: algebraic foundations](prompts/algebraic-foundations.md) | prompt | planned task `Q-ALG-1` (`E0`–`E4` core laws verified; `E5`–`E6` open) | Law tables, counterexamples, rewrite permissions per domain and terminal |
+| [Collection algebra implementation swarm](prompts/collection-algebra-implementation-swarm.md) | prompt | planned task `Q-ALG-2` (`E0`–`E4` List/Map/Bag/BiMap/MultiMap/Interval implemented; `E5`–`E6` open) | Compare Rust APIs, value domains, storage, and crate boundaries for List, Map, Bag, BiMap, MultiMap, and remaining `E5`–`E6` families |
+| [Prompt: Frozen API contracts](prompts/frozen-api-contracts.md) | prompt | planned task `Q-FROZEN-1` (`E0`–`E4` core families implemented; `E5`–`E6` open) | A written standard for new frozen families and wrappers |
+| [Prompt: computed sets and durable execution](prompts/computed-sets-and-durable-execution.md) | prompt | planned tasks `Q-CSET-1`, `Q-NARY-1` (unimplemented) | Evaluation model, revisions, overlays, budgets, cursors, n-ary cost model |
+| [Prompt: authorization-engine integration](prompts/authorization-engine-integration.md) | prompt | planned task `Q-AUTHZ-1` (unimplemented) | Data contracts at the engine boundary; influences sourced or marked influence-only |
+
+## Implementation status (`E0`–`E4` vs `E5`–`E6`)
+
+| Scope | Status | Crates & primary evidence |
+| --- | --- | --- |
+| `E0`–`E4` core `Layout F1a` workspace | implemented (host gates verified on `5b307fa`; `E1`–`E3` receipts committed, `E4` receipt pending `T45`) | `frost-domain`, `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-collections` ([CRATES.md](../../CRATES.md), [evidence manifest](../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md), [proof obligations](../design/algebra/proof-obligations.md)) |
+| `E5`–`E6` exotic structures & remaining proposals | planned / proposal (not implemented) | `frost-trie` (`Prefix`), `frost-mphf` (`Mphf`/`FrozenStaticFunc`), succinct `EliasFano`, CIDR/LPM, `frost-filter`, lazy [general set algebra](../design/proposals/set-algebra.md), [integer views](../design/proposals/integer-views.md), computed sets (`Q-CSET-1`/`Q-NARY-1`), and authorization integration (`Q-AUTHZ-1`) |
 
 ## Relationships
 
@@ -91,9 +107,11 @@ the tests named in the source catalog (`SRC-FROST-TESTS`) →
 
 **Algebra or planner implementer.**
 [Set operations](../../crates/frost-stored/docs/set-operations.md)
-(implemented) →
+(implemented, `E0`–`E4`) →
+[proof obligations](../design/algebra/proof-obligations.md)
+(`T-FORMAL_MODELS-001..070`, `BAGREL-COMP` math-only) →
 [general set algebra](../design/proposals/set-algebra.md)
-(proposal) → [collection algebra](../design/collection-algebra.md) →
+(proposal, unimplemented) → [collection algebra](../design/collection-algebra.md) →
 [formal chapters](../design/algebra/README.md) and their
 [prior art](reports/value-domain-algebra-prior-art.md) →
 [prompt Q-ALG-1](prompts/algebraic-foundations.md). For API and storage
