@@ -264,6 +264,53 @@ pub trait SetContains<Q: ?Sized> {
     fn contains(&self, query: &Q) -> bool;
 }
 
+/// Counts distinct stored keys that start with a borrowed prefix, without allocation.
+/// An empty prefix counts every key. The prefix itself need not be a stored key.
+pub trait PrefixCount<Q: ?Sized> {
+    /// Number of keys beginning with `prefix`.
+    fn prefix_count(&self, prefix: &Q) -> usize;
+}
+
+/// Exact membership and allocation-free lookup of stored prefixes of a query.
+/// Matches borrow the query, so a string match always ends on a UTF-8 boundary.
+pub trait PrefixLookup<Q: ?Sized>: SetContains<Q> + PrefixCount<Q> {
+    /// Longest stored prefix of `query`, including the empty key if stored.
+    /// Returns `None` when no stored key is a prefix.
+    fn longest_prefix<'q>(&self, query: &'q Q) -> Option<&'q Q>;
+
+    /// Visits every stored prefix of `query` once, from shortest to longest.
+    fn common_prefixes<'q>(&self, query: &'q Q, visit: &mut dyn FnMut(&'q Q));
+}
+
+/// Allocation-free prefix lookup on a map. Matched keys borrow the query and
+/// matched values borrow the map.
+pub trait PrefixMapLookup<Q: ?Sized>: ValueRef<Q> + PrefixCount<Q> {
+    /// Longest stored prefix of `query` and its value, or `None` if none matches.
+    fn longest_prefix_entry<'q>(&self, query: &'q Q) -> Option<(&'q Q, &Self::Value)>;
+
+    /// Values whose keys start with `prefix`, in byte-lexicographic key order.
+    /// The slice length equals `prefix_count(prefix)`, including for an empty prefix.
+    fn values_with_prefix(&self, prefix: &Q) -> &[Self::Value]
+    where
+        Self::Value: Sized;
+}
+
+/// Order statistics for distinct keys in ascending order, without allocation.
+/// For every stored key `k`, `select(rank(&k))` returns `Some(k)`.
+pub trait RankSelect<K> {
+    /// Number of stored keys strictly less than `key`, including when `key` is absent.
+    fn rank(&self, key: &K) -> usize;
+
+    /// Key at zero-based `index`, or `None` when the index is out of range.
+    fn select(&self, index: usize) -> Option<K>;
+
+    /// Least stored key greater than or equal to `key`, or `None` if none exists.
+    fn next_geq(&self, key: &K) -> Option<K>;
+
+    /// Greatest stored key less than or equal to `key`, or `None` if none exists.
+    fn prev_leq(&self, key: &K) -> Option<K>;
+}
+
 /// Retrieve the stored representative element for a query.
 pub trait SetGet<Q: ?Sized>: SetContains<Q> + ElementType {
     /// Stored element equivalent to `query`.
@@ -473,6 +520,53 @@ pub trait BatchMultimapSliceRef<Q: ?Sized>: MultimapSliceRef<Q> {
         for (slot, query) in out.iter_mut().zip(queries) {
             *slot = self.get_values(query);
         }
+    }
+}
+
+impl<B: PrefixCount<Q>, Q: ?Sized> PrefixCount<Q> for crate::Frozen<B> {
+    fn prefix_count(&self, prefix: &Q) -> usize {
+        self.backend().prefix_count(prefix)
+    }
+}
+
+impl<B: PrefixLookup<Q>, Q: ?Sized> PrefixLookup<Q> for crate::Frozen<B> {
+    fn longest_prefix<'q>(&self, query: &'q Q) -> Option<&'q Q> {
+        self.backend().longest_prefix(query)
+    }
+
+    fn common_prefixes<'q>(&self, query: &'q Q, visit: &mut dyn FnMut(&'q Q)) {
+        self.backend().common_prefixes(query, visit);
+    }
+}
+
+impl<B: PrefixMapLookup<Q>, Q: ?Sized> PrefixMapLookup<Q> for crate::Frozen<B> {
+    fn longest_prefix_entry<'q>(&self, query: &'q Q) -> Option<(&'q Q, &Self::Value)> {
+        self.backend().longest_prefix_entry(query)
+    }
+
+    fn values_with_prefix(&self, prefix: &Q) -> &[Self::Value]
+    where
+        Self::Value: Sized,
+    {
+        self.backend().values_with_prefix(prefix)
+    }
+}
+
+impl<B: RankSelect<K>, K> RankSelect<K> for crate::Frozen<B> {
+    fn rank(&self, key: &K) -> usize {
+        self.backend().rank(key)
+    }
+
+    fn select(&self, index: usize) -> Option<K> {
+        self.backend().select(index)
+    }
+
+    fn next_geq(&self, key: &K) -> Option<K> {
+        self.backend().next_geq(key)
+    }
+
+    fn prev_leq(&self, key: &K) -> Option<K> {
+        self.backend().prev_leq(key)
     }
 }
 
