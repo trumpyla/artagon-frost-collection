@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Notes to maintainers
@@ -25,12 +25,10 @@ API obligations it must cover, and the catalog record it needs. The
 `make catalog-inventory` run in `make check`; the
 [catalog README](../../verification/catalog/README.md) explains `scaffold`,
 `inventory-scaffold`, and the difference between `unreviewed` and `curated`
-records. The workspace follows the `Layout F1a` uniform `frost-*` package
-topology (`9` active core library crates plus dev-only `frost-test-support`,
-preparing the `12 + 1` topology; see [CRATES.md](../../CRATES.md) and the
-[2026-12-01 ADR](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01),
-which superseded the historical five-package
-[crate split plan](../design/crate-split-plan.md)). For focused runs and local
+records. Through E4, the workspace has nine library crates plus dev-only
+`frost-test-support`. The [layout standard](../../CRATES.md) and the
+[layout decision](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
+distinguish active packages from future phases. For focused runs and local
 workflow tools, see [agent testing routing](agent-testing.md),
 [build caching](build-cache.md), and `make test-group-list` / `make test-group`.
 
@@ -38,7 +36,7 @@ workflow tools, see [agent testing routing](agent-testing.md),
 
 | Area | Files | Invariants to review |
 | --- | --- | --- |
-| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-core/src/read.rs`, `crates/frost-core/src/write.rs`, `crates/frost-core/src/plan.rs`, `crates/frost-core/src/frozen.rs` | Small capabilities, sealed eligibility, explicit ownership plans |
+| Public surface | `crates/frost-collections/src/lib.rs`, `crates/frost-collections/examples/profiles.rs`, `crates/frost-core/src/{read,write,plan,frozen}.rs` | The E0–E4 `frost::prelude` exports common traits, profile markers and collection types under their owning features. Keep construction seals private. |
 | Value domains | `crates/frost-domain/src/` | Sibling `WordCodec`/`OrderedDomain`, compiler-sealed 4-way `Density`/`ExtensionalDomain`, canonical cuts, temporal codecs |
 | Ordinary families | `crates/frost-stored/src/family/` | Fixed pairings, representative policy, borrowed keys, owned iterator contracts |
 | Ordered set kernels | `crates/frost-core/src/set_ops.rs` | Sorted unique input, left representatives, monotonic cursors, balanced/skewed paths |
@@ -47,14 +45,14 @@ workflow tools, see [agent testing routing](agent-testing.md),
 | Inline storage | `crates/frost-buf/src/buf.rs` | Initialized prefix, one owner per initialized element, transfer-before-drop, ZST/zero capacity |
 | Integer profile | `crates/frost-integer/src/integer/{key,policy,set,storage}.rs` and `storage/word.rs` | Blanket `IntKey`, canonical codecs, checked imports, wide counts/spans, compact pair outputs, retained minimum/left limits, canonical Hash events, policy-compatible root reuse |
 | Integer Dense/Chunked storage | `crates/frost-integer/src/integer/{dense,chunked}.rs` | Absolute dense coordinates, immutable shared containers, sorted flat directory, unchanged old versions, partial cursors, bounded conversions |
-| Interval collections | `crates/frost-interval/src/{kernel,tree,set,map,interval_set}.rs` | Zero-overhead `Discrete`/`Covered` side-bit elision, `ExtensionalDomain` gating, 2-phase deferred-`Drop` B+tree |
+| Interval collections | `crates/frost-interval/src/{kernel,tree,set,map,interval_map,overlap_tree}.rs` | Canonical cuts and deferred drops for disjoint intervals, stable entry IDs and allocation-free queries for overlapping records |
 | Frameworks & third-party adapters | `crates/frost-core/src/adapters/`, `crates/frost-stored/src/adapters/`, `crates/frost-adapters/src/` | Logical encoding, canonical strict decoding, safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` |
 | Live concurrency | `crates/frost-concurrent/src/concurrent/{live,dashmap,scc,skiplist}.rs` | Guard scope, no escaping references, native reentrancy constraints |
 | Snapshots | `crates/frost-concurrent/src/concurrent/{snapshot,publication}.rs` | Identity CAS, candidate ownership, exact displaced version, retry callback semantics |
 
-The internal file split does not rename the public `frost::concurrent` module or
-ordinary family paths. Integration tests are organized by contract; files under
-`crates/frost-concurrent/tests/concurrent/` are submodules of the single Cargo target `concurrent`.
+Review facade admission and retained projections in `crates/frost-collections/tests/snapshots.rs`.
+Backend publication tests live under `crates/frost-concurrent/tests/concurrent/`
+and compile as the single `concurrent` target.
 
 ## Match verification to the risk
 
@@ -73,6 +71,10 @@ a std dependency. The integer checks cover targets with and without pointer
 atomics. `make miri` and the formal-tool targets are also separate gates.
 Independent feature checks and all-features tests are complementary; neither
 enumerates every possible subset of features.
+For space regressions, `make bench-footprint` checks integer payloads and
+interval retention. For query allocation regressions, use `make zero-alloc`.
+The [E4 host verification table](testing.md#e4-host-verification-at-5b307fa7)
+records the gate results and names the remaining CI and calibration work.
 
 ## Costs applications should see
 
@@ -128,8 +130,7 @@ make one benchmark win. Default Cargo profiles remain the baseline.
 
 Verification and coverage tools never become library dependencies; see the
 dependency rules in [CRATES.md](../../CRATES.md#3-dependency-placement-and-leakage).
-`crates/frost-buf/verification/kani`, `crates/frost-domain/verification/kani`,
-`crates/frost-stored/verification/kani`, `crates/frost-adapters/verification/kani`,
+The five Kani packages under `crates/frost-{buf,domain,stored,adapters,integer}/verification/kani`
 and `crates/frost-concurrent/verification/loom` are isolated tooling packages.
 Resolve and record their tool/dependency versions before claiming their results.
 Each package's archive excludes verification and fuzz artifacts; the source

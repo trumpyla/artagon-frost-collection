@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Agent CLI configuration
@@ -13,6 +13,10 @@ This repository is worked on with several agent CLIs. One file holds the rules
 for all of them: [agent-rules.md](agent-rules.md), which the root `AGENTS.md`
 links to. The files below adapt each CLI to those rules. They restrict or
 guide; none of them lets a CLI run more without asking.
+
+For E0–E4 facade changes, every CLI follows the same [verification routing](agent-testing.md).
+Report the revision, feature set and gate result. The shared [entry rules](agent-rules.md)
+apply the same attribution policy to documentation, code, commits and pull requests.
 
 The table below was checked against each CLI's documentation on 2026-11-14 and
 re-verified for `hashline` registration on 2026-11-30. Live CLI inspection

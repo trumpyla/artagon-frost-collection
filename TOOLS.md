@@ -41,16 +41,11 @@ remain separate from `make check` and `make verify`.
 
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
 `crates/frost-collections/examples/` and `crates/*/benches/` for consumers. The
-isolated `crates/frost-buf/verification/kani`,
-`crates/frost-domain/verification/kani`,
-`crates/frost-stored/verification/kani`,
-`crates/frost-adapters/verification/kani`,
-`crates/frost-concurrent/verification/loom`,
-`crates/frost-integer/fuzz`,
-`crates/frost-collections/verification/domain-downstream`, and
-`crates/frost-collections/verification/int-key-downstream` packages need
-separate attention when their included production sources or dependency
-contracts change.
+isolated packages include five Kani harnesses (buf, domain, stored, adapters and
+integer), the concurrent Loom model, the integer and interval fuzz packages,
+the catalog validator, and three facade consumers. `make isolated-harnesses`
+checks all 12 manifests and their isolation. See [CRATES.md](CRATES.md#6-test-and-benchmark-metadata)
+for the complete inventory.
 
 [.ignore](.ignore) keeps historical runs and supplied source copies out of
 default ripgrep, tgrep, and ast-grep walks. It does not remove Git-tracked
@@ -344,14 +339,12 @@ verification tooling, Bash 3.2+, requires `cargo` and `jq`, zero Python;
 governed by [ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md))
 grades structured `rustc` JSON compile-fail probes for `make compile-fail-check`
 (included in `make check`) and `make doctest-codes`. It exercises the isolated
-downstream crates `crates/frost-collections/verification/domain-downstream`
-(`frost_domain_downstream`) and
-`crates/frost-collections/verification/int-key-downstream`
-(`frost_int_downstream`), whose manifests and positive sibling `#[test]` cases
-are registered via `isolated[]` in
-[`crates/frost-collections/verification/metadata/catalog.json`](crates/frost-collections/verification/metadata/catalog.json)
-while `scripts/check-compile-fail.sh` owns negative compile-fail probe
-completeness.
+facade consumers `domain-downstream`, `int-key-downstream` and `profile-downstream`
+under `crates/frost-collections/verification/`. Their positive sibling tests
+are registered in the [facade catalog](crates/frost-collections/verification/metadata/catalog.json).
+The script owns the negative schedule. At the E4 base it graded 180 structured
+runs across 134 probes. See [testing.md](docs/maintainers/testing.md#compile-fail-probe-grader-inventory-and-contract)
+for the control counts and feature boundaries.
 
 - **Structured JSON grader contract:** Checks exact Cargo `target.name`,
   normalized relative file path (`\` to `/`), expected error code (or `null` for
@@ -380,7 +373,7 @@ completeness.
   `42`, `101`, or `127`) from `dep-info` or positive-sibling runs.
 - **Maintenance and Bats coverage:** Probe additions, renames, or removals — or
   new downstream `src/` modules — must co-update the `schedule_probe` table in
-  `scripts/check-compile-fail.sh`, keep both downstream `build.rs` files
+  `scripts/check-compile-fail.sh`, keep the three downstream `build.rs` files
   synchronized, keep the cargo stubs in
   [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats)
   and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats)
@@ -388,11 +381,9 @@ completeness.
   `FROST_COMPILE_FAIL_EXPECTED_PROBES`), and pass `make compile-fail-check` and
   `make shell-check` (see
   [testing standards](docs/maintainers/testing.md#compile-fail-probe-grader-inventory-and-contract)).
-  CI (`.github/workflows/ci.yml` `shell-tooling`) runs both Bats suites via
-  `make shell-check` on `ubuntu-latest` (Bash 5.x) only; Bash 3.2 compatibility
-  is verified manually on macOS via `make SHELL=/bin/bash shell-check` (note
-  that the committed `E1` `R7` receipt `de99ee4.json` predates
-  `check-compile-fail.bats`).
+  CI runs `shell-tooling` on Ubuntu with Bash 5. For the macOS Bash 3.2 check,
+  run `FROST_REQUIRE_KACHE_TEST=1 make SHELL=/bin/bash shell-check`. The Makefile
+  passes `SHELL` to the Bats fixtures as `FROST_TEST_BASH`.
 
 ## Ripgrep and verification
 

@@ -55,6 +55,8 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make test-group-list` | List catalog case IDs matching `TEST_TAG`, `TEST_KIND`, `TEST_AREA`, `TEST_COST`, or `TEST_ID` |
 | `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
 | `make check` | Formatting, `doc-links`, `doc-check`, lints, rustdoc, all-feature tests and examples, catalog and benchmark-inventory validation |
+| `make zero-alloc` | Check query allocations in debug and release, including fresh allocation and reallocation controls |
+| `make bench-footprint` | Check exact integer payloads, dense budgets and interval retention bounds in debug and release |
 | `make doc-links` | Check relative Markdown links and anchors across active docs |
 | `make doc-check` | Validate `rules.json`, YAML front matter, index coverage, stale crate names, and `@spec:` references (runs in `make check` and CI) |
 | `make receipt-check` | Validate committed `frost-receipt/v1` phase receipts and git ancestry (runs in CI with full git history) |
@@ -63,13 +65,14 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make features` | Each optional integration independently |
 | `make integers` | Integer profile in debug/release and a separate downstream codec crate |
 | `make examples` | Execute every example program |
+| `make test-examples` | Test all 13 facade examples, including `profiles` and `interval` |
 | `make embedded` | Core and alloc-compatible bare-metal compilation, including integer storage with and without pointer atomics |
 | `make doctest-codes` | Verify `compile_fail` doctest error codes across the workspace with `MIRI_TOOLCHAIN` |
 | `make miri` | Pinned-nightly ownership and aliasing diagnostics (runs `doctest-codes` and `miri-survey`) |
 | `make miri-survey` | Full 88-shard 32-bit Miri planner matrix in isolated processes |
 | `make package` | Copy each member's `cargo package --list` file set into a fresh scratch workspace and build and test it with all features (requires `jq`; [CRATES.md](CRATES.md) CR-DEP-5) |
 | `make bounded` | Exhaustive finite collections and retry model |
-| `make loom` | Instrumented publication protocol model using its committed lockfile |
+| `make loom` | Explore six publication models using the isolated lockfile |
 | `make kani` | Bounded symbolic proof harnesses; requires Kani |
 | `make verus` | Spec-level algebra proofs with the pinned `VERUS_VERSION` release; requires Verus |
 | `make catalog` | Catalog tool tests and structural metadata check |
@@ -122,8 +125,8 @@ that checker's scope.
 For shell/Make changes, install Bats, ShellCheck, and shfmt, then run:
 
 ```sh
-make shell-check
-make shell-test SHELL=/bin/bash  # exercises the system Bash 3.2 on macOS
+FROST_REQUIRE_KACHE_TEST=1 make shell-check
+FROST_REQUIRE_KACHE_TEST=1 make SHELL=/bin/bash shell-check  # macOS system Bash 3.2
 ```
 
 The Bats tests use inert Cargo stubs to test Make control flow; they do not
