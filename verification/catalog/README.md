@@ -71,19 +71,19 @@ target feature inheritance and `cfg` must both be considered.
 
 Statuses are `curated` or `unreviewed`; scaffolding never establishes semantic
 coverage. Kinds are differential, exhaustive, property, regression, model,
-ownership, contract, benchmark, example, and unreviewed. Areas are family,
-adaptive, buf, domain, integer, interval, backends, adapters, concurrent,
-trie, mphf, verification, and support. Seeds are none, fixed, proptest, factory, or
-unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
+ownership, contract, benchmark, example, and unreviewed. The 14 areas are family,
+adaptive, buf, domain, integer, interval, backends, adapters, concurrent, trie,
+mphf, filter, verification, and support. Seeds are none, fixed, proptest, factory,
+or unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
 operation, destructive-with-setup, or aggregate-readers. Curated cases require
 an oracle, scenario, and contract.
 
 The [crate standard](../../CRATES.md#6-test-and-benchmark-metadata) defines the
-40 controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+42 controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
 `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`,
-`snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, and `lpm`
-identify the affected family, profile,
-storage, or access area (`profile` marks the Option A profile traits, markers,
+`snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, `lpm`, `filter`,
+and `static-func` identify the affected family, profile, storage, or access
+area (`profile` marks the Option A profile traits, markers,
 and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
 `footprint`, and the algebra tags below name contract topics; `factory` and `catalog`
 identify verification machinery; `native-control` identifies a native
@@ -98,13 +98,12 @@ at and above its inclusive limit, or bits per key against a binding threshold
 `zero-alloc` instead when the assertion counts allocations and reallocations
 of a query. A case that checks both carries both tags.
 
-### Phase E5 tags and areas
+### Phase E5 and E6 tags and areas
 
-Phase `E5` task `T51` registered four tags and two areas before their first
-case, as
 [ADR-0020](../../docs/design/adr/0020-exotic-frozen-structures-activation.md)
-schedules. Registration makes a term valid. It does not show that a case uses
-the term or that the code it names exists.
+schedules vocabulary registration before first use. Phase E5 task `T51`
+registered four tags and two areas. Phase E6 task `T61` added two tags and
+one area. A registered term is available for catalog validation.
 
 | Term | Vocabulary | When to use it |
 | --- | --- | --- |
@@ -113,10 +112,8 @@ the term or that the code it names exists.
 | `succinct` | tag | The case exercises the `frost-integer/succinct` feature: the `EliasFano` profile or `FrozenRankSelectBitSet`. The area stays `integer`. |
 | `lpm` | tag | The case exercises the `frost-interval/lpm` feature: a longest-prefix-match map or set. The area stays `interval`. |
 | `trie` | area | `frost-trie` owns the case. |
-
-The tags `filter` and `static-func` and the area `filter` belong to Phase `E6`.
-They are not registered: `T61` adds them, and the checker rejects them until
-then.
+| `filter` | tag and area | Tag: the case exercises approximate membership or verified exact reads through `Prefiltered`. Area: `frost-filter` owns the case. |
+| `static-func` | tag | The case exercises the keyless `StaticFunction` contract or `FrozenStaticFunc`. Use the `mphf` area for cases owned by `frost-mphf`. |
 
 ### Collection algebra tags
 

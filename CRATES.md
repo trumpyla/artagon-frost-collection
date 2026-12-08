@@ -19,8 +19,8 @@ or test metadata, this file wins; fix the other document in the same change.
 
 | Scope | State | Where it is decided |
 | --- | --- | --- |
-| A Cargo workspace whose members live under `crates/`. Its eleven library packages are `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, and Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only | **Current (`Layout F1a`).** Eleven library packages carry Phases E0–E5: Phases E0–E4 across the initial nine library packages, plus Phase E5 (`T51`–`T56`) in `frost-trie` (`Prefix` compressed radix trie) and `frost-mphf` (`Mphf` exact minimal perfect hash). All rules below apply to every package now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md), [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
-| Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm`, and the reserved package `frost-filter` | **Features implemented in Phase E5 (`T51`, `T53`, `T55`); `frost-filter` reserved.** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. `frost-filter` has no directory and no placeholder until Phase E6 task `T61` records its activation. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
+| A Cargo workspace with twelve library packages under `crates/`. The facade is `frost-collections`, imported as `frost`. Tier 0 has `frost-domain` and `frost-buf`. Tier 1 has `frost-core`. Tier 2 has `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, `frost-mphf`, and `frost-filter`. `frost-test-support` is dev-only. | **`Layout F1a` (12 + 1).** Phases E0–E4 span the initial nine libraries. Phase E5 added `frost-trie` (`Prefix` compressed radix trie) and `frost-mphf` (`Mphf` exact minimal perfect hash). Phase E6 task `T61` activates `frost-filter` under `ADR-0020`. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md), [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
+| Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm` | **Implemented in Phase E5 (`T51`, `T53`, `T55`).** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
 | Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
@@ -182,8 +182,8 @@ repository-wide changes, and everything from before the packages existed.
   distinct copies of its types.
 - **CR-BOUND-2.** The facade package (`frost-collections`) re-exports public
   items from `frost-domain`, `frost-core`, `frost-stored`, `frost-adapters`,
-  `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and
-  `frost-mphf` explicitly by name
+  `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`,
+  `frost-mphf`, and `frost-filter` explicitly by name
   and forwards features; it holds no algorithms and never re-exports any
   `__private` or `sealed` module. Public paths under `frost::` are part of the
   API contract. Internal packages (`frost-stored`, `frost-integer`,
@@ -196,8 +196,9 @@ repository-wide changes, and everything from before the packages existed.
   harness. The workspace denies `unsafe_code`; `crates/frost-buf/src/buf.rs`
   alone allows it, and every other crate (`frost-domain`, `frost-core`,
   `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
-  `frost-interval`, `frost-trie`, `frost-mphf`, `frost-collections`,
-  `frost-test-support`, and all tests and verification harnesses) forbids it.
+  `frost-interval`, `frost-trie`, `frost-mphf`, `frost-filter`,
+  `frost-collections`, `frost-test-support`, and all tests and verification
+  harnesses) forbids it.
   A new unsafe location needs a written invariant and an ownership review first.
 
 ## 3. Dependency placement and leakage
@@ -258,10 +259,11 @@ excludes isolated harnesses and hard-excluded crates such as `chrono`
 (`RUSTSEC-2026-0543`).
 
 [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) binds
-the Phase E5 packages and features to the same isolation. `frost-core` is the
-sole normal workspace dependency of `frost-trie` and of `frost-mphf`. Neither
-has a required external dependency, a `frost-domain` or `frost-buf` dependency,
-or an edge to another Tier 2 package. `frost-integer/succinct` adds nothing to
+the Phase E5 and E6 packages and features to the same isolation. `frost-core`
+is the sole normal dependency of `frost-trie`, `frost-mphf`, and `frost-filter`.
+These packages use `#![no_std]` with `alloc` and `#![forbid(unsafe_code)]`.
+They have no external normal dependency or edge to `frost-domain`, `frost-buf`,
+or another Tier 2 package. `frost-integer/succinct` adds nothing to
 the normal graph of `frost-integer` (never pulling `roaring`): with `succinct`
 alone that graph is `frost-core` and `frost-domain`. `frost-interval/lpm`
 similarly adds no third-party crate (`frost-core` and `frost-domain` only);
@@ -470,10 +472,10 @@ isolated packages whose targets the tool also discovers.
 | `selector` | `test:<qualified-name>`, `macro:<qualified-template-name>`, `fuzz:fuzz_target`, `target`, `bench`, `fn:<name>`, or `literal:<text>`; the last two name benchmark source text, not executable names |
 | `status` | `curated` (semantics reviewed) or `unreviewed` (structural only) |
 | `kind` | `differential`, `exhaustive`, `property`, `regression`, `model`, `ownership`, `contract`, `benchmark`, `example`, `unreviewed` |
-| `tags` | Nonempty; each from the 40-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`, `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, `lpm`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `bag-algebra`, `multimap-algebra`, `bimap-algebra`, `allen`, `map-entry`, `iterator`, `ownership`, `zero-alloc`, `footprint`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
+| `tags` | Nonempty; each from the 42-tag controlled vocabulary in the [catalog README](verification/catalog/README.md#catalog-schema-frost-verification-catalog1): area terms (`ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`, `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`, `snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, `lpm`, `filter`, `static-func`), contract topics (`freeze-thaw`, `set-algebra`, `list-algebra`, `map-algebra`, `bag-algebra`, `multimap-algebra`, `bimap-algebra`, `allen`, `map-entry`, `iterator`, `ownership`, `zero-alloc`, `footprint`), machinery (`factory`, `catalog`, `native-control`), work kind (`integration`, `benchmark`, `root-contract`), and `unreviewed` |
 | `features` | An explicit array of the package's features, or `"inherit"` to take the target record's features |
 | `cfg` | The structural enclosing and item conditions the tool discovered, or `none`; must equal the discovered value |
-| `area` | `family`, `adaptive`, `buf`, `domain`, `integer`, `interval`, `backends`, `adapters`, `concurrent`, `trie`, `mphf`, `verification`, `support` |
+| `area` | One of 14 areas: `family`, `adaptive`, `buf`, `domain`, `integer`, `interval`, `backends`, `adapters`, `concurrent`, `trie`, `mphf`, `filter`, `verification`, `support` |
 | `provenance` | An existing path (first token), `review <note>`, or `discovery:scaffold`. The path names a file under the catalog's base if one exists there, and otherwise a file relative to the repository root. A contract's `source` paths resolve the same way |
 | `contracts` | Known contract IDs; a curated case must name at least one |
 | `oracle`, `scenario` | Nonempty; a curated case names a real oracle and scenario |
@@ -588,8 +590,8 @@ specification and seed, so a name replays its input.
   [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md)
   schedules the exotic terms. Phase E5 task `T51` registered the tags `prefix`,
   `mphf`, `succinct`, and `lpm` (36 to 40 tags) and the areas `trie` and
-  `mphf` (11 to 13 areas). Phase E6 task `T61` registers the tags `filter` and
-  `static-func` and the area `filter`; the tool rejects them until then.
+  `mphf` (11 to 13 areas). Phase E6 task `T61` registered the tags `filter` and
+  `static-func` (40 to 42 tags) and the area `filter` (13 to 14 areas).
 
 ## 7. Verification tools and proof boundaries
 

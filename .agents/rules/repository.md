@@ -14,11 +14,11 @@ points below repeat the ones that must not be missed.
 - All unsafe code is in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`). Add none
   elsewhere.
-- The library packages are the eleven that `docs/maintainers/agent-rules.md`
-  lists; `frost-trie`, `frost-mphf`, `frost-integer/succinct`, and
-  `frost-interval/lpm` deliver Phase `E5` (`ADR-0020`). Create no other package
-  directory. `frost-filter` is reserved for Phase `E6` task `T61` and has no
-  directory or placeholder before it.
+- `docs/maintainers/agent-rules.md` lists the twelve library packages and
+  dev-only `frost-test-support`. Phase `E6` task `T61` activates Tier 2
+  `frost-filter` under `ADR-0020`. It uses `#![no_std]` with `alloc` and
+  `#![forbid(unsafe_code)]`. Its sole normal dependency is `frost-core`.
+  Create another package only with a design record.
 - Do not push, force-push or publish without the maintainer's explicit
   approval. Never push to `main`.
 - Add no agent or tool attribution to commits, pull requests, comments, code

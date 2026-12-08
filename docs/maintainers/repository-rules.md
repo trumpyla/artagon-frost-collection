@@ -19,15 +19,15 @@ or the preserved [implementation contracts](implementation-contracts.md).
    supported entry point. Active internal packages are Tier 0 `frost-domain`
    and `frost-buf`, Tier 1 `frost-core`, Tier 2 `frost-stored`,
    `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`,
-   `frost-trie`, and `frost-mphf`, and dev-only `frost-test-support`
-   ([decisions](../design/decisions.md),
-   [crate split plan](../design/crate-split-plan.md)). That is eleven library
-   packages with the facade.
+   `frost-trie`, `frost-mphf`, and `frost-filter`, with dev-only
+   `frost-test-support` ([decisions](../design/decisions.md),
+   [crate split plan](../design/crate-split-plan.md)). The facade brings the
+   total to twelve library packages.
    [ADR-0020](../design/adr/0020-exotic-frozen-structures-activation.md)
-   activates `frost-trie` and `frost-mphf` in Phase `E5` and reserves
-   `frost-filter` for Phase `E6` task `T61`; create no `frost-filter`
-   directory or placeholder before then. Do not create unapproved
-   packages or copy historical research layouts without a design record.
+   activates Tier 2 `frost-filter` in Phase `E6` task `T61`. It uses `#![no_std]`
+   with `alloc` and `#![forbid(unsafe_code)]`. Its sole normal dependency is
+   `frost-core`. Do not create unapproved packages or copy historical research
+   layouts without a design record.
    Check public imports through `frost` and its feature-gated `prelude`.
    The bare facade has only `frost-core` as a normal dependency.
 2. **Code.** Keep features additive and preserve the semantic contracts:

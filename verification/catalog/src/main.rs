@@ -50,7 +50,7 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 40] = [
+const TAGS: [&str; 42] = [
     "ordered",
     "hash",
     "vec",
@@ -72,6 +72,9 @@ const TAGS: [&str; 40] = [
     "mphf",
     "succinct",
     "lpm",
+    // Phase E6 filters and static functions, first used by `T61` (ADR-0020).
+    "filter",
+    "static-func",
     "freeze-thaw",
     "set-algebra",
     "list-algebra",
@@ -93,7 +96,7 @@ const TAGS: [&str; 40] = [
     "root-contract",
     "unreviewed",
 ];
-const AREAS: [&str; 13] = [
+const AREAS: [&str; 14] = [
     "family",
     "adaptive",
     "buf",
@@ -106,6 +109,7 @@ const AREAS: [&str; 13] = [
     // Phase E5 packages `frost-trie` and `frost-mphf` (ADR-0020).
     "trie",
     "mphf",
+    "filter",
     "verification",
     "support",
 ];
@@ -1742,18 +1746,14 @@ mod tests {
             assert_eq!(errors.is_empty(), accepted, "{tag}: {errors:?}");
         }
 
-        // First-use CR-META-7 Phase E5 vocabulary (ADR-0020, `T51`): tags
-        // `prefix`, `mphf`, `succinct` and `lpm`, and areas `trie` and `mphf`.
-        // The vocabulary grows by exactly these terms.
-        assert_eq!((TAGS.len(), AREAS.len()), (40, 13));
+        // First-use CR-META-7 vocabulary for `T51` and `T61` (ADR-0020).
+        assert_eq!((TAGS.len(), AREAS.len()), (42, 14));
         let e5_catalog = valid_catalog().replace(
             "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
             "\"tags\": [\"prefix\", \"mphf\", \"succinct\", \"lpm\", \"integration\"], \"features\": \"inherit\", \"area\": \"trie\"",
         );
         assert_eq!(errors_for(&fixture, &e5_catalog), Vec::<String>::new());
-        // Each term is checked alone, so one accepted term cannot hide a
-        // rejected one. Spelling variants, the package names, and the Phase E6
-        // tags `filter` and `static-func` (registered by `T61`) are rejected.
+        // Check each term independently and reject spelling variants.
         for (tag, accepted) in [
             ("prefix", true),
             ("prefixes", false),
@@ -1771,8 +1771,12 @@ mod tests {
             ("lpm-map", false),
             ("longest-prefix", false),
             ("cidr", false),
-            ("filter", false),
-            ("static-func", false),
+            ("filter", true),
+            ("filters", false),
+            ("frost-filter", false),
+            ("static-func", true),
+            ("static_func", false),
+            ("static-funcs", false),
         ] {
             let tag_catalog = valid_catalog().replace(
                 "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
@@ -1791,9 +1795,7 @@ mod tests {
                 );
             }
         }
-        // Areas `trie` and `mphf` are accepted. The tag-only terms `prefix`,
-        // `succinct`, `lpm` and `static-func` are not areas, and the Phase E6
-        // area `filter` is not registered yet.
+        // Package areas and tag-only terms are checked independently.
         for (area, accepted) in [
             ("trie", true),
             ("tries", false),
@@ -1804,7 +1806,9 @@ mod tests {
             ("prefix", false),
             ("succinct", false),
             ("lpm", false),
-            ("filter", false),
+            ("filter", true),
+            ("filters", false),
+            ("frost-filter", false),
             ("static-func", false),
         ] {
             let area_catalog = valid_catalog().replace(
