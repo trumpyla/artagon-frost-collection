@@ -79,6 +79,7 @@ remain authoritative for implemented behavior.
 | [Abstract model](design/algebra/formal-model.md) | Denotations, representation invariants, partial operations and observable refinement |
 | [Value domains](design/algebra/domains.md) | Admissibility, key equivalence, encodings, conversions and contexts |
 | [Collection models](design/algebra/collection-models.md) | Set, sequence/list, map, bag, multimap and BiMap chapters |
+| [Interval algebra](design/algebra/intervals.md) | Denotations and laws for interval sets, interval maps, regions, and the integer bridge |
 | [Frozen refinement](design/algebra/frozen.md) | Structural freezing, materialization, persistence and snapshots |
 | [Computed sets](design/algebra/execution-and-computed-sets.md) | Incomplete knowledge, streams, revisions, deltas and fixed points |
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
