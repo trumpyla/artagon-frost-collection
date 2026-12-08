@@ -32,6 +32,31 @@
     "status": "below_high_coverage_targets",
     "evidence": "verification/crate-standards-validation/after-coverage.json"
   },
+  "post_e4_observation_note": {
+    "observed_date": "2026-12-08",
+    "observed_commit": "5b307fa700751eee2826d22406581970407203cd",
+    "host_target": "aarch64-apple-darwin",
+    "toolchain_version": "1.99.1",
+    "tool_version": "cargo-llvm-cov 0.9.3",
+    "pinned_exact_ratchet_tool": "cargo-llvm-cov 0.9.1",
+    "ratchet_mode": "portable_adoption_floor_only_cross_target",
+    "exit_code": 0,
+    "llvm_tools_workaround": "Toolchain 1.99.1-aarch64-apple-darwin on this host lacks rustup component llvm-tools-preview, so bare make coverage-gate prompts interactively and exits 2 when declined. Passing LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov and LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata (LLVM 23.1.7 vs rustc LLVM 23.1.1) runs non-interactively and exits 0.",
+    "totals": {
+      "lines": { "covered": 20414, "count": 23722, "percent": 86.05513868982379 },
+      "regions": { "covered": 31890, "count": 36805, "notcovered": 4915, "percent": 86.64583616356474 },
+      "functions": { "covered": 3556, "count": 4403, "percent": 80.7631160572337 },
+      "instantiations": { "covered": 26762, "count": 38857, "percent": 68.87304732737988, "gate_status": "report_only_not_gated" }
+    },
+    "unsafe_buf_rs": {
+      "path": "crates/frost-buf/src/buf.rs",
+      "lines": { "covered": 125, "count": 130, "percent": 96.15384615384616 },
+      "regions": { "covered": 170, "count": 177, "notcovered": 7, "percent": 96.045197740113 },
+      "functions": { "covered": 24, "count": 25, "percent": 96.0 }
+    },
+    "frost_c7b_status": "in_progress",
+    "disposition": "All three gated workspace metrics exceed both the 77/70/77 portable floor and the 6ab0918 baseline, but remain below the 90/85/90 high-coverage target (frost-wou.9). Baseline file baseline-coverage.json and the cargo-llvm-cov 0.9.1 exact ratchet pin remain unchanged awaiting either a cargo-llvm-cov 0.9.1 reference-host run with llvm-tools-preview or an explicit maintainer decision updating the pinned tool version or recording a waiver."
+  },
   "enforcement_modes": {
     "portable_adoption_floor": {
       "fail_under_lines": 77,
