@@ -1,0 +1,3527 @@
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/exotic_mphf.rs": [
+      {
+        "name": "mphf.random_u64.n0.hit_0.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n0.hit_0.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.hit_0.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n0.hit_0.mphf_set; operation contains",
+        "control": "mphf.random_u64.n0.hit_0.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n0.std_hash_set; operation build",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.mphf_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n0.mphf_set; operation build",
+        "control": "mphf.random_u64.n0.std_hash_set.build",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_0.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_0.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_0.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_0.mphf_set; operation contains",
+        "control": "mphf.random_u64.n64.hit_0.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_10.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_10.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_10.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_10.mphf_set; operation contains",
+        "control": "mphf.random_u64.n64.hit_10.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_50.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_50.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_50.mphf_set; operation contains",
+        "control": "mphf.random_u64.n64.hit_50.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_90.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_90.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_90.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_90.mphf_set; operation contains",
+        "control": "mphf.random_u64.n64.hit_90.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_100.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_100.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_100.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.hit_100.mphf_set; operation contains",
+        "control": "mphf.random_u64.n64.hit_100.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.std_hash_set; operation build",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.mphf_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n64.mphf_set; operation build",
+        "control": "mphf.random_u64.n64.std_hash_set.build",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_0.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_0.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_0.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_0.mphf_set; operation contains",
+        "control": "mphf.random_u64.n1024.hit_0.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_10.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_10.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_10.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_10.mphf_set; operation contains",
+        "control": "mphf.random_u64.n1024.hit_10.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_50.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_50.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_50.mphf_set; operation contains",
+        "control": "mphf.random_u64.n1024.hit_50.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_90.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_90.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_90.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_90.mphf_set; operation contains",
+        "control": "mphf.random_u64.n1024.hit_90.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_100.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_100.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_100.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.hit_100.mphf_set; operation contains",
+        "control": "mphf.random_u64.n1024.hit_100.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.std_hash_set; operation build",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.mphf_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n1024.mphf_set; operation build",
+        "control": "mphf.random_u64.n1024.std_hash_set.build",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_0.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_0.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_0.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_0.mphf_set; operation contains",
+        "control": "mphf.random_u64.n16384.hit_0.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_10.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_10.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_10.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_10.mphf_set; operation contains",
+        "control": "mphf.random_u64.n16384.hit_10.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_50.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_50.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_50.mphf_set; operation contains",
+        "control": "mphf.random_u64.n16384.hit_50.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_90.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_90.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_90.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_90.mphf_set; operation contains",
+        "control": "mphf.random_u64.n16384.hit_90.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_100.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_100.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_100.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.hit_100.mphf_set; operation contains",
+        "control": "mphf.random_u64.n16384.hit_100.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.std_hash_set; operation build",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.mphf_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n16384.mphf_set; operation build",
+        "control": "mphf.random_u64.n16384.std_hash_set.build",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_0.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_0.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_0.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_0.mphf_set; operation contains",
+        "control": "mphf.random_u64.n262144.hit_0.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_10.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_10.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_10.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_10.mphf_set; operation contains",
+        "control": "mphf.random_u64.n262144.hit_10.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_50.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_50.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_50.mphf_set; operation contains",
+        "control": "mphf.random_u64.n262144.hit_50.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_90.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_90.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_90.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_90.mphf_set; operation contains",
+        "control": "mphf.random_u64.n262144.hit_90.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_100.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_100.std_hash_set; operation contains",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_100.mphf_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.hit_100.mphf_set; operation contains",
+        "control": "mphf.random_u64.n262144.hit_100.std_hash_set.contains",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.std_hash_set; operation build",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.mphf_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.n262144.mphf_set; operation build",
+        "control": "mphf.random_u64.n262144.std_hash_set.build",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n0.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n0.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n0.hit_0.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.zst.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n0.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n0.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n0.hit_0.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n0.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n0.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n0.hit_0.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n1024.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n1024.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.zst.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n1024.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n1024.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_0.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_0.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_50.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_50.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n1024.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n1024.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n1024.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.64b.n1024.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n1024.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n1024.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n16384.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n16384.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.zst.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n16384.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n16384.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_0.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_0.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_50.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_50.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n16384.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n16384.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n16384.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.64b.n16384.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n16384.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n16384.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n262144.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n262144.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.zst.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n262144.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.zst.n262144.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.zst.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_0.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_0.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_50.std_hash_map; operation cold_get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.cold_get",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_50.mphf_map; operation cold_get",
+        "control": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.cold_get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.4b.n262144.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_0.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_0.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_0.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n262144.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_10.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_10.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_10.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n262144.hit_10.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_50.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_50.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.mphf_map.get_batch",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_50.mphf_map; operation get_batch",
+        "control": "mphf.random_u64.64b.n262144.hit_50.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_90.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_90.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_90.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n262144.hit_90.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_100.std_hash_map; operation get",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "family mphf; dataset random_u64.64b.n262144.hit_100.mphf_map; operation get",
+        "control": "mphf.random_u64.64b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      }
+    ]
+  }
+}

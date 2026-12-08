@@ -5,16 +5,23 @@
 //! (`Layout F1a`, Phase `E5`) with `#![forbid(unsafe_code)]` and `frost-core`
 //! as its sole normal workspace dependency.
 //!
-//! # Scope and roadmap
+//! # Provided components (`T54`)
 //!
-//! - **Wave `E5.1` (`T51`):** Activates the package manifest, safety boundary,
-//!   verification catalog, and the [`Mphf`] frozen-only profile marker.
-//! - **Wave `E5.2` (`T54`):** Implements the pure-`core` two-level pilot-seed
-//!   index, deterministic bounded-retry policy, and exact verified engines
-//!   (`FrozenMphfSet`, `FrozenMphfMap`, and `MphfBimapSide`) with zero false
-//!   positives and zero-copy `keys_set()` projection.
-//! - **Phase `E6` (`T62`):** Adds keyless `FrozenStaticFunc`, strictly
-//!   separated at compile time from exact map and set traits.
+//! - [`MphfIndex`]: Pure-`core` two-level skewed pilot-seed minimal perfect
+//!   hash index mapping `n` build keys bijectively onto `0..n` with compact
+//!   pilot + overflow + excess-slot remap storage (`<= 3.8 bits/key` at
+//!   `n = 100_000` and `<= 4.5 bits/key` at `n = 1_000`). Factored for direct
+//!   reuse by Phase `E6` (`T62`) keyless `FrozenStaticFunc<K, V>`.
+//! - [`MphfPolicy`] and [`MphfError`]: Deterministic seeded construction with
+//!   bounded retries and exact duplicate-key / retry-exhaustion reporting.
+//! - [`FrozenMphfSet<K>`] and [`FrozenMphfMap<K, V>`]: Exact stored-key
+//!   verified frozen collections (`0` false positives), O(1) zero-copy
+//!   [`FrozenMphfMap::keys_set`], borrowed `K: Borrow<Q>` lookups, and
+//!   non-`Clone` [`frost_core::Rejected`] input recovery with zero drops.
+//! - [`MphfBimapSide<K>`] and [`MphfPlan`]: Cross-crate composable bimap side
+//!   implementing the `frost_core::bimap` reference-value side protocol.
+//! - [`Mphf`]: Frozen-only Option A profile marker (`SetProfile`, GAT
+//!   `MapProfile`, `BimapSideProfile`; `Mutable*Profile` fails `E0277`).
 //!
 //! This package is internal. Depend on `frost-collections` (imported as
 //! `frost`) rather than on `frost-mphf` directly.
@@ -22,23 +29,20 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[expect(
-    unused_extern_crates,
-    reason = "fixed alloc tier declared per ADR-0020 ahead of T54 implementation"
-)]
 extern crate alloc;
 
-/// Frozen-only Option A profile marker for runtime-constructed minimal perfect
-/// hash collections.
-///
-/// The `Mphf` profile selects exact stored-key verified minimal perfect hash
-/// engines (`FrozenMphfSet`, `FrozenMphfMap`, and `MphfBimapSide` in `T54`)
-/// and intentionally omits `Mutable*Profile` implementations so mutable aliases
-/// fail to compile with `E0277`.
-///
-/// ```
-/// let marker = frost_mphf::Mphf;
-/// assert_eq!(marker, frost_mphf::Mphf::default());
-/// ```
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub struct Mphf;
+mod bimap;
+mod hash;
+mod index;
+mod map;
+mod policy;
+mod profile;
+mod set;
+mod table;
+
+pub use bimap::{MphfBimapSide, MphfPlan};
+pub use index::MphfIndex;
+pub use map::FrozenMphfMap;
+pub use policy::{DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, MphfError, MphfPolicy};
+pub use profile::Mphf;
+pub use set::FrozenMphfSet;

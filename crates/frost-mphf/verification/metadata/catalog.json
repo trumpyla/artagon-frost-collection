@@ -1,11 +1,36 @@
 {
   "schema": "frost-verification-catalog/1",
   "isolated": [],
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-MPHF-EXACT",
+      "title": "Runtime-constructed minimal perfect hash index, exact stored-key set/map, and bimap side preserve bijection, zero false positives, normative space bounds, non-Clone rejection recovery, and zero-copy keys_set projection",
+      "source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
+      "obligations": [
+        "MphfIndex",
+        "MphfPolicy",
+        "MphfError",
+        "FrozenMphfSet",
+        "FrozenMphfMap",
+        "MphfBimapSide",
+        "Mphf"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "src/lib.rs",
       "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/mphf_conformance.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/exotic_mphf.rs",
+      "kind": "bench",
       "features": []
     }
   ],
@@ -30,6 +55,302 @@
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-001",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:mphf_exact_small_and_boundary_sizes",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/index.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "std::collections::HashSet and HashMap differential parity plus exact 0..n slot bijection check",
+      "scenario": "Verify MphfIndex bijection, FrozenMphfSet, FrozenMphfMap, and zero-copy keys_set across N in {0, 1, 2, 3, 5, 16, 63, 64, 65, 255, 512} with zero false positives",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-002",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:mphf_normative_1k_space_and_zero_false_positives",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "HashSet/HashMap exact parity on random_u64_1k (10,000 absent queries) and normative <= 4.5 bits/key index bound",
+      "scenario": "Verify random_u64_1k exact membership/lookup with 0 false positives and index_bits_per_key <= 4.5",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-003",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:mphf_normative_100k_space_and_zero_false_positives",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "HashSet/HashMap exact parity on random_u64_100k (100,000 absent queries) and normative <= 3.8 bits/key index bound",
+      "scenario": "Verify random_u64_100k exact membership/lookup with 0 false positives and index_bits_per_key <= 3.8",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-004",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:non_clone_duplicate_key_rejection_recovers_input_with_zero_drops",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/table.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact DuplicateKey(first, second) witness and DropTracker counts verifying 0 drops and intact input order",
+      "scenario": "Reject duplicate keys in FrozenMphfSet and FrozenMphfMap over non-Clone DropTracked items and recover original Vec intact with zero drops",
+      "seed": "none",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-005",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:non_clone_retry_exhaustion_recovers_input_with_zero_drops",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/index.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact RetryExhausted(attempts) error and DropTracker counts verifying 0 drops and intact non-Clone input recovery",
+      "scenario": "Force deterministic seed retry exhaustion with constant-Hash distinct non-Clone keys and verify Rejected recovers all inputs with zero drops",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-006",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:borrowed_str_and_bytes_lookups_dyn_traits_and_batch_preflight",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/set.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact borrowed str/[u8] dyn trait lookup results and untouched sentinel slices on pre-write batch length mismatch panic",
+      "scenario": "Verify dyn SetContains/SetGet/ValueRef/LookupRef/BatchContains/BatchValueRef over unsized str and &[u8] plus pre-write mismatch panics on empty and non-empty collections",
+      "seed": "none",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-007",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:gat_map_values_try_freeze_and_logical_equality_across_seeds",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/profile.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "TypeId GAT projection check, logical equality across distinct seeds/input orders, and Shared pointer equality after map_values",
+      "scenario": "Verify MapProfile GAT projection, TryFreezeWith<MphfPolicy>, seed-independent PartialEq, and zero-copy map_values key sharing",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-008",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:snapshot_value_and_cross_crate_bimap_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "bimap-algebra",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Exact bidirectional lookup, inverse, set views, and cross-crate Ordered x Mphf and Mphf x Hashed parity plus SnapshotValue/SnapshotBimapSide bounds",
+      "scenario": "Verify MphfBimapSide with BimapEngine across Mphf x Mphf, Ordered x Mphf, and Mphf x Hashed pairs, inverse, equality, and snapshot admission",
+      "seed": "none",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-009",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:bimap_union_and_non_clone_conflict_recovery",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "bimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/bimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Left-representative retention on compatible union and DropTracker zero-drop recovery on LeftConflict and BothConflict rejections",
+      "scenario": "Verify MphfBimapSide compatible union retains left representatives and conflicting build/union returns non-Clone pairs intact with zero drops",
+      "seed": "none",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-010",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:empty_bimap_and_profile_marker_defaults",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "profile",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/profile.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Empty bimap lookups return None and Mphf profile marker satisfies Default equality",
+      "scenario": "Verify empty Mphf x Mphf BimapEngine construction/lookups and Mphf marker Default implementation",
+      "seed": "none",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-011",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:proptest_mphf_matches_hash_map_and_set",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/index.rs",
+      "kind": "property",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "std::collections::HashMap exact membership and lookup parity over arbitrary generated u64 key sets and probes",
+      "scenario": "Property-test FrozenMphfMap and projected FrozenMphfSet against HashMap across arbitrary deduplicated u64 inputs and probes",
+      "seed": "proptest",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "B-EXOTIC_MPHF-001",
+      "file": "benches/exotic_mphf.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "mphf"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "benches/exotic_mphf.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact std::collections::HashSet and HashMap hit/checksum digests verified outside timed regions plus N=0 positive hit-rate rejection",
+      "scenario": "Benchmark FrozenMphfSet and FrozenMphfMap against native HashSet/HashMap across N in {0, 64, 1024, 16384, 262144}, hit rates 0%..100%, payloads zst/4b/64b, get_batch, build, and gated cold_get",
+      "seed": "fixed",
+      "target": "benches/exotic_mphf.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std_hash_map"
     }
   ]
 }
