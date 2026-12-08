@@ -13,15 +13,17 @@ The catalog tracks 61 registered laws ([catalog.json](catalog.json)): 31
 original formal-model obligations in the table below, 21 Phase `E2`
 source-backed obligations (`BATCH-PARITY`, `ORD-RANGE-PARITY`,
 `BAG-WIDTH-OVERFLOW`, `REJECT-OWNERSHIP`, `PROF-ADDITIVE`, and the 16 interval
-laws in [intervals.md](intervals.md)), and 9 Phase `E3` Wave `E3.1`
-source-backed obligations (3 Allen laws in [intervals.md](intervals.md) and 6
-overlapping interval-tree laws in [interval-trees.md](interval-trees.md)). A
-proof argument here is ordinary mathematical reasoning, not a machine-checked
-theorem. The finite models enumerate their recorded domains and reproduce
-counterexamples. Seven of the 58 Rust finite-model cases exercise real Frost
-types, while 51 test pure reference models. These checks perform no unsafe-code
-analysis and establish no performance advantage. A large assertion count is not
-a coverage percentage.
+laws in [intervals.md](intervals.md)), and 9 Phase `E3` source-backed
+obligations (3 Allen laws in [intervals.md](intervals.md) and 6 overlapping
+interval-tree laws in [interval-trees.md](interval-trees.md)). A proof argument
+here is ordinary mathematical reasoning, not a machine-checked theorem. The
+finite models (`T-FORMAL_MODELS-001`..`070`) enumerate their recorded domains
+and reproduce counterexamples. Twelve of the 70 Rust finite-model cases
+exercise real Frost types (`BimapEngine`, `Retain`, `ExactLen`, and standard
+set/map/sequence wrappers), while 58 test pure reference models. `BAGREL-COMP`
+remains deferred for production engines (math-only in the finite models). These
+checks perform no unsafe-code analysis and establish no performance advantage.
+A large assertion count is not a coverage percentage.
 
 | ID | Contract | Argument / obligation | Evidence and limit |
 | --- | --- | --- | --- |
@@ -44,7 +46,7 @@ a coverage percentage.
 | `SEQ-EFFECT` | [Execution effects](sequences.md) | Pure equations do not establish callback/error/drop equivalence | design obligation; future Rust effect/drop tests required |
 | `MM-SUPPORT` | [Empty-fiber normalization](multimaps.md) | Canonical proposed multimap absent iff fiber empty; native maps may differ | definition and present-empty counterexample |
 | `REL-COMP` | [Boolean relation composition](multimaps.md) | Existential witnesses; associative and union-distributive | witness proof argument and finite Boolean matrices |
-| `BAGREL-COMP` | [Weighted composition](multimaps.md) | Sum of products counts derivations; cycle convergence is a separate question in [computed sets](execution-and-computed-sets.md) | finite double-sum argument; 2×2 matrices with weights 0..2, cross-checked against Boolean composition |
+| `BAGREL-COMP` | [Weighted composition](multimaps.md) | Sum of products counts derivations; cycle convergence is a separate question in [computed sets](execution-and-computed-sets.md) | finite double-sum argument; 2×2 matrices with weights 0..2, cross-checked against Boolean composition; deferred for production engines (math-only) |
 | `BIMAP-CLOSED` | [Partial-bijection closure](bimaps.md) | Subsets/inverse/composition preserve both uniqueness projections | proof argument and all small partial bijections |
 | `BIMAP-IDENTITY` | [Local inverse identities](bimaps.md) | Identities on domain/range; global finite identity requires finite universe | proof argument and finite model |
 | `BIMAP-PARTIAL` | [Checked operations](bimaps.md) | Union partial definedness associates; checked XOR does not | subset proof argument; enumeration against validity of the three-way union; explicit conflict counterexample |
@@ -110,18 +112,38 @@ not cause memory unsafety, regardless of the mathematical assumption.
 ## Current executable evidence
 
 The finite models are the Rust test target
-[`crates/frost-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs): 58 cases, one
-module per chapter, a second for the computed-sets chapter, and one for
-operation sequences, run by `make check` and
-recorded in the verification catalog under `C-ALGEBRA-FORMAL-MODELS`. Finite
-domains come from `exhaust` and `itertools`; sampled domains and operation
-sequences from `proptest` and `proptest-state-machine`. Each law checker also
-runs on deliberately wrong definitions, which must fail. Seven cases
-(`T-FORMAL_MODELS-023`, `-024`, `-028`, `-038`, `-041`, `-044`, and `-045`, in
-`frozen.rs`, `maps.rs`, `sets.rs`, and `stateful.rs`) run real Frost types on
-the same inputs; the remaining 51 cases test pure reference models. A passing
-case covers only its stated finite domain; it is not a proof, a coverage
-measure, or a mutation score for Frost.
+[`crates/frost-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs):
+70 curated cases (`T-FORMAL_MODELS-001`..`070`), covering every chapter
+including intervals, overlapping interval trees, computed sets, and operation
+sequences, run by `make check` and recorded in the verification catalog under
+`C-ALGEBRA-FORMAL-MODELS`. Finite domains come from `exhaust` and `itertools`;
+sampled domains and operation sequences from `proptest` and
+`proptest-state-machine`. Each law checker also runs on deliberately wrong
+definitions, which must fail. Twelve cases (`T-FORMAL_MODELS-023`, `-024`,
+`-028`, `-038`, `-041`, `-044`, `-045`, `-060`, `-061`, `-062`, `-069`, and
+`-070`) exercise real Frost core types (`BimapEngine`, `Retain`, `ExactLen`,
+and core set/map/sequence wrappers) on the same inputs; the remaining 58 cases
+test pure reference models. A passing case covers only its stated finite domain;
+it is not a proof, a coverage measure, or a mutation score for Frost.
+
+Twelve Phase `E4` (`T44`) cases (`T-FORMAL_MODELS-059`..`070`) consolidate
+finite-model and wrong-definition coverage across the `E0`–`E3` families (with
+`BAGREL-COMP` kept deferred for production engines, math-only):
+
+| Case | Laws verified |
+| --- | --- |
+| `T-FORMAL_MODELS-059` | `BAG-SUPPORT`, `BAG-WIDTH-OVERFLOW` |
+| `T-FORMAL_MODELS-060` | `BIMAP-CLOSED`, `BIMAP-PARTIAL`, `BIMAP-COMPAT` |
+| `T-FORMAL_MODELS-061` | `BIMAP-PARTIAL`, `BIMAP-COMPAT` |
+| `T-FORMAL_MODELS-062` | `REJECT-OWNERSHIP` |
+| `T-FORMAL_MODELS-063` | `ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH` |
+| `T-FORMAL_MODELS-064` | `ITREE-BAG`, `ITREE-ID-PHASE` |
+| `T-FORMAL_MODELS-065` | `IV-CANON`, `ISET-MINIMAL`, `ISET-BOOLEAN` |
+| `T-FORMAL_MODELS-066` | `ALLEN-PARTITION`, `ALLEN-CONVERSE` |
+| `T-FORMAL_MODELS-067` | `MAP-LIFT` |
+| `T-FORMAL_MODELS-068` | `MM-SUPPORT`, `REL-COMP` |
+| `T-FORMAL_MODELS-069` | `SEQ-MONOID`, `FROZEN-DENOTE`, `FROZEN-STABLE` |
+| `T-FORMAL_MODELS-070` | `SET-BOOLEAN`, `FROZEN-DENOTE` |
 
 Twelve of those cases check the four laws added with the prior-art survey
 (`BAG-MONUS`, `BIMAP-COMPAT`, `CLOSURE-STABLE`, `CTX-KEY`) and the per-key

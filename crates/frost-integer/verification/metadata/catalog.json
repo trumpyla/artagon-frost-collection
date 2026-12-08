@@ -4194,7 +4194,7 @@
       "id": "T-POLICY_MUTANTS-001",
       "file": "tests/policy_mutants.rs",
       "selector": "test:auto_and_default_dense_budget_is_eight_mib",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"
@@ -4217,7 +4217,7 @@
       "id": "T-POLICY_MUTANTS-002",
       "file": "tests/policy_mutants.rs",
       "selector": "test:int_set_error_display_identifies_each_variant_and_fields",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"
@@ -4240,7 +4240,7 @@
       "id": "T-POLICY_MUTANTS-003",
       "file": "tests/policy_mutants.rs",
       "selector": "test:roaring_partition_caps_are_reported_and_enforced",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "integration"

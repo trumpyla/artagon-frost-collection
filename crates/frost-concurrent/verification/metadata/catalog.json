@@ -579,190 +579,226 @@
       "id": "T-CONCURRENT-023",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::guards_keep_a_drop_counted_version_alive_after_store_drop",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot::guards keep a drop counted version alive after store drop",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Per-version Drop counter across SnapshotStore drop and final SnapshotGuard release",
+      "scenario": "Hold a SnapshotGuard past store drop and confirm the guarded version releases exactly once when the guard drops",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-024",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::never_published_equal_value_allocation_is_rejected_with_zero_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot::never published equal value allocation is rejected with zero drops",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Allocation identity CAS rejection returning (input, observed) with zero premature drops",
+      "scenario": "Pass an equal value in a distinct Arc to publish_if_current and confirm pointer-identity rejection returns input intact",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-025",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::racing_conditional_publications_from_one_version_have_one_winner",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot::racing conditional publications from one version have one winner",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exactly one writer commits from the shared expected version while losers recover their input and observed handle",
+      "scenario": "Race conditional publish_if_current writers across threads from one loaded snapshot and verify single-winner linearization",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-026",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::reader_guard_outlives_the_last_store_owner_on_another_thread",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot::reader guard outlives the last store owner on another thread",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Cross-thread guard lifetime and exact single-drop count after store drop",
+      "scenario": "Acquire a SnapshotGuard on a reader thread while another thread publishes and drops the final SnapshotStore handle",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-027",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::update_retry_drops_its_rejected_candidate_once_and_publishes_the_next",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot::update retry drops its rejected candidate once and publishes the next",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exact per-candidate drop count and displaced version identity across a forced update retry",
+      "scenario": "Publish concurrently during SnapshotStore::update, verify the stale candidate drops once, and confirm the retried value commits",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-109",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::equal_value_in_a_distinct_allocation_is_rejected_in_every_schedule",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::equal value in a distinct allocation is rejected in every schedule",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive thread schedules (preemption bound 3) against production publication::publish_if_current",
+      "scenario": "Verify an equal value in a distinct Arc never matches the current version under concurrent publish in any Loom interleaving",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-110",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::racing_conditional_publications_have_one_winner_and_return_the_losing_input",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::racing conditional publications have one winner and return the losing input",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive thread schedules (preemption bound 3) with exact drop counters and single-winner assertion",
+      "scenario": "Verify two racing publish_if_current writers yield exactly one winner and return the loser's value intact in every interleaving",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-111",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::reader_version_survives_store_drop_and_is_released_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::reader version survives store drop and is released once",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive schedules (preemption bound 2) confirming both old and new versions are reachable and each drops once",
+      "scenario": "Verify a reader guard outlives concurrent publish and store drop with exact single-release accounting",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-112",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::update_retries_under_contention_and_returns_the_version_it_displaced",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::update retries under contention and returns the version it displaced",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive schedules (preemption bound 3) exercising both commit orders, forced retry, and per-candidate drop counts",
+      "scenario": "Verify production publication::update retries on concurrent publish, drops stale candidates once, and returns the displaced version",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     }
   ],
   "isolated": [

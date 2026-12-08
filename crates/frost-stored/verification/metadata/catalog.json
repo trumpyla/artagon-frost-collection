@@ -3943,9 +3943,8 @@
       "id": "T-BIMAP_CONFORMANCE-001",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:hash_sides::configured_hashers_support_collisions_removal_and_heterogeneous_equality",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "hash",
@@ -3953,7 +3952,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "regression",
       "contracts": [
         "C-STORED-BIMAP"
@@ -3969,9 +3968,8 @@
       "id": "T-BIMAP_CONFORMANCE-002",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:hash_sides::hashed_hashed_conformance",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "hash",
@@ -3980,7 +3978,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -3996,9 +3994,8 @@
       "id": "T-BIMAP_CONFORMANCE-003",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:hash_sides::hashed_ordered_conformance",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "hash",
@@ -4007,7 +4004,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -4023,9 +4020,8 @@
       "id": "T-BIMAP_CONFORMANCE-004",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:hash_sides::ordered_hashed_conformance",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "hash",
@@ -4034,7 +4030,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -4050,9 +4046,8 @@
       "id": "T-BIMAP_CONFORMANCE-005",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:mutable_ordered_rejects_before_writing_and_repairs_both_indexes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "ordered",
@@ -4060,7 +4055,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -4076,16 +4071,15 @@
       "id": "T-BIMAP_CONFORMANCE-006",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:ordered_lookup_has_a_logarithmic_comparison_bound",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "ordered"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "regression",
       "contracts": [
         "C-STORED-BIMAP"
@@ -4101,9 +4095,8 @@
       "id": "T-BIMAP_CONFORMANCE-007",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:ordered_ordered_conformance",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "ownership",
@@ -4111,7 +4104,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -4127,9 +4120,8 @@
       "id": "T-BIMAP_CONFORMANCE-008",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:ordered_projection_and_hash_are_independent_of_pair_ids",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "ordered",
@@ -4137,7 +4129,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -5308,9 +5300,8 @@
       "id": "T-BIMAP_CONFORMANCE-009",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:frozen_bimap_alias_names_the_engine_over_profile_sides",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "profile",
@@ -5318,7 +5309,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -5328,15 +5319,14 @@
       "seed": "none",
       "target": "tests/bimap_conformance.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BIMAP_CONFORMANCE-010",
       "file": "tests/bimap_conformance.rs",
       "selector": "test:hash_sides::hashed_profile_alias_names_the_hashed_side",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "bimap-algebra",
         "profile",
@@ -5344,7 +5334,7 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
+      "provenance": "docs/design/algebra/bimaps.md",
       "kind": "contract",
       "contracts": [
         "C-STORED-BIMAP"
@@ -5354,7 +5344,7 @@
       "seed": "none",
       "target": "tests/bimap_conformance.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BAG_OPS-023",
