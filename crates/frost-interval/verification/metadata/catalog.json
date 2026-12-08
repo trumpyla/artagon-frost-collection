@@ -34,7 +34,7 @@
     {
       "id": "C-INTERVAL-REGION-ALGEBRA",
       "title": "Cyclic and product regions obey set laws, preserve rejected inputs, and return canonical universe witnesses",
-      "source": "openspec/changes/unify-profiles-domains-intervals/specs/interval-collections/spec.md; crates/frost-interval/src/region.rs",
+      "source": "docs/design/algebra/intervals.md; crates/frost-interval/src/region.rs",
       "obligations": [
         "CyclicSet",
         "CyclicSet::arcs",

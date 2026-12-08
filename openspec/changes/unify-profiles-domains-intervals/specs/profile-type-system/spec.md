@@ -36,12 +36,12 @@ Frozen-only profiles (`Encoded`) MUST reject `MutableSet`, `MutableMap`, `Mutabl
 - THEN compilation succeeds without extra profile bounds
 
 ### Requirement: Facade-enforced profile seals and hidden private paths
-A downstream crate depending solely on `frost-collections` MUST fail with `E0277` when forging any profile or mutable-profile impl for upstream markers (`Encoded`, `Intervals`, `Hashed<LocalS>`), and MUST fail with `E0433` or `E0603` when accessing `frost::__private`, any subcrate `__private`, or internal `sealed` modules. Internal direct `frost-core` dependencies follow the documented `CR-BOUND-2` workspace convention.
+A downstream crate depending solely on `frost-collections` MUST fail with `E0277` when forging any bounded profile or mutable-profile impl for upstream markers (`Encoded`, `Intervals`) and with `E0119` when forging an unbounded profile impl (`Stored`, `Hashed<LocalS>`), and MUST fail with `E0433` or `E0603` when accessing `frost::__private`, any subcrate `__private`, or internal `sealed` modules. Internal direct `frost-core` dependencies follow the documented `CR-BOUND-2` workspace convention.
 
 #### Scenario: Facade-only consumer cannot forge upstream profile markers or reach private seals
-- GIVEN a downstream crate depending only on `frost-collections` attempting `impl SetProfile<Local> for Encoded`, `impl MutableSetProfile<LocalIntKey> for Encoded`, `impl SetProfile<Local> for Hashed<LocalS>`, paths `frost::__private` / `frost::profile::__private`, and `frost::family::BimapSideBuild`
+- GIVEN a downstream crate depending only on `frost-collections` attempting `impl SetProfile<Local> for Encoded`, `impl MutableSetProfile<LocalIntKey> for Encoded`, `impl SetProfile<Local> for Intervals`, `impl SetProfile<Local> for Hashed<LocalS>`, paths `frost::__private` / `frost::profile::__private`, and `frost::family::BimapSideBuild`
 - WHEN compiled alongside a positive sibling symbol through the same features
-- THEN every forgery fails with `E0277`, `__private` paths fail with `E0433`, and `frost::family::BimapSideBuild` fails with `E0603`
+- THEN `Encoded` and `Intervals` forgeries fail with `E0277`, `Hashed<LocalS>` forgery fails with `E0119`, `__private` paths fail with `E0433`, and `frost::family::BimapSideBuild` fails with `E0603`
 
 ### Requirement: Zero-allocation unsized batch queries with pre-write length checks
 `BatchContains<Q: ?Sized>`, `BatchValueRef<Q: ?Sized>`, and `BatchMultimapSliceRef<Q: ?Sized>` SHALL support unsized trait objects and contiguous sized slices with exact per-slot scalar parity and zero heap allocation. Every batch method MUST panic before querying or mutating output when `queries.len() != out.len()`, including on empty collections, leaving every output sentinel unchanged.

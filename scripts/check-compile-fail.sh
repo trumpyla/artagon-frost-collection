@@ -794,7 +794,8 @@ verify_unexpected_cfgs_gate() {
 
 emit_profile_dep_info() {
   local manifest=$1 target_name=$2 profile=$3 cargo_profile=$4 expected_probes=$5 dep_file=$6
-  local log_file="$temporary/dep_info_${target_name}_${profile}_${cargo_profile}.log"
+  local safe_profile=${profile//,/_}
+  local log_file="$temporary/dep_info_${target_name}_${safe_profile}_${cargo_profile}.log"
   local status=0
   local -a cmd=("$CARGO_BIN" rustc --manifest-path "$manifest")
 
@@ -806,7 +807,9 @@ emit_profile_dep_info() {
     default) ;;
     no-default) cmd+=(--no-default-features) ;;
     all) cmd+=(--all-features) ;;
-    alloc | int-set | interval) cmd+=(--no-default-features --features "$profile") ;;
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
+      cmd+=(--no-default-features --features "$profile")
+      ;;
     *)
       printf 'error: unknown feature profile %s\n' "$profile" >&2
       return 2
@@ -831,7 +834,8 @@ emit_profile_dep_info() {
 
 run_positive_sibling() {
   local manifest=$1 target_name=$2 profile=$3 expected_probes=$4
-  local log_file="$temporary/positive_${target_name}_${profile}.log"
+  local safe_profile=${profile//,/_}
+  local log_file="$temporary/positive_${target_name}_${safe_profile}.log"
   local status=0
 
   case "$profile" in
@@ -859,7 +863,7 @@ run_positive_sibling() {
         status=$?
       fi
       ;;
-    alloc | int-set | interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked >"$log_file" 2>&1; then
         status=0
@@ -887,10 +891,11 @@ run_negative_probe() {
   local manifest=$1 source_file=$2 target_name=$3 rel_file=$4
   local profile=$5 probe=$6 code=$7 needle=$8 expect_mode=$9
   local forbid_text=${10:-} expected_probes=${11:-}
-  local out_file="$temporary/${target_name}_${probe}_${profile}.json"
-  local err_file="$temporary/${target_name}_${probe}_${profile}.stderr"
-  local test_out_file="$temporary/${target_name}_${probe}_${profile}_test.json"
-  local test_err_file="$temporary/${target_name}_${probe}_${profile}_test.stderr"
+  local safe_profile=${profile//,/_}
+  local out_file="$temporary/${target_name}_${probe}_${safe_profile}.json"
+  local err_file="$temporary/${target_name}_${probe}_${safe_profile}.stderr"
+  local test_out_file="$temporary/${target_name}_${probe}_${safe_profile}_test.json"
+  local test_err_file="$temporary/${target_name}_${probe}_${safe_profile}_test.stderr"
   local cfg_arg="frost_compile_fail_probe=\"$probe\""
   local status=0 rc=0
 
@@ -922,7 +927,7 @@ run_negative_probe() {
         status=$?
       fi
       ;;
-    alloc | int-set | interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --cfg "$cfg_arg" >"$out_file" 2>"$err_file"; then
@@ -964,7 +969,7 @@ run_negative_probe() {
         --manifest-path "$manifest" --profile test --lib --all-features --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
       ;;
-    alloc | int-set | interval)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval)
       FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --profile test --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
@@ -1110,6 +1115,7 @@ schedule_probe "$profile_target" all e0603_borrowed_bimap_side E0603 "BorrowedBi
 schedule_probe "$profile_target" all e0277_hashed_frozen_list E0277 "Inline" accept
 schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profiles do not provide bags" accept
 schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
+schedule_probe "$profile_target" all e0277_intervals_set_multimap E0277 "FrozenIntervalTree" accept
 schedule_probe "$profile_target" all e0277_intervals_bimap E0277 "interval profiles do not provide bimap sides" accept
 schedule_probe "$profile_target" all e0117_orphan_foreign_profile E0117 "only traits defined in the current crate" accept
 schedule_probe "$profile_target" all e0210_orphan_uncovered_param E0210 "must be covered by another type" accept
@@ -1188,6 +1194,12 @@ run_positive_sibling "$domain_manifest" "$domain_target" no-default "$domain_exp
 run_positive_sibling "$domain_manifest" "$domain_target" all "$domain_expected_probes"
 run_positive_sibling "$int_manifest" "$int_target" default "$int_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" alloc "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" std "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc,jiff-0_2 "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc,time-0_3 "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc,serde-1 "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc,int-set "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc,interval "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" int-set "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" interval "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" all "$profile_expected_probes"

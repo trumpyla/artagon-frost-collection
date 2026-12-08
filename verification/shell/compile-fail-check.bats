@@ -863,6 +863,8 @@ manifest=''
 cfg_val=''
 dep_out=''
 feat_val=''
+all_feats=0
+no_def_feats=0
 is_test_profile=0
 while (($# > 0)); do
   case "$1" in
@@ -873,6 +875,14 @@ while (($# > 0)); do
     --features)
       feat_val=$2
       shift 2
+      ;;
+    --all-features)
+      all_feats=1
+      shift
+      ;;
+    --no-default-features)
+      no_def_feats=1
+      shift
       ;;
     --profile)
       if [[ $2 == test ]]; then
@@ -954,6 +964,17 @@ if [[ -z ${FROST_COMPILE_FAIL_EXPECTED_PROBES:-} ]]; then
 fi
 
 if [[ $subcmd == test ]]; then
+  if [[ -n ${STUB_TEST_LOG:-} ]]; then
+    if ((all_feats == 1)); then
+      printf '%s:all\n' "$target" >>"$STUB_TEST_LOG"
+    elif [[ -n $feat_val ]]; then
+      printf '%s:%s\n' "$target" "$feat_val" >>"$STUB_TEST_LOG"
+    elif ((no_def_feats == 1)); then
+      printf '%s:no-default\n' "$target" >>"$STUB_TEST_LOG"
+    else
+      printf '%s:default\n' "$target" >>"$STUB_TEST_LOG"
+    fi
+  fi
   if [[ -n ${STUB_TEST_EXIT:-} && ${STUB_TEST_EXIT:-0} -ne 0 ]]; then
     printf 'simulated positive test failure\n' >&2
     exit "$STUB_TEST_EXIT"
@@ -1061,10 +1082,17 @@ STUB
 
   repo_root="$BATS_TEST_DIRNAME/../.."
 
-  # 1. Clean baseline exercises all 93 runs / 66 probes / 7 positive / 1 decoy / 3 gates / 3 inventory / 2 dep-graph checks.
-  run_capture env CARGO="$stub_cargo" "$frost_bash" "$frost_script" "$repo_root"
+  # 1. Clean baseline exercises all 94 runs / 67 probes / 13 positive / 1 decoy / 3 gates / 3 inventory / 2 dep-graph checks.
+  test_log="$BATS_TEST_TMPDIR/prod_test_profiles.log"
+  : >"$test_log"
+  run_capture env CARGO="$stub_cargo" STUB_TEST_LOG="$test_log" "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
-  [[ "$(<"$stdout_file")" == *'Verified 93 structured compile-fail probe runs across 66 probes (7 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 2 isolated dep-graph checks).'* ]]
+  [[ "$(<"$stdout_file")" == *'Verified 94 structured compile-fail probe runs across 67 probes (13 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 2 isolated dep-graph checks).'* ]]
+  test_log_text=$(<"$test_log")
+  for expected_profile in \
+    alloc std alloc,jiff-0_2 alloc,time-0_3 alloc,serde-1 alloc,int-set alloc,interval int-set interval all; do
+    [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_profile_downstream:${expected_profile}"$'\n'* ]]
+  done
 
   # 1b. Isolated dep-graph checks fail closed on leaked frost-stored/frost-buf or missing engine crate.
   run_capture env CARGO="$stub_cargo" STUB_TREE_LEAK_PKG=frost-stored STUB_TREE_LEAK_FEAT=int-set \

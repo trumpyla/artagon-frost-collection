@@ -15,6 +15,9 @@ alloc = ["frost/alloc"]
 std = ["alloc", "frost/std"]
 int-set = ["frost/int-set"]
 interval = ["frost/interval"]
+jiff-0_2 = ["frost/jiff-0_2"]
+time-0_3 = ["frost/time-0_3"]
+serde-1 = ["frost/serde-1"]
 
 [dependencies]
 frost = { package = "frost-collections", path = "../..", default-features = false }
