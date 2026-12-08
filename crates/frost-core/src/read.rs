@@ -397,6 +397,94 @@ pub fn check_batch_len(method: &'static str, queries: usize, out: usize) {
     );
 }
 
+/// Approximate membership of the distinct keys used to build a filter.
+///
+/// Every build key must return `true`. An empty filter always returns `false`.
+/// A positive result for any other key is a false positive.
+///
+/// # Security
+///
+/// [`false_positive_bound`](Self::false_positive_bound) is a model-based
+/// theoretical upper bound for distinct, uniformly distributed 64-bit digests
+/// independent of the filter seed. Colliding digests share a result. For
+/// adversarial inputs, use a secret per-deployment seed. Never use an
+/// approximate filter as the sole basis for authorization. Verify positive
+/// results against the exact store, for example through a verified
+/// `Prefiltered<F, C>`.
+pub trait MayContain<Q: ?Sized> {
+    /// Returns whether `query` could be a build key.
+    fn may_contain(&self, query: &Q) -> bool;
+
+    /// Writes the scalar result for each borrowed query in input order.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a result.
+    #[track_caller]
+    fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("may_contain_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.may_contain(query);
+        }
+    }
+
+    /// Writes the scalar result for each query in a contiguous slice in input order.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a result.
+    #[track_caller]
+    fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        check_batch_len("may_contain_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.may_contain(query);
+        }
+    }
+
+    /// Upper bound on the false-positive probability under the trait's digest model.
+    fn false_positive_bound(&self) -> f64;
+
+    /// Number of distinct build keys, counted before deduplicating their digests.
+    fn exact_len(&self) -> usize;
+}
+
+/// Evaluates a keyless static function. Each build key yields its associated
+/// value. Other queries on a nonempty function yield an unspecified stored
+/// value. Callers needing a membership decision must verify the key separately.
+pub trait StaticFunction<Q: ?Sized> {
+    /// Value borrowed from the function.
+    type Value: ?Sized;
+
+    /// Evaluates a query, returning its exact value when it is a build key.
+    ///
+    /// # Panics
+    /// If and only if the function is empty.
+    #[track_caller]
+    fn eval_unchecked_member(&self, query: &Q) -> &Self::Value {
+        self.eval_if_nonempty(query)
+            .expect("cannot evaluate an empty static function")
+    }
+
+    /// Returns `None` exactly when the function is empty. Otherwise returns
+    /// a stored value for every query, including keys outside the build set.
+    fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value>;
+
+    /// Writes [`eval_unchecked_member`](Self::eval_unchecked_member) results
+    /// in query order. Two empty slices require no evaluations.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a
+    /// result. An empty function also panics when given a nonempty batch.
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        check_batch_len("eval_unchecked_member_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.eval_unchecked_member(query);
+        }
+    }
+}
+
 /// Membership for many queries at once, in caller order.
 ///
 /// Slot `i` of `out` receives `self.contains(queries[i])`. The provided
@@ -520,6 +608,51 @@ pub trait BatchMultimapSliceRef<Q: ?Sized>: MultimapSliceRef<Q> {
         for (slot, query) in out.iter_mut().zip(queries) {
             *slot = self.get_values(query);
         }
+    }
+}
+
+impl<B: MayContain<Q>, Q: ?Sized> MayContain<Q> for crate::Frozen<B> {
+    fn may_contain(&self, query: &Q) -> bool {
+        self.backend().may_contain(query)
+    }
+
+    #[track_caller]
+    fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        self.backend().may_contain_ref_batch(queries, out);
+    }
+
+    #[track_caller]
+    fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        self.backend().may_contain_batch(queries, out);
+    }
+
+    fn false_positive_bound(&self) -> f64 {
+        self.backend().false_positive_bound()
+    }
+
+    fn exact_len(&self) -> usize {
+        self.backend().exact_len()
+    }
+}
+
+impl<B: StaticFunction<Q>, Q: ?Sized> StaticFunction<Q> for crate::Frozen<B> {
+    type Value = B::Value;
+
+    #[track_caller]
+    fn eval_unchecked_member(&self, query: &Q) -> &Self::Value {
+        self.backend().eval_unchecked_member(query)
+    }
+
+    fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value> {
+        self.backend().eval_if_nonempty(query)
+    }
+
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        self.backend().eval_unchecked_member_ref_batch(queries, out);
     }
 }
 
