@@ -98,6 +98,27 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/ranked_bag.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/ranked_map.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/ranked_multimap.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
     }
   ],
   "cases": [
@@ -2695,6 +2716,1035 @@
       "seed": "unreviewed",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-001",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-002",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:budget_rejections_return_the_input_unchanged",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: budget rejections return the input unchanged",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-003",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:budgets_apply_to_the_support_without_zero_count_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: budgets apply to the support without zero count keys",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-004",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:build_error_reports_its_cause",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: build error reports its cause",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-005",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:codec_rejections_return_the_input_unchanged",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec rejections return the input unchanged",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-006",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:count_column_takes_the_narrowest_width_at_each_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: count column takes the narrowest width at each boundary",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-007",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:count_overflow_returns_the_input_unchanged",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: count overflow returns the input unchanged",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-008",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:empty_bag_and_zero_count_entries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: empty bag and zero count entries",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-009",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:equality_order_and_hash_do_not_depend_on_the_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: equality order and hash do not depend on the layout",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-010",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:every_forced_layout_matches_the_summing_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every forced layout matches the summing oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-011",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:forced_layouts_and_auto_match_the_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced layouts and auto match the oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-012",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:keys_set_and_support_share_storage_and_hold_no_rank_bytes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: keys set and support share storage and hold no rank bytes",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-013",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:operation_results_inherit_the_operand_limits",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: operation results inherit the operand limits",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-014",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:operations_match_the_oracle_and_the_bag_laws",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: operations match the oracle and the bag laws",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-015",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:operations_match_the_pointwise_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: operations match the pointwise oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-016",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:operations_refuse_count_overflow_and_leave_the_operands_unchanged",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: operations refuse count overflow and leave the operands unchanged",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-017",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:order_matches_the_oracle_order",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: order matches the oracle order",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_BAG-018",
+      "file": "tests/ranked_bag.rs",
+      "selector": "test:snapshot_value_and_thread_safety_markers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot value and thread safety markers",
+      "seed": "unreviewed",
+      "target": "tests/ranked_bag.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-001",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-002",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch lookups cover empty partial full and multi block batches",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-003",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-004",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:codec_panic_during_planning_drops_each_entry_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec panic during planning drops each entry once",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-005",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:codec_rejections_return_non_clone_entries_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec rejections return non clone entries with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-006",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:empty_singleton_and_domain_edges",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: empty singleton and domain edges",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-007",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:equality_order_and_hash_do_not_depend_on_the_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: equality order and hash do not depend on the layout",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-008",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:every_forced_layout_matches_the_last_wins_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every forced layout matches the last wins oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-009",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:forced_layouts_and_auto_match_the_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced layouts and auto match the oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-010",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:keys_set_shares_storage_and_holds_no_rank_bytes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: keys set shares storage and holds no rank bytes",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-011",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:last_duplicate_wins_and_losers_drop_only_at_commit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: last duplicate wins and losers drop only at commit",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-012",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:order_matches_the_oracle_order",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: order matches the oracle order",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-013",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:snapshot_value_and_thread_safety_markers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot value and thread safety markers",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MAP-014",
+      "file": "tests/ranked_map.rs",
+      "selector": "test:wide_u64_keys_match_the_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: wide u64 keys match the oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_map.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-001",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-002",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch lookups cover empty partial full and multi block batches",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-003",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-004",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:codec_rejections_return_non_clone_entries_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec rejections return non clone entries with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-005",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:compose_changes_the_value_type_and_chains",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: compose changes the value type and chains",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-006",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:compose_matches_the_nested_loop_join",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: compose matches the nested loop join",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-007",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:compose_matches_the_relational_join",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: compose matches the relational join",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-008",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:csr_shape_for_empty_singleton_and_domain_edges",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: csr shape for empty singleton and domain edges",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-009",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:equality_and_hash_do_not_depend_on_the_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: equality and hash do not depend on the layout",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-010",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:every_forced_layout_matches_the_grouping_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every forced layout matches the grouping oracles",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-011",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:forced_layouts_and_auto_match_the_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced layouts and auto match the oracles",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-012",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:keys_set_shares_storage_and_holds_no_rank_bytes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: keys set shares storage and holds no rank bytes",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-013",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:sequence_fibers_keep_order_and_duplicates_and_set_fibers_do_not",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: sequence fibers keep order and duplicates and set fibers do not",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-014",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:sequence_multimap_keeps_every_non_clone_value",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: sequence multimap keeps every non clone value",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-015",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:set_fibers_keep_the_first_of_equal_values_and_drop_the_rest_at_commit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: set fibers keep the first of equal values and drop the rest at commit",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-016",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:snapshot_value_and_thread_safety_markers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: snapshot value and thread safety markers",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_MULTIMAP-017",
+      "file": "tests/ranked_multimap.rs",
+      "selector": "test:value_comparison_panic_drops_each_value_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: value comparison panic drops each value once",
+      "seed": "unreviewed",
+      "target": "tests/ranked_multimap.rs",
+      "cfg": "cfg (feature = \"int-set\")",
       "cost": "unreviewed"
     }
   ]
