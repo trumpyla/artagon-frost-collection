@@ -40,16 +40,20 @@ the author's defaults; section 1.1 says what each costs to undo.
 > dev-only `frost-test-support`. Defect `frost-r0a` is closed (`frost-adp`
 > remains open). Historical `frost-wlt` sections below are preserved verbatim.
 >
-> **Status as of Phase `E4` (2026-12-08):** Phases `E2` through `E4` added no
-> package. The ten packages named above are still the whole workspace, and
-> `frost-interval` now also holds the overlapping interval trees of Phase `E3`.
+> **Status as of Phase `E5` (2026-12-08):** Phases `E2` through `E4` kept the
+> ten `Layout F1a` packages unchanged (with `frost-interval` adding overlapping
+> interval trees in Phase `E3`). Phase `E5`
+> ([ADR-0020](adr/0020-exotic-frozen-structures-activation.md)) activated two
+> additive Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]` packages —
+> `crates/frost-trie` (`Prefix` profile) and `crates/frost-mphf` (`Mphf`
+> profile) — bringing the workspace to `11+1` active packages, alongside
+> granular features `frost-integer/succinct` and `frost-interval/lpm`.
 > The harness rewrite for `frost-k4n` (decision D10 below) landed in commit
 > `833cf6b1`; the issue stays open because `cargo kani` has not verified the
 > rewritten harnesses ([verification](../verification.md#open-and-provisional-verification-status)).
-> Phases `E5` and `E6` are planned. Their packages (`frost-trie`,
-> `frost-mphf`, and `frost-filter` in
-> [ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md))
-> do not exist, and no placeholder crate is authorized.
+> Phase `E6` remains planned: `crates/frost-filter` is strictly reserved for
+> Phase `E6` (`T61`), does not exist on disk, and no placeholder crate is
+> authorized.
 
 ## 1. Decisions
 

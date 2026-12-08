@@ -1,5 +1,66 @@
 # Changelog
 
+## Unreleased — Phase E5 exotic frozen structures (`ADR-0020`)
+
+- **Workspace activation (`11+1` active packages, `ADR-0020`):** Activated Tier
+  2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]` packages `frost-trie`
+  (`prefix`) and `frost-mphf` (`mphf`) — each depending solely on `frost-core`
+  with zero external dependencies — alongside granular features
+  `frost-integer/succinct` (zero `roaring` dependency) and
+  `frost-interval/lpm` (zero required external dependencies; optional
+  off-by-default `ipnet-2` and `cidr-0_3`). `crates/frost-filter`, keyless
+  `FrozenStaticFunc`, and `Prefiltered` remain reserved for Phase `E6` and do
+  not exist yet.
+- **Core read capabilities (`frost-core::read`, re-exported at `frost::read`
+  and `frost::prelude`):** Added `PrefixCount`, `PrefixLookup`,
+  `PrefixMapLookup`, and `RankSelect` while keeping the `22`-trait workspace
+  seal inventory unchanged.
+- **Prefix tries (`frost-trie`, `frost::prefix`, `frost::profile::Prefix`):**
+  Added flat DFS-preorder compressed radix tries `FrozenPrefixSet<K>`,
+  `FrozenPrefixMap<K, V>`, `PrefixBimapSide<K>`, `PrefixKey`, `PrefixQuery`,
+  `PrefixBytes`, `newtype_prefix_key!`, and `PrefixBuildError` with binary
+  `0x00`/`0xFF` and empty-key fidelity, UTF-8 character-boundary safety on
+  `str`, zero-allocation prefix queries, O(1) trie-sharing `keys_set()` /
+  `map_values()`, non-`Clone` `Rejected` zero-drop recovery, `SnapshotValue` /
+  `SnapshotBimapSide`, and `<= 0.55x` `Box<[String]>` footprint on
+  `hierarchical_urn_8k`.
+- **Succinct monotone sets and rank/select bitsets (`frost-integer/succinct`,
+  `frost::succinct`, `frost::profile::EliasFano`):** Added `EliasFano`
+  (`FrozenEliasFanoSet<K>`, `FrozenEliasFanoMap<K, V>`, `EliasFanoBimapSide<K>`,
+  `EliasFanoError`) over `K: WordCodec<Word: MachineWord> + Copy` with
+  `u128`-safe `{0, u64::MAX}` span arithmetic and optional `int-set` bridge,
+  plus standalone `FrozenRankSelectBitSet` (`universe_len() <= u32::MAX` cap
+  returning `CapacityExceeded` intact above, `<= 9` rank and `<= 20` select
+  probes via `ProbeCounts`, `<= 1.25` bits/universe-bit, `RankSelectLayout`,
+  `SnapshotValue`), leaving `FrozenIntSet`'s four-variant `Storage<W>`
+  unchanged.
+- **Minimal perfect hash collections (`frost-mphf`, `frost::mphf`,
+  `frost::profile::Mphf`):** Added pure-`core` two-level skewed pilot-seed
+  `MphfIndex` (`<= 4.5` bits/key at `n = 1,000`, `<= 3.8` bits/key at
+  `n = 100,000`), `MphfPolicy`, `MphfError`, exact stored-key verified
+  `FrozenMphfSet<K>` and `FrozenMphfMap<K, V>` (`0` false positives),
+  `MphfBimapSide<K>`, zero-copy `keys_set()` / `map_values()`, non-`Clone`
+  duplicate/retry zero-drop recovery, and `SnapshotValue` / `SnapshotBimapSide`.
+- **Canonical bit prefixes and LPM (`frost-interval/lpm`, `frost::lpm`):**
+  Added canonical `BitPrefix` (`Ipv4Net`, `Ipv6Net`, `BitNet<W>`,
+  `PrefixError`), flat DFS-preorder compressed Patricia `FrozenLpmSet<P>` and
+  `FrozenLpmMap<P, T>` (`LpmPolicy::compact()`, `BatchLpm`, `SnapshotValue`,
+  exact-prefix `SetContains<P>` vs `contains_addr(&P::Addr)` firewall),
+  single-pass `O(N)` `compile_to_interval_set()` / `compile_to_interval_map()`,
+  and optional `ipnet-2` / `cidr-0_3` interop (`frost::backend::{ipnet, cidr}`).
+  `LpmPolicy::fast_ipv4()` stride-table acceleration stays deferred
+  `[spike-required]`.
+- **Composable bimaps, benchmarks, formal algebra, and documentation:**
+  Expanded `FrozenBimap` to the `6 x 6 = 36` composable side matrix across
+  `Stored`, `Hashed<S>`, `Encoded`, `Prefix`, `EliasFano`, and `Mphf`; added
+  four exotic benchmarks (`exotic_prefix`, `exotic_elias_fano`, `exotic_mphf`,
+  `exotic_lpm`, reaching `18/18` targets and `4,885` listed cases); added six
+  Phase `E5` finite models (`T-FORMAL_MODELS-071`..`076`, reaching `76/76`
+  curated cases) and [docs/design/algebra/exotic.md](docs/design/algebra/exotic.md)
+  registering `[PREFIX-COMMON]`, `[EF-SELECT]`, `[MPHF-EXACT]`, `[LPM-CANON]`,
+  `[LPM-SPECIFICITY]`, and `[LPM-INTERVAL-PARITY]` (`67` total laws in
+  `docs/design/algebra/catalog.json`, with `4` Phase `E6` laws kept reserved).
+
 ## Unreleased — Phase E4 facade, snapshots, and verification
 
 - **Facade.** Finalized the feature-gated prelude and explicit exports for

@@ -656,6 +656,52 @@ result; [benchmarks](maintainers/benchmarks.md) governs measurements. A
 scaffolded catalog case is discovered and recorded but has not had a
 maintainer's curation review.
 
+## Phase `E5` exotic verification summary
+
+Phase `E5` ([ADR-0020](design/adr/0020-exotic-frozen-structures-activation.md))
+activated `frost-trie` (`prefix`), `frost-mphf` (`mphf`),
+`frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`), and
+`frost-interval/lpm` (`BitPrefix`, `FrozenLpmSet`, `FrozenLpmMap`, optional
+`ipnet-2`/`cidr-0_3`), bringing the workspace to `11+1` active packages
+(`crates/frost-filter`, keyless `FrozenStaticFunc`, and `Prefiltered` remain
+planned for Phase `E6` and do not exist on disk).
+
+- **Formal models (`crates/frost-core/tests/formal_models`):** `76` cases
+  (`T-FORMAL_MODELS-001`..`076`), adding six Phase `E5` exotic models
+  (`T-FORMAL_MODELS-071`..`076`) mapped 1:1 to `[PREFIX-COMMON]`, `[EF-SELECT]`,
+  `[MPHF-EXACT]`, `[LPM-CANON]`, `[LPM-SPECIFICITY]`, and `[LPM-INTERVAL-PARITY]`
+  in [exotic.md](design/algebra/exotic.md) and
+  [catalog.json](design/algebra/catalog.json) (`67` registered laws; `4` Phase
+  `E6` laws remain reserved).
+- **Benchmark inventories (`18` of `18` targets, `4,885` listed cases):**
+  Phase `E5` added four exotic benchmark targets alongside the 14 Phase `E4`
+  targets:
+  - `frost-trie`: `1` target (`exotic_prefix`), `66` cases
+  - `frost-mphf`: `1` target (`exotic_mphf`), `172` cases
+  - `frost-integer`: `8` targets (`+exotic_elias_fano`, `75` new cases), `3,109` cases
+  - `frost-interval`: `3` targets (`+exotic_lpm`, `234` new cases), `1,233` cases
+  - `frost-stored` (`2` / `137`), `frost-concurrent` (`1` / `16`), and
+    `frost-collections` (`2` / `152`) unchanged.
+- **Per-crate conformance, space, and zero-allocation suites:**
+  - `frost-trie`: `T-PREFIX-001`..`016`, `T-BIMAP-001`..`004`, and
+    `T-ZERO_ALLOC-001` (`16` prefix hot paths, `<= 0.55x` `Box<[String]>` on
+    `hierarchical_urn_8k`).
+  - `frost-integer` (`succinct`): `T-ELIAS_FANO-001`..`016`,
+    `T-RANK_SELECT-001`..`010`, `T-LIB-113`..`116` (`<= 9` rank / `<= 20`
+    select probes, `u32::MAX` cap, calibrated bits/key bounds, zero `roaring`
+    dependency).
+  - `frost-mphf`: `T-MPHF_CONFORMANCE-001`..`011` (`0..n` bijection, `0` false
+    positives, `<= 4.5` at `1k` / `<= 3.8` at `100k` bits/key index bounds,
+    `!Clone` zero-drop recovery).
+  - `frost-interval` (`lpm`): `T-LPM-001`..`008` and `T-LPM_ZERO_ALLOC-001`
+    (canonical `BitPrefix`, exhaustive 4-bit and IPv4/IPv6 oracles, interval
+    compilation parity, optional `ipnet-2`/`cidr-0_3` interop).
+- **Composable bimap matrix and Wave `E5.3` integration:** `FrozenBimap`
+  covers `6 x 6 = 36` side combinations across `Stored`, `Hashed<S>`,
+  `Encoded`, `Prefix`, `EliasFano`, and `Mphf`. Downstream facade probes,
+  exotic fuzz/Kani harnesses, and the Phase `E5` single-revision release
+  receipt are assembled in Wave `E5.3` (`T56` + `E5-DOCS`).
+
 ## Open and provisional verification status
 
 No item below is a passing result. Each one names what landed, what did not
@@ -667,6 +713,7 @@ run, and the event that closes it.
 | `frost-m8d` (mutation) | Seven cataloged tests for the eight recorded mutants, commit `44732d65`: `plan_mutants.rs` 4 of 4 and `policy_mutants.rs` 3 of 3 ([details](#mutation-status-frost-m8d-kill-tests-landed-cargo-mutants-not-run)) | `cargo mutants` was not run; `cargo-mutants 25.3.1` is absent on the host | A `cargo mutants` run that includes `plan.rs` and `policy.rs` reports the eight mutants caught |
 | `frost-c7b` (coverage ratchet) | A measured dry run with `cargo-llvm-cov 0.9.3`: lines `85.92%`, regions `86.54%`, functions `80.58%`, in `portable_adoption_floor_only_cross_target` mode with host `LLVM_COV` and `LLVM_PROFDATA` ([details](#workspace-layout-dry-run-during-phase-e4-frost-c7b-not-a-baseline)) | The exact ratchet did not run, because the scope pins `0.9.1`; the baseline is not re-recorded | A `0.9.1` reference run re-records the baseline, or the maintainer bumps the pin |
 | `G5-p3-cal` (`T33` calibration) | The `PROBE-RANKED-01` and `PROBE-PACKED-06` harnesses and inventories, with a warm smoke run on `aarch64-apple-darwin` ([receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`: no native `x86_64` run and no cold-cache run with verified `>= 2x` LLC eviction on either architecture. The `IntRankedPolicy::auto()` crossover constants are provisional | Paired native `x86_64` and `aarch64` cold-cache calibration, with raw samples and host metadata, locks the constants |
+| `LpmPolicy::fast_ipv4()` (`D5-4`) | Canonical compact Patricia `FrozenLpmSet`/`FrozenLpmMap` (`LpmPolicy::compact()`) landed in `frost-interval/lpm` | `[spike-required]`: stride-table IPv4 acceleration is deferred and unimplemented | Stride-table benchmark spike and ADR update authorize implementation |
 
 The Phase `E3` receipt also lists the `embedded`, `doctest-codes`, `miri`,
 and `fuzz-smoke` lanes as pending for that revision. This document records no
