@@ -16,13 +16,14 @@ use core::time::Duration;
 #[cfg(any(feature = "alloc", feature = "std"))]
 use frost_domain::OrderedRange;
 use frost_domain::{
-    AffineDomain, BoundedCardinality, BoundedLattice, Convex, CoverPreserving, CoveredDomain, Cut,
-    CyclicDomain, CyclicInterval, Discrete, DiscreteDomain, Domain, DomainQuery, EpochNanos,
-    FiniteDomain, FiniteSet, IntWord, Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded,
-    MAX_DURATION_NANOS, MachineWord, NanError, NoGreatest, NoLeast, NotNanF32, NotNanF64,
-    OrderedDomain, OutOfUniverse, Pieces, Poset, ProductRegion, QueryRange, Ranked, Region,
-    Relation, RelationSet, ScopeCarrier, ScopeId, ScopeMismatch, Scoped, WordCodec, bounded_domain,
-    by_bounds, by_endpoint_bounds, duration_from_u128_nanos, newtype_codec, newtype_domain,
+    AffineDomain, BoundedCardinality, BoundedLattice, Continuum, Convex, CoverPreserving, Covered,
+    CoveredDomain, Cut, CyclicDomain, CyclicInterval, Dense, DenseDomain, Discrete, DiscreteDomain,
+    Domain, DomainQuery, EpochNanos, ExtensionalDomain, FiniteDomain, FiniteSet, Greatest, IntWord,
+    Interval, Lattice, LatticeInterval, Least, Lex, LowerBounded, MAX_DURATION_NANOS, MachineWord,
+    NanError, NoGreatest, NoLeast, NotNanF32, NotNanF64, OrderedDomain, OutOfUniverse, Pieces,
+    Poset, ProductRegion, QueryRange, Ranked, Region, Relation, RelationSet, ScopeCarrier, ScopeId,
+    ScopeMismatch, Scoped, UpperBounded, WordCodec, bounded_domain, by_bounds, by_endpoint_bounds,
+    duration_from_u128_nanos, newtype_codec, newtype_domain,
 };
 
 #[test]
@@ -223,7 +224,48 @@ fn classify_abstract((a0, a1): (u8, u8), (b0, b1): (u8, u8)) -> Relation {
     }
 }
 
-fn build_allen_oracle_table(slots: u8) -> ([[RelationSet; 13]; 13], usize) {
+/// Normalizes six endpoint coordinates into their canonical weak order
+/// (`0..k`, `k <= 6`) encoded as a base-6 integer in `0..46_656`.
+fn normalize_six_endpoint_order(coords: [u8; 6]) -> usize {
+    let mut sorted = coords;
+    // Insertion sort on 6 elements (pure `core`, zero allocation).
+    let mut i = 1;
+    while i < 6 {
+        let key = sorted[i];
+        let mut j = i;
+        while j > 0 && sorted[j - 1] > key {
+            sorted[j] = sorted[j - 1];
+            j -= 1;
+        }
+        sorted[j] = key;
+        i += 1;
+    }
+    let mut unique = [0u8; 6];
+    let mut unique_len = 0usize;
+    for v in sorted {
+        if unique_len == 0 || unique[unique_len - 1] != v {
+            unique[unique_len] = v;
+            unique_len += 1;
+        }
+    }
+    let mut code = 0usize;
+    for c in coords {
+        let mut rank = 0usize;
+        while unique[rank] != c {
+            rank += 1;
+        }
+        code = code * 6 + rank;
+    }
+    code
+}
+
+struct AllenOracleReport {
+    table: [[RelationSet; 13]; 13],
+    placements: usize,
+    normalized_weak_orders: usize,
+}
+
+fn build_allen_oracle_table(slots: u8) -> AllenOracleReport {
     let mut spans = [(0u8, 0u8); 28];
     let mut count = 0usize;
     for lo in 0..slots {
@@ -233,19 +275,95 @@ fn build_allen_oracle_table(slots: u8) -> ([[RelationSet; 13]; 13], usize) {
         }
     }
     let mut table = [[RelationSet::EMPTY; 13]; 13];
-    let mut triples = 0usize;
+    let mut placements = 0usize;
+    // `6^6 = 46_656 = 729 * 64` bits cover every normalized 6-endpoint weak order.
+    let mut seen_orders = [0u64; 729];
     for &first in &spans[..count] {
         for &second in &spans[..count] {
             let r1 = classify_abstract(first, second);
             for &third in &spans[..count] {
-                triples += 1;
+                placements += 1;
                 let r2 = classify_abstract(second, third);
                 let r3 = classify_abstract(first, third);
                 table[r1 as usize][r2 as usize].insert(r3);
+                let order_code = normalize_six_endpoint_order([
+                    first.0, first.1, second.0, second.1, third.0, third.1,
+                ]);
+                seen_orders[order_code / 64] |= 1u64 << (order_code % 64);
             }
         }
     }
-    (table, triples)
+    let mut normalized_weak_orders = 0usize;
+    for word in seen_orders {
+        normalized_weak_orders += word.count_ones() as usize;
+    }
+    AllenOracleReport {
+        table,
+        placements,
+        normalized_weak_orders,
+    }
+}
+
+/// Independent set-theoretic carrier-membership oracle for Allen's 13 relations.
+///
+/// Classifies two intervals purely from boolean `Interval::contains` evaluations
+/// over a sorted witness carrier `samples` containing every relevant endpoint and
+/// strict inter-endpoint / out-of-range witnesses, without inspecting `Cut`s or
+/// calling `Interval::relate`.
+fn classify_by_carrier_membership<V: OrderedDomain>(
+    lhs: &Interval<V>,
+    rhs: &Interval<V>,
+    samples: &[V],
+) -> Option<Relation> {
+    let span_indices = |iv: &Interval<V>| -> Option<(usize, usize)> {
+        let mut first = None;
+        let mut last = None;
+        for (idx, point) in samples.iter().enumerate() {
+            if iv.contains(point) {
+                if first.is_none() {
+                    first = Some(idx);
+                }
+                if let Some(prev) = last {
+                    assert_eq!(
+                        idx,
+                        prev + 1,
+                        "interval membership must be convex over witness carrier"
+                    );
+                }
+                last = Some(idx);
+            }
+        }
+        first.zip(last)
+    };
+
+    let (a_lo, a_hi) = span_indices(lhs)?;
+    let (b_lo, b_hi) = span_indices(rhs)?;
+
+    Some(if a_hi < b_lo {
+        if a_hi + 1 == b_lo {
+            Relation::Meets
+        } else {
+            Relation::Before
+        }
+    } else if b_hi < a_lo {
+        if b_hi + 1 == a_lo {
+            Relation::MetBy
+        } else {
+            Relation::After
+        }
+    } else {
+        match (a_lo.cmp(&b_lo), a_hi.cmp(&b_hi)) {
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Less) => Relation::Overlaps,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Less) => Relation::Starts,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Less) => Relation::During,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Equal) => Relation::Finishes,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Equal) => Relation::Equals,
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Equal) => Relation::FinishedBy,
+            (core::cmp::Ordering::Less, core::cmp::Ordering::Greater) => Relation::Contains,
+            (core::cmp::Ordering::Equal, core::cmp::Ordering::Greater) => Relation::StartedBy,
+            (core::cmp::Ordering::Greater, core::cmp::Ordering::Greater) => Relation::OverlappedBy,
+        }
+    })
 }
 
 #[test]
@@ -333,19 +451,22 @@ fn interval_ops_pieces_and_allen_13_relations_match_independent_oracle() {
 }
 
 fn verify_allen_composition_against_oracles() {
-    // Independent 6-endpoint abstract oracle across all 3,375 triples (15^3)
-    // and 7-endpoint abstract oracle across all 9,261 triples (21^3).
-    let (oracle6, triples6) = build_allen_oracle_table(6);
-    let (oracle7, triples7) = build_allen_oracle_table(7);
-    assert_eq!(triples6, 3_375);
-    assert_eq!(triples7, 9_261);
+    // Independent 6-endpoint abstract oracle across all 3,375 placements (15^3;
+    // 409 distinct normalized weak orders) and 7-endpoint abstract oracle across
+    // all 9,261 placements (21^3; same 409 distinct normalized weak orders).
+    let oracle6 = build_allen_oracle_table(6);
+    let oracle7 = build_allen_oracle_table(7);
+    assert_eq!(oracle6.placements, 3_375);
+    assert_eq!(oracle6.normalized_weak_orders, 409);
+    assert_eq!(oracle7.placements, 9_261);
+    assert_eq!(oracle7.normalized_weak_orders, 409);
 
     let mut nonempty_cells = 0usize;
     for r1 in Relation::ALL {
         for r2 in Relation::ALL {
             let actual = r1.compose(r2);
-            let exp6 = oracle6[r1 as usize][r2 as usize];
-            let exp7 = oracle7[r1 as usize][r2 as usize];
+            let exp6 = oracle6.table[r1 as usize][r2 as usize];
+            let exp7 = oracle7.table[r1 as usize][r2 as usize];
             assert_eq!(
                 exp6, exp7,
                 "6-slot and 7-slot models must agree on ({r1:?}, {r2:?})"
@@ -372,7 +493,7 @@ fn verify_allen_composition_against_oracles() {
     );
     assert_ne!(
         flipped,
-        oracle6[Relation::Overlaps as usize][Relation::During as usize]
+        oracle6.table[Relation::Overlaps as usize][Relation::During as usize]
     );
 
     // RelationSet bitset ops
@@ -386,6 +507,710 @@ fn verify_allen_composition_against_oracles() {
         RelationSet::EMPTY
     );
     assert_eq!(RelationSet::ALL.iter().count(), 13);
+}
+
+/// Unbounded dense carrier modeled by half-integers (`n / 2`) for exact endpoint
+/// and midpoint witness sampling without floating-point rounding.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct DyadicRat(i32);
+
+impl Domain for DyadicRat {}
+impl OrderedDomain for DyadicRat {
+    type Density = Dense;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+impl DenseDomain for DyadicRat {}
+
+/// Bounded dense carrier over `[0, 3]` represented in half-integer steps `0..=6`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct BoundedDyadic(u8);
+
+impl Domain for BoundedDyadic {}
+impl OrderedDomain for BoundedDyadic {
+    type Density = Dense;
+    type Lower = Least;
+    type Upper = Greatest;
+}
+impl DenseDomain for BoundedDyadic {}
+impl LowerBounded for BoundedDyadic {
+    fn least() -> Self {
+        Self(0)
+    }
+}
+impl UpperBounded for BoundedDyadic {
+    fn greatest() -> Self {
+        Self(6)
+    }
+}
+
+/// Truly unbounded discrete integer window (`NoLeast`, `NoGreatest`) whose `succ`
+/// and `pred` stay defined strictly beyond the tested endpoint window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct UnboundedInt(i32);
+
+impl Domain for UnboundedInt {}
+impl OrderedDomain for UnboundedInt {
+    type Density = Discrete;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+impl CoveredDomain for UnboundedInt {
+    fn succ(&self) -> Option<Self> {
+        self.0.checked_add(1).map(Self)
+    }
+}
+impl DiscreteDomain for UnboundedInt {
+    fn pred(&self) -> Option<Self> {
+        self.0.checked_sub(1).map(Self)
+    }
+}
+
+/// Core-only `Covered` carrier (`Lower = Least`, `Upper = NoGreatest`, no `pred`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct CoveredNat(u16);
+
+impl Domain for CoveredNat {}
+impl OrderedDomain for CoveredNat {
+    type Density = Covered;
+    type Lower = Least;
+    type Upper = NoGreatest;
+}
+impl CoveredDomain for CoveredNat {
+    fn succ(&self) -> Option<Self> {
+        self.0.checked_add(1).map(Self)
+    }
+}
+impl LowerBounded for CoveredNat {
+    fn least() -> Self {
+        Self(0)
+    }
+}
+
+fn check_carrier_bound_matrix<V: OrderedDomain + ExtensionalDomain + Copy + core::fmt::Debug>(
+    label: &str,
+    endpoints: &[V],
+    samples: &[V],
+) -> RelationSet {
+    let mut bounds = [Bound::Unbounded; 16];
+    let mut nb = 0usize;
+    bounds[nb] = Bound::Unbounded;
+    nb += 1;
+    for &ep in endpoints {
+        bounds[nb] = Bound::Included(ep);
+        nb += 1;
+        bounds[nb] = Bound::Excluded(ep);
+        nb += 1;
+    }
+
+    let mut intervals = [Interval::empty(); 128];
+    let mut ni = 0usize;
+    for &lo in &bounds[..nb] {
+        for &hi in &bounds[..nb] {
+            let iv = Interval::from_bounds((lo, hi));
+            // Deduplicate canonical forms while keeping every distinct interval
+            // including empty and unbounded combinations.
+            if !intervals[..ni].contains(&iv) {
+                intervals[ni] = iv;
+                ni += 1;
+            }
+        }
+    }
+
+    let mut seen = RelationSet::EMPTY;
+    for &lhs in &intervals[..ni] {
+        for &rhs in &intervals[..ni] {
+            let actual = lhs.relate(&rhs);
+            let oracle = classify_by_carrier_membership(&lhs, &rhs, samples);
+            assert_eq!(
+                actual, oracle,
+                "{label}: Interval::relate disagreed with carrier-membership oracle for lhs={lhs:?}, rhs={rhs:?}"
+            );
+            let actual_rev = rhs.relate(&lhs);
+            assert_eq!(
+                actual_rev,
+                actual.map(Relation::converse),
+                "{label}: converse mismatch for lhs={lhs:?}, rhs={rhs:?}"
+            );
+            if let Some(rel) = actual {
+                seen.insert(rel);
+                assert_eq!(rel == Relation::Equals, lhs == rhs, "{label}");
+                assert_eq!(
+                    RelationSet::DISJOINT.contains(rel),
+                    lhs.is_disjoint(&rhs),
+                    "{label}"
+                );
+                assert_eq!(
+                    RelationSet::INTERSECTS.contains(rel),
+                    lhs.intersects(&rhs),
+                    "{label}"
+                );
+                assert_eq!(
+                    lhs.is_connected(&rhs),
+                    RelationSet::INTERSECTS.contains(rel)
+                        || matches!(rel, Relation::Meets | Relation::MetBy),
+                    "{label}"
+                );
+                assert_eq!(
+                    lhs.is_subset(&rhs),
+                    matches!(
+                        rel,
+                        Relation::Starts | Relation::During | Relation::Finishes | Relation::Equals
+                    ),
+                    "{label}"
+                );
+            } else {
+                assert!(lhs.is_empty() || rhs.is_empty(), "{label}");
+            }
+        }
+    }
+    seen
+}
+
+#[test]
+fn allen_carrier_membership_oracle_discrete_dense_and_unbounded() {
+    // 1. Bounded discrete carrier (`0..=5`, Least + Greatest)
+    bounded_domain!(SmallU8(u8) in 0..=5);
+    let s = |v: u8| SmallU8::new(v).unwrap();
+    let discrete_bounded_samples = [s(0), s(1), s(2), s(3), s(4), s(5)];
+    let discrete_bounded_seen = check_carrier_bound_matrix(
+        "discrete-bounded(0..=5)",
+        &[s(0), s(2), s(5)],
+        &discrete_bounded_samples,
+    );
+    assert_eq!(
+        discrete_bounded_seen,
+        RelationSet::ALL,
+        "bounded discrete sweep must realize all 13 Allen relations"
+    );
+
+    // 2. Undeclared-extrema discrete carrier (`0..=10`, NoLeast + NoGreatest)
+    let undeclared_samples = [
+        UnboundedEndDiscrete(0),
+        UnboundedEndDiscrete(1),
+        UnboundedEndDiscrete(2),
+        UnboundedEndDiscrete(3),
+        UnboundedEndDiscrete(4),
+        UnboundedEndDiscrete(5),
+        UnboundedEndDiscrete(6),
+        UnboundedEndDiscrete(7),
+        UnboundedEndDiscrete(8),
+        UnboundedEndDiscrete(9),
+        UnboundedEndDiscrete(10),
+    ];
+    let undeclared_seen = check_carrier_bound_matrix(
+        "discrete-undeclared-extrema(0..=10)",
+        &[
+            UnboundedEndDiscrete(0),
+            UnboundedEndDiscrete(3),
+            UnboundedEndDiscrete(6),
+            UnboundedEndDiscrete(10),
+        ],
+        &undeclared_samples,
+    );
+    assert_eq!(undeclared_seen, RelationSet::ALL);
+
+    // 3. Truly unbounded discrete carrier (`UnboundedInt`, NoLeast + NoGreatest)
+    let unbounded_int_samples = [
+        UnboundedInt(-1),
+        UnboundedInt(0),
+        UnboundedInt(1),
+        UnboundedInt(2),
+        UnboundedInt(3),
+        UnboundedInt(4),
+    ];
+    let unbounded_int_seen = check_carrier_bound_matrix(
+        "discrete-unbounded",
+        &[UnboundedInt(0), UnboundedInt(1), UnboundedInt(3)],
+        &unbounded_int_samples,
+    );
+    assert_eq!(unbounded_int_seen, RelationSet::ALL);
+
+    // 4. Unbounded dense carrier (`DyadicRat`, Dense + NoLeast + NoGreatest):
+    // endpoints at 0, 1, 2, 3 (represented as 0, 2, 4, 6) with strict midpoints
+    // 1/2, 3/2, 5/2 and outer witnesses -1, 4.
+    let dense_unbounded_samples = [
+        DyadicRat(-2),
+        DyadicRat(0),
+        DyadicRat(1),
+        DyadicRat(2),
+        DyadicRat(3),
+        DyadicRat(4),
+        DyadicRat(5),
+        DyadicRat(6),
+        DyadicRat(8),
+    ];
+    let dense_unbounded_seen = check_carrier_bound_matrix(
+        "dense-unbounded",
+        &[DyadicRat(0), DyadicRat(2), DyadicRat(4), DyadicRat(6)],
+        &dense_unbounded_samples,
+    );
+    assert_eq!(
+        dense_unbounded_seen,
+        RelationSet::ALL,
+        "unbounded dense sweep must realize all 13 Allen relations"
+    );
+
+    // 5. Bounded dense carrier (`BoundedDyadic` on `[0, 3]`, Dense + Least + Greatest)
+    let dense_bounded_samples = [
+        BoundedDyadic(0),
+        BoundedDyadic(1),
+        BoundedDyadic(2),
+        BoundedDyadic(3),
+        BoundedDyadic(4),
+        BoundedDyadic(5),
+        BoundedDyadic(6),
+    ];
+    let dense_bounded_seen = check_carrier_bound_matrix(
+        "dense-bounded([0,3])",
+        &[
+            BoundedDyadic(0),
+            BoundedDyadic(2),
+            BoundedDyadic(4),
+            BoundedDyadic(6),
+        ],
+        &dense_bounded_samples,
+    );
+    assert_eq!(
+        dense_bounded_seen,
+        RelationSet::ALL,
+        "bounded dense sweep must realize all 13 Allen relations"
+    );
+}
+
+fn verify_allen_dense_endpoints_and_singletons() {
+    let assert_pair = |a: Interval<DyadicRat>, b: Interval<DyadicRat>, expected: Relation| {
+        assert_eq!(a.relate(&b), Some(expected), "forward: {a:?} vs {b:?}");
+        assert_eq!(
+            b.relate(&a),
+            Some(expected.converse()),
+            "converse: {b:?} vs {a:?}"
+        );
+    };
+
+    let (a, b, c) = (DyadicRat(0), DyadicRat(2), DyadicRat(4));
+
+    // Explicit dense endpoint matrix at shared boundary `b`:
+    // Meets vs point-overlap (`Overlaps`) vs strict gap (`Before`).
+    assert_pair(
+        Interval::closed_open(a, b),
+        Interval::closed_open(b, c),
+        Relation::Meets,
+    );
+    assert_pair(
+        Interval::open_closed(a, b),
+        Interval::open_closed(b, c),
+        Relation::Meets,
+    );
+    assert_pair(
+        Interval::closed(a, b),
+        Interval::closed(b, c),
+        Relation::Overlaps,
+    );
+    assert_pair(Interval::open(a, b), Interval::open(b, c), Relation::Before);
+    assert_pair(
+        Interval::closed_open(a, b),
+        Interval::open(b, c),
+        Relation::Before,
+    );
+    assert_pair(
+        Interval::open(a, b),
+        Interval::closed_open(b, c),
+        Relation::Meets,
+    );
+    assert_pair(
+        Interval::closed(a, b),
+        Interval::open(b, c),
+        Relation::Meets,
+    );
+    assert_pair(
+        Interval::open_closed(a, b),
+        Interval::closed(b, c),
+        Relation::Overlaps,
+    );
+
+    // Dense singleton `[b, b]` against open, half-open, closed, and singleton intervals.
+    let sb = Interval::singleton(b);
+    assert_pair(Interval::closed_open(a, b), sb, Relation::Meets);
+    assert_pair(Interval::open(a, b), sb, Relation::Meets);
+    assert_pair(sb, Interval::open_closed(b, c), Relation::Meets);
+    assert_pair(sb, Interval::open(b, c), Relation::Meets);
+    assert_pair(sb, Interval::closed(b, c), Relation::Starts);
+    assert_pair(sb, Interval::closed(a, b), Relation::Finishes);
+    assert_pair(sb, Interval::open(a, c), Relation::During);
+    assert_pair(sb, Interval::closed(a, c), Relation::During);
+    assert_pair(sb, sb, Relation::Equals);
+    // Distinct singletons in a dense domain are strictly separated (`Before`),
+    // contrasting with adjacent singletons in a discrete domain (`Meets`).
+    assert_pair(Interval::singleton(a), sb, Relation::Before);
+    assert_pair(sb, Interval::singleton(c), Relation::Before);
+    assert_eq!(
+        Interval::singleton(1u8).relate(&Interval::singleton(2u8)),
+        Some(Relation::Meets)
+    );
+    assert_eq!(
+        Interval::singleton(2u8).relate(&Interval::singleton(1u8)),
+        Some(Relation::MetBy)
+    );
+
+    // Unbounded rays in both directions on unbounded dense carrier.
+    assert_pair(
+        Interval::less_than(b),
+        Interval::at_least(b),
+        Relation::Meets,
+    );
+    assert_pair(
+        Interval::at_most(b),
+        Interval::at_least(b),
+        Relation::Overlaps,
+    );
+    assert_pair(
+        Interval::less_than(b),
+        Interval::greater_than(b),
+        Relation::Before,
+    );
+    assert_pair(
+        Interval::at_most(b),
+        Interval::greater_than(b),
+        Relation::Meets,
+    );
+    assert_pair(Interval::less_than(b), Interval::all(), Relation::Starts);
+    assert_pair(Interval::at_least(b), Interval::all(), Relation::Finishes);
+    assert_pair(Interval::open(a, c), Interval::all(), Relation::During);
+    assert_pair(sb, Interval::all(), Relation::During);
+    assert_pair(Interval::all(), Interval::all(), Relation::Equals);
+}
+
+fn verify_allen_bidirectional_extrema() {
+    // Bidirectional extrema on bounded discrete (`u8`) and bounded dense (`BoundedDyadic`).
+    let assert_u8 = |lhs: Interval<u8>, rhs: Interval<u8>, expected: Relation| {
+        assert_eq!(lhs.relate(&rhs), Some(expected));
+        assert_eq!(rhs.relate(&lhs), Some(expected.converse()));
+    };
+    assert_u8(
+        Interval::from_bounds(..=5u8),
+        Interval::from_bounds(0u8..=5u8),
+        Relation::Equals,
+    );
+    assert_u8(
+        Interval::from_bounds(5u8..),
+        Interval::from_bounds(5u8..=255u8),
+        Relation::Equals,
+    );
+    assert_u8(
+        Interval::singleton(0u8),
+        Interval::from_bounds(..1u8),
+        Relation::Equals,
+    );
+    assert_u8(
+        Interval::singleton(255u8),
+        Interval::from_bounds(255u8..),
+        Relation::Equals,
+    );
+    assert_u8(
+        Interval::singleton(0u8),
+        Interval::from_bounds(1u8..),
+        Relation::Meets,
+    );
+    assert_u8(
+        Interval::from_bounds(..=254u8),
+        Interval::singleton(255u8),
+        Relation::Meets,
+    );
+    assert_u8(Interval::singleton(0u8), Interval::all(), Relation::Starts);
+    assert_u8(
+        Interval::singleton(255u8),
+        Interval::all(),
+        Relation::Finishes,
+    );
+    assert_eq!(Interval::<u8>::empty().relate(&Interval::empty()), None);
+
+    let lo = BoundedDyadic(0);
+    let mid = BoundedDyadic(3);
+    let hi = BoundedDyadic(6);
+    let assert_bd =
+        |lhs: Interval<BoundedDyadic>, rhs: Interval<BoundedDyadic>, expected: Relation| {
+            assert_eq!(lhs.relate(&rhs), Some(expected));
+            assert_eq!(rhs.relate(&lhs), Some(expected.converse()));
+        };
+    assert_eq!(Interval::less_than(lo).relate(&Interval::all()), None);
+    assert_eq!(Interval::all().relate(&Interval::greater_than(hi)), None);
+    assert_bd(
+        Interval::at_most(lo),
+        Interval::singleton(lo),
+        Relation::Equals,
+    );
+    assert_bd(
+        Interval::at_least(hi),
+        Interval::singleton(hi),
+        Relation::Equals,
+    );
+    assert_bd(
+        Interval::at_most(mid),
+        Interval::closed(lo, mid),
+        Relation::Equals,
+    );
+    assert_bd(
+        Interval::at_least(mid),
+        Interval::closed(mid, hi),
+        Relation::Equals,
+    );
+    assert_bd(Interval::closed(lo, hi), Interval::all(), Relation::Equals);
+    assert_bd(
+        Interval::singleton(lo),
+        Interval::open(lo, hi),
+        Relation::Meets,
+    );
+    assert_bd(
+        Interval::open(lo, hi),
+        Interval::singleton(hi),
+        Relation::Meets,
+    );
+    assert_bd(Interval::open(lo, hi), Interval::all(), Relation::During);
+    assert_bd(
+        Interval::closed_open(lo, hi),
+        Interval::all(),
+        Relation::Starts,
+    );
+    assert_bd(
+        Interval::open_closed(lo, hi),
+        Interval::all(),
+        Relation::Finishes,
+    );
+}
+
+#[test]
+fn allen_dense_endpoints_singletons_and_bidirectional_extrema() {
+    verify_allen_dense_endpoints_and_singletons();
+    verify_allen_bidirectional_extrema();
+}
+
+#[test]
+fn allen_compose_table_all_169_cells_per_bit_flip_and_algebra_axioms() {
+    let oracle6 = build_allen_oracle_table(6);
+    let oracle7 = build_allen_oracle_table(7);
+
+    // Explicit placement and normalized weak-order counts for both abstract models.
+    assert_eq!(oracle6.placements, 3_375);
+    assert_eq!(oracle6.normalized_weak_orders, 409);
+    assert_eq!(oracle7.placements, 9_261);
+    assert_eq!(oracle7.normalized_weak_orders, 409);
+
+    // Exhaustive per-cell bit-flip control across all 169 cells x 13 bits (2,197 mutations).
+    let mut mutations_caught = 0usize;
+    for r1 in Relation::ALL {
+        for r2 in Relation::ALL {
+            let actual = r1.compose(r2);
+            let exp6 = oracle6.table[r1 as usize][r2 as usize];
+            let exp7 = oracle7.table[r1 as usize][r2 as usize];
+            assert_eq!(actual, exp6, "6-slot mismatch at ({r1:?}, {r2:?})");
+            assert_eq!(actual, exp7, "7-slot mismatch at ({r1:?}, {r2:?})");
+            assert!(!actual.is_empty(), "every Allen compose cell is nonempty");
+
+            for bit_rel in Relation::ALL {
+                let mutated = RelationSet::from_bits_truncate(actual.bits() ^ bit_rel.bit());
+                assert_ne!(
+                    mutated, exp6,
+                    "6-slot oracle failed to catch bit flip {bit_rel:?} in ({r1:?}, {r2:?})"
+                );
+                assert_ne!(
+                    mutated, exp7,
+                    "7-slot oracle failed to catch bit flip {bit_rel:?} in ({r1:?}, {r2:?})"
+                );
+                assert_eq!(
+                    mutated.contains(bit_rel),
+                    !exp6.contains(bit_rel),
+                    "polarity mismatch for bit flip {bit_rel:?} in ({r1:?}, {r2:?})"
+                );
+                mutations_caught += 1;
+            }
+        }
+    }
+    assert_eq!(mutations_caught, 169 * 13);
+
+    // Full finite relation-algebra axioms over all 13^3 = 2,197 atomic triples.
+    let eq_set = RelationSet::singleton(Relation::Equals);
+    for r1 in Relation::ALL {
+        let s1 = RelationSet::singleton(r1);
+        assert_eq!(Relation::Equals.compose(r1), s1);
+        assert_eq!(r1.compose(Relation::Equals), s1);
+        assert_eq!(s1.compose(eq_set), s1);
+        assert_eq!(eq_set.compose(s1), s1);
+        assert_eq!(s1.compose(RelationSet::EMPTY), RelationSet::EMPTY);
+        assert_eq!(RelationSet::EMPTY.compose(s1), RelationSet::EMPTY);
+        assert_eq!(r1.converse().converse(), r1);
+
+        for r2 in Relation::ALL {
+            let s2 = RelationSet::singleton(r2);
+            assert_eq!(s1.compose(s2), r1.compose(r2));
+            assert_eq!(
+                r1.compose(r2).converse(),
+                r2.converse().compose(r1.converse())
+            );
+            for r3 in Relation::ALL {
+                let s3 = RelationSet::singleton(r3);
+                // Associativity: (r1 ∘ r2) ∘ r3 == r1 ∘ (r2 ∘ r3)
+                assert_eq!(
+                    r1.compose(r2).compose(s3),
+                    s1.compose(r2.compose(r3)),
+                    "associativity failed at ({r1:?}, {r2:?}, {r3:?})"
+                );
+                // Peircean law: r3 in (r1 ∘ r2) <=> r2 in (r1^-1 ∘ r3) <=> r1 in (r3 ∘ r2^-1)
+                let lhs = r1.compose(r2).contains(r3);
+                let mid = r1.converse().compose(r3).contains(r2);
+                let rhs = r3.compose(r2.converse()).contains(r1);
+                assert_eq!(
+                    lhs, mid,
+                    "Peircean law (1) failed at ({r1:?}, {r2:?}, {r3:?})"
+                );
+                assert_eq!(
+                    lhs, rhs,
+                    "Peircean law (2) failed at ({r1:?}, {r2:?}, {r3:?})"
+                );
+            }
+        }
+    }
+
+    // RelationSetIter exact length, discriminant order, and fusion.
+    let mut iter = RelationSet::ALL.iter();
+    assert_eq!(iter.len(), 13);
+    for expected in Relation::ALL {
+        assert_eq!(iter.next(), Some(expected));
+    }
+    assert_eq!(iter.len(), 0);
+    assert_eq!(iter.next(), None);
+    assert_eq!(iter.next(), None);
+}
+
+/// Core-only `Continuum` carrier used to verify structural `OrderedDomain`
+/// operations stay available outside `ExtensionalDomain`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct LocalContinuum(u64);
+
+impl Domain for LocalContinuum {}
+impl OrderedDomain for LocalContinuum {
+    type Density = Continuum;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+
+#[cfg(feature = "alloc")]
+fn verify_allen_string_covered_carrier() {
+    extern crate alloc;
+    use alloc::string::String;
+
+    fn assert_extensional<V: ExtensionalDomain>() {}
+
+    assert_extensional::<String>();
+    let samples = [
+        String::new(),
+        String::from("\0"),
+        String::from("a"),
+        String::from("a\0"),
+        String::from("a\0\0"),
+        String::from("b"),
+        String::from("b\0"),
+        String::from("b\0\0"),
+        String::from("c"),
+        String::from("c\0"),
+        String::from("d"),
+    ];
+    let endpoints = [
+        String::new(),
+        String::from("a"),
+        String::from("a\0"),
+        String::from("b"),
+    ];
+    let mut bounds = alloc::vec::Vec::new();
+    bounds.push(Bound::Unbounded);
+    for ep in &endpoints {
+        bounds.push(Bound::Included(ep.clone()));
+        bounds.push(Bound::Excluded(ep.clone()));
+    }
+    let mut intervals = alloc::vec::Vec::new();
+    for lo in &bounds {
+        for hi in &bounds {
+            let iv = Interval::from_bounds((lo.clone(), hi.clone()));
+            if !intervals.contains(&iv) {
+                intervals.push(iv);
+            }
+        }
+    }
+    let mut seen = RelationSet::EMPTY;
+    for lhs in &intervals {
+        for rhs in &intervals {
+            let actual = lhs.relate(rhs);
+            let oracle = classify_by_carrier_membership(lhs, rhs, &samples);
+            assert_eq!(
+                actual, oracle,
+                "String covered carrier mismatch for lhs={lhs:?}, rhs={rhs:?}"
+            );
+            if let Some(rel) = actual {
+                seen.insert(rel);
+            }
+        }
+    }
+    assert_eq!(seen, RelationSet::ALL);
+    // Explicit cover-adjacent checks on `String`:
+    assert_eq!(
+        Interval::closed(String::from("a"), String::from("a"))
+            .relate(&Interval::closed(String::from("a\0"), String::from("a\0"))),
+        Some(Relation::Meets)
+    );
+    assert_eq!(
+        Interval::closed(String::new(), String::from("b"))
+            .relate(&Interval::at_most(String::from("b"))),
+        Some(Relation::Equals)
+    );
+    assert_eq!(
+        Interval::open(String::from("a"), String::from("a\0")).relate(&Interval::<String>::all()),
+        None
+    );
+}
+
+#[test]
+fn allen_covered_and_non_extensional_topology_boundaries() {
+    fn assert_extensional<V: ExtensionalDomain>() {}
+    fn assert_ordered<V: OrderedDomain>() {}
+
+    // All three extensional topologies satisfy `ExtensionalDomain`.
+    assert_extensional::<u8>();
+    assert_extensional::<UnboundedInt>();
+    assert_extensional::<CoveredNat>();
+    assert_extensional::<DyadicRat>();
+    assert_extensional::<BoundedDyadic>();
+
+    // Core-only `Covered` carrier (`Lower = Least`, `Upper = NoGreatest`, no `pred`)
+    // matches the independent carrier-membership oracle across all bound pairs.
+    let covered_samples = [
+        CoveredNat(0),
+        CoveredNat(1),
+        CoveredNat(2),
+        CoveredNat(3),
+        CoveredNat(4),
+    ];
+    let covered_seen = check_carrier_bound_matrix(
+        "covered-nat",
+        &[CoveredNat(0), CoveredNat(1), CoveredNat(3)],
+        &covered_samples,
+    );
+    assert_eq!(covered_seen, RelationSet::ALL);
+
+    // Core-only `Continuum` carrier satisfies `OrderedDomain` for `contains` and
+    // `intersects` while remaining outside `ExtensionalDomain` (compile-fail on
+    // `Interval::relate` is enforced by the `E0277` doctest on `Interval::relate`).
+    assert_ordered::<LocalContinuum>();
+    let c1 = Interval::closed(LocalContinuum(10), LocalContinuum(20));
+    let c2 = Interval::closed(LocalContinuum(20), LocalContinuum(30));
+    let c3 = Interval::open_closed(LocalContinuum(20), LocalContinuum(30));
+    assert!(c1.contains(&LocalContinuum(20)));
+    assert!(c1.intersects(&c2));
+    assert!(!c1.intersects(&c3));
+    assert!(!c1.is_empty());
+    assert!(Interval::<LocalContinuum>::open(LocalContinuum(5), LocalContinuum(5)).is_empty());
+
+    #[cfg(feature = "alloc")]
+    verify_allen_string_covered_carrier();
 }
 
 #[test]

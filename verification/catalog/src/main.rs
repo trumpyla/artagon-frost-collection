@@ -50,7 +50,7 @@ const CASE_OPTIONAL_FIELDS: [&str; 2] = ["timing", "control"];
 /// `curated`: semantics reviewed by a person. `unreviewed`: structural
 /// metadata only; no semantic coverage claim.
 const STATUSES: [&str; 2] = ["curated", "unreviewed"];
-const TAGS: [&str; 34] = [
+const TAGS: [&str; 35] = [
     "ordered",
     "hash",
     "vec",
@@ -74,6 +74,7 @@ const TAGS: [&str; 34] = [
     "bag-algebra",
     "multimap-algebra",
     "bimap-algebra",
+    "allen",
     "map-entry",
     "iterator",
     "ownership",
@@ -1711,16 +1712,21 @@ mod tests {
             assert_eq!(errors_for(&fixture, &area_catalog), Vec::<String>::new());
         }
 
-        // First-use CR-META-7 `bag-algebra` tag is accepted; a misspelled
-        // tag is still rejected.
-        for (tag, accepted) in [("bag-algebra", true), ("bag_algebra", false)] {
-            let bag_catalog = valid_catalog().replace(
+        // First-use CR-META-7 `bag-algebra` and `allen` tags are accepted;
+        // misspelled tags are still rejected.
+        for (tag, accepted) in [
+            ("bag-algebra", true),
+            ("bag_algebra", false),
+            ("allen", true),
+            ("allen_algebra", false),
+        ] {
+            let tag_catalog = valid_catalog().replace(
                 "\"tags\": [\"integration\"], \"features\": \"inherit\", \"area\": \"family\"",
                 &format!(
                     "\"tags\": [\"{tag}\", \"zero-alloc\"], \"features\": \"inherit\", \"area\": \"family\""
                 ),
             );
-            let errors = errors_for(&fixture, &bag_catalog);
+            let errors = errors_for(&fixture, &tag_catalog);
             assert_eq!(errors.is_empty(), accepted, "{tag}: {errors:?}");
         }
     }
