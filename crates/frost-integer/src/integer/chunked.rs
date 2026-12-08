@@ -431,6 +431,51 @@ impl<W: Word> Chunked<W> {
         Self::from_ascending(words.iter().map(|word| word.to_u64()))
     }
 
+    /// Build from strictly ascending codes with exact allocations only.
+    ///
+    /// `chunks` is the number of distinct high keys, from the ranked census.
+    /// The key and pointer directories are allocated once at that capacity;
+    /// each array container is collected from its exact slice and each bitmap
+    /// container is one boxed 1,024-word array. No staging buffer grows, so the
+    /// ranked ledger can price this build exactly. The containers are the same
+    /// canonical containers that [`from_sorted`](Self::from_sorted) builds.
+    pub(crate) fn from_sorted_exact(words: &[W], chunks: usize) -> Self {
+        let mut builder = Builder::with_capacity(chunks);
+        let mut rest = words;
+        while let Some(first) = rest.first() {
+            let key = first.to_u64() >> LOW_BITS;
+            let len = rest.partition_point(|word| word.to_u64() >> LOW_BITS == key);
+            let (group, tail) = rest.split_at(len);
+            rest = tail;
+            let low = |word: &W| (word.to_u64() & u64::from(u16::MAX)) as u16;
+            let container = if len == SPAN as usize {
+                Container::Full
+            } else if len > ARRAY_MAX {
+                let mut bitmap = Box::new([0_u64; WORDS]);
+                for word in group {
+                    let low = low(word);
+                    bitmap[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+                }
+                Container::Bitmap(bitmap, len as u32)
+            } else {
+                Container::Array(group.iter().map(low).collect())
+            };
+            builder.push(key, Some(container));
+        }
+        debug_assert_eq!(builder.keys.len(), chunks);
+        builder.finish()
+    }
+
+    /// Sorted high keys, one per container.
+    pub(crate) fn keys(&self) -> &[u64] {
+        &self.keys
+    }
+
+    /// Shared containers, in key order.
+    pub(crate) fn containers(&self) -> &[Arc<Container>] {
+        &self.chunks
+    }
+
     /// Promote an aligned dense window (`base` is a multiple of 64).
     pub(crate) fn from_dense(base: u64, words: &[u64]) -> Self {
         if words.is_empty() {

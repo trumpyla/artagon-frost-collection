@@ -1,7 +1,8 @@
 {
   "schema": "frost-verification-catalog/1",
   "isolated": [
-    "fuzz/Cargo.toml"
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
   ],
   "contracts": [
     {
@@ -83,6 +84,18 @@
     },
     {
       "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/ranked_storage.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
     }
@@ -1905,6 +1918,783 @@
       "seed": "unreviewed",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-001",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:auto_follows_the_eligibility_first_precedence",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: auto follows the eligibility first precedence",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-002",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:batch_kernel_handles_empty_partial_full_and_multi_block_batches",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch kernel handles empty partial full and multi block batches",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-003",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-004",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: budget rejection returns non clone entries with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-005",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:chunked_is_chosen_when_sorted_alone_is_over_budget",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: chunked is chosen when sorted alone is over budget",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-006",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:chunked_price_counts_two_bytes_per_array_member",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: chunked price counts two bytes per array member",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-007",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:codec_panic_during_planning_drops_each_entry_once",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec panic during planning drops each entry once",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-008",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:codec_rejections_return_the_input_with_zero_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: codec rejections return the input with zero drops",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-009",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:entries_match_a_last_wins_map",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: entries match a last wins map",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-010",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:every_forced_layout_ranks_like_the_oracle_across_boundaries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every forced layout ranks like the oracle across boundaries",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-011",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:forced_dense_respects_its_payload_budget_boundary",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced dense respects its payload budget boundary",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-012",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:forced_layouts_and_auto_agree_with_the_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced layouts and auto agree with the oracle",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-013",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:forced_layouts_respect_total_budget_at_cap_minus_one_cap_and_cap_plus_one",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: forced layouts respect total budget at cap minus one cap and cap plus one",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-014",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:grouped_entries_keep_every_value_in_input_order",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: grouped entries keep every value in input order",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-015",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:key_set_projection_shares_storage_and_keeps_set_behavior",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: key set projection shares storage and keeps set behavior",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-016",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:last_duplicate_wins_and_losers_drop_only_at_commit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: last duplicate wins and losers drop only at commit",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-017",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:ledger_reports_five_stages_with_overlapping_buffers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ledger reports five stages with overlapping buffers",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-018",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:rank_bytes_match_the_priced_directory_and_the_set_holds_none",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: rank bytes match the priced directory and the set holds none",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-019",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:ranked_keys_debug_and_policy_accessors",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ranked keys debug and policy accessors",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANKED_STORAGE-020",
+      "file": "tests/ranked_storage.rs",
+      "selector": "test:trailing_u64_max_singleton_ranks_and_runs_in_every_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: trailing u64 max singleton ranks and runs in every layout",
+      "seed": "unreviewed",
+      "target": "tests/ranked_storage.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-081",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::add_bytes_checked",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::add bytes checked",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-082",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::array_bytes_32_bit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::array bytes 32 bit",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-083",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::array_bytes_64_bit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::array bytes 64 bit",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-084",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::array_cap_boundaries_both_widths",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::array cap boundaries both widths",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-085",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::auto_choice",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::auto choice",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-086",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::bitmap_run_end_no_wrap",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::bitmap run end no wrap",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-087",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::census_totals",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::census totals",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-088",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::chunk_kinds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::chunk kinds",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-089",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::chunked_prices",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::chunked prices",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-090",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_local_rank",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::dense local rank",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-091",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_rank_width",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::dense rank width",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-092",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_window_covers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::dense window covers",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-093",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::least_minimum",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::least minimum",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-094",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::superblock_floor",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: proofs::superblock floor",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-095",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:tests::arithmetic_helpers_hold_on_boundary_inputs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::arithmetic helpers hold on boundary inputs",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-096",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:tests::batch_constants_match_the_public_contract",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::batch constants match the public contract",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-097",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:tests::production_prices_match_the_shared_helpers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::production prices match the shared helpers",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (test)",
       "cost": "unreviewed"
     }
   ]
