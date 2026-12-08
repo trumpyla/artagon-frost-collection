@@ -217,6 +217,11 @@
       "features": [
         "succinct"
       ]
+    },
+    {
+      "path": "fuzz/fuzz_targets/succinct_elias_fano.rs",
+      "kind": "bin",
+      "features": []
     }
   ],
   "cases": [
@@ -5349,6 +5354,111 @@
       "target": "tests/rank_select.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-SUCCINCT_ELIAS_FANO-001",
+      "file": "fuzz/fuzz_targets/succinct_elias_fano.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/succinct_elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-118",
+      "file": "fuzz/src/succinct_elias_fano.rs",
+      "selector": "test:succinct_elias_fano::replay_succinct_elias_fano_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct elias fano::replay succinct elias fano corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-119",
+      "file": "verification/kani/src/succinct.rs",
+      "selector": "test:succinct::native_counted_rank_select_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::native counted rank select controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-120",
+      "file": "verification/kani/src/succinct.rs",
+      "selector": "test:succinct::native_elias_fano_extrema_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::native elias fano extrema controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-121",
+      "file": "verification/kani/src/succinct.rs",
+      "selector": "test:succinct::native_layout_cap_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::native layout cap controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
+      "cost": "unreviewed"
     }
   ]
 }

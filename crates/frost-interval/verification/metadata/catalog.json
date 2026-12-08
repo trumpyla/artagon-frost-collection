@@ -1,7 +1,8 @@
 {
   "schema": "frost-verification-catalog/1",
   "isolated": [
-    "fuzz/Cargo.toml"
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
   ],
   "contracts": [
     {
@@ -213,6 +214,16 @@
       "features": [
         "lpm"
       ]
+    },
+    {
+      "path": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
+      "features": []
     }
   ],
   "cases": [
@@ -3058,6 +3069,111 @@
       "cost": "timed",
       "timing": "operation",
       "control": "none"
+    },
+    {
+      "id": "T-LPM_PATRICIA-001",
+      "file": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-122",
+      "file": "fuzz/src/lpm_patricia.rs",
+      "selector": "test:lpm_patricia::replay_lpm_patricia_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: lpm patricia::replay lpm patricia corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-123",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_disjoint_coalescing_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native disjoint coalescing controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-124",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_four_bit_canonical_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native four bit canonical controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-125",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_lpm_bridge_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native lpm bridge controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
     }
   ]
 }

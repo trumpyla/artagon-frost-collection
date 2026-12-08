@@ -1,6 +1,9 @@
 {
   "schema": "frost-verification-catalog/1",
-  "isolated": [],
+  "isolated": [
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
+  ],
   "contracts": [
     {
       "id": "C-MPHF-EXACT",
@@ -31,6 +34,21 @@
     {
       "path": "benches/exotic_mphf.rs",
       "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/mphf_exact.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
       "features": []
     }
   ],
@@ -353,6 +371,69 @@
       "cost": "timed",
       "timing": "operation",
       "control": "std_hash_map"
+    },
+    {
+      "id": "T-MPHF_EXACT-001",
+      "file": "fuzz/fuzz_targets/mphf_exact.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/mphf_exact.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-126",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:mphf_exact::replay_mphf_exact_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: mphf exact::replay mphf exact corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-127",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_three_key_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native three key controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
     }
   ]
 }

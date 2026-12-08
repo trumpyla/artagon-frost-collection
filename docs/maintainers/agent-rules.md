@@ -9,7 +9,7 @@ path_base: repository-root
 canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
-reviewed_base: 03e7344c105fd42a5147b63a2132b091dbc625b5
+reviewed_base: 5abfb72fc88b495da882c411c4b771e9c88ee7dd
 updated: 2026-12-08
 ---
 

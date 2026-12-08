@@ -536,9 +536,9 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The E5 catalog reports 926 discovered test functions, 18 benchmark targets,
-  and 969 catalog cases (379 curated, 590 scaffolded) prior to Wave E5.3
-  isolated-harness merge. It tracks 26 contracts, with 0 contracts without a
+  The E5 catalog reports 951 discovered test functions, 18 benchmark targets,
+  and 998 catalog cases (379 curated, 619 scaffolded) across 18 isolated
+  harnesses. It tracks 26 contracts, with 0 contracts without a
   curated case. Coverage of individual public API obligations remains
   unmeasured. Legacy case curation continues under `frost-wou.6`. The
   historical Phase E4 baseline was 839 declarations, 14 benchmark targets,

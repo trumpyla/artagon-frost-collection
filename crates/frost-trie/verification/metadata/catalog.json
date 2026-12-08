@@ -1,6 +1,9 @@
 {
   "schema": "frost-verification-catalog/1",
-  "isolated": [],
+  "isolated": [
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
+  ],
   "contracts": [
     {
       "id": "C-PREFIX-COMMON",
@@ -66,6 +69,21 @@
     {
       "path": "benches/exotic_prefix.rs",
       "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/prefix_trie.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
       "features": []
     }
   ],
@@ -597,6 +615,90 @@
       "cost": "timed",
       "timing": "operation",
       "control": "none"
+    },
+    {
+      "id": "T-PREFIX_TRIE-001",
+      "file": "fuzz/fuzz_targets/prefix_trie.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/prefix_trie.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-128",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:prefix_trie::replay_prefix_trie_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: prefix trie::replay prefix trie corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-129",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_binary_prefix_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native binary prefix controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-130",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_utf8_boundary_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native utf8 boundary controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
     }
   ]
 }
