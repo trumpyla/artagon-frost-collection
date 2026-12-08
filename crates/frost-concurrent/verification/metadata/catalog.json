@@ -718,7 +718,7 @@
       "contracts": [
         "C-SNAPSHOT-PUBLICATION"
       ],
-      "oracle": "Loom exhaustive thread schedules (preemption bound 3) against production publication::publish_if_current",
+      "oracle": "Loom exhaustive thread schedules (max_threads 3, preemption_bound None) against production publication::publish_if_current",
       "scenario": "Verify an equal value in a distinct Arc never matches the current version under concurrent publish in any Loom interleaving",
       "seed": "none",
       "target": "verification/loom/src/lib.rs",
@@ -743,7 +743,7 @@
       "contracts": [
         "C-SNAPSHOT-PUBLICATION"
       ],
-      "oracle": "Loom exhaustive thread schedules (preemption bound 3) with exact drop counters and single-winner assertion",
+      "oracle": "Loom exhaustive thread schedules (max_threads 3, preemption_bound None) with exact drop counters and single-winner assertion",
       "scenario": "Verify two racing publish_if_current writers yield exactly one winner and return the loser's value intact in every interleaving",
       "seed": "none",
       "target": "verification/loom/src/lib.rs",
@@ -768,7 +768,7 @@
       "contracts": [
         "C-SNAPSHOT-PUBLICATION"
       ],
-      "oracle": "Loom exhaustive schedules (preemption bound 2) confirming both old and new versions are reachable and each drops once",
+      "oracle": "Loom exhaustive schedules (max_threads 2, preemption_bound None) confirming both old and new versions are reachable and each drops once",
       "scenario": "Verify a reader guard outlives concurrent publish and store drop with exact single-release accounting",
       "seed": "none",
       "target": "verification/loom/src/lib.rs",
@@ -793,7 +793,7 @@
       "contracts": [
         "C-SNAPSHOT-PUBLICATION"
       ],
-      "oracle": "Loom exhaustive schedules (preemption bound 3) exercising both commit orders, forced retry, and per-candidate drop counts",
+      "oracle": "Loom exhaustive schedules (max_threads 3, preemption_bound None) exercising both commit orders, forced retry, and per-candidate drop counts",
       "scenario": "Verify production publication::update retries on concurrent publish, drops stale candidates once, and returns the displaced version",
       "seed": "none",
       "target": "verification/loom/src/lib.rs",

@@ -246,36 +246,68 @@ mod tests {
 
     #[test]
     fn equal_value_in_a_distinct_allocation_is_rejected_in_every_schedule() {
-        builder(3).check(|| {
+        let saw_committed = StdArc::new(AtomicBool::new(false));
+        let saw_aba_rejected = StdArc::new(AtomicBool::new(false));
+        let (committed, aba_rejected) =
+            (StdArc::clone(&saw_committed), StdArc::clone(&saw_aba_rejected));
+        builder(3).check(move || {
             let (initial, _) = tracked(7);
             let store = Arc::new(ModelStore::new(initial));
+            let expected = store.load();
             let publisher = {
                 let store = Arc::clone(&store);
-                // An unconditional publication of an equal value, in any order.
+                // Unconditionally publish an equal value in a fresh allocation.
                 thread::spawn(move || drop(store.publish(tracked(7).0)))
             };
             let conditional = {
                 let store = Arc::clone(&store);
+                let expected = Arc::clone(&expected);
+                let committed = StdArc::clone(&committed);
+                let aba_rejected = StdArc::clone(&aba_rejected);
                 thread::spawn(move || {
-                    // Equal contents in an allocation that the store never held.
+                    // 1. An impostor allocation the store never held is always rejected.
                     let (equal, equal_drops) = tracked(7);
                     let impostor = Arc::new(equal);
-                    let (candidate, candidate_drops) = tracked(8);
-                    let Err((rejected, observed)) = store.publish_if_current(&impostor, candidate)
+                    let (impostor_candidate, impostor_candidate_drops) = tracked(8);
+                    let Err((rejected, observed)) =
+                        store.publish_if_current(&impostor, impostor_candidate)
                     else {
                         panic!("a distinct allocation matched the current version");
                     };
                     assert_eq!(rejected.value, 8);
                     assert_eq!(observed.value, impostor.value);
                     assert!(!Arc::ptr_eq(&observed, &impostor));
-                    assert_eq!(count(&candidate_drops), 0);
+                    assert_eq!(count(&impostor_candidate_drops), 0);
                     assert_eq!(count(&equal_drops), 0);
+                    drop(rejected);
+                    assert_eq!(count(&impostor_candidate_drops), 1);
+
+                    // 2. ABA-by-value: `expected` was once current; if `publisher`
+                    //    replaced it with a fresh equal `7`, CAS must reject with 0 drops.
+                    let (candidate, candidate_drops) = tracked(9);
+                    match store.publish_if_current(&expected, candidate) {
+                        Ok(displaced) => {
+                            assert!(Arc::ptr_eq(&displaced, &expected));
+                            committed.store(true, Ordering::Relaxed);
+                        }
+                        Err((rejected, observed)) => {
+                            assert_eq!(rejected.value, 9);
+                            assert_eq!(observed.value, expected.value);
+                            assert!(!Arc::ptr_eq(&observed, &expected));
+                            assert_eq!(count(&candidate_drops), 0);
+                            aba_rejected.store(true, Ordering::Relaxed);
+                            drop(rejected);
+                            assert_eq!(count(&candidate_drops), 1);
+                        }
+                    }
                 })
             };
             publisher.join().unwrap();
             conditional.join().unwrap();
-            assert_eq!(store.load().value, 7);
+            assert!(matches!(store.load().value, 7 | 9));
         });
+        assert!(saw_committed.load(Ordering::Relaxed));
+        assert!(saw_aba_rejected.load(Ordering::Relaxed));
     }
 
     #[test]

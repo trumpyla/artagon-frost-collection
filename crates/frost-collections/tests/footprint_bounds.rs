@@ -176,8 +176,139 @@ fn int_set_workloads_retain_exact_payloads_and_zero_rank_bytes() {
     }
 }
 
+/// Verifies `cap - 1` rejection with intact input and `cap` / `cap + 1`
+/// acceptance plus zero-copy storage-sharing projection parity for one forced
+/// ranked layout.
+fn assert_ranked_layout_cap(
+    name: &'static str,
+    entries: &[(u64, u8)],
+    layout_policy: IntRankedPolicy,
+    rank_repr: IntRankRepr,
+    set_repr: IntSetRepr,
+    price: frost::integer::IntRankedPrice,
+) {
+    assert!(
+        price.is_eligible(),
+        "{name} {rank_repr:?} eligible unbounded"
+    );
+    let ranked_cap = price.total_bytes();
+    assert_eq!(
+        ranked_cap,
+        price.storage_bytes() + price.rank_bytes(),
+        "{name} {rank_repr:?} exact total"
+    );
+    assert!(ranked_cap > 0, "{name} {rank_repr:?} nonempty");
+
+    let below_policy = layout_policy.with_total_budget(budget(ranked_cap - 1));
+    let rejected = IntRankedKeys::try_from_entries(entries.to_vec(), below_policy)
+        .expect_err("total budget cap - 1 must reject");
+    assert_eq!(
+        rejected.error,
+        IntSetError::BudgetExceeded {
+            required_bytes: ranked_cap,
+            max_bytes: budget(ranked_cap - 1),
+        },
+        "{name} {rank_repr:?} cap - 1"
+    );
+    assert_eq!(
+        rejected.into_input(),
+        entries,
+        "{name} {rank_repr:?} cap - 1 returns input intact"
+    );
+
+    for limit in [ranked_cap, ranked_cap + 1] {
+        let (ranked, values) = IntRankedKeys::try_from_entries(
+            entries.to_vec(),
+            layout_policy.with_total_budget(budget(limit)),
+        )
+        .unwrap_or_else(|err| panic!("{name} {rank_repr:?} cap {limit}: {:?}", err.error));
+        assert_eq!(values.len(), entries.len(), "{name} {rank_repr:?}");
+        assert_eq!(ranked.rank_repr(), rank_repr, "{name} budget {limit}");
+        assert_eq!(ranked.representation(), set_repr, "{name} budget {limit}");
+        assert_eq!(
+            u128::try_from(ranked.rank_bytes()).expect("fits u128"),
+            price.rank_bytes(),
+            "{name} {rank_repr:?} rank_bytes matches priced rank_bytes"
+        );
+        let projected = ranked.keys_set();
+        assert!(
+            ranked.shares_storage_with(&projected),
+            "{name} {rank_repr:?} zero-copy projection"
+        );
+        assert_eq!(projected.representation(), set_repr, "{name} {rank_repr:?}");
+        assert_eq!(
+            projected.payload_bytes(),
+            ranked.payload_bytes(),
+            "{name} {rank_repr:?} projection adds zero rank or storage bytes"
+        );
+        let projected_payload = u128::from(projected.payload_bytes());
+        match rank_repr {
+            IntRankRepr::SortedZeroCost | IntRankRepr::DenseSuperblocks => {
+                assert_eq!(
+                    projected_payload,
+                    price.storage_bytes(),
+                    "{name} {rank_repr:?} payload equals priced storage_bytes"
+                );
+            }
+            IntRankRepr::ChunkedDirectory => {
+                assert!(
+                    projected_payload > 0 && projected_payload <= price.storage_bytes(),
+                    "{name} chunked container payload ({projected_payload}) fits priced storage ({})",
+                    price.storage_bytes()
+                );
+            }
+            _ => unreachable!("all three forced rank layouts are covered"),
+        }
+        let ranked_report = FootprintReport {
+            workload: name,
+            retained_bytes: price.storage_bytes() + price.rank_bytes(),
+            rank_bytes: u128::try_from(ranked.rank_bytes()).expect("fits u128"),
+            bound_bytes: limit,
+        };
+        assert_eq!(ranked_report.check(), Ok(ranked_report));
+    }
+}
+
+/// Verifies priced ranked total-budget boundaries (`cap - 1` / `cap` / `cap + 1`)
+/// across `SortedZeroCost`, `DenseSuperblocks`, and `ChunkedDirectory` (`design/05` §6.2).
+fn assert_ranked_total_budget_bounds(name: &'static str, keys: &[u64]) {
+    let entries: Vec<(u64, u8)> = keys.iter().map(|&key| (key, 1)).collect();
+    let unbounded = IntRankedPolicy::auto()
+        .with_dense_budget(usize::MAX)
+        .with_total_budget(usize::MAX);
+    let prices = IntRankedKeys::price_entries(&entries, unbounded)
+        .expect("unbounded ranked pricing succeeds for all workloads");
+    for (layout_policy, rank_repr, set_repr) in [
+        (
+            IntRankedPolicy::sorted(),
+            IntRankRepr::SortedZeroCost,
+            IntSetRepr::Sorted,
+        ),
+        (
+            IntRankedPolicy::dense().with_dense_budget(usize::MAX),
+            IntRankRepr::DenseSuperblocks,
+            IntSetRepr::Dense,
+        ),
+        (
+            IntRankedPolicy::chunked(),
+            IntRankRepr::ChunkedDirectory,
+            IntSetRepr::Chunked,
+        ),
+    ] {
+        assert_ranked_layout_cap(
+            name,
+            &entries,
+            layout_policy,
+            rank_repr,
+            set_repr,
+            prices.price(rank_repr),
+        );
+    }
+}
+
 /// A dense budget one byte below the window rejects it with the exact
-/// required size; the window itself and one byte more admit it.
+/// required size; the window itself and one byte more admit it. Also checks
+/// ranked total-budget boundaries across all three forced rank layouts.
 #[test]
 fn int_set_dense_cap_is_exact_below_at_and_above() {
     for Workload { name, keys } in workloads() {
@@ -233,6 +364,8 @@ fn int_set_dense_cap_is_exact_below_at_and_above() {
             };
             assert_eq!(automatic(limit), expected, "{name} auto budget {limit}");
         }
+
+        assert_ranked_total_budget_bounds(name, &keys);
     }
     // The three workloads cover both automatic outcomes.
     let outcomes: Vec<bool> = workloads()

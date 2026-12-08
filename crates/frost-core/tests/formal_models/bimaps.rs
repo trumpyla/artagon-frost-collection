@@ -380,14 +380,25 @@ fn core_bimap_conflicts_report_first_witnesses_and_left_precedence() {
         index: 1,
         cause: SidePlanCause::Domain,
     };
-    let wrong = BimapError::RightInvalid {
-        index: 1,
-        cause: SidePlanCause::Codec,
-    };
     let check = |observed| observed == wanted;
+    // Wrong-definition control: plan the right side before the left side,
+    // which reverses left-before-right error precedence when both sides fail.
+    let plan_right_first = |l: &SideLimit, r: &SideLimit, pairs: &[(u32, u32)]| -> BimapError {
+        if let Err(SidePlanError::Invalid { index, cause }) =
+            ModelSide::plan_from_keys(r, pairs, |pair| &pair.1)
+        {
+            return BimapError::RightInvalid { index, cause };
+        }
+        match ModelSide::plan_from_keys(l, pairs, |pair| &pair.0) {
+            Err(SidePlanError::Invalid { index, cause }) => {
+                BimapError::LeftInvalid { index, cause }
+            }
+            _ => unreachable!("both sides reject the second pair"),
+        }
+    };
     let rejected = ModelBimap::try_from_pairs_with(&left, &right, input.clone()).unwrap_err();
     assert!(check(rejected.error));
-    assert!(!check(wrong));
+    assert!(!check(plan_right_first(&left, &right, &input)));
     assert_eq!(rejected.into_input(), input);
 
     let left = ModelBimap::try_from_pairs_with(&left, &right, vec![(0, 1)]).unwrap();
