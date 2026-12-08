@@ -128,7 +128,7 @@ pub trait MutableMultimapProfile<K>:
 )]
 pub trait BimapSideProfile<K>: sealed::BimapSideProfile<K> {
     /// The frozen bimap side for `K` under this profile.
-    type Side;
+    type Side: crate::bimap::BimapSideInspect<Key = K>;
 }
 
 /// Maps a profile marker and an element type to frozen and mutable sequence

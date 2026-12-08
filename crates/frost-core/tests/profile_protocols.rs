@@ -18,10 +18,12 @@ fn panics<F: FnOnce()>(f: F) -> bool {
 
 #[cfg(feature = "alloc")]
 mod bimap {
+    use core::borrow::Borrow;
     use frost_core::__private::sealed;
     use frost_core::bimap::{
         BimapEngine, BimapError, BimapSideBuild, BimapSideBuildUnion, BimapSideInspect,
-        BorrowedBimapSide, DecodedValueBimapSide, RefValueBimapSide, SidePlanError,
+        BorrowedBimapSide, DecodedValueBimapSide, RefValueBimapSide, SidePlanCause, SidePlanError,
+        SortedBimapSide,
     };
 
     /// Linear-scan side. `Config` is an optional maximum number of keys.
@@ -31,6 +33,13 @@ mod bimap {
     impl<K> sealed::BimapSideInspect for ScanSide<K> {}
     impl<K> BimapSideInspect for ScanSide<K> {
         type Key = K;
+        type KeyView<'a>
+            = &'a K
+        where
+            Self: 'a;
+        fn key_view_at(&self, pair: usize) -> &K {
+            &self.0[pair]
+        }
         fn side_len(&self) -> usize {
             self.0.len()
         }
@@ -57,12 +66,16 @@ mod bimap {
     impl<K: PartialEq> BimapSideBuild<K> for ScanSide<K> {
         type Config = Option<usize>;
         type Plan = ();
-        fn plan_from_keys(max: &Option<usize>, items: &[K]) -> Result<(), SidePlanError> {
+        fn plan_from_keys<I>(
+            max: &Option<usize>,
+            items: &[I],
+            key: impl Fn(&I) -> &K,
+        ) -> Result<(), SidePlanError> {
             if max.is_some_and(|m| items.len() > m) {
                 return Err(SidePlanError::Capacity);
             }
             for (second, k) in items.iter().enumerate() {
-                if let Some(first) = items[..second].iter().position(|x| x == k) {
+                if let Some(first) = items[..second].iter().position(|x| key(x) == key(k)) {
                     return Err(SidePlanError::Duplicate { first, second });
                 }
             }
@@ -74,16 +87,105 @@ mod bimap {
     }
     impl<K: PartialEq> sealed::BimapSideBuildUnion<K> for ScanSide<K> {}
     impl<K: PartialEq> BimapSideBuildUnion<K> for ScanSide<K> {
-        fn plan_union(&self, items: &[&K]) -> Result<(), SidePlanError> {
-            for (second, k) in items.iter().enumerate() {
-                if let Some(first) = items[..second].iter().position(|x| x == k) {
-                    return Err(SidePlanError::Duplicate { first, second });
-                }
-            }
-            Ok(())
+        fn plan_union<V: Borrow<K>>(&self, items: &[V]) -> Result<(), SidePlanError> {
+            Self::plan_from_keys(&None, items, Borrow::borrow)
         }
-        fn into_keys(self) -> Vec<K> {
-            self.0
+        fn into_keys(self) -> impl Iterator<Item = K> {
+            self.0.into_iter()
+        }
+    }
+
+    /// Stores byte codes for u16 keys. An optional limit models a retained side policy.
+    #[derive(Debug)]
+    struct ByteSide {
+        codes: Vec<u8>,
+        sorted: Vec<usize>,
+        limit: Option<u16>,
+    }
+
+    impl sealed::BimapSideInspect for ByteSide {}
+    impl BimapSideInspect for ByteSide {
+        type Key = u16;
+        type KeyView<'a> = u16;
+        fn key_view_at(&self, p: usize) -> u16 {
+            u16::from(self.codes[p])
+        }
+        fn side_len(&self) -> usize {
+            self.codes.len()
+        }
+    }
+    impl sealed::DecodedValueBimapSide for ByteSide {}
+    impl DecodedValueBimapSide for ByteSide {
+        fn decoded_key_at(&self, p: usize) -> u16 {
+            self.key_view_at(p)
+        }
+    }
+    impl sealed::BorrowedBimapSide<u16> for ByteSide {}
+    impl BorrowedBimapSide<u16> for ByteSide {
+        fn pair_of(&self, query: &u16) -> Option<usize> {
+            self.codes.iter().position(|&c| u16::from(c) == *query)
+        }
+    }
+    impl SortedBimapSide for ByteSide {
+        fn sorted_pair(&self, rank: usize) -> usize {
+            self.sorted[rank]
+        }
+    }
+    impl sealed::BimapSideBuild<u16> for ByteSide {}
+    impl BimapSideBuild<u16> for ByteSide {
+        type Config = Option<u16>;
+        type Plan = Self;
+        fn plan_from_keys<I>(
+            limit: &Self::Config,
+            items: &[I],
+            key: impl Fn(&I) -> &u16,
+        ) -> Result<Self, SidePlanError> {
+            let mut codes = Vec::new();
+            for (index, item) in items.iter().enumerate() {
+                let k = *key(item);
+                let code = u8::try_from(k).map_err(|_| SidePlanError::Invalid {
+                    index,
+                    cause: SidePlanCause::Codec,
+                })?;
+                if code == u8::MAX {
+                    return Err(SidePlanError::Invalid {
+                        index,
+                        cause: SidePlanCause::Domain,
+                    });
+                }
+                if limit.is_some_and(|max| k > max) {
+                    return Err(SidePlanError::Invalid {
+                        index,
+                        cause: SidePlanCause::Capacity,
+                    });
+                }
+                if let Some(first) = codes.iter().position(|c| *c == code) {
+                    return Err(SidePlanError::Duplicate {
+                        first,
+                        second: index,
+                    });
+                }
+                codes.push(code);
+            }
+            let mut sorted: Vec<_> = (0..codes.len()).collect();
+            sorted.sort_unstable_by_key(|&p| codes[p]);
+            Ok(Self {
+                codes,
+                sorted,
+                limit: *limit,
+            })
+        }
+        fn commit(plan: Self, _: Vec<u16>) -> Self {
+            plan
+        }
+    }
+    impl sealed::BimapSideBuildUnion<u16> for ByteSide {}
+    impl BimapSideBuildUnion<u16> for ByteSide {
+        fn plan_union<V: Borrow<u16>>(&self, items: &[V]) -> Result<Self, SidePlanError> {
+            Self::plan_from_keys(&self.limit, items, Borrow::borrow)
+        }
+        fn into_keys(self) -> impl Iterator<Item = u16> {
+            self.codes.into_iter().map(u16::from)
         }
     }
 
@@ -207,6 +309,89 @@ mod bimap {
         assert_eq!(
             BimapError::Capacity.to_string(),
             "the bimap cannot reserve storage for its pairs"
+        );
+    }
+
+    #[test]
+    fn decoded_sides_compare_iterate_and_union_with_borrowed_sides() {
+        use core::hash::{Hash, Hasher};
+        use std::hash::DefaultHasher;
+        type Mixed = BimapEngine<ByteSide, ScanSide<String>>;
+        type MoveOnly = BimapEngine<ScanSide<Owned>, ByteSide>;
+        let build = |items: &[(u16, &str)]| {
+            Mixed::try_from_pairs(items.iter().map(|&(k, v)| (k, v.to_owned())).collect()).unwrap()
+        };
+        let a = build(&[(3, "c"), (1, "a")]);
+        let b = build(&[(1, "a"), (3, "c")]);
+        let borrowed =
+            Scan::try_from_pairs(vec![(1, "a".to_owned()), (3, "c".to_owned())]).unwrap();
+        assert_eq!(a, borrowed);
+        assert_eq!(borrowed, a);
+        assert_eq!(a.cmp(&b), core::cmp::Ordering::Equal);
+        let hash = |m: &Mixed| {
+            let mut h = DefaultHasher::new();
+            m.hash(&mut h);
+            h.finish()
+        };
+        assert_eq!(hash(&a), hash(&b));
+        assert_eq!(
+            a.sorted_pair_views()
+                .map(|(k, v)| (k, v.as_str()))
+                .collect::<Vec<_>>(),
+            [(1, "a"), (3, "c")]
+        );
+        let extra = build(&[(1, "a"), (2, "b")]);
+        let expected = build(&[(3, "c"), (1, "a"), (2, "b")]);
+        assert_eq!(a.try_union(&extra).unwrap(), expected);
+        assert_eq!(a.try_union_owned(extra).unwrap(), expected);
+        assert_eq!(expected.inverse().decode_by_left(&"c".to_owned()), Some(3));
+        let left = MoveOnly::try_from_pairs(vec![(Owned(7), 1)]).unwrap();
+        let right = MoveOnly::try_from_pairs(vec![(Owned(7), 1), (Owned(8), 2)]).unwrap();
+        let union = left.try_union_owned(right).unwrap();
+        assert_eq!(union.get_by_right(&2), Some(&Owned(8)));
+        assert_eq!(union.len(), 2);
+    }
+
+    #[test]
+    fn indexed_side_errors_preserve_original_inputs_and_union_positions() {
+        type Mixed = BimapEngine<ScanSide<u16>, ByteSide>;
+        let input = vec![(1, 7), (2, 256)];
+        let original = input.as_ptr();
+        let err = Mixed::try_from_pairs(input).unwrap_err();
+        assert_eq!(
+            err.error,
+            BimapError::RightInvalid {
+                index: 1,
+                cause: SidePlanCause::Codec
+            }
+        );
+        assert_eq!(err.input.as_ptr(), original);
+        let err = Mixed::try_from_pairs(vec![(3, 255)]).unwrap_err();
+        assert_eq!(
+            err.error,
+            BimapError::RightInvalid {
+                index: 0,
+                cause: SidePlanCause::Domain
+            }
+        );
+        let left = Mixed::try_from_pairs_with(&None, &Some(6), vec![(1, 2)]).unwrap();
+        let right = Mixed::try_from_pairs(vec![(1, 2), (3, 4), (5, 8)]).unwrap();
+        let expected = BimapError::RightInvalid {
+            index: 3,
+            cause: SidePlanCause::Capacity,
+        };
+        assert_eq!(left.try_union(&right).unwrap_err(), expected);
+        let err = left.try_union_owned(right).unwrap_err();
+        assert_eq!(err.error, expected);
+        assert_eq!(err.input.0.len(), 1);
+        assert_eq!(err.input.1.decode_by_left(&5), Some(8));
+        let err = BimapEngine::<ByteSide, ByteSide>::try_from_pairs(vec![(256, 300)]).unwrap_err();
+        assert_eq!(
+            err.error,
+            BimapError::LeftInvalid {
+                index: 0,
+                cause: SidePlanCause::Codec
+            }
         );
     }
 

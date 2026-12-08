@@ -26,25 +26,13 @@
 mod hash;
 mod ordered;
 
-use core::fmt;
+pub use frost_core::bag::BagCountOverflow;
 
 #[cfg(feature = "std")]
 pub use hash::{FrozenHashBag, HashBagIntoIter, HashBagIter, MutableHashBag};
 pub use ordered::{
     FrozenOrderedBag, MutableOrderedBag, MutableOrderedBagIter, OrderedBagIntoIter, OrderedBagIter,
 };
-
-/// A multiplicity, or the total of a bag, would exceed `u64::MAX`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct BagCountOverflow;
-
-impl fmt::Display for BagCountOverflow {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("bag count exceeds u64::MAX")
-    }
-}
-
-impl core::error::Error for BagCountOverflow {}
 
 /// The five pointwise multiplicity operations.
 #[derive(Clone, Copy)]
