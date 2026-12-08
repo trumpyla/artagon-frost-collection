@@ -28,6 +28,57 @@ pub use frost_domain as domain;
 #[cfg(feature = "int-set")]
 pub mod integer;
 
+/// Workspace-internal encoded run streaming entry point for `frost-interval`.
+///
+/// Never re-exported through the `frost` facade (`CR-BOUND-2`).
+#[cfg(feature = "int-set")]
+#[doc(hidden)]
+pub mod __private {
+    use crate::integer::{FrozenIntSet, IntKey, StorageRuns};
+    use core::fmt;
+    use core::iter::FusedIterator;
+
+    /// Streaming `O(1)`-scratch pull iterator of maximal ascending inclusive
+    /// encoded word runs `(lo, hi)` across all four integer storage backends.
+    pub struct WordRuns<'a, K: IntKey> {
+        inner: StorageRuns<'a, K::Word>,
+    }
+
+    impl<K: IntKey> Clone for WordRuns<'_, K> {
+        fn clone(&self) -> Self {
+            Self {
+                inner: self.inner.clone(),
+            }
+        }
+    }
+
+    impl<K: IntKey> fmt::Debug for WordRuns<'_, K> {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.debug_struct("WordRuns").finish_non_exhaustive()
+        }
+    }
+
+    impl<K: IntKey> Iterator for WordRuns<'_, K> {
+        type Item = (K::Word, K::Word);
+
+        #[inline]
+        fn next(&mut self) -> Option<Self::Item> {
+            self.inner.next()
+        }
+    }
+
+    impl<K: IntKey> FusedIterator for WordRuns<'_, K> {}
+
+    /// Streams coalesced ascending inclusive `(lo_word, hi_word)` runs from `set`
+    /// in `O(1)` scratch space without decoding logical keys.
+    #[inline]
+    pub fn word_runs<K: IntKey>(set: &FrozenIntSet<K>) -> WordRuns<'_, K> {
+        WordRuns {
+            inner: set.word_runs(),
+        }
+    }
+}
+
 /// Glob-importable names for everyday use: the core prelude and, under
 /// `int-set`, the integer profile's main types.
 pub mod prelude {

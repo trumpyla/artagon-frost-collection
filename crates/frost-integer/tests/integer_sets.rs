@@ -1424,3 +1424,102 @@ fn narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes() {
     assert!(i8::MIN.encode() < 0_i8.encode() && 0_i8.encode() < i8::MAX.encode());
     assert!(isize::MIN.encode() < 0_isize.encode() && 0_isize.encode() < isize::MAX.encode());
 }
+
+#[test]
+fn word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants() {
+    fn expected_repr(policy: IntSetPolicy) -> IntSetRepr {
+        match policy.backend() {
+            frost::integer::IntSetBackend::Sorted => IntSetRepr::Sorted,
+            frost::integer::IntSetBackend::Dense => IntSetRepr::Dense,
+            frost::integer::IntSetBackend::Roaring => IntSetRepr::Roaring,
+            frost::integer::IntSetBackend::Chunked => IntSetRepr::Chunked,
+            _ => unreachable!("explicit forced policy"),
+        }
+    }
+
+    for policy in POLICIES {
+        let empty = FrozenIntSet::<u64>::new().with_policy(policy).unwrap();
+        let mut empty_runs = frost::__private::word_runs(&empty);
+        assert_eq!(empty_runs.next(), None);
+        assert_eq!(empty_runs.next(), None);
+
+        // 1. Singleton {u64::MAX} across Sorted, Dense, Roaring, and Chunked.
+        let max_only = checked(&[u64::MAX], policy);
+        assert_eq!(max_only.representation(), expected_repr(policy));
+        let mut iter = frost::__private::word_runs(&max_only);
+        let cloned = iter.clone();
+        assert_eq!(iter.next(), Some((u64::MAX, u64::MAX)));
+        assert_eq!(iter.next(), None);
+        assert_eq!(iter.next(), None);
+        assert_eq!(cloned.collect::<Vec<_>>(), [(u64::MAX, u64::MAX)]);
+
+        // 2. Final 64-bit word edges {u64::MAX - 63, u64::MAX}.
+        let word_edges = checked(&[u64::MAX - 63, u64::MAX], policy);
+        assert_eq!(word_edges.representation(), expected_repr(policy));
+        assert_eq!(
+            frost::__private::word_runs(&word_edges).collect::<Vec<_>>(),
+            [(u64::MAX - 63, u64::MAX - 63), (u64::MAX, u64::MAX)]
+        );
+
+        // 3. Cross-word trailing run (u64::MAX - 200)..=u64::MAX.
+        let trailing_words: Vec<u64> = (u64::MAX - 200..=u64::MAX).collect();
+        let trailing_set = checked(&trailing_words, policy);
+        assert_eq!(trailing_set.representation(), expected_repr(policy));
+        assert_eq!(
+            frost::__private::word_runs(&trailing_set).collect::<Vec<_>>(),
+            [(u64::MAX - 200, u64::MAX)]
+        );
+
+        // 4. Chunked::Bitmap trailing run (4,501 members in top 2^16 chunk: 4,096 < 4,501 < 65,536).
+        let bitmap_tail: Vec<u64> = (u64::MAX - 4_500..=u64::MAX).collect();
+        let bitmap_tail_set = checked(&bitmap_tail, policy);
+        assert_eq!(bitmap_tail_set.representation(), expected_repr(policy));
+        assert_eq!(
+            frost::__private::word_runs(&bitmap_tail_set).collect::<Vec<_>>(),
+            [(u64::MAX - 4_500, u64::MAX)]
+        );
+
+        // 5. Chunked::Bitmap with isolated {u64::MAX} singleton (4,096 even codes + u64::MAX = 4,097).
+        let top_chunk_base = !u64::from(u16::MAX);
+        let mut bitmap_singleton: Vec<u64> =
+            (0..4_096_u64).map(|i| top_chunk_base + i * 2).collect();
+        bitmap_singleton.push(u64::MAX);
+        let bitmap_singleton_set = checked(&bitmap_singleton, policy);
+        assert_eq!(bitmap_singleton_set.representation(), expected_repr(policy));
+        let runs: Vec<(u64, u64)> = frost::__private::word_runs(&bitmap_singleton_set).collect();
+        assert_eq!(runs.len(), 4_097);
+        assert_eq!(runs.first(), Some(&(top_chunk_base, top_chunk_base)));
+        assert_eq!(runs.last(), Some(&(u64::MAX, u64::MAX)));
+
+        // 6. Cross-chunk coalescing into Chunked::Full reaching u64::MAX.
+        let cross_full: Vec<u64> = (u64::MAX - 70_000..=u64::MAX).collect();
+        let cross_full_set = checked(&cross_full, policy);
+        assert_eq!(cross_full_set.representation(), expected_repr(policy));
+        assert_eq!(
+            frost::__private::word_runs(&cross_full_set).collect::<Vec<_>>(),
+            [(u64::MAX - 70_000, u64::MAX)]
+        );
+
+        // 7. Cross-32-bit-partition coalescing across 2^32 boundary.
+        let partition_seam: Vec<u64> = ((1_u64 << 32) - 50..=(1_u64 << 32) + 50).collect();
+        let partition_seam_set = checked(&partition_seam, policy);
+        assert_eq!(partition_seam_set.representation(), expected_repr(policy));
+        assert_eq!(
+            frost::__private::word_runs(&partition_seam_set).collect::<Vec<_>>(),
+            [((1_u64 << 32) - 50, (1_u64 << 32) + 50)]
+        );
+
+        // 8. 32-bit word width u32::MAX singleton and trailing bitmap run.
+        let max32 = checked(&[u32::MAX], policy);
+        assert_eq!(
+            frost::__private::word_runs(&max32).collect::<Vec<_>>(),
+            [(u32::MAX, u32::MAX)]
+        );
+        let tail32: Vec<u32> = (u32::MAX - 5_000..=u32::MAX).collect();
+        let tail32_set = checked(&tail32, policy);
+        assert_eq!(
+            frost::__private::word_runs(&tail32_set).collect::<Vec<_>>(),
+            [(u32::MAX - 5_000, u32::MAX)]
+        );
+    }
+}

@@ -168,6 +168,8 @@ pub mod backend {
     pub use frost_domain::backend::time;
 }
 
+#[cfg(feature = "int-set")]
+pub mod bridge;
 pub mod domain;
 pub mod interval_map;
 pub mod interval_set;
@@ -196,6 +198,8 @@ pub use frost_domain::{
     temporal,
 };
 
+#[cfg(feature = "int-set")]
+pub use bridge::{IntBridgeError, IntBridgePolicy};
 pub use interval_map::IntervalMap;
 pub use interval_set::IntervalSet;
 pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};

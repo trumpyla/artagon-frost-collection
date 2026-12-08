@@ -1,5 +1,8 @@
 {
   "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "fuzz/Cargo.toml"
+  ],
   "contracts": [
     {
       "id": "C-INTERVAL-DISJOINT-ALGEBRA",
@@ -97,6 +100,28 @@
       "path": "tests/region_ops.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/int_bridge.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
     }
   ],
   "cases": [
@@ -2193,6 +2218,111 @@
       "target": "tests/region_ops.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-DISJOINT_INTERVAL_ALGEBRA-001",
+      "file": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INTEGER_INTERVAL_BRIDGE-001",
+      "file": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-079",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::disjoint_interval_algebra_seed_corpus_and_nine_bound_edges",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::disjoint interval algebra seed corpus and nine bound edges",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-080",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::integer_interval_bridge_seed_corpus_and_all_policy_pairs",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::integer interval bridge seed corpus and all policy pairs",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-INT_BRIDGE-001",
+      "file": "tests/int_bridge.rs",
+      "selector": "target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: target",
+      "seed": "unreviewed",
+      "target": "tests/int_bridge.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }

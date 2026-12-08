@@ -298,7 +298,7 @@ feature-isolation:
 	     "libfuzzer-sys", "afl", "honggfuzz", "bolero", "bolero-generator", \
 	     "loom", "kani", "kani-verifier", "kani_macros", \
 	     "vstd", "verus_builtin", "verus_builtin_macros", "mutants", \
-	     "frost-catalog", "frost-fuzz", "frost-loom", \
+	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-loom", \
 	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", \
 	     "frost-int-downstream", "frost-domain-downstream", "frost-integer-optimizations-ab" \
 	   ]; \
@@ -351,7 +351,7 @@ feature-isolation:
 	   end'); \
 	meta_result=$${meta_result%$$'\r'}; \
 	[[ $$meta_result == ok ]]; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-integer-optimizations-ab'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-int-downstream frost-domain-downstream frost-integer-optimizations-ab'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
 	  if [[ $$# -gt 0 ]]; then \
@@ -459,6 +459,7 @@ feature-isolation:
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) frost-interval roaring fst arbitrary' ''; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval arbitrary' 'std' --no-default-features --features int-set; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) roaring arbitrary' 'std' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) fst arbitrary' 'std' --no-default-features --features int-set,interval; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features time-0_3; \
 	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
@@ -997,6 +998,8 @@ mutants:
 
 fuzz-check:
 	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
+	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
+	"$(CARGO)" test --manifest-path crates/frost-interval/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
 
 fuzz-smoke: fuzz-check

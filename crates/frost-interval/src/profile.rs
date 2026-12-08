@@ -62,3 +62,29 @@ impl<K: IntervalKey, T> FrozenMapEngine for FrozenIntervalMap<K, T> {
     type Value = T;
     type Profile = Intervals;
 }
+
+#[cfg(feature = "int-set")]
+impl<K> frost_core::FreezeWith<Intervals> for &frost_integer::integer::FrozenIntSet<K>
+where
+    K: IntervalKey + frost_integer::integer::IntKey + crate::DiscreteDomain + crate::BoundedDomain,
+{
+    type Output = FrozenIntervalSet<K>;
+
+    #[inline]
+    fn freeze_with(self, _: Intervals) -> Self::Output {
+        FrozenIntervalSet::from_int_set(self)
+    }
+}
+
+#[cfg(feature = "int-set")]
+impl<K> frost_core::FreezeWith<Intervals> for frost_integer::integer::FrozenIntSet<K>
+where
+    K: IntervalKey + frost_integer::integer::IntKey + crate::DiscreteDomain + crate::BoundedDomain,
+{
+    type Output = FrozenIntervalSet<K>;
+
+    #[inline]
+    fn freeze_with(self, _: Intervals) -> Self::Output {
+        FrozenIntervalSet::from_int_set(&self)
+    }
+}
