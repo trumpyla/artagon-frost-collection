@@ -10,7 +10,7 @@ description = "Straight-line bounded proof harnesses for frost-integer ranked st
 [workspace]
 
 [dependencies]
-frost-integer = { path = "../..", default-features = false, features = ["int-set"] }
+frost-integer = { path = "../..", default-features = false, features = ["int-set", "succinct"] }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -6,6 +6,10 @@
 //! compiler, while `make fuzz-smoke` drives the binary targets under
 //! `cargo-fuzz` / `libFuzzer` on the diagnostic nightly toolchain.
 
+#![forbid(unsafe_code)]
+
+pub mod succinct_elias_fano;
+
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};

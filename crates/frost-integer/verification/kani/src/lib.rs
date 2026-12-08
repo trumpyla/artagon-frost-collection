@@ -23,6 +23,9 @@
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
 
+#[cfg(any(kani, test))]
+mod succinct;
+
 // The proofs use a subset of the production items.
 #[cfg(any(kani, test))]
 #[allow(dead_code)]
