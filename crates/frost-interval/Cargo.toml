@@ -27,6 +27,7 @@ frost-domain = { workspace = true, features = ["alloc"] }
 frost-integer = { workspace = true, optional = true }
 
 [dev-dependencies]
+frost-test-support = { workspace = true }
 proptest = "=1.12.0"
 stats_alloc = "=0.1.10"
 
@@ -46,6 +47,10 @@ required-features = ["time-0_3"]
 [[example]]
 name = "readme"
 test = true
+
+[[bench]]
+name = "packed_calibration"
+harness = false
 
 [lints]
 workspace = true

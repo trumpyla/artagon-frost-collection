@@ -388,6 +388,7 @@ dependencies = [
  "frost-core",
  "frost-domain",
  "frost-integer",
+ "frost-test-support",
  "proptest",
  "stats_alloc",
 ]
