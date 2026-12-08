@@ -47,20 +47,20 @@ full:
 
 - The workspace packages follow the `Layout F1a` ADR in `docs/design/decisions.md`,
   `ADR-0020` (`docs/design/adr/0020-exotic-frozen-structures-activation.md`)
-  and `CRATES.md`. The eleven library packages are `frost-collections` (the
+  and `CRATES.md`. The twelve library packages are `frost-collections` (the
   facade and only supported entry point), Tier 0 leaves `frost-domain` and
   `frost-buf`, Tier 1 `frost-core`, and Tier 2 `frost-stored`,
   `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`,
-  `frost-trie`, and `frost-mphf`. `frost-test-support` is dev-only.
-  `ADR-0020` activates `frost-trie` and `frost-mphf` in Phase `E5` and
-  reserves `frost-filter` for Phase `E6` task `T61`: create no `frost-filter`
-  directory or placeholder before that task records its activation. Add or
-  split a package only with a design record.
+  `frost-trie`, `frost-mphf`, and `frost-filter`. `frost-test-support` is dev-only.
+  Under `ADR-0020`, Phase `E5` introduced `frost-trie` and `frost-mphf`, and
+  Phase `E6` task `T61` activates `frost-filter`. `frost-filter` uses `#![no_std]`
+  with `alloc` and `#![forbid(unsafe_code)]`. Its sole normal dependency is
+  `frost-core`. Add or split a package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
-  The E0–E5 facade names its exports explicitly. Preserve the feature gates
-  on `frost::prelude`, including independent `int-set`, `succinct`, `interval`,
-  `lpm`, `prefix`, and `mphf` builds.
+  The facade names its exports explicitly. Preserve the feature gates on
+  `frost::prelude`, including independent `int-set`, `succinct`, `interval`,
+  `lpm`, `prefix`, `mphf`, and `filter` builds.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written
   invariant and an ownership review. Unsafe stays in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`).

@@ -17,10 +17,10 @@ applyTo: "**/*.rs,**/Cargo.toml"
   `verification/metadata/` in the same change. Existing catalog IDs are kept.
 - `frost-collections` is the only supported entry point. `frost-domain`,
   `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
-  `frost-concurrent`, `frost-interval`, `frost-trie`, `frost-mphf`, and
-  dev-only `frost-test-support` are internal workspace packages, and every
-  package sets `publish = false`. With the facade that is eleven library
-  packages.
-- Flag any other package directory under `crates/`. `frost-filter` is reserved
-  for Phase `E6` task `T61` (`ADR-0020`) and has no directory or placeholder
-  before that task.
+  `frost-concurrent`, `frost-interval`, `frost-trie`, `frost-mphf`, `frost-filter`,
+  and dev-only `frost-test-support` are internal workspace packages. The
+  facade brings the total to twelve library packages. Every package sets
+  `publish = false` or inherits it from the workspace.
+- Phase `E6` task `T61` activates Tier 2 `frost-filter` under `ADR-0020`. It
+  uses `#![no_std]` with `alloc` and `#![forbid(unsafe_code)]`. Its sole normal
+  dependency is `frost-core`. Flag any other package directory under `crates/`.

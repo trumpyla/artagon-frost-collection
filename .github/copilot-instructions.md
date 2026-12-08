@@ -28,10 +28,10 @@ Check these first, and say which file and line each finding is about:
   bounds or freeze/thaw partner, or a package that does not forward a feature
   of a package below it.
 - A package directory under `crates/` that [AGENTS.md](../AGENTS.md) does not
-  list. It lists eleven library packages, with `frost-trie` and `frost-mphf`
-  as the Phase `E5` additions (`ADR-0020`), and dev-only `frost-test-support`.
-  `frost-filter` is reserved for Phase `E6` task `T61` and has no directory or
-  placeholder before it.
+  list. The roster has twelve library packages and dev-only
+  `frost-test-support`. Phase `E6` task `T61` activates Tier 2 `frost-filter`
+  under `ADR-0020`. It uses `#![no_std]` with `alloc` and
+  `#![forbid(unsafe_code)]`. Its sole normal dependency is `frost-core`.
 - A new test or benchmark with no catalog or inventory record, or a changed
   catalog ID.
 - A verification claim that the change does not support: a check reported as
