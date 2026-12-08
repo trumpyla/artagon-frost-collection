@@ -1,0 +1,30 @@
+[package]
+name = "frost-trie"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Frozen prefix tries over byte-string and UTF-8 keys for the Prefix profile. Internal: depend on frost-collections"
+readme = "README.md"
+license.workspace = true
+publish.workspace = true
+exclude = ["verification/**", "fuzz/**"]
+
+[features]
+default = ["std"]
+# This package always allocates. `alloc` is empty so that every lane can name
+# it in every package; no code here is gated on it.
+alloc = []
+# `std` forwards `std` to `frost-core`.
+std = ["frost-core/std"]
+# Framework features forwarded to `frost-core`.
+serde-1 = ["frost-core/serde-1"]
+rayon-1 = ["frost-core/rayon-1"]
+arbitrary-1 = ["frost-core/arbitrary-1"]
+borsh-1 = ["frost-core/borsh-1"]
+schemars-1 = ["frost-core/schemars-1"]
+
+[dependencies]
+frost-core = { workspace = true, features = ["alloc"] }
+
+[lints]
+workspace = true
