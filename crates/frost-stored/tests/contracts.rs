@@ -211,7 +211,9 @@ fn borrowed_string_queries() {
     assert_eq!(f.get("beta"), Some(&2));
     assert_eq!(f["alpha"], 1);
     use std::ops::Bound::{Included, Unbounded};
-    let r: Vec<_> = f.range::<str, _>((Included("b"), Unbounded)).collect();
+    let r: Vec<_> = f
+        .range_by_bounds::<str, _>((Included("b"), Unbounded))
+        .collect();
     assert_eq!(r.len(), 1);
 }
 
