@@ -1277,3 +1277,127 @@ pub fn bitnet4_exhaustive_corpus() -> BitNet4ExhaustiveCorpus {
         sample_tables,
     }
 }
+
+// ===========================================================================
+// 5. Probabilistic Filter Calibration Corpora (E6: T63, T64)
+// ===========================================================================
+
+/// Canonical small `Xor8` / `Xor16` filter build cardinality (`4,000`).
+pub const FILTER_4K_LEN: usize = 4_000;
+
+/// Canonical large filter build cardinality (`100,000`).
+pub const FILTER_100K_LEN: usize = 100_000;
+
+/// Canonical absent-query batch size (`100,000`) for 8-bit fuse/xor and blocked Bloom filters.
+pub const FILTER_QUERY_100K_LEN: usize = 100_000;
+
+/// Canonical absent-query batch size (`1,000,000`) for 16-bit fuse/xor filters.
+pub const FILTER_QUERY_1M_LEN: usize = 1_000_000;
+
+const SEED_FILTER_4K_Q100K: u64 = 0x4536_464C_5434_0100;
+const SEED_FILTER_100K_Q100K: u64 = 0x4536_464C_5464_0100;
+const SEED_FILTER_100K_Q1M: u64 = 0x4536_464C_5464_1000;
+const SEED_FILTER_4K_Q1M: u64 = 0x4536_464C_5434_1000;
+
+/// Plain-data distinct `u64` build-key and guaranteed-disjoint absent-query
+/// corpus for Phase E6 probabilistic filter calibration (`design/05` §6.2).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FilterU64Corpus {
+    /// Distinct `u64` build keys in deterministic pseudorandom order (`keys.len() == n`).
+    pub keys: Vec<u64>,
+    /// Distinct `u64` absent query keys (`absent_queries.len() == absent_q`),
+    /// guaranteed strictly disjoint from `keys`.
+    pub absent_queries: Vec<u64>,
+}
+
+/// Two-stage 64-bit bijection (`SplitMix64` followed by `MoreMur64`) over `counter`.
+///
+/// Every step is an invertible permutation on `Z / 2^64 Z` (addition, odd-constant
+/// multiplication, and right-shift XOR), so disjoint `counter` ranges produce
+/// provably unique and mutually disjoint 64-bit keys in `O(1)` per element while
+/// decorrelating from any single-stage `SplitMix64` filter hash function.
+#[inline]
+const fn bijective_filter_u64(seed: u64, counter: u64) -> u64 {
+    let mut z = seed.wrapping_add(counter.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^= z >> 31;
+    z = (z ^ (z >> 27)).wrapping_mul(0x3C79_AC49_2BA7_B653);
+    z = (z ^ (z >> 33)).wrapping_mul(0x1C69_B3F7_4AC4_AE35);
+    z ^ (z >> 27)
+}
+
+/// Build the normative `n = 4,000`, `Q = 100,000` absent-query filter corpus
+/// (`FrozenXor8` primary §6.2 calibration fixture).
+///
+/// # Panics
+///
+/// Panics only if size conversion to `u64` fails.
+pub fn filter_random_u64_4k_q100k() -> FilterU64Corpus {
+    filter_random_u64_corpus(FILTER_4K_LEN, FILTER_QUERY_100K_LEN, SEED_FILTER_4K_Q100K)
+}
+
+/// Build the normative `n = 100,000`, `Q = 100,000` absent-query filter corpus
+/// (`FrozenBinaryFuse8`, `FrozenBlockedBloom`, and `FrozenXor8` `100k` §6.2 fixture).
+///
+/// # Panics
+///
+/// Panics only if size conversion to `u64` fails.
+pub fn filter_random_u64_100k_q100k() -> FilterU64Corpus {
+    filter_random_u64_corpus(
+        FILTER_100K_LEN,
+        FILTER_QUERY_100K_LEN,
+        SEED_FILTER_100K_Q100K,
+    )
+}
+
+/// Build the normative `n = 100,000`, `Q = 1,000,000` absent-query filter corpus
+/// (`FrozenBinaryFuse16` and `FrozenXor16` `100k` §6.2 calibration fixture).
+///
+/// # Panics
+///
+/// Panics only if size conversion to `u64` fails.
+pub fn filter_random_u64_100k_q1m() -> FilterU64Corpus {
+    filter_random_u64_corpus(FILTER_100K_LEN, FILTER_QUERY_1M_LEN, SEED_FILTER_100K_Q1M)
+}
+
+/// Build the normative `n = 4,000`, `Q = 1,000,000` absent-query filter corpus
+/// (`FrozenXor16` primary `4k` §6.2 calibration fixture).
+///
+/// # Panics
+///
+/// Panics only if size conversion to `u64` fails.
+pub fn filter_random_u64_4k_q1m() -> FilterU64Corpus {
+    filter_random_u64_corpus(FILTER_4K_LEN, FILTER_QUERY_1M_LEN, SEED_FILTER_4K_Q1M)
+}
+
+/// Build a deterministic filter calibration corpus with `n` distinct `u64`
+/// build keys and `absent_q` distinct `u64` absent query keys guaranteed
+/// strictly disjoint from `keys`.
+///
+/// # Panics
+///
+/// Panics if `n + absent_q` overflows `usize` or `u64`.
+pub fn filter_random_u64_corpus(n: usize, absent_q: usize, seed: u64) -> FilterU64Corpus {
+    let total = n
+        .checked_add(absent_q)
+        .expect("n + absent_q must not overflow usize");
+    let _ = u64::try_from(total).expect("n + absent_q must fit in u64");
+
+    let mut keys = Vec::with_capacity(n);
+    for idx in 0..n {
+        let counter = u64::try_from(idx).expect("idx fits u64");
+        keys.push(bijective_filter_u64(seed, counter));
+    }
+
+    let mut absent_queries = Vec::with_capacity(absent_q);
+    for idx in n..total {
+        let counter = u64::try_from(idx).expect("idx fits u64");
+        absent_queries.push(bijective_filter_u64(seed, counter));
+    }
+
+    FilterU64Corpus {
+        keys,
+        absent_queries,
+    }
+}
