@@ -148,6 +148,12 @@ impl SetProfile<Local> for Hashed<LocalS> {
 "
 )]
 pub mod profile {
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::Mphf;
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::Prefix;
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::EliasFano;
     pub use frost_core::profile::{
         BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
         MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
@@ -231,6 +237,17 @@ pub mod family {
     pub use frost_stored::family::{bag, bimap, multimap, ordered, sets, vec};
     #[cfg(feature = "std")]
     pub use frost_stored::family::{hash_map, hash_set};
+
+    #[cfg(feature = "lpm")]
+    pub use crate::lpm::{FrozenLpmMap, FrozenLpmSet};
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, MphfBimapSide};
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::{FrozenPrefixMap, FrozenPrefixSet, PrefixBimapSide};
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFanoBimapSide, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
+    };
 }
 
 /// Live concurrent map and set capabilities (`std`) and immutable snapshot
@@ -286,6 +303,89 @@ pub mod integer {
         IntBagIter, IntFibers, IntKey, IntMapIter, IntRankRepr, IntRankedKeys, IntRankedLayout,
         IntRankedLedger, IntRankedPolicy, IntRankedPrice, IntRankedPrices, IntSetBackend,
         IntSetError, IntSetIter, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
+    };
+}
+
+/// Exact frozen prefix tries over byte-string and UTF-8 keys.
+///
+/// Internal macro support stays hidden from facade dependents:
+///
+/// ```compile_fail,E0433
+/// # #[cfg(feature = "prefix")]
+/// # {
+/// let _ = core::any::type_name::<frost::prefix::__private::String>();
+/// # }
+/// # #[cfg(not(feature = "prefix"))]
+/// # {
+/// #   let _ = nonexistent_mod::Item;
+/// # }
+/// ```
+///
+/// Newtypes created through [`prefix::newtype_prefix_key!`] work directly through the
+/// facade without exposing internal paths:
+///
+/// ```
+/// # #[cfg(feature = "prefix")]
+/// # {
+/// use frost::prefix::{FrozenPrefixSet, newtype_prefix_key};
+///
+/// #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// struct Urn(String);
+/// newtype_prefix_key!(Urn(String));
+///
+/// let set: FrozenPrefixSet<Urn> = [Urn(String::from("urn:a:b")), Urn(String::from("urn:a"))]
+///     .into_iter()
+///     .collect();
+/// assert!(set.contains("urn:a"));
+/// assert_eq!(set.longest_prefix("urn:a:c"), Some("urn:a"));
+/// # }
+/// ```
+#[cfg(feature = "prefix")]
+pub mod prefix {
+    pub use frost_trie::{
+        CommonPrefixEntries, CommonPrefixes, FrozenPrefixMap, FrozenPrefixSet, Iter, Keys, Prefix,
+        PrefixBimapSide, PrefixBuildError, PrefixBytes, PrefixKey, PrefixQuery, newtype_prefix_key,
+    };
+}
+
+/// Exact frozen maps and sets backed by a runtime-constructed minimal perfect
+/// hash index.
+///
+/// Internal bimap build-plan types stay unexported from the facade:
+///
+/// ```compile_fail,E0432
+/// # #[cfg(feature = "mphf")]
+/// # {
+/// use frost::mphf::MphfPlan;
+/// # }
+/// # #[cfg(not(feature = "mphf"))]
+/// # {
+/// #   use nonexistent_mod::Item;
+/// # }
+/// ```
+#[cfg(feature = "mphf")]
+pub mod mphf {
+    pub use frost_mphf::{
+        DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, FrozenMphfMap, FrozenMphfSet, Mphf,
+        MphfBimapSide, MphfError, MphfIndex, MphfPolicy,
+    };
+}
+
+/// Monotone `EliasFano` collections and standalone rank/select bit sets.
+#[cfg(feature = "succinct")]
+pub mod succinct {
+    pub use frost_integer::succinct::{
+        CapacityExceeded, EliasFano, EliasFanoBimapSide, EliasFanoError, FrozenEliasFanoMap,
+        FrozenEliasFanoSet, FrozenRankSelectBitSet, Iter, ProbeCounts, RankSelectLayout, Values,
+    };
+}
+
+/// Canonical network prefixes and longest-prefix matching tables.
+#[cfg(feature = "lpm")]
+pub mod lpm {
+    pub use frost_interval::lpm::{
+        BatchLpm, BitNet, BitPrefix, BitWord, FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net,
+        LpmBuildError, LpmPolicy, PrefixError,
     };
 }
 
@@ -578,5 +678,17 @@ pub mod prelude {
     pub use crate::integer::{
         Encoded, FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap,
         IntKey, IntRankedPolicy, IntSetPolicy,
+    };
+    #[cfg(feature = "lpm")]
+    pub use crate::lpm::{
+        BatchLpm, BitNet, BitPrefix, FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net,
+    };
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, Mphf};
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::{FrozenPrefixMap, FrozenPrefixSet, Prefix, PrefixKey};
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFano, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
     };
 }

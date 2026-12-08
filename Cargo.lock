@@ -408,6 +408,9 @@ name = "frost-mphf"
 version = "0.4.0"
 dependencies = [
  "frost-core",
+ "frost-stored",
+ "frost-test-support",
+ "proptest",
 ]
 
 [[package]]
@@ -436,6 +439,8 @@ name = "frost-trie"
 version = "0.4.0"
 dependencies = [
  "frost-core",
+ "frost-test-support",
+ "stats_alloc",
 ]
 
 [[package]]
