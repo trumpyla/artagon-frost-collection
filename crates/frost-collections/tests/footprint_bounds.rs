@@ -1,12 +1,7 @@
-//! Deterministic space bounds from the binding footprint table: exact
-//! `FrozenIntSet<u64>` payloads, zero rank bytes and dense-cap boundaries on
-//! three fixed workloads, and the `FrozenIntervalSet` retain bound.
-//!
-//! Each bound is checked below, at and above its inclusive limit. Workloads
-//! use fixed seeds and fixed layouts, so results are identical in debug and
-//! `--release`:
-//! - `cargo test -p frost-collections --test footprint_bounds --features std,int-set,interval --locked`
-//! - `cargo test -p frost-collections --test footprint_bounds --features std,int-set,interval --release --locked`
+//! Deterministic retained-space and operation-count bounds on fixed workloads.
+//! The frozen integer and interval baselines run with `std,int-set,interval`.
+//! Enable all features to include the prefix, MPHF, succinct and LPM workloads.
+//! Run the same fixtures under both Cargo test and Cargo test with `--release`.
 #![forbid(unsafe_code)]
 #![cfg(all(feature = "std", feature = "int-set", feature = "interval"))]
 
@@ -415,4 +410,181 @@ fn interval_set_retain_slack_is_bounded_below_at_and_above() {
         )),
         "above the bound"
     );
+}
+
+#[cfg(any(
+    feature = "succinct",
+    feature = "mphf",
+    feature = "prefix",
+    feature = "lpm"
+))]
+fn check_retained(workload: &'static str, measured: usize, ceiling: usize) {
+    let measured = FootprintReport {
+        workload,
+        retained_bytes: measured as u128,
+        bound_bytes: ceiling as u128,
+        rank_bytes: 0,
+    };
+    measured.check().unwrap();
+    let at_limit = FootprintReport {
+        retained_bytes: measured.bound_bytes,
+        ..measured
+    };
+    assert!(at_limit.shifted(-1).check().is_ok());
+    assert!(at_limit.check().is_ok());
+    assert!(at_limit.shifted(1).check().is_err());
+}
+
+/// E5 calibrated Elias-Fano sizes include the retained shared storage.
+#[cfg(feature = "succinct")]
+#[test]
+fn e5_elias_fano_calibrated_footprint_bounds() {
+    use frost::succinct::FrozenEliasFanoSet;
+    use frost_test_support::exotic_workloads::{
+        elias_fano_seam_8k_span_32767, monotone_gap16, monotone_gap256,
+    };
+
+    for (name, corpus, low_bits, hundredths) in [
+        ("gap16", monotone_gap16(), 4, 680),
+        ("gap256", monotone_gap256(), 8, 1080),
+        ("seam", elias_fano_seam_8k_span_32767(), 1, 485),
+    ] {
+        assert_eq!(corpus.keys.len(), 8192, "{name}");
+        if name == "seam" {
+            assert_eq!(corpus.span, 32767);
+        }
+        let set = FrozenEliasFanoSet::try_from_sorted_unique(corpus.keys).unwrap();
+        assert_eq!(set.low_bits(), low_bits, "{name}");
+        let retained = size_of_val(&set) + set.heap_bytes();
+        check_retained(name, retained, hundredths * set.len() / 800);
+    }
+}
+
+/// Check all rank positions and both select polarities on the prescribed runs.
+#[cfg(feature = "succinct")]
+#[test]
+fn e5_rank_select_footprint_and_probe_bounds() {
+    use frost::succinct::{FrozenRankSelectBitSet, ProbeCounts};
+    use frost_test_support::exotic_workloads::{
+        BITSET_UNIVERSE_1M, BITSET_UNIVERSE_256K, dense_long_one_runs_bitset,
+        sparse_long_zero_runs_bitset,
+    };
+
+    let cap = u64::from(u32::MAX);
+    assert_eq!(
+        frost::succinct::RankSelectLayout::for_universe(cap)
+            .unwrap()
+            .universe_len,
+        u32::MAX
+    );
+    assert_eq!(
+        frost::succinct::RankSelectLayout::for_universe(cap + 1)
+            .unwrap_err()
+            .universe_len,
+        cap + 1
+    );
+
+    for universe in [BITSET_UNIVERSE_256K, BITSET_UNIVERSE_1M] {
+        for corpus in [
+            sparse_long_zero_runs_bitset(universe),
+            dense_long_one_runs_bitset(universe),
+        ] {
+            let bits =
+                FrozenRankSelectBitSet::try_from_words(universe, corpus.words.clone()).unwrap();
+            assert_eq!(bits.cardinality(), corpus.ones_count);
+            assert_eq!(bits.count_zeros(), corpus.zeros_count);
+            let retained = size_of_val(&bits) + bits.heap_bytes();
+            check_retained("rank/select long runs", retained, 5 * universe / 32);
+            let mut ones = 0;
+            let mut zeros = 0;
+            for pos in 0..universe {
+                let mut probes = ProbeCounts::default();
+                assert_eq!(bits.rank1_counted(pos, &mut probes), ones);
+                assert!(probes.total() <= 9, "rank1({pos}): {}", probes.total());
+                let mut probes = ProbeCounts::default();
+                assert_eq!(bits.rank0_counted(pos, &mut probes), zeros);
+                assert!(probes.total() <= 9, "rank0({pos}): {}", probes.total());
+                let is_one = corpus.words[pos / 64] & (1_u64 << (pos % 64)) != 0;
+                let mut probes = ProbeCounts::default();
+                let selected = if is_one {
+                    bits.select1_counted(ones, &mut probes)
+                } else {
+                    bits.select0_counted(zeros, &mut probes)
+                };
+                assert_eq!(selected, Some(pos));
+                assert!(probes.total() <= 20, "select at {pos}: {}", probes.total());
+                ones += usize::from(is_one);
+                zeros += usize::from(!is_one);
+            }
+        }
+    }
+}
+
+/// Only MPHF index bytes count toward the bits-per-key limit.
+#[cfg(feature = "mphf")]
+#[test]
+fn e5_mphf_index_footprint_bounds() {
+    use frost::mphf::FrozenMphfMap;
+    use frost_test_support::exotic_workloads::{random_u64_1k, random_u64_100k};
+
+    for (corpus, count, tenths) in [
+        (random_u64_1k(), 1000, 45),
+        (random_u64_100k(), 100_000, 38),
+    ] {
+        assert_eq!(corpus.keys.len(), count);
+        let entries = corpus.keys.into_iter().zip(0u32..).collect();
+        let map = FrozenMphfMap::try_from_unique_entries(entries).unwrap();
+        assert_eq!(map.len(), count);
+        check_retained(
+            "random u64 MPHF index",
+            map.index_retained_bytes(),
+            tenths * count / 80,
+        );
+    }
+}
+
+/// The prefix set is compared with an owned boxed slice and its strings.
+#[cfg(feature = "prefix")]
+#[test]
+fn e5_prefix_urn_footprint_bound() {
+    use frost::prefix::FrozenPrefixSet;
+    use frost_test_support::exotic_workloads::hierarchical_urn_8k;
+
+    let corpus = hierarchical_urn_8k();
+    assert_eq!(corpus.keys.len(), 8192);
+    let baseline: Box<[String]> = corpus
+        .keys
+        .iter()
+        .map(|key| key.as_str().to_owned())
+        .collect();
+    let baseline_bytes = size_of::<Box<[String]>>()
+        + baseline.len() * size_of::<String>()
+        + baseline.iter().map(String::capacity).sum::<usize>();
+    let set = FrozenPrefixSet::try_from_sorted_unique(corpus.keys).unwrap();
+    check_retained(
+        "hierarchical URNs",
+        set.retained_bytes(),
+        55 * baseline_bytes / 100,
+    );
+}
+
+/// Include the map value and map header in the canonical IPv4 BGP bound.
+#[cfg(feature = "lpm")]
+#[test]
+fn e5_lpm_bgp_footprint_bound() {
+    use frost::lpm::{FrozenLpmMap, Ipv4Net};
+    use frost_test_support::exotic_workloads::ipv4_bgp_10k_overlapping;
+    use std::net::Ipv4Addr;
+
+    let corpus = ipv4_bgp_10k_overlapping();
+    assert_eq!(corpus.rules.len(), 10000);
+    let entries = corpus
+        .rules
+        .into_iter()
+        .map(|((bits, len), value)| (Ipv4Net::new(Ipv4Addr::from_bits(bits), len).unwrap(), value))
+        .collect();
+    let map = FrozenLpmMap::try_from_entries(entries).unwrap();
+    assert_eq!(map.len(), 10000);
+    let retained = size_of_val(&map) + map.heap_bytes();
+    check_retained("overlapping IPv4 BGP rules", retained, 45 * map.len());
 }

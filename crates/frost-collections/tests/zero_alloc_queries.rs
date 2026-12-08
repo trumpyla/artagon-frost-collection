@@ -1380,7 +1380,192 @@ fn verify_profile_bimap_queries_and_inverse() {
     check!(Encoded, Encoded, decode_by_left decoded, decode_by_right decoded);
 }
 
+#[cfg(feature = "prefix")]
+fn verify_prefix_queries() {
+    use frost::prefix::{FrozenPrefixMap, FrozenPrefixSet};
+    let set: FrozenPrefixSet<String> = ["a", "abc", "z"].map(String::from).into_iter().collect();
+    let map: FrozenPrefixMap<String, u32> = [(String::from("a"), 1), (String::from("abc"), 2)]
+        .into_iter()
+        .collect();
+    assert_zero_alloc("prefix contains", || {
+        assert!(set.contains(black_box("abc")));
+    });
+    assert_zero_alloc("prefix get_ref", || {
+        assert_eq!(map.get_ref(black_box("abc")), Some(&2));
+    });
+    assert_zero_alloc("longest_prefix", || {
+        assert_eq!(set.longest_prefix(black_box("abcd")), Some("abc"));
+    });
+    assert_zero_alloc("longest_prefix_entry", || {
+        assert_eq!(
+            map.longest_prefix_entry(black_box("abcd")),
+            Some(("abc", &2))
+        );
+    });
+    assert_zero_alloc("common_prefixes", || {
+        assert!(set.common_prefixes(black_box("abcd")).eq(["a", "abc"]));
+    });
+    assert_zero_alloc("prefix_count", || {
+        assert_eq!(set.prefix_count(black_box("a")), 2);
+    });
+    assert_zero_alloc("values_with_prefix", || {
+        assert_eq!(map.values_with_prefix(black_box("a")), &[1, 2]);
+    });
+}
+
+#[cfg(feature = "mphf")]
+fn verify_mphf_queries() {
+    use frost::mphf::{FrozenMphfMap, FrozenMphfSet};
+    let set = FrozenMphfSet::try_from_unique(vec![String::from("abc")]).unwrap();
+    let map = FrozenMphfMap::try_from_unique_entries(vec![(String::from("abc"), 42)]).unwrap();
+    assert_zero_alloc("mphf contains", || assert!(set.contains(black_box("abc"))));
+    assert_zero_alloc("mphf get_ref", || {
+        assert_eq!(map.get_ref(black_box("abc")), Some(&42));
+    });
+    assert_zero_alloc("mphf get", || {
+        assert_eq!(set.get(black_box("abc")).map(String::as_str), Some("abc"));
+    });
+    assert_zero_alloc("mphf map get", || {
+        assert_eq!(map.get(black_box("abc")), Some(&42));
+    });
+    assert_zero_alloc("mphf contains_ref_batch", || {
+        let mut out = [false, true];
+        set.contains_ref_batch(black_box(&["abc", "absent"]), &mut out);
+        assert_eq!(out, [true, false]);
+    });
+}
+
+#[cfg(feature = "succinct")]
+fn verify_succinct_queries() {
+    use frost::succinct::{FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet};
+    let set = FrozenEliasFanoSet::try_from_iter([2u32, 8, 130]).unwrap();
+    let map = FrozenEliasFanoMap::try_from_iter([(8u32, 42)]).unwrap();
+    let bits = FrozenRankSelectBitSet::try_from_ones(160, [2, 8, 130]).unwrap();
+    assert_zero_alloc("elias-fano contains", || {
+        assert!(set.contains(black_box(&8)));
+    });
+    assert_zero_alloc("elias-fano get_ref", || {
+        assert_eq!(map.get_ref(black_box(&8)), Some(&42));
+    });
+    assert_zero_alloc("elias-fano rank", || assert_eq!(set.rank(black_box(&8)), 1));
+    assert_zero_alloc("elias-fano select", || {
+        assert_eq!(set.select(black_box(2)), Some(130));
+    });
+    assert_zero_alloc("next_geq", || {
+        assert_eq!(set.next_geq(black_box(&9)), Some(130));
+    });
+    assert_zero_alloc("prev_leq", || {
+        assert_eq!(set.prev_leq(black_box(&9)), Some(8));
+    });
+    assert_zero_alloc("bitset contains", || assert!(bits.contains(black_box(130))));
+    assert_zero_alloc("rank1", || assert_eq!(bits.rank1(black_box(130)), 2));
+    assert_zero_alloc("rank0", || assert_eq!(bits.rank0(black_box(130)), 128));
+    assert_zero_alloc("select1", || {
+        assert_eq!(bits.select1(black_box(2)), Some(130));
+    });
+    assert_zero_alloc("select0", || {
+        assert_eq!(bits.select0(black_box(2)), Some(3));
+    });
+}
+
+#[cfg(feature = "lpm")]
+fn verify_lpm_queries() {
+    use frost::lpm::{BatchLpm, FrozenLpmMap, FrozenLpmSet, Ipv4Net};
+    use std::net::Ipv4Addr;
+    let addr = Ipv4Addr::new(10, 1, 2, 3);
+    let broad = Ipv4Net::new(Ipv4Addr::new(10, 0, 0, 0), 8).unwrap();
+    let narrow = Ipv4Net::new(Ipv4Addr::new(10, 1, 0, 0), 16).unwrap();
+    let rules = FrozenLpmMap::try_from_entries(vec![(broad, 1), (narrow, 2)]).unwrap();
+    let set = FrozenLpmSet::try_from_prefixes(vec![broad, narrow]).unwrap();
+    assert_zero_alloc("lpm contains", || assert!(set.contains(black_box(&narrow))));
+    assert_zero_alloc("contains_addr", || {
+        assert!(rules.contains_addr(black_box(&addr)));
+    });
+    assert_zero_alloc("longest_match", || {
+        assert_eq!(rules.longest_match(black_box(&addr)), Some((&narrow, &2)));
+    });
+    assert_zero_alloc("exact_match", || {
+        assert_eq!(rules.exact_match(black_box(&broad)), Some((&broad, &1)));
+    });
+    assert_zero_alloc("all_matches", || {
+        assert!(
+            rules
+                .all_matches(black_box(&addr))
+                .eq([(&narrow, &2), (&broad, &1)])
+        );
+    });
+    assert_zero_alloc("subnets", || {
+        assert!(
+            rules
+                .subnets(black_box(&broad))
+                .eq([(&broad, &1), (&narrow, &2)])
+        );
+    });
+    assert_zero_alloc("supernets", || {
+        assert!(
+            rules
+                .supernets(black_box(&narrow))
+                .eq([(&narrow, &2), (&broad, &1)])
+        );
+    });
+    assert_zero_alloc("longest_match_batch", || {
+        let mut out = [None; 2];
+        rules.longest_match_batch(black_box(&[addr, Ipv4Addr::LOCALHOST]), &mut out);
+        assert_eq!(out, [Some((&narrow, &2)), None]);
+    });
+}
+
+// Expose this single-process allocator harness as one test for libtest runners.
+fn selected_for_execution() -> bool {
+    const NAME: &str = "zero_alloc_queries";
+    let mut args = std::env::args().skip(1);
+    let mut filters = Vec::new();
+    let mut skips = Vec::new();
+    let mut exact = false;
+    let mut list = false;
+    let mut ignored = false;
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--list" => list = true,
+            "--ignored" => ignored = true,
+            "--exact" => exact = true,
+            "--skip" => skips.push(args.next().expect("--skip requires a filter")),
+            "--format" | "--test-threads" | "--color" | "--logfile" => {
+                args.next();
+            }
+            _ if arg.starts_with("--skip=") => skips.push(arg[7..].to_string()),
+            _ if !arg.starts_with('-') => filters.push(arg),
+            _ => {}
+        }
+    }
+    let matches = |s: &String| {
+        if exact {
+            NAME == s
+        } else {
+            NAME.contains(s.as_str())
+        }
+    };
+    let selected = !ignored
+        && (filters.is_empty() || filters.iter().any(matches))
+        && !skips.iter().any(matches);
+    if list && selected {
+        println!("{NAME}: test");
+    }
+    selected && !list
+}
+
 fn main() {
+    if !selected_for_execution() {
+        return;
+    }
+    #[cfg(feature = "prefix")]
+    verify_prefix_queries();
+    #[cfg(feature = "mphf")]
+    verify_mphf_queries();
+    #[cfg(feature = "succinct")]
+    verify_succinct_queries();
+    #[cfg(feature = "lpm")]
+    verify_lpm_queries();
     verify_positive_alloc_and_realloc_controls();
     #[cfg(feature = "int-set")]
     {
