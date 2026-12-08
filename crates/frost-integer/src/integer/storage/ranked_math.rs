@@ -63,6 +63,51 @@ pub(crate) const fn add_bytes(left: u128, right: u128, max_alloc: u128) -> Optio
     }
 }
 
+/// A caller's byte budget clamped to the allocation limit.
+///
+/// A `usize` budget can exceed `isize::MAX`; no single allocation and no
+/// staging stage can, so the effective cap is the smaller of the two. The
+/// result never exceeds `max_alloc` and equals `budget` when it fits.
+#[must_use]
+pub(crate) const fn clamp_budget(budget: u128, max_alloc: u128) -> u128 {
+    if budget < max_alloc {
+        budget
+    } else {
+        max_alloc
+    }
+}
+
+/// Checked total of the buffers that are live together in one staging
+/// stage, or `None` if a partial sum exceeds `max_alloc`.
+///
+/// Each part is already a checked allocation size. Because every part is
+/// counted, adding a buffer to a stage never lowers its total.
+#[must_use]
+pub(crate) const fn stage_sum(parts: &[u128], max_alloc: u128) -> Option<u128> {
+    let mut total = 0_u128;
+    let mut index = 0;
+    while index < parts.len() {
+        match add_bytes(total, parts[index], max_alloc) {
+            Some(sum) => total = sum,
+            None => return None,
+        }
+        index += 1;
+    }
+    Some(total)
+}
+
+/// Saturating total of `parts`, for the diagnostic of a rejected stage.
+#[must_use]
+pub(crate) const fn saturating_sum(parts: &[u128]) -> u128 {
+    let mut total = 0_u128;
+    let mut index = 0;
+    while index < parts.len() {
+        total = total.saturating_add(parts[index]);
+        index += 1;
+    }
+    total
+}
+
 /// Superblocks covering `words` dense words.
 #[must_use]
 pub(crate) const fn superblock_count(words: u128) -> u128 {
