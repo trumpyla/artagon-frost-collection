@@ -186,6 +186,22 @@
       "path": "verification/profile-downstream/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/encoded_gat_join.rs",
+      "kind": "test",
+      "features": [
+        "alloc",
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/encoded_bimap_conformance.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "int-set"
+      ]
     }
   ],
   "cases": [
@@ -674,8 +690,8 @@
       "provenance": "discovery:scaffold",
       "kind": "unreviewed",
       "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
+      "oracle": "Positive allocation and reallocation controls, followed by zero allocations, reallocations and allocated bytes in each measured query",
+      "scenario": "Exercise borrowed reads, ranked scalar and batch queries, shared projections and inverse for all nine core bimap side pairs",
       "seed": "unreviewed",
       "target": "tests/zero_alloc_queries.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"domain\"))",
@@ -1470,6 +1486,117 @@
       "target": "tests/interval_gat_join.rs",
       "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
       "cost": "fast"
+    },
+    {
+      "id": "T-ENCODED_GAT_JOIN-001",
+      "file": "tests/encoded_gat_join.rs",
+      "selector": "test:heterogeneous_join_preserves_encoded_and_stored_profiles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Encoded and Stored return the two matching keys and their heterogeneous value pairs",
+      "scenario": "heterogeneous join preserves encoded and stored profiles",
+      "seed": "unreviewed",
+      "target": "tests/encoded_gat_join.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ENCODED_GAT_JOIN-002",
+      "file": "tests/encoded_gat_join.rs",
+      "selector": "test:same_join_accepts_intervals",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "The same join returns the single point shared by two intervals",
+      "scenario": "same join accepts intervals",
+      "seed": "unreviewed",
+      "target": "tests/encoded_gat_join.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ENCODED_BIMAP_CONFORMANCE-001",
+      "file": "tests/encoded_bimap_conformance.rs",
+      "selector": "test:all_nine_side_pairs_obey_logical_equality_and_directional_lookup",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Two insertion orders agree with the ordered reference, logical digest, inverse and directional lookups",
+      "scenario": "all nine side pairs obey logical equality and directional lookup",
+      "seed": "unreviewed",
+      "target": "tests/encoded_bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ENCODED_BIMAP_CONFORMANCE-002",
+      "file": "tests/encoded_bimap_conformance.rs",
+      "selector": "test:mixed_move_only_sides_preserve_inputs_on_rejection",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Both budget directions and duplicate rejection retain input allocation and live keys until recovery",
+      "scenario": "mixed move only sides preserve inputs on rejection",
+      "seed": "unreviewed",
+      "target": "tests/encoded_bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ENCODED_DOWNSTREAM-001",
+      "file": "verification/profile-downstream/src/lib.rs",
+      "selector": "test:tests::encoded_family_projections_work_without_facade_alloc",
+      "status": "unreviewed",
+      "tags": [
+        "profile",
+        "integer",
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Public projected types construct and query the expected values in the isolated int-set feature build",
+      "scenario": "Consumer uses all four encoded family projections and a two-sided encoded bimap",
+      "seed": "unreviewed",
+      "target": "verification/profile-downstream/src/lib.rs",
+      "cfg": "cfg (test); cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
     }
   ],
   "isolated": [
