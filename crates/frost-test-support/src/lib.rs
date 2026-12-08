@@ -8,6 +8,7 @@
 
 pub mod bench;
 pub mod bench_workloads;
+pub mod exotic_workloads;
 pub mod trackers;
 pub mod workload;
 
