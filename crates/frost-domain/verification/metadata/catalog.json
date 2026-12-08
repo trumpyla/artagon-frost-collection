@@ -195,6 +195,7 @@
       "tags": [
         "unreviewed",
         "domain",
+        "allen",
         "integration"
       ],
       "features": "inherit",
@@ -503,6 +504,7 @@
       "tags": [
         "unreviewed",
         "domain",
+        "allen",
         "integration"
       ],
       "features": "inherit",
@@ -635,6 +637,7 @@
       "tags": [
         "unreviewed",
         "domain",
+        "allen",
         "integration"
       ],
       "features": "inherit",
@@ -754,6 +757,98 @@
       "contracts": [],
       "oracle": "unreviewed",
       "scenario": "an identity scope tag keeps the whole-domain complement, all and is_all",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-019",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:allen_carrier_membership_oracle_discrete_dense_and_unbounded",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "allen",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Independent point-membership carrier oracle using Interval::contains over witness carriers",
+      "scenario": "Verify Interval::relate and converse across discrete bounded, discrete undeclared-extrema, discrete unbounded, dense unbounded, and dense bounded bound matrices",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-020",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:allen_dense_endpoints_singletons_and_bidirectional_extrema",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "allen",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Exact cut-semantics expectations and converse symmetry for dense boundaries, singletons, rays, and bounded extrema",
+      "scenario": "Distinguish dense Meets, Overlaps point-overlap, and Before strict gaps, singleton pairings, and bidirectional Unbounded vs Least/Greatest cuts",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-021",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:allen_compose_table_all_169_cells_per_bit_flip_and_algebra_axioms",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "allen",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "6-slot (3,375 placements / 409 normalized weak orders) and 7-slot (9,261 placements / 409 normalized weak orders) abstract oracles plus finite relation-algebra axioms",
+      "scenario": "Verify all 169 COMPOSE_TABLE cells, all 2,197 single-bit mutations across every cell, associativity, Peircean equivalence, identity, and RelationSetIter",
+      "seed": "unreviewed",
+      "target": "tests/domains_and_intervals.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-DOMAINS_AND_INTERVALS-022",
+      "file": "tests/domains_and_intervals.rs",
+      "selector": "test:allen_covered_and_non_extensional_topology_boundaries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "domain",
+        "allen",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "Point-membership carrier oracle for Covered domains and ExtensionalDomain vs Continuum trait-boundary checks",
+      "scenario": "Verify Covered carriers (core CoveredNat and alloc String) against carrier membership and verify Continuum stays outside ExtensionalDomain while preserving contains/intersects",
       "seed": "unreviewed",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",

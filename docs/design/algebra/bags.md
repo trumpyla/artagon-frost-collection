@@ -185,12 +185,31 @@ comes from the Phase `E2` design record.
 
 ## Current Frost and acceptance
 
-MutableBag and FrozenBag are implemented, as the previous section states.
-BagView remains a candidate name for a proposed expression view. A bag with
-encoded integer keys (`FrozenIntBag`) is proposed for Phase `E3`. Signed
-weights (Z-sets) and other weight algebras have no implementation. Do not make
-map values Eq/Ord solely because maps of counts are convenient reference
-models.
+`MutableBag` and `FrozenBag` are implemented for `Stored` and `Hashed<S>`, and
+`FrozenBag<K, Encoded>` (`FrozenIntBag<K>`) is implemented in `frost-integer`
+(re-exported at `frost::integer` and selected by `BagProfile<K> for Encoded`).
+In Phase `E3`, the canonical `BagCountOverflow` error type moved to Tier 1
+`crates/frost-core/src/bag.rs` (`frost_core::BagCountOverflow`), re-exported
+unchanged at `frost_stored::family::bag::BagCountOverflow`,
+`frost_integer::integer::BagCountOverflow`, and `frost::BagCountOverflow`, so
+both stored and encoded bag families share one error type with no Tier 2
+cross-dependency.
+
+`FrozenIntBag<K>` (source-backed in `crates/frost-integer/src/integer/bag.rs`,
+verified by `T-RANKED_BAG-001`..`018`) pairs shared ranked keys (`IntRankedKeys`,
+`RankIndex`, `IntRankedPolicy`) with a canonical biased count column
+(`IntBagCountRepr::{AllOne, U8, U16, U32, U64}`). Its general fallible builders
+(`try_from_counts`, `try_from_counts_with_policy`) return
+`Rejected<Vec<(K, u64)>, IntBagBuildError>` where
+`IntBagBuildError::{Count(BagCountOverflow), Keys(IntSetError)}` keeps codec,
+budget, and staging rejections distinct from count overflow while returning the
+caller input intact with zero drops, and its five borrowed bag operations
+(`sum`, `max_union`, `intersection`, `difference`, `absolute_difference`)
+return `Result<Self, BagCountOverflow>` directly across every profile.
+`BagView` remains a candidate name for a proposed expression view.
+Signed weights (Z-sets) and other weight algebras have no implementation. Do
+not make map values `Eq`/`Ord` solely because maps of counts are convenient
+reference models.
 
 Tests: all count equations, zero normalization, support laws and counterexamples,
 checked-width boundaries, representative provenance, partial expansion, totals

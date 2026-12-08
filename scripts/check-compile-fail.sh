@@ -1088,6 +1088,14 @@ schedule_probe "$int_target" default e0277_big_rational_int_key E0277 "IntKey" a
 schedule_probe "$int_target" default e0277_big_rational_interval_key E0277 "IntervalKey" accept
 schedule_probe "$int_target" default e0277_tick_u128_int_key E0277 "IntWord" accept
 
+for profile in int-set all; do
+  schedule_probe "$profile_target" "$profile" e0277_encoded_map_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_multimap_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_set_multimap_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_bag_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_bimap_not_send E0277 "cannot be sent between threads safely" accept
+done
+
 schedule_probe "$profile_target" all e0277_mutable_set_encoded E0277 "fallible freeze plan" accept
 schedule_probe "$profile_target" all e0277_mutable_map_encoded E0277 "fallible freeze plan" accept
 schedule_probe "$profile_target" all e0277_mutable_bag_encoded E0277 "fallible freeze plan" accept
@@ -1117,6 +1125,8 @@ schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profile
 schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
 schedule_probe "$profile_target" all e0277_intervals_set_multimap E0277 "FrozenIntervalTree" accept
 schedule_probe "$profile_target" all e0277_intervals_bimap E0277 "interval profiles do not provide bimap sides" accept
+schedule_probe "$profile_target" interval e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
+schedule_probe "$profile_target" all e0277_mutable_interval_tree_snapshot E0277 "SnapshotValue" accept
 schedule_probe "$profile_target" all e0117_orphan_foreign_profile E0117 "only traits defined in the current crate" accept
 schedule_probe "$profile_target" all e0210_orphan_uncovered_param E0210 "must be covered by another type" accept
 schedule_probe "$profile_target" alloc e0432_hashed_alloc_only E0432 "Hashed" accept

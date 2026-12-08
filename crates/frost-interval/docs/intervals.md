@@ -55,22 +55,68 @@ construction and point lookup. Counting an interval set requires `Ranked` for
 See [sets](../src/set.rs), [maps](../src/map.rs), and the
 [mutable map tests](../tests/disjoint.rs).
 
+## Overlapping interval trees (Phase E3)
+
+Phase `E3` landed overlapping interval trees as concrete types in
+`frost-interval` ([`src/overlap_tree.rs`](../src/overlap_tree.rs),
+`overlap_tree/index.rs`, `overlap_tree/mutable.rs`), re-exported at
+`frost_interval::*` and through the facade at `frost::interval::*`:
+
+| Type | Meaning and ownership |
+| --- | --- |
+| `FrozenIntervalTree<V, T>` | Immutable overlapping interval index backed by parallel boxed cuts/payloads and a median-cut centered index. Implements `SnapshotValue` with ordinary `V`/`T` auto traits. |
+| `IntervalTree<V, T>` | Mutable overlapping interval index backed by an owning augmented AVL arena and a sorted sparse `(EntryId, slot)` directory. Does not implement `SnapshotValue`. |
+| `EntryId` | Opaque `NonZeroU64` record handle (`EntryId::get() -> u64`) with a monotone high-water mark preserved across `freeze()` and `thaw()`, including empty trees. |
+| `TreeLimits` / `TreeError` / `TreeRejection<I>` | Independent caps (`max_records`, `max_nodes`, `max_offsets`, `max_id`) and typed recovery (`Rejected<I, TreeError>`) returning move-only inputs intact with zero premature drops. |
+| `TreeEntryRef<'a, V, T>` / `TreeMatches<'a, V, T>` | Borrowed match handle and fixed-stack (`[u32; 64]`, depth bound `32`), zero-allocation, fused query iterator. |
+
+- **Canonical cut queries:** `stab(&V)`, `overlapping(&Interval<V>)`,
+  `contained_in(&Interval<V>)`, and `containing(&Interval<V>)` follow exact
+  canonical cut inequalities (`overlapping(empty) = empty`,
+  `contained_in(empty) = empty`, `containing(empty) = all`), with zero heap
+  allocations or reallocations during cursor construction or traversal.
+  `entries()` yields records in ascending `EntryId` order.
+- **Depth sweep:** `depth() -> Vec<(Interval<V>, u32)>` groups tied open/close
+  boundary cuts, emits ascending maximal nonzero-depth intervals, omits
+  zero-depth gaps, and counts duplicate intervals.
+- **Two-phase mutation and ownership:** Empty inserts return `Ok(None)` without
+  consuming an `EntryId`. Duplicate spans receive distinct `EntryId`s and never
+  coalesce. Mutable `try_insert`, `remove`, and `remove_entry` preflight
+  comparisons, limits, and reservations before committing and defer payload
+  disposal, so planning panics in `try_insert`/`remove`/`remove_entry` preserve
+  pre-state and destructor panics leave the committed structure valid. By-value
+  transitions (`freeze`, `thaw`, `try_from_entries_with_limits`) return their
+  input intact on ordinary `TreeError` rejections, while panics during those
+  by-value transitions consume their input safely with zero double-drops or
+  leaks.
+- **Formal specification and verification:** Laws `[ITREE-BAG]` through
+  `[ITREE-SNAP]` are specified in
+  [docs/design/algebra/interval-trees.md](../../../docs/design/algebra/interval-trees.md)
+  and tested in [`tests/overlap_tree.rs`](../tests/overlap_tree.rs)
+  (`T-OVERLAP_TREE-001`..`012`). Allen 13-relation algebra proofs live in
+  `frost-domain` (`T-DOMAINS_AND_INTERVALS-007`, `-019`..`-022`, `T-LIB-066`,
+  `T-LIB-072`, tagged `"allen"`), and the `PROBE-PACKED-06` calibration bench
+  harness lives in [`benches/packed_calibration.rs`](../benches/packed_calibration.rs)
+  (`B-PACKED_CALIBRATION-001`, awaiting dual-host native `T33` calibration).
+
 ## Profile projections and snapshot admission
 
 `frost::profile::Intervals` selects disjoint sets and maps. The frozen engines
 are `FrozenIntervalSet` and `FrozenIntervalMap`. Their mutable partners are
 `IntervalSet` and `IntervalMap`. Under facade `alloc` the profile also works
 with the `FrozenSet`, `MutableSet`, `FrozenMap`, and `MutableMap` aliases.
-`Intervals` supplies point membership and point-to-value lookup. Collections for
-overlapping interval keys are planned for Phase E3.
+`Intervals` stays strictly disjoint and rejects `BagProfile`, `MultimapProfile`,
+and `BimapSideProfile` (`E0277`); overlapping interval trees ship as concrete
+types (`FrozenIntervalTree`, `IntervalTree`) rather than overloading `Intervals`.
 [Profile source](../src/profile.rs)
 
-`FrozenIntervalSet`, `FrozenIntervalMap`, and `CyclicSet` implement
-`SnapshotValue`. `ProductSet<V, R>` requires `R: SnapshotValue` for admission.
-The marker covers structural immutability. An ordinary frozen map can still
-hold payloads with interior mutability. `RawIntervalMap`, `IntervalSet`, and
-`IntervalMap` lack the marker. A raw map must normalize and a mutable
-collection must freeze before publication through `SnapshotStore`.
+`FrozenIntervalSet`, `FrozenIntervalMap`, `FrozenIntervalTree`, and `CyclicSet`
+implement `SnapshotValue`. `ProductSet<V, R>` requires `R: SnapshotValue` for
+admission. The marker covers structural immutability. An ordinary frozen map or
+tree can still hold payloads with interior mutability. `RawIntervalMap`,
+`IntervalSet`, `IntervalMap`, and `IntervalTree` lack the marker. A raw map
+must normalize and a mutable collection must freeze before publication through
+`SnapshotStore`.
 See the [snapshot contract](../../frost-concurrent/docs/snapshots.md).
 
 ## Cyclic regions, products, and universes

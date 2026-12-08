@@ -2,7 +2,7 @@
   "schema": "frost-formal-algebra-catalog/v1",
   "repository_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
   "status": "partial",
-  "status_note": "Mixed since the Phase E2 alignment of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
+  "status_note": "Mixed since the Phase E2 and Phase E3 alignments of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
   "production_api_changed": false,
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
@@ -38,7 +38,21 @@
     {
       "name": "Encoded set",
       "implemented": [
-        "FrozenIntSet"
+        "FrozenIntSet",
+        "IntRankedKeys",
+        "IntRankedPolicy",
+        "IntRankedLayout",
+        "IntRankRepr",
+        "IntRankedPrice",
+        "IntRankedPrices",
+        "IntRankedLedger",
+        "FrozenIntMap",
+        "FrozenIntBag",
+        "IntBagBuildError",
+        "IntBagCountRepr",
+        "FrozenIntMultimap",
+        "FrozenIntSetMultimap",
+        "EncodedBimapSide"
       ],
       "distinct_proposals": [
         "IntSetExpr",
@@ -53,7 +67,8 @@
         "MutableOrderedMap",
         "FrozenOrderedMap",
         "MutableHashMap",
-        "FrozenHashMap"
+        "FrozenHashMap",
+        "FrozenIntMap"
       ],
       "proposed": [
         "MapView"
@@ -91,7 +106,10 @@
         "MutableOrderedBag",
         "FrozenHashBag",
         "MutableHashBag",
-        "BagCountOverflow"
+        "FrozenIntBag",
+        "BagCountOverflow",
+        "IntBagBuildError",
+        "IntBagCountRepr"
       ],
       "selected_aliases": [
         "FrozenBag",
@@ -99,9 +117,6 @@
       ],
       "candidate": [
         "BagView"
-      ],
-      "proposed": [
-        "FrozenIntBag"
       ]
     },
     {
@@ -117,6 +132,8 @@
         "MutableHashMultimap",
         "FrozenHashSetMultimap",
         "MutableHashSetMultimap",
+        "FrozenIntMultimap",
+        "FrozenIntSetMultimap",
         "MultimapSliceRef"
       ],
       "selected_aliases": [
@@ -143,10 +160,13 @@
         "BimapEngine",
         "OrderedBimapSide",
         "HashedBimapSide",
+        "EncodedBimapSide",
         "MutableOrderedBimap",
         "MutableHashBimap",
         "BimapThaw",
-        "BimapError"
+        "BimapError",
+        "SidePlanCause",
+        "SidePlanError"
       ],
       "selected_aliases": [
         "FrozenBimap"
@@ -180,10 +200,32 @@
         "FrozenIntervalMap",
         "RawIntervalMap",
         "IntervalMap"
-      ],
-      "proposed": [
+      ]
+    },
+    {
+      "name": "Overlapping interval tree",
+      "model": "finite EntryId-indexed multiset of nonempty convex intervals with monotone high-water IDs",
+      "document": "docs/design/algebra/interval-trees.md",
+      "implemented": [
         "FrozenIntervalTree",
-        "IntervalTree"
+        "IntervalTree",
+        "EntryId",
+        "TreeLimits",
+        "TreeError",
+        "TreeRejection",
+        "TreeEntryRef",
+        "TreeMatches"
+      ]
+    },
+    {
+      "name": "Allen interval algebra",
+      "model": "thirteen mutually exclusive relations, converse involution, and 13x13 composition table over extensional domains",
+      "document": "docs/design/algebra/intervals.md",
+      "implemented": [
+        "Relation",
+        "RelationSet",
+        "Interval::relate",
+        "COMPOSE_TABLE"
       ]
     },
     {
@@ -229,10 +271,9 @@
         "BagProfile",
         "MultimapProfile",
         "BimapSideProfile",
-        "SeqProfile"
-      ],
-      "proposed": [
-        "Encoded profiles for maps, bags, multimaps and bimap sides"
+        "SeqProfile",
+        "FrozenSetEngine",
+        "FrozenMapEngine"
       ]
     },
     {
@@ -704,17 +745,23 @@
       "id": "BAG-WIDTH-OVERFLOW",
       "document": "docs/design/algebra/bags.md",
       "name": "Checked count width",
-      "statement": "With u64 multiplicities and total, an operation returns BagCountOverflow exactly when a result multiplicity or the result total exceeds the width, in every build profile; it never wraps or saturates",
-      "evidence": "Rust tests: per-key and aggregate overflow refusal; five operations against a count oracle on every pair over a small universe",
+      "statement": "With u64 multiplicities and total, an operation returns BagCountOverflow (or IntBagBuildError::Count(BagCountOverflow) on Encoded builders) exactly when a result multiplicity or the result total exceeds the width, in every build profile; it never wraps or saturates",
+      "evidence": "Rust tests: per-key and aggregate overflow refusal; biased count-column transitions; five operations against a count oracle across Stored, Hashed, and Encoded",
       "cases": [
         "T-BAG_OPS-006",
         "T-BAG_OPS-007",
         "T-BAG_OPS-008",
         "T-BAG_OPS-009",
-        "T-BAG_OPS-010"
+        "T-BAG_OPS-010",
+        "T-RANKED_BAG-006",
+        "T-RANKED_BAG-007",
+        "T-RANKED_BAG-014",
+        "T-RANKED_BAG-015",
+        "T-RANKED_BAG-016"
       ],
       "case_catalogs": [
-        "crates/frost-stored/verification/metadata/catalog.json"
+        "crates/frost-stored/verification/metadata/catalog.json",
+        "crates/frost-integer/verification/metadata/catalog.json"
       ]
     },
     {
@@ -722,7 +769,7 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Rejected-input recovery",
       "statement": "A consuming operation that returns an ordinary error returns its input intact, with no element cloned or dropped, and leaves a mutated receiver denoting its prior value",
-      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts; returned errors only, not panics or allocation aborts",
+      "evidence": "Rust tests with payloads that are not Clone, allocation-identity checks and drop counts across stored, encoded ranked, and overlapping interval-tree families; returned errors only, not panics or allocation aborts",
       "cases": [
         "T-BAG_OPS-012",
         "T-BAG_OPS-014",
@@ -733,11 +780,25 @@
         "T-BIMAP_CONFORMANCE-005",
         "T-BIMAP_CONFORMANCE-007",
         "T-DISJOINT-004",
-        "T-REGION_OPS-009"
+        "T-REGION_OPS-009",
+        "T-OVERLAP_TREE-006",
+        "T-OVERLAP_TREE-011",
+        "T-RANKED_STORAGE-004",
+        "T-RANKED_STORAGE-008",
+        "T-RANKED_MAP-003",
+        "T-RANKED_MAP-005",
+        "T-RANKED_BAG-002",
+        "T-RANKED_BAG-005",
+        "T-RANKED_BAG-007",
+        "T-RANKED_MULTIMAP-003",
+        "T-RANKED_MULTIMAP-004",
+        "T-ENCODED_BIMAP_CONFORMANCE-002"
       ],
       "case_catalogs": [
         "crates/frost-stored/verification/metadata/catalog.json",
-        "crates/frost-interval/verification/metadata/catalog.json"
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-integer/verification/metadata/catalog.json",
+        "crates/frost-collections/verification/metadata/catalog.json"
       ]
     },
     {
@@ -745,7 +806,7 @@
       "document": "docs/design/algebra/frozen.md",
       "name": "Profile selection is fixed and additive",
       "statement": "A profile and a key type select one concrete engine; the reverse engine map returns the same profile; a feature adds markers and never changes what an existing profile selects; a missing mutable partner is a compile error",
-      "evidence": "Rust alias-resolution and partner-type tests; the additive-feature clause is a build gate over feature combinations, not a law test",
+      "evidence": "Rust alias-resolution, GAT map join, and 3x3 bimap partner-type tests; the additive-feature clause is a build gate over feature combinations, not a law test",
       "cases": [
         "T-PROFILE_GAT_JOIN-001",
         "T-PROFILE_GAT_JOIN-002",
@@ -757,7 +818,10 @@
         "T-PROFILE_GAT_JOIN-008",
         "T-PROFILE_GAT_JOIN-009",
         "T-BIMAP_CONFORMANCE-009",
-        "T-BIMAP_CONFORMANCE-010"
+        "T-BIMAP_CONFORMANCE-010",
+        "T-ENCODED_GAT_JOIN-001",
+        "T-ENCODED_GAT_JOIN-002",
+        "T-ENCODED_BIMAP_CONFORMANCE-001"
       ],
       "case_catalogs": [
         "crates/frost-collections/verification/metadata/catalog.json",
@@ -1000,19 +1064,153 @@
       "case_catalogs": [
         "crates/frost-interval/verification/metadata/catalog.json"
       ]
+    },
+    {
+      "id": "ALLEN-PARTITION",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Allen thirteen-relation partition",
+      "statement": "On every ExtensionalDomain, Interval::relate returns None iff an operand is empty and otherwise partitions pairs of nonempty canonical intervals into thirteen mutually exclusive relations agreeing with carrier membership; Continuum rejects relate at compile time",
+      "evidence": "Rust independent carrier-membership oracle across discrete, dense, and covered domains, dense Meets/Overlaps/Before and extrema cases, Continuum E0277 doctest, and bounded u8 Kani harness",
+      "cases": [
+        "T-DOMAINS_AND_INTERVALS-007",
+        "T-DOMAINS_AND_INTERVALS-019",
+        "T-DOMAINS_AND_INTERVALS-020",
+        "T-DOMAINS_AND_INTERVALS-022",
+        "T-LIB-066",
+        "T-LIB-072"
+      ],
+      "case_catalogs": [
+        "crates/frost-domain/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ALLEN-CONVERSE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Allen converse symmetry",
+      "statement": "Relation::converse is an involution fixing Equal and swapping each asymmetric pair, and A.relate(B) equals B.relate(A).map(Relation::converse)",
+      "evidence": "Rust exhaustive carrier-matrix checks across discrete, dense, and covered domains plus u8 Kani harness",
+      "cases": [
+        "T-DOMAINS_AND_INTERVALS-007",
+        "T-DOMAINS_AND_INTERVALS-019",
+        "T-DOMAINS_AND_INTERVALS-020",
+        "T-DOMAINS_AND_INTERVALS-022",
+        "T-LIB-066",
+        "T-LIB-072"
+      ],
+      "case_catalogs": [
+        "crates/frost-domain/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ALLEN-COMPOSE",
+      "document": "docs/design/algebra/intervals.md",
+      "name": "Allen composition table and relation algebra",
+      "statement": "COMPOSE_TABLE agrees with strict-endpoint realization across all 169 cells; lifted to RelationSet, composition has identity {Equal}, distributes over union, commutes with converse, associates across all 2,197 triples, and satisfies Peircean equivalence",
+      "evidence": "Rust 6-slot (3,375 placements / 409 normalized weak orders) and 7-slot (9,261 placements / 409 normalized weak orders) abstract oracles, all 2,197 single-bit cell-flip controls, and relation-algebra axiom tests",
+      "cases": [
+        "T-DOMAINS_AND_INTERVALS-007",
+        "T-DOMAINS_AND_INTERVALS-021"
+      ],
+      "case_catalogs": [
+        "crates/frost-domain/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-BAG",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "Overlapping interval multiset identity",
+      "statement": "An overlapping interval tree stores nonempty intervals keyed by distinct EntryId handles without coalescing; empty inserts are no-ops consuming no ID, duplicate spans stay distinct, and removal deletes only the addressed EntryId",
+      "evidence": "Rust ID-budget tests and proptest differential BTreeMap<EntryId, _> model",
+      "cases": [
+        "T-OVERLAP_TREE-005",
+        "T-OVERLAP_TREE-012"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-QUERY",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "Canonical cut interval-tree queries",
+      "statement": "stab, overlapping, contained_in, and containing follow exact canonical-cut inequalities with overlapping(empty)=empty, contained_in(empty)=empty, containing(empty)=all; TreeMatches allocates nothing on construction or traversal and stab/overlapping stay within 4*ceil(log2(N+1))+k+8 comparisons at N=1,000 and 10,000",
+      "evidence": "Rust dense/empty regression tests, proptest linear oracle, isolated stats_alloc zero-alloc check with positive control, and instrumented logarithmic comparison ceiling with linear negative control",
+      "cases": [
+        "T-OVERLAP_TREE-001",
+        "T-OVERLAP_TREE-007",
+        "T-OVERLAP_TREE-009",
+        "T-OVERLAP_TREE-010"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-DEPTH",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "Overlap depth event sweep",
+      "statement": "depth() groups tied cut events and emits ascending pairwise-disjoint maximal nonzero-depth runs (Interval<V>, u32), omitting zero-depth gaps and counting duplicate spans",
+      "evidence": "Rust tied-event regression and proptest exhaustive u8 pointwise membership-count oracle",
+      "cases": [
+        "T-OVERLAP_TREE-002",
+        "T-OVERLAP_TREE-007"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-ID-PHASE",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "EntryId high-water preservation across freeze and thaw",
+      "statement": "freeze and thaw preserve exact (EntryId, Interval<V>, T) entries and monotone next high-water mark even across empty trees; exhaustion returns TreeError::IdExhausted intact",
+      "evidence": "Rust empty freeze/thaw cycle and exhaustion tests plus proptest identity-model differential check",
+      "cases": [
+        "T-OVERLAP_TREE-005",
+        "T-OVERLAP_TREE-012"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-ATOMIC",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "Overlapping tree two-phase commit and ownership recovery",
+      "statement": "Construction, insert, freeze, and thaw preflight all limits, comparisons, and allocations before moving or dropping payloads; rejections return move-only inputs intact with zero drops, planning panics preserve pre-state, and deferred-drop panics leave committed state valid",
+      "evidence": "Rust independent record/node/offset/ID limit recovery tests, planning-comparison panic sweep, and deferred-drop panic test",
+      "cases": [
+        "T-OVERLAP_TREE-003",
+        "T-OVERLAP_TREE-004",
+        "T-OVERLAP_TREE-006",
+        "T-OVERLAP_TREE-011"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "ITREE-SNAP",
+      "document": "docs/design/algebra/interval-trees.md",
+      "name": "Overlapping tree snapshot admission and disjoint profile boundary",
+      "statement": "FrozenIntervalTree implements SnapshotValue with ordinary key/payload auto traits; mutable IntervalTree does not; Intervals stays disjoint and rejects bag, multimap, and bimap projections",
+      "evidence": "Rust snapshot admission test and compile-fail doctests for mutable IntervalTree and non-Send Copy keys",
+      "cases": [
+        "T-OVERLAP_TREE-008"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json"
+      ]
     }
   ],
   "implementation_plan": "docs/design/algebra/rust-integration.md",
   "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR in docs/design/decisions.md (Phase E1 core packages and Phase E2 bag, multimap, bimap and interval families active inside existing packages); a package for a further algebra family remains unapproved beyond the ADR",
   "reserved_law_ids": {
     "note": "Identifiers named by the design record with no statement in this layer yet. They are not laws of this catalog.",
-    "convex_interval_and_allen": [
+    "convex_interval_ops": [
       "RANGE-CUT",
       "RANGE-BORROW",
-      "IV-OPS",
-      "ALLEN-PARTITION",
-      "ALLEN-CONVERSE",
-      "ALLEN-COMPOSE"
+      "IV-OPS"
     ],
     "domain_ladder": [
       "DOM-ORDER",
@@ -1025,10 +1223,6 @@
       "DOM-POSET",
       "DOM-LATTICE",
       "DOM-NEWTYPE"
-    ],
-    "phase_e3_interval_trees": [
-      "ITREE-BAG",
-      "ITREE-QUERY"
     ],
     "phases_e5_e6_exotic": [
       "PREFIX-COMMON",
@@ -1048,6 +1242,8 @@
     "contract": "C-ALGEBRA-FORMAL-MODELS",
     "catalog": "crates/frost-core/verification/metadata/catalog.json",
     "implementation_case_catalogs": [
+      "crates/frost-domain/verification/metadata/catalog.json",
+      "crates/frost-integer/verification/metadata/catalog.json",
       "crates/frost-stored/verification/metadata/catalog.json",
       "crates/frost-interval/verification/metadata/catalog.json",
       "crates/frost-collections/verification/metadata/catalog.json"

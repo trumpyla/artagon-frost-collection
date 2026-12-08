@@ -1,4 +1,12 @@
-//! Frozen integer sets with domain types and private, distribution-aware storage.
+//! Frozen collections keyed by integer-coded domain values.
+//!
+//! [`FrozenIntSet`] stores the keys. [`FrozenIntMap`] associates values with
+//! their key ranks, and [`FrozenIntBag`] associates multiplicities with them.
+//! [`FrozenIntMultimap`] preserves each key's values in input order.
+//! [`FrozenIntSetMultimap`] stores its distinct values in sorted order.
+//! [`EncodedBimapSide`] maps between key ranks and bimap pair positions.
+//! [`IntRankedPolicy`] selects and budgets the key storage and rank directory
+//! for these ranked families.
 //!
 //! Enable `int-set` for the complete profile: sorted codes, bounded dense
 //! windows, the existing Rust Roaring backend, and explicitly selected chunked
@@ -53,18 +61,29 @@ use alloc::rc::Rc as Shared;
 #[cfg(target_has_atomic = "ptr")]
 use alloc::sync::Arc as Shared;
 
+mod bag;
+mod bimap;
 mod chunked;
 mod dense;
 mod key;
+mod map;
+mod multimap;
 mod policy;
 mod profile;
 mod set;
 mod storage;
 
+pub use bag::{FrozenIntBag, IntBagBuildError, IntBagCountRepr, IntBagIter};
+pub use bimap::EncodedBimapSide;
+pub use frost_core::bag::BagCountOverflow;
 pub use key::{IntKey, IntWord};
+pub use map::{FrozenIntMap, IntMapIter};
+pub use multimap::{FrozenIntMultimap, FrozenIntSetMultimap, IntFibers};
 pub use policy::{
-    IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics,
+    IntRankRepr, IntRankedLayout, IntRankedLedger, IntRankedPolicy, IntRankedPrice,
+    IntRankedPrices, IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr,
+    IntSetStatistics,
 };
 pub use profile::Encoded;
-pub use set::{EncodedValues, FrozenIntSet, IntSetIter};
+pub use set::{EncodedValues, FrozenIntSet, IntRankedKeys, IntSetIter};
 pub(crate) use storage::StorageRuns;

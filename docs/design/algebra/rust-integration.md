@@ -4,19 +4,18 @@ kind: spec
 status: partial
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Rust capabilities, type names and implementation placement
 
 This document maps the specification to inspected source (`reviewed_base`
-`27b1439` for the original pre-refactor algebra audit, reconciled for
-`Layout F1a` Phase `E1` crate placement, `frost-domain`, and blanket `IntKey`;
+`27b1439` for the original pre-refactor algebra audit, reconciled through
+`Layout F1a` Phases `E1`, `E2`, and `E3`;
 see the [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 and machine-generated `frost-receipt/v1` receipts under
 `openspec/changes/unify-profiles-domains-intervals/evidence/receipts/`, starting
-with the [Phase E1 receipt](../../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E1/de99ee4.json)),
-without implementing or renaming the proposed algebra collection families. Epic
+with the [Phase E1 receipt](../../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E1/de99ee4.json)). Epic
 `frost-wlt` migrated the repository on 2026-11-14 to a Cargo workspace
 ([crate split plan](../crate-split-plan.md)), subsequently evolved under the
 superseding `Layout F1a` ADR ([decisions](../decisions.md),
@@ -96,22 +95,22 @@ must not justify unchecked indexing, invalid references or unsafe conversion.
 Sealed admission still belongs to the crate defining the seal. Logical validity
 and memory safety are separate proof obligations.
 
-## Proposed ownership after extraction
+## Workspace ownership and placement
 
-| Responsibility | Current workspace owner / unapproved future candidate |
+| Responsibility | Current workspace owner / status |
 | --- | --- |
-| Existing traits, exact wrappers, stdlib backends, seals | `crates/frost-core` (`frost-core`) |
-| Ordinary/adaptive families and `Compact`/`Sorted` | `crates/frost-stored` (`frost-stored`) |
-| Third-party non-concurrent adapters (`Adapter<T>`/`AdapterRef`) | `crates/frost-adapters` (`frost-adapters`) |
-| Value domains, order-preserving word codecs, canonical cuts, temporal codecs | `crates/frost-domain` (`frost-domain`) |
+| Existing traits, exact wrappers, stdlib backends, seals, `BagCountOverflow`, `BimapEngine`/`BimapSideInspect::KeyView`/`SidePlanError` | `crates/frost-core` (`frost-core`, Tier 1, landed) |
+| Ordinary/adaptive families, `Compact`/`Sorted`, stored/hashed bags, CSR multimaps, ordered/hashed bimaps | `crates/frost-stored` (`frost-stored`, Tier 2, landed) |
+| Third-party non-concurrent adapters (`Adapter<T>`/`AdapterRef`) | `crates/frost-adapters` (`frost-adapters`, Tier 2, landed) |
+| Value domains, order-preserving word codecs, canonical cuts, Allen 13-relation algebra, temporal codecs | `crates/frost-domain` (`frost-domain`, Tier 0, landed) |
 | Existing binary family methods | The crate defining each family (`crates/frost-stored`, `crates/frost-integer`, `crates/frost-interval`) |
-| Generic sorted-slice kernels | `crates/frost-core/src/set_ops.rs`; candidate `frost-set-kernels` |
-| Typed integer storage and blanket `IntKey` codecs | `crates/frost-integer/src/integer` (`frost-integer`) |
-| New composed set expressions | Unimplemented; candidate `frost-set-algebra`, depending downward on capabilities/kernels |
-| New map expressions and joins | Unimplemented; candidate `frost-map-algebra` |
+| Generic sorted-slice kernels | `crates/frost-core/src/set_ops.rs` (landed); candidate `frost-set-kernels` |
+| Typed integer storage, blanket `IntKey`, shared ranked storage (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`), and encoded ranked families (`FrozenIntMap`, `FrozenIntBag`, `IntBagBuildError`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`, `Encoded` `*Profile` impls) | `crates/frost-integer/src/integer` (`frost-integer`, Tier 2, landed and re-exported at `frost::integer` / `frost::profile`) |
+| Disjoint interval sets/maps, regions, integer bridge, and overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`) | `crates/frost-interval` (`frost-interval`, Tier 2, landed and re-exported at `frost::interval`) |
+| New composed set expressions | Deferred post-`E4` (`ADR-0017`); candidate `frost-set-algebra` |
+| New map expressions and joins | Deferred post-`E4` (`ADR-0017`); candidate `frost-map-algebra` |
 | Sequence expression composition | Unimplemented; candidate `frost-sequence-algebra`; do not move `Vec` storage merely for the name |
-| Bags / multimaps / BiMaps | Unimplemented; future family owners, with their own domain operations |
-| Live access and sealed snapshot publication | `crates/frost-concurrent/src/concurrent` (`frost-concurrent`) |
+| Live access and sealed snapshot publication | `crates/frost-concurrent/src/concurrent` (`frost-concurrent`, Tier 2, landed) |
 | Curated public entry point | `crates/frost-collections` (library `frost`; only supported entry point) |
 | Shared workload factories and benchmark timing helpers | `crates/frost-test-support` (dev-only, `publish = false`) |
 | Durable indexing, credential verification, policy or symbolic semantics | Separate engine/adapter layer |

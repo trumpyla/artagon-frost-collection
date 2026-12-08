@@ -38,3 +38,10 @@ path = "fuzz_targets/integer_set_algebra.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "encoded_ranked_families"
+path = "fuzz_targets/encoded_ranked_families.rs"
+test = false
+doc = false
+bench = false

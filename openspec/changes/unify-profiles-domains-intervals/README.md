@@ -12,7 +12,7 @@ Unify `Layout F1a` 12-crate architecture, concrete-first Option A profiles, `fro
   - [design/04-exotic-structures.md](design/04-exotic-structures.md) (`§5`) — Additive `E5`–`E6` exotic engines, compile-time semantic firewalls, 10 exotic formal laws, and 55-crate ecosystem decisions.
   - [design/05-verification-and-gates.md](design/05-verification-and-gates.md) (`§6`–`§7`) — 4-layer testing, 3-layer benchmarking, binding `FootprintReport`/FPR table, Profile Crossover Matrix, governance/ADRs, normative `G0`–`G9` gate table, and rollback order.
 - [tasks.md](tasks.md) — Phased implementation, verification, benchmarking, catalog, and target-architecture documentation checklist (`E0`–`E6`, `T01`–`T65`, `E0-DOCS`–`E6-DOCS`).
-- `specs/*/spec.md` — Thirteen strict OpenSpec capability specifications (`51` requirements, `60` scenarios):
+- `specs/*/spec.md` — Thirteen strict OpenSpec capability specifications (`51` requirements, `61` scenarios):
   - [profile-type-system](specs/profile-type-system/spec.md)
   - [value-domains](specs/value-domains/spec.md)
   - [encoded-collections](specs/encoded-collections/spec.md)

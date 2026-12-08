@@ -1,5 +1,89 @@
 # Changelog
 
+## Unreleased — Phase E3 ranked encoded families, overlapping interval trees, Allen proofs, and calibration harnesses
+
+### Added
+
+- **Shared ranked integer storage and encoded families (`frost-integer`, re-exported at `frost::integer` and `frost::profile::Encoded`):**
+  Added crate-private `RankIndex` (`SortedZeroCost`, `DenseSuperblocks` with
+  512-bit superblocks, and `ChunkedDirectory` with `Box<[u64]>` base ranks and
+  `[u16; 128]` bitmap prefixes; Roaring excluded), zero-allocation `[usize; 64]`
+  stack batch kernel `rank_block` (`RANK_MISS = usize::MAX`), `IntRankedKeys`
+  (with crate-internal `try_merge_entries`), `IntRankedLayout`, `IntRankRepr`,
+  `IntRankedPolicy`, `IntRankedPrice`, `IntRankedPrices`, five-stage checked
+  `u128` + `Layout::array` staging ledger `IntRankedLedger`, and
+  `IntSetError::{BudgetExceeded, StagingOverflow}` with zero rank bytes added
+  to `FrozenIntSet`. Landed all five frozen encoded ranked families —
+  `FrozenIntMap<K, V>` (`IntMapIter`), `FrozenIntBag<K>` (biased
+  `IntBagCountRepr::{AllOne, U8, U16, U32, U64}`, `IntBagBuildError::{Count(BagCountOverflow), Keys(IntSetError)}`,
+  and five borrowed bag operations returning Tier 1 `BagCountOverflow`),
+  `FrozenIntMultimap<K, V>`, `FrozenIntSetMultimap<K, V>` (`IntFibers`,
+  relational `compose`), and `EncodedBimapSide<K>` — all implementing local
+  `SnapshotValue` (plus `SnapshotBimapSide` on `EncodedBimapSide`), together
+  with frozen-only `MapProfile`, `BagProfile`, `MultimapProfile`, and
+  `BimapSideProfile` impls for `Encoded` and `FrozenMapEngine` for
+  `FrozenIntMap`. Verified by `tests/ranked_storage.rs`, `tests/ranked_map.rs`,
+  `tests/ranked_bag.rs`, `tests/ranked_multimap.rs`, `tests/policy_mutants.rs`,
+  `src/integer/bimap.rs`, facade `encoded_gat_join.rs` and `3x3`
+  `encoded_bimap_conformance.rs`, `zero_alloc_queries.rs`, fuzz replay target
+  `crates/frost-integer/fuzz/fuzz_targets/encoded_ranked_families.rs`
+  (`T-ENCODED_RANKED_FAMILIES-001`), and isolated `crates/frost-integer/verification/kani/`
+  (`frost-integer-kani`, wired into `make kani` and `make bounded`).
+- **Tier 1 bag and bimap protocol extensions (`frost-core`, re-exported at `frost`):**
+  Hoisted canonical `BagCountOverflow` to Tier 1 `crates/frost-core/src/bag.rs`
+  (re-exported unchanged by `frost-stored`, `frost-integer`, and
+  `frost::BagCountOverflow`). Added
+  `BimapSideInspect::KeyView<'a>: Borrow<Self::Key>` + `key_view_at`,
+  `BimapEngine::pair_views`, `SidePlanCause { Codec, Capacity, Domain }`,
+  `SidePlanError::Invalid { index, cause }`, and
+  `BimapError::{LeftInvalid, RightInvalid}` (re-exported at `frost::bimap`) so
+  reference and decoding bimap sides share one equality, union, ordered-hash,
+  and typed-rejection contract. Added `crates/frost-core/tests/plan_mutants.rs`
+  (`C-FREEZE-PLAN-DIAGNOSTICS`).
+- **Overlapping interval trees (`frost-interval`, re-exported at `frost::interval`):**
+  Added concrete `FrozenIntervalTree<V, T>`, `IntervalTree<V, T>`,
+  `EntryId(NonZeroU64)`, `TreeLimits`, `TreeError`, `TreeRejection`,
+  `TreeEntryRef`, and `TreeMatches` in
+  `crates/frost-interval/src/overlap_tree.rs` (re-exported at
+  `frost_interval::*` and facade `frost::interval::*`). Supports canonical-cut
+  zero-allocation stack-cursor queries (`stab`, `overlapping`, `contained_in`,
+  `containing`, with empty laws `overlapping(empty) = empty`,
+  `contained_in(empty) = empty`, `containing(empty) = all`), event-cut `depth()`
+  sweep grouping tied cuts and omitting zero-depth gaps, monotone `EntryId`
+  high-water preservation across `freeze`/`thaw` including empty trees,
+  two-phase deferred-`Drop` mutation (`try_insert`/`remove`/`remove_entry`) and
+  move-only capacity recovery, and `SnapshotValue` admission for
+  `FrozenIntervalTree` while keeping `Intervals` strictly disjoint. Verified by
+  `crates/frost-interval/tests/overlap_tree.rs` (`T-OVERLAP_TREE-001`..`012`),
+  facade `interval_zero_alloc.rs`, and `profile-downstream` probes.
+- **Allen 13-relation algebra proofs (`frost-domain`):** Registered the
+  `CR-META-7` `"allen"` catalog tag (`T-DOMAINS_AND_INTERVALS-007`,
+  `-019`..`-022`, `T-LIB-066`, `T-LIB-072`) and expanded verification with an
+  independent carrier-membership oracle across discrete, dense, and covered
+  domains, explicit dense `Meets`/`Overlaps`/`Before` and extrema cases,
+  6-slot (`3,375` placements / `409` normalized weak orders) and 7-slot
+  (`9,261` placements / `409` normalized weak orders) abstract oracles, all
+  `169 × 13 = 2,197` per-cell single-bit flip controls, full relation-algebra
+  axioms (`2,197` triples), and a `Continuum` compile-fail `E0277` doctest.
+- **Calibration harnesses (`frost-integer`, `frost-interval`):** Added
+  bench-only `PROBE-RANKED-01` (`crates/frost-integer/benches/ranked_calibration.rs`,
+  `B-RANKED_CALIBRATION-001`, `1,357` inventory cases) and `PROBE-PACKED-06`
+  (`crates/frost-interval/benches/packed_calibration.rs`,
+  `B-PACKED_CALIBRATION-001`, `751` inventory cases). `IntRankedPolicy::auto()`
+  crossover constants remain provisional (`[spike-required]`) pending dual-host
+  native `aarch64` + `x86_64` `T33` calibration measurements.
+- **Formal algebra, OpenSpec, `CRATES.md`, and crate documentation (`E3-DOCS`):**
+  Added `docs/design/algebra/interval-trees.md` (`FROST-ALG-INTERVAL-TREES`,
+  registering `ITREE-BAG`, `ITREE-QUERY`, `ITREE-DEPTH`, `ITREE-ID-PHASE`,
+  `ITREE-ATOMIC`, `ITREE-SNAP`) and `ALLEN-PARTITION`/`ALLEN-CONVERSE`/
+  `ALLEN-COMPOSE` in `docs/design/algebra/intervals.md` and `catalog.json`;
+  aligned `openspec/changes/unify-profiles-domains-intervals/` (`encoded-collections`,
+  `interval-collections`, `design/03`) with `IntBagBuildError` and deferred
+  distance queries; synchronized `CRATES.md` §6 and `verification/catalog/README.md`
+  with Phase `E3` catalog, isolated-harness (`12`), and benchmark-inventory
+  (`9` targets / `5` inventories / `3,030` cases) counts; and updated maintainer
+  contracts and crate READMEs/changelogs.
+
 ## Unreleased — Phase E2 profiles, stored families, and interval regions
 
 ### Breaking changes

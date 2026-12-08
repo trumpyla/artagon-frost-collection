@@ -49,6 +49,26 @@
         "ScopedIntervalExt::try_in_universe",
         "OutOfUniverse"
       ]
+    },
+    {
+      "id": "C-OVERLAPPING-INTERVAL-TREE",
+      "title": "Overlapping interval indexes preserve identities and ownership and query canonical cuts without allocation",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/interval-collections/spec.md; crates/frost-interval/src/overlap_tree.rs; docs/design/algebra/interval-trees.md",
+      "obligations": [
+        "FrozenIntervalTree",
+        "FrozenIntervalTree::stab",
+        "FrozenIntervalTree::overlapping",
+        "FrozenIntervalTree::contained_in",
+        "FrozenIntervalTree::containing",
+        "FrozenIntervalTree::depth",
+        "IntervalTree",
+        "IntervalTree::try_insert",
+        "IntervalTree::remove",
+        "IntervalTree::freeze",
+        "FrozenIntervalTree::thaw",
+        "EntryId",
+        "SnapshotValue"
+      ]
     }
   ],
   "targets": [
@@ -122,6 +142,16 @@
       "features": [
         "int-set"
       ]
+    },
+    {
+      "path": "tests/overlap_tree.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/packed_calibration.rs",
+      "kind": "bench",
+      "features": []
     }
   ],
   "cases": [
@@ -2417,6 +2447,315 @@
       "target": "tests/region_ops.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-001",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:dense_tails_endpoints_and_empty_queries",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "domain"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Exact dense cuts and observed record payloads",
+      "scenario": "Check open endpoints, unbounded tails, and semantics of the three empty interval queries",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-002",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:depth_merges_equal_counts_across_tied_events_and_omits_gaps",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Explicit maximal nonzero intervals and counts",
+      "scenario": "Join equal depth across a tied open/close event and omit zero-depth gaps",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-003",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:destructor_panic_leaves_the_committed_index_and_directory_valid",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Panicking payload and per-run drop count",
+      "scenario": "Check the sparse ID index and overlap search after deferred disposal panics",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-004",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:every_planning_comparison_can_panic_without_committing_an_edit",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "A controlled Ord panic at each comparison, with the original entry and ID state",
+      "scenario": "Sweep planning panics during insert and removal and verify the pre-state and next ID",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-005",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:exhausted_ids_and_empty_cycles_preserve_the_high_water_mark",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "freeze-thaw"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Small nonzero ID budget and expected ID sequence",
+      "scenario": "Verify ignored empty inserts, duplicate spans, removal, exhaustion and empty freeze/thaw",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-006",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:frozen_capacity_failures_recover_original_move_only_inputs",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Original Vec identity, non-Clone drop probe and expected typed errors",
+      "scenario": "Force independent record, node, offset, and ID limits before movement",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-007",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:frozen_queries_and_depth_match_linear_oracles",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Linear predicate oracle and exhaustive u8 membership counts",
+      "scenario": "Compare all query families and maximal nonzero-depth runs with generated intervals",
+      "seed": "proptest",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-008",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:frozen_tree_admits_structural_snapshots_and_auto_traits",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "SnapshotValue and Send + Sync bounds applied to the concrete frozen type",
+      "scenario": "Check ordinary transferable keys and payloads can be published",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-009",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:iterator_queries_do_not_allocate",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "zero-alloc"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Isolated stats_alloc process with a positive allocation control",
+      "scenario": "Measure all four traversals and empty query paths with zero allocs and reallocs",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-010",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:logarithmic_ceilings_and_linear_negative_controls",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Instrumented key comparisons and a measured linear scanner",
+      "scenario": "Check numeric stab and overlap ceilings at 1000 and 10000 entries and fail the same ceiling in the linear control",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-011",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:mutable_insert_and_freeze_rejections_return_all_move_only_data",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Non-Clone payload drops and recovered owned inputs",
+      "scenario": "Force mutable ID exhaustion and a frozen node limit with zero premature drops",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-012",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:mutable_slot_reuse_and_freeze_thaw_match_identity_model",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "freeze-thaw"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "BTreeMap keyed by EntryId and independent linear overlap",
+      "scenario": "Generate updates, stale removals, and freeze/thaw and verify identities and live contents after every operation",
+      "seed": "proptest",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "B-PACKED_CALIBRATION-001",
+      "file": "benches/packed_calibration.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/packed_calibration.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
     }
   ]
 }

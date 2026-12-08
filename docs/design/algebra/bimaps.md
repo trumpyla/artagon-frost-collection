@@ -152,7 +152,8 @@ the Rust implementation.
 ## 5. Landed bimap family
 
 This section is source-backed (`crates/frost-core/src/bimap.rs`,
-`crates/frost-stored/src/family/bimap/`, Phase `E2`).
+`crates/frost-stored/src/family/bimap/`, `crates/frost-integer/src/integer/bimap.rs`,
+Phase `E2` and Phase `E3`).
 
 **Carrier.** `BimapEngine<LS, RS>` joins a left side and a right side. A bimap
 of n pairs numbers its pairs 0..n; each side stores its key of each pair and an
@@ -161,16 +162,34 @@ and the other side returns its key. Pair numbers are not observable: equality
 and hashing compare the logical set of pairs.
 
 **Sides and profiles.** A side is chosen for each endpoint independently
-through `BimapSideProfile<K>`: `Stored` gives `OrderedBimapSide<K>` and
-`Hashed<S>` gives `HashedBimapSide<K, S>`. The alias is
-`FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`, so the four
-ordered and hashed combinations are four instances of one engine. The side
-protocol traits are sealed, so no caller can supply a side that breaks the two
-uniqueness implications.
+through `BimapSideProfile<K>`: `Stored` gives `OrderedBimapSide<K>`,
+`Hashed<S>` gives `HashedBimapSide<K, S>`, and `Encoded` gives
+`EncodedBimapSide<K>` (`crates/frost-integer/src/integer/bimap.rs`, re-exported
+at `frost::integer::EncodedBimapSide`). The alias is
+`FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`, so all nine
+ordered `(PL, PR)` combinations across `{Stored, Hashed<S>, Encoded}` are
+instances of one engine. The side protocol traits are sealed, so no caller can
+supply a side that breaks the two uniqueness implications.
 
-**Observations.** `len`, `is_empty`, `contains_left`, `contains_right`,
-`get_by_left`, `get_by_right`, the key sets `left_set` and `right_set`, and
-the pair iterator `pairs`.
+**Observations and Tier 1 side protocols.** `len`, `is_empty`, `contains_left`,
+`contains_right`, `get_by_left`, `get_by_right`, the key sets `left_set` and
+`right_set`, the reference pair iterator `pairs`, and the view pair iterator
+`pair_views`. In Phase `E3` Wave `E3.1`, `frost-core` extended the sealed side
+protocols so reference sides and decoding sides share one equality, union, and
+ordered-hash contract without weakening borrowed reference traversal:
+
+- `BimapSideInspect::KeyView<'a>: Borrow<Self::Key>` and
+  `key_view_at(&self, pair: usize) -> Self::KeyView<'_>` yield `&'a K` for
+  stored/hashed sides and a decoded `K` for encoded sides, backing
+  `BimapEngine::pair_views`.
+- `SortedBimapSide` widened its supertrait to `BimapSideInspect` and added
+  required `sorted_pair(&self, rank: usize) -> usize` (no default), driving
+  order-independent `Hash` over ascending logical left keys.
+- `SidePlanCause { Codec, Capacity, Domain }` and
+  `SidePlanError::Invalid { index, cause }` supply neutral core failure data
+  mapped to `BimapError::LeftInvalid { index, cause }` and
+  `BimapError::RightInvalid { index, cause }` (re-exported at `frost::bimap`),
+  so invalid codecs or domain budgets never masquerade as duplicate conflicts.
 
 **Laws as implemented.**
 
@@ -187,13 +206,15 @@ the pair iterator `pairs`.
   is a partial bijection. An exact duplicate pair is a conflict, not a
   deduplication.
 
-**Conflicts.** `BimapError` reports the first conflict on each side by input
-position: `LeftConflict { first, second }`, `RightConflict { first, second }`,
-or `BothConflict { left, right }`. For a union the positions index the pairs
-of `self` followed by the pairs of `other`. `LeftCapacity`, `RightCapacity`
-and `Capacity` report storage that cannot be reserved. The enum is
-non-exhaustive. As [BIMAP-PARTIAL] states, the chosen diagnostic is not part
-of the associative law.
+**Conflicts and invalid inputs.** `BimapError` reports the first conflict on
+each side by input position: `LeftConflict { first, second }`,
+`RightConflict { first, second }`, or `BothConflict { left, right }`. For a
+union the positions index the pairs of `self` followed by the pairs of `other`.
+`LeftInvalid { index, cause }` and `RightInvalid { index, cause }` report
+per-side codec, capacity, or domain rejection (`SidePlanCause`), and
+`LeftCapacity`, `RightCapacity` and `Capacity` report storage that cannot be
+reserved. The enum is non-exhaustive. As [BIMAP-PARTIAL] states, the chosen
+diagnostic is not part of the associative law.
 
 **Ownership.** Both sides plan from borrowed keys before either side takes
 ownership. A rejected `try_from_pairs` returns every input pair in input order
@@ -211,12 +232,15 @@ bimaps. A mixed-side frozen bimap has no mutable partner. There is no
 sides implement `SnapshotBimapSide`.
 
 Evidence: `T-BIMAP_CONFORMANCE-001` to `T-BIMAP_CONFORMANCE-010` in
-`crates/frost-stored/verification/metadata/catalog.json`: conformance for the
-four side combinations, the logarithmic comparison bound of ordered lookup,
-independence of projection and hash from pair numbers, and rejection before
-writing in the mutable form.
+`crates/frost-stored/verification/metadata/catalog.json`, `T-LIB-098` to
+`T-LIB-102` in `crates/frost-integer/verification/metadata/catalog.json`, and
+`T-ENCODED_BIMAP_CONFORMANCE-001` to `T-ENCODED_BIMAP_CONFORMANCE-002` in
+`crates/frost-collections/verification/metadata/catalog.json`: conformance for
+all nine `{Stored, Hashed<S>, Encoded}` side combinations, the logarithmic
+comparison bound of ordered lookup, independence of projection and hash from
+pair numbers, move-only rejection recovery, and rejection before writing in the
+mutable form.
 
 Not implemented: `compose`, `intersection_pairs`, `difference_pairs`,
-`restrict_left`, `restrict_right`, and `Encoded` bimap sides (proposed for
-Phase `E3`). [BIMAP-IDENTITY] and the composition clause of [BIMAP-CLOSED]
-keep their finite-model evidence only.
+`restrict_left`, and `restrict_right`. [BIMAP-IDENTITY] and the composition
+clause of [BIMAP-CLOSED] keep their finite-model evidence only.

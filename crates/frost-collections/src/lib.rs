@@ -80,8 +80,11 @@ pub mod adapters {
 ///
 /// `FrozenSet<K>` (with `alloc`) is `FrozenSet<K, Stored>`, the concrete
 /// `FrozenOrderedSet<K>`, in every feature combination. Specialized markers
-/// select other engines: `Hashed<S>` (`std`) hash sets and maps, and
-/// `Encoded` (`int-set`) `FrozenIntSet<K>`.
+/// select other engines. `Hashed<S>` (`std`) uses hash lookup. `Intervals`
+/// (`interval`) supplies disjoint interval sets and maps, including mutable forms.
+/// `Encoded` (`int-set`) implements [`profile::SetProfile`], [`profile::MapProfile`],
+/// [`profile::BagProfile`], [`profile::MultimapProfile`] and [`profile::BimapSideProfile`]
+/// for integer-coded keys.
 ///
 /// The profile traits are sealed. A crate that depends on `frost` cannot
 /// implement them, and the hidden workspace interface is unreachable:
@@ -166,7 +169,7 @@ pub mod profile {
 /// ```
 pub mod bimap {
     pub use frost_core::bimap::{
-        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanError,
+        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanCause, SidePlanError,
     };
 }
 
@@ -251,6 +254,10 @@ let _store = SnapshotStore::new(AdaptiveOrderedMap::<u8, u8>::new());
 )]
 pub use frost_concurrent::concurrent;
 
+/// Integer-encoded collections with ranked key storage. The map, bag, multimap,
+/// set multimap and bimap side are available with `int-set` alone through
+/// this module, alongside [`integer::IntRankedKeys`], [`integer::IntRankedPolicy`]
+/// and [`integer::IntBagBuildError`].
 #[cfg(feature = "int-set")]
 pub use frost_integer::integer;
 
@@ -295,7 +302,11 @@ pub mod domain {
 }
 
 /// Value domains with order-preserving encodings, and interval sets and maps
-/// over them. This facade path is the supported entry point.
+/// over them. Overlapping records use [`interval::FrozenIntervalTree`] and
+/// [`interval::IntervalTree`]. Queries yield [`interval::TreeEntryRef`] through
+/// [`interval::TreeMatches`], with [`interval::EntryId`] identifying each record.
+/// Checked builds expose [`interval::TreeLimits`], [`interval::TreeError`],
+/// and [`interval::TreeRejection`].
 #[cfg(feature = "interval")]
 pub use frost_interval as interval;
 
@@ -315,6 +326,7 @@ pub mod region {
     };
 }
 
+pub use frost_core::BagCountOverflow;
 pub use frost_core::{
     DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
     NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
@@ -454,5 +466,11 @@ pub mod prelude {
     pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore};
 
     #[cfg(feature = "int-set")]
-    pub use crate::integer::{FrozenIntSet, IntKey, IntSetPolicy};
+    pub use crate::integer::{
+        FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
+        IntSetPolicy,
+    };
+
+    #[cfg(feature = "interval")]
+    pub use crate::interval::{FrozenIntervalTree, IntervalTree};
 }

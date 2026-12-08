@@ -1,11 +1,19 @@
-//! The `Encoded` profile marker: integer-coded keys in [`FrozenIntSet`].
+//! The `Encoded` profile marker: integer-coded keys in frozen collection families.
 
 use frost_core::__private::sealed;
-use frost_core::profile::{FrozenSetEngine, SetProfile};
+use frost_core::profile::{
+    BagProfile, FrozenMapEngine, FrozenSetEngine, MapProfile, MultimapProfile, SetProfile,
+};
 
-use super::{FrozenIntSet, IntKey};
+use super::{
+    FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
+};
 
 /// Frozen-only profile for keys with an order-preserving integer code.
+///
+/// Maps project to [`FrozenIntMap`], bags to [`FrozenIntBag`], and multimaps
+/// to [`FrozenIntMultimap`] or [`FrozenIntSetMultimap`]. The bimap side is
+/// [`EncodedBimapSide`](super::EncodedBimapSide).
 ///
 /// `<Encoded as SetProfile<K>>::Frozen` is [`FrozenIntSet<K>`] for every
 /// [`IntKey`]. There is no mutable encoded set: build one with
@@ -32,4 +40,26 @@ impl<K: IntKey> SetProfile<K> for Encoded {
 impl<K: IntKey> FrozenSetEngine for FrozenIntSet<K> {
     type Key = K;
     type Profile = Encoded;
+}
+
+impl<K: IntKey> sealed::MapProfile<K> for Encoded {}
+impl<K: IntKey> MapProfile<K> for Encoded {
+    type Frozen<V> = FrozenIntMap<K, V>;
+}
+
+impl<K: IntKey, V> FrozenMapEngine for FrozenIntMap<K, V> {
+    type Key = K;
+    type Value = V;
+    type Profile = Encoded;
+}
+
+impl<K: IntKey> sealed::BagProfile<K> for Encoded {}
+impl<K: IntKey> BagProfile<K> for Encoded {
+    type Frozen = FrozenIntBag<K>;
+}
+
+impl<K: IntKey> sealed::MultimapProfile<K> for Encoded {}
+impl<K: IntKey> MultimapProfile<K> for Encoded {
+    type Frozen<V> = FrozenIntMultimap<K, V>;
+    type FrozenSet<V> = FrozenIntSetMultimap<K, V>;
 }

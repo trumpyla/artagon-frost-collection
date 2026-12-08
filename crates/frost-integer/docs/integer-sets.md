@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: frost-integer
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Frozen integer profile
@@ -435,6 +435,67 @@ The codec laws make these encoded operations correspond to the logical domain.
 Root and container identity accelerate eligible cases without participating in
 logical equality, ordering, or the Hasher event stream.
 
+## Shared ranked storage and encoded families (Phase E3)
+
+Phase `E3` added shared ranked key storage and five frozen encoded collection
+families in `frost-integer` (re-exported through `frost::integer` and selected
+via `frost::profile::Encoded`), while keeping `FrozenIntSet<K>` free of rank
+bytes and keeping its four-variant `Repr<W>` and automatic selection behavior
+unchanged:
+
+| Rank layout (`IntRankRepr`) | Backing and query plan |
+| --- | --- |
+| `SortedZeroCost` | Binary-search sorted word slice; matched index is the rank; `0` extra rank bytes |
+| `DenseSuperblocks` | Exclusive prefix counts every 512 bits (eight `u64` words) in boxed `u32` (or boxed `usize` when required) plus local word popcounts |
+| `ChunkedDirectory` | `Box<[u64]>` chunk base ranks, `[u16; 128]` per-512-bit prefixes on bitmap containers, binary search on array containers, arithmetic on full containers |
+
+Roaring is excluded from ranked layouts. Membership is always checked before
+returning a rank. The word-only batch kernel (`rank_block`) operates on fixed
+`[usize; 64]` stack blocks (`RANK_BATCH = 64`) with `RANK_MISS = usize::MAX`
+and performs zero heap allocations.
+
+- **Public ranked types (`frost::integer`):** `IntRankedKeys<K>`,
+  `IntRankedLayout` (`Auto`, `Sorted`, `Dense`, `Chunked`), `IntRankRepr`,
+  `IntRankedPolicy` (`auto`, `sorted`, `dense`, `chunked`, `with_dense_budget`,
+  `with_total_budget`, `limits`), `IntRankedPrice`, `IntRankedPrices`,
+  `IntRankedLedger`, `IntSetError::{BudgetExceeded, StagingOverflow}`,
+  `FrozenIntMap<K, V>` (`IntMapIter`), `FrozenIntBag<K>` (`IntBagBuildError`,
+  `IntBagCountRepr`, `IntBagIter`, `BagCountOverflow`),
+  `FrozenIntMultimap<K, V>`, `FrozenIntSetMultimap<K, V>` (`IntFibers`), and
+  `EncodedBimapSide<K>`. All six ranked types share storage with `keys_set()` /
+  `support()` zero-copy projections and implement local `SnapshotValue`
+  (`EncodedBimapSide` also implements `SnapshotBimapSide`). `Encoded`
+  implements `SetProfile`, `MapProfile`, `BagProfile`, `MultimapProfile`, and
+  `BimapSideProfile` (frozen-only; all five `Mutable*` aliases fail `E0277`).
+- **Exact pricing and five-stage staging preflight:** Every candidate layout is
+  priced in checked `u128` bytes (including chunk directory, container headers,
+  payloads, base ranks, and bitmap prefixes) and validated with `Layout::array`
+  against platform `isize::MAX` before allocating or moving payloads.
+  `IntRankedLedger` tracks peak simultaneously live bytes across all five build
+  stages; empty eligibility sets return `IntSetError::BudgetExceeded` and
+  aggregate staging overflows return `IntSetError::StagingOverflow`. Crate-internal
+  `IntRankedKeys::try_merge_entries` folds duplicate keys and filters omitted
+  keys (such as zero-count bag entries) after revalidating every key with zero
+  premature drops on error.
+- **Provisional `Auto` policy (`[spike-required]`):** `IntRankedPolicy::auto()`
+  evaluates eligible layouts in a deterministic order (Dense, Chunked, Sorted,
+  then least-byte fallback) using provisional crossover thresholds pending
+  dual-host native `aarch64` + `x86_64` `T33` calibration in the bench-only
+  `PROBE-RANKED-01` harness (`crates/frost-integer/benches/ranked_calibration.rs`,
+  `B-RANKED_CALIBRATION-001`).
+- **Verification:** Covered by `tests/ranked_storage.rs`
+  (`T-RANKED_STORAGE-001`..`020`), `tests/ranked_map.rs`
+  (`T-RANKED_MAP-001`..`014`), `tests/ranked_bag.rs`
+  (`T-RANKED_BAG-001`..`018`), `tests/ranked_multimap.rs`
+  (`T-RANKED_MULTIMAP-001`..`017`), `tests/policy_mutants.rs`
+  (`T-POLICY_MUTANTS-001`..`003`), `src/integer/bimap.rs` tests
+  (`T-LIB-098`..`102`), facade `encoded_gat_join.rs` and `3x3`
+  `encoded_bimap_conformance.rs`, fuzz replay target
+  `fuzz/fuzz_targets/encoded_ranked_families.rs` (`T-ENCODED_RANKED_FAMILIES-001`),
+  and isolated `crates/frost-integer/verification/kani/` (`frost-integer-kani`,
+  `T-LIB-081`..`097`, wired into `make kani` and `make bounded`). Native Rust
+  tests and Kani proofs are graded separately.
+
 ## SIMD and deferred additions
 
 The pinned Roaring 0.12.0 source uses fearless_simd, with its std feature enabling
@@ -450,9 +511,12 @@ also marks portable SIMD experimental. Fresh sorted SIMD kernels require
 independent correctness, CPU-dispatch and fallback tests plus measurements.
 
 Offset-narrowed u64 storage, C-backed CRoaring, alternate codecs, extra block-size
-parameters, rank/select APIs, serializers, and a mutable integer family are
-deferred. They are not needed to establish this profile's width, codec, planning,
-and mixed-algebra contracts. See [design decisions](../../../docs/design/decisions.md)
+parameters, public select APIs, serializers, and a mutable integer family are
+deferred (shared rank-index storage and the five frozen encoded ranked
+collection families landed in `frost-integer` and at facade `frost::integer` /
+`frost::profile` in Phase `E3` as documented above). They are not needed to
+establish this profile's width, codec, planning, and mixed-algebra contracts. See
+[design decisions](../../../docs/design/decisions.md)
 and [verification scope](../../../docs/verification.md) for the recorded decisions
 and current verification gates; earlier integer design, output, and revision-2
 integration reviews and validation/benchmark reports are archived in git history

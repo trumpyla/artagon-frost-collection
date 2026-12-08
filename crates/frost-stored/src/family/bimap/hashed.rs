@@ -79,6 +79,15 @@ impl<K, S> SnapshotValue for HashedBimapSide<K, S> {}
 impl<K, S> sealed::BimapSideInspect for HashedBimapSide<K, S> {}
 impl<K, S> BimapSideInspect for HashedBimapSide<K, S> {
     type Key = K;
+    type KeyView<'a>
+        = &'a K
+    where
+        Self: 'a;
+
+    #[inline]
+    fn key_view_at(&self, pair: usize) -> &K {
+        self.key_at(pair)
+    }
 
     #[inline]
     fn side_len(&self) -> usize {
@@ -130,8 +139,12 @@ impl<K: Eq + Hash, S: BuildHasher> BimapSideBuild<K> for HashedBimapSide<K, S> {
     type Config = Arc<S>;
     type Plan = HashPlan<S>;
 
-    fn plan_from_keys(config: &Self::Config, items: &[K]) -> Result<Self::Plan, SidePlanError> {
-        plan(Arc::clone(config), items, |key| key)
+    fn plan_from_keys<I>(
+        config: &Self::Config,
+        items: &[I],
+        key: impl Fn(&I) -> &K,
+    ) -> Result<Self::Plan, SidePlanError> {
+        plan(Arc::clone(config), items, key)
     }
 
     fn commit(plan: Self::Plan, items: Vec<K>) -> Self {
@@ -145,12 +158,12 @@ impl<K: Eq + Hash, S: BuildHasher> BimapSideBuild<K> for HashedBimapSide<K, S> {
 
 impl<K: Eq + Hash, S: BuildHasher> sealed::BimapSideBuildUnion<K> for HashedBimapSide<K, S> {}
 impl<K: Eq + Hash, S: BuildHasher> BimapSideBuildUnion<K> for HashedBimapSide<K, S> {
-    fn plan_union(&self, items: &[&K]) -> Result<Self::Plan, SidePlanError> {
-        plan(Arc::clone(&self.hasher), items, |&key| key)
+    fn plan_union<V: Borrow<K>>(&self, items: &[V]) -> Result<Self::Plan, SidePlanError> {
+        plan(Arc::clone(&self.hasher), items, Borrow::borrow)
     }
 
-    fn into_keys(self) -> Vec<K> {
-        self.items.into_vec()
+    fn into_keys(self) -> impl Iterator<Item = K> {
+        self.items.into_vec().into_iter()
     }
 }
 

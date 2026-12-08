@@ -67,11 +67,37 @@ representation (`lo = Top`, `hi = Bottom`, also the `Default` value), and on an
 extensional domain two intervals are equal iff they denote the same point set.
 `Hash` agrees with that equality.
 
-The convex-interval operations (`intersection`, `hull`, `gap`, `Pieces`) and the
-Allen relation algebra are source-backed in `frost-domain`. This chapter does
-not state their laws. The research catalog reserves the identifiers
-`RANGE-CUT`, `RANGE-BORROW`, `IV-OPS` and `ALLEN-*` for them; they are not
-registered in [catalog.json](catalog.json) until a chapter states them.
+[ALLEN-PARTITION] On every `ExtensionalDomain`, `Interval::relate(&self, other)`
+is defined for every pair of nonempty canonical intervals `A = (a_lo, a_hi)`
+and `B = (b_lo, b_hi)` and returns `None` iff either interval is empty. For
+nonempty pairs it partitions the product of nonempty intervals into Allen's
+thirteen mutually exclusive, jointly exhaustive relations (`Relation`):
+`Before`, `After`, `Meets`, `MetBy`, `Overlaps`, `OverlappedBy`, `Starts`,
+`StartedBy`, `During`, `Contains`, `Finishes`, `FinishedBy`, and `Equal`.
+Canonical cut comparisons match extensional point-set membership across
+discrete, covered, and dense domains — distinguishing dense `Meets` (adjacent
+cuts sharing a boundary with disjoint point sets, such as `[0, 1)` and `[1, 2)`),
+point `Overlaps` (`[0, 1]` and `[1, 2]`), and strict `Before` (`[0, 1)` and
+`(1, 2)`). `Continuum` domains do not implement `ExtensionalDomain` and reject
+`Interval::relate` at compile time (`E0277`).
+
+[ALLEN-CONVERSE] `Relation::converse` is an involution (`r.converse().converse() == r`),
+fixes `Equal`, swaps each of the six asymmetric pairs (`Before`/`After`,
+`Meets`/`MetBy`, `Overlaps`/`OverlappedBy`, `Starts`/`StartedBy`,
+`During`/`Contains`, `Finishes`/`FinishedBy`), and satisfies
+`A.relate(B) == B.relate(A).map(Relation::converse)` for every pair `(A, B)`.
+
+[ALLEN-COMPOSE] `Relation::compose` (`COMPOSE_TABLE`, `13 × 13`) computes the
+exact relation-algebra composition over strict linear endpoints:
+`t ∈ r.compose(s)` iff there exist nonempty intervals `A, B, C` with
+`A.relate(B) == Some(r)`, `B.relate(C) == Some(s)`, and `A.relate(C) == Some(t)`.
+Lifted to `RelationSet`, composition has identity `{Equal}`, distributes over
+union, commutes with converse (`(R ; S)^-1 = S^-1 ; R^-1`), is associative over
+all `13^3 = 2,197` triples, and satisfies Peircean equivalence.
+
+The remaining convex-interval operations (`intersection`, `hull`, `gap`, `Pieces`)
+are source-backed in `frost-domain`; the research catalog keeps `RANGE-CUT`,
+`RANGE-BORROW`, and `IV-OPS` reserved until a chapter states them explicitly.
 
 ## 2. Interval sets
 
@@ -401,12 +427,15 @@ Facade paths below are under the `frost-collections` facade; the features are
 ## 8. Evidence
 
 Case identifiers are in `crates/frost-interval/verification/metadata/catalog.json`,
+`crates/frost-domain/verification/metadata/catalog.json`,
 `crates/frost-collections/verification/metadata/catalog.json` and
 `crates/frost-stored/verification/metadata/catalog.json`.
 
 | Law | Evidence | Cases |
 |---|---|---|
 | [IV-CANON] | every constructed interval is canonical; string intervals are equal exactly when they hold the same strings | `T-DOMAINS-001`, `T-DOMAINS-006`, `T-DOMAINS-027` |
+| [ALLEN-PARTITION], [ALLEN-CONVERSE] | independent carrier-membership oracle across discrete bounded/undeclared/unbounded, dense unbounded/bounded, and covered (`CoveredNat`, `String`) carriers; explicit dense `Meets`/`Overlaps`/`Before`, singletons, bidirectional extrema; `Continuum` compile-fail `E0277` doctest; Kani `u8` harness | `T-DOMAINS_AND_INTERVALS-007`, `T-DOMAINS_AND_INTERVALS-019`, `T-DOMAINS_AND_INTERVALS-020`, `T-DOMAINS_AND_INTERVALS-022`, `T-LIB-066`, `T-LIB-072` |
+| [ALLEN-COMPOSE] | exhaustive 6-slot (`3,375` placements / `409` normalized weak orders) and 7-slot (`9,261` placements / `409` normalized weak orders) abstract oracles across all `169` cells; all `169 × 13 = 2,197` single-bit mutation controls; full relation-algebra axioms (`2,197` triples) | `T-DOMAINS_AND_INTERVALS-007`, `T-DOMAINS_AND_INTERVALS-021` |
 | [ISET-MINIMAL], [ISET-BOOLEAN] | exhaustive subsets of a twelve-value domain; set laws across families; exhaustive insert and remove; zero-allocation queries | `T-DOMAINS-013`, `T-DOMAINS-015`, `T-GENERIC-017`, `T-TREE-006`, `T-INTERVAL_ZERO_ALLOC-001` |
 | [ISET-COUNT] | counts use rank; full `u128` set returns `None`; full `u64` set returns 2⁶⁴ | `T-DOMAINS-009`, `T-DISJOINT-007` |
 | [ISET-STORE] | one word per boundary on integer domains; 100,000 inputs to one run within 256 B of the reference | `T-GENERIC-012`, `T-DISJOINT-001` |
@@ -428,23 +457,23 @@ after a removal that spans leaves (`T-DISJOINT-006`).
 `T-INT_BRIDGE-001` is one catalog case for a whole test target. The mapping of
 a case to a law is this chapter's reading of the test, not a field of the test
 catalogs. A test is evidence for the inputs it runs. It is not a proof of the
-law for every domain, and it is not a Miri, Kani or performance result. No law
-in this chapter has a Kani or Verus model.
+law for every domain, and it is not a Miri, Kani or performance result (beyond
+the bounded `u8` Allen Kani harness `T-LIB-066` in `frost-domain`). No law in
+this chapter has a Verus model.
 
 ## 9. Proposed and deferred
 
 These items are not implemented. Do not treat them as source-backed.
 
-- Interval trees for overlapping entries (`FrozenIntervalTree`,
-  `IntervalTree`), their entry identifiers, and the `ITREE-*` laws belong to
-  Phase `E3`. A separate chapter will state them.
-- The `Clone`-free combinator clause of [IMAP-OWN] and the entry-identifier
-  clause of [IV-PHASE].
+- Overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`, `EntryId`)
+  and the `ITREE-*` laws landed in `frost-interval` and at facade
+  `frost::interval` during Phase `E3` and are specified in
+  [interval-trees.md](interval-trees.md).
+- The `Clone`-free combinator clause of [IMAP-OWN].
 - Longest-prefix-match tables that compile to interval maps
   (`LPM-INTERVAL-PARITY`) belong to Phase `E5`.
-- Laws for convex-interval operations and the Allen algebra (`RANGE-CUT`,
-  `RANGE-BORROW`, `IV-OPS`, `ALLEN-*`) are reserved identifiers without a
-  statement in this layer.
+- Laws for convex-interval operations (`RANGE-CUT`, `RANGE-BORROW`, `IV-OPS`)
+  remain reserved identifiers without a statement in this layer.
 - Stored-map algebra beyond the interval family stays deferred by
   [ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md);
   [maps](maps.md) states the scope.

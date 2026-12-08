@@ -99,6 +99,14 @@ workspace = true
 all-features = true
 
 [[test]]
+name = "encoded_gat_join"
+required-features = ["alloc", "int-set"]
+
+[[test]]
+name = "encoded_bimap_conformance"
+required-features = ["std", "int-set"]
+
+[[test]]
 name = "integer_output"
 required-features = ["int-set", "arc-swap-1"]
 

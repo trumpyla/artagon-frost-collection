@@ -25,8 +25,9 @@ Cargo metadata supplies roots for every package of the root manifest (library,
 integration tests, examples, benches) and for each isolated package a catalog
 lists under `isolated[]`. See the [canonical harness roster](../../CRATES.md#6-test-and-benchmark-metadata)
 for the catalog tool, the integer and interval fuzz packages, the domain, buf,
-stored, and adapters Kani packages, the concurrency Loom package, and the
-`domain-downstream`, `int-key-downstream`, and `profile-downstream` consumers.
+stored, adapters, and integer Kani packages, the concurrency Loom package, and
+the `domain-downstream`, `int-key-downstream`, and `profile-downstream`
+consumers.
 Negative consumer probes are graded by `make compile-fail-check`. The catalog
 also discovers their registered positive test siblings.
 The parser follows inline and external modules, including `#[path]`, and uses
@@ -103,6 +104,7 @@ resolve a binding for the same key belongs to `map-algebra`.
 | `bag-algebra` | The assertion observes a key's multiplicity or the total count: pointwise sum, truncated difference, minimum or maximum of counts, the support, or a count that would exceed the width. | `BAG-LAWS`, `BAG-MONUS`, `BAG-SUPPORT` |
 | `multimap-algebra` | The assertion observes a group of values for a key or composes such groups. Name the fiber in the scenario. Set fibers deduplicate, bag fibers count occurrences, and sequence fibers preserve per-key order. | `MM-SUPPORT`, `REL-COMP`, `BAGREL-COMP` |
 | `bimap-algebra` | The assertion depends on uniqueness at both ends of a partial bijection, as in inversion, composition, or union that can fail on a key or value conflict. | `BIMAP-CLOSED`, `BIMAP-COMPAT` |
+| `allen` | The assertion checks Allen's 13-relation interval algebra: `Interval::relate` carrier classification, `Relation::converse`, `Relation::compose`, `RelationSet`, or the `ExtensionalDomain` relation gate. | `ALLEN-PARTITION`, `ALLEN-CONVERSE`, `ALLEN-COMPOSE` |
 
 A conversion can carry two family tags when its assertions check both families'
 contracts. Keep its stable case ID. Use the case's `scenario` and `oracle` to
@@ -148,7 +150,7 @@ the normal Cargo test gate.
 ## Benchmark inventory `frost-bench-inventory/1`
 
 Each package with benchmark targets (`frost-stored`, `frost-collections`,
-`frost-integer`, and `frost-concurrent`) keeps its own
+`frost-integer`, `frost-interval`, and `frost-concurrent`) keeps its own
 `<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
 target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and

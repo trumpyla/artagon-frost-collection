@@ -32,7 +32,9 @@ mod hashed;
 mod mutable;
 mod ordered;
 
-pub use frost_core::bimap::{BimapEngine, BimapError, BimapSet, Pairs};
+pub use frost_core::bimap::{
+    BimapEngine, BimapError, BimapSet, Pairs, SidePlanCause, SidePlanError,
+};
 #[cfg(feature = "std")]
 pub use hashed::HashedBimapSide;
 #[cfg(feature = "std")]

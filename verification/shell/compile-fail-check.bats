@@ -1062,7 +1062,7 @@ if [[ $subcmd == rustc ]]; then
       ;;
   esac
 
-  msg='__private sealed BimapSideBuild BorrowedBimapSide Inline Hashed FrozenSet fallible freeze plan SetProfile<LocalKey> sealed::SetProfile sealed::MutableSetProfile interval profiles do not provide bags FrozenIntervalTree interval profiles do not provide bimap sides only traits defined in the current crate must be covered by another type ExtensionalDomain Interval<LocalContinuum> LowerEnd UpperEnd DensityFor Discrete CoveredDomain IntervalKey WordCodec OrderedDomain BoundedCardinality Ranked CoverSpec BoundedSpec is_cover_query bounded_domain! lower bound must be <= upper bound invalid `bounded_domain!` syntax Interval<Instant> OrderId IntKey IntWord'
+  msg='__private sealed BimapSideBuild BorrowedBimapSide Inline Hashed FrozenSet fallible freeze plan cannot be sent between threads safely SetProfile<LocalKey> sealed::SetProfile sealed::MutableSetProfile interval profiles do not provide bags FrozenIntervalTree SnapshotValue interval profiles do not provide bimap sides only traits defined in the current crate must be covered by another type ExtensionalDomain Interval<LocalContinuum> LowerEnd UpperEnd DensityFor Discrete CoveredDomain IntervalKey WordCodec OrderedDomain BoundedCardinality Ranked CoverSpec BoundedSpec is_cover_query bounded_domain! lower bound must be <= upper bound invalid `bounded_domain!` syntax Interval<Instant> OrderId IntKey IntWord'
   printf '{"reason":"compiler-message","target":{"name":"%s"},"message":{"level":"error","code":%s,"message":"%s","spans":[{"file_name":"src/lib.rs","line_start":%s,"line_end":%s,"is_primary":true,"label":null,"expansion":null}],"children":[]}}\n' \
     "$target" "$code_json" "$msg" "$found" "$found"
 
@@ -1082,12 +1082,12 @@ STUB
 
   repo_root="$BATS_TEST_DIRNAME/../.."
 
-  # 1. Clean baseline exercises all 94 runs / 67 probes / 13 positive / 1 decoy / 3 gates / 3 inventory / 2 dep-graph checks.
+  # 1. Clean baseline exercises all 106 runs / 73 probes / 13 positive / 1 decoy / 3 gates / 3 inventory / 2 dep-graph checks.
   test_log="$BATS_TEST_TMPDIR/prod_test_profiles.log"
   : >"$test_log"
   run_capture env CARGO="$stub_cargo" STUB_TEST_LOG="$test_log" "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
-  [[ "$(<"$stdout_file")" == *'Verified 94 structured compile-fail probe runs across 67 probes (13 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 2 isolated dep-graph checks).'* ]]
+  [[ "$(<"$stdout_file")" == *'Verified 106 structured compile-fail probe runs across 73 probes (13 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 2 isolated dep-graph checks).'* ]]
   test_log_text=$(<"$test_log")
   for expected_profile in \
     alloc std alloc,jiff-0_2 alloc,time-0_3 alloc,serde-1 alloc,int-set alloc,interval int-set interval all; do

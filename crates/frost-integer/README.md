@@ -1,18 +1,30 @@
 # frost-integer
 
-`frost-integer` provides the typed integer-set profile of Frost (`FrozenIntSet`, `IntKey`, `IntSetPolicy`, `IntSetLimits`, and private sorted, dense, Roaring, and explicit chunked storage). The package is `#![no_std]`, always uses `alloc`, enforces `#![forbid(unsafe_code)]`, and depends only on `frost-core` and `frost-domain` within the workspace.
+`frost-integer` provides the typed integer-set profile of Frost (`FrozenIntSet`, `IntKey`, `IntSetPolicy`, `IntSetLimits`, and private sorted, dense, Roaring, and explicit chunked storage) together with the Phase `E3` shared ranked key-storage and frozen encoded families (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`, `IntRankedPrice`, `IntRankedPrices`, `IntRankedLedger`, `FrozenIntMap`, `FrozenIntBag`, `IntBagBuildError`, `IntBagCountRepr`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, `EncodedBimapSide`, and the `Encoded` `*Profile` impls). The package is `#![no_std]`, always uses `alloc`, enforces `#![forbid(unsafe_code)]`, and depends only on `frost-core` and `frost-domain` within the workspace.
 
 This package is internal. Users depend on [frost-collections](../frost-collections/README.md) only.
 
 ## Contents
 
-- The `integer` module (gated on `int-set`): `FrozenIntSet`, blanket
-  `IntKey: WordCodec<Word: IntWord> + Copy` (consuming Tier 0 `frost-domain`
-  codecs including `bool` and cross-target `usize`/`isize -> u64`, with
-  `#[diagnostic::on_unimplemented]` guidance), `IntSetPolicy`, `IntSetLimits`,
-  and private storage.
-- Local `SnapshotValue` implementation for `FrozenIntSet<K>` and plan-side
-  `TryFreezePlan<S>` implementation for `IntSetPolicy`.
+- The `integer` module (gated on `int-set`, re-exported at `frost::integer`):
+  `FrozenIntSet`, blanket `IntKey: WordCodec<Word: IntWord> + Copy` (consuming
+  Tier 0 `frost-domain` codecs including `bool` and cross-target
+  `usize`/`isize -> u64`, with `#[diagnostic::on_unimplemented]` guidance),
+  `IntSetPolicy`, `IntSetLimits`, private set storage, shared ranked storage
+  (`IntRankedKeys`, `IntRankedPolicy`, `IntRankedLayout`, `IntRankRepr`,
+  `IntRankedPrice`, `IntRankedPrices`, `IntRankedLedger`, private `RankIndex`,
+  and `IntSetError::{BudgetExceeded, StagingOverflow}`), and the five frozen
+  encoded ranked families (`FrozenIntMap`, `FrozenIntBag` with
+  `IntBagBuildError`/`IntBagCountRepr`, `FrozenIntMultimap`,
+  `FrozenIntSetMultimap`, and `EncodedBimapSide`). `Encoded` implements
+  `SetProfile`, `MapProfile`, `BagProfile`, `MultimapProfile`, and
+  `BimapSideProfile` (frozen-only). `IntRankedPolicy::auto()` crossover
+  constants remain provisional (`[spike-required]`) pending dual-host native
+  `aarch64` + `x86_64` `T33` calibration.
+- Local `SnapshotValue` implementations for `FrozenIntSet<K>`, `IntRankedKeys<K>`,
+  `FrozenIntMap<K, V>`, `FrozenIntBag<K>`, `FrozenIntMultimap<K, V>`,
+  `FrozenIntSetMultimap<K, V>`, and `EncodedBimapSide<K>` (also
+  `SnapshotBimapSide`), plus plan-side `TryFreezePlan<S>` for `IntSetPolicy`.
 - Re-exports `frost-core`'s root surface and `frost_domain as domain` so tests
   and doctests use the same paths as `frost`.
 
@@ -27,9 +39,10 @@ The default features are `int-set` and `std`.
 
 ## Tests, benches and harnesses
 
-- `tests/` holds `integer_sets`, `integer_output`, and `metadata_and_factories` (`required-features = ["int-set"]`).
-- `benches/` holds `integer_sets` and `integer_output`.
-- `fuzz/` is the isolated fuzz package (`ordered_set_algebra` and `integer_set_algebra`). `make fuzz-check` runs its library tests; `make fuzz-smoke` runs libFuzzer.
+- `tests/` holds `integer_sets`, `integer_output`, `metadata_and_factories`, `ranked_storage`, `ranked_map`, `ranked_bag`, `ranked_multimap`, and `policy_mutants` (`required-features = ["int-set"]`).
+- `benches/` holds `integer_sets`, `integer_output`, and `ranked_calibration` (`PROBE-RANKED-01`).
+- `verification/kani/` is the isolated `frost-integer-kani` proof package (wired into `make kani` and `make bounded`, kept outside normal workspace edges).
+- `fuzz/` is the isolated fuzz package (`ordered_set_algebra`, `integer_set_algebra`, and `encoded_ranked_families`). `make fuzz-check` runs its library tests; `make fuzz-smoke` runs libFuzzer.
 - The test catalog is `verification/metadata/catalog.json`; the bench inventory is `verification/metadata/bench-inventory.json`.
 
 Run the package tests with:

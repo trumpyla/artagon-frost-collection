@@ -59,7 +59,13 @@ impl Budget {
     }
 }
 
+mod rank;
+mod ranked_math;
+mod ranked_plan;
 mod word;
+pub(crate) use rank::RankIndex;
+pub(crate) use ranked_math::{RANK_BATCH, RANK_MISS};
+pub(crate) use ranked_plan::{Duplicates, RankedCommit, StagingShape, plan as plan_ranked};
 pub(crate) use word::Word;
 
 #[derive(Clone)]

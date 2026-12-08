@@ -21,14 +21,19 @@ Fallible encoded constructors SHALL reject invalid decodes, non-canonical codes,
 - THEN `Err(Rejected)` returns all original elements in original order with zero premature drops and zero dropped zero-count entries
 
 ### Requirement: Generic bag multiplicity summing, five canonical ops, and u64 overflow safety
-`FrozenBag<K, P>` (`Stored`, `Hashed<S>`, `Encoded`) and `MutableBag<K, P>` (`Stored`, `Hashed<S>`) SHALL sum duplicates, omit zeros on success, report per-key and total counts as `u64`, provide `sum`, `max_union`, `intersection`, `difference`, and `absolute_difference`, and on `u64` overflow in debug/release return `Err(Rejected { error: BagCountOverflow, .. })` on consuming construction or `Err(BagCountOverflow)` on borrowed ops.
+`FrozenBag<K, P>` (`Stored`, `Hashed<S>`, `Encoded`) and `MutableBag<K, P>` (`Stored`, `Hashed<S>`) SHALL sum duplicates, omit zeros on success, report per-key and total counts as `u64`, and provide `sum`, `max_union`, `intersection`, `difference`, and `absolute_difference`. On `u64` overflow, `Stored`/`Hashed<S>` builders SHALL return `BagCountOverflow`, `Encoded` builders SHALL return `IntBagBuildError::Count(BagCountOverflow)`, and borrowed ops SHALL return `BagCountOverflow`.
 
 #### Scenario: Valid bag algebra omits zeros and matches multiplicity oracle across profiles
 - GIVEN inputs with duplicate keys and zero-count entries built into `FrozenBag` (`Stored`, `Hashed`, `Encoded`) and `MutableBag` (`Stored`, `Hashed`)
 - WHEN running `sum`, `max_union`, `intersection`, `difference`, and `absolute_difference`
 - THEN zero-count entries are absent after construction and all five operations match a `BTreeMap<K, u64>` multiplicity oracle
 
-#### Scenario: Construction, per-key sum, and aggregate max_union u64 overflows return BagCountOverflow
+#### Scenario: Construction, per-key sum, and aggregate max_union u64 overflows return typed BagCountOverflow
 - GIVEN (1) consuming construction input `[(k1, u64::MAX), (k2, 1)]`, (2) valid bags `[(k, u64::MAX)]` and `[(k, 1)]` under borrowed `sum`, and (3) valid bags `[(k1, u64::MAX)]` and `[(k2, 1)]` under borrowed `max_union`
-- WHEN executed in debug and release builds
-- THEN consuming construction returns `Err(Rejected { error: BagCountOverflow, .. })` carrying the caller input intact with 0 drops, and both borrowed binary ops return `Err(BagCountOverflow)` with operands unchanged
+- WHEN executed in debug and release builds across `Stored`, `Hashed<S>`, and `Encoded`
+- THEN `Stored`/`Hashed<S>` consuming construction returns `Err(Rejected { error: BagCountOverflow, .. })` and `Encoded` general fallible construction returns `Err(Rejected { error: IntBagBuildError::Count(BagCountOverflow), .. })` carrying the caller input intact with 0 drops, and both borrowed binary ops return `Err(BagCountOverflow)` (shared Tier 1 `frost_core::BagCountOverflow`) with operands unchanged
+
+#### Scenario: Encoded bag builder distinguishes key codec or budget failures from count overflow
+- GIVEN an `Encoded` bag construction input containing an invalid codec, lossy collision, staging overflow, or budget-exceeded layout alongside valid counts and zero-count entries
+- WHEN building `FrozenIntBag` through the fallible policy constructor
+- THEN construction returns `Err(Rejected { error: IntBagBuildError::Keys(IntSetError), .. })` preserving every original input element in input order with 0 premature drops

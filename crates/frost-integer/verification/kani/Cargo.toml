@@ -1,0 +1,20 @@
+[package]
+name = "frost-integer-kani"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Straight-line bounded proof harnesses for frost-integer ranked storage pricing, eligibility, and rank arithmetic"
+
+[workspace]
+
+[dependencies]
+frost-integer = { path = "../..", default-features = false, features = ["int-set"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[workspace.metadata.kani.flags]
+default-unwind = "1"

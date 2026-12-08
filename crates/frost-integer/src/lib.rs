@@ -17,9 +17,9 @@ extern crate alloc;
 
 #[doc(no_inline)]
 pub use frost_core::{
-    DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch,
-    NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide, SnapshotValue,
-    TryFreezeWith, plan, read, write,
+    BagCountOverflow, DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen,
+    LengthMismatch, NotSortedUnique, Rejected, Retain, SealExt, Shrink, SnapshotBimapSide,
+    SnapshotValue, TryFreezeWith, plan, read, write,
 };
 
 #[doc(no_inline)]
@@ -86,5 +86,8 @@ pub mod prelude {
     pub use frost_core::prelude::*;
 
     #[cfg(feature = "int-set")]
-    pub use crate::integer::{FrozenIntSet, IntKey, IntSetPolicy};
+    pub use crate::integer::{
+        FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
+        IntSetPolicy,
+    };
 }
