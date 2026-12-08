@@ -18,6 +18,7 @@
 //! | Ordered set | [`MutableOrderedSet`] | [`FrozenOrderedSet`] | [`ordered`] |
 //! | Hash set | `MutableHashSet` | `FrozenHashSet` | `hash_set` (`std`) |
 
+pub mod bimap;
 #[cfg(feature = "std")]
 pub mod hash_set;
 pub mod ordered;
