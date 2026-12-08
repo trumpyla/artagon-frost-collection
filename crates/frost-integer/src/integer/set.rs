@@ -1,3 +1,4 @@
+use alloc::boxed::Box;
 use alloc::vec::Vec;
 
 use super::Shared as Arc;
@@ -8,11 +9,17 @@ use core::iter::FusedIterator;
 use core::marker::PhantomData;
 
 use super::dense::dense_bytes;
-use super::storage::{Operation, Storage, StorageRuns, Word, Words};
-use super::{
-    IntKey, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
+use super::storage::{
+    Duplicates, Operation, RANK_BATCH, RANK_MISS, RankIndex, RankedCommit, StagingShape, Storage,
+    StorageRuns, Word, Words, plan_ranked,
 };
-use crate::read::{Cardinality, ElementType, Elements, SetContains, ValueElements};
+use super::{
+    IntKey, IntRankRepr, IntRankedPolicy, IntRankedPrices, IntSetError, IntSetLimits, IntSetPolicy,
+    IntSetRepr, IntSetStatistics, IntWord,
+};
+use crate::read::{
+    Cardinality, ElementType, Elements, SetContains, ValueElements, check_batch_len,
+};
 use crate::{Rejected, SnapshotValue};
 use frost_core::__private::{rejected, sealed};
 use frost_core::plan::TryFreezePlan;
@@ -94,7 +101,10 @@ impl<K: IntKey> FrozenIntSet<K> {
         Self::from_shared(Arc::new(storage), limits)
     }
 
-    fn from_shared(storage: Arc<Storage<K::Word>>, limits: IntSetLimits) -> Self {
+    /// Wrap existing shared storage. This is the zero-copy handoff from a
+    /// ranked family to its key set: it clones no word storage and adds no
+    /// rank bytes to the set.
+    pub(crate) fn from_shared(storage: Arc<Storage<K::Word>>, limits: IntSetLimits) -> Self {
         Self {
             storage,
             limits,
@@ -736,3 +746,313 @@ where
         }
     }
 }
+
+/// Frozen integer keys with a sibling rank directory.
+///
+/// This is the shared key column of the ranked `Encoded` families. It holds
+/// one shared storage allocation (sorted, dense, or chunked; never Roaring),
+/// a [`IntRankRepr`] directory built from that storage, the retained set
+/// limits, and a key phantom. The rank of a key is its position among the
+/// keys in ascending code order, so ranks are the slots `0..len()` of a
+/// value column stored beside the keys.
+///
+/// [`keys_set`](Self::keys_set) projects a [`FrozenIntSet`] that shares the
+/// storage allocation: it copies no words and the set holds no rank bytes.
+/// Scalar and batch rank lookups allocate nothing.
+///
+/// ```
+/// # extern crate frost_integer as frost;
+/// use frost::integer::{IntRankedKeys, IntRankedPolicy};
+/// let entries = vec![(30_u32, "c"), (10, "a"), (20, "b"), (10, "z")];
+/// let (keys, values) = IntRankedKeys::try_from_entries(entries, IntRankedPolicy::auto()).unwrap();
+/// assert_eq!(keys.rank(&10), Some(0));
+/// assert_eq!(values[keys.rank(&10).unwrap()], "z");
+/// assert_eq!(keys.rank(&15), None);
+/// let mut ranks = [0; 3];
+/// keys.rank_batch(&[30, 15, 20], &mut ranks);
+/// assert_eq!(ranks, [2, IntRankedKeys::<u32>::MISS, 1]);
+/// assert!(keys.shares_storage_with(&keys.keys_set()));
+/// ```
+#[must_use]
+pub struct IntRankedKeys<K: IntKey> {
+    storage: Arc<Storage<K::Word>>,
+    rank: RankIndex,
+    limits: IntSetLimits,
+    key: PhantomData<K>,
+}
+
+impl<K: IntKey> Clone for IntRankedKeys<K> {
+    /// Shares the storage; copies the rank directory.
+    fn clone(&self) -> Self {
+        Self {
+            storage: Arc::clone(&self.storage),
+            rank: self.rank.clone(),
+            limits: self.limits,
+            key: PhantomData,
+        }
+    }
+}
+
+impl<K: IntKey> Default for IntRankedKeys<K> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<K: IntKey> fmt::Debug for IntRankedKeys<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("IntRankedKeys")
+            .field("len", &self.storage.cardinality())
+            .field("representation", &self.storage.representation())
+            .field("rank", &self.rank.repr())
+            .finish_non_exhaustive()
+    }
+}
+
+impl<K: IntKey> IntRankedKeys<K> {
+    /// Rank slot written by [`rank_batch`](Self::rank_batch) for a nonmember.
+    pub const MISS: usize = RANK_MISS;
+
+    /// Empty sorted keys with no member buffer and no rank bytes.
+    pub fn new() -> Self {
+        Self {
+            storage: Arc::new(Storage::empty()),
+            rank: RankIndex::SortedZeroCost,
+            limits: IntRankedPolicy::auto().limits(),
+            key: PhantomData,
+        }
+    }
+
+    fn from_commit<V>(
+        commit: RankedCommit<K::Word, V>,
+        policy: IntRankedPolicy,
+    ) -> (Self, Box<[V]>, Box<[usize]>) {
+        let keys = Self {
+            storage: commit.storage,
+            rank: commit.rank,
+            limits: policy.limits(),
+            key: PhantomData,
+        };
+        (keys, commit.values, commit.offsets)
+    }
+
+    /// Freeze keys; duplicates collapse.
+    ///
+    /// # Errors
+    /// Returns the unchanged input with a codec-law violation, a rejected
+    /// layout budget, or a staging overflow. Nothing is moved or dropped
+    /// before every check passes.
+    pub fn try_from_keys(
+        keys: Vec<K>,
+        policy: IntRankedPolicy,
+    ) -> Result<Self, Rejected<Vec<K>, IntSetError>> {
+        match plan_ranked(
+            &keys,
+            |key| *key,
+            StagingShape::of::<K, ()>(),
+            Duplicates::Last,
+            policy,
+        ) {
+            Ok(plan) => Ok(Self::from_commit(plan.commit(keys, |_| ()), policy).0),
+            Err(error) => Err(rejected(keys, error)),
+        }
+    }
+
+    /// Freeze `(key, value)` entries. For a repeated key the last entry wins;
+    /// the earlier entries are dropped after every check passes. Values are
+    /// returned in rank order: `values[keys.rank(&k)?]` is the value of `k`.
+    ///
+    /// # Errors
+    /// Returns the unchanged input, in its original order and allocation,
+    /// with a codec-law violation (with the input index), a rejected layout
+    /// budget, or a staging overflow. No value is dropped or moved early.
+    #[allow(clippy::type_complexity)]
+    pub fn try_from_entries<V>(
+        entries: Vec<(K, V)>,
+        policy: IntRankedPolicy,
+    ) -> Result<(Self, Box<[V]>), Rejected<Vec<(K, V)>, IntSetError>> {
+        match plan_ranked(
+            &entries,
+            |entry| entry.0,
+            StagingShape::of::<(K, V), V>(),
+            Duplicates::Last,
+            policy,
+        ) {
+            Ok(plan) => {
+                let (keys, values, _) =
+                    Self::from_commit(plan.commit(entries, |(_, value)| value), policy);
+                Ok((keys, values))
+            }
+            Err(error) => Err(rejected(entries, error)),
+        }
+    }
+
+    /// Freeze `(key, value)` entries and keep every value, grouped by key.
+    ///
+    /// Returns the keys, `len() + 1` fiber offsets, and the values. The values
+    /// of the key with rank `r` are `values[offsets[r]..offsets[r + 1]]`, in
+    /// input order. Every fiber is nonempty.
+    ///
+    /// # Errors
+    /// As [`try_from_entries`](Self::try_from_entries).
+    #[allow(clippy::type_complexity)]
+    pub fn try_group_entries<V>(
+        entries: Vec<(K, V)>,
+        policy: IntRankedPolicy,
+    ) -> Result<(Self, Box<[usize]>, Box<[V]>), Rejected<Vec<(K, V)>, IntSetError>> {
+        match plan_ranked(
+            &entries,
+            |entry| entry.0,
+            StagingShape::of::<(K, V), V>(),
+            Duplicates::All,
+            policy,
+        ) {
+            Ok(plan) => {
+                let (keys, values, offsets) =
+                    Self::from_commit(plan.commit(entries, |(_, value)| value), policy);
+                Ok((keys, offsets, values))
+            }
+            Err(error) => Err(rejected(entries, error)),
+        }
+    }
+
+    /// Price every layout for `keys` and report the layout that
+    /// [`try_from_keys`](Self::try_from_keys) would commit.
+    ///
+    /// This runs the validation and staging stages 1 to 3 (it allocates the
+    /// order pairs and unique codes) but builds no storage.
+    ///
+    /// # Errors
+    /// As [`try_from_keys`](Self::try_from_keys), without an input to return.
+    pub fn price_keys(keys: &[K], policy: IntRankedPolicy) -> Result<IntRankedPrices, IntSetError> {
+        plan_ranked(
+            keys,
+            |key| *key,
+            StagingShape::of::<K, ()>(),
+            Duplicates::Last,
+            policy,
+        )
+        .map(|plan| plan.prices())
+    }
+
+    /// Price every layout for map entries (the last duplicate wins), with
+    /// the value payload in the ledger and the `auto()` comparison.
+    ///
+    /// # Errors
+    /// As [`try_from_entries`](Self::try_from_entries), without an input to return.
+    pub fn price_entries<V>(
+        entries: &[(K, V)],
+        policy: IntRankedPolicy,
+    ) -> Result<IntRankedPrices, IntSetError> {
+        plan_ranked(
+            entries,
+            |entry| entry.0,
+            StagingShape::of::<(K, V), V>(),
+            Duplicates::Last,
+            policy,
+        )
+        .map(|plan| plan.prices())
+    }
+
+    /// Number of keys.
+    ///
+    /// # Panics
+    /// Never in practice: construction checked every staging buffer against
+    /// `isize::MAX`, so the key count fits `usize`.
+    pub fn len(&self) -> usize {
+        // Construction checked every staging buffer against `isize::MAX`.
+        usize::try_from(self.storage.cardinality()).expect("ranked key count fits usize")
+    }
+
+    /// Whether there are no keys.
+    pub fn is_empty(&self) -> bool {
+        self.storage.cardinality() == 0
+    }
+
+    /// Rank of `key`, or `None` if it is not a key. Allocates nothing.
+    pub fn rank(&self, key: &K) -> Option<usize> {
+        self.rank.rank(&self.storage, key.encode())
+    }
+
+    /// Visit the rank of every query in order, through fixed 64-slot stack
+    /// blocks: `visit(query_index, slot)`, with [`MISS`](Self::MISS) for a
+    /// nonmember. Repeated queries are visited each time. Allocates nothing.
+    pub fn rank_each(&self, keys: &[K], mut visit: impl FnMut(usize, usize)) {
+        let mut codes = [<K::Word as Word>::from_u64(0); RANK_BATCH];
+        let mut slots = [RANK_MISS; RANK_BATCH];
+        for (block, queries) in keys.chunks(RANK_BATCH).enumerate() {
+            for (code, key) in codes.iter_mut().zip(queries) {
+                *code = key.encode();
+            }
+            self.rank
+                .rank_block(&self.storage, &codes[..queries.len()], &mut slots);
+            for (offset, &slot) in slots[..queries.len()].iter().enumerate() {
+                visit(block * RANK_BATCH + offset, slot);
+            }
+        }
+    }
+
+    /// Write the rank of `keys[i]` to `out[i]`, or [`MISS`](Self::MISS).
+    ///
+    /// # Panics
+    /// Panics if the lengths differ, before reading a query or writing a slot.
+    #[track_caller]
+    pub fn rank_batch(&self, keys: &[K], out: &mut [usize]) {
+        check_batch_len("IntRankedKeys::rank_batch", keys.len(), out.len());
+        self.rank_each(keys, |index, slot| out[index] = slot);
+    }
+
+    /// Keys in ascending order (rank order), reconstructed by value.
+    pub fn iter(&self) -> IntSetIter<'_, K> {
+        IntSetIter {
+            words: self.storage.iter(),
+            key: PhantomData,
+        }
+    }
+
+    /// Key set sharing this storage allocation: no word copy, no rank bytes.
+    pub fn keys_set(&self) -> FrozenIntSet<K> {
+        FrozenIntSet::from_shared(Arc::clone(&self.storage), self.limits)
+    }
+
+    /// Whether `set` uses this storage allocation.
+    pub fn shares_storage_with(&self, set: &FrozenIntSet<K>) -> bool {
+        Arc::ptr_eq(&self.storage, &set.storage)
+    }
+
+    /// Rank layout.
+    pub fn rank_repr(&self) -> IntRankRepr {
+        self.rank.repr()
+    }
+
+    /// Heap bytes of the rank directory (zero for sorted storage).
+    pub fn rank_bytes(&self) -> usize {
+        self.rank.bytes()
+    }
+
+    /// Storage representation of the keys.
+    pub fn representation(&self) -> IntSetRepr {
+        self.storage.representation()
+    }
+
+    /// Estimated storage payload bytes, as [`FrozenIntSet::payload_bytes`].
+    pub fn payload_bytes(&self) -> u64 {
+        self.storage.payload_bytes()
+    }
+
+    /// Set limits retained by projected key sets.
+    pub const fn limits(&self) -> IntSetLimits {
+        self.limits
+    }
+}
+
+impl<'a, K: IntKey> IntoIterator for &'a IntRankedKeys<K> {
+    type Item = K;
+    type IntoIter = IntSetIter<'a, K>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+
+impl<K: IntKey> sealed::SnapshotValue for IntRankedKeys<K> {}
+impl<K: IntKey> SnapshotValue for IntRankedKeys<K> {}

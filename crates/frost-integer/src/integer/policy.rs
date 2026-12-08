@@ -238,6 +238,23 @@ pub enum IntSetError {
     },
     /// A cardinality would exceed the public `u64` domain.
     CardinalityOverflow,
+    /// No ranked layout fits the policy's byte budgets, or the forced layout
+    /// does not. The input is returned unchanged.
+    BudgetExceeded {
+        /// Storage plus rank bytes of the cheapest candidate that was
+        /// considered (the forced layout, or every layout under `auto()`).
+        required_bytes: u128,
+        /// Configured total byte budget.
+        max_bytes: usize,
+    },
+    /// One staging allocation, or the bytes live at once in one staging
+    /// stage, would exceed the target's addressable allocation size.
+    StagingOverflow {
+        /// Staging stage, 1 to 5 (see [`IntRankedLedger`]).
+        stage: u8,
+        /// Bytes required, computed without narrowing.
+        required_bytes: u128,
+    },
 }
 
 impl fmt::Display for IntSetError {
@@ -274,10 +291,266 @@ impl fmt::Display for IntSetError {
                 "Roaring requires {partitions} upper-32-bit partitions; limit is {max_partitions}"
             ),
             Self::CardinalityOverflow => f.write_str("integer set cardinality exceeds u64"),
+            Self::BudgetExceeded {
+                required_bytes,
+                max_bytes,
+            } => write!(
+                f,
+                "ranked layout requires {required_bytes} bytes; budget is {max_bytes}"
+            ),
+            Self::StagingOverflow {
+                stage,
+                required_bytes,
+            } => write!(
+                f,
+                "ranked staging stage {stage} requires {required_bytes} bytes, beyond the addressable limit"
+            ),
         }
     }
 }
 impl core::error::Error for IntSetError {}
+
+/// Requested rank layout for ranked integer keys.
+///
+/// Ranked layouts pair a key storage with a sibling rank directory. Roaring
+/// storage is not a ranked layout.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum IntRankedLayout {
+    /// Choose among the eligible layouts with the `auto()` precedence.
+    #[default]
+    Auto,
+    /// Force sorted codes with binary-search ranks (no rank bytes).
+    Sorted,
+    /// Force a dense window with 512-bit superblock prefix counts.
+    Dense,
+    /// Force chunked containers with a base-rank directory.
+    Chunked,
+}
+
+/// Observed rank layout, for diagnostics and calibration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum IntRankRepr {
+    /// Sorted codes; the found array index is the rank. No rank buffer.
+    SortedZeroCost,
+    /// Dense window; exclusive prefix counts every 512 bits, then popcounts.
+    DenseSuperblocks,
+    /// Chunked containers; `u64` chunk base ranks, `[u16; 128]` prefixes per
+    /// bitmap container, binary search in array containers, arithmetic in
+    /// full containers.
+    ChunkedDirectory,
+}
+
+/// Construction policy for ranked integer keys and the families built on them.
+///
+/// The budgets cap the stored layout: key storage plus rank directory. They
+/// do not cap input staging, payload values, allocator overhead, or process
+/// memory; staging is checked separately against the target's addressable
+/// allocation size (see [`IntRankedLedger`]).
+///
+/// `auto()` first removes every layout that exceeds a budget, then applies
+/// a deterministic precedence among the eligible layouts. Its constants are
+/// provisional until the T33 calibration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct IntRankedPolicy {
+    pub(crate) layout: IntRankedLayout,
+    pub(crate) max_dense_bytes: usize,
+    pub(crate) max_total_bytes: usize,
+}
+
+impl IntRankedPolicy {
+    /// Automatic choice; at most 8 MiB dense payload, no total cap below the
+    /// target's addressable allocation size.
+    pub const fn auto() -> Self {
+        Self {
+            layout: IntRankedLayout::Auto,
+            max_dense_bytes: IntSetPolicy::auto().max_dense_bytes,
+            max_total_bytes: usize::MAX,
+        }
+    }
+    /// Forced sorted layout.
+    pub const fn sorted() -> Self {
+        Self {
+            layout: IntRankedLayout::Sorted,
+            ..Self::auto()
+        }
+    }
+    /// Forced dense layout; an excessive span is a checked error.
+    pub const fn dense() -> Self {
+        Self {
+            layout: IntRankedLayout::Dense,
+            ..Self::auto()
+        }
+    }
+    /// Forced chunked layout.
+    pub const fn chunked() -> Self {
+        Self {
+            layout: IntRankedLayout::Chunked,
+            ..Self::auto()
+        }
+    }
+    /// Set the dense bitmap payload limit in bytes.
+    #[must_use]
+    pub const fn with_dense_budget(self, bytes: usize) -> Self {
+        Self {
+            max_dense_bytes: bytes,
+            ..self
+        }
+    }
+    /// Set the limit on key storage plus rank-directory bytes.
+    #[must_use]
+    pub const fn with_total_budget(self, bytes: usize) -> Self {
+        Self {
+            max_total_bytes: bytes,
+            ..self
+        }
+    }
+    /// Requested layout.
+    pub const fn layout(self) -> IntRankedLayout {
+        self.layout
+    }
+    /// Dense bitmap payload limit in bytes.
+    pub const fn max_dense_bytes(self) -> usize {
+        self.max_dense_bytes
+    }
+    /// Key storage plus rank-directory limit in bytes.
+    pub const fn max_total_bytes(self) -> usize {
+        self.max_total_bytes
+    }
+    /// Set limits retained by projected key sets: this dense budget and the
+    /// default Roaring partition limit.
+    pub const fn limits(self) -> IntSetLimits {
+        IntSetLimits {
+            max_dense_bytes: self.max_dense_bytes,
+            max_roaring_partitions: IntSetPolicy::auto().max_roaring_partitions,
+        }
+    }
+}
+
+impl Default for IntRankedPolicy {
+    fn default() -> Self {
+        Self::auto()
+    }
+}
+
+/// Exact price of one ranked layout candidate, in logical bytes.
+///
+/// Logical bytes are the sizes of the Rust allocations the layout makes,
+/// computed from the target's type sizes. They exclude allocator bookkeeping
+/// and resident-memory effects.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct IntRankedPrice {
+    pub(crate) storage_bytes: u128,
+    pub(crate) rank_bytes: u128,
+    pub(crate) eligible: bool,
+}
+
+impl IntRankedPrice {
+    /// Key storage bytes.
+    pub const fn storage_bytes(self) -> u128 {
+        self.storage_bytes
+    }
+    /// Rank-directory bytes.
+    pub const fn rank_bytes(self) -> u128 {
+        self.rank_bytes
+    }
+    /// Storage plus rank bytes (saturating).
+    pub const fn total_bytes(self) -> u128 {
+        self.storage_bytes.saturating_add(self.rank_bytes)
+    }
+    /// Whether the layout fits every budget and the addressable limit.
+    pub const fn is_eligible(self) -> bool {
+        self.eligible
+    }
+}
+
+/// Bytes live at once in each of the five ranked construction stages.
+///
+/// 1. Input and encoded order staging: the owned input and one
+///    `(code, input index)` pair per entry.
+/// 2. Ordering and unique-code selection: stage 1, plus the unique codes and
+///    the per-key plan (winning index, or entry order and fiber offsets).
+/// 3. Unique codes and plan: the pairs are freed; input, codes and plan stay.
+/// 4. Storage and rank build: stage 3 plus the stored layout and its rank
+///    directory (sorted storage reuses the code buffer).
+/// 5. Commit: the stored layout, the plan, an input-to-slot map, one
+///    `Option` slot per output value, and the output values, while the input
+///    is consumed.
+///
+/// Every single allocation is also checked with `Layout::array`. Allocator
+/// bookkeeping is not included.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct IntRankedLedger {
+    pub(crate) stages: [u128; 5],
+}
+
+impl IntRankedLedger {
+    /// Live bytes of stage `stage` (1 to 5), or `None` for another number.
+    pub const fn stage(self, stage: usize) -> Option<u128> {
+        if stage >= 1 && stage <= 5 {
+            Some(self.stages[stage - 1])
+        } else {
+            None
+        }
+    }
+    /// Largest stage total.
+    pub const fn peak(self) -> u128 {
+        let mut peak = 0;
+        let mut index = 0;
+        while index < 5 {
+            if self.stages[index] > peak {
+                peak = self.stages[index];
+            }
+            index += 1;
+        }
+        peak
+    }
+}
+
+/// Every ranked candidate price, the selected layout, and the staging ledger.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct IntRankedPrices {
+    pub(crate) distinct_keys: u64,
+    pub(crate) payload_bytes: u128,
+    pub(crate) bitmap_or_full_members: u64,
+    pub(crate) sorted: IntRankedPrice,
+    pub(crate) dense: IntRankedPrice,
+    pub(crate) chunked: IntRankedPrice,
+    pub(crate) selected: IntRankRepr,
+    pub(crate) ledger: IntRankedLedger,
+}
+
+impl IntRankedPrices {
+    /// Number of distinct keys after normalization.
+    pub const fn distinct_keys(self) -> u64 {
+        self.distinct_keys
+    }
+    /// Bytes of the values stored beside the ranks (zero for keys only).
+    pub const fn payload_bytes(self) -> u128 {
+        self.payload_bytes
+    }
+    /// Members the chunked layout would store in bitmap or full containers.
+    pub const fn bitmap_or_full_members(self) -> u64 {
+        self.bitmap_or_full_members
+    }
+    /// Price of one candidate.
+    pub const fn price(self, layout: IntRankRepr) -> IntRankedPrice {
+        match layout {
+            IntRankRepr::SortedZeroCost => self.sorted,
+            IntRankRepr::DenseSuperblocks => self.dense,
+            IntRankRepr::ChunkedDirectory => self.chunked,
+        }
+    }
+    /// The layout that construction under the same policy commits.
+    pub const fn selected(self) -> IntRankRepr {
+        self.selected
+    }
+    /// Staging bytes for the selected layout.
+    pub const fn ledger(self) -> IntRankedLedger {
+        self.ledger
+    }
+}
 
 /// Distribution of encoded members. Querying this scans the encoded values.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

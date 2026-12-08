@@ -63,8 +63,10 @@ mod storage;
 
 pub use key::{IntKey, IntWord};
 pub use policy::{
-    IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics,
+    IntRankRepr, IntRankedLayout, IntRankedLedger, IntRankedPolicy, IntRankedPrice,
+    IntRankedPrices, IntSetBackend, IntSetError, IntSetLimits, IntSetPolicy, IntSetRepr,
+    IntSetStatistics,
 };
 pub use profile::Encoded;
-pub use set::{EncodedValues, FrozenIntSet, IntSetIter};
+pub use set::{EncodedValues, FrozenIntSet, IntRankedKeys, IntSetIter};
 pub(crate) use storage::StorageRuns;
