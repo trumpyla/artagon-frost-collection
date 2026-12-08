@@ -1,0 +1,115 @@
+{
+  "schema": "frost-receipt/v1",
+  "change": "unify-profiles-domains-intervals",
+  "phase": "E2",
+  "round": "R1-local",
+  "tested_commit": "bd204fb8f1ab29e4ac4dcae1bb463149efe1687a",
+  "captured_at": "2026-12-08T08:21:24Z",
+  "host": "aarch64-apple-darwin",
+  "rustc": "1.99.1",
+  "gates": [
+    {
+      "target": "make check",
+      "exit": 0,
+      "summary": "fmt-check, doc-links (1462), doc-check (87 front-matter docs), clippy -D warnings, docs -D warnings, workspace tests/doctests/examples, zero-alloc (6/6), compile-fail-check (94 runs / 67 probes / 13 positive / 1 decoy / 3 anti-vacuity / 3 dep-info / 2 dep-graph), catalog (676 discovered / 703 cases: 106 curated, 597 scaffolded / 17 contracts), catalog-inventory (7/7 targets, 922/922)"
+    },
+    {
+      "target": "make compile-fail-check",
+      "exit": 0,
+      "summary": "94 structured compile-fail probe runs across 67 probes (13 positive sibling test runs, 1 fail-closed decoy, 3 unexpected_cfgs gates, 3 dep-info inventory, 2 isolated dep-graph checks)"
+    },
+    {
+      "target": "make zero-alloc",
+      "exit": 0,
+      "summary": "6/6 debug and release zero-alloc harnesses (zero_alloc_queries, interval_zero_alloc, frost-interval int_bridge)"
+    },
+    {
+      "target": "make feature-forwarding",
+      "exit": 0,
+      "summary": "CR-FEAT-4 forwarding verified across facade and internal packages"
+    },
+    {
+      "target": "make feature-isolation",
+      "exit": 0,
+      "summary": "23 profiles including int-set,interval and frost-profile-downstream rejection"
+    },
+    {
+      "target": "make isolated-harnesses",
+      "exit": 0,
+      "summary": "11/11 isolated Cargo harnesses verified (incl. frost-profile-downstream and frost-interval-fuzz)"
+    },
+    {
+      "target": "make fuzz-check",
+      "exit": 0,
+      "summary": "frost-integer/fuzz 4/4 and frost-interval/fuzz 2/2 seed corpus and oracle regressions"
+    },
+    {
+      "target": "make package",
+      "exit": 0,
+      "summary": "extracted scratch workspace build and all-features test suite across all 10 members (verification/** and fuzz/** excluded)"
+    },
+    {
+      "target": "make bounded",
+      "exit": 0,
+      "summary": "bounded proptest, Kani helper suites, and downstream doctests (incl. profile-downstream 9/9)"
+    },
+    {
+      "target": "make integers",
+      "exit": 0,
+      "summary": "35/35 debug/release integer tests (incl. word_runs u64::MAX), release snapshots, and int-key-downstream"
+    },
+    {
+      "target": "make doc-links",
+      "exit": 0,
+      "summary": "1462 repository-local documentation links verified"
+    },
+    {
+      "target": "make doc-check",
+      "exit": 0,
+      "summary": "27 rules paths, 145 @spec refs, 73 active docs, 78 indexed docs, 87 front-matter docs"
+    },
+    {
+      "target": "make docs",
+      "exit": 0,
+      "summary": "RUSTDOCFLAGS=-D warnings across all 10 workspace crates"
+    },
+    {
+      "target": "make tools-check",
+      "exit": 0,
+      "summary": "ast-grep 3/3 rule tests, 0 findings across 241 scanned files (unsafe confined to crates/frost-buf/src/buf.rs)"
+    },
+    {
+      "target": "make shell-check",
+      "exit": 0,
+      "summary": "Bash 5.x shellcheck --severity=info, shfmt, 174/174 Bats (0 skips)"
+    },
+    {
+      "target": "make shell-check (Bash 3.2)",
+      "exit": 0,
+      "summary": "FROST_REQUIRE_KACHE_TEST=1 make SHELL=/bin/bash shell-check: Bash 3.2 shellcheck, shfmt, 174/174 Bats (0 skips)"
+    },
+    {
+      "target": "actionlint",
+      "exit": 0,
+      "summary": "GitHub Actions workflow lint clean"
+    },
+    {
+      "target": "openspec validate --all --strict --json",
+      "exit": 0,
+      "summary": "valid: true, issues: []"
+    },
+    {
+      "target": "git diff --check main..HEAD",
+      "exit": 0,
+      "summary": "zero whitespace or conflict-marker errors"
+    }
+  ],
+  "pending_ci": [
+    "make embedded (spike-required: Cortex-M targets thumbv7em-none-eabihf and thumbv6m-none-eabi run on CI)",
+    "make doctest-codes (CI pinned nightly-2026-11-08 lane)",
+    "make miri (Tier 2 CI lane)",
+    "make kani (Tier 2 CI proofs.yml lane, also required to close frost-k4n)",
+    "make mutants (Tier 3 CI lane)",
+    "make fuzz-smoke (Tier 3 CI lane)"
+  ]
+}
