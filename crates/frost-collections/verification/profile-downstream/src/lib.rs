@@ -145,6 +145,25 @@ pub struct LocalProfileMarker;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LocalHasher;
 
+/// Integer key with a non-Send marker, used to test encoded key ownership.
+#[cfg(feature = "int-set")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub struct NonSendCopy(pub u32, pub core::marker::PhantomData<*const ()>);
+
+#[cfg(feature = "int-set")]
+impl frost::domain::Domain for NonSendCopy {}
+
+#[cfg(feature = "int-set")]
+impl frost::domain::WordCodec for NonSendCopy {
+    type Word = u32;
+    fn encode(&self) -> u32 {
+        self.0
+    }
+    fn decode(word: &u32) -> Option<Self> {
+        Some(Self(*word, core::marker::PhantomData))
+    }
+}
+
 /// Local integer-coded key implementing `WordCodec<Word = u64> + Copy` (so
 /// `Encoded: SetProfile<LocalIntKey>` holds, isolating `MutableSetProfile` seal
 /// enforcement from the `SetProfile` supertrait).
@@ -383,6 +402,54 @@ mod tests {
         assert!(local_encoded.contains(&super::LocalIntKey(4)));
     }
 
+    #[cfg(feature = "int-set")]
+    #[test]
+    fn encoded_family_projections_work_without_facade_alloc() {
+        use alloc::vec;
+        use frost::profile::{BagProfile, BimapSideProfile, Encoded, MapProfile, MultimapProfile};
+
+        type Map<V> = <Encoded as MapProfile<u32>>::Frozen<V>;
+        type Bag = <Encoded as BagProfile<u32>>::Frozen;
+        type Multi<V> = <Encoded as MultimapProfile<u32>>::Frozen<V>;
+        type SetMulti<V> = <Encoded as MultimapProfile<u32>>::FrozenSet<V>;
+        type Side = <Encoded as BimapSideProfile<u32>>::Side;
+        type Bimap = frost::bimap::BimapEngine<Side, Side>;
+
+        let map: Map<u8> = frost::integer::FrozenIntMap::try_from_entries(vec![(1, 7)]).unwrap();
+        assert_eq!(map.get(&1), Some(&7));
+        let bag: Bag = frost::integer::FrozenIntBag::try_from_counts(vec![(1, 3)]).unwrap();
+        assert_eq!(bag.count(&1), 3);
+        let multi: Multi<u8> =
+            frost::integer::FrozenIntMultimap::try_from_entries(vec![(1, 7), (1, 8)]).unwrap();
+        assert_eq!(multi.get_values(&1), &[7, 8]);
+        let set_multi: SetMulti<u8> =
+            frost::integer::FrozenIntSetMultimap::try_from_entries(vec![(1, 8), (1, 7), (1, 7)])
+                .unwrap();
+        assert_eq!(set_multi.get_values(&1), &[7, 8]);
+        let bimap = Bimap::try_from_pairs(vec![(1, 2)]).unwrap();
+        assert_eq!(bimap.decode_by_left(&1), Some(2));
+
+        fn snapshot<T: frost::SnapshotValue>() {}
+        fn send<T: Send>() {}
+        snapshot::<<Encoded as MapProfile<super::NonSendCopy>>::Frozen<u8>>();
+        snapshot::<<Encoded as BagProfile<super::NonSendCopy>>::Frozen>();
+        snapshot::<<Encoded as MultimapProfile<super::NonSendCopy>>::Frozen<u8>>();
+        snapshot::<<Encoded as MultimapProfile<super::NonSendCopy>>::FrozenSet<u8>>();
+        snapshot::<
+            frost::bimap::BimapEngine<
+                <Encoded as BimapSideProfile<super::NonSendCopy>>::Side,
+                <Encoded as BimapSideProfile<u32>>::Side,
+            >,
+        >();
+        fn int_key<T: frost::integer::IntKey>() {}
+        int_key::<super::NonSendCopy>();
+        send::<Map<u8>>();
+        send::<Bag>();
+        send::<Bimap>();
+        send::<Multi<u8>>();
+        send::<SetMulti<u8>>();
+    }
+
     #[cfg(feature = "interval")]
     #[test]
     fn isolated_interval_works_with_or_without_facade_alloc() {
@@ -444,6 +511,60 @@ pub fn __probe_e0277_mutable_interval_tree_snapshot() {
 }
 
 // ===========================================================================
+#[cfg(all(
+    feature = "int-set",
+    frost_compile_fail_probe = "e0277_encoded_map_not_send"
+))]
+pub fn __probe_e0277_encoded_map_not_send() {
+    fn require_send<T: Send>() {}
+    type Subject = <frost::profile::Encoded as frost::profile::MapProfile<NonSendCopy>>::Frozen<u8>;
+    require_send::<Subject>(); //^ TARGET(e0277_encoded_map_not_send)
+}
+
+#[cfg(all(
+    feature = "int-set",
+    frost_compile_fail_probe = "e0277_encoded_multimap_not_send"
+))]
+pub fn __probe_e0277_encoded_multimap_not_send() {
+    fn require_send<T: Send>() {}
+    type Subject =
+        <frost::profile::Encoded as frost::profile::MultimapProfile<NonSendCopy>>::Frozen<u8>;
+    require_send::<Subject>(); //^ TARGET(e0277_encoded_multimap_not_send)
+}
+
+#[cfg(all(
+    feature = "int-set",
+    frost_compile_fail_probe = "e0277_encoded_set_multimap_not_send"
+))]
+pub fn __probe_e0277_encoded_set_multimap_not_send() {
+    fn require_send<T: Send>() {}
+    type Subject =
+        <frost::profile::Encoded as frost::profile::MultimapProfile<NonSendCopy>>::FrozenSet<u8>;
+    require_send::<Subject>(); //^ TARGET(e0277_encoded_set_multimap_not_send)
+}
+
+#[cfg(all(
+    feature = "int-set",
+    frost_compile_fail_probe = "e0277_encoded_bag_not_send"
+))]
+pub fn __probe_e0277_encoded_bag_not_send() {
+    fn require_send<T: Send>() {}
+    type Subject = <frost::profile::Encoded as frost::profile::BagProfile<NonSendCopy>>::Frozen;
+    require_send::<Subject>(); //^ TARGET(e0277_encoded_bag_not_send)
+}
+
+#[cfg(all(
+    feature = "int-set",
+    frost_compile_fail_probe = "e0277_encoded_bimap_not_send"
+))]
+pub fn __probe_e0277_encoded_bimap_not_send() {
+    fn require_send<T: Send>() {}
+    type Side = <frost::profile::Encoded as frost::profile::BimapSideProfile<NonSendCopy>>::Side;
+    type Other = <frost::profile::Encoded as frost::profile::BimapSideProfile<u32>>::Side;
+    type Subject = frost::bimap::BimapEngine<Side, Other>;
+    require_send::<Subject>(); //^ TARGET(e0277_encoded_bimap_not_send)
+}
+
 // Structured Compile-Fail Probes (graded by scripts/check-compile-fail.sh)
 // ===========================================================================
 

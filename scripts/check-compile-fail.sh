@@ -1088,6 +1088,14 @@ schedule_probe "$int_target" default e0277_big_rational_int_key E0277 "IntKey" a
 schedule_probe "$int_target" default e0277_big_rational_interval_key E0277 "IntervalKey" accept
 schedule_probe "$int_target" default e0277_tick_u128_int_key E0277 "IntWord" accept
 
+for profile in int-set all; do
+  schedule_probe "$profile_target" "$profile" e0277_encoded_map_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_multimap_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_set_multimap_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_bag_not_send E0277 "cannot be sent between threads safely" accept
+  schedule_probe "$profile_target" "$profile" e0277_encoded_bimap_not_send E0277 "cannot be sent between threads safely" accept
+done
+
 schedule_probe "$profile_target" all e0277_mutable_set_encoded E0277 "fallible freeze plan" accept
 schedule_probe "$profile_target" all e0277_mutable_map_encoded E0277 "fallible freeze plan" accept
 schedule_probe "$profile_target" all e0277_mutable_bag_encoded E0277 "fallible freeze plan" accept

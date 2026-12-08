@@ -332,6 +332,11 @@ if [[ $subcmd == rustc ]]; then
       code_json='{"code":"E0277"}'
       msg='the trait bound `IntWord` is not satisfied'
       ;;
+    frost_profile_downstream:e0277_encoded_*_not_send)
+      code_json='{"code":"E0277"}'
+      msg='cannot be sent between threads safely'
+      ;;
+
     frost_profile_downstream:e0277_mutable_*_encoded)
       code_json='{"code":"E0277"}'
       msg='may be frozen-only: build through a fallible freeze plan'

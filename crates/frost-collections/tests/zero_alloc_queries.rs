@@ -1060,7 +1060,116 @@ fn verify_stored_batch_queries() {
     });
 }
 
+#[cfg(feature = "int-set")]
+fn verify_ranked_queries() {
+    use frost::integer::{
+        FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSetMultimap, IntRankedPolicy,
+    };
+
+    let queries = [7_u32, 9, 3, 7];
+    for policy in [
+        IntRankedPolicy::sorted(),
+        IntRankedPolicy::dense(),
+        IntRankedPolicy::chunked(),
+    ] {
+        let map =
+            FrozenIntMap::try_from_entries_with_policy(vec![(3, 30), (7, 70)], policy).unwrap();
+        let bag = FrozenIntBag::try_from_counts_with_policy(vec![(3, 2), (7, 1)], policy).unwrap();
+        let entries = vec![(7_u32, 5), (3, 4), (7, 1), (7, 5)];
+        let multi =
+            FrozenIntMultimap::try_from_entries_with_policy(entries.clone(), policy).unwrap();
+        let unique = FrozenIntSetMultimap::try_from_entries_with_policy(entries, policy).unwrap();
+
+        assert_zero_alloc("FrozenIntMap scalar, batch and projection", || {
+            let mut out = [None; 4];
+            map.get_batch(black_box(&queries), &mut out);
+            assert_eq!(out, [Some(&70), None, Some(&30), Some(&70)]);
+            assert_eq!(map.get(black_box(&7)), Some(&70));
+            assert_eq!(map.get(black_box(&9)), None);
+            assert!(map.shares_storage_with(&black_box(map.keys_set())));
+        });
+        assert_zero_alloc("FrozenIntBag scalar, batch and projection", || {
+            let mut out = [u64::MAX; 4];
+            bag.count_batch(black_box(&queries), &mut out);
+            assert_eq!(out, [1, 0, 2, 1]);
+            assert_eq!(bag.count(black_box(&3)), 2);
+            assert_eq!(bag.count(black_box(&9)), 0);
+            assert!(bag.shares_storage_with(&black_box(bag.keys_set())));
+        });
+
+        macro_rules! check_fibers {
+            ($map:ident, $expected:expr) => {{
+                assert_zero_alloc(stringify!($map), || {
+                    let expected: &[i32] = $expected;
+                    let mut out: [&[i32]; 4] = [&[-1]; 4];
+                    $map.get_values_batch(black_box(&queries), &mut out);
+                    assert_eq!(out, [expected, &[], &[4], expected]);
+                    assert_eq!($map.get_values(black_box(&7)), expected);
+                    assert!($map.get_values(black_box(&9)).is_empty());
+                    assert!($map.shares_storage_with(&black_box($map.keys_set())));
+                });
+            }};
+        }
+        check_fibers!(multi, &[5, 1, 5]);
+        check_fibers!(unique, &[1, 5]);
+    }
+}
+
+#[cfg(feature = "int-set")]
+fn verify_profile_bimap_queries_and_inverse() {
+    use frost::profile::{Encoded, FrozenBimap, Hashed, Stored};
+    use std::hash::{BuildHasherDefault, DefaultHasher};
+    type H = Hashed<BuildHasherDefault<DefaultHasher>>;
+
+    macro_rules! lookup {
+        ($map:expr, $key:expr, $method:ident, borrowed) => {
+            $map.$method(black_box(&$key)).copied()
+        };
+        ($map:expr, $key:expr, $method:ident, decoded) => {
+            $map.$method(black_box(&$key))
+        };
+    }
+    macro_rules! check {
+        ($left:ty, $right:ty, $get_right:ident $right_view:ident, $get_left:ident $left_view:ident) => {{
+            type Map = FrozenBimap<u32, u32, $left, $right>;
+            let model = Map::try_from_pairs(vec![(1, 90), (7, 30)]).unwrap();
+            let mut map = Some(Map::try_from_pairs(vec![(7, 30), (1, 90)]).unwrap());
+            assert_zero_alloc(
+                concat!(stringify!($left), " x ", stringify!($right)),
+                || {
+                    let current = black_box(map.take().unwrap());
+                    assert_eq!(current, model);
+                    assert_eq!(lookup!(current, 1, $get_right, $right_view), Some(90));
+                    assert_eq!(lookup!(current, 30, $get_left, $left_view), Some(7));
+                    assert_eq!(lookup!(current, 0, $get_right, $right_view), None);
+                    assert_eq!(lookup!(current, 0, $get_left, $left_view), None);
+                    assert!(black_box(current.left_set()).contains(&7));
+                    assert!(black_box(current.right_set()).contains(&90));
+                    let inverse = black_box(current.inverse());
+                    assert!(inverse.contains_left(black_box(&30)));
+                    assert!(inverse.contains_right(black_box(&7)));
+                    map = Some(inverse.inverse());
+                },
+            );
+        }};
+    }
+    check!(Stored, Stored, get_by_left borrowed, get_by_right borrowed);
+    check!(Stored, H, get_by_left borrowed, get_by_right borrowed);
+    check!(Stored, Encoded, decode_by_left decoded, get_by_right borrowed);
+    check!(H, Stored, get_by_left borrowed, get_by_right borrowed);
+    check!(H, H, get_by_left borrowed, get_by_right borrowed);
+    check!(H, Encoded, decode_by_left decoded, get_by_right borrowed);
+    check!(Encoded, Stored, get_by_left borrowed, decode_by_right decoded);
+    check!(Encoded, H, get_by_left borrowed, decode_by_right decoded);
+    check!(Encoded, Encoded, decode_by_left decoded, decode_by_right decoded);
+}
+
 fn main() {
+    #[cfg(feature = "int-set")]
+    {
+        verify_ranked_queries();
+        verify_profile_bimap_queries_and_inverse();
+    }
     verify_positive_alloc_and_realloc_controls();
     verify_string_interval_queries();
     verify_bytes_interval_queries();

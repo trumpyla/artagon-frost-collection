@@ -81,7 +81,7 @@ pub mod adapters {
 /// `FrozenSet<K>` (with `alloc`) is `FrozenSet<K, Stored>`, the concrete
 /// `FrozenOrderedSet<K>`, in every feature combination. Specialized markers
 /// select other engines: `Hashed<S>` (`std`) hash sets and maps, and
-/// `Encoded` (`int-set`) `FrozenIntSet<K>`.
+/// `Encoded` (`int-set`) integer-coded sets, maps, bags, multimaps and bimap sides.
 ///
 /// The profile traits are sealed. A crate that depends on `frost` cannot
 /// implement them, and the hidden workspace interface is unreachable:
@@ -251,6 +251,10 @@ let _store = SnapshotStore::new(AdaptiveOrderedMap::<u8, u8>::new());
 )]
 pub use frost_concurrent::concurrent;
 
+/// Integer-encoded collections with ranked key storage. The map, bag, multimap,
+/// set multimap and bimap side are available with `int-set` alone through
+/// this module, alongside [`integer::IntRankedKeys`], [`integer::IntRankedPolicy`]
+/// and [`integer::IntBagBuildError`].
 #[cfg(feature = "int-set")]
 pub use frost_integer::integer;
 
