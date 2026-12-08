@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Benchmarking Frost
@@ -43,6 +43,24 @@ archived in git history) describe the bundled baseline archive and
 identical-harness reproduction script, comparing baseline
 x86-64 and x86-64-v3 separately; changing the target CPU is not a source-level
 speedup and must not be hidden in the aggregate.
+
+At the E4 base, `make catalog-inventory` matched **14/14 targets and 4,338 cases** against the five package inventories. [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
+
+| Package | Targets / cases | Cases by executable |
+| --- | ---: | --- |
+| `frost-collections` | 2 / 152 | `performance_review` 140, `set_operations` 12 |
+| `frost-concurrent` | 1 / 16 | `snapshots` 16 |
+| `frost-integer` | 7 / 3,034 | `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
+| `frost-interval` | 2 / 999 | `interval_indexes` 248, `packed_calibration` 751 |
+| `frost-stored` | 2 / 137 | `adaptive_maps` 8, `ordered_sets` 129 |
+
+Run `make bench-footprint` for deterministic space bounds. It runs the three
+[footprint tests](../../crates/frost-collections/tests/footprint_bounds.rs) in
+debug and release (3/3 in each at E4). They check exact integer payloads,
+zero rank bytes, the dense budget below, at and above its limit, and retained
+interval slack. `make catalog-inventory` checks case names without timing them.
+`G5-p3-cal` remains `[spike-required]` until native `aarch64` and `x86_64`
+runs record raw samples with verified eviction of at least twice the host LLC.
 
 ## Measurement contract
 
@@ -91,7 +109,7 @@ tests when they express the intended algorithmic complexity.
   ([frost-stored](../../crates/frost-stored/verification/metadata/bench-inventory.json),
   [frost-collections](../../crates/frost-collections/verification/metadata/bench-inventory.json),
   [frost-integer](../../crates/frost-integer/verification/metadata/bench-inventory.json),
-  and
+  [frost-interval](../../crates/frost-interval/verification/metadata/bench-inventory.json), and
   [frost-concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`

@@ -9,8 +9,8 @@ path_base: repository-root
 canonical_path: docs/maintainers/agent-rules.md
 entry_symlink: AGENTS.md
 rules_registry: docs/maintainers/rules.json
-reviewed_base: 27b14399b0245df2a018fd5eb6f24f47ce7c2dbe
-updated: 2026-12-07
+reviewed_base: 5b307fa700751eee2826d22406581970407203cd
+updated: 2026-12-08
 ---
 
 # Working on Frost
@@ -53,6 +53,8 @@ full:
   package only with a design record.
 - Features are additive: enabling one never changes an existing type's
   representation, hasher, bounds or freeze/thaw partner.
+  The E0–E4 facade names its exports explicitly. Preserve the feature gates
+  on `frost::prelude`, including independent `int-set` and `interval` builds.
 - No new `unsafe` block or manual `Send`/`Sync` implementation without a written
   invariant and an ownership review. Unsafe stays in
   `crates/frost-buf/src/` (specifically `crates/frost-buf/src/buf.rs`).

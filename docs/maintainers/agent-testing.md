@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Testing and benchmark work for agents
@@ -32,6 +32,8 @@ speed of a code path. It adds no rule of its own except under
 | Add a regression or property test | Put it in `crates/<owning package>/tests/`. Compare with the standard library or enumerate a small domain. Commit any `.proptest-regressions` file. | `make check` passes, and the new cases are in the catalog as `unreviewed` |
 | Cover a collection type for set operations | Use the `frost-test-change` skill, section B | Every set type runs the same checks |
 | Add or change a benchmark | Use the `frost-test-change` skill, section C | `make catalog-inventory` passes |
+| Change a retained-space bound | Exercise the exact payload, dense budget or interval slack in `footprint_bounds.rs`. | `make bench-footprint` passes in debug and release |
+| Change a hot query | Exercise it in the relevant allocator harness and retain the fresh-allocation and reallocation failure controls. | `make zero-alloc` passes all six runs |
 | Investigate a slowdown | Use the `frost-perf-triage` skill | A measured cause, or an open question with its evidence |
 | Prepare for review | Use the `make-gates` skill | Every gate run is reported with its result |
 
@@ -42,7 +44,7 @@ speed of a code path. It adds no rule of its own except under
 | must agree with a standard collection | A differential property test with proptest | `crates/frost-stored/tests/ordered_set_ops.rs` |
 | has a small finite input domain | Exhaustive enumeration | `crates/frost-stored/tests/exhaustive_collections.rs` |
 | keeps state across operations | proptest-state-machine against a model | `crates/frost-core/tests/formal_models/stateful.rs` |
-| publishes snapshots across threads | Deterministic barriers; the Loom lane only on request | `crates/frost-concurrent/tests/publication_model.rs` |
+| publishes snapshots across threads | Real store tests for admission and retained projections, deterministic barriers for races, and the six Loom models on request | `crates/frost-collections/tests/snapshots.rs`, `crates/frost-concurrent/verification/loom/src/lib.rs` |
 | touches `crates/frost-buf/src/buf.rs` | The Miri lanes, only on request | `.claude/rules/unsafe-boundary.md` |
 | decodes integer codes | Seed replay with `make fuzz-check` | `crates/frost-integer/fuzz` |
 

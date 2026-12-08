@@ -2,8 +2,8 @@
   "schema": "frost-maintainer-rule-links/v1",
   "scope": "repository",
   "path_base": "repository-root",
-  "reviewed_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
-  "updated": "2026-12-07",
+  "reviewed_base": "5b307fa700751eee2826d22406581970407203cd",
+  "updated": "2026-12-08",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {
     "path": "AGENTS.md",
@@ -13,7 +13,7 @@
   "authority": [
     {
       "path": "CRATES.md",
-      "scope": "layout, dependency placement, verification and benchmark metadata"
+      "scope": "E0–E4 workspace layout, feature isolation, catalog curation and benchmark inventories"
     },
     {
       "path": "docs/maintainers/implementation-contracts.md",
@@ -27,6 +27,9 @@
   "companions": [
     "docs/maintainers/repository-rules.md",
     "docs/maintainers/agent-testing.md",
+    "docs/maintainers/testing.md",
+    "docs/maintainers/benchmarks.md",
+    "docs/maintainers/agent-clis.md",
     "docs/maintainers/documentation-rules.md",
     "docs/design/algebra/catalog.json"
   ],
@@ -93,7 +96,9 @@
         "domain": "verification-receipts",
         "canonical": "openspec/changes/unify-profiles-domains-intervals/evidence/README.md",
         "companions": [
-          "verification/catalog/README.md"
+          "verification/catalog/README.md",
+          "docs/maintainers/testing.md",
+          "docs/maintainers/benchmarks.md"
         ],
         "rule": "Machine-generated frost-receipt/v1 JSON receipts under openspec/changes/<change>/evidence/receipts/<phase>/<sha7>.json replace per-round prose SHA edits."
       }

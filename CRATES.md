@@ -19,7 +19,7 @@ or test metadata, this file wins; fix the other document in the same change.
 
 | Scope | State | Where it is decided |
 | --- | --- | --- |
-| A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a` Phase E1 / `T11`–`T15`).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
+| A Cargo workspace whose members live under `crates/`: `frost-collections`, imported as `frost`, Tier 0 leaves `frost-domain` and `frost-buf`, Tier 1 `frost-core`, Tier 2 siblings `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`, plus dev-only `frost-test-support` | **Current (`Layout F1a`, through Phase E4).** All rules below apply to it now. | [Cargo.toml](Cargo.toml), [decisions](docs/design/decisions.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
 | Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
@@ -466,9 +466,9 @@ Each package that owns benchmark targets keeps its own
 [facade](crates/frost-collections/verification/metadata/bench-inventory.json):
 2 targets, 152 cases;
 [integer](crates/frost-integer/verification/metadata/bench-inventory.json):
-3 targets, 1,974 cases;
+7 targets, 3,034 cases;
 [interval](crates/frost-interval/verification/metadata/bench-inventory.json):
-1 target, 751 cases;
+2 targets, 999 cases;
 [concurrent](crates/frost-concurrent/verification/metadata/bench-inventory.json):
 1 target, 16 cases; there is no root `bench-inventory.json`). Each file maps
 its package's benchmark targets to every exact case name that
@@ -507,27 +507,27 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Phase E3 catalog reports 803 discovered test and proof declarations, 9
-  discovered benchmark targets, 833 case records (217 curated and 616
-  scaffolded), and 20 contracts (up from the historical Phase E2 baseline of
-  676 discovered declarations, 703 case records [106 curated, 597 scaffolded],
-  and 17 contracts). Cases by owner appear below. Four contracts lack a curated
-  case: `C-FREEZE-PLAN-DIAGNOSTICS`, `C-INTERVAL-REGION-ALGEBRA`,
-  `C-STORED-BIMAP`, and `C-VERIFICATION-TRACKERS`. Curating legacy records is
-  part of `frost-wou.6`.
+  The E4 catalog reports 839 discovered test functions, 14 benchmark targets,
+  and 874 catalog cases (302 curated, 572 scaffolded). It tracks 20 contracts,
+  with 0 contracts without a curated case. Coverage of individual public API
+  obligations remains unmeasured. Legacy case curation continues under
+  `frost-wou.6`. The historical Phase E3 baseline was 803
+  declarations, 9 benchmark targets, 833 cases (217 curated, 616 scaffolded),
+  and 20 contracts. Phase E2 had 676 declarations, 703 cases (106 curated,
+  597 scaffolded), and 17 contracts. Cases by owner appear below.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
-  | `frost-adapters` | 46 | 0 | 46 | 0 |
-  | `frost-buf` | 11 | 0 | 11 | 0 |
-  | `frost-collections` | 63 | 0 | 63 | 0 |
-  | `frost-concurrent` | 25 | 1 | 24 | 1 |
-  | `frost-core` | 76 | 58 | 18 | 2 |
-  | `frost-domain` | 37 | 0 | 37 | 0 |
-  | `frost-integer` | 187 | 105 | 82 | 3 |
-  | `frost-interval` | 117 | 28 | 89 | 4 |
-  | `frost-stored` | 251 | 25 | 226 | 8 |
-  | `frost-test-support` | 4 | 0 | 4 | 2 |
+  | `frost-adapters` | 46 | 5 | 41 | 0 |
+  | `frost-buf` | 11 | 10 | 1 | 0 |
+  | `frost-collections` | 78 | 0 | 78 | 0 |
+  | `frost-concurrent` | 34 | 10 | 24 | 1 |
+  | `frost-core` | 88 | 74 | 14 | 2 |
+  | `frost-domain` | 37 | 13 | 24 | 0 |
+  | `frost-integer` | 191 | 108 | 83 | 3 |
+  | `frost-interval` | 118 | 44 | 74 | 4 |
+  | `frost-stored` | 251 | 35 | 216 | 8 |
+  | `frost-test-support` | 4 | 3 | 1 | 2 |
   | Root tooling | 16 | 0 | 16 | 0 |
 
   The catalog registers 12 isolated Cargo harnesses: the catalog tool
@@ -537,11 +537,12 @@ specification and seed, so a name replays its input.
   workspaces (`frost-fuzz`, `frost-interval-fuzz`), and three facade consumers
   (`frost-domain-downstream`, `frost-int-downstream`,
   `frost-profile-downstream`). The Verus specifications are outside this Cargo
-  harness count. Nine benchmark targets register 3,030 names across five
+  harness count. Fourteen benchmark targets register 4,338 names across five
   inventories (`frost-stored` 2/137, `frost-collections` 2/152,
-  `frost-integer` 3/1,974, `frost-interval` 1/751, `frost-concurrent` 1/16;
-  up from the historical Phase E2 baseline of 7 targets / 922 names across 4
-  inventories). Every benchmark inventory entry is `unreviewed`.
+  `frost-integer` 7/3,034, `frost-interval` 2/999, `frost-concurrent` 1/16).
+  The historical Phase E3 baseline was 9 targets / 3,030 names across five
+  inventories; Phase E2 had 7 targets / 922 names across four inventories.
+  Every benchmark inventory entry is `unreviewed`.
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.
