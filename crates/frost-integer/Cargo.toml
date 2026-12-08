@@ -55,5 +55,10 @@ name = "integer_output"
 required-features = ["int-set", "std"]
 harness = false
 
+[[bench]]
+name = "ranked_calibration"
+required-features = ["int-set"]
+harness = false
+
 [lints]
 workspace = true
