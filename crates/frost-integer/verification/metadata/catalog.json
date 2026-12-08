@@ -131,6 +131,11 @@
       "path": "tests/policy_mutants.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/encoded_ranked_families.rs",
+      "kind": "bin",
+      "features": []
     }
   ],
   "cases": [
@@ -3974,6 +3979,132 @@
       "target": "tests/policy_mutants.rs",
       "cfg": "cfg (feature = \"int-set\")",
       "cost": "fast"
+    },
+    {
+      "id": "T-ENCODED_RANKED_FAMILIES-001",
+      "file": "fuzz/fuzz_targets/encoded_ranked_families.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/encoded_ranked_families.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-104",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::encoded_ranked_bag_width_transitions_and_overflow_matrix",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::encoded ranked bag width transitions and overflow matrix",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-105",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::encoded_ranked_bimap_and_budget_zero_drop_recovery",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::encoded ranked bimap and budget zero drop recovery",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-106",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::encoded_ranked_families_seed_corpus_replays_all_regimes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::encoded ranked families seed corpus replays all regimes",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-107",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::encoded_ranked_multimap_csr_and_diamond_compose_matrix",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::encoded ranked multimap csr and diamond compose matrix",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-108",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:tests::encoded_ranked_three_layout_and_extreme_word_parity",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::encoded ranked three layout and extreme word parity",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
     }
   ]
 }
