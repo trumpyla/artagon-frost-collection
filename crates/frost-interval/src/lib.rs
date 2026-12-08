@@ -175,6 +175,7 @@ pub mod interval_map;
 pub mod interval_set;
 pub(crate) mod kernel;
 pub mod map;
+pub mod overlap_tree;
 pub mod profile;
 pub mod region;
 pub mod set;
@@ -203,6 +204,10 @@ pub use bridge::{IntBridgeError, IntBridgePolicy};
 pub use interval_map::IntervalMap;
 pub use interval_set::IntervalSet;
 pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};
+pub use overlap_tree::{
+    EntryId, FrozenIntervalTree, IntervalTree, TreeEntryRef, TreeError, TreeLimits, TreeMatches,
+    TreeRejection,
+};
 pub use profile::Intervals;
 pub use region::{
     BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, CyclicSet, DownSet, FiniteSet,
