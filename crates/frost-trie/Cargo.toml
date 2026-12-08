@@ -26,5 +26,17 @@ schemars-1 = ["frost-core/schemars-1"]
 [dependencies]
 frost-core = { workspace = true, features = ["alloc"] }
 
+[dev-dependencies]
+frost-test-support = { workspace = true }
+stats_alloc = "=0.1.10"
+
+[[test]]
+name = "zero_alloc"
+harness = false
+
+[[bench]]
+name = "exotic_prefix"
+harness = false
+
 [lints]
 workspace = true

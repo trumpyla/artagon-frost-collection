@@ -1,0 +1,1228 @@
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/exotic_prefix.rs": [
+      {
+        "name": "prefix.urn8k.hit_0.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_0.frozen_prefix_set; operation contains",
+        "control": "prefix.urn8k.hit_0.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.hit_0.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_0.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.hit_50.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_50.frozen_prefix_set; operation contains",
+        "control": "prefix.urn8k.hit_50.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.hit_50.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_50.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.hit_100.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_100.frozen_prefix_set; operation contains",
+        "control": "prefix.urn8k.hit_100.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.hit_100.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.hit_100.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.frozen_prefix_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.frozen_prefix_set; operation prefix_count",
+        "control": "prefix.urn8k.btree_set.prefix_count",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.btree_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.btree_set; operation prefix_count",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.frozen_prefix_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.frozen_prefix_map; operation values_with_prefix",
+        "control": "prefix.urn8k.btree_map.values_with_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.btree_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.btree_map; operation values_with_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.frozen_prefix_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.frozen_prefix_set; operation longest_prefix",
+        "control": "prefix.urn8k.btree_set.longest_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.btree_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.btree_set; operation longest_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.frozen_prefix_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.frozen_prefix_set; operation build",
+        "control": "prefix.urn8k.btree_set.build",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn8k.btree_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn8k.btree_set; operation build",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.hit_0.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.hit_0.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n0.hit_0.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.hit_0.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.hit_0.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.frozen_prefix_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.frozen_prefix_set; operation prefix_count",
+        "control": "prefix.urn.n0.btree_set.prefix_count",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.btree_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.btree_set; operation prefix_count",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.frozen_prefix_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.frozen_prefix_map; operation values_with_prefix",
+        "control": "prefix.urn.n0.btree_map.values_with_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.btree_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.btree_map; operation values_with_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.frozen_prefix_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.frozen_prefix_set; operation longest_prefix",
+        "control": "prefix.urn.n0.btree_set.longest_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.btree_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.btree_set; operation longest_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.frozen_prefix_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.frozen_prefix_set; operation build",
+        "control": "prefix.urn.n0.btree_set.build",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n0.btree_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n0.btree_set; operation build",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_0.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_0.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n64.hit_0.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_0.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_0.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_50.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_50.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n64.hit_50.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_50.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_50.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_100.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_100.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n64.hit_100.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.hit_100.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.hit_100.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.frozen_prefix_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.frozen_prefix_set; operation prefix_count",
+        "control": "prefix.urn.n64.btree_set.prefix_count",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.btree_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.btree_set; operation prefix_count",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.frozen_prefix_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.frozen_prefix_map; operation values_with_prefix",
+        "control": "prefix.urn.n64.btree_map.values_with_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.btree_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.btree_map; operation values_with_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.frozen_prefix_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.frozen_prefix_set; operation longest_prefix",
+        "control": "prefix.urn.n64.btree_set.longest_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.btree_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.btree_set; operation longest_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.frozen_prefix_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.frozen_prefix_set; operation build",
+        "control": "prefix.urn.n64.btree_set.build",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n64.btree_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n64.btree_set; operation build",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_0.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_0.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n1024.hit_0.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_0.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_0.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_50.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_50.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n1024.hit_50.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_50.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_50.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_100.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_100.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n1024.hit_100.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.hit_100.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.hit_100.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.frozen_prefix_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.frozen_prefix_set; operation prefix_count",
+        "control": "prefix.urn.n1024.btree_set.prefix_count",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.btree_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.btree_set; operation prefix_count",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.frozen_prefix_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.frozen_prefix_map; operation values_with_prefix",
+        "control": "prefix.urn.n1024.btree_map.values_with_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.btree_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.btree_map; operation values_with_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.frozen_prefix_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.frozen_prefix_set; operation longest_prefix",
+        "control": "prefix.urn.n1024.btree_set.longest_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.btree_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.btree_set; operation longest_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.frozen_prefix_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.frozen_prefix_set; operation build",
+        "control": "prefix.urn.n1024.btree_set.build",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n1024.btree_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n1024.btree_set; operation build",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_0.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_0.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n16384.hit_0.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_0.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_0.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_50.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_50.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n16384.hit_50.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_50.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_50.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_100.frozen_prefix_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_100.frozen_prefix_set; operation contains",
+        "control": "prefix.urn.n16384.hit_100.btree_set.contains",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.hit_100.btree_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.hit_100.btree_set; operation contains",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.frozen_prefix_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.frozen_prefix_set; operation prefix_count",
+        "control": "prefix.urn.n16384.btree_set.prefix_count",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.btree_set.prefix_count",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.btree_set; operation prefix_count",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.frozen_prefix_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.frozen_prefix_map; operation values_with_prefix",
+        "control": "prefix.urn.n16384.btree_map.values_with_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.btree_map.values_with_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.btree_map; operation values_with_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.frozen_prefix_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.frozen_prefix_set; operation longest_prefix",
+        "control": "prefix.urn.n16384.btree_set.longest_prefix",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.btree_set.longest_prefix",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.btree_set; operation longest_prefix",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.frozen_prefix_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.frozen_prefix_set; operation build",
+        "control": "prefix.urn.n16384.btree_set.build",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "prefix.urn.n16384.btree_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control",
+          "prefix"
+        ],
+        "features": "inherit",
+        "scenario": "family prefix; dataset urn.n16384.btree_set; operation build",
+        "control": "none",
+        "area": "trie",
+        "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": []
+      }
+    ]
+  }
+}
