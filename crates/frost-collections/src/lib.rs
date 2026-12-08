@@ -144,27 +144,77 @@ pub mod profile {
     pub use frost_stored::profile::{AdaptiveHashProfile, Hashed};
     #[cfg(feature = "alloc")]
     pub use frost_stored::profile::{
-        AdaptiveOrderedProfile, FrozenList, FrozenMap, FrozenSet, Inline, MutableList, MutableMap,
-        MutableSet, Stored,
+        AdaptiveOrderedProfile, FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap,
+        FrozenSet, FrozenSetMultimap, Inline, MutableBag, MutableList, MutableMap, MutableMultimap,
+        MutableSet, MutableSetMultimap, Stored,
     };
 }
 
 /// Frozen bimaps composed from two independently chosen sides.
 ///
-/// The side construction protocols are internal; only the engine and its
-/// errors are public:
+/// The side construction protocols and the raw side constructors are
+/// internal; only the engine, its views, and its errors are public:
 ///
 /// ```compile_fail,E0433
 /// let _ = frost::bimap::__private::sealed::BimapSideBuild;
 /// ```
+///
+/// ```compile_fail,E0433
+/// let _ = frost::bimap::__private::from_sides::<(), ()>;
+/// ```
 pub mod bimap {
-    pub use frost_core::bimap::{BimapEngine, BimapError, BimapSide, Pairs, SidePlanError};
+    pub use frost_core::bimap::{
+        BimapEngine, BimapError, BimapSet, BimapSide, Pairs, SidePlanError,
+    };
 }
 
 #[cfg(not(feature = "alloc"))]
 pub use frost_core::iter;
 #[cfg(feature = "alloc")]
-pub use frost_stored::{adaptive, family, iter, mutable};
+pub use frost_stored::{adaptive, iter, mutable};
+
+/// Family types: stable semantic names with a hidden representation and a
+/// crate-defined contract (duplicate policy, equality, order), in
+/// mutable/frozen pairs.
+///
+/// Every name is re-exported explicitly. The bimap side protocols are
+/// imported here privately, so naming them through this module fails with
+/// `E0603` rather than reaching a workspace seal:
+///
+/// ```compile_fail,E0603
+/// use frost::family::BimapSideBuild;
+/// ```
+///
+/// ```compile_fail,E0603
+/// use frost::family::BorrowedBimapSide;
+/// ```
+#[cfg(feature = "alloc")]
+pub mod family {
+    // Private imports: they make `frost::family::{BimapSideBuild,
+    // BorrowedBimapSide}` resolve to a private item (`E0603`) instead of a
+    // public seal-protected protocol.
+    #[allow(unused_imports)]
+    use frost_core::bimap::{BimapSideBuild, BorrowedBimapSide};
+
+    pub use frost_stored::family::bimap::{BimapThaw, MutableOrderedBimap, OrderedBimapSide};
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::bimap::{HashedBimapSide, MutableHashBimap};
+    pub use frost_stored::family::{
+        BagCountOverflow, DuplicateElement, DuplicateKey, FrozenOrderedBag, FrozenOrderedMap,
+        FrozenOrderedMultimap, FrozenOrderedSet, FrozenOrderedSetMultimap, FrozenVec,
+        MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap, MutableOrderedSet,
+        MutableOrderedSetMultimap, MutableVec, NotSortedUnique, SetFibers,
+    };
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::{
+        FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
+        MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet,
+        MutableHashSetMultimap,
+    };
+    pub use frost_stored::family::{bag, bimap, multimap, ordered, sets, vec};
+    #[cfg(feature = "std")]
+    pub use frost_stored::family::{hash_map, hash_set};
+}
 
 #[cfg(feature = "std")]
 #[cfg_attr(
@@ -252,7 +302,8 @@ pub use frost_core::{
 };
 #[cfg(feature = "alloc")]
 pub use frost_stored::profile::{
-    FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet, Stored,
+    FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap, FrozenSet, FrozenSetMultimap,
+    MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet, MutableSetMultimap, Stored,
 };
 #[cfg(feature = "alloc")]
 pub use frost_stored::{Compact, CompactExt, Sorted};
@@ -329,6 +380,8 @@ pub mod prelude {
     pub use frost_stored::adaptive::{
         AdaptiveOrdered, AdaptiveOrderedMap, Inline, InlineFrozenVec, InlineVec,
     };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::family::bimap::BimapThaw;
     #[cfg(feature = "std")]
     pub use frost_stored::family::{FrozenHashMap, FrozenHashSet, MutableHashMap, MutableHashSet};
     #[cfg(feature = "alloc")]
@@ -340,7 +393,9 @@ pub mod prelude {
     pub use frost_stored::plan::{Compact, CompactExt, Sorted};
     #[cfg(feature = "alloc")]
     pub use frost_stored::profile::{
-        FrozenList, FrozenMap, FrozenSet, MutableList, MutableMap, MutableSet, Stored,
+        FrozenBag, FrozenBimap, FrozenList, FrozenMap, FrozenMultimap, FrozenSet,
+        FrozenSetMultimap, MutableBag, MutableList, MutableMap, MutableMultimap, MutableSet,
+        MutableSetMultimap, Stored,
     };
 
     #[cfg(feature = "arrayvec-0_7")]

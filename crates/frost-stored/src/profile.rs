@@ -14,6 +14,17 @@
 //! | `AdaptiveHashProfile<S>` (`std`) | none | `AdaptiveFrozenHashMap` / `AdaptiveHashMap` | none |
 //! | [`Inline<N>`] | none | none | [`InlineFrozenVec`] / [`InlineVec`] |
 //!
+//! | Marker | Bag | Multimap | Set multimap | Bimap side |
+//! |---|---|---|---|---|
+//! | [`Stored`] | [`FrozenOrderedBag`] / [`MutableOrderedBag`] | [`FrozenOrderedMultimap`] / [`MutableOrderedMultimap`] | [`FrozenOrderedSetMultimap`] / [`MutableOrderedSetMultimap`] | [`OrderedBimapSide`] |
+//! | `Hashed<S>` (`std`) | `FrozenHashBag` / `MutableHashBag` | `FrozenHashMultimap` / `MutableHashMultimap` | `FrozenHashSetMultimap` / `MutableHashSetMultimap` | `HashedBimapSide` |
+//!
+//! A frozen bimap joins two independently chosen sides:
+//! [`FrozenBimap<L, R, PL, PR>`](FrozenBimap) is
+//! [`BimapEngine`]`<PL::Side, PR::Side>`. There is no `MutableBimap` alias;
+//! the mutable bimaps are the concrete [`MutableOrderedBimap`](crate::family::bimap::MutableOrderedBimap) and
+//! `MutableHashBimap` (`std`).
+//!
 //! ```
 //! # extern crate frost_stored as frost;
 //! use frost::profile::{FrozenMap, FrozenSet, MutableMap};
@@ -26,6 +37,30 @@
 //! m.insert("a".to_owned(), 1);
 //! let frozen: FrozenMap<String, u32> = m.freeze();
 //! assert_eq!(frozen.get("a"), Some(&1));
+//! ```
+//!
+//! A holder of family aliases needs no bound on its parameters:
+//!
+//! ```
+//! # extern crate frost_stored as frost;
+//! use frost::profile::{FrozenBag, FrozenBimap, FrozenMultimap, FrozenSetMultimap};
+//!
+//! struct Holder<K, V> {
+//!     bag: FrozenBag<K>,
+//!     multimap: FrozenMultimap<K, V>,
+//!     relation: FrozenSetMultimap<K, V>,
+//!     bimap: FrozenBimap<K, V>,
+//! }
+//! let holder = Holder::<u8, u8> {
+//!     bag: [1, 1].into_iter().collect(),
+//!     multimap: [(1, 2), (1, 2)].into_iter().collect(),
+//!     relation: [(1, 2), (1, 2)].into_iter().collect(),
+//!     bimap: FrozenBimap::<_, _>::try_from_pairs(vec![(1, 2)]).unwrap(),
+//! };
+//! assert_eq!(holder.bag.count(&1), 2);
+//! assert_eq!(holder.multimap.get_values(&1), [2, 2]);
+//! assert_eq!(holder.relation.get_values(&1), [2]);
+//! assert_eq!(holder.bimap.get_by_left(&1), Some(&2));
 //! ```
 //!
 //! Hash profiles have no sequence engine:
@@ -56,11 +91,20 @@ pub use crate::adaptive::Inline;
 use crate::adaptive::{AdaptiveFrozenHashMap, AdaptiveHashMap};
 use crate::adaptive::{AdaptiveOrderedMap, InlineFrozenVec, InlineVec};
 #[cfg(feature = "std")]
-use crate::family::{FrozenHashMap, FrozenHashSet, MutableHashMap, MutableHashSet};
+use crate::family::bimap::HashedBimapSide;
+use crate::family::bimap::OrderedBimapSide;
+#[cfg(feature = "std")]
 use crate::family::{
-    FrozenOrderedMap, FrozenOrderedSet, FrozenVec, MutableOrderedMap, MutableOrderedSet, MutableVec,
+    FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
+    MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet, MutableHashSetMultimap,
+};
+use crate::family::{
+    FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap, FrozenOrderedSet,
+    FrozenOrderedSetMultimap, FrozenVec, MutableOrderedBag, MutableOrderedMap,
+    MutableOrderedMultimap, MutableOrderedSet, MutableOrderedSetMultimap, MutableVec,
 };
 use frost_core::__private::sealed;
+use frost_core::bimap::BimapEngine;
 
 /// Default profile: ordered sets and maps over `K: Ord`, and contiguous
 /// sequences.
@@ -159,6 +203,28 @@ impl<T> SeqProfile<T> for Stored {
     type Frozen = FrozenVec<T>;
     type Mutable = MutableVec<T>;
 }
+impl<K> sealed::BagProfile<K> for Stored {}
+impl<K> BagProfile<K> for Stored {
+    type Frozen = FrozenOrderedBag<K>;
+}
+impl<K> sealed::MutableBagProfile<K> for Stored {}
+impl<K> MutableBagProfile<K> for Stored {
+    type Mutable = MutableOrderedBag<K>;
+}
+impl<K> sealed::MultimapProfile<K> for Stored {}
+impl<K> MultimapProfile<K> for Stored {
+    type Frozen<V> = FrozenOrderedMultimap<K, V>;
+    type FrozenSet<V> = FrozenOrderedSetMultimap<K, V>;
+}
+impl<K> sealed::MutableMultimapProfile<K> for Stored {}
+impl<K> MutableMultimapProfile<K> for Stored {
+    type Mutable<V> = MutableOrderedMultimap<K, V>;
+    type MutableSet<V> = MutableOrderedSetMultimap<K, V>;
+}
+impl<K> sealed::BimapSideProfile<K> for Stored {}
+impl<K> BimapSideProfile<K> for Stored {
+    type Side = OrderedBimapSide<K>;
+}
 
 impl<K> sealed::MapProfile<K> for AdaptiveOrderedProfile {}
 impl<K> MapProfile<K> for AdaptiveOrderedProfile {
@@ -198,6 +264,39 @@ impl<K, S> sealed::MutableMapProfile<K> for Hashed<S> {}
 #[cfg(feature = "std")]
 impl<K, S> MutableMapProfile<K> for Hashed<S> {
     type Mutable<V> = MutableHashMap<K, V, S>;
+}
+
+#[cfg(feature = "std")]
+impl<K, S> sealed::BagProfile<K> for Hashed<S> {}
+#[cfg(feature = "std")]
+impl<K, S> BagProfile<K> for Hashed<S> {
+    type Frozen = FrozenHashBag<K, S>;
+}
+#[cfg(feature = "std")]
+impl<K, S> sealed::MutableBagProfile<K> for Hashed<S> {}
+#[cfg(feature = "std")]
+impl<K, S> MutableBagProfile<K> for Hashed<S> {
+    type Mutable = MutableHashBag<K, S>;
+}
+#[cfg(feature = "std")]
+impl<K, S> sealed::MultimapProfile<K> for Hashed<S> {}
+#[cfg(feature = "std")]
+impl<K, S> MultimapProfile<K> for Hashed<S> {
+    type Frozen<V> = FrozenHashMultimap<K, V, S>;
+    type FrozenSet<V> = FrozenHashSetMultimap<K, V, S>;
+}
+#[cfg(feature = "std")]
+impl<K, S> sealed::MutableMultimapProfile<K> for Hashed<S> {}
+#[cfg(feature = "std")]
+impl<K, S> MutableMultimapProfile<K> for Hashed<S> {
+    type Mutable<V> = MutableHashMultimap<K, V, S>;
+    type MutableSet<V> = MutableHashSetMultimap<K, V, S>;
+}
+#[cfg(feature = "std")]
+impl<K, S> sealed::BimapSideProfile<K> for Hashed<S> {}
+#[cfg(feature = "std")]
+impl<K, S> BimapSideProfile<K> for Hashed<S> {
+    type Side = HashedBimapSide<K, S>;
 }
 
 #[cfg(feature = "std")]
@@ -254,3 +353,26 @@ pub type MutableMap<K, V, P = Stored> = <P as MutableMapProfile<K>>::Mutable<V>;
 pub type FrozenList<T, P = Stored> = <P as SeqProfile<T>>::Frozen;
 /// Mutable sequence of `T` under profile `P` (default [`Stored`]).
 pub type MutableList<T, P = Stored> = <P as SeqProfile<T>>::Mutable;
+/// Frozen bag (multiset) of `K` under profile `P` (default [`Stored`]).
+pub type FrozenBag<K, P = Stored> = <P as BagProfile<K>>::Frozen;
+/// Mutable bag (multiset) of `K` under profile `P` (default [`Stored`]).
+pub type MutableBag<K, P = Stored> = <P as MutableBagProfile<K>>::Mutable;
+/// Frozen sequence multimap from `K` to `V` under profile `P` (default
+/// [`Stored`]): every value of a key, in insertion order.
+pub type FrozenMultimap<K, V, P = Stored> = <P as MultimapProfile<K>>::Frozen<V>;
+/// Mutable sequence multimap from `K` to `V` under profile `P` (default
+/// [`Stored`]).
+pub type MutableMultimap<K, V, P = Stored> = <P as MutableMultimapProfile<K>>::Mutable<V>;
+/// Frozen set multimap from `K` to `V` under profile `P` (default
+/// [`Stored`]): a strictly ascending set of values per key.
+pub type FrozenSetMultimap<K, V, P = Stored> = <P as MultimapProfile<K>>::FrozenSet<V>;
+/// Mutable set multimap from `K` to `V` under profile `P` (default
+/// [`Stored`]).
+pub type MutableSetMultimap<K, V, P = Stored> = <P as MutableMultimapProfile<K>>::MutableSet<V>;
+/// Frozen bimap between `L` and `R`, with the left side chosen by profile
+/// `PL` and the right side by profile `PR` (both default [`Stored`]).
+///
+/// The mutable bimaps are concrete types, [`MutableOrderedBimap`](crate::family::bimap::MutableOrderedBimap) and
+/// `MutableHashBimap` (`std`); there is no `MutableBimap` alias.
+pub type FrozenBimap<L, R, PL = Stored, PR = Stored> =
+    BimapEngine<<PL as BimapSideProfile<L>>::Side, <PR as BimapSideProfile<R>>::Side>;

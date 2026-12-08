@@ -1,11 +1,17 @@
 //! Option A profile aliases through the `frost` facade: the `Stored` GAT
 //! heterogeneous map join (ADR-0017), lifetime covariance of concrete
-//! profiles, alias identity, and `CR-DEP-1` inference.
+//! profiles, alias identity, unbounded holders of every frozen family alias,
+//! and `CR-DEP-1` inference.
 #![cfg(feature = "alloc")]
 
 use core::any::TypeId;
 
-use frost::family::{FrozenOrderedMap, FrozenOrderedSet, FrozenVec, MutableOrderedMap, MutableVec};
+use frost::bimap::BimapEngine;
+use frost::family::{
+    FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap, FrozenOrderedSet,
+    FrozenOrderedSetMultimap, FrozenVec, MutableOrderedBag, MutableOrderedMap,
+    MutableOrderedMultimap, MutableOrderedSetMultimap, MutableVec, OrderedBimapSide,
+};
 use frost::prelude::*;
 use frost::profile::{
     AdaptiveOrderedProfile, FrozenMapEngine, FrozenSetEngine, Inline, MapProfile,
@@ -72,6 +78,20 @@ fn shorten_map<'a>(m: FrozenMap<&'static str, &'static str>) -> FrozenMap<&'a st
 fn shorten_list<'a>(l: FrozenList<&'static str>) -> FrozenList<&'a str> {
     l
 }
+fn shorten_multimap<'a>(
+    m: FrozenMultimap<&'static str, &'static str>,
+) -> FrozenMultimap<&'a str, &'a str> {
+    m
+}
+fn shorten_bimap<'a>(b: FrozenBimap<&'static str, &'static str>) -> FrozenBimap<&'a str, &'a str> {
+    b
+}
+#[cfg(feature = "std")]
+fn shorten_hashed_bimap<'a>(
+    b: FrozenBimap<&'static str, &'static str, frost::profile::Hashed, frost::profile::Hashed>,
+) -> FrozenBimap<&'a str, &'a str, frost::profile::Hashed, frost::profile::Hashed> {
+    b
+}
 fn shorten_inline_list<'a>(
     l: FrozenList<&'static str, Inline<2>>,
 ) -> FrozenList<&'a str, Inline<2>> {
@@ -102,8 +122,16 @@ fn concrete_profiles_are_covariant() {
     assert_eq!(&*list, ["a"]);
     let inline = shorten_inline_list(vec!["a"].freeze_with(Inline::<2>));
     assert_eq!(inline.as_slice(), ["a"]);
+    let multimap = shorten_multimap([("a", "x"), ("a", "y")].into_iter().collect());
+    assert_eq!(multimap.get_values(local.as_str()), [] as [&str; 0]);
+    assert_eq!(multimap.get_values("a"), ["x", "y"]);
+    let bimap = shorten_bimap(BimapEngine::try_from_pairs(vec![("a", "x")]).unwrap());
+    assert_eq!(bimap.get_by_left(local.as_str()), None);
+    assert_eq!(bimap.get_by_right("x"), Some(&"a"));
     #[cfg(feature = "std")]
     {
+        let b = shorten_hashed_bimap(BimapEngine::try_from_pairs(vec![("a", "x")]).unwrap());
+        assert_eq!(b.get_by_left("a"), Some(&"x"));
         let s = shorten_hashed_set(["a"].into_iter().collect());
         assert!(s.contains("a"));
         let m = shorten_hashed_map([("a", "x")].into_iter().collect());
@@ -119,6 +147,29 @@ struct MapHolder<K, V>(FrozenMap<K, V>);
 struct ListHolder<T>(FrozenList<T>);
 #[cfg(feature = "std")]
 struct HashHolder<K, S>(FrozenSet<K, frost::profile::Hashed<S>>);
+
+/// Every frozen family alias under `Stored` and `Hashed<S>`: ten fields, and
+/// no bound on `K`, `V`, or `S`.
+#[cfg(feature = "std")]
+struct FamilyHolder<K, V, S> {
+    set: FrozenSet<K>,
+    map: FrozenMap<K, V>,
+    bag: FrozenBag<K>,
+    multimap: FrozenMultimap<K, V>,
+    relation: FrozenSetMultimap<K, V>,
+    bimap: FrozenBimap<K, V>,
+    hashed_set: FrozenSet<K, frost::profile::Hashed<S>>,
+    hashed_map: FrozenMap<K, V, frost::profile::Hashed<S>>,
+    hashed_bag: FrozenBag<K, frost::profile::Hashed<S>>,
+    hashed_bimap: FrozenBimap<K, V, frost::profile::Hashed<S>, frost::profile::Hashed<S>>,
+}
+
+/// The multimap aliases under `Hashed<S>`, also unbounded.
+#[cfg(feature = "std")]
+struct HashedRelationHolder<K, V, S> {
+    multimap: FrozenMultimap<K, V, frost::profile::Hashed<S>>,
+    relation: FrozenSetMultimap<K, V, frost::profile::Hashed<S>>,
+}
 
 fn least<K: Ord>(s: &FrozenSet<K>) -> Option<&K> {
     s.iter().next()
@@ -244,6 +295,106 @@ fn hashed_aliases_and_holders() {
     let holder: HashHolder<u32, RandomState> = HashHolder(s);
     assert_eq!(holder.0.len(), 2);
     assert_eq!(Hashed::<RandomState>::new(), Hashed::default());
+}
+
+#[test]
+fn stored_collection_aliases_resolve_to_concrete_engines() {
+    assert_eq!(
+        TypeId::of::<FrozenBag<u32>>(),
+        TypeId::of::<FrozenOrderedBag<u32>>()
+    );
+    assert_eq!(
+        TypeId::of::<MutableBag<u32>>(),
+        TypeId::of::<MutableOrderedBag<u32>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenMultimap<u32, u8>>(),
+        TypeId::of::<FrozenOrderedMultimap<u32, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<MutableMultimap<u32, u8>>(),
+        TypeId::of::<MutableOrderedMultimap<u32, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenSetMultimap<u32, u8>>(),
+        TypeId::of::<FrozenOrderedSetMultimap<u32, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<MutableSetMultimap<u32, u8>>(),
+        TypeId::of::<MutableOrderedSetMultimap<u32, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenBimap<u32, u8>>(),
+        TypeId::of::<BimapEngine<OrderedBimapSide<u32>, OrderedBimapSide<u8>>>()
+    );
+
+    let bag: MutableBag<u8> = [1, 1, 2].into_iter().collect();
+    let bag: FrozenBag<u8> = bag.freeze();
+    assert_eq!((bag.count(&1), bag.count(&3)), (2, 0));
+    let seq: MutableMultimap<u8, char> = [(1, 'b'), (1, 'a'), (1, 'b')].into_iter().collect();
+    let seq: FrozenMultimap<u8, char> = seq.freeze();
+    assert_eq!(seq.get_values(&1), ['b', 'a', 'b']);
+    let set: MutableSetMultimap<u8, char> = [(1, 'b'), (1, 'a'), (1, 'b')].into_iter().collect();
+    let set: FrozenSetMultimap<u8, char> = set.freeze();
+    assert_eq!(set.get_values(&1), ['a', 'b']);
+    let bimap = FrozenBimap::<u8, char>::try_from_pairs(vec![(1, 'a')]).unwrap();
+    let thawed = frost::family::MutableOrderedBimap::from(bimap.clone());
+    assert_eq!(thawed.freeze(), bimap);
+}
+
+#[cfg(feature = "std")]
+#[test]
+fn every_frozen_family_alias_fits_an_unbounded_holder() {
+    use frost::family::{
+        FrozenHashBag, FrozenHashMultimap, FrozenHashSetMultimap, HashedBimapSide,
+    };
+    use frost::profile::Hashed;
+    use std::hash::RandomState;
+
+    assert_eq!(
+        TypeId::of::<FrozenBag<u8, Hashed>>(),
+        TypeId::of::<FrozenHashBag<u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenMultimap<u8, u8, Hashed>>(),
+        TypeId::of::<FrozenHashMultimap<u8, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenSetMultimap<u8, u8, Hashed>>(),
+        TypeId::of::<FrozenHashSetMultimap<u8, u8>>()
+    );
+    assert_eq!(
+        TypeId::of::<FrozenBimap<u8, u8, Hashed, Stored>>(),
+        TypeId::of::<BimapEngine<HashedBimapSide<u8>, OrderedBimapSide<u8>>>()
+    );
+
+    let pairs = [(1_u8, 10_u8), (2, 20)];
+    let holder: FamilyHolder<u8, u8, RandomState> = FamilyHolder {
+        set: pairs.iter().map(|p| p.0).collect(),
+        map: pairs.into_iter().collect(),
+        bag: [1, 1].into_iter().collect(),
+        multimap: pairs.into_iter().collect(),
+        relation: pairs.into_iter().collect(),
+        bimap: BimapEngine::try_from_pairs(pairs.to_vec()).unwrap(),
+        hashed_set: pairs.iter().map(|p| p.0).collect(),
+        hashed_map: pairs.into_iter().collect(),
+        hashed_bag: [1, 1].into_iter().collect(),
+        hashed_bimap: BimapEngine::try_from_pairs(pairs.to_vec()).unwrap(),
+    };
+    assert_eq!((holder.set.len(), holder.map.len()), (2, 2));
+    assert_eq!((holder.bag.count(&1), holder.hashed_bag.count(&1)), (2, 2));
+    assert_eq!(holder.multimap.get_values(&2), [20]);
+    assert_eq!(holder.relation.get_values(&1), [10]);
+    assert_eq!(holder.bimap, holder.hashed_bimap);
+    assert!(holder.hashed_set.contains(&2));
+    assert_eq!(holder.hashed_map.get(&1), Some(&10));
+
+    let relations: HashedRelationHolder<u8, u8, RandomState> = HashedRelationHolder {
+        multimap: pairs.into_iter().collect(),
+        relation: pairs.into_iter().collect(),
+    };
+    assert_eq!(relations.multimap.get_values(&1), [10]);
+    assert_eq!(relations.relation.get_values(&2), [20]);
 }
 
 #[cfg(feature = "int-set")]
