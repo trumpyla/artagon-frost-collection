@@ -53,7 +53,7 @@
     {
       "id": "C-OVERLAPPING-INTERVAL-TREE",
       "title": "Overlapping interval indexes preserve identities and ownership and query canonical cuts without allocation",
-      "source": "openspec/changes/unify-profiles-domains-intervals/specs/interval-collections/spec.md; crates/frost-interval/src/overlap_tree.rs",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/interval-collections/spec.md; crates/frost-interval/src/overlap_tree.rs; docs/design/algebra/interval-trees.md",
       "obligations": [
         "FrozenIntervalTree",
         "FrozenIntervalTree::stab",
@@ -2452,9 +2452,8 @@
       "id": "T-OVERLAP_TREE-001",
       "file": "tests/overlap_tree.rs",
       "selector": "test:dense_tails_endpoints_and_empty_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "domain"
@@ -2477,9 +2476,8 @@
       "id": "T-OVERLAP_TREE-002",
       "file": "tests/overlap_tree.rs",
       "selector": "test:depth_merges_equal_counts_across_tied_events_and_omits_gaps",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2502,9 +2500,8 @@
       "id": "T-OVERLAP_TREE-003",
       "file": "tests/overlap_tree.rs",
       "selector": "test:destructor_panic_leaves_the_committed_index_and_directory_valid",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2527,9 +2524,8 @@
       "id": "T-OVERLAP_TREE-004",
       "file": "tests/overlap_tree.rs",
       "selector": "test:every_planning_comparison_can_panic_without_committing_an_edit",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2552,9 +2548,8 @@
       "id": "T-OVERLAP_TREE-005",
       "file": "tests/overlap_tree.rs",
       "selector": "test:exhausted_ids_and_empty_cycles_preserve_the_high_water_mark",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "freeze-thaw"
@@ -2577,9 +2572,8 @@
       "id": "T-OVERLAP_TREE-006",
       "file": "tests/overlap_tree.rs",
       "selector": "test:frozen_capacity_failures_recover_original_move_only_inputs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2602,9 +2596,8 @@
       "id": "T-OVERLAP_TREE-007",
       "file": "tests/overlap_tree.rs",
       "selector": "test:frozen_queries_and_depth_match_linear_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "set-algebra"
@@ -2627,9 +2620,8 @@
       "id": "T-OVERLAP_TREE-008",
       "file": "tests/overlap_tree.rs",
       "selector": "test:frozen_tree_admits_structural_snapshots_and_auto_traits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "snapshot"
@@ -2652,9 +2644,8 @@
       "id": "T-OVERLAP_TREE-009",
       "file": "tests/overlap_tree.rs",
       "selector": "test:iterator_queries_do_not_allocate",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "zero-alloc"
@@ -2677,9 +2668,8 @@
       "id": "T-OVERLAP_TREE-010",
       "file": "tests/overlap_tree.rs",
       "selector": "test:logarithmic_ceilings_and_linear_negative_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "iterator"
@@ -2702,9 +2692,8 @@
       "id": "T-OVERLAP_TREE-011",
       "file": "tests/overlap_tree.rs",
       "selector": "test:mutable_insert_and_freeze_rejections_return_all_move_only_data",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "ownership"
@@ -2727,9 +2716,8 @@
       "id": "T-OVERLAP_TREE-012",
       "file": "tests/overlap_tree.rs",
       "selector": "test:mutable_slot_reuse_and_freeze_thaw_match_identity_model",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "integration",
         "interval",
         "freeze-thaw"

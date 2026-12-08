@@ -189,7 +189,9 @@ impl<V: IntervalKey, T> IntervalTree<V, T> {
     }
 
     /// Removes an entry and drops its data after committing the tree update.
-    /// Returns whether the ID was found.
+    /// Returns whether the ID was found. See [`Self::remove_entry`] for costs.
+    /// A successful removal updates O(log n) index nodes and shifts up to O(n)
+    /// entries in the sorted ID directory.
     ///
     /// # Errors
     /// Returns a capacity error if the update plan cannot be reserved.
@@ -201,6 +203,9 @@ impl<V: IntervalKey, T> IntervalTree<V, T> {
     }
 
     /// Removes only the addressed entry and returns its interval and payload.
+    /// The interval index updates O(log n) nodes. Removing the ID from the
+    /// sorted directory shifts the entries that follow it, taking O(n) time
+    /// in the worst case for n live entries.
     ///
     /// # Errors
     /// Returns a capacity error if the update plan cannot be reserved.

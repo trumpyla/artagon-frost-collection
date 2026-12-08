@@ -171,6 +171,32 @@ pub struct TreeEntryRef<'a, V, T> {
 /// require_copy::<Local>();
 /// require_send::<FrozenIntervalTree<Local, ()>>();
 /// ```
+///
+/// A key can move between threads while restricting shared access to its tree.
+///
+/// ```compile_fail,E0277
+/// use core::{cell::Cell, marker::PhantomData};
+/// use frost_interval::{Dense, DenseDomain, Domain, FrozenIntervalTree,
+///     NoGreatest, NoLeast, OrderedDomain, WordCodec};
+/// #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+/// struct LocalCell(u8, PhantomData<Cell<()>>);
+/// impl Domain for LocalCell {}
+/// impl OrderedDomain for LocalCell {
+///     type Density = Dense;
+///     type Lower = NoLeast;
+///     type Upper = NoGreatest;
+/// }
+/// impl DenseDomain for LocalCell {}
+/// impl WordCodec for LocalCell {
+///     type Word = u8;
+///     fn encode(&self) -> u8 { self.0 }
+///     fn decode(word: &u8) -> Option<Self> { Some(Self(*word, PhantomData)) }
+/// }
+/// fn require_send<T: Send>() {}
+/// fn require_sync<T: Sync>() {}
+/// require_send::<FrozenIntervalTree<LocalCell, ()>>();
+/// require_sync::<FrozenIntervalTree<LocalCell, ()>>();
+/// ```
 #[derive(Debug)]
 pub struct FrozenIntervalTree<V: IntervalKey, T> {
     index: Index,
@@ -352,7 +378,10 @@ impl<V: IntervalKey, T> FrozenIntervalTree<V, T> {
 
     /// Materializes maximal runs with constant positive coverage depth.
     ///
-    /// Counts include duplicate entries. Zero-depth gaps are omitted.
+    /// Counts include duplicate entries. Zero-depth gaps are omitted. The sweep
+    /// allocates two boundary events per entry and an output vector for the runs.
+    /// Both vectors use infallible allocation. Allocation failure follows the
+    /// allocator’s failure handler.
     #[expect(
         clippy::missing_panics_doc,
         reason = "event counts are bounded by the validated record count"

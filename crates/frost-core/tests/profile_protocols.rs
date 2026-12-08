@@ -385,6 +385,31 @@ mod bimap {
         assert_eq!(err.error, expected);
         assert_eq!(err.input.0.len(), 1);
         assert_eq!(err.input.1.decode_by_left(&5), Some(8));
+        // Left duplicate and right codec failure at the same pair.
+        let err = Mixed::try_from_pairs(vec![(1, 10), (1, 256)]).unwrap_err();
+        assert_eq!(
+            err.error,
+            BimapError::LeftConflict {
+                first: 0,
+                second: 1
+            }
+        );
+
+        // ByteSide validates the left key while the right side finds a duplicate.
+        let err = BimapEngine::<ByteSide, ByteSide>::try_from_pairs(vec![(1, 10), (256, 10)])
+            .unwrap_err();
+        assert_eq!(
+            err.error,
+            BimapError::LeftInvalid {
+                index: 1,
+                cause: SidePlanCause::Codec
+            }
+        );
+
+        // ScanSide's column limit is independent of the right duplicate.
+        let err = Mixed::try_from_pairs_with(&Some(1), &None, vec![(1, 10), (2, 10)]).unwrap_err();
+        assert_eq!(err.error, BimapError::LeftCapacity);
+
         let err = BimapEngine::<ByteSide, ByteSide>::try_from_pairs(vec![(256, 300)]).unwrap_err();
         assert_eq!(
             err.error,

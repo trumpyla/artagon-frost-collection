@@ -80,8 +80,11 @@ pub mod adapters {
 ///
 /// `FrozenSet<K>` (with `alloc`) is `FrozenSet<K, Stored>`, the concrete
 /// `FrozenOrderedSet<K>`, in every feature combination. Specialized markers
-/// select other engines: `Hashed<S>` (`std`) hash sets and maps, and
-/// `Encoded` (`int-set`) integer-coded sets, maps, bags, multimaps and bimap sides.
+/// select other engines. `Hashed<S>` (`std`) uses hash lookup. `Intervals`
+/// (`interval`) supplies disjoint interval sets and maps, including mutable forms.
+/// `Encoded` (`int-set`) implements [`profile::SetProfile`], [`profile::MapProfile`],
+/// [`profile::BagProfile`], [`profile::MultimapProfile`] and [`profile::BimapSideProfile`]
+/// for integer-coded keys.
 ///
 /// The profile traits are sealed. A crate that depends on `frost` cannot
 /// implement them, and the hidden workspace interface is unreachable:
@@ -463,5 +466,8 @@ pub mod prelude {
     pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore};
 
     #[cfg(feature = "int-set")]
-    pub use crate::integer::{FrozenIntSet, IntKey, IntSetPolicy};
+    pub use crate::integer::{
+        FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
+        IntSetPolicy,
+    };
 }

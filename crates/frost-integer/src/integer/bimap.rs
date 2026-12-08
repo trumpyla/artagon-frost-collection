@@ -19,6 +19,10 @@ use super::{Encoded, FrozenIntSet, IntKey, IntRankedKeys, IntRankedPolicy, IntSe
 /// Pair IDs refer to input positions. Lookups use the integer rank index,
 /// and values are decoded from words in pair order. The rank permutation
 /// takes no space when the input already ascends.
+///
+/// [`IntRankedPolicy::max_total_bytes`] bounds the shared key storage and rank
+/// directory. The word for each pair and the optional rank-to-pair permutation
+/// occupy additional storage outside that budget.
 #[derive(Clone, Debug)]
 pub struct EncodedBimapSide<K: IntKey> {
     keys: IntRankedKeys<K>,

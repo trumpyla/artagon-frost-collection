@@ -246,6 +246,11 @@ fn group_counts<K: IntKey>(
 /// A consuming constructor returns its input unchanged on any error. A
 /// borrowed operation leaves both operands unchanged.
 ///
+/// [`IntRankedPolicy::max_total_bytes`] applies at construction. Each binary
+/// operation builds its result with the automatic rank layout and the smaller
+/// dense budget of its two operands. The result can exceed either input’s
+/// original total budget.
+///
 /// Equality, ordering and hashing are over the ascending `(key, count)`
 /// sequence. They do not depend on the rank layout or the storage
 /// representation.

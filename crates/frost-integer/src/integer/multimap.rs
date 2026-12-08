@@ -507,8 +507,9 @@ impl<K: IntKey, V> FrozenIntSetMultimap<K, V> {
     /// `other` that is unordered or holds duplicates (a sequence fiber) is
     /// read as its set of values.
     ///
-    /// The result uses an automatic rank layout under this multimap's dense
-    /// budget.
+    /// [`IntRankedPolicy::max_total_bytes`] applies at construction. The result
+    /// uses the automatic rank layout under this multimap's dense budget and
+    /// can exceed its original total budget.
     ///
     /// ```
     /// # extern crate frost_integer as frost;

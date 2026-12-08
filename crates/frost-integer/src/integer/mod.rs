@@ -1,4 +1,12 @@
-//! Frozen integer sets with domain types and private, distribution-aware storage.
+//! Frozen collections keyed by integer-coded domain values.
+//!
+//! [`FrozenIntSet`] stores the keys. [`FrozenIntMap`] associates values with
+//! their key ranks, and [`FrozenIntBag`] associates multiplicities with them.
+//! [`FrozenIntMultimap`] preserves each key's values in input order.
+//! [`FrozenIntSetMultimap`] stores its distinct values in sorted order.
+//! [`EncodedBimapSide`] maps between key ranks and bimap pair positions.
+//! [`IntRankedPolicy`] selects and budgets the key storage and rank directory
+//! for these ranked families.
 //!
 //! Enable `int-set` for the complete profile: sorted codes, bounded dense
 //! windows, the existing Rust Roaring backend, and explicitly selected chunked
