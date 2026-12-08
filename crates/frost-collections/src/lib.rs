@@ -1,12 +1,20 @@
 #![doc = include_str!("../README.md")]
 //!
+//! # Facade modules
+//!
+//! Import [`prelude`] for common collection, read, freeze, and profile APIs.
+//! Enable `domain` for domains and regions, `int-set` for encoded collections,
+//! and `interval` for interval sets, maps, and trees. `std` adds live concurrent
+//! traits, and `arc-swap-1` adds atomic snapshot publication. Stored parallel
+//! iterators are at `frost::adapters::rayon` with `rayon-1`.
+//!
+//! The [examples](#examples-and-verification) show profiles, overlapping
+//! intervals, snapshots, and the versioned backends.
+//!
 //! # Internal packages
 //!
-//! `frost` re-exports the internal packages `frost-domain`, `frost-core`,
-//! `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, and
-//! `frost-interval` (with inline buffer storage isolated in `frost-buf`).
-//! Depend on `frost-collections` only. The hidden interface those packages
-//! share is not reachable from here:
+//! Depend on `frost-collections` only. The facade explicitly re-exports supported
+//! items from internal packages. Their workspace interface stays private:
 //!
 //! ```compile_fail,E0432
 //! use frost::__private;
@@ -33,6 +41,8 @@ pub mod plan {
 
 /// Strict Serde decoding, Rayon iterators for stored collections, and adapters
 /// for third-party collection backends, each under its versioned feature.
+/// The `rayon` module here exposes Frost iterator types. `frost::backend::rayon`
+/// exposes the versioned Rayon dependency.
 pub mod adapters {
     #[cfg(feature = "serde-1")]
     pub use frost_core::adapters::serde;
@@ -449,10 +459,11 @@ pub mod backend {
 
 /// Common read and freeze traits, profile bounds, and collection types.
 ///
-/// `domain` adds interval construction and ordered queries. `alloc` adds the
-/// stored family aliases. `int-set` and `interval` each add their concrete
-/// collections and profile marker independently. Live concurrent traits require
-/// `std`, and snapshot publication requires `arc-swap-1`.
+/// With `alloc`, import stored family aliases and ordered and inline families.
+/// `std` adds hashed and adaptive maps and live concurrent traits.
+/// `domain` adds interval construction and ordered queries.
+/// `int-set` and `interval` add their concrete collections and markers
+/// independently. `arc-swap-1` adds snapshot publication.
 pub mod prelude {
     #[cfg(feature = "domain")]
     pub use crate::domain::{

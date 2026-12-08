@@ -1,15 +1,33 @@
 # Frost
 
-Frost gives Rust applications dependable collection semantics as their storage
-and execution needs change: mutable and frozen collection families, frozen set
-algebra, typed integer sets, adaptive storage, and snapshot publication, with
-explicit rules for representatives, traversal, ownership, and cost.
+Frost is a Rust library for mutable and frozen collections with explicit
+rules for traversal, ownership, and cost. It provides set algebra, adaptive
+maps, bags, multimaps, bimaps, typed integer collections, interval indexes,
+and atomic publication of whole snapshots.
 
 This repository is a Cargo workspace. The library is the package
 `frost-collections`, imported as `frost`. Its
 [README](crates/frost-collections/README.md) is the crate documentation:
 start there for what Frost is, the contracts it keeps, the feature catalog,
 and code examples.
+
+Start with the [prelude](crates/frost-collections/README.md#modules-and-prelude)
+for common traits and types. Use `frost::profile` to choose an engine and
+`frost::bimap` for bidirectional maps. Use `frost::domain` and `frost::region`
+for values and regions, `frost::integer` for encoded collections,
+`frost::interval` for disjoint runs and overlapping indexes, and
+`frost::concurrent` for live access and publication. Stored collection
+parallel iterators live at `frost::adapters::rayon` with `rayon-1`.
+
+Run [profiles.rs](crates/frost-collections/examples/profiles.rs) to see engine
+selection and snapshot publication. Run
+[interval.rs](crates/frost-collections/examples/interval.rs) for interval
+construction, algebra, and lookup.
+
+```sh
+cargo run -p frost-collections --example profiles --features std,int-set,interval,arc-swap-1
+cargo run -p frost-collections --no-default-features --features interval --example interval
+```
 
 **Target:** Rust 1.99.1, edition 2024, pinned by `rust-toolchain.toml`.
 Nothing is published to a registry.
@@ -24,23 +42,18 @@ Nothing is published to a registry.
 | `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
 | `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families, adaptive profiles, `Compact`/`Sorted` |
 | `frost-adapters` | [`crates/frost-adapters`](crates/frost-adapters/README.md) | Internal Tier 2 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers for the ten non-concurrent third-party backends |
-| `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Typed integer-set profile (`int-set`), blanket `IntKey`, policies, private storage |
-| `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2 `std` `#![forbid(unsafe_code)]`. Live guarded access and snapshot publication (`frost-core` sole workspace normal dep) |
-| `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Interval sets and maps over `frost-domain`. Re-exported as `frost::interval` (feature `interval`) |
+| `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2. Typed integer sets, ranked frozen maps, bags, multimaps, and bimap sides (`int-set`) |
+| `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2. Live guarded access and pointer-identity snapshot publication (`arc-swap-1`) |
+| `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Internal Tier 2. Disjoint sets and maps, overlapping interval trees, interval-backed regions, and an integer bridge |
 | `frost-test-support` | [`crates/frost-test-support`](crates/frost-test-support/README.md) | Internal, dev-dependency only (`#![forbid(unsafe_code)]`, zero Frost deps). Workload factories and benchmark timing helpers |
 
 The workspace follows the superseding `Layout F1a` ADR
 ([decisions](docs/design/decisions.md); historical `frost-wlt` split record in
 [crate split plan](docs/design/crate-split-plan.md)). Each package owns its
-tests, benchmarks, and isolated verification harnesses: Kani harnesses under
-`crates/frost-{buf,domain,stored,adapters}/verification/kani`, Verus under
-`crates/frost-core/verification/verus`, fuzz under `crates/frost-integer/fuzz`,
-Loom under `crates/frost-concurrent/verification/loom`, and downstream
-coherence harnesses (`domain-downstream`, `int-key-downstream`) under
-`crates/frost-collections/verification/` ([CRATES.md](CRATES.md) CR-LAYOUT-6).
-Root `verification/` holds repository tooling (`verification/catalog`) and
-historical evidence. Depend on `frost-collections` only: the other packages are
-internal.
+tests, benchmarks, and isolated verification harnesses.
+[CRATES.md](CRATES.md) lists the Kani, Verus, fuzz, Loom, and downstream
+harnesses. Root `verification/` holds repository tooling and historical
+evidence. Depend on `frost-collections` only. The other packages are internal.
 
 ## Working in the repository
 
@@ -59,7 +72,13 @@ The root `Makefile` is the only build and verification entry point:
 make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
+make bench-footprint  # run binding footprint checks in debug and release
 ```
+
+Phase E4 adds facade snapshot admission tests, consolidated finite models,
+and zero-allocation query and footprint checks. The E4 integration catalog
+reports 0 uncurated contracts.
+[CRATES.md](CRATES.md) records the canonical counts and verification scope.
 
 For a focused run, `make test-group-list TEST_TAG=hash TEST_KIND=property`
 lists matching case IDs. Replace `test-group-list` with `test-group` to

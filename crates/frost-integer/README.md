@@ -21,6 +21,10 @@ This package is internal. Users depend on [frost-collections](../frost-collectio
   `BimapSideProfile` (frozen-only). `IntRankedPolicy::auto()` crossover
   constants remain provisional (`[spike-required]`) pending dual-host native
   `aarch64` + `x86_64` `T33` calibration.
+  A ranked `BudgetExceeded` reports the total byte budget required to
+  retry with the recovered input. The candidate must still satisfy staging
+  limits. `StagingOverflow` gives the stage and wide size when the layout
+  or its construction exceeds an addressability limit.
 - Local `SnapshotValue` implementations for `FrozenIntSet<K>`, `IntRankedKeys<K>`,
   `FrozenIntMap<K, V>`, `FrozenIntBag<K>`, `FrozenIntMultimap<K, V>`,
   `FrozenIntSetMultimap<K, V>`, and `EncodedBimapSide<K>` (also
@@ -40,7 +44,11 @@ The default features are `int-set` and `std`.
 ## Tests, benches and harnesses
 
 - `tests/` holds `integer_sets`, `integer_output`, `metadata_and_factories`, `ranked_storage`, `ranked_map`, `ranked_bag`, `ranked_multimap`, and `policy_mutants` (`required-features = ["int-set"]`).
-- `benches/` holds `integer_sets`, `integer_output`, and `ranked_calibration` (`PROBE-RANKED-01`).
+- Set and output benchmarks are `integer_sets` and `integer_output`.
+  `ranked_calibration` is the `PROBE-RANKED-01` harness. E4 adds
+  `integer_maps`, `integer_bags`, `integer_multimaps`, and `integer_bimaps`
+  with deterministic fixtures and checked inventories. All require
+  `int-set`. `integer_output` also requires `std`.
 - `verification/kani/` is the isolated `frost-integer-kani` proof package (wired into `make kani` and `make bounded`, kept outside normal workspace edges).
 - `fuzz/` is the isolated fuzz package (`ordered_set_algebra`, `integer_set_algebra`, and `encoded_ranked_families`). `make fuzz-check` runs its library tests; `make fuzz-smoke` runs libFuzzer.
 - The test catalog is `verification/metadata/catalog.json`; the bench inventory is `verification/metadata/bench-inventory.json`.

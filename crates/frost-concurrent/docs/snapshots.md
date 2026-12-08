@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: frost-concurrent
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Snapshot publication contract
@@ -33,12 +33,13 @@ replace is the linearization point. The returned previous Arc is exactly the
 version displaced by that operation, even if another writer has published by
 the time the call returns.
 
-On failure the candidate was never published. Ownership returns to the caller
-without requiring `F: Clone`. The observed version was current at the failed
-comparison; another writer may already have replaced it. The retry helper uses
-that observation for another attempt rather than promising a fresh value at
-return. `publish` remains unconditional and is suitable for replacing a full
-configuration from an authoritative source.
+On failure, `Err((input, observed))` returns the original candidate with
+zero payload drops and no `F: Clone` requirement. The candidate never
+becomes visible to readers. The observed Arc was current at the failed
+comparison. Another writer may replace it before the call returns, so
+`update` uses that observation as the basis for its next attempt. Use
+unconditional `publish` to replace a full configuration from an
+authoritative source.
 
 ## Callback, panic, and drop behavior
 
@@ -71,15 +72,34 @@ retry cost, or effects with exactly-once semantics are required.
 
 Freezing protects structure, not interior state shared by elements. Load once
 and query that version when the application needs a consistent structural view.
+
+An encoded key or support projection holds its own inner Arc and can
+outlive both the outer snapshot and the store.
 The model boundary and actual executed checks are described in
 [verification](../../../docs/verification.md).
 
-## Implementation and review anchors
+## Shared policy and verification
 
-- [Public wrapper and guard](../src/concurrent/snapshot.rs)
-- [Retry helper shared with the scheduler model](../src/concurrent/publication.rs)
-- [Real backend concurrency tests](../tests/concurrent/snapshot.rs)
-- [ArcSwap's upstream guarantees](https://docs.rs/arc-swap/1.9.4/arc_swap/)
+[`publication.rs`](../src/concurrent/publication.rs) implements conditional
+publication and retry once for both backends. Its crate-private
+`VersionHandle` interface creates a candidate handle, compares allocation
+identity, and uniquely recovers a rejected candidate. Each backend supplies
+the compare-and-swap primitive. The ArcSwap store uses standard Arcs.
+The [Loom model](../verification/loom/src/lib.rs) uses a Loom mutex around
+the current handle and Loom Arcs for version ownership.
 
-The model assumes a linearizable publication primitive. It does not replace a
-review of ArcSwap's memory ordering, reference counting, or reclamation.
+| Loom case | Assertion |
+| --- | --- |
+| `T-LIB-109` | Equal contents in distinct allocations never satisfy the publication condition. |
+| `T-LIB-110` | Two racing writers with the same expectation produce one winner. The loser gets its move-only value back intact. |
+| `T-LIB-111` | Read handles stay live through publication and store drop. Their payloads are released once. |
+| `T-LIB-112` | An update retries after a conflict and returns the version its successful attempt displaced. |
+
+The bounded Loom schedules verify the shared policy and model handle
+ownership. They assume a linearizable publication primitive. The
+[std tests](../tests/concurrent/snapshot.rs) exercise the production
+[ArcSwap wrapper](../src/concurrent/snapshot.rs), and the
+[facade tests](../../frost-collections/tests/snapshots.rs) cover real
+move-only recovery and inner-Arc projections across collection engines.
+[ArcSwap's upstream guarantees](https://docs.rs/arc-swap/1.9.4/arc_swap/)
+cover the backend's ordering and reclamation.

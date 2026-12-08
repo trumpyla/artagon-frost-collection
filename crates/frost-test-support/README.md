@@ -14,11 +14,16 @@ This package is internal. Users depend on
   with independent oracles.
 - `bench`: dependency-free timing and listing helpers. Every benchmark
   target uses them.
+- [`bench_workloads`](src/bench_workloads.rs) supplies seeded ranked map,
+  bag, multimap, bimap, and interval workloads. It provides independent
+  oracles, exact hit-rate schedules, and last-level cache eviction fixtures.
+- `trackers` provides drop accounting, operation counters, and panic injection for tests.
 
 ## Tests, benches and harnesses
 
-The package has no tests of its own and no benches. Its test catalog is
-`verification/metadata/catalog.json`.
+Tracker integration tests live in `tests/trackers.rs`.
+The benchmark workload module includes a runnable doctest.
+Verification metadata lives in `verification/metadata/catalog.json`.
 
 The rule that keeps this package a dev-dependency, and free of Frost
 dependencies, is CR-BOUND-1 in [CRATES.md](../../CRATES.md).

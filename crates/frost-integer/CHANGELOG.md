@@ -5,6 +5,12 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
+- Added `integer_maps`, `integer_bags`, `integer_multimaps`, and
+  `integer_bimaps` benchmark targets and listing inventories.
+- Refined ranked budget errors. `BudgetExceeded` returns the input with the
+  next sufficient total budget for the budget check. `StagingOverflow`
+  reports the stage and wide size for addressability or rank-directory
+  limits. The planner checks these limits before committing owned input.
 - Added Phase `E3` shared ranked key storage, five frozen encoded collection
   families, `Encoded` profile projections, calibration benchmark, Kani proofs,
   and fuzz target under `frost_integer::integer` (re-exported at

@@ -66,6 +66,13 @@ for the formal overlapping-tree laws (`ITREE-*`).
 The `benches/packed_calibration.rs` target (`B-PACKED_CALIBRATION-001`) holds
 the `PROBE-PACKED-06` calibration harness awaiting dual-host native `T33`
 measurements.
+
+E4 adds [`interval_indexes`](benches/interval_indexes.rs) with separate
+fixtures for disjoint maps and overlapping trees, including point lookup,
+range overlap, and varying overlap depths. Its listing is checked against the bench
+inventory. `make bench-footprint` checks binding space bounds in debug
+and release. The facade's [interval example](../frost-collections/examples/interval.rs)
+runs with `interval` alone.
 The [isolated interval fuzz workspace](fuzz/README.md) records corpus replay
 and its oracles. See [CRATES.md](../../CRATES.md) for feature isolation and
 harness registration.

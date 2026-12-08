@@ -13,6 +13,9 @@ Changes to this package.
 
 ### Added
 
+- Added `benches/interval_indexes.rs` and its listing inventory for disjoint
+  interval maps and overlapping trees. The facade's interval-only example
+  and debug/release footprint checks cover the landed interval engines.
 - Overlapping interval trees (Phase `E3`,
   `crates/frost-interval/src/overlap_tree.rs` and `overlap_tree/{index,mutable}.rs`,
   re-exported at `frost_interval::*` and facade `frost::interval::*`):

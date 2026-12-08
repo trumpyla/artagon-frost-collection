@@ -5,18 +5,14 @@ and execution needs change. Build mutable values, freeze their structure,
 combine sets, and publish snapshots with explicit rules for representatives,
 traversal, ownership, and cost.
 
-The library provides mutable/frozen families, small capability traits, value
-domains (`frost::domain`), interval collections (`frost::interval`), region
-algebra (`frost::region`), and typed integer sets (`frost::integer`).
-`frost::profile` selects concrete engines. Families own their mutation
-and freeze contracts. Native backends retain their specialized APIs.
-Concurrent collections use a separate access model.
+Frost provides mutable and frozen families, capability traits, value domains,
+disjoint interval collections, overlapping interval trees, and region algebra.
+Typed integer collections share encoded keys and rank storage. The concurrent
+module provides live guarded access and atomic snapshot publication.
 
-**Target:** **Rust 1.99.1, edition 2024**. `rust-toolchain.toml` pins 1.99.1;
-Cargo declares `rust-version = "1.99.1"`, and required CI jobs use that exact
-release. Version **0.4.0** adds frozen set algebra to the reviewed family,
-adaptive-storage, framework and concurrency design. The library is
-`no_std`; `alloc` and `std` add capabilities. The default enables only `std`.
+**Target:** Rust 1.99.1, edition 2024. The workspace pins the toolchain and
+declares the same minimum Rust version. The library supports `no_std`.
+The default enables `std`, which enables `alloc`.
 
 The first sections below explain why Frost exists and which contracts it keeps.
 Code examples start at [Core API](#core-api).
@@ -49,11 +45,12 @@ logical model, and its operations need their own laws:
 | Abstraction | Logical model | Law that differs | In Frost today |
 | --- | --- | --- | --- |
 | Set | Membership in a domain | Union, intersection, difference, and complement within a defined domain | Ordered, hashed, bitmap, encoded integer, and interval sets |
-| Map | Partial function from keys to values | Overlap needs a value policy | Stored map families and disjoint interval maps |
-| Bag (multiset) | Finite-support count of each element | Additive sum differs from max-union. Counts can overflow. | Ordered and hashed bags |
+| Map | Partial function from keys to values | Overlap needs a value policy | Stored maps, ranked integer maps, and disjoint interval maps |
+| Bag (multiset) | Finite-support count of each element | Additive sum differs from max-union. Counts can overflow. | Ordered, hashed, and ranked integer bags |
 | Sequence | Ordered finite word | Concatenation keeps order and repeated occurrences | Stored and inline sequence families. Generic sequence algebra remains proposed. |
-| Multimap | Key to a sequence or set of values | The fiber determines duplicate and order rules | Ordered and hashed sequence and set multimaps |
-| Bimap | Partial bijection | Combining pairs can break uniqueness on either side | Frozen `BimapEngine` and ordered and hashed mutable builders |
+| Multimap | Key to a sequence or set of values | The fiber determines duplicate and order rules | Ordered, hashed, and ranked integer sequence and set multimaps |
+| Bimap | Partial bijection | Combining pairs can break uniqueness on either side | Frozen `BimapEngine` with ordered, hashed, and encoded sides, plus ordered and hashed mutable builders |
+| Overlapping interval index | Bag of labeled intervals | Duplicate spans retain distinct entry identities | `FrozenIntervalTree` and `IntervalTree` |
 
 Membership is not the whole contract. Two Rust values can be equal and still be
 different stored objects. Each Frost operation therefore states:
@@ -226,11 +223,11 @@ in-memory index alone does not prove that an authorization answer is fresh.
 | The library package `frost-collections`, imported as `frost`, in a Cargo workspace | Implemented | [Cargo.toml](Cargo.toml) |
 | Mutable/frozen families, exact `Frozen<B>` wrappers, and Option A profiles | Implemented | [Frozen API guide](../frost-core/docs/frozen-api.md), [profile aliases](#option-a-profiles-and-borrowed-reads) |
 | Lazy borrowed set algebra and scalar counts for ordered and hash sets; bitmap algebra | Implemented | [Set operations](../frost-stored/docs/set-operations.md) |
-| Typed integer profile with shared storage and an explicit Chunked policy | Implemented (`int-set`); its algebra is eager | [Integer design](../frost-integer/docs/integer-sets.md) |
+| Typed integer sets and shared ranked key storage for encoded families | Implemented (`int-set`) | [Integer design](../frost-integer/docs/integer-sets.md) |
 | Whole-value snapshot publication | Implemented (`arc-swap-1`) | [Snapshot contract](../frost-concurrent/docs/snapshots.md) |
 | Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../../docs/design/proposals/set-algebra.md), [integer views](../../docs/design/proposals/integer-views.md) |
 | Bags, sequence and set multimaps, and bimaps | Implemented | [Stored family contracts](../frost-stored/README.md#stored-family-contracts) |
-| Disjoint interval collections, regions, and integer bridge | Implemented (`interval`, bridge also needs `int-set`) | [Interval contract](../frost-interval/docs/intervals.md) |
+| Disjoint interval collections, overlapping trees, regions, and integer bridge | Implemented (`interval`, bridge also needs `int-set`) | [Interval contract](../frost-interval/docs/intervals.md) |
 | Generic map and sequence algebra, expanded multimap variants, and prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
 | Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../../docs/design/proposals/persistent-integer-storage.md) |
 | Computed sets over durable or indexed relations | Research | [Computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../docs/research/prompts/computed-sets-and-durable-execution.md) |
@@ -431,6 +428,26 @@ returns an empty slice for an absent key. Ordered range calls take a single
 range argument. Use `range_by_bounds` or `range_mut_by_bounds` when the query
 type must be explicit.
 
+## Modules and prelude
+
+`frost::prelude` imports common read and freeze traits, including batched
+lookup, `Frozen`, and `SnapshotValue`. With `alloc` it adds stored aliases,
+ordered families, and inline sequences. With `std` it adds hashed and
+adaptive maps and the live concurrent traits. The `domain`, `int-set`,
+`interval`, and `arc-swap-1` features add their common types independently.
+
+| Module | What to import |
+| --- | --- |
+| `frost::{read,write,plan}` | Capability traits, freeze plans, and typed rejection |
+| `frost::{family,adaptive,profile}` | Concrete stored families and adaptive maps with `alloc`. Profile traits, enabled markers, and family aliases live in `profile`. |
+| `frost::bimap` | `BimapEngine`, borrowed views, and typed conflicts and planning errors |
+| `frost::{domain,region}` | Value domains, cuts, Allen relations, and region algebra with `domain`. `interval` adds the interval-backed regions. |
+| `frost::integer` | Concrete encoded families and rank policies with `int-set` |
+| `frost::interval` | Disjoint sets and maps, overlapping trees, and interval-backed regions with `interval` |
+| `frost::concurrent` | Live concurrent traits with `std`. `arc-swap-1` adds `SnapshotStore` and `SnapshotGuard`. |
+| `frost::{adapters,backend}` | Enabled wrappers and versioned dependency re-exports. `adapters::rayon` exposes stored parallel iterator types with `rayon-1`. |
+
+
 ## Explicit adaptive profiles
 
 Adaptive profiles are separate public types with closed representations. Cargo
@@ -522,9 +539,9 @@ representation or selects a different hasher. Backends are reexported from
 | `arrayvec-0_7` | fixed-capacity inline vectors | `core`; compact conversion needs `alloc` |
 | `imbl-7` | persistent vector, hash map/set, ordered map/set | `std` |
 | `roaring-0_12` | compressed `u32` and `u64` integer sets | `std` |
-| `int-set` | typed frozen integer profile with fixed Sorted/Dense/Roaring/Chunked candidates | `alloc` |
-| `domain` | Value domains, codecs, cuts, and core region algebra at `frost::domain` and `frost::region` | `core` (zero `alloc`). Allocating features add heap-backed domains and regions. |
-| `interval` | Disjoint interval sets and maps, `Intervals`, cyclic sets, products, and scoped universes. Combine with `int-set` for the integer bridge. | Internal `no_std + alloc`. `std` adds the `SystemTime` and `Instant` domains. |
+| `int-set` | Typed frozen integer sets, ranked maps, bags, multimaps, and bimap sides. Sorted, dense, Roaring, and chunked storage are set candidates. | `no_std + alloc` internally |
+| `domain` | Value domains, codecs, cuts, Allen relations, and core region algebra at `frost::domain` and `frost::region` | `core` (zero `alloc`). Allocating features add heap-backed regions. |
+| `interval` | Disjoint interval sets and maps, overlapping trees, `Intervals`, cyclic sets, products, and scoped universes. Combine with `int-set` for the integer bridge. | `no_std + alloc` internally. `std` adds `SystemTime` and `Instant` domains. |
 | `jiff-0_2` | jiff date, time, timestamp and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`, never enables `jiff/alloc`); targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
 | `time-0_3` | time-crate date, time and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`) |
 | `fixedbitset-0_5` | dense bitsets | `alloc` |
@@ -534,9 +551,9 @@ representation or selects a different hasher. Backends are reexported from
 | `dashmap-6` | sharded concurrent maps/sets | `std` |
 | `scc-3` | concurrent hash maps/sets | `std` |
 | `crossbeam-skiplist-0_1` | concurrent ordered skip maps/sets | `std` |
-| `arc-swap-1` | atomic publication of whole frozen snapshots | `std` |
+| `arc-swap-1` | Atomic publication of whole snapshots with pointer-identity conditional replacement and retrying updates | `std` |
 | `serde-1` | logical serialization/deserialization and strict decoding helpers | `alloc` |
-| `rayon-1` | parallel traversal, construction and extension | `std` |
+| `rayon-1` | Parallel traversal, construction, and extension. Stored iterator types at `frost::adapters::rayon`. | `std` |
 | `arbitrary-1` | generation for family and adaptive types | `std` |
 | `borsh-1` | canonical family serialization and strict family decoding | `alloc` |
 | `schemars-1` | schemas for the logical Serde shape | `alloc` |
@@ -765,11 +782,13 @@ assert_eq!(right.intersection(&left).next().map(|k| k.origin), Some("right"));
 
 ## Snapshot reads and optimistic updates
 
-With `arc-swap-1`, load one version for a consistent structural view. Use a
-short-lived guard or `peek` for scoped reads; use `load` or `guard.into_owned()`
-to retain an owned Arc. Conditional publication compares allocation identity.
-`update` retries after conflict and returns the displaced predecessor; its
-callback may run more than once.
+With `arc-swap-1`, load one version for a consistent structural view. Use
+a guard or `peek` for scoped reads and `load` or `guard.into_owned()` for
+retention. Guards and owned Arcs can outlive the store. `publish_if_current`
+compares allocation identity and returns `Err((input, observed))` on a
+mismatch. The candidate never becomes visible and may contain move-only
+values. `update` retries after conflict and returns the displaced version.
+Its callback may run more than once.
 
 ```rust
 # #[cfg(feature = "arc-swap-1")]
@@ -793,9 +812,28 @@ panics, progress, and old-version retention.
 
 ## Examples and verification
 
-The `crates/frost-collections/examples/` programs contain assertions and tests that execute their actual
-scenarios. Cargo declares their feature requirements. This README is included
-in rustdoc, so its Rust blocks are doctested.
+The [examples](examples/) are runnable programs and Cargo test targets.
+To run one, use `cargo run -p frost-collections --example NAME --features FEATURES`
+from the repository root with the features listed below. Omit `--features`
+for `core`. This README is included in rustdoc, so its Rust blocks are
+doctested.
+
+| Example | Features | Scenario |
+| --- | --- | --- |
+| [core](examples/core.rs) | None | Read capabilities and exact-backend freeze |
+| [mutable](examples/mutable.rs) | `alloc` | Mutable and frozen family transitions |
+| [adaptive](examples/adaptive.rs) | `std` | Explicit adaptive map policies |
+| [sequences](examples/sequences.rs) | `smallvec-1,arrayvec-0_7` | Inline and heap-backed sequences |
+| [static_maps](examples/static_maps.rs) | `phf-0_14,fst-0_4` | Perfect-hash and byte-string collections |
+| [advanced](examples/advanced.rs) | `imbl-7,roaring-0_12,fixedbitset-0_5,slotmap-1` | Persistent, bitmap, and generational backends |
+| [concurrent](examples/concurrent.rs) | `dashmap-6` | Live guarded access |
+| [snapshots](examples/snapshots.rs) | `arc-swap-1` | Whole-value snapshot publication |
+| [frameworks](examples/frameworks.rs) | `serde-1,rayon-1,arbitrary-1,borsh-1,schemars-1` | Framework integrations |
+| [set_operations](examples/set_operations.rs) | `alloc` | Frozen set algebra |
+| [integer_sets](examples/integer_sets.rs) | `int-set` | Typed integer set operations |
+| [interval](examples/interval.rs) | `interval` | Disjoint interval construction and algebra |
+| [profiles](examples/profiles.rs) | `std,int-set,interval,arc-swap-1` | Profile aliases, ranked families, overlapping tree queries, and snapshot publication |
+
 The root Makefile requires GNU Make 3.81+ and Bash 3.2+. Targets that discover
 Cargo features, examples, or package paths also require `jq` 1.6+.
 
@@ -804,6 +842,7 @@ rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
 make
 make check
 make verify
+make bench-footprint
 ```
 
 `make check` runs formatting, Clippy, rustdoc, tests and examples, plus the API
