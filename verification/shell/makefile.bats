@@ -1207,7 +1207,7 @@ RUST
   [[ "$(<"$FROST_TEST_LOG")" == *'<test> <-p> <frost-domain> <--locked> <--no-default-features> <--features> <alloc> <--release> <--test> <domains_and_intervals> <core_duration_and_epoch_nanos_affine_duration_max_boundary>'* ]]
 }
 
-@test "doctest-codes runs compile-fail-check plus workspace and both downstream nightly doctests" {
+@test "doctest-codes runs compile-fail-check plus workspace and downstream nightly doctests" {
   cat >"$frost_fixture/scripts/check-compile-fail.sh" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1216,12 +1216,14 @@ STUB
   chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
   run_make doctest-codes
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 5 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 7 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <check-compile-fail>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/int-key-downstream/Cargo.toml> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <alloc> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
 }
 
 @test "FROST_KACHE auto-detects kache, degrades when absent, and honors overrides and opt-out" {

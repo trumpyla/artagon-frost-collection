@@ -34,6 +34,7 @@ unique_decoys=0
 positive_runs=0
 unexpected_cfgs_gates=0
 source_inventory_checks=0
+dep_graph_checks=0
 
 validate_probe_name() {
   local probe=$1
@@ -623,6 +624,10 @@ int_manifest="$root/crates/frost-collections/verification/int-key-downstream/Car
 int_src_dir="$root/crates/frost-collections/verification/int-key-downstream/src"
 int_source="$int_src_dir/lib.rs"
 int_target="frost_int_downstream"
+profile_manifest="$root/crates/frost-collections/verification/profile-downstream/Cargo.toml"
+profile_src_dir="$root/crates/frost-collections/verification/profile-downstream/src"
+profile_source="$profile_src_dir/lib.rs"
+profile_target="frost_profile_downstream"
 
 sched_target=()
 sched_profile=()
@@ -634,6 +639,7 @@ sched_forbid=()
 
 domain_expected_probes=''
 int_expected_probes=''
+profile_expected_probes=''
 
 schedule_probe() {
   local target_name=$1 profile=$2 probe=$3 code=$4 needle=$5 mode=$6 forbid=${7:-}
@@ -658,11 +664,69 @@ schedule_probe() {
         int_expected_probes+="${int_expected_probes:+$'\n'}${probe}"
       fi
       ;;
+    "$profile_target")
+      if [[ $'\n'"$profile_expected_probes"$'\n' != *$'\n'"$probe"$'\n'* ]]; then
+        profile_expected_probes+="${profile_expected_probes:+$'\n'}${probe}"
+      fi
+      ;;
     *)
       printf 'error: unknown scheduled target %s\n' "$target_name" >&2
       return 2
       ;;
   esac
+}
+
+verify_isolated_dep_graph() {
+  local manifest=$1 target_name=$2 feature=$3 required_pkg=$4 forbidden_pkgs=$5
+  local tree_file="$temporary/dep_graph_${target_name}_${feature}.txt"
+  local err_file="$temporary/dep_graph_${target_name}_${feature}.stderr"
+  local status=0 line='' pkg='' req_seen=0 forbidden=''
+
+  if CARGO_TERM_COLOR=never "$CARGO_BIN" tree --color never \
+    --manifest-path "$manifest" --no-default-features --features "$feature" \
+    -e normal,no-proc-macro --prefix none -f '{p}' --locked \
+    >"$tree_file" 2>"$err_file"; then
+    status=0
+  else
+    status=$?
+  fi
+
+  if ((status != 0)); then
+    printf 'error: cargo tree failed for %s (%s)\n' "$target_name" "$feature" >&2
+    if [[ -s $err_file ]]; then
+      cat -- "$err_file" >&2
+    fi
+    return "$status"
+  fi
+
+  if [[ ! -s $tree_file ]]; then
+    printf 'error: cargo tree returned no packages for %s (%s)\n' "$target_name" "$feature" >&2
+    return 1
+  fi
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    [[ -z $line ]] && continue
+    pkg=${line%% *}
+    if [[ $pkg == "$required_pkg" ]]; then
+      req_seen=1
+    fi
+    for forbidden in $forbidden_pkgs; do
+      if [[ $pkg == "$forbidden" ]]; then
+        printf 'error: isolated %s (%s) unexpectedly depends on forbidden package %s\n' \
+          "$target_name" "$feature" "$forbidden" >&2
+        return 1
+      fi
+    done
+  done <"$tree_file"
+
+  if ((req_seen == 0)); then
+    printf 'error: isolated %s (%s) missing required package %s in dependency graph\n' \
+      "$target_name" "$feature" "$required_pkg" >&2
+    return 1
+  fi
+
+  dep_graph_checks=$((dep_graph_checks + 1))
 }
 
 verify_unexpected_cfgs_gate() {
@@ -742,6 +806,7 @@ emit_profile_dep_info() {
     default) ;;
     no-default) cmd+=(--no-default-features) ;;
     all) cmd+=(--all-features) ;;
+    alloc | int-set | interval) cmd+=(--no-default-features --features "$profile") ;;
     *)
       printf 'error: unknown feature profile %s\n' "$profile" >&2
       return 2
@@ -789,6 +854,14 @@ run_positive_sibling() {
     all)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
         --manifest-path "$manifest" --lib --all-features --locked >"$log_file" 2>&1; then
+        status=0
+      else
+        status=$?
+      fi
+      ;;
+    alloc | int-set | interval)
+      if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
+        --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked >"$log_file" 2>&1; then
         status=0
       else
         status=$?
@@ -849,6 +922,15 @@ run_negative_probe() {
         status=$?
       fi
       ;;
+    alloc | int-set | interval)
+      if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
+        --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked --message-format=json \
+        -- --cfg "$cfg_arg" >"$out_file" 2>"$err_file"; then
+        status=0
+      else
+        status=$?
+      fi
+      ;;
     *)
       printf 'error: unknown feature profile %s\n' "$profile" >&2
       return 2
@@ -880,6 +962,11 @@ run_negative_probe() {
     all)
       FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --profile test --lib --all-features --locked --message-format=json \
+        -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
+      ;;
+    alloc | int-set | interval)
+      FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
+        --manifest-path "$manifest" --profile test --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
       ;;
   esac
@@ -996,6 +1083,40 @@ schedule_probe "$int_target" default e0277_big_rational_int_key E0277 "IntKey" a
 schedule_probe "$int_target" default e0277_big_rational_interval_key E0277 "IntervalKey" accept
 schedule_probe "$int_target" default e0277_tick_u128_int_key E0277 "IntWord" accept
 
+schedule_probe "$profile_target" all e0277_mutable_set_encoded E0277 "fallible freeze plan" accept
+schedule_probe "$profile_target" all e0277_mutable_map_encoded E0277 "fallible freeze plan" accept
+schedule_probe "$profile_target" all e0277_mutable_bag_encoded E0277 "fallible freeze plan" accept
+schedule_probe "$profile_target" all e0277_mutable_multimap_encoded E0277 "fallible freeze plan" accept
+schedule_probe "$profile_target" all e0277_mutable_set_multimap_encoded E0277 "fallible freeze plan" accept
+schedule_probe "$profile_target" all e0119_forge_hashed_set_profile E0119 "SetProfile<LocalKey>" accept
+schedule_probe "$profile_target" all e0119_forge_stored_set_profile E0119 "SetProfile<LocalKey>" accept
+schedule_probe "$profile_target" all e0277_forge_encoded_set_profile E0277 "sealed::SetProfile" accept
+schedule_probe "$profile_target" all e0277_forge_encoded_mutable_set_profile E0277 "sealed::MutableSetProfile" accept
+schedule_probe "$profile_target" all e0277_forge_local_marker_set_profile E0277 "sealed::SetProfile" accept
+schedule_probe "$profile_target" all e0277_forge_intervals_set_profile E0277 "sealed::SetProfile" accept
+schedule_probe "$profile_target" all e0433_root_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_profile_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_profile_sealed E0433 "sealed" accept
+schedule_probe "$profile_target" all e0433_family_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_family_sealed E0433 "sealed" accept
+schedule_probe "$profile_target" all e0433_bimap_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_bimap_sealed E0433 "sealed" accept
+schedule_probe "$profile_target" all e0433_concurrent_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_concurrent_sealed E0433 "sealed" accept
+schedule_probe "$profile_target" all e0433_integer_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0433_interval_private E0433 "__private" accept
+schedule_probe "$profile_target" all e0603_bimap_side_build E0603 "BimapSideBuild" accept
+schedule_probe "$profile_target" all e0603_borrowed_bimap_side E0603 "BorrowedBimapSide" accept
+schedule_probe "$profile_target" all e0277_hashed_frozen_list E0277 "Inline" accept
+schedule_probe "$profile_target" all e0277_intervals_bag E0277 "interval profiles do not provide bags" accept
+schedule_probe "$profile_target" all e0277_intervals_multimap E0277 "FrozenIntervalTree" accept
+schedule_probe "$profile_target" all e0277_intervals_bimap E0277 "interval profiles do not provide bimap sides" accept
+schedule_probe "$profile_target" all e0117_orphan_foreign_profile E0117 "only traits defined in the current crate" accept
+schedule_probe "$profile_target" all e0210_orphan_uncovered_param E0210 "must be covered by another type" accept
+schedule_probe "$profile_target" alloc e0432_hashed_alloc_only E0432 "Hashed" accept
+schedule_probe "$profile_target" int-set e0432_stored_alias_without_alloc E0432 "FrozenSet" accept
+schedule_probe "$profile_target" interval e0432_stored_alias_without_alloc E0432 "FrozenSet" accept
+
 # Fail-closed wrong-span decoy: MUST match ACTUAL and MUST be rejected at TARGET.
 schedule_probe "$domain_target" no-default decoy_wrong_span_e0277 E0277 "ExtensionalDomain" reject
 
@@ -1003,6 +1124,13 @@ schedule_probe "$domain_target" no-default decoy_wrong_span_e0277 E0277 "Extensi
 #    `unexpected_cfgs` for each downstream crate's exact target name.
 verify_unexpected_cfgs_gate "$domain_manifest" "$domain_target" no-default
 verify_unexpected_cfgs_gate "$int_manifest" "$int_target" default
+verify_unexpected_cfgs_gate "$profile_manifest" "$profile_target" all
+
+# 1b. Isolated downstream dependency-graph checks: `int-set`-only and
+#     `interval`-only consumers without facade `alloc` MUST omit `frost-stored`
+#     and `frost-buf`.
+verify_isolated_dep_graph "$profile_manifest" "$profile_target" int-set "frost-integer" "frost-stored frost-buf"
+verify_isolated_dep_graph "$profile_manifest" "$profile_target" interval "frost-interval" "frost-stored frost-buf"
 
 # 2. Emit fresh compiler `dep-info` files across scheduled feature profiles
 #    (lib + test) and verify every `*.rs` file under each downstream `src/` is
@@ -1014,6 +1142,14 @@ domain_dep_all_lib="$temporary/domain_all_lib.d"
 domain_dep_all_test="$temporary/domain_all_test.d"
 int_dep_def_lib="$temporary/int_def_lib.d"
 int_dep_def_test="$temporary/int_def_test.d"
+profile_dep_alloc_lib="$temporary/profile_alloc_lib.d"
+profile_dep_alloc_test="$temporary/profile_alloc_test.d"
+profile_dep_int_lib="$temporary/profile_int_lib.d"
+profile_dep_int_test="$temporary/profile_int_test.d"
+profile_dep_interval_lib="$temporary/profile_interval_lib.d"
+profile_dep_interval_test="$temporary/profile_interval_test.d"
+profile_dep_all_lib="$temporary/profile_all_lib.d"
+profile_dep_all_test="$temporary/profile_all_test.d"
 
 emit_profile_dep_info "$domain_manifest" "$domain_target" no-default lib "$domain_expected_probes" "$domain_dep_nodef_lib"
 emit_profile_dep_info "$domain_manifest" "$domain_target" no-default test "$domain_expected_probes" "$domain_dep_nodef_test"
@@ -1028,6 +1164,21 @@ emit_profile_dep_info "$int_manifest" "$int_target" default test "$int_expected_
 check_source_inventory "$int_src_dir" "$int_dep_def_lib" "$int_dep_def_test"
 source_inventory_checks=$((source_inventory_checks + 1))
 
+emit_profile_dep_info "$profile_manifest" "$profile_target" alloc lib "$profile_expected_probes" "$profile_dep_alloc_lib"
+emit_profile_dep_info "$profile_manifest" "$profile_target" alloc test "$profile_expected_probes" "$profile_dep_alloc_test"
+emit_profile_dep_info "$profile_manifest" "$profile_target" int-set lib "$profile_expected_probes" "$profile_dep_int_lib"
+emit_profile_dep_info "$profile_manifest" "$profile_target" int-set test "$profile_expected_probes" "$profile_dep_int_test"
+emit_profile_dep_info "$profile_manifest" "$profile_target" interval lib "$profile_expected_probes" "$profile_dep_interval_lib"
+emit_profile_dep_info "$profile_manifest" "$profile_target" interval test "$profile_expected_probes" "$profile_dep_interval_test"
+emit_profile_dep_info "$profile_manifest" "$profile_target" all lib "$profile_expected_probes" "$profile_dep_all_lib"
+emit_profile_dep_info "$profile_manifest" "$profile_target" all test "$profile_expected_probes" "$profile_dep_all_test"
+check_source_inventory "$profile_src_dir" \
+  "$profile_dep_alloc_lib" "$profile_dep_alloc_test" \
+  "$profile_dep_int_lib" "$profile_dep_int_test" \
+  "$profile_dep_interval_lib" "$profile_dep_interval_test" \
+  "$profile_dep_all_lib" "$profile_dep_all_test"
+source_inventory_checks=$((source_inventory_checks + 1))
+
 # 3. Execute positive sibling unit test suites under exact per-target allowlists
 #    so `rustc` enforces `forbid(unexpected_cfgs)` across all `cfg`-active code
 #    (including `#[path]`, `include!`, macro expansions, and test-mode items)
@@ -1036,6 +1187,10 @@ source_inventory_checks=$((source_inventory_checks + 1))
 run_positive_sibling "$domain_manifest" "$domain_target" no-default "$domain_expected_probes"
 run_positive_sibling "$domain_manifest" "$domain_target" all "$domain_expected_probes"
 run_positive_sibling "$int_manifest" "$int_target" default "$int_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" alloc "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" int-set "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" interval "$profile_expected_probes"
+run_positive_sibling "$profile_manifest" "$profile_target" all "$profile_expected_probes"
 
 # 4. Execute all scheduled negative compile-fail probes and wrong-span decoys
 #    under the exact per-target allowlist, unconditional `unexpected_cfgs` veto,
@@ -1053,6 +1208,11 @@ for ((idx = 0; idx < ${#sched_probe[@]}; idx++)); do
       run_source=$int_source
       run_expected=$int_expected_probes
       ;;
+    "$profile_target")
+      run_manifest=$profile_manifest
+      run_source=$profile_source
+      run_expected=$profile_expected_probes
+      ;;
     *)
       printf 'error: unknown scheduled target %s\n' "${sched_target[idx]}" >&2
       exit 2
@@ -1068,5 +1228,5 @@ for ((idx = 0; idx < ${#sched_probe[@]}; idx++)); do
   fi
 done
 
-printf 'Verified %s structured compile-fail probe runs across %s probes (%s positive sibling test runs + %s fail-closed wrong-span decoy rejected + %s unexpected_cfgs anti-vacuity gates + %s dep-info source-inventory checks).\n' \
-  "$checked" "$unique_probes" "$positive_runs" "$unique_decoys" "$unexpected_cfgs_gates" "$source_inventory_checks"
+printf 'Verified %s structured compile-fail probe runs across %s probes (%s positive sibling test runs + %s fail-closed wrong-span decoy rejected + %s unexpected_cfgs anti-vacuity gates + %s dep-info source-inventory checks + %s isolated dep-graph checks).\n' \
+  "$checked" "$unique_probes" "$positive_runs" "$unique_decoys" "$unexpected_cfgs_gates" "$source_inventory_checks" "$dep_graph_checks"
