@@ -70,7 +70,7 @@
       "id": "T-PLAN_MUTANTS-001",
       "file": "tests/plan_mutants.rs",
       "selector": "test:length_mismatch_display_distinguishes_expected_and_actual",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "integration"
@@ -93,7 +93,7 @@
       "id": "T-PLAN_MUTANTS-002",
       "file": "tests/plan_mutants.rs",
       "selector": "test:rejected_debug_shows_error_and_marks_input_omitted",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "integration"
@@ -116,7 +116,7 @@
       "id": "T-PLAN_MUTANTS-003",
       "file": "tests/plan_mutants.rs",
       "selector": "test:rejected_display_forwards_the_inner_message",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "integration"
@@ -139,7 +139,7 @@
       "id": "T-PLAN_MUTANTS-004",
       "file": "tests/plan_mutants.rs",
       "selector": "test:rejected_source_borrows_the_inner_error",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "integration"
@@ -1506,7 +1506,7 @@
       "id": "T-FORMAL_MODELS-059",
       "file": "tests/formal_models/bags.rs",
       "selector": "test:bags::bag_construction_omits_zeros_and_rejects_both_width_overflows",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "bag-algebra",
         "integration"
@@ -1529,7 +1529,7 @@
       "id": "T-FORMAL_MODELS-060",
       "file": "tests/formal_models/bimaps.rs",
       "selector": "test:bimaps::core_bimap_inverse_equality_and_owned_union_refine_relations",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "bimap-algebra",
         "integration"
@@ -1552,7 +1552,7 @@
       "id": "T-FORMAL_MODELS-061",
       "file": "tests/formal_models/bimaps.rs",
       "selector": "test:bimaps::core_bimap_conflicts_report_first_witnesses_and_left_precedence",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "bimap-algebra",
         "ownership",
@@ -1576,7 +1576,7 @@
       "id": "T-FORMAL_MODELS-062",
       "file": "tests/formal_models/frozen.rs",
       "selector": "test:frozen::exact_length_rejection_preserves_non_clone_input_and_defers_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "ownership",
@@ -1600,7 +1600,7 @@
       "id": "T-FORMAL_MODELS-063",
       "file": "tests/formal_models/interval_trees.rs",
       "selector": "test:interval_trees::labeled_tree_queries_and_depth_agree_with_point_models",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "interval",
         "integration"
@@ -1624,7 +1624,7 @@
       "id": "T-FORMAL_MODELS-064",
       "file": "tests/formal_models/interval_trees.rs",
       "selector": "test:interval_trees::tree_identity_survives_empty_freeze_thaw_and_exhaustion",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "interval",
         "freeze-thaw",
@@ -1649,7 +1649,7 @@
       "id": "T-FORMAL_MODELS-065",
       "file": "tests/formal_models/intervals.rs",
       "selector": "test:intervals::disjoint_cuts_are_maximal_and_preserve_boolean_denotation",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "interval",
         "set-algebra",
@@ -1674,7 +1674,7 @@
       "id": "T-FORMAL_MODELS-066",
       "file": "tests/formal_models/intervals.rs",
       "selector": "test:intervals::allen_partition_and_converse_match_discrete_and_dense_witnesses",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "interval",
         "allen",
@@ -1698,7 +1698,7 @@
       "id": "T-FORMAL_MODELS-067",
       "file": "tests/formal_models/maps.rs",
       "selector": "test:maps::ordered_bindings_preserve_last_values_and_map_algebra",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "ordered",
         "map-algebra",
@@ -1723,7 +1723,7 @@
       "id": "T-FORMAL_MODELS-068",
       "file": "tests/formal_models/relations.rs",
       "selector": "test:relations::canonical_fibers_match_boolean_composition",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "multimap-algebra",
         "integration"
@@ -1746,7 +1746,7 @@
       "id": "T-FORMAL_MODELS-069",
       "file": "tests/formal_models/sequences.rs",
       "selector": "test:sequences::freeze_preserves_indices_order_and_duplicates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "freeze-thaw",
         "snapshot",
@@ -1771,7 +1771,7 @@
       "id": "T-FORMAL_MODELS-070",
       "file": "tests/formal_models/stateful.rs",
       "selector": "test:stateful::freeze_thaw_law_rejects_losing_a_key",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "set-algebra",
         "freeze-thaw",

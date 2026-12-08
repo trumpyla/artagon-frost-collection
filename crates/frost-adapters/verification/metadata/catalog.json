@@ -936,106 +936,122 @@
       "id": "T-LIB-023",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::dense_padding_does_not_create_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::dense padding does not create members",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Kani symbolic scalar bit oracle across all 49 concrete length pairs (0..=6) and two full symbolic machine words",
+      "scenario": "Verify FixedBitSetAdapter set algebra and cardinality lengths ignore unconstrained high padding bits symbolically under Kani",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-ADAPTER_CONTRACTS-001",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:adapter_and_adapter_ref_have_zero_size_overhead_and_copy_ref",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "adapters",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: adapter and adapter ref have zero size overhead and copy ref",
-      "seed": "unreviewed",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Exact size_of and align_of parity with inner type/reference plus Copy semantics on AdapterRef",
+      "scenario": "Verify Adapter<T> and AdapterRef<'_, T> have zero layout overhead and Copy borrowed views for non-Copy and unsized targets",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADAPTER_CONTRACTS-002",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:arrayvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "adapters",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arrayvec adapter unlocks contiguous slice deref and snapshot",
-      "seed": "unreviewed",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "SnapshotValue bound, preserved capacity, and exact contiguous slice Deref equality",
+      "scenario": "Verify frozen ArrayVecAdapter implements SnapshotValue, preserves capacity, and derefs to its contiguous slice",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"arrayvec-0_7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADAPTER_CONTRACTS-003",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:smallvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "adapters",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: smallvec adapter unlocks contiguous slice deref and snapshot",
-      "seed": "unreviewed",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "SnapshotValue bound and exact contiguous slice Deref/AsRef equality after freeze_with(Shrink)",
+      "scenario": "Verify frozen SmallVecAdapter implements SnapshotValue and derefs/as_refs to its contiguous slice",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"smallvec-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-058",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:tests::dense_padding_helper_executes_against_production_code",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::dense padding helper executes against production code",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar bit oracle over boundary words and all 64x64 six-bit masks with dirty high padding bits",
+      "scenario": "Execute FixedBitSetAdapter dense padding Kani helper against production code across boundary words and exhaustive 6-bit masks",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     }
   ],
   "isolated": [
