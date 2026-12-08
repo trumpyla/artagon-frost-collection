@@ -201,7 +201,8 @@ pub use interval_set::IntervalSet;
 pub use map::{DisjointError, FrozenIntervalMap, Overlap, RawIntervalMap};
 pub use profile::Intervals;
 pub use region::{
-    BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, DownSet, FiniteSet, LatticeInterval,
-    ProductRegion, Region, UpSet,
+    BooleanRegion, Convex, CyclicInterval, CyclicIntervalExt, CyclicSet, DownSet, FiniteSet,
+    LatticeInterval, ProductFiber, ProductRegion, ProductSet, Region, ScopedIntervalExt, Universe,
+    UpSet,
 };
 pub use set::FrozenIntervalSet;
