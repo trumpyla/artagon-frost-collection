@@ -49,10 +49,22 @@ Phase `E6` (`T62`) adds keyless `FrozenStaticFunc<K, V>` isolated via
 | `borsh-1` | Forwards `frost-core/borsh-1` |
 | `schemars-1` | Forwards `frost-core/schemars-1` |
 
+## Verification and benchmarks
+
+- `tests/mphf_conformance.rs` (`T-MPHF_CONFORMANCE-001`..`011`): bijection,
+  zero false positives, `<= 4.5` (`n = 1,000`) and `<= 3.8` (`n = 100,000`)
+  bits/key index bounds, `!Clone` duplicate/retry zero-drop recovery,
+  zero-copy `keys_set()`/`map_values()`, and cross-crate bimap conformance.
+- `benches/exotic_mphf.rs` (`B-EXOTIC_MPHF-001`, `172` cases in
+  `verification/metadata/bench-inventory.json`).
+- Verification catalog: [verification/metadata/catalog.json](verification/metadata/catalog.json).
+
 ## Repository documents
 
 - [ADR-0020](../../docs/design/adr/0020-exotic-frozen-structures-activation.md):
   Phase `E5` exotic activation and dependency rules
+- [exotic.md](../../docs/design/algebra/exotic.md): `[MPHF-EXACT]` formal law
+  and Phase `E6` `FrozenStaticFunc` boundary
 - [CRATES.md](../../CRATES.md): Workspace crate layout and safety boundaries
 - [decisions.md](../../docs/design/decisions.md): Recorded architecture
   decisions

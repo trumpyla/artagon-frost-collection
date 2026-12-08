@@ -19,6 +19,9 @@ Changes to this package. Repository-wide entries live in the
     `keys_set()`, non-`Clone` `Rejected` zero-drop recovery, and `E0277`
     compile-fail firewalls on `Mutable*Profile`).
   - Added conformance suite (`tests/mphf_conformance.rs`), `exotic_mphf`
-    benchmark (`benches/exotic_mphf.rs`), curated `C-MPHF-EXACT` catalog
-    (`verification/metadata/catalog.json`), and verified `bench-inventory.json`.
+    benchmark (`benches/exotic_mphf.rs`, `172` cases), curated `C-MPHF-EXACT`
+    catalog (`verification/metadata/catalog.json`), and verified
+    `bench-inventory.json`. Formal law `[MPHF-EXACT]` is specified in
+    [exotic.md](../../docs/design/algebra/exotic.md) and checked by
+    `T-FORMAL_MODELS-073`.
 - Activated Tier 2 package `frost-mphf` under `ADR-0020` (`T51`, Phase `E5`).

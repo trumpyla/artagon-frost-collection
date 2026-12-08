@@ -18,8 +18,8 @@ This revision targets **Rust 1.99.1, edition 2024**. The compiler is pinned in
 [rust-toolchain.toml](../../rust-toolchain.toml), declared in [Cargo.toml](../../Cargo.toml),
 and used by required CI jobs. The facade `frost-collections`, Tier 0
 `frost-domain`, Tier 1 `frost-core`, `frost-adapters`, and the `alloc`-tier
-packages (`frost-buf`, `frost-stored`, `frost-integer`, `frost-interval`)
-remain `#![no_std]`. The `alloc` feature enables allocating families. The
+packages (`frost-buf`, `frost-stored`, `frost-integer`, `frost-interval`,
+`frost-trie`, `frost-mphf`) remain `#![no_std]`. The `alloc` feature enables allocating families. The
 default `std` feature adds standard hash families and enables the `std`-only
 `frost-concurrent` package. Optional integrations that require the standard
 library enable `std` explicitly; enabling `std` alone does not activate them.
@@ -68,13 +68,13 @@ crate guides; this document does not repeat their contracts.
 | `E1` | Tier 0 leaves `frost-domain` and `frost-buf`, the split of the core into `frost-core`, `frost-stored`, and `frost-adapters`, and unified `WordCodec`/`IntKey` codecs | Implemented |
 | `E2` | Option A profile markers, the stored bag, multimap, and bimap families in `frost-stored`, and disjoint interval sets, maps, and regions in `frost-interval` | Implemented |
 | `E3` | Ranked encoded integer families in `frost-integer`, overlapping interval trees, and the Allen relation algebra in `frost-interval` | Implemented. The `IntRankedPolicy::auto()` crossover constants are provisional until the `T33` dual-host calibration runs |
-| `E4` | Decoupled `frost-concurrent` snapshots, explicit facade re-exports and prelude, and consolidated tests, benchmarks, and finite models | Implemented (tasks `T41`–`T44`). The `T45` single-revision release verification has not run; [verification](../verification.md#open-and-provisional-verification-status) lists the open lanes |
-| `E5` | Prefix tries, runtime minimal perfect hashing, succinct integer sets, and longest-prefix match | Planned. No package, feature, or type exists |
-| `E6` | Approximate-membership filters and a keyless static function | Planned. No package, feature, or type exists |
+| `E4` | Decoupled `frost-concurrent` snapshots, explicit facade re-exports and prelude, and consolidated tests, benchmarks, and finite models | Implemented (`T41`–`T45`); local `G0`–`G7` gates recorded in [`E4/d5b1d3d.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E4/d5b1d3d.json), with CI-only and open lanes listed in [verification](../verification.md#open-and-provisional-verification-status) |
+| `E5` | Prefix tries (`frost-trie`, `frost::prefix`), runtime minimal perfect hashing (`frost-mphf`, `frost::mphf`), succinct `EliasFano` and `FrozenRankSelectBitSet` (`frost-integer/succinct`, `frost::succinct`), and canonical `BitPrefix`/LPM tables (`frost-interval/lpm`, `frost::lpm`, optional `ipnet-2`/`cidr-0_3`), plus `frost-core::read::{PrefixCount, PrefixLookup, PrefixMapLookup, RankSelect}` and `6x6` composable bimaps | Implemented under [ADR-0020](adr/0020-exotic-frozen-structures-activation.md). `LpmPolicy::fast_ipv4()` stride-table acceleration stays deferred `[spike-required]`; see [exotic structures](algebra/exotic.md) |
+| `E6` | Approximate-membership filters (`crates/frost-filter`, `Prefiltered`) and keyless `FrozenStaticFunc` (`frost-mphf`) | Planned. No `crates/frost-filter` package, filter type, or `FrozenStaticFunc` exists |
 
-The workspace therefore has exactly the ten packages that
-[CRATES.md](../../CRATES.md) lists. A later phase adds a package only with its
-own design record.
+The workspace therefore has `11+1` active packages (`11` library packages plus
+dev-only `frost-test-support`), as [CRATES.md](../../CRATES.md) lists. Phase
+`E6` adds `crates/frost-filter` only after its activation decision is recorded.
 
 The subsequent performance review (archived in git history) keeps these public
 boundaries. It adds shape-aware ordered kernels and simpler dense word loops,
@@ -423,10 +423,13 @@ behavior retains the logical key's restrictions through `PhantomData<K>`.
 `frost-core` defines `SnapshotValue` and its seal. Each Tier 2 package
 implements it for its own frozen types, so `frost-core` is the only workspace
 package that `frost-concurrent` depends on; its other normal dependencies are
-the optional native concurrency crates. Since Phases `E2` and `E3` the
-admitted types also include the frozen bag, multimap, and bimap families, the
-frozen interval sets, interval maps, regions, and overlapping interval trees,
-and the encoded ranked integer families. `RawIntervalMap`, the mutable
+the optional native concurrency crates. Since Phases `E2`, `E3`, and `E5` the admitted types also include the frozen
+bag, multimap, and bimap families (`6 x 6` composable sides), the frozen
+interval sets, interval maps, regions, and overlapping interval trees, the
+encoded ranked integer families, and the Phase `E5` exotic frozen families
+(`FrozenPrefixSet`/`Map`, `PrefixBimapSide`, `FrozenEliasFanoSet`/`Map`,
+`EliasFanoBimapSide`, `FrozenRankSelectBitSet`, `FrozenMphfSet`/`Map`,
+`MphfBimapSide`, `FrozenLpmSet`/`Map`). `RawIntervalMap`, the mutable
 families, and the live concurrent collections stay rejected, and a downstream
 crate cannot implement the sealed marker. Phase `E4` checks both directions
 through the facade: admission tests against the real `SnapshotStore`, and

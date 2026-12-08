@@ -11,12 +11,13 @@ updated: 2026-12-08
 
 Status: research integration and roadmap, written as a proposal on 2026-11-09
 against source revision `82becb9`. This document implements nothing. Since
-then, Phases `E2` and `E3` of the `Layout F1a` plan implemented part of the
-roadmap, and Phase `E4` finalized the facade and consolidated the verification
-of those families without adding one. The section
-[Implementation status after Phase E4](#implementation-status-after-phase-e4)
-says which part. Phases `E5` and `E6` are planned, and no package for them
-exists. The remaining text is kept as written, and its statements that a
+then, Phases `E2`, `E3`, and `E5` of the `Layout F1a` plan implemented part of
+the roadmap, and Phase `E4` finalized the facade and consolidated the
+verification of the `E0`–`E3` families without adding one. The section
+[Implementation status after Phase E5](#implementation-status-after-phase-e5)
+says which part. Phase `E6` (probabilistic filters in `crates/frost-filter`,
+`Prefiltered`, and keyless `FrozenStaticFunc`) remains planned and
+unimplemented. The remaining text is kept as written, and its statements that a
 family is unimplemented describe the 2026-11-09 baseline.
 
 This synthesizes the supplied Frost1 and Frost2 research reports (archived in
@@ -54,36 +55,37 @@ for map restriction. `absolute_difference` is now the implemented bag method
 name; `difference_by_key` is still a recommendation. Neither spelling renames
 an existing public method.
 
-## Implementation status after Phase E4
+## Implementation status after Phase E5
 
-Tasks `T21`–`T24` (Phase `E2`) and `T31`–`T34` (Phase `E3`) are source-backed.
-Phase `E4` (tasks `T41`–`T44`) added no roadmap item; its `T45` release
-verification has not run. The chapter in the last column states the landed
-contract and its test evidence. Package roles are in
+Tasks `T21`–`T24` (Phase `E2`), `T31`–`T34` (Phase `E3`), `T41`–`T45` (Phase
+`E4`), and `T51`–`T55` (Phase `E5`) are source-backed. The chapter in the last
+column states the landed contract and its test evidence. Package roles are in
 [CRATES.md](../../CRATES.md); this table does not repeat them.
 
 | Roadmap item | State | Chapter |
 | --- | --- | --- |
-| Profile markers `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>` and the Option A `*Profile<K>` traits, with `MapProfile::Frozen<V2>` | Source-backed | [Terminology](algebra/terminology.md#profile-markers-and-family-aliases), [frozen values](algebra/frozen.md#6-profiles-and-fixed-partners) |
+| Profile markers `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>`, `Prefix`, `EliasFano`, `Mphf` and the Option A `*Profile<K>` traits, with `MapProfile::Frozen<V2>` | Source-backed | [Terminology](algebra/terminology.md#profile-markers-and-family-aliases), [frozen values](algebra/frozen.md#6-profiles-and-fixed-partners), [exotic structures](algebra/exotic.md) |
 | Batch reads `BatchContains`, `BatchValueRef`, `BatchMultimapSliceRef` | Source-backed | [Sets](algebra/sets.md#batch-reads) |
 | Ordered range arguments `OrderedRange`, `OrderedBounds`, `range_by_bounds` | Source-backed | [Sets](algebra/sets.md#ordered-ranges) |
 | Bag family with five count operations and `BagCountOverflow` | Source-backed | [Bags](algebra/bags.md#landed-bag-family) |
 | Sequence-fiber and set-fiber multimaps in CSR form; `compose` over `MultimapSliceRef` | Source-backed | [Multimaps](algebra/multimaps.md#7-landed-multimap-family) |
-| `BimapEngine`, `BimapSideProfile`, `BimapThaw`, `BimapError`; `try_union`, `inverse` | Source-backed | [BiMaps](algebra/bimaps.md#5-landed-bimap-family) |
-| `SnapshotValue` payload admission | Source-backed | [Frozen values](algebra/frozen.md#5-frozen-algebra-and-result-policy) |
+| `BimapEngine`, `BimapSideProfile` (`6 x 6 = 36` composable sides), `BimapThaw`, `BimapError`; `try_union`, `inverse` | Source-backed | [BiMaps](algebra/bimaps.md#5-landed-bimap-family), [exotic structures](algebra/exotic.md) |
+| `SnapshotValue` payload admission | Source-backed | [Frozen values](algebra/frozen.md#5-frozen-algebra-and-result-policy), [exotic structures](algebra/exotic.md) |
 | Interval sets, interval maps, regions, integer-interval bridge | Source-backed | [Intervals](algebra/intervals.md) |
 | Encoded integer maps and bags (`FrozenIntMap`, `FrozenIntBag`), `Encoded` multimaps (`FrozenIntMultimap`, `FrozenIntSetMultimap`) and bimap sides (`EncodedBimapSide`) over shared ranked storage | Source-backed (Phase `E3`). The `IntRankedPolicy::auto()` crossover constants are provisional until the `T33` dual-host calibration runs | [Bags](algebra/bags.md#landed-bag-family), [multimaps](algebra/multimaps.md#7-landed-multimap-family), [BiMaps](algebra/bimaps.md#5-landed-bimap-family), [Rust integration](algebra/rust-integration.md) |
 | Allen 13-relation algebra and overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`) | Source-backed (Phase `E3`) | [Intervals](algebra/intervals.md), [overlapping interval trees](algebra/interval-trees.md) |
 | Facade re-exports and prelude, `SnapshotStore` admission of the landed frozen families, and consolidated zero-allocation, footprint, benchmark, and finite-model evidence | Verified in Phase `E4`; no new family | [Verification](../verification.md#phase-e4-local-gate-record), [proof obligations](algebra/proof-obligations.md) |
+| Prefix tries (`frost-trie`, `Prefix`), runtime minimal perfect hashing (`frost-mphf`, `Mphf`), succinct `EliasFano` and `FrozenRankSelectBitSet` (`frost-integer/succinct`), and canonical `BitPrefix`/LPM tables (`frost-interval/lpm`, optional `ipnet-2`/`cidr-0_3`) | Source-backed (Phase `E5`, [ADR-0020](adr/0020-exotic-frozen-structures-activation.md)). `LpmPolicy::fast_ipv4()` stays deferred `[spike-required]` | [Exotic structures](algebra/exotic.md), [verification](../verification.md#phase-e5-exotic-verification-summary) |
 | Map merge, alignment, joins, `difference_by_key`, `MapView` | Proposed; deferred by [ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) | [Maps](algebra/maps.md) |
 | Expression views `SetView`, `BagView`, `IntSetExpr` | Proposed | [Sets](algebra/sets.md), [set-algebra proposal](proposals/set-algebra.md) |
 | Bag-valued multimap and weighted composition | Deferred | [Multimaps](algebra/multimaps.md) |
 | Bimap composition, pair intersection and difference, restrictions | Proposed | [BiMaps](algebra/bimaps.md) |
-| Prefix tries, minimal perfect hashing, succinct sets, longest-prefix match (Phase `E5`); filters and keyless static functions (Phase `E6`) | Planned. No package, feature, or type exists | none yet |
+| Approximate membership filters (`crates/frost-filter`), `Prefiltered`, and keyless `FrozenStaticFunc` (Phase `E6`) | Planned. No `crates/frost-filter` package, filter type, or `FrozenStaticFunc` exists | [Exotic structures](algebra/exotic.md#6-planned-phase-e6-reservations-not-implemented) |
 
-The landed families live in existing `Layout F1a` packages. No package per
-algebra was created, so the package-name alternatives recorded below
-(`frost-bags` and `frost-bag`, and so on) were not used.
+The landed families live in `Layout F1a` packages (`ADR-0015`, `ADR-0020`:
+`11+1` active packages, adding `frost-trie` and `frost-mphf` in Phase `E5`). No
+package per ordinary algebra was created, so the package-name alternatives
+recorded below (`frost-bags` and `frost-bag`, and so on) were not used.
 
 ## Package layout and naming
 
@@ -194,7 +196,8 @@ traits in [`read`](../../crates/frost-core/src/read.rs) rather than silently ren
 | `SortedMapEntries` | `Entries` plus `OrderedEntries` | Together promise ascending traversal; `OrderedEntries` provides endpoints |
 | `Len` | `Len`; `Cardinality` for `u64` counts | Counts are never truncated to `usize` |
 | `BagCount` | None as a trait; the bag types have inherent `count` and `total_count` | Implemented in Phase `E2` as inherent methods, not as a shared capability trait |
-| `PrefixIndex` | None | New capability; proposed for Phase `E5` |
+| `PrefixIndex` | `PrefixCount<Q>`, `PrefixLookup<Q>`, `PrefixMapLookup<Q>` | Implemented in Phase `E5` (`frost-core::read`, backed by `frost-trie`) |
+| Succinct order statistics (not named in the reports) | `RankSelect<K>` | Implemented in Phase `E5` (`frost-core::read`, backed by `frost-integer/succinct`) |
 | Bulk lookup (not named in the reports) | `BatchContains<Q>`, `BatchValueRef<Q>`, `BatchMultimapSliceRef<Q>` | Implemented in Phase `E2`; each equals the scalar method per query |
 | Fiber lookup of a multimap | `MultimapSliceRef<Q>` | Implemented in Phase `E2`; returns a borrowed slice, empty for an absent key |
 | `difference_by_key` (Frost1), `difference_keys` (Frost2) | None | Formal refinement recommends `difference_by_key`; no implemented API is renamed |
@@ -318,14 +321,18 @@ representation, hasher, public bounds, or frozen partner.
    production code each model executes.
 
 Steps 2 and 3 are complete for bags, sequence-fiber and set-fiber multimaps,
-bimaps and the interval families (Phase `E2`), and for the encoded ranked
-families and overlapping interval trees (Phase `E3`). Phase `E4` consolidated
-the reference models of those families into 70 finite-model cases; see
+bimaps and the interval families (Phase `E2`), for the encoded ranked
+families and overlapping interval trees (Phase `E3`), and for the Phase `E5`
+exotic frozen families (`Prefix`, `EliasFano`, `FrozenRankSelectBitSet`,
+`Mphf`, and canonical `BitPrefix`/LPM tables). Phase `E5` expanded the
+reference models to 76 finite-model cases (`T-FORMAL_MODELS-001`..`076`); see
 [proof obligations](algebra/proof-obligations.md). Step 1 is open for stored
 maps (ADR-0017), step 4 is open for the proposed expression plans, and step 5
 is open for every new family. Phase `E4` also verified whole-value snapshot
-publication of the landed frozen families. That is the existing snapshot
-contract; it is not a persistent or concurrent variant of a family.
+publication of the landed frozen families, extended to Phase `E5` exotic
+frozen types through local `SnapshotValue` / `SnapshotBimapSide` impls. That
+is the existing snapshot contract; it is not a persistent or concurrent
+variant of a family.
 
 The selected names above are settled; other proposed signatures and semantics
 remain open design questions. The [research index](../research/README.md) lists

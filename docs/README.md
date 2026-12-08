@@ -45,7 +45,7 @@ in [openspec/config.yaml](../openspec/config.yaml) and
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| [Unify profiles, domains, and intervals](../openspec/changes/unify-profiles-domains-intervals/README.md) | Option A profiles, value domains, interval collections, and planned engines | Active (`E0`–`E4` implemented, with the `T45` release verification pending; `E5`–`E6` planned, and no `E5` or `E6` package exists) |
+| [Unify profiles, domains, and intervals](../openspec/changes/unify-profiles-domains-intervals/README.md) | Option A profiles, value domains, interval collections, and exotic frozen engines | Active (`E0`–`E5` implemented in the `11+1` workspace packages under `ADR-0015` and `ADR-0020`; `E6` planned, no `crates/frost-filter` package exists) |
 | [Change proposal](../openspec/changes/unify-profiles-domains-intervals/proposal.md) | Motivation, capability list, impact, non-goals, and ADR triggers | Active |
 | [Architecture design](../openspec/changes/unify-profiles-domains-intervals/design.md) | Overview and `5` modular chapters (`design/`): `Layout F1a` topology, seal inventory, profile algebra, exotic engines, and `G0`–`G9` gate table | Active |
 | [Phased task checklist](../openspec/changes/unify-profiles-domains-intervals/tasks.md) | `E0`–`E6` tasks (`T01`–`T65`, `E0-DOCS`–`E6-DOCS`) mirrored 1:1 with Beads slots | Active |
@@ -56,7 +56,7 @@ in [openspec/config.yaml](../openspec/config.yaml) and
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [General set algebra](design/proposals/set-algebra.md) | Typed views for all set categories, representative semantics, execution, and ownership | Proposal (deferred post-E4, `ADR-0017`) |
-| [Collection algebra](design/collection-algebra.md) | Maps, sequences, bags, multimaps, bimaps, and prefix indexes; [naming dispositions](design/collection-algebra.md#naming-dispositions), corrections, and the [implementation status](design/collection-algebra.md#implementation-status-after-phase-e4) of each roadmap item | Partial (Phase `E2`–`E3` families current; map algebra, views, and `E5`–`E6` families proposal) |
+| [Collection algebra](design/collection-algebra.md) | Maps, sequences, bags, multimaps, bimaps, and prefix indexes; [naming dispositions](design/collection-algebra.md#naming-dispositions), corrections, and the [implementation status](design/collection-algebra.md#implementation-status-after-phase-e5) of each roadmap item | Partial (Phase `E2`–`E3` and `E5` families current; map algebra, views, and `E6` families proposal) |
 | [Borrowed integer expressions](design/proposals/integer-views.md) | IntSetExpr API, bounds, cursors, evaluation, and admission tests | Proposal (deferred post-E4, `ADR-0017`) |
 | [Persistent integer storage](design/proposals/persistent-integer-storage.md) | Implemented flat shared chunks distinguished from proposed tree directories and a separate family | Partial (chunks current; tree/family proposal) |
 | [Integer roadmap](design/proposals/integer-roadmap.md) | Future families and their acceptance criteria | Proposal |
@@ -70,10 +70,11 @@ Templates for new design records and proposals:
 ## Formal models and domain-specific algebra
 
 These chapters began as proposed contracts. The sections for the families that
-Phases `E2` and `E3` landed are now source-backed; the other sections remain
-proposed contracts, not production APIs, and each chapter says which section is
-which. Read the abstract model before specializing it to a collection. For
-implemented behavior, the source, rustdoc, and tests remain authoritative.
+Phases `E2`, `E3`, and `E5` landed are now source-backed; the other sections
+remain proposed contracts, not production APIs, and each chapter says which
+section is which. Read the abstract model before specializing it to a
+collection. For implemented behavior, the source, rustdoc, and tests remain
+authoritative.
 
 | Document | Purpose |
 | --- | --- |
@@ -83,6 +84,7 @@ implemented behavior, the source, rustdoc, and tests remain authoritative.
 | [Collection models](design/algebra/collection-models.md) | Set, sequence/list, map, bag, multimap and BiMap chapters |
 | [Interval algebra](design/algebra/intervals.md) | Denotations and laws for interval sets, interval maps, Allen relations, regions, and the integer bridge |
 | [Overlapping interval trees](design/algebra/interval-trees.md) | Denotations, `EntryId` lifecycle, cut queries, depth sweep, and two-phase laws for `FrozenIntervalTree` and `IntervalTree` |
+| [Exotic frozen structures](design/algebra/exotic.md) | Denotations, semantic firewalls, space/probe bounds, and Phase `E5` laws for `Prefix`, `EliasFano`, `FrozenRankSelectBitSet`, `Mphf`, and LPM tables (with Phase `E6` reservations marked unimplemented) |
 | [Frozen refinement](design/algebra/frozen.md) | Structural freezing, materialization, persistence and snapshots |
 | [Computed sets](design/algebra/execution-and-computed-sets.md) | Incomplete knowledge, streams, revisions, deltas and fixed points |
 | [Rewrite contracts](design/algebra/rewrite-contracts.md) | Preconditions for reassociation, projection and terminal-specific execution |
@@ -136,7 +138,7 @@ supplied attachments are archived in git history.
 | [Benchmarks](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
 | [Build caching](maintainers/build-cache.md) | Optional `kache` integration across Make/worktree builds and Hyperfine rebuild measurements | Current |
 | [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, profiling, and `ADR-0018` workflow dispositions | Partial (local targets current; decisions in `ADR-0018`) |
-| [Verification](verification.md) | Executable models, proof bounds, and limitations; the [Phase `E4` gate record](verification.md#phase-e4-local-gate-record) and the [open and provisional lanes](verification.md#open-and-provisional-verification-status) (`frost-k4n`, `frost-m8d`, `frost-c7b`, `G5-p3-cal`) | Current |
+| [Verification](verification.md) | Executable models, proof bounds, and limitations; the [Phase `E4` gate record](verification.md#phase-e4-local-gate-record), the [Phase `E5` exotic verification summary](verification.md#phase-e5-exotic-verification-summary), and the [open and provisional lanes](verification.md#open-and-provisional-verification-status) (`frost-k4n`, `frost-m8d`, `frost-c7b`, `G5-p3-cal`, `LpmPolicy::fast_ipv4()`) | Current |
 | [Testing standard](maintainers/testing.md) | Semantic obligations, coverage denominators, mutation triage, seeds, and gate tiers | Current |
 | [Agent testing routing](maintainers/agent-testing.md) | Routes test, benchmark, and slowdown tasks to rules and skills | Current |
 | [Release procedure](maintainers/releasing.md) | Concrete gates before publishing | Current |
