@@ -107,6 +107,10 @@ name = "encoded_bimap_conformance"
 required-features = ["std", "int-set"]
 
 [[test]]
+name = "footprint_bounds"
+required-features = ["std", "int-set", "interval"]
+
+[[test]]
 name = "integer_output"
 required-features = ["int-set", "arc-swap-1"]
 
@@ -195,4 +199,9 @@ test = true
 [[example]]
 name = "interval"
 required-features = ["interval"]
+test = true
+
+[[example]]
+name = "profiles"
+required-features = ["std", "int-set", "interval", "arc-swap-1"]
 test = true

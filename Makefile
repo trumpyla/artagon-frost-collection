@@ -728,6 +728,7 @@ integers:
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(INTEGER)" --locked --release --test integer_sets --test integer_output
 	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --locked --release --features int-set,arc-swap-1 --test integer_sets --test integer_output
 	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml
+	"$(CARGO)" test --locked --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --features roaring-0_12
 
 # Nothing is published, and `cargo package` cannot resolve unpublished path
 # siblings. So the file set each member would package is copied into a fresh
@@ -834,7 +835,9 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/int-key-downstream/Cargo.toml --features roaring-0_12 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
@@ -910,6 +913,7 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features int-set --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features interval --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
 
 loom:

@@ -152,6 +152,11 @@
       "path": "benches/packed_calibration.rs",
       "kind": "bench",
       "features": []
+    },
+    {
+      "path": "benches/interval_indexes.rs",
+      "kind": "bench",
+      "features": []
     }
   ],
   "cases": [
@@ -2742,6 +2747,27 @@
       "scenario": "scaffold: bench",
       "seed": "unreviewed",
       "target": "benches/packed_calibration.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-INTERVAL_INDEXES-001",
+      "file": "benches/interval_indexes.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/interval_indexes.rs",
       "cfg": "none",
       "cost": "unreviewed"
     }
