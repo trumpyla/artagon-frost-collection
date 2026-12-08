@@ -54,6 +54,7 @@ use alloc::rc::Rc as Shared;
 use alloc::sync::Arc as Shared;
 
 mod bag;
+mod bimap;
 mod chunked;
 mod dense;
 mod key;
@@ -65,6 +66,7 @@ mod set;
 mod storage;
 
 pub use bag::{FrozenIntBag, IntBagBuildError, IntBagCountRepr, IntBagIter};
+pub use bimap::EncodedBimapSide;
 pub use frost_core::bag::BagCountOverflow;
 pub use key::{IntKey, IntWord};
 pub use map::{FrozenIntMap, IntMapIter};

@@ -119,6 +119,18 @@
       "features": [
         "int-set"
       ]
+    },
+    {
+      "path": "benches/ranked_calibration.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/policy_mutants.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -3746,6 +3758,222 @@
       "target": "tests/ranked_multimap.rs",
       "cfg": "cfg (feature = \"int-set\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "B-RANKED_CALIBRATION-001",
+      "file": "benches/ranked_calibration.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/ranked_calibration.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-098",
+      "file": "src/integer/bimap.rs",
+      "selector": "test:integer::bimap::tests::encoded_mixed_pair_conformance",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::bimap::tests::encoded mixed pair conformance",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-099",
+      "file": "src/integer/bimap.rs",
+      "selector": "test:integer::bimap::tests::planning_preserves_input_and_distinguishes_failures",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::bimap::tests::planning preserves input and distinguishes failures",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-100",
+      "file": "src/integer/bimap.rs",
+      "selector": "test:integer::bimap::tests::ranked_layouts_preserve_pairs_and_share_key_sets",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::bimap::tests::ranked layouts preserve pairs and share key sets",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-101",
+      "file": "src/integer/bimap.rs",
+      "selector": "test:integer::bimap::tests::sorted_views_and_hash_ignore_pair_ids",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::bimap::tests::sorted views and hash ignore pair ids",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-102",
+      "file": "src/integer/bimap.rs",
+      "selector": "test:integer::bimap::tests::union_keeps_left_policy_and_moves_stored_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::bimap::tests::union keeps left policy and moves stored keys",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-103",
+      "file": "src/integer/set.rs",
+      "selector": "test:integer::set::tests::ranked_merge_seam_merges_omits_and_recovers_input",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: integer::set::tests::ranked merge seam merges omits and recovers input",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-POLICY_MUTANTS-001",
+      "file": "tests/policy_mutants.rs",
+      "selector": "test:auto_and_default_dense_budget_is_eight_mib",
+      "status": "unreviewed",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact limit of 8,388,608 bytes",
+      "scenario": "Read the dense payload limit of auto and default",
+      "seed": "none",
+      "target": "tests/policy_mutants.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-POLICY_MUTANTS-002",
+      "file": "tests/policy_mutants.rs",
+      "selector": "test:int_set_error_display_identifies_each_variant_and_fields",
+      "status": "unreviewed",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact messages for all nine variants",
+      "scenario": "Format errors with distinct indices, limits, and a byte count exceeding u64",
+      "seed": "none",
+      "target": "tests/policy_mutants.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-POLICY_MUTANTS-003",
+      "file": "tests/policy_mutants.rs",
+      "selector": "test:roaring_partition_caps_are_reported_and_enforced",
+      "status": "unreviewed",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact defaults and configured limits, typed errors, and members",
+      "scenario": "Try inputs with zero to three distinct high words at caps zero to three",
+      "seed": "none",
+      "target": "tests/policy_mutants.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
     }
   ]
 }

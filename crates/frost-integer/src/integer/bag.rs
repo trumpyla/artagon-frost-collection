@@ -10,6 +10,7 @@ use core::iter::FusedIterator;
 
 use frost_core::bag::BagCountOverflow;
 
+use super::set::RankedMergeError;
 use super::{
     FrozenIntSet, IntKey, IntRankRepr, IntRankedKeys, IntRankedPolicy, IntSetError, IntSetIter,
     IntSetLimits, IntSetRepr,
@@ -189,68 +190,47 @@ impl Op {
     }
 }
 
-/// Checked sum of every input count, and whether a count is zero.
+/// Checked sum of every input count.
 ///
 /// Each multiplicity is at most the total. This one pass therefore finds
 /// every per-key and aggregate overflow before an entry moves.
-fn scan_counts<K>(input: &[(K, u64)]) -> Result<(u64, bool), BagCountOverflow> {
+fn total_input_count<K>(input: &[(K, u64)]) -> Result<u64, BagCountOverflow> {
     let mut total = 0_u64;
-    let mut has_zero = false;
     for (_, count) in input {
         total = total.checked_add(*count).ok_or(BagCountOverflow)?;
-        has_zero |= *count == 0;
     }
-    Ok((total, has_zero))
+    Ok(total)
 }
 
 /// Ranked support keys and one summed count per rank.
-type Grouped<K> = (IntRankedKeys<K>, Vec<u64>);
+type Grouped<K> = (IntRankedKeys<K>, Box<[u64]>);
 
-/// The unchanged input with the reason its keys were refused.
-type RefusedKeys<K> = Rejected<Vec<(K, u64)>, IntSetError>;
+/// The unchanged input with the reason construction failed.
+type Refused<K> = Rejected<Vec<(K, u64)>, IntBagBuildError>;
 
-/// Group `input` by key and sum the counts of each key.
+/// Group `input` by key, sum the counts of each repeated key, and omit
+/// zero-count keys via [`IntRankedKeys::try_merge_entries`].
 ///
-/// This function is the one place that turns input entries into ranked keys
-/// and counts. A single-pass merging constructor on [`IntRankedKeys`] can
-/// replace its body without a change to the callers.
-///
-/// The caller has checked the total, so no sum overflows. `has_zero` says
-/// whether an input count is zero.
+/// The caller has checked the total, so no sum overflows; the merge callback
+/// still checks each addition defensively.
 fn group_counts<K: IntKey>(
     input: Vec<(K, u64)>,
-    has_zero: bool,
     policy: IntRankedPolicy,
-) -> Result<Grouped<K>, RefusedKeys<K>> {
-    fn sums(offsets: &[usize], counts: &[u64]) -> Vec<u64> {
-        offsets
-            .windows(2)
-            .map(|fiber| counts[fiber[0]..fiber[1]].iter().sum())
-            .collect()
-    }
-
-    if !has_zero {
-        // Every key has a positive sum: the grouped keys are the support.
-        let (keys, offsets, counts) = IntRankedKeys::try_group_entries(input, policy)?;
-        return Ok((keys, sums(&offsets, &counts)));
-    }
-    // A zero-count entry is not in the support, but its key is still
-    // validated: check every input key first, with the input indices and
-    // without a budget, then group the positive entries under `policy`.
-    if let Err(error) = IntRankedKeys::price_entries(&input, IntRankedPolicy::sorted()) {
-        return Err(rejected(input, error));
-    }
-    let positive: Vec<(K, u64)> = input
-        .iter()
-        .filter(|(_, count)| *count != 0)
-        .copied()
-        .collect();
-    match IntRankedKeys::try_group_entries(positive, policy) {
-        Ok((keys, offsets, counts)) => Ok((keys, sums(&offsets, &counts))),
-        // Only a budget or a staging limit can refuse keys that passed the
-        // validation above. The caller receives its own input.
-        Err(rejection) => Err(rejected(input, rejection.error)),
-    }
+) -> Result<Grouped<K>, Refused<K>> {
+    IntRankedKeys::try_merge_entries(
+        input,
+        policy,
+        |a, b| a.checked_add(*b).ok_or(BagCountOverflow),
+        |count| Ok(*count != 0),
+    )
+    .map_err(|rejection| {
+        let (input, error) = rejection.into_parts();
+        let error = match error {
+            RankedMergeError::Keys(error) => IntBagBuildError::Keys(error),
+            RankedMergeError::Value { error, .. } => IntBagBuildError::Count(error),
+        };
+        rejected(input, error)
+    })
 }
 
 /// Frozen bag (multiset) of encoded integer keys.
@@ -325,24 +305,17 @@ impl<K: IntKey> FrozenIntBag<K> {
         input: Vec<(K, u64)>,
         policy: IntRankedPolicy,
     ) -> Result<Self, Rejected<Vec<(K, u64)>, IntBagBuildError>> {
-        let (total, has_zero) = match scan_counts(&input) {
-            Ok(scan) => scan,
+        let total = match total_input_count(&input) {
+            Ok(total) => total,
             Err(error) => return Err(rejected(input, IntBagBuildError::Count(error))),
         };
-        match group_counts(input, has_zero, policy) {
-            Ok((keys, counts)) => {
-                debug_assert_eq!(keys.len(), counts.len());
-                Ok(Self {
-                    keys,
-                    counts: CountColumn::from_counts(counts),
-                    total,
-                })
-            }
-            Err(rejection) => {
-                let (input, error) = rejection.into_parts();
-                Err(rejected(input, IntBagBuildError::Keys(error)))
-            }
-        }
+        let (keys, counts) = group_counts(input, policy)?;
+        debug_assert_eq!(keys.len(), counts.len());
+        Ok(Self {
+            keys,
+            counts: CountColumn::from_counts(counts.into_vec()),
+            total,
+        })
     }
 
     /// Sum of every multiplicity.

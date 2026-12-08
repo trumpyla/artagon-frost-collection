@@ -953,8 +953,6 @@ impl<K: IntKey> IntRankedKeys<K> {
     /// Totals that `merge` produced before a failure are dropped; they are new
     /// values, not input entries. A panic in a user callback propagates, and
     /// unwinding drops the input once.
-    // The encoded bag (`integer/bag.rs`, Wave E3.2) is the production caller.
-    #[cfg_attr(not(test), allow(dead_code))]
     #[allow(clippy::type_complexity)]
     pub(crate) fn try_merge_entries<V, E>(
         entries: Vec<(K, V)>,
@@ -1142,8 +1140,6 @@ impl<K: IntKey> sealed::SnapshotValue for IntRankedKeys<K> {}
 impl<K: IntKey> SnapshotValue for IntRankedKeys<K> {}
 
 /// Failure of [`IntRankedKeys::try_merge_entries`].
-// Constructed only through `try_merge_entries`; see its note.
-#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum RankedMergeError<E> {
     /// A key failed validation, a layout budget, or a staging limit.
