@@ -14,10 +14,7 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-// The `succinct` module has no allocating item yet, and an unused
-// `extern crate` is a warning. The change that adds the first one widens
-// this gate to `any(feature = "int-set", feature = "succinct")`.
-#[cfg(feature = "int-set")]
+#[cfg(any(feature = "int-set", feature = "succinct"))]
 extern crate alloc;
 
 #[doc(no_inline)]
@@ -87,8 +84,9 @@ pub mod __private {
     }
 }
 
-/// Glob-importable names for everyday use: the core prelude and, under
-/// `int-set`, the integer profile's main types.
+/// Glob-importable names for everyday use: the core prelude, under `int-set`
+/// the integer profile's main types, and under `succinct` the succinct
+/// profile's main types.
 pub mod prelude {
     #[doc(no_inline)]
     pub use frost_core::prelude::*;
@@ -97,5 +95,10 @@ pub mod prelude {
     pub use crate::integer::{
         FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
         IntSetPolicy,
+    };
+
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFano, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
     };
 }

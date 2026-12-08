@@ -180,6 +180,27 @@
       "features": [
         "int-set"
       ]
+    },
+    {
+      "path": "benches/exotic_elias_fano.rs",
+      "kind": "bench",
+      "features": [
+        "succinct"
+      ]
+    },
+    {
+      "path": "tests/elias_fano.rs",
+      "kind": "test",
+      "features": [
+        "succinct"
+      ]
+    },
+    {
+      "path": "tests/rank_select.rs",
+      "kind": "test",
+      "features": [
+        "succinct"
+      ]
     }
   ],
   "cases": [
@@ -4525,6 +4546,657 @@
       "scenario": "scaffold: bench",
       "seed": "unreviewed",
       "target": "benches/integer_multimaps.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-EXOTIC_ELIAS_FANO-001",
+      "file": "benches/exotic_elias_fano.rs",
+      "selector": "bench",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bench",
+      "seed": "unreviewed",
+      "target": "benches/exotic_elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-113",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::a_key_count_above_the_high_bit_cap_is_rejected_before_allocation",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::elias fano::tests::a key count above the high bit cap is rejected before allocation",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-114",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::low_parts_round_trip_at_every_width",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::elias fano::tests::low parts round trip at every width",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-115",
+      "file": "src/succinct/rank_select.rs",
+      "selector": "test:succinct::rank_select::tests::select_in_word_finds_every_set_bit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::rank select::tests::select in word finds every set bit",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-116",
+      "file": "src/succinct/rank_select.rs",
+      "selector": "test:succinct::rank_select::tests::sparse_slots_are_owned_by_at_most_one_block",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: succinct::rank select::tests::sparse slots are owned by at most one block",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-001",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:bimap_engine_pair_conformance_with_elias_fano_sides",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap engine pair conformance with elias fano sides",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-002",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:bimap_engine_views_hash_order_and_union_ignore_pair_numbers",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap engine views hash order and union ignore pair numbers",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-003",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:bimap_planning_returns_the_input_and_names_the_failure",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap planning returns the input and names the failure",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-004",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:bimap_side_keeps_pairs_ranks_and_a_shared_key_set",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bimap side keeps pairs ranks and a shared key set",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-005",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:calibrated_corpora_stay_within_their_bits_per_key_limits",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: calibrated corpora stay within their bits per key limits",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-006",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:constructors_reject_keys_that_do_not_round_trip",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: constructors reject keys that do not round trip",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-007",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:ef_select_holds_for_every_machine_word_width",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ef select holds for every machine word width",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-008",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:ef_select_matches_btreeset_at_the_boundaries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ef select matches btreeset at the boundaries",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-009",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:ef_select_matches_btreeset_on_random_and_clustered_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ef select matches btreeset on random and clustered keys",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-010",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:ef_select_matches_btreeset_on_the_calibrated_corpora",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: ef select matches btreeset on the calibrated corpora",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-011",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:from_iter_sorts_and_removes_duplicates",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: from iter sorts and removes duplicates",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-012",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:int_set_bridge::elias_fano_and_encoded_sides_pair_in_one_bimap",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: int set bridge::elias fano and encoded sides pair in one bimap",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-013",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:int_set_bridge::keys_round_trip_between_elias_fano_and_int_sets",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: int set bridge::keys round trip between elias fano and int sets",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-014",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:map_lookups_match_btreemap_and_share_the_key_set",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: map lookups match btreemap and share the key set",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-015",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:the_profile_projects_to_the_engines_and_they_are_snapshot_values",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: the profile projects to the engines and they are snapshot values",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-ELIAS_FANO-016",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:try_from_sorted_unique_rejects_unsorted_and_duplicate_keys_intact",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: try from sorted unique rejects unsorted and duplicate keys intact",
+      "seed": "unreviewed",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-001",
+      "file": "tests/rank_select.rs",
+      "selector": "test:a_block_is_sparse_from_1025_aligned_superblocks_in_both_polarities",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a block is sparse from 1025 aligned superblocks in both polarities",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-002",
+      "file": "tests/rank_select.rs",
+      "selector": "test:a_linear_scan_control_exceeds_the_select_probe_limit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a linear scan control exceeds the select probe limit",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-003",
+      "file": "tests/rank_select.rs",
+      "selector": "test:a_universe_above_the_cap_returns_its_input_intact",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: a universe above the cap returns its input intact",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "cfg (target_pointer_width = \"64\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-004",
+      "file": "tests/rank_select.rs",
+      "selector": "test:bits_at_or_after_the_universe_are_not_members",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bits at or after the universe are not members",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-005",
+      "file": "tests/rank_select.rs",
+      "selector": "test:every_universe_up_to_256_matches_the_bit_array_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: every universe up to 256 matches the bit array oracle",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-006",
+      "file": "tests/rank_select.rs",
+      "selector": "test:long_opposite_bit_runs_stay_within_nine_and_twenty_probes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: long opposite bit runs stay within nine and twenty probes",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-007",
+      "file": "tests/rank_select.rs",
+      "selector": "test:read_traits_agree_with_the_inherent_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: read traits agree with the inherent queries",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-008",
+      "file": "tests/rank_select.rs",
+      "selector": "test:stored_size_stays_within_the_layout_limit",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: stored size stays within the layout limit",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-009",
+      "file": "tests/rank_select.rs",
+      "selector": "test:the_layout_accepts_u32_max_bits_and_rejects_one_more",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: the layout accepts u32 max bits and rejects one more",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-RANK_SELECT-010",
+      "file": "tests/rank_select.rs",
+      "selector": "test:word_and_superblock_seams_match_the_bit_array_oracle",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: word and superblock seams match the bit array oracle",
+      "seed": "unreviewed",
+      "target": "tests/rank_select.rs",
       "cfg": "none",
       "cost": "unreviewed"
     }

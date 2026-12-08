@@ -48,6 +48,14 @@ required-features = ["int-set"]
 name = "metadata_and_factories"
 required-features = ["int-set"]
 
+[[test]]
+name = "elias_fano"
+required-features = ["succinct"]
+
+[[test]]
+name = "rank_select"
+required-features = ["succinct"]
+
 [[bench]]
 name = "integer_sets"
 required-features = ["int-set"]
@@ -81,6 +89,11 @@ harness = false
 [[bench]]
 name = "integer_bimaps"
 required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "exotic_elias_fano"
+required-features = ["succinct"]
 harness = false
 
 [lints]
