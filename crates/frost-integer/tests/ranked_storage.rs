@@ -8,8 +8,10 @@
 // The package under test, under the name its users import.
 extern crate frost_integer as frost;
 
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
 
 use frost::domain::{Domain, WordCodec};
 use frost::integer::{
@@ -207,11 +209,53 @@ fn batch_kernel_handles_empty_partial_full_and_multi_block_batches() {
 
 #[test]
 fn batch_length_mismatch_panics_before_writing() {
+    thread_local! {
+        static ARMED: Cell<bool> = const { Cell::new(false) };
+        static CAUGHT: RefCell<Option<(String, u32, String)>> = const { RefCell::new(None) };
+    }
     let keys = build(&[1_u32, 2, 3], IntRankedPolicy::auto());
     let mut out = [42_usize; 2];
-    let result = catch_unwind(AssertUnwindSafe(|| keys.rank_batch(&[1, 2, 3], &mut out)));
+    // Record the panic location on this thread only; panics on other test
+    // threads go to the previous hook unchanged.
+    let previous = Arc::new(std::panic::take_hook());
+    let chained = Arc::clone(&previous);
+    std::panic::set_hook(Box::new(move |info| {
+        if ARMED.with(Cell::get) {
+            ARMED.with(|armed| armed.set(false));
+            let location = info.location().expect("a panic has a location");
+            let message = info
+                .payload()
+                .downcast_ref::<String>()
+                .cloned()
+                .unwrap_or_default();
+            CAUGHT.with(|caught| {
+                *caught.borrow_mut() = Some((location.file().to_owned(), location.line(), message));
+            });
+        } else {
+            (chained.as_ref())(info);
+        }
+    }));
+    ARMED.with(|armed| armed.set(true));
+    let caller_line = line!() + 2;
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        keys.rank_batch(&[1, 2, 3], &mut out);
+    }));
+    ARMED.with(|armed| armed.set(false));
+    drop(std::panic::take_hook());
+    let previous = Arc::try_unwrap(previous).unwrap_or_else(|_| unreachable!("hook removed"));
+    std::panic::set_hook(previous);
     assert!(result.is_err());
-    assert_eq!(out, [42, 42]);
+    assert_eq!(out, [42, 42], "no slot is written before the length check");
+    // `#[track_caller]` on `rank_batch` and `check_batch_len` reports the
+    // caller's line, not a line inside the library.
+    let (file, line, message) = CAUGHT.with(RefCell::take).expect("the hook saw the panic");
+    assert!(file.ends_with("ranked_storage.rs"), "{file}");
+    assert_eq!(line, caller_line);
+    assert!(message.contains("IntRankedKeys::rank_batch"), "{message}");
+    assert!(
+        message.contains("queries.len() is 3 but out.len() is 2"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -320,6 +364,25 @@ fn forced_dense_respects_its_payload_budget_boundary() {
             required_bytes: 128,
             max_bytes: 127,
         }
+    );
+    // cap + 1 keeps the same layout and the same priced bytes.
+    let roomy = IntRankedKeys::try_from_keys(
+        (0..1_000).collect(),
+        IntRankedPolicy::dense().with_dense_budget(129),
+    )
+    .unwrap();
+    assert_eq!(roomy.rank_repr(), IntRankRepr::DenseSuperblocks);
+    assert_eq!(roomy.payload_bytes(), 128);
+    // A budget above `isize::MAX` is clamped, not trusted: the price is the
+    // same as under an exact budget.
+    let unbounded = IntRankedPolicy::dense()
+        .with_dense_budget(usize::MAX)
+        .with_total_budget(usize::MAX);
+    let exact = IntRankedPolicy::dense().with_dense_budget(128);
+    let input: Vec<u32> = (0..1_000).collect();
+    assert_eq!(
+        IntRankedKeys::price_keys(&input, unbounded).unwrap(),
+        IntRankedKeys::price_keys(&input, exact).unwrap()
     );
 }
 
@@ -612,9 +675,25 @@ fn grouped_entries_keep_every_value_in_input_order() {
                 .collect::<Vec<_>>()
         };
         assert_eq!(fiber(5), [0, 2, 5]);
+        // Postconditions: one offset per key plus one, starting at zero and
+        // ending at the input length; every fiber is nonempty.
+        assert_eq!(offsets.len(), ranked.len() + 1);
+        assert_eq!(offsets[0], 0);
+        assert_eq!(offsets[offsets.len() - 1], values.len());
+        assert_eq!(values.len(), keys.len());
+        assert!(offsets.windows(2).all(|pair| pair[0] < pair[1]));
         drop(values);
         tracker.assert_all_dropped(6);
     }
+    // Repeated identical values stay distinct entries in encounter order.
+    let (ranked, offsets, values) = IntRankedKeys::try_group_entries(
+        vec![(9_u32, 'a'), (9, 'a'), (2, 'b'), (9, 'c'), (9, 'a')],
+        IntRankedPolicy::auto(),
+    )
+    .unwrap();
+    assert_eq!(ranked.iter().collect::<Vec<_>>(), [2, 9]);
+    assert_eq!(&*offsets, &[0, 1, 5]);
+    assert_eq!(&*values, &['b', 'a', 'a', 'c', 'a']);
     let (empty, offsets, values) = IntRankedKeys::<u64>::try_group_entries(
         Vec::<(u64, String)>::new(),
         IntRankedPolicy::auto(),
@@ -686,6 +765,28 @@ fn ledger_reports_five_stages_with_overlapping_buffers() {
     );
     assert_eq!(ledger.stage(0), None);
     assert_eq!(ledger.stage(6), None);
+    // Phase peaks nest: stage 2 holds every stage-1 buffer, and stage 3 is
+    // stage 2 without the pairs.
+    let stage = |s| ledger.stage(s).unwrap();
+    assert!(stage(1) <= stage(2));
+    assert_eq!(stage(2) - stage(3), pairs);
+    assert!((1..=5).all(|s| stage(s) <= ledger.peak()));
+
+    // Fibers keep all `n` entries.
+    let tracker = DropTracker::default();
+    let small = tracked(&tracker, &[3_u64, 1, 3]);
+    let (keys, offsets, values) =
+        IntRankedKeys::try_group_entries(small, IntRankedPolicy::sorted()).unwrap();
+    assert_eq!((keys.len(), offsets.len(), values.len()), (2, 3, 3));
+
+    // Unit keys: the ledger has no accumulator bytes, so a key-only plan
+    // and the same plan through `price_keys` agree.
+    let keys: Vec<u64> = entries.iter().map(|entry| entry.0).collect();
+    let key_ledger = IntRankedKeys::price_keys(&keys, IntRankedPolicy::sorted())
+        .unwrap()
+        .ledger();
+    assert_eq!(key_ledger.stage(1), Some(n * 8 + pairs));
+    assert_eq!(key_ledger.stage(3), Some(n * 8 + words + winners));
 }
 
 #[test]

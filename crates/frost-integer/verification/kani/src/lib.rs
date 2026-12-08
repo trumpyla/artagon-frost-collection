@@ -22,8 +22,9 @@ mod checks {
     use super::ranked_math::{
         ARRAY_MAX, BITMAP_BYTES, BITMAP_RANK_BYTES, CHUNK_SPAN, Candidate, ChunkCensus, ChunkKind,
         ChunkShape, MAX_RANKED_CHUNKS, Prices, SUPERBLOCK_WORDS, add_bytes, array_bytes,
-        choose_auto, chunk_kind, chunked_rank_bytes, chunked_storage_bytes, dense_local_rank,
-        dense_rank_bytes, dense_words, least, superblock_count, superblock_of,
+        choose_auto, chunk_kind, chunked_rank_bytes, chunked_storage_bytes, clamp_budget,
+        dense_local_rank, dense_rank_bytes, dense_words, least, saturating_sum, stage_sum,
+        superblock_count, superblock_of,
     };
 
     /// `isize::MAX` of a 64-bit target.
@@ -68,6 +69,69 @@ mod checks {
                 assert!(sum <= max_alloc);
             }
             None => assert!(left.checked_add(right).is_none_or(|sum| sum > max_alloc)),
+        }
+    }
+
+    /// A clamped budget never exceeds the allocation limit, never exceeds the
+    /// caller's budget, and equals the budget when it fits. On a 32-bit
+    /// target a `usize::MAX` budget clamps to `isize::MAX`.
+    pub(super) fn clamp_budget_bounds(budget: u128, max_alloc: u128) {
+        let cap = clamp_budget(budget, max_alloc);
+        assert!(cap <= max_alloc);
+        assert!(cap <= budget);
+        if budget <= max_alloc {
+            assert_eq!(cap, budget);
+        } else {
+            assert_eq!(cap, max_alloc);
+        }
+    }
+
+    /// One staging stage: the total is exact or `None` (never wrapped), the
+    /// rejection diagnostic is the exact sum, and adding a live buffer (for
+    /// example the merge accumulators) never lowers or un-rejects a stage.
+    pub(super) fn stage_sum_is_exact_and_monotone(parts: [u64; 3], extra: u64, max_alloc: u128) {
+        let parts = parts.map(u128::from);
+        let wide = parts[0] + parts[1] + parts[2];
+        let base = stage_sum(&parts, max_alloc);
+        match base {
+            Some(total) => {
+                assert_eq!(total, wide);
+                assert!(total <= max_alloc);
+            }
+            None => {
+                assert!(wide > max_alloc);
+                assert_eq!(saturating_sum(&parts), wide);
+            }
+        }
+        let grown = [parts[0], parts[1], parts[2], u128::from(extra)];
+        match (base, stage_sum(&grown, max_alloc)) {
+            (Some(before), Some(after)) => assert!(after >= before),
+            (None, after) => assert!(after.is_none()),
+            (Some(_), None) => assert!(wide + u128::from(extra) > max_alloc),
+        }
+    }
+
+    /// The plan's first three stages nest: stage 2 holds every stage-1
+    /// buffer plus the unique codes, the per-key plan and the accumulators;
+    /// stage 3 frees the pairs. If stage 2 fits, stages 1 and 3 fit and the
+    /// phase peak of the three is stage 2.
+    pub(super) fn ledger_phases_nest(
+        input: u64,
+        pairs: u64,
+        words: u64,
+        plan: u64,
+        accumulators: u64,
+        max_alloc: u128,
+    ) {
+        let [input, pairs, words, plan, accumulators] =
+            [input, pairs, words, plan, accumulators].map(u128::from);
+        if let Some(stage2) = stage_sum(&[input, pairs, words, plan, accumulators], max_alloc) {
+            let stage1 = stage_sum(&[input, pairs], max_alloc).expect("stage 1 nests in stage 2");
+            let stage3 = stage_sum(&[input, words, plan, accumulators], max_alloc)
+                .expect("stage 3 nests in stage 2");
+            assert!(stage1 <= stage2);
+            assert!(stage3 <= stage2);
+            assert_eq!(stage1.max(stage2).max(stage3), stage2);
         }
     }
 
@@ -262,8 +326,24 @@ mod proofs {
     }
 
     #[kani::proof]
+    // Checked byte arithmetic of one allocation, one staging stage, the
+    // nested phases of the five-stage ledger, and the budget clamp, for
+    // 64-bit and 32-bit `isize::MAX`.
+    #[kani::unwind(6)]
     fn add_bytes_checked() {
         checks::add_bytes_is_checked(kani::any(), kani::any(), checks::MAX64);
+        for max in [checks::MAX64, checks::MAX32] {
+            checks::clamp_budget_bounds(kani::any(), max);
+            checks::stage_sum_is_exact_and_monotone(kani::any(), kani::any(), max);
+            checks::ledger_phases_nest(
+                kani::any(),
+                kani::any(),
+                kani::any(),
+                kani::any(),
+                kani::any(),
+                max,
+            );
+        }
     }
 
     #[kani::proof]
@@ -374,7 +454,53 @@ mod tests {
             checks::add_bytes_is_checked(max, 0, max);
             checks::add_bytes_is_checked(max, 1, max);
             checks::add_bytes_is_checked(u128::MAX, 1, max);
+            // Budget clamp: `usize::MAX` budgets on both widths, and the
+            // cap-1, cap and cap+1 neighbours of the limit.
+            for budget in [
+                0,
+                1,
+                max - 1,
+                max,
+                max + 1,
+                u128::from(u32::MAX),
+                u128::from(u64::MAX),
+            ] {
+                checks::clamp_budget_bounds(budget, max);
+            }
+            // Stage totals at, just below and just above the limit.
+            let third = u64::try_from(max / 3).unwrap();
+            let rest = u64::try_from(max - 2 * (max / 3)).unwrap();
+            for (parts, extra) in [
+                ([third, third, rest], 0),
+                ([third, third, rest], 1),
+                ([third, third, rest - 1], 1),
+                ([third, third, rest + 1], 0),
+                ([u64::MAX, u64::MAX, u64::MAX], u64::MAX),
+                ([0, 0, 0], 0),
+            ] {
+                checks::stage_sum_is_exact_and_monotone(parts, extra, max);
+            }
+            for (input, pairs, words, plan, accumulators) in [
+                (third, third, 0, 0, rest),
+                (third, third, 0, 0, rest + 1),
+                (1, 2, 3, 4, 5),
+                (0, 0, 0, 0, 0),
+                (u64::MAX, 1, 1, 1, 1),
+            ] {
+                checks::ledger_phases_nest(input, pairs, words, plan, accumulators, max);
+            }
         }
+        // A 32-bit target rejects a stage that a 64-bit target accepts.
+        let parts = [u128::from(u32::MAX), 0, 0];
+        assert_eq!(super::ranked_math::stage_sum(&parts, checks::MAX32), None);
+        assert_eq!(
+            super::ranked_math::stage_sum(&parts, checks::MAX64),
+            Some(u128::from(u32::MAX))
+        );
+        assert_eq!(
+            super::ranked_math::clamp_budget(u128::from(u32::MAX), checks::MAX32),
+            checks::MAX32
+        );
         for distinct in [0, 1, u64::from(u32::MAX), u64::from(u32::MAX) + 1, u64::MAX] {
             for words in [0, 1, 7, 8, 9, u32::MAX] {
                 checks::dense_rank_width(distinct, words);
