@@ -156,6 +156,7 @@ if [[ $subcmd == tree ]]; then
     frost_exotic_downstream:mphf) printf 'frost-mphf v0.4.0\n' ;;
     frost_exotic_downstream:succinct) printf 'frost-integer v0.4.0\n' ;;
     frost_exotic_downstream:lpm) printf 'frost-interval v0.4.0\n' ;;
+    frost_exotic_downstream:filter) printf 'frost-filter v0.4.0\n' ;;
   esac
   exit 0
 fi
@@ -514,6 +515,47 @@ if [[ $subcmd == rustc ]]; then
     frost_exotic_downstream:e0277_lpm_*_map_profile_marker)
       code_json='{"code":"E0277"}'
       msg='`FrozenLpmTable` is not a map profile for keys of type `Ipv4Net`'
+      ;;
+    frost_exotic_downstream:e0277_filter_* | frost_exotic_downstream:e0277_static_func_*)
+      code_json='{"code":"E0277"}'
+      case "$probe" in
+        *_set_contains) needle='SetContains<u64>' ;;
+        *_batch_contains) needle='BatchContains<u64>' ;;
+        *_set_get) needle='SetGet<u64>' ;;
+        *_value_ref) needle='ValueRef<u64>' ;;
+        *_frozen_set_engine) needle='FrozenSetEngine' ;;
+        *_frozen_map_engine) needle='FrozenMapEngine' ;;
+        *_lookup_ref) needle='LookupRef<u64>' ;;
+        *_entries) needle='Entries' ;;
+      esac
+      msg="required capability ${needle}"
+      ;;
+    frost_exotic_downstream:e0277_prefiltered_*)
+      code_json='{"code":"E0277"}'
+      case "$probe" in
+        e0277_prefiltered_mutable_set_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_set_build) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_build) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_shared_set_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_set_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_shared_set_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_deref_mut) needle='DerefMut' ;;
+        e0277_prefiltered_set_insert) needle='SetInsert' ;;
+        e0277_prefiltered_set_remove) needle='SetRemove<u64>' ;;
+        e0277_prefiltered_map_insert) needle='MapInsert' ;;
+        e0277_prefiltered_map_remove) needle='MapRemove<u64>' ;;
+        e0277_prefiltered_snapshot_mutable_inner) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_mutable_filter) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_shared_inner) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_nested_mutable_inner) needle='cannot be published in `SnapshotStore`' ;;
+      esac
+      msg="$needle"
+      ;;
+    frost_exotic_downstream:e0596_prefiltered_inner_mut)
+      code_json='{"code":"E0596"}'
+      msg='cannot borrow data in a `&` reference as mutable'
       ;;
     frost_exotic_downstream:e0277_snapshot_store_*)
       code_json='{"code":"E0277"}'
@@ -915,7 +957,7 @@ DEP
     "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
   [ -z "$stderr_text" ]
-  [ "$stdout_text" = 'Verified 248 structured compile-fail probe runs across 182 probes (21 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 4 unexpected_cfgs anti-vacuity gates + 4 dep-info source-inventory checks + 8 isolated dep-graph checks).' ]
+  [ "$stdout_text" = 'Verified 342 structured compile-fail probe runs across 238 probes (22 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 4 unexpected_cfgs anti-vacuity gates + 4 dep-info source-inventory checks + 9 isolated dep-graph checks).' ]
   assert_no_compile_fail_tmpdirs "$tmp_dir"
 }
 

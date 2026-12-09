@@ -588,3 +588,99 @@ fn e5_lpm_bgp_footprint_bound() {
     let retained = size_of_val(&map) + map.heap_bytes();
     check_retained("overlapping IPv4 BGP rules", retained, 45 * map.len());
 }
+
+#[cfg(feature = "mphf")]
+#[test]
+fn static_function_discards_keys_within_index_budget() {
+    use frost::mphf::FrozenStaticFunc;
+    use frost_test_support::exotic_workloads::{random_u64_1k, random_u64_100k};
+    for (corpus, count, tenths) in [
+        (random_u64_1k(), 1000, 45),
+        (random_u64_100k(), 100_000, 38),
+    ] {
+        let function =
+            FrozenStaticFunc::try_from_entries(corpus.keys.into_iter().zip(0u32..).collect())
+                .unwrap();
+        assert_eq!(function.len(), count);
+        assert_eq!(function.key_retained_bytes(), 0);
+        check_retained(
+            "static function index",
+            function.index_retained_bytes(),
+            tenths * count / 80,
+        );
+        eprintln!(
+            "static function n={count}: {} index bits/key, zero retained key bytes",
+            function.index_bits_per_key()
+        );
+    }
+}
+
+#[cfg(feature = "filter")]
+#[test]
+fn filters_meet_footprint_and_error_bounds() {
+    use frost::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16,
+    };
+    use frost::read::MayContain;
+    use frost_test_support::exotic_workloads::{
+        FilterU64Corpus, filter_random_u64_4k_q1m, filter_random_u64_4k_q100k,
+        filter_random_u64_100k_q1m, filter_random_u64_100k_q100k,
+    };
+    use frost_test_support::fpr_bounds::{
+        BLOCKED_BLOOM_10_BOUNDS, BLOCKED_BLOOM_12_BOUNDS, FUSE8_BOUNDS, FUSE16_BOUNDS, FprBounds,
+        XOR8_BOUNDS, XOR16_BOUNDS,
+    };
+
+    fn check(
+        filter: &impl MayContain<u64>,
+        bits: f64,
+        corpus: &FilterU64Corpus,
+        bounds: FprBounds,
+    ) {
+        let count = corpus.keys.len();
+        assert!(bounds.accepts_build_len(count));
+        assert_eq!(filter.exact_len(), count);
+        assert_eq!(corpus.absent_queries.len(), bounds.query_len);
+        let missed = corpus
+            .keys
+            .iter()
+            .filter(|k| !filter.may_contain(k))
+            .count();
+        let spurious = corpus
+            .absent_queries
+            .iter()
+            .filter(|k| filter.may_contain(k))
+            .count();
+        eprintln!(
+            "{} n={count}: {bits:.5} bits/key, FN={missed}, FP={spurious}/{}",
+            bounds.name, bounds.query_len
+        );
+        bounds.assert_valid(missed, spurious, bits);
+    }
+
+    let corpus8 = filter_random_u64_100k_q100k();
+    let fuse = FrozenBinaryFuse8::try_from_keys(corpus8.keys.clone()).unwrap();
+    check(&fuse, fuse.bits_per_key(), &corpus8, FUSE8_BOUNDS);
+    for (bits, bounds) in [(10, BLOCKED_BLOOM_10_BOUNDS), (12, BLOCKED_BLOOM_12_BOUNDS)] {
+        let bloom = FrozenBlockedBloom::try_from_keys(
+            corpus8.keys.clone(),
+            BlockedBloomConfig::bits_per_key(bits).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(Some(bloom.probe_count()), bounds.hash_probes);
+        check(&bloom, bloom.bits_per_key(), &corpus8, bounds);
+    }
+    for corpus in [filter_random_u64_4k_q100k(), corpus8] {
+        let xor = FrozenXor8::try_from_keys(corpus.keys.clone()).unwrap();
+        check(&xor, xor.bits_per_key(), &corpus, XOR8_BOUNDS);
+    }
+
+    let corpus16 = filter_random_u64_100k_q1m();
+    let fuse = FrozenBinaryFuse16::try_from_keys(corpus16.keys.clone()).unwrap();
+    check(&fuse, fuse.bits_per_key(), &corpus16, FUSE16_BOUNDS);
+    for corpus in [filter_random_u64_4k_q1m(), corpus16] {
+        let xor = FrozenXor16::try_from_keys(corpus.keys.clone()).unwrap();
+        check(&xor, xor.bits_per_key(), &corpus, XOR16_BOUNDS);
+    }
+}

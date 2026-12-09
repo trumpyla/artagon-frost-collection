@@ -1,6 +1,17 @@
 {
   "schema": "frost-verification-catalog/1",
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-FACADE-FILTER-STATIC-FUNC",
+      "title": "Facade filter, keyless evaluation and exact publication guarantees",
+      "source": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "obligations": [
+        "Filter footprint and false-positive bounds",
+        "Keyless index footprint",
+        "Snapshot publication and verified exact reads"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "examples/adaptive.rs",
@@ -249,6 +260,14 @@
       "path": "verification/exotic-downstream/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "examples/filters.rs",
+      "kind": "example",
+      "features": [
+        "filter",
+        "mphf"
+      ]
     }
   ],
   "cases": [
@@ -2217,6 +2236,126 @@
       "target": "verification/exotic-downstream/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-009",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:static_function_discards_keys_within_index_budget",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Retained index bytes and key bytes for 1k and 100k keys",
+      "scenario": "Check the keyless index against both inclusive budgets",
+      "seed": "fixed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-010",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:filters_meet_footprint_and_error_bounds",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Disjoint fixed workloads and two-sided FprBounds",
+      "scenario": "Check every member, absent query count and retained-space ceiling across all five filters",
+      "seed": "fixed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"filter\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-SNAPSHOTS-017",
+      "file": "tests/snapshots.rs",
+      "selector": "test:static_function_publication_keeps_displaced_values",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Old and new known-member values",
+      "scenario": "Publish a replacement and read both snapshots",
+      "seed": "none",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"mphf\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SNAPSHOTS-018",
+      "file": "tests/snapshots.rs",
+      "selector": "test:filters_and_verified_exact_snapshots_publish",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Old and new membership, distinct counts and exact values",
+      "scenario": "Publish a replacement and read both snapshots",
+      "seed": "none",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"filter\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTERS-001",
+      "file": "examples/filters.rs",
+      "selector": "test:verified_service_registry",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "static-func",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Known service ports and exact service names",
+      "scenario": "Recover exact answers after building and checking a prefilter",
+      "seed": "none",
+      "target": "examples/filters.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ],
   "isolated": [

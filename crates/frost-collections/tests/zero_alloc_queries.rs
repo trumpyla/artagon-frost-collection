@@ -17,7 +17,10 @@
 //!   multimaps, set multimaps, ranked key ranks, and every stored, hashed and
 //!   encoded bimap side pair with `inverse()`;
 //! - domain intervals, `with_word`, `OrderedRange`, `Scoped` and
-//!   `ProductRegion`.
+//!   `ProductRegion`;
+//! - prefix, MPHF, succinct integer and longest-prefix match queries;
+//! - keyless evaluation and all five membership filters on `str` and `[u8]`,
+//!   plus verified set and map reads on hits and definite misses.
 //!
 //! Materializing reads such as `depth()`, `intervals()` and conversions are
 //! not borrowed hot paths and are not measured here.
@@ -1515,6 +1518,91 @@ fn verify_lpm_queries() {
     });
 }
 
+#[cfg(feature = "mphf")]
+fn verify_static_function_queries() {
+    use frost::mphf::FrozenStaticFunc;
+    let strings = FrozenStaticFunc::try_from_entries(vec![("alpha".to_owned(), 17)]).unwrap();
+    let bytes = FrozenStaticFunc::try_from_entries(vec![(b"alpha".to_vec(), 23)]).unwrap();
+    assert_zero_alloc("static function str member", || {
+        assert_eq!(strings.eval_unchecked_member(black_box("alpha")), &17);
+    });
+    assert_zero_alloc("static function str nonempty", || {
+        assert_eq!(strings.eval_if_nonempty(black_box("alpha")), Some(&17));
+    });
+    assert_zero_alloc("static function bytes member", || {
+        assert_eq!(
+            bytes.eval_unchecked_member(black_box(b"alpha".as_slice())),
+            &23
+        );
+    });
+    assert_zero_alloc("static function bytes nonempty", || {
+        assert_eq!(
+            bytes.eval_if_nonempty(black_box(b"alpha".as_slice())),
+            Some(&23)
+        );
+    });
+}
+
+#[cfg(feature = "filter")]
+fn verify_filter_queries() {
+    use frost::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16, Prefiltered,
+    };
+    use frost::read::MayContain;
+
+    macro_rules! borrowed_reads {
+        ($filter:ident $(, $config:expr)?) => {{
+            let strings = $filter::try_from_keys(vec!["alpha".to_owned()] $(, $config)?).unwrap();
+            let bytes = $filter::try_from_keys(vec![b"alpha".to_vec()] $(, $config)?).unwrap();
+            assert_zero_alloc(concat!(stringify!($filter), " str"), || {
+                assert!(strings.may_contain(black_box("alpha")));
+            });
+            assert_zero_alloc(concat!(stringify!($filter), " bytes"), || {
+                assert!(bytes.may_contain(black_box(b"alpha".as_slice())));
+            });
+        }};
+    }
+    borrowed_reads!(FrozenBinaryFuse8);
+    borrowed_reads!(FrozenBinaryFuse16);
+    borrowed_reads!(FrozenXor8);
+    borrowed_reads!(FrozenXor16);
+    borrowed_reads!(
+        FrozenBlockedBloom,
+        BlockedBloomConfig::bits_per_key(10).unwrap()
+    );
+
+    let set = Prefiltered::try_build_set(
+        words::<FrozenOrderedSet<String>>(),
+        FrozenBinaryFuse8::try_from_keys,
+    )
+    .unwrap();
+    let map = Prefiltered::try_build_map(
+        word_entries::<FrozenOrderedMap<String, u32>>(),
+        FrozenBinaryFuse8::try_from_keys,
+    )
+    .unwrap();
+    let (hit, expected) = map.inner().iter().next().unwrap();
+    let hit = hit.as_str();
+    assert!(set.inner().contains(hit));
+    let miss = ["absent", "unused", "missing"]
+        .into_iter()
+        .find(|q| !set.filter().may_contain(*q) && !map.filter().may_contain(*q))
+        .expect("fixture includes a definite negative in both filters");
+    assert_zero_alloc("prefilter set hit", || {
+        assert!(set.contains(black_box(hit)));
+    });
+    assert_zero_alloc("prefilter set definite negative", || {
+        assert!(!set.contains(black_box(miss)));
+    });
+    assert_zero_alloc("prefilter map hit", || {
+        assert_eq!(map.get_ref(black_box(hit)), Some(expected));
+    });
+    assert_zero_alloc("prefilter map definite negative", || {
+        assert!(map.get_ref(black_box(miss)).is_none());
+    });
+}
+
 /// Minimal libtest-compatible CLI handling for `harness = false` test binaries
 /// so `cargo nextest` (`--list --format terse`, `--ignored`, `--exact`) and
 /// `cargo test` (no arguments) both run cleanly without spawning libtest
@@ -1582,6 +1670,10 @@ fn main() {
     verify_prefix_queries();
     #[cfg(feature = "mphf")]
     verify_mphf_queries();
+    #[cfg(feature = "mphf")]
+    verify_static_function_queries();
+    #[cfg(feature = "filter")]
+    verify_filter_queries();
     #[cfg(feature = "succinct")]
     verify_succinct_queries();
     #[cfg(feature = "lpm")]

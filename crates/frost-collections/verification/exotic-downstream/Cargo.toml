@@ -5,14 +5,14 @@ edition = "2024"
 rust-version = "1.99.1"
 publish = false
 license = "MIT OR Apache-2.0"
-description = "Isolated downstream compile-fail and positive-sibling harness for the E5 frozen-only exotic structures (prefix tries, MPHF, succinct and LPM) through the frost facade"
+description = "Isolated downstream compile-fail and positive-sibling harness for exotic frozen structures through the frost facade"
 
 # Standalone workspace: this harness is not a member of the root workspace and
 # keeps its own committed lockfile.
 [workspace]
 
 [features]
-default = ["std", "prefix", "mphf", "succinct", "lpm", "arc-swap-1"]
+default = ["std", "prefix", "mphf", "succinct", "lpm", "filter", "arc-swap-1"]
 alloc = ["frost/alloc"]
 std = ["alloc", "frost/std"]
 int-set = ["frost/int-set"]
@@ -21,6 +21,7 @@ prefix = ["frost/prefix"]
 mphf = ["frost/mphf"]
 succinct = ["frost/succinct"]
 lpm = ["frost/lpm"]
+filter = ["frost/filter"]
 jiff-0_2 = ["frost/jiff-0_2"]
 time-0_3 = ["frost/time-0_3"]
 serde-1 = ["frost/serde-1"]

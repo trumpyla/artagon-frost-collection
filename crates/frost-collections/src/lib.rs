@@ -11,6 +11,27 @@
 //! The [examples](#examples-and-verification) show profiles, overlapping
 //! intervals, snapshots, and the versioned backends.
 //!
+//! # Profile and family selection crossover guide
+//!
+//! Choose the query semantics first. The sizes, latencies and hit rates below
+//! are observations or hypotheses from the single-host aarch64 lab. Cold-cache
+//! crossovers on a second architecture remain `[spike-required]`.
+//!
+//! | Workload | Select | Evidence or decision point |
+//! |---|---|---|
+//! | Ordered keys and range scans | `Stored` sets and maps | Sorted storage adds no index and supports borrowed ranges. Start here up to about 16k keys. Consider `AdaptiveOrdered` for mutable collections up to 32 keys. |
+//! | Unordered point lookups, 50–100% hits | `Hashed` when table slack fits | The standard hash map baseline measured 6.76–13.62 ns. Direct facade timing remains provisional. |
+//! | Dense or clustered integers | `Encoded` with dense, chunked or sorted storage | Dense batches at 0% hits measured 7.34–8.29× faster in the lab comparison. Chunked storage used 2.18 bits/key on the 1M bimodal fixture. |
+//! | Monotone IDs with a tight memory budget | `EliasFano` for predecessor, successor and rank/select. Use `FrozenRankSelectBitSet` for bit positions. | At 16k keys and above, test the cache crossover. The lab measured 6.54–10.50 bits/key, but scalar membership in cache took 33 ns versus 19 ns for sorted keys. |
+//! | Strings or bytes with shared prefixes | `Prefix` for longest-prefix reads and prefix counts, especially from 256 keys up | On 8k hierarchical URNs the trie used 47% of the memory of sorted strings. Membership at 50% hits was 3.38× as fast. Consider `fst-0_4` for automata. |
+//! | Static registries from about 4k keys | Exact `Mphf` set or map for arbitrary queries. For known members use `mphf::FrozenStaticFunc`. | At 100k keys, the lab index used 3.36 bits/key. The keyless function discards keys and can return a stored value for a nonmember. |
+//! | Overlapping IP routes | `FrozenLpmMap` for the hierarchy, or compile it to an interval map for point routing | On 10k IPv4 rules lookup took 72.37 ns with the hierarchy and 27.97 ns after compilation. |
+//! | Ranges, time windows and regions | `Intervals` for disjoint sets and maps, `FrozenIntervalTree` for overlapping entries | Discrete cuts use no side bits. The tree retains overlapping entries for stabbing and relation queries. |
+//! | Negative-heavy membership queries | Use `MayContain` for approximate answers or `Prefiltered` for exact answers. | Try `FrozenXor8` below 4k keys, binary fuse at 4k and above, and blocked Bloom for cold or streaming queries. At 100k keys the lab prefilter was 3.67× as fast as the exact set alone at 0% hits and 0.84× at 50% hits. The proposed L2 crossover below 30–40% hits is `[spike-required]`. |
+//!
+//! For adversarial input, use a secret deployment seed and confirm every
+//! positive against exact storage before making an authorization decision.
+//!
 //! # Internal packages
 //!
 //! Depend on `frost-collections` only. The facade explicitly re-exports supported
@@ -350,6 +371,8 @@ pub mod prefix {
 
 /// Exact frozen maps and sets backed by a runtime-constructed minimal perfect
 /// hash index.
+/// [`FrozenStaticFunc`](crate::mphf::FrozenStaticFunc) uses the same index for known-member
+/// evaluation. Use an exact map when callers need to distinguish absent keys.
 ///
 /// Internal bimap build-plan types stay unexported from the facade:
 ///
@@ -391,6 +414,9 @@ pub mod lpm {
 
 /// Frozen approximate membership filters, construction policies, and verified
 /// prefiltering wrappers.
+/// Probe through [`MayContain`](crate::read::MayContain). A definite negative
+/// skips lookup. [`Prefiltered`](crate::filter::Prefiltered) confirms positives against
+/// the verified exact snapshot, including on borrowed queries.
 #[cfg(feature = "filter")]
 pub mod filter {
     pub use frost_filter::{
