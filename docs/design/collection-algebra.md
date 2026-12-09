@@ -9,16 +9,11 @@ updated: 2026-12-08
 
 # Collection algebra research integration
 
-Status: research integration and roadmap, written as a proposal on 2026-11-09
-against source revision `82becb9`. This document implements nothing. Since
-then, Phases `E2`, `E3`, and `E5` of the `Layout F1a` plan implemented part of
-the roadmap, and Phase `E4` finalized the facade and consolidated the
-verification of the `E0`–`E3` families without adding one. The section
-[Implementation status after Phase E5](#implementation-status-after-phase-e5)
-says which part. Phase `E6` (probabilistic filters in `crates/frost-filter`,
-`Prefiltered`, and keyless `FrozenStaticFunc`) remains planned and
-unimplemented. The remaining text is kept as written, and its statements that a
-family is unimplemented describe the 2026-11-09 baseline.
+This proposal was written on 2026-11-09 against revision `82becb9`. Phases
+`E2`, `E3`, `E5`, and `E6` implemented parts of the roadmap. Phase `E4`
+consolidated verification and the facade. See the
+[implementation status after Phase E6](#implementation-status-after-phase-e6).
+The historical sections describe the 2026-11-09 baseline.
 
 This synthesizes the supplied Frost1 and Frost2 research reports (archived in
 git history under `docs/reviews/supplied/` along with their curated survey,
@@ -55,12 +50,10 @@ for map restriction. `absolute_difference` is now the implemented bag method
 name; `difference_by_key` is still a recommendation. Neither spelling renames
 an existing public method.
 
-## Implementation status after Phase E5
+## Implementation status after Phase E6
 
-Tasks `T21`–`T24` (Phase `E2`), `T31`–`T34` (Phase `E3`), `T41`–`T45` (Phase
-`E4`), and `T51`–`T55` (Phase `E5`) are source-backed. The chapter in the last
-column states the landed contract and its test evidence. Package roles are in
-[CRATES.md](../../CRATES.md); this table does not repeat them.
+The implemented families below link to their contracts and test evidence.
+[CRATES.md](../../CRATES.md) records package roles.
 
 | Roadmap item | State | Chapter |
 | --- | --- | --- |
@@ -80,12 +73,11 @@ column states the landed contract and its test evidence. Package roles are in
 | Expression views `SetView`, `BagView`, `IntSetExpr` | Proposed | [Sets](algebra/sets.md), [set-algebra proposal](proposals/set-algebra.md) |
 | Bag-valued multimap and weighted composition | Deferred | [Multimaps](algebra/multimaps.md) |
 | Bimap composition, pair intersection and difference, restrictions | Proposed | [BiMaps](algebra/bimaps.md) |
-| Approximate membership filters (`crates/frost-filter`), `Prefiltered`, and keyless `FrozenStaticFunc` (Phase `E6`) | Planned. No `crates/frost-filter` package, filter type, or `FrozenStaticFunc` exists | [Exotic structures](algebra/exotic.md#6-planned-phase-e6-reservations-not-implemented) |
+| Approximate membership filters (`frost-filter`), `Prefiltered`, and keyless `FrozenStaticFunc` (Phase `E6`) | Implemented. The dual-host `Prefiltered` crossover calibration remains `[spike-required]` | [Exotic structures](algebra/exotic.md#6-phase-e6-static-functions-and-filters) |
 
-The landed families live in `Layout F1a` packages (`ADR-0015`, `ADR-0020`:
-`11+1` active packages, adding `frost-trie` and `frost-mphf` in Phase `E5`). No
-package per ordinary algebra was created, so the package-name alternatives
-recorded below (`frost-bags` and `frost-bag`, and so on) were not used.
+The landed families live in the `12+1` Layout F1a workspace under `ADR-0015`
+and `ADR-0020`. The alternative names below, such as `frost-bags` and
+`frost-bag`, belong to the original proposal.
 
 ## Package layout and naming
 

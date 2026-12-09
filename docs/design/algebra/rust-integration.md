@@ -21,12 +21,12 @@ with the [Phase E1 receipt](../../../openspec/changes/unify-profiles-domains-int
 `Layout F1a` [ADR-0015](../adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md)
 and Phase `E5` activation
 [ADR-0020](../adr/0020-exotic-frozen-structures-activation.md)
-([decisions](../decisions.md), [CRATES.md](../../../CRATES.md)): `11+1` active
-packages — facade `frost-collections` (library `frost`), Tier 0 `frost-domain`
-and `frost-buf`, Tier 1 `frost-core`, Tier 2 `frost-stored`, `frost-adapters`,
-`frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`, and
-`frost-mphf`, plus dev-only `frost-test-support`. `crates/frost-filter`
-remains reserved for Phase `E6` and does not exist yet.
+([decisions](../decisions.md), [CRATES.md](../../../CRATES.md)) governs `12+1` active
+packages. The facade is `frost-collections` (library `frost`). Tier 0 contains
+`frost-domain` and `frost-buf`. Tier 1 contains `frost-core`. Tier 2 contains
+`frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`,
+`frost-interval`, `frost-trie`, `frost-mphf`, and `frost-filter`.
+`frost-test-support` is dev-only.
 
 ## Preserve existing capability boundaries
 
@@ -44,6 +44,8 @@ remains reserved for Phase `E6` and does not exist yet.
 | Eligible / SnapshotValue | Sealed admission under an owner | User-extensible safety proof from a domain marker |
 | PrefixCount<Q> / PrefixLookup<Q> / PrefixMapLookup<Q> | Allocation-free prefix counts, longest prefix, common prefixes, and contiguous prefix value slices (added in Phase `E5` `frost-core::read`, keeping the 22-trait seal inventory unchanged) | Arbitrary map union or stored-key borrowing beyond the query slice |
 | RankSelect<K> | Allocation-free strict-less `rank`, zero-based `select`, `next_geq`, and `prev_leq` over ascending distinct keys (added in Phase `E5` `frost-core::read`) | Bitset universe length or mutable insertion |
+| `StaticFunction<Q>` | Evaluates a fixed mapping on build keys without retaining those keys | Exact membership or meaningful results outside the build domain |
+| `MayContain<Q>` | Approximate membership with no false negatives on built keys | Exact lookup or set algebra |
 
 See inspected [read capabilities](../../../crates/frost-core/src/read.rs),
 [plans](../../../crates/frost-core/src/plan.rs), [wrapper](../../../crates/frost-core/src/frozen.rs), and
@@ -115,8 +117,8 @@ and memory safety are separate proof obligations.
 | Succinct monotone sets/maps/bimap side (`EliasFano`, `FrozenEliasFanoSet`, `FrozenEliasFanoMap`, `EliasFanoBimapSide`) and `FrozenRankSelectBitSet` (zero `roaring` dep) | `crates/frost-integer/src/succinct` (`frost-integer` `succinct`, Tier 2, landed in Phase `E5` and re-exported at `frost::succinct` / `frost::profile` / `frost::family`) |
 | Disjoint interval sets/maps, regions, integer bridge, overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`), and Phase `E5` canonical bit prefixes + LPM tables (`FrozenLpmSet`, `FrozenLpmMap`, `BitPrefix`, optional `ipnet-2`/`cidr-0_3`) | `crates/frost-interval` (`frost-interval` `interval` / `lpm`, Tier 2, landed and re-exported at `frost::interval` / `frost::lpm`) |
 | Exact frozen prefix tries (`Prefix`, `FrozenPrefixSet`, `FrozenPrefixMap`, `PrefixBimapSide`, `PrefixKey`, `newtype_prefix_key!`) | `crates/frost-trie` (`frost-trie`, Tier 2, landed in Phase `E5` under `ADR-0020`, `-> frost-core` only, re-exported at `frost::prefix` / `frost::profile` / `frost::family`) |
-| Runtime minimal perfect hash index and exact collections (`Mphf`, `MphfIndex`, `FrozenMphfSet`, `FrozenMphfMap`, `MphfBimapSide`); planned `E6` keyless `FrozenStaticFunc` | `crates/frost-mphf` (`frost-mphf`, Tier 2, landed in Phase `E5` under `ADR-0020`, `-> frost-core` only, re-exported at `frost::mphf` / `frost::profile` / `frost::family`; `FrozenStaticFunc` planned for Phase `E6`) |
-| Approximate membership filters (`FrozenBinaryFuse8/16`, `FrozenXor8/16`, `FrozenBlockedBloom`) and `Prefiltered<F, C>` | Reserved for Phase `E6` (`crates/frost-filter`, not yet implemented) |
+| Runtime minimal perfect hash index, exact collections, and keyless `FrozenStaticFunc` | Tier 2 `frost-mphf`, with `frost-core` as its sole normal dependency and facade exports under `frost::mphf` |
+| `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`, `FrozenBlockedBloom`, and `Prefiltered<F, C>` | Tier 2 `frost-filter`, with `frost-core` as its sole normal dependency and facade exports under `frost::filter` |
 | Cross-crate composable frozen bimaps (`6 x 6 = 36` side combinations across `Stored`, `Hashed<S>`, `Encoded`, `Prefix`, `EliasFano`, `Mphf`) | `frost_core::bimap::BimapEngine` with side implementations in each owning Tier 2 crate, re-exported at `frost::bimap` / `frost::profile::FrozenBimap` |
 | New composed set expressions | Deferred post-`E4` (`ADR-0017`); candidate `frost-set-algebra` |
 | New map expressions and joins | Deferred post-`E4` (`ADR-0017`); candidate `frost-map-algebra` |

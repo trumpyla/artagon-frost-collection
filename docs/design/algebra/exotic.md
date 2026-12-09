@@ -11,11 +11,10 @@ updated: 2026-12-08
 
 Read [the formal model](formal-model.md), [value domains](domains.md),
 [sets](sets.md), [maps](maps.md), [biMaps](bimaps.md), and
-[intervals](intervals.md) first. This chapter specifies the additive exotic
-frozen structures activated for Phase `E5` under
-[ADR-0020](../adr/0020-exotic-frozen-structures-activation.md) and separates
-them from the structures reserved for Phase `E6`. Package boundaries and
-feature-isolation rules live in [CRATES.md](../../../CRATES.md).
+[intervals](intervals.md) first. This chapter specifies the exotic frozen
+structures activated in Phases `E5` and `E6` under
+[ADR-0020](../adr/0020-exotic-frozen-structures-activation.md). Package
+boundaries and feature isolation are defined in [CRATES.md](../../../CRATES.md).
 
 Status labels in this chapter:
 
@@ -28,11 +27,9 @@ Status labels in this chapter:
 - **Deferred (`[spike-required]`)**: `LpmPolicy::fast_ipv4()` stride-table
   acceleration for IPv4 longest-prefix matching remains unimplemented pending
   calibration.
-- **Planned (Phase `E6`, not implemented)**: keyless `FrozenStaticFunc<K, V>`,
-  `crates/frost-filter`, approximate membership filters, `Prefiltered<F, C>`,
-  and reserved laws `[STATIC-FUNC-DOMAIN]`, `[FILTER-NO-FN]`,
-  `[FILTER-NON-SET]`, and `[PREFILTER-EXACT]`. No `crates/frost-filter`
-  package exists.
+- **Phase `E6`**: `FrozenStaticFunc<K, V>` in `frost-mphf` and approximate
+  membership filters and `Prefiltered<F, C>` in `frost-filter`. The four
+  finite-model cases complete the 10 registered exotic laws.
 
 ## 1. Taxonomy and semantic firewalls
 
@@ -50,20 +47,18 @@ ordinary exact collections:
    `E0277`. Adding these three bimap-side profiles alongside `Stored`,
    `Hashed<S>`, and `Encoded` expands composable `FrozenBimap` combinations to
    the `6 x 6 = 36` cross-crate matrix.
-2. **Bucket 2 — Exact dedicated semantic families (Source-backed, Phase `E5`;
-   `FrozenStaticFunc` planned for Phase `E6`).**
+2. **Bucket 2 — Dedicated frozen query semantics.**
    `FrozenLpmSet<P>` and `FrozenLpmMap<P, T>` (`frost-interval/lpm`) and
    `FrozenRankSelectBitSet` (`frost-integer/succinct`) expose exact specialized
    semantics rather than Option A profile markers. On LPM tables,
    `SetContains<P>` tests exact canonical prefix membership while
    `contains_addr(&P::Addr)` tests longest-prefix address coverage; bounding an
    LPM collection by `SetContains<Ipv4Addr>` or `ValueRef<Ipv4Addr>` fails with
-   `E0277`. Keyless `FrozenStaticFunc<K, V>` belongs in Bucket 2 in Phase `E6`
-   and is not implemented yet.
-3. **Bucket 3 — Probabilistic filters and verified recovery (Planned, Phase
-   `E6`, not implemented).**
-   Approximate membership filters (`crates/frost-filter`) and `Prefiltered<F, C>`
-   are reserved strictly for Phase `E6`.
+   `E0277`. Keyless `FrozenStaticFunc<K, V>` evaluates build keys through
+   `StaticFunction`. Exact membership needs a key-verifying collection.
+3. **Bucket 3 — Probabilistic filters and verified recovery.**
+   Approximate membership filters use `MayContain`. A verified
+   `Prefiltered<F, C>` pair preserves the exact reads of its frozen store.
 
 Every Phase `E5` frozen exotic collection implements local `SnapshotValue`
 (and every Phase `E5` exotic bimap side implements `SnapshotBimapSide`) so
@@ -383,28 +378,47 @@ neighbors.
 and curated suite `T-LPM-001`..`T-LPM-008`, `T-LPM_ZERO_ALLOC-001`
 (`crates/frost-interval/verification/metadata/catalog.json`).
 
-## 6. Planned Phase `E6` reservations (not implemented)
+## 6. Phase `E6` static functions and filters
 
-The following items are specified as planned Phase `E6` proposals in
-[04-exotic-structures.md](../../../openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md)
-and reserved in [ADR-0020](../adr/0020-exotic-frozen-structures-activation.md).
-**None of them exists on disk in Phase `E5`:**
+### [STATIC-FUNC-DOMAIN] Keyless evaluation
 
-- **Keyless `FrozenStaticFunc<K, V>` (`frost-mphf`, Phase `E6` `T62`):**
-  Reuses `MphfIndex` without storing keys behind `StaticFunction<Q: ?Sized>`,
-  statically separated (`E0277`) from `ValueRef`, `LookupRef`, `SetContains`,
-  `Entries`, and `FrozenMapEngine`. Reserved law: `[STATIC-FUNC-DOMAIN]`.
-- **Probabilistic filters (`crates/frost-filter`, Phase `E6` `T61`, `T63`):**
-  `FrozenBinaryFuse8/16`, `FrozenXor8/16`, and `FrozenBlockedBloom` behind
-  `MayContain<Q: ?Sized>`, statically separated (`E0277`) from exact set and
-  map traits. No `crates/frost-filter` package exists in Phase `E5`. Reserved
-  laws: `[FILTER-NO-FN]`, `[FILTER-NON-SET]`.
-- **Verified exact recovery (`Prefiltered<F, C>`, Phase `E6` `T64`):**
-  Pairs an approximate filter `F` with a `SnapshotValue` exact store `C`
-  without exposing `&mut C`, `DerefMut`, or `write::*` traits. Reserved law:
-  `[PREFILTER-EXACT]`.
+Let `S` be the finite build domain and `f: S → V` the build mapping. A
+`FrozenStaticFunc<K, V>` built from `f` returns `f(k)` for every `k ∈ S`.
+The underlying minimal perfect hash bijects the build domain with the
+value slots. The stored representation has values and an index. A key
+outside `S` may select any value slot when the function is nonempty.
+`StaticFunction` supplies evaluation. Exact verification of arbitrary keys
+requires a collection that retains enough information to check membership.
+The empty function has no value slots. Batch evaluation checks output length
+before it writes any values.
 
-## 7. Summary of Phase `E5` registered laws
+### [FILTER-NO-FN] Inserted keys always yield a possible match
+
+For every key `k` in the construction input, a successfully built filter
+satisfies `may_contain(k) = true`. The same key and seed reproduce the digest
+and the same probe locations. Equal keys and digest collisions can share
+the construction work while preserving that observable result. This law
+assumes the key's equality and hashing behavior remain stable.
+
+### [FILTER-NON-SET] Possible membership
+
+A negative answer excludes the key from the build set. A positive answer
+permits membership and can also result from a digest collision or occupied
+probe positions. `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`,
+`FrozenXor16`, and `FrozenBlockedBloom` expose `MayContain`. They have no
+`SetContains` or `ValueRef` implementation and define no Option A profile.
+
+### [PREFILTER-EXACT] Verified short-circuiting preserves exact reads
+
+`Prefiltered<F, C>` verifies that the filter yields true for every key in
+its immutable exact store. The filter must retain that coverage, and
+borrowed spellings must probe with the same key equivalence as the store.
+Under these conditions a filter negative can skip the exact read, and a
+positive delegates to the store. Point and batch queries return the same
+exact results. Use `inner()` for query relations outside this contract.
+The pair implements `SnapshotValue` when both parts do.
+
+## 7. Summary of registered exotic laws
 
 | Law | Family / Package | Formal model | Crate verification suite |
 | --- | --- | --- | --- |
@@ -414,6 +428,10 @@ and reserved in [ADR-0020](../adr/0020-exotic-frozen-structures-activation.md).
 | `[LPM-CANON]` | `BitPrefix` (`frost-interval/lpm`) | `T-FORMAL_MODELS-074` | `T-LPM-001`, `T-LPM-007`, `T-LPM-008` |
 | `[LPM-SPECIFICITY]` | `FrozenLpmMap`, `FrozenLpmSet` (`frost-interval/lpm`) | `T-FORMAL_MODELS-075` | `T-LPM-002`..`005`, `T-LPM_ZERO_ALLOC-001` |
 | `[LPM-INTERVAL-PARITY]` | LPM-to-interval bridge (`frost-interval/lpm`) | `T-FORMAL_MODELS-076` | `T-LPM-006` |
+| `[STATIC-FUNC-DOMAIN]` | `FrozenStaticFunc` (`frost-mphf`) | `T-FORMAL_MODELS-077` | [Case selectors](proof-obligations.md#phase-e6-exotic-models) |
+| `[FILTER-NO-FN]` | `MayContain` (`frost-filter`) | `T-FORMAL_MODELS-078` | [Case selectors](proof-obligations.md#phase-e6-exotic-models) |
+| `[FILTER-NON-SET]` | `MayContain` (`frost-filter`) | `T-FORMAL_MODELS-079` | [Case selectors](proof-obligations.md#phase-e6-exotic-models) |
+| `[PREFILTER-EXACT]` | `Prefiltered` (`frost-filter`) | `T-FORMAL_MODELS-080` | [Case selectors](proof-obligations.md#phase-e6-exotic-models) |
 
 [Index](README.md) ·
 [Proof obligations](proof-obligations.md) ·

@@ -31,7 +31,7 @@ setup() {
   export FROST_TEST_HARNESS_METADATA=
   export FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs'
   export FROST_TEST_PACKAGE_FILES_INTERVAL=
-  export FROST_TEST_LLVM_COV_VERSION='0.9.1'
+  export FROST_TEST_LLVM_COV_VERSION='0.9.3'
   export FROST_TEST_METADATA='{"target_directory":"build area","packages":[{
     "name":"frost-collections","version":"0.4.0",
     "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
@@ -400,7 +400,7 @@ if [[ $1 == tree ]]; then
 fi
 if [[ $1 == llvm-cov ]]; then
   if [[ ${2:-} == --version ]]; then
-    printf 'cargo-llvm-cov %s\n' "${FROST_TEST_LLVM_COV_VERSION:-0.9.1}"
+    printf 'cargo-llvm-cov %s\n' "${FROST_TEST_LLVM_COV_VERSION:-0.9.3}"
   else
     prev=
     for argument in "$@"; do
@@ -1235,7 +1235,7 @@ STUB
   jq -e '.schema == "frost-coverage-scope/v1" and
     .host_target == "aarch64-apple-darwin" and
     .toolchain_version == "1.99.1" and
-    .tool_version == "cargo-llvm-cov 0.9.1" and
+    .tool_version == "cargo-llvm-cov 0.9.3" and
     .ignore_filename_regex == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/"' \
     "$frost_fixture/target/coverage/scope-metadata.json"
   [[ "$(<"$FROST_TEST_LOG")" == *'<llvm-cov> <--workspace> <--all-features> <--locked> <--json> <--summary-only> <--ignore-filename-regex>'* ]]

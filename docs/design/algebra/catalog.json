@@ -2,7 +2,7 @@
   "schema": "frost-formal-algebra-catalog/v1",
   "repository_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
   "status": "partial",
-  "status_note": "Mixed since the Phase E2, Phase E3, and Phase E5 alignments of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. Phase E6 exotic laws stay reserved and unimplemented. This catalog is documentation metadata; editing it changes no production API.",
+  "status_note": "Mixed source-backed and proposed obligations. The E2, E3, E5, and E6 alignments link production contracts to the case catalogs that exercise them. A law without case_catalogs keeps its earlier standing as a finite-model contract or an open obligation.",
   "production_api_changed": false,
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
@@ -1470,10 +1470,62 @@
         "crates/frost-interval/verification/metadata/catalog.json",
         "crates/frost-core/verification/metadata/catalog.json"
       ]
+    },
+    {
+      "id": "STATIC-FUNC-DOMAIN",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Keyless static-function build domain",
+      "statement": "For each build key, evaluation returns its associated value. A nonmember has no membership guarantee; an empty function has no value to evaluate.",
+      "evidence": "Finite model test:static_func::keyless_evaluation_obeys_build_domain_and_batch_preflight with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-077"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "FILTER-NO-FN",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Inserted keys always return a possible match",
+      "statement": "For every logical key in the build input, a query for that key returns true, including when unequal keys have the same digest.",
+      "evidence": "Finite model test:filters::inserted_keys_survive_digest_collisions_and_duplicates with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-078"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "FILTER-NON-SET",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Approximate membership is distinct from exact set membership",
+      "statement": "A true response means possible membership. An absent key may produce the same response as an inserted key, so the filter cannot supply exact set algebra.",
+      "evidence": "Finite model test:filters::false_positives_separate_filter_observations_from_exact_set_algebra with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-079"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "PREFILTER-EXACT",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Verified prefilters preserve exact observations",
+      "statement": "Prefiltered membership and lookup preserve owned, borrowed, and batched exact reads when the filter retains coverage of the immutable store and probes use the same key equivalence.",
+      "evidence": "Finite model test:prefiltered::verified_pairs_preserve_exact_owned_borrowed_and_batch_reads with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-080"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
     }
   ],
   "implementation_plan": "docs/design/algebra/rust-integration.md",
-  "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR-0015 and Phase E5 activation ADR-0020 in docs/design/decisions.md (11+1 active packages adding frost-trie and frost-mphf, plus frost-integer/succinct and frost-interval/lpm; frost-filter stays reserved for Phase E6)",
+  "package_decision": "Layout F1a ADR-0015 and ADR-0020 govern the 12+1 active packages. Phase E5 activated frost-trie and frost-mphf and Phase E6 activated frost-filter.",
   "reserved_law_ids": {
     "note": "Identifiers named by the design record with no statement in this layer yet. They are not laws of this catalog.",
     "convex_interval_ops": [
@@ -1492,12 +1544,6 @@
       "DOM-POSET",
       "DOM-LATTICE",
       "DOM-NEWTYPE"
-    ],
-    "phase_e6_exotic": [
-      "STATIC-FUNC-DOMAIN",
-      "FILTER-NO-FN",
-      "FILTER-NON-SET",
-      "PREFILTER-EXACT"
     ]
   },
   "checks": {
@@ -1511,6 +1557,7 @@
       "crates/frost-interval/verification/metadata/catalog.json",
       "crates/frost-trie/verification/metadata/catalog.json",
       "crates/frost-mphf/verification/metadata/catalog.json",
+      "crates/frost-filter/verification/metadata/catalog.json",
       "crates/frost-collections/verification/metadata/catalog.json"
     ],
     "unmapped_cases": [

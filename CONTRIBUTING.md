@@ -56,7 +56,9 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make test-group` | Execute matching catalog cases (optionally limited by `TEST_FEATURES`) |
 | `make check` | Formatting, `doc-links`, `doc-check`, lints, rustdoc, all-feature tests and examples, catalog and benchmark-inventory validation |
 | `make zero-alloc` | Check query allocations in debug and release, including fresh allocation and reallocation controls |
-| `make bench-footprint` | Check exact integer payloads, dense budgets and interval retention bounds in debug and release |
+| `make bench-footprint` | Check deterministic integer, interval, and exotic footprint bounds in debug and release |
+| `make bench-sota` and `make perf-ab` | Run paired exactness-checked comparisons with `AB_ROUNDS >= 3`; set `FROST_BENCH_LIST=1` to list cases |
+| `make bench-callgrind` | Run the selected benchmark under Callgrind; requires Valgrind |
 | `make doc-links` | Check relative Markdown links and anchors across active docs |
 | `make doc-check` | Validate `rules.json`, YAML front matter, index coverage, stale crate names, and `@spec:` references (runs in `make check` and CI) |
 | `make receipt-check` | Validate committed `frost-receipt/v1` phase receipts and git ancestry (runs in CI with full git history) |
@@ -65,7 +67,7 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make features` | Each optional integration independently |
 | `make integers` | Integer profile in debug/release and a separate downstream codec crate |
 | `make examples` | Execute every example program |
-| `make test-examples` | Test all 13 facade examples, including `profiles` and `interval` |
+| `make test-examples` | Execute all configured facade example tests, including `profiles` and `interval` |
 | `make embedded` | Core and alloc-compatible bare-metal compilation, including integer storage with and without pointer atomics |
 | `make doctest-codes` | Verify `compile_fail` doctest error codes across the workspace with `MIRI_TOOLCHAIN` |
 | `make miri` | Pinned-nightly ownership and aliasing diagnostics (runs `doctest-codes` and `miri-survey`) |
@@ -79,7 +81,7 @@ timed. Preserve regressions. See [benchmark guidance](docs/maintainers/benchmark
 | `make catalog-inventory` | Exact benchmark case names against the inventory, without timing |
 | `make nextest` | Tests through cargo-nextest; requires cargo-nextest |
 | `make coverage` | Source coverage summary and scope record; requires cargo-llvm-cov |
-| `make coverage-gate` | Portable adoption floor plus the exact-scope ratchet ([CRATES.md](CRATES.md#measured-baseline-and-targets)) |
+| `make coverage-gate` | Portable adoption floor plus the exact-scope ratchet with `cargo-llvm-cov 0.9.3` ([coverage policy](verification/coverage/README.md)) |
 | `make coverage-branch` | Nightly branch-coverage diagnostic |
 | `make fuzz-check` | Deterministic replay of the fuzz seed corpus on stable |
 | `make fuzz-smoke` | Bounded libFuzzer run; requires cargo-fuzz and `FUZZ_TOOLCHAIN` |

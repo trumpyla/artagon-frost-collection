@@ -1,7 +1,7 @@
 # Mutation testing and survivor triage
 
 Mutation testing evaluates whether Frost's test suite detects small semantic
-faults injected into the active `Layout F1a` (`E0`–`E4`) library crate sources
+faults injected into the active `Layout F1a` (`E0`–`E6`) library crate sources
 enumerated in [`.config/mutants.toml`](../../.config/mutants.toml) (such as
 replacing `<` with `<=`, inverting boolean conditions, or returning early
 defaults). High line coverage without mutation testing can still leave weak
@@ -9,8 +9,8 @@ assertions.
 
 Configuration lives in [`.config/mutants.toml`](../../.config/mutants.toml) and
 is invoked through `make mutants`. Dev-only `crates/frost-test-support` is
-excluded from mutant examination; planned `E5`–`E6` crates are out of scope
-until their implementation phases land.
+excluded from mutation examination. The full workspace scope includes
+`frost-trie`, `frost-mphf`, and `frost-filter`.
 
 ## Denominator and mutation score definition
 
@@ -25,7 +25,7 @@ $$\text{Mutation Score}(S) = \frac{\text{Killed}}{\text{Killed} + \text{Survived
 
 ## Priority tiers and target thresholds
 
-| Tier | Modules (`Layout F1a` `E0`–`E4` active crates) | Target score | Rationale |
+| Tier | Modules (`Layout F1a` library crates) | Target score | Rationale |
 | --- | --- | --- | --- |
 | Tier 1: Critical invariants & unsafe ownership | `crates/frost-buf/src/buf.rs`, `crates/frost-concurrent/src/concurrent/publication.rs`, `crates/frost-core/src/set_ops.rs`, `crates/frost-integer/src/integer/{key,policy,set,storage,dense,chunked}.rs`, `crates/frost-integer/src/integer/storage/{rank,ranked_math,ranked_plan,word}.rs`, `crates/frost-adapters/src/bitmap.rs`, `crates/frost-domain/src/{allen,cut,float,interval,lex,query,region,scoped,temporal}.rs`, `crates/frost-interval/src/{kernel,bridge,region}.rs` | `>= 90%` (0 unexplained survivors in `buf.rs` and `publication.rs`) | Off-by-one, padding-mask, representative-choice, Allen relation, ranked-math, or pointer-identity mutations here directly violate safety or core algebraic laws. |
 | Tier 2: Mutable/frozen families, profiles & adaptive policies | `crates/frost-stored/src/family/**`, `crates/frost-stored/src/adaptive/**`, `crates/frost-stored/src/{mutable,plan,profile}.rs`, `crates/frost-core/src/{bag,bimap,frozen,plan,profile}.rs`, `crates/frost-integer/src/integer/{map,bag,multimap,bimap,profile}.rs`, `crates/frost-concurrent/src/concurrent/snapshot.rs`, `crates/frost-interval/src/{tree,set,map,interval_set,interval_map,overlap_tree,overlap_tree/index,overlap_tree/mutable,domain,profile}.rs` | `>= 85%` | Entry APIs, duplicate policies, promotion thresholds, encoded/interval families, and freeze/thaw round-trips. |
@@ -77,8 +77,12 @@ For **`frost-m8d`**, all `8/8` standalone mutant-kill controls landed in commit
 (`4/4` tests, curated under `C-FREEZE-PLAN-DIAGNOSTICS`) and
 [`crates/frost-integer/tests/policy_mutants.rs`](../../crates/frost-integer/tests/policy_mutants.rs)
 (`3/3` tests, curated under `C-INT-SET-POLICY-LIMITS`) and were verified killed
-via standalone `rustc` mutation controls during Phase `E3`. Confirmation under
-`cargo-mutants 25.3.1` remains pending the CI `nightly-mutation` run (which
-mutates `crates/frost-core/src/plan.rs` and
-`crates/frost-integer/src/integer/policy.rs`) or a full `make mutants` run,
-because `cargo-mutants 25.3.1` is absent on the local host.
+via standalone `rustc` mutation controls during Phase `E3`.
+
+The overnight **Tiered verification and coverage** workflow run
+`48221240238`, job `148021702761`, used `cargo-mutants 25.3.1`.
+The archived `mutants.out/caught.txt` lists all `8/8` historical
+`frost-m8d` mutants as caught. The job examined 273 mutants overall
+and reported 139 caught, 77 missed, 56 unviable, and 1 timeout (exit 3).
+[Nightly mutation job](https://github.com/trumpyla/artagon-frost-collection/actions/runs/48221240238/job/148021702761)
+[Mutation results artifact](https://github.com/trumpyla/artagon-frost-collection/actions/runs/48221240238/artifacts/16247416031)

@@ -62,7 +62,7 @@ At the E5 base (`03e7344c`), `make catalog-inventory` matches **18/18 targets an
 
 Run `make bench-footprint` for deterministic space bounds. It runs
 [footprint tests](../../crates/frost-collections/tests/footprint_bounds.rs) in
-debug and release with `--features std,int-set,interval,prefix,mphf,succinct,lpm`
+debug and release with `--features std,int-set,interval,prefix,mphf,succinct,lpm,filter`
 (3/3 at E4, extended in Wave E5.3 with Phase E5 exotic bounds: `FrozenPrefixSet`
 `<= 0.55x` raw `Box<[String]>` on `hierarchical_urn_8k`, `MphfIndex` `<= 4.5`
 bits/key at `1k` and `<= 3.8` bits/key at `100k`, `FrozenEliasFanoSet` `<= 6.8`
@@ -74,12 +74,21 @@ footprints. `make catalog-inventory` checks case names without timing them.
 `G5-p3-cal` remains `[spike-required]` until native `aarch64` and `x86_64`
 runs record raw samples with verified eviction of at least twice the host LLC.
 
+A3 permits local `T45` and `T65` closure on the reference host while the
+ranked and prefilter crossover measurements remain open. [Dated waiver](../design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)
+
 ## Measurement contract
 
 Use `make bench-profile BENCH=ordered_sets` to record an optimized benchmark
 with line tables. This optional target requires samply and jq. It obtains the
 executable from Cargo, starts the profiler after compilation, and saves the
 profile and benchmark output in a new directory under `target/bench-profiles/`.
+
+Run `make bench-sota` for standard-library comparisons and `make perf-ab`
+for paired same-executable calibration. Supply at least three `AB_ROUNDS`.
+`FROST_BENCH_LIST=1` lists cases without timing them. The runner checks
+answer parity before measurement and records raw samples and host metadata.
+`make bench-callgrind` requires Valgrind. [Comparison runner](../../verification/sota-comparisons/README.md)
 Open the profile with the printed `samply load` command. Collect separate
 uninstrumented runs for timing claims.
 

@@ -544,14 +544,16 @@ not test-free production code. Custom `harness = false` benchmark targets in
    [`.github/workflows/verification.yml`](../.github/workflows/verification.yml).
 2. A **scoped exact non-regression ratchet** when the host target
    (`aarch64-apple-darwin`), compiler (`rustc 1.99.1`), coverage tool
-   (`cargo-llvm-cov 0.9.1`), and live workspace exclusion regex
+   (`cargo-llvm-cov 0.9.3`), and live workspace exclusion regex
    (`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`)
    all match the pinned ratchet scope, comparing against
    [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
 
 Reorganization epic `frost-wlt` closed on 2026-11-14; open issue `frost-c7b`
-tracks re-recording the exact-ratchet baseline for the workspace layout on
-`aarch64-apple-darwin`. Follow-up Beads tasks `frost-wou.6` through
+tracks re-recording the exact-ratchet baseline on `aarch64-apple-darwin` at
+Stage E6-INT-3. The maintainer approved the `0.9.3` pin on 2026-12-09 and
+required `scoped_exact_ratchet_enforced` on the merged revision. Follow-up
+Beads tasks `frost-wou.6` through
 `frost-wou.10` own raising the adoption floor toward the
 [`CRATES.md`](../CRATES.md) §5 high-coverage targets (`>= 90%` lines, `>= 85%`
 functions, `>= 90%` regions). High coverage is **not** claimed as achieved at
@@ -567,7 +569,7 @@ the exact-ratchet baseline, and
 is unchanged.
 
 - **Tool:** the host had `cargo-llvm-cov 0.9.3`; the pinned ratchet scope
-  requires `0.9.1`. `make coverage-gate` therefore selected
+  then required `0.9.1`. `make coverage-gate` therefore selected
   `portable_adoption_floor_only_cross_target`, and the exact ratchet did not
   run.
 - **Blocker of the bare run:** exit code `2`. The `1.99.1-aarch64-apple-darwin`
@@ -583,12 +585,11 @@ is unchanged.
 These values are above the portable floor (`77 / 70 / 77`) and below the
 [`CRATES.md`](../CRATES.md) §5 targets (`90 / 85 / 90`). Do not compare them
 with the `6ab0918` baseline as a trend: the workspace denominator is about 2.6
-times larger in lines, and the tool version and LLVM tools differ. `frost-c7b`
-stays open until either a reference run with `cargo-llvm-cov 0.9.1` and the
-toolchain's own `llvm-tools-preview` re-records the baseline, or the
-maintainer bumps the pinned tool version with a recorded decision.
+times larger in lines, and the tool version and LLVM tools differ. The
+current `frost-c7b` baseline refresh is tracked under the 2026-12-09
+[A1 decision](design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09).
 
-### Mutation status (`frost-m8d`): kill tests landed, `cargo mutants` not run
+### Mutation status (`frost-m8d`)
 
 Tracker issue `frost-m8d` lists eight uncaught mutants from the crate-split
 baseline: the `Display`, `Debug`, and `Error::source` implementations of
@@ -602,21 +603,10 @@ Commit `44732d65` added seven cataloged tests that target all eight:
 [`plan_mutants.rs`](../crates/frost-core/tests/plan_mutants.rs) (4 tests) and
 [`policy_mutants.rs`](../crates/frost-integer/tests/policy_mutants.rs)
 (3 tests; `roaring_partition_caps_are_reported_and_enforced` targets both
-partition-cap mutants). The tracker records that all eight mutants were
-confirmed killed with standalone `rustc` mutation controls. That is not a
-`cargo mutants` result.
-
-`cargo-mutants 25.3.1` is not installed on the validation host, so
-`make mutants` was not run and no mutation score is claimed. The scheduled
-`nightly-mutation` job in
-[`verification.yml`](../.github/workflows/verification.yml) mutates five files
-(`crates/frost-buf/src/buf.rs`,
-`crates/frost-concurrent/src/concurrent/publication.rs`,
-`crates/frost-core/src/set_ops.rs`, `crates/frost-core/src/plan.rs`, and
-`crates/frost-integer/src/integer/policy.rs`); it covers the two `frost-m8d`
-files without replacing full workspace `make mutants`. `frost-m8d` stays open
-until a CI `nightly-mutation` or full `make mutants` run reports the eight
-mutants caught.
+partition-cap mutants). All eight were caught by standalone `rustc` controls.
+The overnight `cargo-mutants 25.3.1` CI run also caught all eight. The other
+survivors and the exact artifact are recorded in the
+[mutation evidence](../verification/mutation/README.md#current-host-and-frost-m8d-status).
 
 ### Tool availability and fail-closed recipes
 
@@ -625,7 +615,7 @@ required tool binary first (`cargo nextest --version`, `cargo llvm-cov --version
 `cargo mutants --version`, `cargo fuzz --version`, `cargo kani --version`,
 `verus --version` matching `VERUS_VERSION`) and exits non-zero if the tool is
 absent. As checked on 2026-12-08, the `aarch64-apple-darwin` validation host
-has `cargo-llvm-cov 0.9.3` (the ratchet scope pins `0.9.1`),
+had `cargo-llvm-cov 0.9.3`,
 `cargo-nextest 0.9.152`, `cargo-fuzz 0.13.2`, and `nightly-2026-11-08`. Its
 `1.99.1` toolchain does not have the `llvm-tools-preview` component.
 `cargo-mutants`, `kani-verifier`, and `verus` (`frost-v3s`) are not installed
@@ -665,17 +655,15 @@ Phase `E5` ([ADR-0020](design/adr/0020-exotic-frozen-structures-activation.md))
 activated `frost-trie` (`prefix`), `frost-mphf` (`mphf`),
 `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`), and
 `frost-interval/lpm` (`BitPrefix`, `FrozenLpmSet`, `FrozenLpmMap`, optional
-`ipnet-2`/`cidr-0_3`), bringing the workspace to `11+1` active packages
-(`crates/frost-filter`, keyless `FrozenStaticFunc`, and `Prefiltered` remain
-planned for Phase `E6` and do not exist on disk).
+`ipnet-2`/`cidr-0_3`), bringing the then-current workspace to `11+1` packages.
 
 - **Formal models (`crates/frost-core/tests/formal_models`):** `76` cases
   (`T-FORMAL_MODELS-001`..`076`), adding six Phase `E5` exotic models
   (`T-FORMAL_MODELS-071`..`076`) mapped 1:1 to `[PREFIX-COMMON]`, `[EF-SELECT]`,
   `[MPHF-EXACT]`, `[LPM-CANON]`, `[LPM-SPECIFICITY]`, and `[LPM-INTERVAL-PARITY]`
   in [exotic.md](design/algebra/exotic.md) and
-  [catalog.json](design/algebra/catalog.json) (`67` registered laws; `4` Phase
-  `E6` laws remain reserved).
+  [catalog.json](design/algebra/catalog.json) (67 laws registered at the end
+  of Phase `E5`).
 - **Benchmark inventories (`18` of `18` targets, `4,885` listed cases):**
   Phase `E5` added four exotic benchmark targets alongside the 14 Phase `E4`
   targets:
@@ -705,6 +693,26 @@ planned for Phase `E6` and do not exist on disk).
   exotic fuzz/Kani harnesses, and the Phase `E5` single-revision release
   receipt are assembled in Wave `E5.3` (`T56` + `E5-DOCS`).
 
+## Phase `E6` verification scope
+
+`frost-filter` brings the workspace to `12+1` active packages. The Phase E6
+verification scope includes keyless `FrozenStaticFunc`, the five
+`MayContain` filters, and exact `Prefiltered` reads. Finite-model cases
+`T-FORMAL_MODELS-077` through `080` register the four Phase E6 laws and bring
+the exotic law count to 10 of 10. [Model selectors](design/algebra/proof-obligations.md#phase-e6-exotic-models)
+
+The combined integration scope includes `crates/frost-filter/benches/exotic_filters.rs`,
+the isolated `crates/frost-filter/fuzz/` and `crates/frost-filter/verification/kani/`
+harnesses, and the facade example `crates/frost-collections/examples/filters.rs`.
+Install the appropriate verifier before running its lane. These paths identify
+the intended coverage for Stage E6-INT-3.
+
+`make bench-sota` runs the isolated standard-library comparisons with
+answer parity checked before timing. Set `FROST_BENCH_LIST=1` to list cases
+and `AB_ROUNDS` to at least 3. `make perf-ab` runs the same executable for
+paired wall-clock calibration. `make bench-callgrind` requires Valgrind and
+fails when it is unavailable. [Comparison runner](../verification/sota-comparisons/README.md)
+
 ## Open and provisional verification status
 
 No item below is a passing result. Each one names what landed, what did not
@@ -713,9 +721,9 @@ run, and the event that closes it.
 | Item | Landed | Not run or not settled | Closes when |
 | --- | --- | --- | --- |
 | `frost-k4n` (Kani) | Bounded rewrites of `ordered_set_algebra` and `dense_padding_does_not_create_members`, commit `833cf6b1` ([details](#harness-rewrite-of-2026-12-07-frost-k4n-no-solver-result-yet)) | `cargo kani` was not run locally; the verifier is absent on the host | The [`proofs.yml`](../.github/workflows/proofs.yml) run of `make kani` verifies both harnesses with their stated bounds |
-| `frost-m8d` (mutation) | Seven cataloged tests for the eight recorded mutants, commit `44732d65`: `plan_mutants.rs` 4 of 4 and `policy_mutants.rs` 3 of 3 ([details](#mutation-status-frost-m8d-kill-tests-landed-cargo-mutants-not-run)) | `cargo mutants` was not run; `cargo-mutants 25.3.1` is absent on the host | A `cargo mutants` run that includes `plan.rs` and `policy.rs` reports the eight mutants caught |
-| `frost-c7b` (coverage ratchet) | A measured dry run with `cargo-llvm-cov 0.9.3`: lines `85.92%`, regions `86.54%`, functions `80.58%`, in `portable_adoption_floor_only_cross_target` mode with host `LLVM_COV` and `LLVM_PROFDATA` ([details](#workspace-layout-dry-run-during-phase-e4-frost-c7b-not-a-baseline)) | The exact ratchet did not run, because the scope pins `0.9.1`; the baseline is not re-recorded | A `0.9.1` reference run re-records the baseline, or the maintainer bumps the pin |
-| `G5-p3-cal` (`T33` calibration) | The `PROBE-RANKED-01` and `PROBE-PACKED-06` harnesses and inventories, with a warm smoke run on `aarch64-apple-darwin` ([receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`: no native `x86_64` run and no cold-cache run with verified `>= 2x` LLC eviction on either architecture. The `IntRankedPolicy::auto()` crossover constants are provisional | Paired native `x86_64` and `aarch64` cold-cache calibration, with raw samples and host metadata, locks the constants |
+| `frost-m8d` (mutation) | CI caught all eight historical mutants ([evidence](#mutation-status-frost-m8d)) | The job had 77 other survivors. A full workspace mutation score remains unmeasured on the local host | Triage survivors against the mutation policy |
+| `frost-c7b` (coverage ratchet) | `cargo-llvm-cov 0.9.3` approved and pinned ([A1](design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)) | Updated exact baseline pending | Stage E6-INT-3 re-records the baseline on `aarch64-apple-darwin` with `scoped_exact_ratchet_enforced` |
+| `G5-p3-cal` | Ranked and packed calibration harnesses and an `aarch64-apple-darwin` warm smoke run ([E3 receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`. The dated A3 waiver permits local `T45` and `T65` closure on the reference host. `IntRankedPolicy::auto()` and `Prefiltered` crossover constants remain provisional. | Complete paired native `x86_64` and `aarch64` cold-cache calibration with at least 2× LLC eviction, raw samples, and host metadata |
 | `LpmPolicy::fast_ipv4()` (`D5-4`) | Canonical compact Patricia `FrozenLpmSet`/`FrozenLpmMap` (`LpmPolicy::compact()`) landed in `frost-interval/lpm` | `[spike-required]`: stride-table IPv4 acceleration is deferred and unimplemented | Stride-table benchmark spike and ADR update authorize implementation |
 
 The Phase `E3` receipt also lists the `embedded`, `doctest-codes`, `miri`,

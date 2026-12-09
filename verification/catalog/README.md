@@ -115,6 +115,11 @@ one area. A registered term is available for catalog validation.
 | `filter` | tag and area | Tag: the case exercises approximate membership or verified exact reads through `Prefiltered`. Area: `frost-filter` owns the case. |
 | `static-func` | tag | The case exercises the keyless `StaticFunction` contract or `FrozenStaticFunc`. Use the `mphf` area for cases owned by `frost-mphf`. |
 
+The Phase E6 formal models use `static-func` for `T-FORMAL_MODELS-077`
+and `filter` for `T-FORMAL_MODELS-078` through `080`. These tests live in
+`frost-core`, so their tags describe the behavior and their area identifies
+the owning package. [Exact selectors](../../docs/design/algebra/proof-obligations.md#phase-e6-exotic-models)
+
 ### Collection algebra tags
 
 Choose a tag by the behavior the case checks. For example, applying a function

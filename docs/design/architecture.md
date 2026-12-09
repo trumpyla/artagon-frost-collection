@@ -58,9 +58,9 @@ is not accepted architecture.
 and the
 [phased task checklist](../../openspec/changes/unify-profiles-domains-intervals/tasks.md)
 divide the work into phases `E0`–`E6`. Sections 1 through 8 below state the
-boundaries that every phase keeps. The families added in Phases `E2` and `E3`
-are specified in the [formal-algebra chapters](algebra/README.md) and the
-crate guides; this document does not repeat their contracts.
+boundaries that every phase keeps. The
+[formal-algebra chapters](algebra/README.md) and crate guides define the
+individual collection contracts.
 
 | Phase | Scope | State |
 | --- | --- | --- |
@@ -70,11 +70,10 @@ crate guides; this document does not repeat their contracts.
 | `E3` | Ranked encoded integer families in `frost-integer`, overlapping interval trees, and the Allen relation algebra in `frost-interval` | Implemented. The `IntRankedPolicy::auto()` crossover constants are provisional until the `T33` dual-host calibration runs |
 | `E4` | Decoupled `frost-concurrent` snapshots, explicit facade re-exports and prelude, and consolidated tests, benchmarks, and finite models | Implemented (`T41`–`T45`); local `G0`–`G7` gates recorded in [`E4/d5b1d3d.json`](../../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E4/d5b1d3d.json), with CI-only and open lanes listed in [verification](../verification.md#open-and-provisional-verification-status) |
 | `E5` | Prefix tries (`frost-trie`, `frost::prefix`), runtime minimal perfect hashing (`frost-mphf`, `frost::mphf`), succinct `EliasFano` and `FrozenRankSelectBitSet` (`frost-integer/succinct`, `frost::succinct`), and canonical `BitPrefix`/LPM tables (`frost-interval/lpm`, `frost::lpm`, optional `ipnet-2`/`cidr-0_3`), plus `frost-core::read::{PrefixCount, PrefixLookup, PrefixMapLookup, RankSelect}` and `6x6` composable bimaps | Implemented under [ADR-0020](adr/0020-exotic-frozen-structures-activation.md). `LpmPolicy::fast_ipv4()` stride-table acceleration stays deferred `[spike-required]`; see [exotic structures](algebra/exotic.md) |
-| `E6` | Approximate-membership filters (`crates/frost-filter`, `Prefiltered`) and keyless `FrozenStaticFunc` (`frost-mphf`) | Planned. No `crates/frost-filter` package, filter type, or `FrozenStaticFunc` exists |
+| `E6` | `MayContain` filters and verified exact reads via `Prefiltered` (`frost-filter`), plus keyless `FrozenStaticFunc` (`frost-mphf`) | Implemented under [ADR-0020](adr/0020-exotic-frozen-structures-activation.md). Dual-host crossover calibration and the updated exact coverage baseline remain open. |
 
-The workspace therefore has `11+1` active packages (`11` library packages plus
-dev-only `frost-test-support`), as [CRATES.md](../../CRATES.md) lists. Phase
-`E6` adds `crates/frost-filter` only after its activation decision is recorded.
+The workspace has `12+1` active packages, including 12 libraries and dev-only
+`frost-test-support`. [Package layout](../../CRATES.md)
 
 The subsequent performance review (archived in git history) keeps these public
 boundaries. It adds shape-aware ordered kernels and simpler dense word loops,

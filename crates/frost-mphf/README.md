@@ -14,7 +14,7 @@ This package is internal: depend on
 [`frost-collections`](../frost-collections/README.md) rather than on
 `frost-mphf` directly.
 
-## Implemented (`T51`, `T54`)
+## Implemented (`T51`, `T54`, `T62`)
 
 - **`MphfIndex`:** Pure-`core` two-level skewed pilot-seed minimal perfect
   hash index (`SipHash-1-3-128`, `u8` pilots with sorted `u32` overflow and
@@ -33,8 +33,11 @@ This package is internal: depend on
 - **`Mphf`:** Frozen-only Option A profile marker (`SetProfile`, GAT
   `MapProfile`, `BimapSideProfile`; `Mutable*Profile` fails `E0277`).
 
-Phase `E6` (`T62`) adds keyless `FrozenStaticFunc<K, V>` isolated via
-`StaticFunction` and statically separated from exact map/set traits.
+**`FrozenStaticFunc<K, V>`** implements `StaticFunction` and reuses `MphfIndex`
+without storing the build keys. Evaluation is guaranteed for keys supplied
+at construction. A nonmember can select a value slot in a nonempty
+function. Use `FrozenMphfMap` to verify membership for arbitrary probes.
+[Static-function contract](../../docs/design/algebra/exotic.md#static-func-domain-keyless-evaluation)
 
 ## Features
 

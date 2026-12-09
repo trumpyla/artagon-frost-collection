@@ -266,8 +266,8 @@ zero-alloc:
 	"$(CARGO)" test -p "$(INTERVAL)" --test lpm_zero_alloc --all-features --release --locked
 
 bench-footprint:
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm --locked
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm --release --locked
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm,filter --locked
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm,filter --release --locked
 
 compile-fail-check:
 	CARGO="$(CARGO)" JQ="$(JQ)" "$(SHELL)" scripts/check-compile-fail.sh
@@ -1038,7 +1038,7 @@ coverage-gate:
 	  rustflags_env="$${RUSTFLAGS:-}$${CARGO_ENCODED_RUSTFLAGS:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
-	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.1" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
+	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \
 	  else \
 	    ratchet_mode="portable_adoption_floor_only_cross_target"; \

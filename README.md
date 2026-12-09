@@ -3,7 +3,8 @@
 Frost is a Rust library for mutable and frozen collections with explicit
 rules for traversal, ownership, and cost. It provides set algebra, adaptive
 maps, bags, multimaps, bimaps, typed integer collections, interval indexes,
-and atomic publication of whole snapshots.
+atomic publication of whole snapshots, prefix and routing indexes, keyless
+static functions, and frozen membership filters.
 
 This repository is a Cargo workspace. The library is the package
 `frost-collections`, imported as `frost`. Its
@@ -19,10 +20,17 @@ for values and regions, `frost::integer` for encoded collections,
 `frost::concurrent` for live access and publication. Stored collection
 parallel iterators live at `frost::adapters::rayon` with `rayon-1`.
 
+Use `frost::prefix`, `frost::succinct`, `frost::mphf`, and `frost::lpm` for
+specialized frozen indexes. `frost::mphf::FrozenStaticFunc` evaluates build
+keys without storing them. `frost::filter` provides approximate membership
+and `Prefiltered` for exact reads backed by a checked filter.
+
 Run [profiles.rs](crates/frost-collections/examples/profiles.rs) to see engine
 selection and snapshot publication. Run
 [interval.rs](crates/frost-collections/examples/interval.rs) for interval
 construction, algebra, and lookup.
+The `filters.rs` example shows false-positive verification against an exact
+store through `Prefiltered`.
 
 ```sh
 cargo run -p frost-collections --example profiles --features std,int-set,interval,arc-swap-1
@@ -45,6 +53,9 @@ Nothing is published to a registry.
 | `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2. Typed integer sets, ranked frozen maps, bags, multimaps, and bimap sides (`int-set`) |
 | `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2. Live guarded access and pointer-identity snapshot publication (`arc-swap-1`) |
 | `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Internal Tier 2. Disjoint sets and maps, overlapping interval trees, interval-backed regions, and an integer bridge |
+| `frost-trie` | [`crates/frost-trie`](crates/frost-trie/README.md) | Internal Tier 2. Frozen prefix sets, maps, and bimap sides (`prefix`) |
+| `frost-mphf` | [`crates/frost-mphf`](crates/frost-mphf/README.md) | Internal Tier 2. Exact minimal perfect hash collections and keyless static functions (`mphf`) |
+| `frost-filter` | [`crates/frost-filter`](crates/frost-filter/README.md) | Internal Tier 2. Frozen approximate membership and verified prefilters (`filter`) |
 | `frost-test-support` | [`crates/frost-test-support`](crates/frost-test-support/README.md) | Internal, dev-dependency only (`#![forbid(unsafe_code)]`, zero Frost deps). Workload factories and benchmark timing helpers |
 
 The workspace follows the superseding `Layout F1a` ADR
@@ -73,6 +84,9 @@ make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
 make bench-footprint  # run binding footprint checks in debug and release
+make bench-sota      # run paired comparisons against standard-library controls
+make perf-ab         # run paired wall-clock calibration
+make bench-callgrind # capture Callgrind data when Valgrind is installed
 ```
 
 Phase E4 adds facade snapshot admission tests, consolidated finite models,
