@@ -40,7 +40,7 @@ fn check_calibration(bits: u32, bounds: &FprBounds) {
     assert_eq!(Some(filter.probe_count()), bounds.hash_probes);
     let blocks = (key_count * usize::try_from(bits).unwrap()).div_ceil(512);
     assert_eq!(filter.block_count(), blocks);
-    assert_eq!(filter.retained_bytes(), blocks * 64);
+    assert_eq!(filter.retained_bytes(), size_of_val(&filter) + blocks * 64);
     let missed_keys = corpus
         .keys
         .iter()
@@ -53,15 +53,13 @@ fn check_calibration(bits: u32, bounds: &FprBounds) {
         .count();
 
     let bits_per_key = filter.bits_per_key();
-    let bits_with_handle =
-        (filter.retained_bytes() + size_of_val(&filter)) as f64 * 8.0 / key_count as f64;
     println!(
-        "{bits} b/k: retained {bits_per_key:.5} b/k ({bits_with_handle:.5} with handle), {missed_keys} FN, {false_positives} FP, modeled bound {:.8}",
+        "{bits} b/k: retained {bits_per_key:.5} b/k, {missed_keys} FN, {false_positives} FP, modeled bound {:.8}",
         filter.false_positive_bound()
     );
     bounds.assert_valid(missed_keys, false_positives, bits_per_key);
     bounds
-        .check_within_upper_cap(missed_keys, false_positives, bits_with_handle)
+        .check_within_upper_cap(missed_keys, false_positives, bits_per_key)
         .unwrap();
 }
 
@@ -162,7 +160,7 @@ fn blocked_bloom_empty_singleton_and_duplicate_only() {
         assert_eq!(empty.exact_len(), 0);
         assert_eq!(empty.block_count(), 0);
         assert_eq!(empty.probe_count(), 0);
-        assert_eq!(empty.retained_bytes(), 0);
+        assert_eq!(empty.retained_bytes(), size_of_val(&empty));
         assert_eq!(empty.bits_per_key().to_bits(), 0);
         assert_eq!(empty.false_positive_bound().to_bits(), 0);
         assert!((0..=u8::MAX).all(|key| !empty.may_contain(&key)));
@@ -267,4 +265,17 @@ fn blocked_bloom_batches_check_lengths_before_writing() {
     let mut slots = [false; 3];
     filter.may_contain_batch(&queries, &mut slots);
     assert_eq!(slots, queries.map(|key| filter.may_contain(&key)));
+}
+
+#[test]
+fn blocked_bloom_20k_unattainable_target_stops_at_block_saturation() {
+    let keys: Vec<u64> = (0_u64..20_000).collect();
+    let original_ptr = keys.as_ptr();
+    let config = BlockedBloomConfig::target_fpr(1e-9).unwrap();
+    let rejected = FrozenBlockedBloom::try_from_keys(keys, config).unwrap_err();
+    assert_eq!(rejected.error, FilterError::TargetFprUnattainable);
+    assert_eq!(rejected.input.as_ptr(), original_ptr);
+    assert_eq!(rejected.input.len(), 20_000);
+    assert_eq!(rejected.input[0], 0);
+    assert_eq!(rejected.input[19_999], 19_999);
 }

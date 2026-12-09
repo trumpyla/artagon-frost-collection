@@ -65,8 +65,13 @@ impl BlockedBloomConfig {
         Ok(Self(Budget::Bits(bits)))
     }
 
-    /// Use the first budget in the sequence 1, 2, 4, … whose completed layout
-    /// meets the modeled false-positive bound.
+    /// Use the first budget in the doubling sequence 1, 2, 4, … whose completed
+    /// layout meets the modeled false-positive bound.
+    ///
+    /// Doubling stops once the probe count saturates a 512-bit block
+    /// (`bits = 1024`), where further doubling cannot lower the per-block
+    /// probability; an unmet target then fails with
+    /// [`FilterError::TargetFprUnattainable`].
     ///
     /// # Errors
     ///
@@ -191,13 +196,13 @@ impl<K> FrozenBlockedBloom<K> {
         self.probes
     }
 
-    /// Bytes retained in the block allocation, excluding the inline handle.
+    /// Bytes retained: the inline handle plus its block allocation.
     #[must_use]
     pub const fn retained_bytes(&self) -> usize {
-        self.blocks.len() * size_of::<Block>()
+        size_of::<Self>() + self.blocks.len() * size_of::<Block>()
     }
 
-    /// Retained block bits per distinct key, or zero for an empty filter.
+    /// Retained bits per distinct key, or zero for an empty filter.
     #[must_use]
     #[allow(clippy::cast_precision_loss)] // This ratio is a floating-point metric.
     pub fn bits_per_key(&self) -> f64 {
@@ -211,6 +216,10 @@ impl<K> FrozenBlockedBloom<K> {
 impl<K: Eq + Hash> FrozenBlockedBloom<K> {
     /// Builds with the default policy and consumes the keys on success.
     ///
+    /// Distinct keys are counted by `Eq` within each equal-digest group, so a
+    /// degenerate or constant `Hash` implementation incurs `O(n^2)` equality
+    /// comparisons regardless of the filter seed.
+    ///
     /// # Errors
     ///
     /// Returns the original vector on capacity failure or an unattainable target.
@@ -222,6 +231,10 @@ impl<K: Eq + Hash> FrozenBlockedBloom<K> {
     }
 
     /// Builds with the policy's seed. Blocked Bloom construction uses one seed.
+    ///
+    /// Distinct keys are counted by `Eq` within each equal-digest group, so a
+    /// degenerate or constant `Hash` implementation incurs `O(n^2)` equality
+    /// comparisons regardless of the filter seed.
     ///
     /// # Errors
     ///
@@ -261,6 +274,9 @@ impl<K: Eq + Hash> FrozenBlockedBloom<K> {
                     let (blocks, probes, bound) = build(bits)?;
                     if bound <= target {
                         break (blocks, probes, bound);
+                    }
+                    if probes == BLOCK_BITS {
+                        return Err(FilterError::TargetFprUnattainable);
                     }
                     // This candidate drops before the next allocation.
                     bits = bits

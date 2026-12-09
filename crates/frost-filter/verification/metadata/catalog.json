@@ -1327,6 +1327,29 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
       "cost": "fast"
+    },
+    {
+      "id": "T-BLOOM-010",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_20k_unattainable_target_stops_at_block_saturation",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "crates/frost-filter/tests/bloom.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BlockedBloomConfig::target_fpr(1e-9) stops once probes saturate a 512-bit block and returns FilterError::TargetFprUnattainable with the original 20,000-key Vec intact",
+      "scenario": "Unattainable target FPR above the 64-bit digest collision floor on 20,000 keys terminates deterministically at block saturation without OOM or CapacityExceeded",
+      "seed": "none",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

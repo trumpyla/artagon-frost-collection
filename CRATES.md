@@ -538,8 +538,8 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The E6 catalog reports 1,040 discovered test functions, 19 benchmark targets,
-  and 1,111 catalog cases (433 curated, 678 scaffolded) across 21 isolated
+  The E6 catalog reports 1,048 discovered test functions, 19 benchmark targets,
+  and 1,119 catalog cases (442 curated, 677 scaffolded) across 21 isolated
   harnesses. It tracks 29 contracts, with 0 contracts without a
   curated case. Coverage of individual public API obligations remains
   unmeasured. Legacy case curation continues under `frost-wou.6`. The
@@ -553,17 +553,17 @@ specification and seed, so a name replays its input.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
-  | `frost-adapters` | 49 | 5 | 44 | 0 |
+  | `frost-adapters` | 53 | 9 | 44 | 0 |
   | `frost-buf` | 13 | 13 | 0 | 0 |
   | `frost-collections` | 95 | 5 | 90 | 1 |
   | `frost-concurrent` | 34 | 10 | 24 | 1 |
   | `frost-core` | 124 | 99 | 25 | 2 |
   | `frost-domain` | 37 | 13 | 24 | 0 |
-  | `frost-filter` | 58 | 5 | 53 | 1 |
+  | `frost-filter` | 59 | 6 | 53 | 1 |
   | `frost-integer` | 231 | 143 | 88 | 4 |
   | `frost-interval` | 133 | 54 | 79 | 5 |
   | `frost-mphf` | 23 | 20 | 3 | 2 |
-  | `frost-stored` | 251 | 35 | 216 | 8 |
+  | `frost-stored` | 254 | 39 | 215 | 8 |
   | `frost-test-support` | 14 | 7 | 7 | 2 |
   | `frost-trie` | 28 | 24 | 4 | 3 |
   | Root tooling | 21 | 0 | 21 | 0 |

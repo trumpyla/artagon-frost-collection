@@ -92,7 +92,8 @@ pub(crate) struct XorLayout {
 impl Layout for XorLayout {
     fn plan(distinct: usize) -> Option<Self> {
         // capacity = floor(1.23 * m) + 32, rounded up to a multiple of 3.
-        let capacity = distinct.checked_mul(123)? / 100;
+        let scaled = (u128::try_from(distinct).ok()? * 123) / 100;
+        let capacity = usize::try_from(scaled).ok()?;
         let capacity = capacity.checked_add(32)?;
         let block_len = capacity.div_ceil(3);
         block_len.checked_mul(3)?;
@@ -374,8 +375,11 @@ macro_rules! peeling_filter {
         impl<K> $name<K> {
             /// Builds a filter over `keys` under [`FilterPolicy::default`].
             ///
-            /// Equal keys count once. An empty input builds an empty filter
-            /// that allocates no table and answers `false` for every query.
+            /// Equal keys count once. Distinct keys are counted by `Eq` within
+            /// each equal-digest group, so a degenerate or constant `Hash`
+            /// implementation incurs `O(n^2)` equality comparisons regardless of
+            /// the filter seed. An empty input builds an empty filter that
+            /// allocates no table and answers `false` for every query.
             ///
             /// # Errors
             ///
@@ -396,7 +400,10 @@ macro_rules! peeling_filter {
             ///
             /// Attempt `i` in `0..=policy.max_retries()` hashes every key with
             /// a seed derived deterministically from `policy.seed()`. The
-            /// filter keeps the seed of the first successful attempt.
+            /// filter keeps the seed of the first successful attempt. Distinct
+            /// keys are counted by `Eq` within each equal-digest group, so a
+            /// degenerate or constant `Hash` implementation incurs `O(n^2)`
+            /// equality comparisons regardless of the filter seed.
             ///
             /// # Errors
             ///

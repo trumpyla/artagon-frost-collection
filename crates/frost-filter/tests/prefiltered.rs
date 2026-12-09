@@ -197,8 +197,13 @@ fn owned_and_borrowed_reads_short_circuit_and_confirm_positives() {
         pair.get_ref("alpha").unwrap()
     ));
     let filter_reads = pair.filter().counts.reads.get();
+    let exact_reads = pair.inner().counts.reads.get();
     assert_eq!(SetGet::get(&pair, "alpha"), pair.elements().next());
-    assert_eq!(filter_reads, pair.filter().counts.reads.get());
+    assert_eq!(pair.filter().counts.reads.get(), filter_reads + 1);
+    assert_eq!(pair.inner().counts.reads.get(), exact_reads + 1);
+    assert_eq!(SetGet::get(&pair, "omega"), None);
+    assert_eq!(pair.filter().counts.reads.get(), filter_reads + 2);
+    assert_eq!(pair.inner().counts.reads.get(), exact_reads + 1);
 }
 
 #[test]

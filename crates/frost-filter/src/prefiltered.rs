@@ -49,7 +49,8 @@ impl Error for PrefilterError {
 /// type, filter probes and exact reads must use the same key equivalence: a
 /// borrowed spelling of a stored key must probe like the stored key itself.
 /// Use [`inner`](Self::inner) for query relations outside that contract.
-/// Traversal and stored set representatives come directly from the collection.
+/// Traversal comes directly from the collection; `SetGet::get` short-circuits
+/// negatives through the filter before confirming stored representatives.
 ///
 /// Both parts must be snapshots for the pair to be publishable.
 ///
@@ -315,7 +316,11 @@ impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + BatchContains<Q>> BatchCont
 
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + SetGet<Q>> SetGet<Q> for Prefiltered<F, C> {
     fn get(&self, query: &Q) -> Option<&Self::Item> {
-        self.inner.get(query)
+        if self.filter.may_contain(query) {
+            self.inner.get(query)
+        } else {
+            None
+        }
     }
 }
 
