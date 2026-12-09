@@ -2,7 +2,7 @@
   "schema": "frost-maintainer-rule-links/v1",
   "scope": "repository",
   "path_base": "repository-root",
-  "reviewed_base": "3a95e17ff37560a5150ee339636f6ebdad91a8d0",
+  "reviewed_base": "278c84133248d53eeb61ff07c28442891faa4a83",
   "updated": "2026-12-09",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {

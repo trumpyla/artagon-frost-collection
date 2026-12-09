@@ -4,11 +4,12 @@
   "reorg_epic": "frost-wlt",
   "reorg_epic_status": "closed (2026-11-14)",
   "baseline_reference": "verification/crate-standards-validation/baseline-coverage.json",
-  "baseline_commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
+  "baseline_commit": "278c84133248d53eeb61ff07c28442891faa4a83",
+  "historical_single_package_baseline_commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
   "baseline_scope": {
     "host_target": "aarch64-apple-darwin",
     "toolchain_version": "1.99.1",
-    "cargo_llvm_cov_version": "0.9.1",
+    "cargo_llvm_cov_version": "0.9.3",
     "features": "all-features",
     "denominator_kind": "file_scoped_library_source_including_inline_cfg_test_modules",
     "doctests_instrumented": false,
@@ -16,15 +17,23 @@
     "ignore_filename_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/"
   },
   "observed_baseline": {
-    "lines": { "covered": 7089, "count": 9183, "percent": 77.1969944462594 },
-    "functions": { "covered": 1343, "count": 1894, "percent": 70.90813093980992 },
-    "regions": { "covered": 11067, "count": 14230, "percent": 77.77231201686578 },
-    "instantiations": { "covered": 5434, "count": 8602, "percent": 63.171355498721226, "gate_status": "report_only_not_gated" },
+    "lines": { "covered": 25198, "count": 28828, "percent": 87.4080754821701 },
+    "functions": { "covered": 4302, "count": 5218, "percent": 82.44538137217324 },
+    "regions": { "covered": 39967, "count": 45396, "percent": 88.04079654595118 },
+    "instantiations": { "covered": 32269, "count": 46158, "percent": 69.90987477793665, "gate_status": "report_only_not_gated" },
     "branches": { "status": "unmeasured_on_stable", "target": "provisional_set_after_first_measurement" },
     "doctests": { "status": "unmeasured_on_stable" },
     "linux_x86_64_baseline": { "status": "unmeasured_not_proven_by_macos" }
   },
-  "workspace_layout_note": "The baseline was recorded on the single-package layout. Since epic frost-wlt and Layout F1a Phase E1 (T11: frost-domain, frost-buf, and dev-only frost-test-support renamed from frost-collections-test-support), the sources are crates/*/src and the ignore regex excludes fuzz/ and frost-test-support/ (CR-WAIVE-2), so the denominator differs. The exact ratchet still compares against the recorded baseline on the reference host; re-record the baseline there before treating a ratchet failure as a coverage regression. Not re-recorded yet: the execution host of frost-wlt is not the reference host.",
+  "historical_single_package_observed_baseline": {
+    "commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
+    "cargo_llvm_cov_version": "0.9.1",
+    "lines": { "covered": 7089, "count": 9183, "percent": 77.1969944462594 },
+    "functions": { "covered": 1343, "count": 1894, "percent": 70.90813093980992 },
+    "regions": { "covered": 11067, "count": 14230, "percent": 77.77231201686578 },
+    "instantiations": { "covered": 5434, "count": 8602, "percent": 63.171355498721226 }
+  },
+  "workspace_layout_note": "On 2026-12-09 (Stage E6-INT-3b under maintainer decision A1), baseline-coverage.json was re-recorded on the reference host (aarch64-apple-darwin, rustc 1.99.1, cargo-llvm-cov 0.9.3) over the complete Layout F1a Phase E6 workspace (143 instrumented library files across 12 library crates under (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/), resolving frost-c7b with ratchet_mode = scoped_exact_ratchet_enforced. The historical single-package 6ab0918 baseline (77.197% / 70.908% / 77.772%) is retained in historical_single_package_observed_baseline for provenance only.",
   "post_api_contracts_observation_note": {
     "approximate_lines_percent": 79.16,
     "approximate_functions_percent": 73.76,
@@ -57,11 +66,37 @@
     "frost_c7b_status": "in_progress",
     "disposition": "The measured workspace metrics exceeded the portable floor and recorded baseline and remained below the 90/85/90 target (frost-wou.9). At the time of this observation, the exact ratchet required a different tool version. The 2026-12-09 A1 decision supersedes that pin."
   },
+  "post_e6_observation_note": {
+    "observed_date": "2026-12-09",
+    "observed_commit": "278c84133248d53eeb61ff07c28442891faa4a83",
+    "host_target": "aarch64-apple-darwin",
+    "toolchain_version": "1.99.1",
+    "tool_version": "cargo-llvm-cov 0.9.3",
+    "pinned_exact_ratchet_tool": "cargo-llvm-cov 0.9.3",
+    "ratchet_mode": "scoped_exact_ratchet_enforced",
+    "exit_code": 0,
+    "llvm_tools_workaround": "LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov and LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata (LLVM 23.1.7 vs rustc LLVM 23.1.1) run non-interactively without altering rustup state.",
+    "raw_summary_sha256": "48a237a3489d60d46e5a01f58873b0ac15b9abab255fa15b9772ca139a5dbe77",
+    "totals": {
+      "lines": { "covered": 25198, "count": 28828, "percent": 87.4080754821701 },
+      "regions": { "covered": 39967, "count": 45396, "notcovered": 5429, "percent": 88.04079654595118 },
+      "functions": { "covered": 4302, "count": 5218, "percent": 82.44538137217324 },
+      "instantiations": { "covered": 32269, "count": 46158, "percent": 69.90987477793665, "gate_status": "report_only_not_gated" }
+    },
+    "unsafe_buf_rs": {
+      "path": "crates/frost-buf/src/buf.rs",
+      "lines": { "covered": 194, "count": 195, "percent": 99.48717948717949 },
+      "regions": { "covered": 329, "count": 330, "notcovered": 1, "percent": 99.6969696969697 },
+      "functions": { "covered": 29, "count": 29, "percent": 100.0 }
+    },
+    "frost_c7b_status": "closed",
+    "disposition": "Re-recorded baseline-coverage.json over the full 12-library-crate Phase E6 workspace (143 files) on aarch64-apple-darwin with cargo-llvm-cov 0.9.3 under decision A1; exact non-regression ratchet is active (scoped_exact_ratchet_enforced). High structural targets (90/85/90) remain tracked under frost-wou.9."
+  },
   "tool_pin_approval": {
     "decision": "A1",
     "approved_on": "2026-12-09",
     "tool": "cargo-llvm-cov 0.9.3",
-    "baseline_refresh": "Stage E6-INT-3 after all three Wave E6.3 lanes merge",
+    "baseline_refresh": "Completed in Stage E6-INT-3b at commit 278c84133248d53eeb61ff07c28442891faa4a83",
     "baseline_host": "aarch64-apple-darwin",
     "required_ratchet_mode": "scoped_exact_ratchet_enforced"
   },
@@ -90,7 +125,7 @@
     "frost-wou.9": "Reach high coverage targets (lines >= 90%, regions >= 90%, functions >= 85%) with meaningful API tests",
     "frost-wou.10": "Automate verification dependency isolation checks",
     "frost-wlt": "Closed (2026-11-14); workspace split into crates/frost-collections* is complete",
-    "frost-c7b": "Re-record baseline-coverage.json on aarch64-apple-darwin at Stage E6-INT-3 after all Wave E6.3 lanes merge. Require cargo-llvm-cov 0.9.3 and scoped_exact_ratchet_enforced."
+    "frost-c7b": "Resolved (2026-12-09): re-recorded baseline-coverage.json on aarch64-apple-darwin at Stage E6-INT-3b (278c8413) with cargo-llvm-cov 0.9.3 and verified scoped_exact_ratchet_enforced."
   },
   "crates_md_high_coverage_target": {
     "fail_under_lines": 90,
@@ -102,7 +137,8 @@
   },
   "unsafe_module_policy": {
     "allowed_paths": ["crates/frost-buf/src/buf.rs"],
-    "baseline_lines_percent": 88.42975206611571,
+    "baseline_lines_percent": 99.48717948717949,
+    "historical_6ab0918_lines_percent": 88.42975206611571,
     "target_lines_percent": 95.0,
     "mandatory_companion_gates": ["make miri", "make bounded", "make tools-check"]
   }

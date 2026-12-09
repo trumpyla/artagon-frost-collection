@@ -38,11 +38,13 @@ and the six targeted public-API contract tests added at the root are mapped in
      with a concrete justification (`CR-WAIVE-2`).
 4. **Unsafe code coverage (`crates/frost-buf/src/buf.rs`)**:
    - The sole runtime `unsafe` module is `crates/frost-buf/src/buf.rs` (relocated
-     from `crates/frost-collections-core/src/adaptive/seq/buf.rs`; observed
-     `aarch64-apple-darwin` `6ab0918` baseline: 19/22 functions = 86.364%,
-     107/121 lines = 88.430%, 146/165 regions = 88.485%; post-Wave-E4.1
-     `5b307fa7` observation on `2026-12-08`: 24/25 functions = `96.000%`,
-     125/130 lines = `96.154%`, 170/177 regions = `96.045%`).
+     from `crates/frost-collections-core/src/adaptive/seq/buf.rs`; historical
+     `6ab0918` baseline: 19/22 functions = 86.364%, 107/121 lines = 88.430%,
+     146/165 regions = 88.485%; post-Wave-E4.1 `5b307fa7` observation on
+     `2026-12-08`: 24/25 functions = `96.000%`, 125/130 lines = `96.154%`,
+     170/177 regions = `96.045%`; current Phase E6 `278c8413` baseline on
+     `2026-12-09`: 29/29 functions = `100.000%`, 194/195 lines = `99.487%`,
+     329/330 regions = `99.697%`).
    - Line/region coverage in `buf.rs` is necessary but never sufficient: changes
      there also require `make miri` (Stacked Borrows and Tree Borrows with
      strict provenance) and `make bounded`.
@@ -69,42 +71,48 @@ when a gate fails:
    additionally compares `target/coverage/source-summary.json` against
    [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
    using `jq -e` and fails if any of the three percentages drops below the
-   recorded `6ab0918` baseline.
+   recorded Phase E6 `278c8413` workspace baseline (`87.408% / 82.445% / 88.041%`).
 
 Any scope mismatch uses only the portable floor and records
 `portable_adoption_floor_only_cross_target`; it does not pass the exact
 ratchet. The catalog targets validate structural metadata and benchmark
 inventories, not the completeness of semantic API obligations.
 
-| Metric | Observed `aarch64-apple-darwin` baseline (`6ab0918`) | Post-Wave-E4.1 observation (`5b307fa7`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
+| Metric | Historical single-package baseline (`6ab0918`, `0.9.1`) | Current Layout F1a Phase E6 baseline (`278c8413`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lines | 7,089 / 9,183 (`77.197%`) | 20,414 / 23,722 (`86.055%`) | `>= 77%` (below baseline) | `>= 77.196994%` | `>= 90.0%` | `frost-c7b` (`in_progress`), `frost-wou.9` |
-| Regions | 11,067 / 14,230 (`77.772%`) | 31,890 / 36,805 (`86.646%`) | `>= 77%` (below baseline) | `>= 77.772312%` | `>= 90.0%` | `frost-c7b` (`in_progress`), `frost-wou.9` |
-| Functions | 1,343 / 1,894 (`70.908%`) | 3,556 / 4,403 (`80.763%`) | `>= 70%` (below baseline) | `>= 70.908131%` | `>= 85.0%` | `frost-c7b` (`in_progress`), `frost-wou.9` |
-| Instantiations | 5,434 / 8,602 (`63.171%`) | 26,762 / 38,857 (`68.873%`) | Report only | Report only | Report only | Not gated |
+| Lines | 7,089 / 9,183 (`77.197%`) | 25,198 / 28,828 (`87.408%`) | `>= 77%` (below baseline) | `>= 87.408075%` | `>= 90.0%` | `frost-c7b` (`closed`), `frost-wou.9` |
+| Regions | 11,067 / 14,230 (`77.772%`) | 39,967 / 45,396 (`88.041%`) | `>= 77%` (below baseline) | `>= 88.040797%` | `>= 90.0%` | `frost-c7b` (`closed`), `frost-wou.9` |
+| Functions | 1,343 / 1,894 (`70.908%`) | 4,302 / 5,218 (`82.445%`) | `>= 70%` (below baseline) | `>= 82.445381%` | `>= 85.0%` | `frost-c7b` (`closed`), `frost-wou.9` |
+| Instantiations | 5,434 / 8,602 (`63.171%`) | 32,269 / 46,158 (`69.910%`) | Report only | Report only | Report only | Not gated |
 | Branches | `0 / 0` on stable 1.99.1 | `0 / 0` on stable 1.99.1 | Nightly diagnostic (`make coverage-branch`) | Unmeasured | Provisional (set after first measurement) | `frost-wou.7` |
 | Doctests & isolated profiles | Unmeasured | Unmeasured | Unmeasured | Unmeasured | Report per profile | `frost-wou.7` |
 | Public API obligations | Unmeasured; inventory incomplete | Unmeasured; catalog linkage only | Not measured by the source floor | Not measured by the source ratchet | 100% dispositioned, zero `uncovered` | `frost-wou.6` |
 
-## Post-Wave-E4.1 observation and `frost-c7b` status
+## Phase E6 exact baseline recording and `frost-c7b` resolution
 
-On `2026-12-08`, `make coverage-gate` was measured on the merged post-Wave-E4.1
-workspace revision `5b307fa700751eee2826d22406581970407203cd`
-(`aarch64-apple-darwin`, `rustc 1.99.1`, `--workspace --all-features --locked`,
-ignore regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`):
+On `2026-12-09` (Stage E6-INT-3b under maintainer decision `A1`),
+`make coverage-gate` ran on the complete 12-library-crate Phase E6 workspace
+revision `278c84133248d53eeb61ff07c28442891faa4a83` (`aarch64-apple-darwin`,
+`rustc 1.99.1`, `cargo-llvm-cov 0.9.3`, `--workspace --all-features --locked`,
+ignore regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`)
+and recorded [`baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
+across `143` instrumented library files (`ratchet_mode = "scoped_exact_ratchet_enforced"`,
+`exit 0`):
 
-- **Observed workspace totals (`source-summary.json`)**:
-  - **Lines**: `20,414 / 23,722` (`86.055139%`)
-  - **Regions**: `31,890 / 36,805` (`86.645836%`, `4,915` uncovered)
-  - **Functions**: `3,556 / 4,403` (`80.763116%`)
-  - **Instantiations**: `26,762 / 38,857` (`68.873047%`, report-only)
-  - **Sole `unsafe` module (`crates/frost-buf/src/buf.rs`)**: `125 / 130` lines
-    (`96.153846%`), `170 / 177` regions (`96.045198%`), `24 / 25` functions
-    (`96.000000%`).
-- **Tool mismatch at the time of the run.** The reference host used
-  `cargo-llvm-cov 0.9.3`. The then-active `0.9.1` pin caused the gate to use
-  `portable_adoption_floor_only_cross_target`. The `77 / 70 / 77` floor
-  passed (`exit 0`).
+- **Current workspace exact-ratchet baseline (`278c8413`, `source-summary.json` SHA-256 `48a237a3...dbe77`)**:
+  - **Lines**: `25,198 / 28,828` (`87.408075%`)
+  - **Regions**: `39,967 / 45,396` (`88.040797%`, `5,429` uncovered)
+  - **Functions**: `4,302 / 5,218` (`82.445381%`)
+  - **Instantiations**: `32,269 / 46,158` (`69.909875%`, report-only)
+  - **Sole `unsafe` module (`crates/frost-buf/src/buf.rs`)**: `194 / 195` lines
+    (`99.487179%`), `329 / 330` regions (`99.696970%`), `29 / 29` functions
+    (`100.000000%`).
+- **Historical `2026-12-08` Post-Wave-E4.1 observation (`5b307fa7`)**:
+  `20,414 / 23,722` lines (`86.055139%`), `31,890 / 36,805` regions
+  (`86.645836%`), `3,556 / 4,403` functions (`80.763116%`), `buf.rs`
+  `125 / 130` lines (`96.153846%`). At that time the `0.9.1` pin forced
+  `portable_adoption_floor_only_cross_target`; decision `A1` (`2026-12-09`)
+  updated the pin to `cargo-llvm-cov 0.9.3` and resolved `frost-c7b`.
 - **Host `llvm-tools-preview` workaround**:
   When `1.99.1-aarch64-apple-darwin` does not have the `rustup`
   `llvm-tools-preview` component installed locally, bare `make coverage-gate`
@@ -113,12 +121,6 @@ ignore regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)
   LLVM binary pair (for example Homebrew `/opt/homebrew/opt/llvm/bin/llvm-cov`
   and `/opt/homebrew/opt/llvm/bin/llvm-profdata`, LLVM `23.1.7` with `rustc`
   LLVM `23.1.1`) executes non-interactively without altering `rustup` state.
-- **`frost-c7b` follow-up.** On `2026-12-09` the maintainer approved
-  `cargo-llvm-cov 0.9.3` for the Makefile, CI, and
-  [coverage policy](coverage-policy.json). Stage E6-INT-3 re-records
-  [`baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-  on `aarch64-apple-darwin` after all Wave E6.3 lanes merge. Record
-  `ratchet_mode = "scoped_exact_ratchet_enforced"` in that run's scope metadata.
 
 ## Commands
 

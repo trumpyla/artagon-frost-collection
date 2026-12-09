@@ -408,8 +408,9 @@ open task `frost-wou.9`.
     equals the live workspace regex
     `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`
     (which adds `fuzz` and `frost-test-support` beyond the
-    historical `6ab0918` baseline regex above). Stage E6-INT-3 re-records the
-    workspace baseline on `aarch64-apple-darwin` for `frost-c7b`. Then the
+    historical `6ab0918` baseline regex above). Stage E6-INT-3b re-recorded the
+    workspace baseline on `aarch64-apple-darwin` for `frost-c7b` (`278c8413`:
+    `87.408%` lines, `82.445%` functions, `88.041%` regions). Then the
     gate also fails if any of the three percentages falls below the baseline
     JSON, and the mode is `scoped_exact_ratchet_enforced`.
   - **On any scope mismatch** the ratchet is not applied, the floor alone

@@ -257,8 +257,9 @@ limits.
 
 - **A1 (`frost-c7b`).** The maintainer approved updating the `cargo-llvm-cov`
   pin from `0.9.1` to `0.9.3` in the Makefile, verification workflow, and
-  coverage policy. Stage E6-INT-3 will re-record `baseline-coverage.json` on
-  `aarch64-apple-darwin` after all three Wave E6.3 lanes merge, with
+  coverage policy. Stage E6-INT-3b re-recorded `baseline-coverage.json` on
+  `aarch64-apple-darwin` (`278c8413`: `87.408%` lines, `82.445%` functions,
+  `88.041%` regions; `buf.rs` `99.487%` lines / `100.000%` functions) with
   `ratchet_mode = "scoped_exact_ratchet_enforced"`.
   [Coverage policy](../../verification/coverage/README.md)
 - **A3 (`G5-p3-cal`).** The maintainer provisionally waived the dual-host

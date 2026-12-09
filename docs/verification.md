@@ -539,15 +539,25 @@ not test-free production code. Custom `harness = false` benchmark targets in
    all match the pinned ratchet scope, comparing against
    [`verification/crate-standards-validation/baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json).
 
-Reorganization epic `frost-wlt` closed on 2026-11-14; open issue `frost-c7b`
-tracks re-recording the exact-ratchet baseline on `aarch64-apple-darwin` at
-Stage E6-INT-3. The maintainer approved the `0.9.3` pin on 2026-12-09 and
-required `scoped_exact_ratchet_enforced` on the merged revision. Follow-up
-Beads tasks `frost-wou.6` through
-`frost-wou.10` own raising the adoption floor toward the
-[`CRATES.md`](../CRATES.md) §5 high-coverage targets (`>= 90%` lines, `>= 85%`
-functions, `>= 90%` regions). High coverage is **not** claimed as achieved at
-the baseline.
+Reorganization epic `frost-wlt` closed on 2026-11-14. Under maintainer decision
+`A1` (`2026-12-09`), issue `frost-c7b` updated the pinned tool to
+`cargo-llvm-cov 0.9.3` and re-recorded
+[`baseline-coverage.json`](../verification/crate-standards-validation/baseline-coverage.json)
+on `aarch64-apple-darwin` at Phase `E6` revision `278c8413` (`143` instrumented
+library files across `12` library crates,
+`ratchet_mode = "scoped_exact_ratchet_enforced"`, `exit 0`):
+
+- **Lines (`278c8413` Layout F1a baseline)**: `25,198 / 28,828` (`87.408%`)
+- **Functions (`278c8413` Layout F1a baseline)**: `4,302 / 5,218` (`82.445%`)
+- **Regions (`278c8413` Layout F1a baseline)**: `39,967 / 45,396` (`88.041%`)
+- **Instantiations (`278c8413`, report-only)**: `32,269 / 46,158` (`69.910%`)
+- **Sole `unsafe` module (`crates/frost-buf/src/buf.rs`)**: `194 / 195` lines
+  (`99.487%`), `329 / 330` regions (`99.697%`), `29 / 29` functions (`100.000%`)
+
+Follow-up Beads tasks `frost-wou.6` through `frost-wou.10` own raising the
+adoption floor toward the [`CRATES.md`](../CRATES.md) §5 high-coverage targets
+(`>= 90%` lines, `>= 85%` functions, `>= 90%` regions). High coverage is **not**
+claimed as achieved at the baseline.
 
 ### Workspace-layout dry run during Phase `E4` (`frost-c7b`): not a baseline
 
