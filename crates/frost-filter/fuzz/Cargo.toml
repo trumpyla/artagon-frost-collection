@@ -1,0 +1,31 @@
+[package]
+name = "frost-filter-fuzz"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated no-false-negative fuzz harness for frost-filter"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+frost-core = { path = "../../frost-core", default-features = false, features = ["alloc"] }
+frost-filter = { path = "..", default-features = false }
+libfuzzer-sys = "0.4.13"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lib]
+doc = false
+
+[[bin]]
+name = "filter_no_false_negatives"
+path = "fuzz_targets/filter_no_false_negatives.rs"
+test = false
+doc = false
+bench = false

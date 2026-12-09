@@ -5459,6 +5459,98 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-INT_POLICY-001",
+      "file": "src/integer/policy.rs",
+      "selector": "test:integer::policy::tests::max_u128_is_exact_for_every_order_and_extreme",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact max for both argument orders, ties, zero and u128::MAX",
+      "scenario": "Check the branch-free max_u128 helper used by IntRankedLedger::peak",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-INT_POLICY-002",
+      "file": "src/integer/policy.rs",
+      "selector": "test:integer::policy::tests::peak_finds_the_maximum_at_every_stage",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact peak with the unique maximum at each of the five stages",
+      "scenario": "Move the largest stage total through stage indexes 0 to 4",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-INT_POLICY-003",
+      "file": "src/integer/policy.rs",
+      "selector": "test:integer::policy::tests::peak_handles_zeros_ties_and_large_values",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact peak for all-zero, tied, monotone and near-u128::MAX ledgers",
+      "scenario": "Kill arithmetic and comparison mutants in IntRankedLedger::peak",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-INT_POLICY-004",
+      "file": "src/integer/policy.rs",
+      "selector": "test:integer::policy::tests::peak_is_usable_in_const_context",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "src/integer/policy.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact peak computed in a const item",
+      "scenario": "Evaluate IntRankedLedger::peak at compile time",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
     }
   ]
 }

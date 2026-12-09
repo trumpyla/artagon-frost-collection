@@ -290,6 +290,98 @@
       "cost": "fast"
     },
     {
+      "id": "T-PLAN_MUTANTS-005",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:duplicate_key_debug_and_display_are_exact_and_omit_the_payload",
+      "status": "curated",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact Debug and Display text for DuplicateKey with a non-Debug payload",
+      "scenario": "Format DuplicateKey with opaque and typed payloads and read its fields and source",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-006",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:duplicate_element_debug_and_display_are_exact_and_omit_the_payload",
+      "status": "curated",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact Debug and Display text for DuplicateElement with a non-Debug payload",
+      "scenario": "Format DuplicateElement with opaque and typed payloads and read its field and source",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-007",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:not_sorted_unique_debug_and_display_name_the_index",
+      "status": "curated",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Exact Debug and Display text that names the index",
+      "scenario": "Format NotSortedUnique for indexes 1, 2, 17 and usize::MAX",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PLAN_MUTANTS-008",
+      "file": "tests/plan_mutants.rs",
+      "selector": "test:plan_error_messages_are_distinct_and_non_empty",
+      "status": "curated",
+      "tags": [
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "src/plan.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Pairwise-distinct, non-empty Display and Debug text",
+      "scenario": "Compare the messages of DuplicateKey, DuplicateElement, NotSortedUnique and LengthMismatch",
+      "seed": "none",
+      "target": "tests/plan_mutants.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-FORMAL_MODELS-001",
       "file": "tests/formal_models/bags.rs",
       "selector": "test:bags::checked_sum_succeeds_in_either_grouping_exactly_when_the_total_fits",
@@ -1925,24 +2017,411 @@
     },
     {
       "id": "T-LIB-059",
-      "file": "src/lib.rs",
-      "selector": "target",
-      "status": "unreviewed",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::seek_strategy_selects_kernels_at_exact_ratio_boundaries",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "set-algebra",
+        "iterator",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "src/set_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact Merge, SeekLeft or SeekRight choice at SEEK_RATIO = 32 boundaries in both directions",
+      "scenario": "Check seek_strategy for empty sides, equal sizes, and ratios 31, 32 and 33 (scaled) both ways",
+      "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-001",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::skip_below_returns_the_first_not_below_suffix_with_galloping_cost",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "partition_point suffix oracle plus exact comparison count from an independent galloping model",
+      "scenario": "Every equal, in-between and past-the-end target for slice lengths 1 to 128, including powers of two",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-002",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::skip_below_gallops_far_below_linear_cost",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "CountingOrd comparison ceiling 2*ceil(log2 n)+2 and strictly fewer comparisons than a linear scan",
+      "scenario": "Skip most of slices of length 16, 32, 64 and 1024 and compare the cost with linear scanning",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-003",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::skip_below_exact_small_costs",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Hand-computed exact comparison counts and suffix lengths",
+      "scenario": "Target equal to an element, equal to the last element, above the last, and a single-element slice",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-004",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::next_seeking_yields_matches_with_the_requested_representative",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact matched values, representative side for RETURN_LARGE true and false, and final cursors",
+      "scenario": "Needles below, inside and beyond the larger slice, plus empty inputs with zero comparisons",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-005",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::intersection_len_seeking_counts_hits_misses_and_boundaries",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact match counts, a comparison ceiling per needle, and one hand-computed exact cost",
+      "scenario": "Hits and misses at the start, middle and end, needles past the end, and empty tails",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-006",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::separated_detects_disjoint_ranges_with_minimal_comparisons",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact separated result and comparison count for each endpoint ordering",
+      "scenario": "Empty sides, left below right, right below left, touching endpoints, overlap and nesting",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-007",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::length_kernels_match_the_oracle_for_every_case",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet oracle for intersection, union, difference and symmetric-difference lengths, is_disjoint and is_subset",
+      "scenario": "All kernels in both argument orders over empty, identical, interleaved, separated, touching and skewed inputs",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-008",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::identical_slices_take_the_zero_comparison_path",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact results and zero comparisons for pointer-identical operands",
+      "scenario": "Length kernels, predicates, and intersection and difference iterators over the same slice",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-009",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::separated_inputs_exit_after_the_endpoint_check",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact results with one or two comparisons for separated operands",
+      "scenario": "Intersection, disjointness, difference and subset over non-overlapping ranges in both orders",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-010",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::skewed_inputs_use_seeking_kernels_with_logarithmic_cost",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact results, left representatives, and a logarithmic comparison ceiling far below a merge",
+      "scenario": "SeekLeft and SeekRight intersection, disjointness, difference and subset with a 1024-element operand",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-011",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::is_subset_covers_every_rejection_branch",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact is_subset results",
+      "scenario": "Empty operands, longer left, endpoint rejections, mid misses, equality, and SeekRight hits and misses",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-012",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::is_subset_merge_prunes_when_too_few_right_elements_remain",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Hand-computed exact comparison counts for the merge prune and a true subset",
+      "scenario": "Stop the merge as soon as fewer right elements remain than left elements",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-013",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::merge_kernels_have_exact_linear_costs",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Hand-computed exact comparison counts for the merge kernels",
+      "scenario": "Balanced intersection_len and is_disjoint with hits, misses and an early equality exit",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-014",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::iterators_match_the_oracle_with_exact_size_hints",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet oracle with representative side for next, count and fold, and exact size_hint after every step",
+      "scenario": "All four set iterators over empty, overlapping, disjoint, separated and asymmetric SeekLeft and SeekRight inputs",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-015",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::size_hints_are_exact_literals_for_fixed_inputs",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Literal size_hint pairs before and after partial consumption",
+      "scenario": "Union, intersection, difference and symmetric difference over fixed inputs in both orders and with empty sides",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SET_OPS-016",
+      "file": "src/set_ops.rs",
+      "selector": "test:set_ops::tests::iterator_debug_and_clone_report_remaining_lengths",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact Debug strings and identical remaining items from a cloned cursor",
+      "scenario": "Debug for all four iterators, and Clone of partially consumed intersection and difference cursors",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-001",
