@@ -14,7 +14,7 @@ setup() {
   cp "$BATS_TEST_DIRNAME/../../Makefile" "$frost_fixture/Makefile"
   cp "$BATS_TEST_DIRNAME/../crate-standards-validation/baseline-coverage.json" "$frost_baseline"
   export FROST_COVERAGE_HOST=aarch64-apple-darwin
-  export FROST_COVERAGE_TOOL_VERSION=0.9.1
+  export FROST_COVERAGE_TOOL_VERSION=0.9.3
   export FROST_COVERAGE_EXIT=0
   export FROST_COVERAGE_JSON
   FROST_COVERAGE_JSON=$(jq '{data:[{totals:.totals}]}' "$frost_baseline")
