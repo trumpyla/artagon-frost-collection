@@ -1006,7 +1006,7 @@
     {
       "id": "T-LIB-023",
       "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::dense_padding_does_not_create_members",
+      "selector": "test:proofs::dense_padding_union",
       "status": "curated",
       "tags": [
         "adapters",
@@ -1021,8 +1021,108 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Kani symbolic scalar bit oracle across all 49 concrete length pairs (0..=6) and two full symbolic machine words",
-      "scenario": "Verify FixedBitSetAdapter set algebra and cardinality lengths ignore unconstrained high padding bits symbolically under Kani",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "scenario": "Check union membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-138",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_intersection",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "scenario": "Check intersection membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-139",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_difference",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "scenario": "Check difference membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-140",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_symmetric_difference",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "scenario": "Check symmetric difference membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-141",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_relations",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "scenario": "Check subset, superset and disjointness in the presence of arbitrary padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",

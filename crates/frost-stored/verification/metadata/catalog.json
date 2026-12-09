@@ -3645,23 +3645,94 @@
     {
       "id": "T-LIB-027",
       "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::ordered_set_algebra",
-      "status": "unreviewed",
+      "selector": "test:proofs::ordered_set_algebra_union_and_xor",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::ordered set algebra",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Bitwise algebra on the input masks determines the ordered members and their count.",
+      "scenario": "Compare union and symmetric difference members and their reported lengths for two symbolic four-bit masks.",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-135",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::ordered_set_algebra_intersection",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Bitwise algebra on the input masks determines the ordered members and their count.",
+      "scenario": "Compare intersection members and the reported length for all 64 ordered pairs of three-key subsets.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-136",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::ordered_set_algebra_difference",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Bitwise algebra on the input masks determines the ordered members and their count.",
+      "scenario": "Compare difference members and the reported length for all 64 ordered pairs of three-key subsets.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-137",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::ordered_set_algebra_relations",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Bitwise subset and disjointness predicates on the input masks.",
+      "scenario": "Compare subset, superset and disjointness for all 64 ordered pairs of three-key subsets.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-028",
