@@ -12,6 +12,8 @@
         "PanicSentinel",
         "Counter",
         "MeasuredKey",
+        "QueryCounters",
+        "CountedKey",
         "WorkCounters"
       ]
     },
@@ -20,6 +22,42 @@
       "title": "Test/bench workload factories are deterministic in their spec, give exact structural guarantees, reject invalid parameters before generation, and keep oracles outside timing",
       "source": "src/workload.rs module documentation; docs/design/philosophy.md 'Optimize work, then verify the tradeoff'",
       "obligations": []
+    },
+    {
+      "id": "C-CONTRACT-HARNESS",
+      "title": "Zero-dependency expression-position contract conformance runners and macros enforce Frost semantic, ownership, batch, algebra, exotic, concurrent, policy, and differential backend parity contracts",
+      "source": "src/contracts/mod.rs",
+      "obligations": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_value!",
+        "assert_frost_round_trip!",
+        "assert_frost_reclaim!",
+        "assert_frost_rejected!",
+        "assert_frost_unwind!",
+        "assert_frost_batch!",
+        "assert_frost_set_laws!",
+        "assert_frost_algebra!",
+        "assert_frost_rep!",
+        "assert_frost_representatives!",
+        "assert_bimap_pair_conformance!",
+        "assert_frost_queries!",
+        "assert_amq!",
+        "assert_prefiltered!",
+        "assert_static_fn!",
+        "assert_rank_select!",
+        "assert_lpm!",
+        "assert_interval!",
+        "assert_prefix!",
+        "assert_snapshot_store!",
+        "assert_frost_publication!",
+        "assert_frost_adapter!",
+        "assert_frost_domain!",
+        "assert_policy_plan_matches_build!",
+        "assert_policy_crossovers!",
+        "assert_policy_rejected_recovery!",
+        "assert_backend_differential_parity!"
+      ]
     }
   ],
   "targets": [
@@ -42,6 +80,11 @@
       "path": "tests/fpr_bounds.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/contract_runner_controls.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -49,22 +92,26 @@
       "id": "T-LIB-048",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "factory",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "area": "support",
+      "provenance": "src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS",
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Support library target compiles with empty [dependencies], forbid(unsafe_code), and zero inline unit tests",
+      "scenario": "Verify frost-test-support library target exports workload factories, trackers, benchmark helpers, and expression-position contract runners cleanly.",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TRACKERS-001",
@@ -139,9 +186,8 @@
       "id": "T-EXOTIC_WORKLOADS-001",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:prefix_urn_8k_is_deterministic_sorted_unique_and_prefix_compressible",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration",
         "footprint"
@@ -164,9 +210,8 @@
       "id": "T-EXOTIC_WORKLOADS-002",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:prefix_utf8_and_binary_edge_corpora_cover_multibyte_and_nul_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration"
       ],
@@ -188,9 +233,8 @@
       "id": "T-EXOTIC_WORKLOADS-003",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:elias_fano_corpora_satisfy_monotonicity_low_bits_and_32767_seam",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration",
         "integer",
@@ -214,9 +258,8 @@
       "id": "T-EXOTIC_WORKLOADS-004",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:rank_select_bitsets_preserve_popcount_word_packing_and_superblock_seams",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration",
         "bitmap",
@@ -240,9 +283,8 @@
       "id": "T-EXOTIC_WORKLOADS-005",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:mphf_random_u64_corpora_are_distinct_and_disjoint_from_absent_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration",
         "footprint"
@@ -265,9 +307,8 @@
       "id": "T-EXOTIC_WORKLOADS-006",
       "file": "tests/exotic_workloads.rs",
       "selector": "test:lpm_ipv4_ipv6_and_bitnet4_corpora_enforce_canonical_masks_and_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "factory",
         "integration",
         "interval",
@@ -379,6 +420,327 @@
       "scenario": "Generate all four normative E6 filter corpora and edge sizes and verify determinism, uniqueness, and zero overlap between build keys and absent queries.",
       "seed": "fixed",
       "target": "tests/fpr_bounds.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-001",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:read_contract_passes_clean_and_catches_off_by_one_and_trait_divergence",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Independent BTreeSet model over boundary sizes 0/1/2/3/17 plus deliberate off-by-one len, UFCS divergence, and reversed-order negative controls",
+      "scenario": "Prove assert_frost_read! passes clean ordered sets and fails on off-by-one cardinality, inherent/UFCS divergence, and order corruption.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-002",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:iter_contract_passes_all_flags_and_catches_bad_hint_unfused_and_leak",
+      "status": "curated",
+      "tags": [
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exact front/back/exact/fused/unordered schedules and 0/1/n-1/n DropTracker owned partial drops plus bad size_hint, non-fused, and leaking negative controls",
+      "scenario": "Prove every compile-time flag arm of assert_frost_iter! passes clean iterators and catches bad size_hint, broken fusion, and owned partial-drop leaks.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-003",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:value_contract_passes_all_flags_and_catches_hash_order_clone_violations",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/value.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Eq, deterministic multi-seed Hash, Ord, PartialOrd incomparable pairs, Clone mutation independence, and Debug formatting with negative controls",
+      "scenario": "Prove assert_frost_value! passes lawful types and catches layout-dependent hashing and shared-state mutable clones.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-004",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:freeze_thaw_and_reclaim_pass_clean_and_catch_mutation_or_identity_drift",
+      "status": "curated",
+      "tags": [
+        "freeze-thaw",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/freeze_thaw.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Two-cycle freeze/thaw Vec model and heap allocation pointer identity + DropTracker counts with thaw-drop and reallocation negative controls",
+      "scenario": "Prove assert_frost_round_trip! and assert_frost_reclaim! pass clean round-trip/reclaim flows and catch lost edits and allocation-identity drift.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-005",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:ownership_rejected_and_unwind_pass_clean_and_catch_premature_drop_and_leaks",
+      "status": "curated",
+      "tags": [
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/ownership.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Non-Clone DropTracker (n,0)/(0,n) invariants, exact serial preservation, and single-arm PanicProbe unwind without double-panic plus premature-drop, reorder, and no-op negative controls",
+      "scenario": "Prove assert_frost_rejected! and assert_frost_unwind! verify move-only rejection recovery and single-arm unwind conservation while catching premature drops, reordering, and unreached triggers.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-006",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:batch_contract_passes_clean_and_catches_precheck_write_and_query_before_panic",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/batch.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Dual-sentinel matched/mismatched batches (0,0)/(0,1)/(1,0)/(2,1)/(1,2), out-of-slice guard canaries, CountedKey zero-query delta, and UFCS parity",
+      "scenario": "Prove assert_frost_batch! passes lawful batch lookups and catches pre-panic slot writes, pre-panic key queries, and UFCS divergence.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-007",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:algebra_and_representatives_pass_clean_and_catch_wrong_rep_and_asymmetry",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "bag-algebra",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/algebra.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "SetOracle across canonical + 256 exhaustive subset pairs, BTreeMap bag sum, TaggedKey [SET-REP] left-tag ledger, and bimap conformance with negative controls",
+      "scenario": "Prove assert_frost_set_laws!, assert_frost_algebra!, assert_frost_rep!, assert_frost_representatives!, and assert_bimap_pair_conformance! pass clean sets/bags/bimaps and catch wrong counts and discarded left tags.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-008",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:exotic_contracts_pass_clean_and_catch_fn_leaks_domain_and_lpm_defects",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "static-func",
+        "succinct",
+        "lpm",
+        "interval",
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/exotic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Independent exact, FPR-envelope, Vec<bool> rank/select, linear max-prefix LPM, discrete point interval, and byte-slice prefix oracles with negative controls for every family",
+      "scenario": "Prove assert_frost_queries!, assert_amq!, assert_prefiltered!, assert_static_fn!, assert_rank_select!, assert_lpm!, assert_interval!, and assert_prefix! pass clean mocks and catch false negatives, incomplete filters, out-of-domain static outputs, off-by-one select, short-prefix LPM, uncoalesced intervals, and dropped ancestors.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-009",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:concurrent_snapshot_contract_passes_clean_and_catches_value_cas_and_lost_update",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Allocation-identity CAS, barrier-coordinated multi-threaded update retry, post-drop guard liveness, and DropTracker release with value-CAS and lost-update negative controls",
+      "scenario": "Prove assert_snapshot_store! and assert_frost_publication! pass lawful snapshot stores and catch value-equality CAS and non-retrying updates.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-010",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:adapters_and_domain_contracts_pass_clean_and_catch_malformed_and_order_bugs",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Wire round-trip + malformed rejection model and bounded 1..=10 domain codec/order/neighbor oracle with malformed-accept, gap-decode, and inverted-order negative controls",
+      "scenario": "Prove assert_frost_adapter! and assert_frost_domain! pass clean adapters/domains and catch malformed acceptance, invalid gap decoding, and word-order inversion.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-011",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:policy_contracts_pass_clean_and_catch_drift_inverted_cutoff_dead_winner_and_bad_fpr",
+      "status": "curated",
+      "tags": [
+        "adaptive",
+        "filter",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/policy.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Independent crossover/budget model over threshold neighbors t-1/t/t+1, canonical permutations, non-Clone rejection/unwind recovery, and 8 invalid FPR targets with layout-drift, inverted-cutoff, dead-winner, and NaN-FPR negative controls",
+      "scenario": "Prove assert_policy_plan_matches_build!, assert_policy_crossovers!, assert_policy_rejected_recovery!, and assert_invalid_fpr_targets_rejected pass clean adaptive builders and catch strategy drift, inverted cutoffs, dead candidates, and NaN FPR acceptance.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-012",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:backend_differential_parity_passes_clean_and_catches_divergence_and_ufcs_drift",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "native-control",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/backend_parity.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Independent BTreeSet model + lawful native reference compared against both inherent and UFCS external backend calls with wrong-answer and UFCS-drift negative controls",
+      "scenario": "Prove assert_backend_differential_parity! passes matching native/external backends and catches answer divergence and inherent/UFCS trait drift.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACT_RUNNER_CONTROLS-013",
+      "file": "tests/contract_runner_controls.rs",
+      "selector": "test:shared_helpers_cover_thresholds_budgets_permutations_hashers_and_counted_keys",
+      "status": "curated",
+      "tags": [
+        "factory",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/contracts/mod.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Exact checked neighbor/budget arrays, 64 exhaustive 3-element subset pairs, permutation multiset preservation, deterministic/constant hashers, TaggedKey class-only equality, PanicProbe::disarm, and CountedKey counters",
+      "scenario": "Verify shared contract utilities and tracker extensions behave deterministically without overflow across boundary and edge inputs.",
+      "seed": "none",
+      "target": "tests/contract_runner_controls.rs",
       "cfg": "none",
       "cost": "fast"
     }

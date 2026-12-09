@@ -21,10 +21,14 @@ mod discovery;
 mod json;
 
 use json::Json;
+use proc_macro2::{Delimiter, TokenStream, TokenTree};
+use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use syn::{Expr, ImplItem, Item, Stmt, TraitItem};
 
 const SCHEMA: &str = "frost-verification-catalog/1";
 const CATALOG_PATH: &str = "verification/metadata/catalog.json";
@@ -159,24 +163,30 @@ struct Report {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let (command, root, extra) = match parse_args(&args) {
+    run_cli(&args, &mut std::io::stdout(), &mut std::io::stderr())
+}
+
+fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    let (command, root, extra) = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => {
-            eprintln!("{message}");
+            let _ = writeln!(stderr, "{message}");
             return ExitCode::from(2);
         }
     };
     match command.as_str() {
         "inventory" => {
             let [target, file] = extra.as_slice() else {
-                eprintln!(
+                let _ = writeln!(
+                    stderr,
                     "usage: frost-catalog inventory <bench target path> <FROST_BENCH_LIST output file> [--root DIR]"
                 );
                 return ExitCode::from(2);
             };
             match inventory(&root, target, Path::new(file)) {
                 Ok(errors) if errors.is_empty() => {
-                    println!(
+                    let _ = writeln!(
+                        stdout,
                         "inventory {target}: executed cases match {} exactly",
                         bench::SIDECAR_PATH
                     );
@@ -184,20 +194,21 @@ fn main() -> ExitCode {
                 }
                 Ok(errors) => {
                     for error in &errors {
-                        println!("error: {error}");
+                        let _ = writeln!(stdout, "error: {error}");
                     }
-                    println!("inventory {target}: {} error(s)", errors.len());
+                    let _ = writeln!(stdout, "inventory {target}: {} error(s)", errors.len());
                     ExitCode::from(1)
                 }
                 Err(message) => {
-                    eprintln!("{message}");
+                    let _ = writeln!(stderr, "{message}");
                     ExitCode::from(1)
                 }
             }
         }
         "inventory-scaffold" => {
             let [target, file] = extra.as_slice() else {
-                eprintln!(
+                let _ = writeln!(
+                    stderr,
                     "usage: frost-catalog inventory-scaffold <bench target path> <FROST_BENCH_LIST output file> [--root DIR]"
                 );
                 return ExitCode::from(2);
@@ -206,21 +217,22 @@ fn main() -> ExitCode {
                 .and_then(|executed| bench::scaffold(&root, target, &executed))
             {
                 Ok(added) => {
-                    println!(
+                    let _ = writeln!(
+                        stdout,
                         "scaffolded {added} measured cases for {target} into {}",
                         bench::SIDECAR_PATH
                     );
                     ExitCode::SUCCESS
                 }
                 Err(message) => {
-                    eprintln!("{message}");
+                    let _ = writeln!(stderr, "{message}");
                     ExitCode::from(1)
                 }
             }
         }
         "check" => {
             let report = check(&root);
-            print_report(&report);
+            write_report(&report, stdout);
             if report.errors.is_empty() {
                 ExitCode::SUCCESS
             } else {
@@ -229,16 +241,17 @@ fn main() -> ExitCode {
         }
         "scaffold" => match scaffold(&root) {
             Ok(added) => {
-                println!("scaffolded {added} new entries into {CATALOG_PATH}");
+                let _ = writeln!(stdout, "scaffolded {added} new entries into {CATALOG_PATH}");
                 ExitCode::SUCCESS
             }
             Err(message) => {
-                eprintln!("{message}");
+                let _ = writeln!(stderr, "{message}");
                 ExitCode::from(1)
             }
         },
         _ => {
-            eprintln!(
+            let _ = writeln!(
+                stderr,
                 "usage: frost-catalog <check|scaffold|inventory <target> <file>|inventory-scaffold <target> <file>> [--root DIR]"
             );
             ExitCode::from(2)
@@ -276,40 +289,49 @@ fn inventory(root: &Path, target: &str, file: &Path) -> Result<Vec<String>, Stri
     Ok(bench::compare(&sidecar, target, &executed))
 }
 
-fn print_report(report: &Report) {
-    println!("discovered test functions: {}", report.discovered_tests);
-    println!(
+fn write_report(report: &Report, out: &mut dyn Write) {
+    let _ = writeln!(
+        out,
+        "discovered test functions: {}",
+        report.discovered_tests
+    );
+    let _ = writeln!(
+        out,
         "discovered benchmark targets: {}",
         report.discovered_benches
     );
-    println!(
+    let _ = writeln!(
+        out,
         "catalog cases: {} (curated {}, scaffolded {})",
         report.cases, report.curated, report.scaffolded
     );
-    println!(
+    let _ = writeln!(
+        out,
         "registered measured benchmark cases: {} (structure only; run `inventory` per target with a fresh FROST_BENCH_LIST listing for exact execution agreement)",
         report.measured_cases
     );
-    println!("contracts: {}", report.contracts);
+    let _ = writeln!(out, "contracts: {}", report.contracts);
     if report.contracts_without_curated_cases.is_empty() {
-        println!("contracts without a curated case: none");
+        let _ = writeln!(out, "contracts without a curated case: none");
     } else {
-        println!(
+        let _ = writeln!(
+            out,
             "contracts without a curated case ({}): {}",
             report.contracts_without_curated_cases.len(),
             report.contracts_without_curated_cases.join(", ")
         );
     }
-    println!(
+    let _ = writeln!(
+        out,
         "API obligation coverage: UNMEASURED (catalog linkage only; execution and semantic coverage need separate evidence)"
     );
     for error in &report.errors {
-        println!("error: {error}");
+        let _ = writeln!(out, "error: {error}");
     }
     if report.errors.is_empty() {
-        println!("catalog: ok");
+        let _ = writeln!(out, "catalog: ok");
     } else {
-        println!("catalog: {} error(s)", report.errors.len());
+        let _ = writeln!(out, "catalog: {} error(s)", report.errors.len());
     }
 }
 
@@ -337,6 +359,10 @@ struct Workspace {
     catalog: Json,
     /// Manifests of isolated packages to discover, root-relative.
     isolated: Vec<String>,
+    /// Catalog file path that declared each merged contract (aligned with `contracts[]`).
+    contract_owners: Vec<String>,
+    /// Catalog file path that declared each merged case (aligned with `cases[]`).
+    case_owners: Vec<String>,
 }
 
 fn join_base(base: &str, path: &str) -> String {
@@ -412,8 +438,10 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
     }
     bases.sort();
     let mut contracts = Vec::new();
+    let mut contract_owners = Vec::new();
     let mut targets = Vec::new();
     let mut cases = Vec::new();
+    let mut case_owners = Vec::new();
     let mut isolated = Vec::new();
     for base in &bases {
         let display = join_base(base, CATALOG_PATH);
@@ -423,23 +451,37 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
             Err(e) => return Err(format!("{display}: {e}")),
         };
         let file = Json::parse(&text).map_err(|e| format!("{display}: {e}"))?;
+        let Some(object) = file.as_object() else {
+            return Err(format!("{display}: catalog root must be an object"));
+        };
         if file.get("schema").and_then(Json::as_str) != Some(SCHEMA) {
             return Err(format!("{display}: schema must be {SCHEMA:?}"));
         }
-        for (key, value) in file.as_object().unwrap_or_default() {
-            let items = value.as_array().unwrap_or_default();
+        let mut saw_contracts = false;
+        let mut saw_targets = false;
+        let mut saw_cases = false;
+        for (key, value) in object {
             match key.as_str() {
                 "schema" => {}
                 "contracts" => {
+                    saw_contracts = true;
+                    let Some(items) = value.as_array() else {
+                        return Err(format!("{display}: contracts must be an array"));
+                    };
                     for item in items {
                         let mut item = item.clone();
                         if let Json::Object(fields) = &mut item {
                             resolve_document(root, fields, "source", base);
                         }
                         contracts.push(item);
+                        contract_owners.push(display.clone());
                     }
                 }
                 "targets" => {
+                    saw_targets = true;
+                    let Some(items) = value.as_array() else {
+                        return Err(format!("{display}: targets must be an array"));
+                    };
                     for item in items {
                         let mut item = item.clone();
                         if let Json::Object(fields) = &mut item {
@@ -449,6 +491,10 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
                     }
                 }
                 "cases" => {
+                    saw_cases = true;
+                    let Some(items) = value.as_array() else {
+                        return Err(format!("{display}: cases must be an array"));
+                    };
                     for item in items {
                         let mut item = item.clone();
                         if let Json::Object(fields) = &mut item {
@@ -457,9 +503,13 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
                             resolve_document(root, fields, "provenance", base);
                         }
                         cases.push(item);
+                        case_owners.push(display.clone());
                     }
                 }
                 "isolated" => {
+                    let Some(items) = value.as_array() else {
+                        return Err(format!("{display}: isolated must be an array"));
+                    };
                     for item in items {
                         let Some(manifest) = item.as_str().filter(|m| safe_relative(m)) else {
                             return Err(format!(
@@ -472,6 +522,15 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
                 other => return Err(format!("{display}: unknown top-level field {other:?}")),
             }
         }
+        for (present, field) in [
+            (saw_contracts, "contracts"),
+            (saw_targets, "targets"),
+            (saw_cases, "cases"),
+        ] {
+            if !present {
+                return Err(format!("{display}: missing required array field {field:?}"));
+            }
+        }
     }
     Ok(Workspace {
         bases,
@@ -482,6 +541,8 @@ fn load_workspace(root: &Path, allow_missing_root: bool) -> Result<Workspace, St
             ("cases".to_string(), Json::Array(cases)),
         ]),
         isolated,
+        contract_owners,
+        case_owners,
     })
 }
 
@@ -516,7 +577,14 @@ fn check(root: &Path) -> Report {
         .count();
     report.discovered_benches = discovered.iter().filter(|d| d.selector == "bench").count();
     let catalog = &workspace.catalog;
-    validate(root, catalog, &discovered, &mut report);
+    validate(
+        root,
+        catalog,
+        &workspace.contract_owners,
+        &workspace.case_owners,
+        &discovered,
+        &mut report,
+    );
     let contract_ids: BTreeSet<&str> = catalog
         .get("contracts")
         .and_then(Json::as_array)
@@ -603,7 +671,181 @@ fn check(root: &Path) -> Report {
     report
 }
 
-fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut Report) {
+struct ParsedSource {
+    fn_names: BTreeSet<String>,
+    str_literals: BTreeSet<String>,
+}
+
+impl ParsedSource {
+    fn parse(text: &str) -> Option<Self> {
+        let parsed = syn::parse_file(text).ok()?;
+        let mut fn_names = BTreeSet::new();
+        let mut str_literals = BTreeSet::new();
+        collect_fn_names(&parsed.items, &[], &mut fn_names);
+        collect_code_str_literals(&parsed.items, &mut str_literals);
+        Some(Self {
+            fn_names,
+            str_literals,
+        })
+    }
+}
+
+fn collect_fn_names(items: &[Item], modules: &[String], out: &mut BTreeSet<String>) {
+    for item in items {
+        match item {
+            Item::Fn(f) => {
+                let ident = f.sig.ident.to_string();
+                if !modules.is_empty() {
+                    out.insert(format!("{}::{ident}", modules.join("::")));
+                }
+                out.insert(ident);
+                collect_fn_names_from_stmts(&f.block.stmts, modules, out);
+            }
+            Item::Mod(m) => {
+                if let Some((_, nested)) = &m.content {
+                    let mut next = modules.to_vec();
+                    next.push(m.ident.to_string());
+                    collect_fn_names(nested, &next, out);
+                }
+            }
+            Item::Impl(imp) => {
+                for impl_item in &imp.items {
+                    if let ImplItem::Fn(f) = impl_item {
+                        let ident = f.sig.ident.to_string();
+                        if !modules.is_empty() {
+                            out.insert(format!("{}::{ident}", modules.join("::")));
+                        }
+                        out.insert(ident);
+                        collect_fn_names_from_stmts(&f.block.stmts, modules, out);
+                    }
+                }
+            }
+            Item::Trait(tr) => {
+                for trait_item in &tr.items {
+                    if let TraitItem::Fn(f) = trait_item {
+                        let ident = f.sig.ident.to_string();
+                        if !modules.is_empty() {
+                            out.insert(format!("{}::{ident}", modules.join("::")));
+                        }
+                        out.insert(ident);
+                        if let Some(block) = &f.default {
+                            collect_fn_names_from_stmts(&block.stmts, modules, out);
+                        }
+                    }
+                }
+            }
+            Item::Const(c) => {
+                if let Expr::Block(b) = &*c.expr {
+                    collect_fn_names_from_stmts(&b.block.stmts, modules, out);
+                }
+            }
+            Item::Static(s) => {
+                if let Expr::Block(b) = &*s.expr {
+                    collect_fn_names_from_stmts(&b.block.stmts, modules, out);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn collect_fn_names_from_stmts(stmts: &[Stmt], modules: &[String], out: &mut BTreeSet<String>) {
+    for stmt in stmts {
+        if let Stmt::Item(item) = stmt {
+            collect_fn_names(std::slice::from_ref(item), modules, out);
+        }
+    }
+}
+
+fn collect_code_str_literals(items: &[Item], out: &mut BTreeSet<String>) {
+    for item in items {
+        match item {
+            Item::Fn(f) => collect_str_literals_from_tokens(f.block.to_token_stream(), out),
+            Item::Const(c) => collect_str_literals_from_tokens(c.expr.to_token_stream(), out),
+            Item::Static(s) => collect_str_literals_from_tokens(s.expr.to_token_stream(), out),
+            Item::Mod(m) => {
+                if let Some((_, nested)) = &m.content {
+                    collect_code_str_literals(nested, out);
+                }
+            }
+            Item::Impl(imp) => {
+                for impl_item in &imp.items {
+                    match impl_item {
+                        ImplItem::Fn(f) => {
+                            collect_str_literals_from_tokens(f.block.to_token_stream(), out);
+                        }
+                        ImplItem::Const(c) => {
+                            collect_str_literals_from_tokens(c.expr.to_token_stream(), out);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Item::Trait(tr) => {
+                for trait_item in &tr.items {
+                    match trait_item {
+                        TraitItem::Fn(f) => {
+                            if let Some(block) = &f.default {
+                                collect_str_literals_from_tokens(block.to_token_stream(), out);
+                            }
+                        }
+                        TraitItem::Const(c) => {
+                            if let Some((_, expr)) = &c.default {
+                                collect_str_literals_from_tokens(expr.to_token_stream(), out);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Item::Macro(m) if !m.mac.path.is_ident("macro_rules") => {
+                collect_str_literals_from_tokens(m.mac.tokens.clone(), out);
+            }
+            _ => {}
+        }
+    }
+}
+
+fn collect_str_literals_from_tokens(tokens: TokenStream, out: &mut BTreeSet<String>) {
+    let trees: Vec<TokenTree> = tokens.into_iter().collect();
+    let mut i = 0;
+    while i < trees.len() {
+        // Skip outer/inner attributes (`#[...]` / `#![...]`), including `#[doc = "..."]`
+        // and `#[cfg(feature = "...")]`, so attribute strings never satisfy `literal:`.
+        if matches!(&trees[i], TokenTree::Punct(p) if p.as_char() == '#') {
+            if matches!(trees.get(i + 1), Some(TokenTree::Punct(p)) if p.as_char() == '!')
+                && matches!(trees.get(i + 2), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
+            {
+                i += 3;
+                continue;
+            }
+            if matches!(trees.get(i + 1), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
+            {
+                i += 2;
+                continue;
+            }
+        }
+        match &trees[i] {
+            TokenTree::Group(group) => collect_str_literals_from_tokens(group.stream(), out),
+            TokenTree::Literal(lit) => {
+                if let Ok(parsed) = syn::parse_str::<syn::LitStr>(&lit.to_string()) {
+                    out.insert(parsed.value());
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+}
+
+fn validate(
+    root: &Path,
+    catalog: &Json,
+    contract_owners: &[String],
+    case_owners: &[String],
+    discovered: &[Discovered],
+    report: &mut Report,
+) {
     let errors = &mut report.errors;
     if catalog.get("schema").and_then(Json::as_str) != Some(SCHEMA) {
         errors.push(format!("schema must be {SCHEMA:?}"));
@@ -621,11 +863,17 @@ fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut
 
     // Contracts identify obligations; resolving their API semantics is out of scope.
     let mut contract_ids = BTreeSet::new();
-    for contract in catalog
+    let mut contract_owner_by_id: BTreeMap<String, String> = BTreeMap::new();
+    for (index, contract) in catalog
         .get("contracts")
         .and_then(Json::as_array)
         .unwrap_or_default()
+        .iter()
+        .enumerate()
     {
+        let owner = contract_owners
+            .get(index)
+            .map_or(CATALOG_PATH, String::as_str);
         let Some(id) = contract.get("id").and_then(Json::as_str) else {
             errors.push("contract without string id".to_string());
             continue;
@@ -638,8 +886,15 @@ fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut
         {
             errors.push(format!("contract id {id:?} must match C-[A-Z0-9-]+"));
         }
-        if !contract_ids.insert(id.to_string()) {
-            errors.push(format!("duplicate contract id {id:?}"));
+        if contract_ids.insert(id.to_string()) {
+            contract_owner_by_id.insert(id.to_string(), owner.to_string());
+        } else {
+            let first_owner = contract_owner_by_id
+                .get(id)
+                .map_or(CATALOG_PATH, String::as_str);
+            errors.push(format!(
+                "duplicate contract id {id:?} (in {first_owner} and {owner})"
+            ));
         }
         for field in ["title", "source"] {
             if contract
@@ -751,14 +1006,19 @@ fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut
 
     // Cases.
     let mut ids = BTreeSet::new();
+    let mut case_owner_by_id: BTreeMap<String, String> = BTreeMap::new();
     let mut covered: BTreeSet<(String, String)> = BTreeSet::new();
     let mut curated_contracts: BTreeSet<String> = BTreeSet::new();
     let mut file_cache: BTreeMap<String, Option<String>> = BTreeMap::new();
-    for case in catalog
+    let mut parsed_cache: BTreeMap<String, Option<ParsedSource>> = BTreeMap::new();
+    for (index, case) in catalog
         .get("cases")
         .and_then(Json::as_array)
         .unwrap_or_default()
+        .iter()
+        .enumerate()
     {
+        let case_owner = case_owners.get(index).map_or(CATALOG_PATH, String::as_str);
         report.cases += 1;
         let id = case
             .get("id")
@@ -781,8 +1041,20 @@ fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut
                 "case id {id:?} must match [A-Z]+-[A-Z0-9_]+-[0-9]+"
             ));
         }
-        if !ids.insert(id.clone()) {
-            errors.push(format!("duplicate case id {id:?}"));
+        if ids.insert(id.clone()) {
+            case_owner_by_id.insert(id.clone(), case_owner.to_string());
+        } else {
+            let first_owner = case_owner_by_id
+                .get(&id)
+                .map_or(CATALOG_PATH, String::as_str);
+            errors.push(format!(
+                "duplicate case id {id:?} (in {first_owner} and {case_owner})"
+            ));
+        }
+        if let Some(contract_owner) = contract_owner_by_id.get(&id) {
+            errors.push(format!(
+                "duplicate id {id:?}: collides between contract in {contract_owner} and case in {case_owner}"
+            ));
         }
         let status = case.get("status").and_then(Json::as_str).unwrap_or("");
         if !STATUSES.contains(&status) {
@@ -1033,9 +1305,20 @@ fn validate(root: &Path, catalog: &Json, discovered: &[Discovered], report: &mut
                     && !name.is_empty()
             }
             Some(("fn", name)) => {
-                text.contains(&format!("fn {name}(")) || text.contains(&format!("fn {name}<"))
+                let parsed = parsed_cache
+                    .entry(file.clone())
+                    .or_insert_with(|| ParsedSource::parse(&text));
+                !name.is_empty() && parsed.as_ref().is_some_and(|p| p.fn_names.contains(name))
             }
-            Some(("literal", literal)) => text.contains(&format!("\"{literal}\"")),
+            Some(("literal", literal)) => {
+                let parsed = parsed_cache
+                    .entry(file.clone())
+                    .or_insert_with(|| ParsedSource::parse(&text));
+                !literal.is_empty()
+                    && parsed
+                        .as_ref()
+                        .is_some_and(|p| p.str_literals.contains(literal))
+            }
             Some(("fuzz" | "macro", _)) => discovered
                 .iter()
                 .any(|d| d.file == file && d.selector == selector),
@@ -1093,15 +1376,24 @@ fn safe_relative(path: &str) -> bool {
 fn scaffold(root: &Path) -> Result<usize, String> {
     let workspace = load_workspace(root, true)?;
     let discovered = discover(root, &workspace.isolated)?;
-    // IDs share one namespace across catalog files.
+    // IDs share one namespace across catalog files (cases and contracts).
     let mut counters: BTreeMap<String, usize> = BTreeMap::new();
-    for case in workspace
+    for entry in workspace
         .catalog
         .get("cases")
         .and_then(Json::as_array)
         .unwrap_or_default()
+        .iter()
+        .chain(
+            workspace
+                .catalog
+                .get("contracts")
+                .and_then(Json::as_array)
+                .unwrap_or_default()
+                .iter(),
+        )
     {
-        if let Some(id) = case.get("id").and_then(Json::as_str) {
+        if let Some(id) = entry.get("id").and_then(Json::as_str) {
             if let Some((prefix, number)) = id.rsplit_once('-') {
                 let n = number.parse().unwrap_or(0);
                 let entry = counters.entry(prefix.to_string()).or_insert(0);
@@ -1488,6 +1780,18 @@ mod tests {
         check(&fixture.root).errors
     }
 
+    fn run_cli_capture(args: &[&str]) -> (ExitCode, String, String) {
+        let owned: Vec<String> = args.iter().map(|s| (*s).to_string()).collect();
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let code = run_cli(&owned, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).expect("utf8 stdout"),
+            String::from_utf8(err).expect("utf8 stderr"),
+        )
+    }
+
     #[test]
     fn executed_benchmark_inventory_rejects_an_omitted_case() {
         let fixture = Fixture::new();
@@ -1643,6 +1947,70 @@ mod tests {
                 .iter()
                 .any(|d| d.selector == "macro:has_one::generated" && d.cfg.contains("std"))
         );
+
+        // Acceptance fixture for expression-position contract macros vs arbitrary
+        // item macros: explicit wrappers calling local/imported expression macros
+        // and cfg-gated nested wrappers are discovered cleanly; an arbitrary item
+        // macro invocation does NOT produce a concrete `test:` selector, and
+        // misleading string/comment decoys are ignored.
+        fs::write(
+            fixture.root.join("tests/nested/main.rs"),
+            r##"
+            macro_rules! local_expr_check { ($x:expr) => { assert_eq!($x, 1); }; }
+            macro_rules! item_gen { ($name:ident) => { #[test] fn $name() {} }; }
+
+            #[test]
+            fn explicit_wrapper_uses_expr_macros() {
+                local_expr_check!(1);
+                imported::expr_check!(1);
+            }
+
+            #[cfg(feature = "std")]
+            mod gated {
+                #[test]
+                fn nested_wrapper() {
+                    local_expr_check!(1);
+                }
+            }
+
+            item_gen!(hidden_generated_test);
+            const DECOY: &str = "#[test] fn decoy_in_string() {}";
+            // #[test] fn decoy_in_comment() {}
+        "##,
+        )
+        .unwrap();
+        let found_expr = discover(&fixture.root, &[]).unwrap();
+        let nested_tuples: BTreeSet<(String, String, String, String)> = found_expr
+            .iter()
+            .filter(|d| d.target == "tests/nested/main.rs")
+            .map(|d| {
+                (
+                    d.target.clone(),
+                    d.file.clone(),
+                    d.selector.clone(),
+                    d.cfg.clone(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            nested_tuples,
+            [
+                (
+                    "tests/nested/main.rs".to_string(),
+                    "tests/nested/main.rs".to_string(),
+                    "test:explicit_wrapper_uses_expr_macros".to_string(),
+                    String::new(),
+                ),
+                (
+                    "tests/nested/main.rs".to_string(),
+                    "tests/nested/main.rs".to_string(),
+                    "test:gated::nested_wrapper".to_string(),
+                    "cfg (feature = \"std\")".to_string(),
+                ),
+            ]
+            .into_iter()
+            .collect()
+        );
     }
 
     #[test]
@@ -1695,6 +2063,107 @@ mod tests {
                 .any(|e| e.contains("cfg must match discovered conditions")),
             "{errors:?}"
         );
+
+        // Hole 1 CLI fixtures: missing or wrong-typed required top-level arrays
+        // (`contracts`, `targets`, `cases`), wrong-typed optional `isolated`, and
+        // invalid `isolated` member paths must exit 1 with source catalog path and
+        // field name on stdout, empty stderr, and byte-identical files on disk.
+        let root_str = fixture.root.to_str().unwrap();
+        let root_catalog_path = fixture.root.join(CATALOG_PATH);
+        let root_cases: [(&str, String); 8] = [
+            (
+                "contracts",
+                r#"{"schema":"frost-verification-catalog/1","targets":[],"cases":[]}"#.to_string(),
+            ),
+            (
+                "targets",
+                r#"{"schema":"frost-verification-catalog/1","contracts":[],"cases":[]}"#.to_string(),
+            ),
+            (
+                "cases",
+                r#"{"schema":"frost-verification-catalog/1","contracts":[],"targets":[]}"#
+                    .to_string(),
+            ),
+            (
+                "contracts",
+                r#"{"schema":"frost-verification-catalog/1","contracts":{},"targets":[],"cases":[]}"#
+                    .to_string(),
+            ),
+            (
+                "targets",
+                r#"{"schema":"frost-verification-catalog/1","contracts":[],"targets":null,"cases":[]}"#
+                    .to_string(),
+            ),
+            (
+                "cases",
+                r#"{"schema":"frost-verification-catalog/1","contracts":[],"targets":[],"cases":42}"#
+                    .to_string(),
+            ),
+            (
+                "isolated",
+                r#"{"schema":"frost-verification-catalog/1","isolated":"other/Cargo.toml","contracts":[],"targets":[],"cases":[]}"#
+                    .to_string(),
+            ),
+            (
+                "isolated",
+                r#"{"schema":"frost-verification-catalog/1","isolated":["../escape/Cargo.toml"],"contracts":[],"targets":[],"cases":[]}"#
+                    .to_string(),
+            ),
+        ];
+        for (field, content) in root_cases {
+            fixture.write_catalog(&content);
+            let before_bytes = fs::read(&root_catalog_path).unwrap();
+            let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+            assert_eq!(code, ExitCode::from(1), "field {field}: {stdout}");
+            assert!(stderr.is_empty(), "expected empty stderr, got: {stderr}");
+            assert!(
+                stdout.contains(CATALOG_PATH) && stdout.contains(field),
+                "stdout must identify catalog file and field {field:?}: {stdout}"
+            );
+            assert_eq!(
+                fs::read(&root_catalog_path).unwrap(),
+                before_bytes,
+                "check must not mutate catalog bytes"
+            );
+        }
+
+        // Also enforce per-file top-level array shape on a contract-free member catalog.
+        let ws = workspace_fixture();
+        let ws_root_str = ws.root.to_str().unwrap();
+        let member_path = ws.root.join("crates/member").join(CATALOG_PATH);
+        let member_orig = fs::read_to_string(&member_path).unwrap();
+        for (field, bad_member) in [
+            ("contracts", member_orig.replace("\"contracts\": [],\n", "")),
+            (
+                "contracts",
+                member_orig.replace("\"contracts\": []", "\"contracts\": {}"),
+            ),
+            (
+                "isolated",
+                member_orig.replace(
+                    "\"contracts\": [],",
+                    "\"isolated\": {\"path\": \"x/Cargo.toml\"},\n  \"contracts\": [],",
+                ),
+            ),
+        ] {
+            fs::write(&member_path, &bad_member).unwrap();
+            let before_bytes = fs::read(&member_path).unwrap();
+            let (code, stdout, stderr) = run_cli_capture(&["check", "--root", ws_root_str]);
+            assert_eq!(code, ExitCode::from(1), "member field {field}: {stdout}");
+            assert!(stderr.is_empty(), "expected empty stderr, got: {stderr}");
+            assert!(
+                stdout.contains("crates/member/verification/metadata/catalog.json")
+                    && stdout.contains(field),
+                "stdout must identify member catalog base and field {field:?}: {stdout}"
+            );
+            assert_eq!(fs::read(&member_path).unwrap(), before_bytes);
+        }
+
+        // Usage errors route to stderr and exit 2.
+        let (code, stdout, stderr) = run_cli_capture(&["bogus-subcommand"]);
+        assert_eq!(code, ExitCode::from(2));
+        assert!(stdout.is_empty(), "usage stdout should be empty: {stdout}");
+        assert!(stderr.contains("usage:"), "{stderr}");
     }
 
     #[test]
@@ -1865,6 +2334,23 @@ mod tests {
             errors.iter().any(|e| e.contains("duplicate contract id")),
             "{errors:?}"
         );
+
+        // Hole 2: cross-kind collision (`C-API-001` is legal under both contract
+        // and case grammars) inside a single catalog must be rejected.
+        let cross_kind = valid_catalog()
+            .replace("\"id\": \"C-THING\"", "\"id\": \"C-API-001\"")
+            .replace(
+                "\"contracts\": [\"C-THING\"]",
+                "\"contracts\": [\"C-API-001\"]",
+            )
+            .replace("\"id\": \"T-A-001\"", "\"id\": \"C-API-001\"");
+        let errors = errors_for(&fixture, &cross_kind);
+        assert!(
+            errors.iter().any(|e| e.contains("C-API-001")
+                && e.contains("collides between contract")
+                && e.contains(CATALOG_PATH)),
+            "{errors:?}"
+        );
     }
 
     #[test]
@@ -1932,6 +2418,98 @@ mod tests {
                 .any(|e| e.contains("uncovered target benches/b.rs")),
             "{errors:?}"
         );
+
+        // Hole 3 CLI fixtures: syntax-aware `fn:` and `literal:` selectors must
+        // accept real AST items/code string literals and reject decoys in
+        // comments, doc comments, attributes, raw strings, and macro templates.
+        fs::write(
+            fixture.root.join("benches/b.rs"),
+            r##"
+            // fn decoy_line_comment() {}
+            /* fn decoy_block_comment() {} */
+            /// fn decoy_doc_comment() {}
+            /// "decoy_doc_literal"
+            #[doc = "decoy_attr_literal"]
+            #[allow(dead_code)]
+            const DECOY_STR: &str = "fn decoy_in_string()";
+            #[allow(dead_code)]
+            const DECOY_RAW: &str = r#" "decoy_raw_literal" "#;
+            macro_rules! decoy_macro {
+                () => {
+                    fn decoy_inside_macro() {}
+                };
+            }
+            mod inner {
+                pub fn nested_helper() {}
+            }
+            fn case(name: &str) {
+                let _ = name;
+                inner::nested_helper();
+            }
+            fn main() {
+                // "decoy_comment_literal"
+                /* "decoy_block_literal" */
+                let _ = format!("u32.factory_chunks_{}", 1);
+                case("balanced");
+            }
+            "##,
+        )
+        .unwrap();
+        let root_str = fixture.root.to_str().unwrap();
+        let catalog_path = fixture.root.join(CATALOG_PATH);
+
+        // Positive syntax-aware checks: real `fn:case`, `fn:inner::nested_helper`,
+        // `fn:nested_helper`, `literal:balanced`, `literal:u32.factory_chunks_{}`.
+        for valid_sel in [
+            "fn:case",
+            "fn:nested_helper",
+            "fn:inner::nested_helper",
+            "literal:balanced",
+            "literal:u32.factory_chunks_{}",
+        ] {
+            let cat = valid_catalog().replace("literal:balanced", valid_sel);
+            fixture.write_catalog(&cat);
+            let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+            assert_eq!(
+                code,
+                ExitCode::SUCCESS,
+                "valid selector {valid_sel:?} should pass: {stdout}"
+            );
+            assert!(stderr.is_empty(), "{stderr}");
+        }
+
+        // Negative decoy checks via CLI: every decoy fails with exit 1, stdout
+        // error, empty stderr, and byte-identical catalog file.
+        for decoy in [
+            "fn:decoy_line_comment",
+            "fn:decoy_block_comment",
+            "fn:decoy_doc_comment",
+            "fn:decoy_in_string",
+            "fn:decoy_inside_macro",
+            "fn:",
+            "literal:decoy_comment_literal",
+            "literal:decoy_block_literal",
+            "literal:decoy_doc_literal",
+            "literal:decoy_attr_literal",
+            "literal:decoy_raw_literal",
+            "literal:",
+        ] {
+            let cat = valid_catalog().replace("literal:balanced", decoy);
+            fixture.write_catalog(&cat);
+            let before_bytes = fs::read(&catalog_path).unwrap();
+            let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+            assert_eq!(
+                code,
+                ExitCode::from(1),
+                "decoy selector {decoy:?} must fail: {stdout}"
+            );
+            assert!(stderr.is_empty(), "expected empty stderr: {stderr}");
+            assert!(
+                stdout.contains(&format!("selector {decoy:?} not found")),
+                "stdout must report missing selector {decoy:?}: {stdout}"
+            );
+            assert_eq!(fs::read(&catalog_path).unwrap(), before_bytes);
+        }
     }
 
     #[test]
@@ -2189,5 +2767,38 @@ mod tests {
                 .any(|e| e.contains("T-A-001") && e.contains("duplicate")),
             "{errors:?}"
         );
+
+        // Hole 2 CLI fixture: identical `C-API-001` as a contract in root catalog
+        // and as a case in member catalog must exit 1 naming BOTH catalog owners
+        // and leave fixture files byte-unchanged.
+        let ws = workspace_fixture();
+        let root_path = ws.root.join(CATALOG_PATH);
+        let member_path = ws.root.join("crates/member").join(CATALOG_PATH);
+        let root_text = fs::read_to_string(&root_path)
+            .unwrap()
+            .replace("\"id\": \"C-THING\"", "\"id\": \"C-API-001\"");
+        fs::write(&root_path, root_text).unwrap();
+        let member_text = fs::read_to_string(&member_path)
+            .unwrap()
+            .replace(
+                "\"contracts\": [\"C-THING\"]",
+                "\"contracts\": [\"C-API-001\"]",
+            )
+            .replace("\"id\": \"T-A-001\"", "\"id\": \"C-API-001\"");
+        fs::write(&member_path, member_text).unwrap();
+        let root_before = fs::read(&root_path).unwrap();
+        let member_before = fs::read(&member_path).unwrap();
+        let (code, stdout, stderr) =
+            run_cli_capture(&["check", "--root", ws.root.to_str().unwrap()]);
+        assert_eq!(code, ExitCode::from(1), "{stdout}");
+        assert!(stderr.is_empty(), "expected empty stderr: {stderr}");
+        assert!(
+            stdout.contains("C-API-001")
+                && stdout.contains("verification/metadata/catalog.json")
+                && stdout.contains("crates/member/verification/metadata/catalog.json"),
+            "cross-kind collision must name ID and both owners: {stdout}"
+        );
+        assert_eq!(fs::read(&root_path).unwrap(), root_before);
+        assert_eq!(fs::read(&member_path).unwrap(), member_before);
     }
 }
