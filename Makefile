@@ -9,6 +9,7 @@ CARGO ?= cargo
 GIT ?= git
 JQ ?= jq
 BATS ?= bats
+SHELL_TEST_BASH ?= $(SHELL)
 SHELLCHECK ?= shellcheck
 SHFMT ?= shfmt
 AST_GREP ?= ast-grep
@@ -59,6 +60,11 @@ AB_ROUNDS ?= 3
 # For a baseline from before that layout, pass AB_LOCKED= (empty).
 AB_LOCKED ?= --locked
 AB_HARNESS_DIR := verification/integer-optimizations/ab-harness
+SOTA_MANIFEST := verification/sota-comparisons/Cargo.toml
+SOTA_TARGET_DIR ?= target/sota-comparisons
+VALGRIND ?= valgrind
+CALLGRIND_BENCH ?= $(BENCH)
+CALLGRIND_OUTPUT_DIR ?= target/callgrind
 # The facade package. Recipes name a package with -p; none relies on feature
 # unification across workspace members.
 FACADE ?= frost-collections
@@ -131,7 +137,7 @@ endif
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
-	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint
+	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint bench-sota perf-ab bench-callgrind
 
 all: build
 
@@ -173,6 +179,9 @@ help:
 	  'make isolated-harnesses Check every isolated verification harness lockfile, linkage, and buildability (requires jq)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
 	  'make bench-footprint Debug and release deterministic space-bound checks (footprint_bounds)' \
+	  'make bench-sota AB_ROUNDS=3  Compare Frost with exact standard-library controls; FROST_BENCH_LIST=1 lists cases' \
+	  'make perf-ab AB_ROUNDS=3     Run paired same-executable calibration; pin CPU 0 with taskset on Linux' \
+	  'make bench-callgrind CALLGRIND_BENCH=ordered_sets  Run a native benchmark under Valgrind Callgrind' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
 	  'make temporal     Isolated release exhaustive calendar + Duration::MAX/+1ns checks' \
 	  'make profiles     Core-only, alloc-only, and default profiles' \
@@ -725,7 +734,8 @@ isolated-harnesses:
 	if [[ $$harness_count -eq 0 ]]; then \
 	  printf 'error: no isolated verification harnesses discovered from catalog metadata\n' >&2; \
 	  exit 1; \
-	fi
+	fi; \
+	printf 'verified isolated harnesses: %d/%d\n' "$$harness_count" "$$harness_count"
 
 features:
 	@set -euo pipefail; \
@@ -1125,7 +1135,7 @@ shell-check:
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.
@@ -1136,6 +1146,57 @@ integer-ab:
 	@"$(SHELL)" "$(AB_HARNESS_DIR)/prepare-baseline.sh" "$(AB_BASELINE)" >&2
 	@"$(CARGO)" build --release $(AB_LOCKED) --manifest-path "$(AB_HARNESS_DIR)/Cargo.toml" >&2
 	@"$(AB_HARNESS_DIR)/target/release/frost-integer-optimizations-ab" "$(AB_ROUNDS)"
+
+# Keep the minimum check ahead of Cargo, including listing runs.
+define check-ab-rounds
+if [[ ! $$AB_ROUNDS =~ ^[0-9]+$$ || $$AB_ROUNDS =~ ^0*[0-2]$$ ]]; then \
+  printf 'error: AB_ROUNDS must be an integer >= 3\n' >&2; \
+  exit 2; \
+fi
+endef
+
+bench-sota perf-ab: export AB_ROUNDS := $(AB_ROUNDS)
+bench-sota perf-ab: export FROST_BENCH_LIST := $(FROST_BENCH_LIST)
+bench-sota perf-ab: export FROST_BENCH_FILTER := $(FROST_BENCH_FILTER)
+bench-sota:
+	@set -eu; \
+	$(check-ab-rounds); \
+	exec "$(CARGO)" run --offline --release --locked --manifest-path "$(SOTA_MANIFEST)" --target-dir "$(SOTA_TARGET_DIR)"
+
+perf-ab:
+	@set -eu; \
+	$(check-ab-rounds); \
+	"$(CARGO)" build --offline --release --locked --manifest-path "$(SOTA_MANIFEST)" --target-dir "$(SOTA_TARGET_DIR)"; \
+	exe="$(SOTA_TARGET_DIR)/release/frost-sota-comparisons"; \
+	if [[ $${FROST_BENCH_LIST:-} == 1 ]]; then exec "$$exe"; fi; \
+	host=$$(uname -s); \
+	if [[ $$host == Linux ]] && command -v taskset >/dev/null 2>&1; then \
+	  export FROST_BENCH_CPU_AFFINITY=taskset-cpu0; \
+	  exec taskset -c 0 "$$exe"; \
+	fi; \
+	printf 'note: perf-ab runs unpinned on %s (Linux taskset CPU pinning unavailable)\n' "$$host" >&2; \
+	export FROST_BENCH_CPU_AFFINITY=unpinned; \
+	exec "$$exe"
+
+bench-callgrind: export VALGRIND := $(VALGRIND)
+bench-callgrind: export CALLGRIND_BENCH := $(CALLGRIND_BENCH)
+bench-callgrind: export CALLGRIND_OUTPUT_DIR := $(CALLGRIND_OUTPUT_DIR)
+bench-callgrind:
+	@set -euo pipefail; \
+	if ! command -v "$$VALGRIND" >/dev/null 2>&1; then \
+	  printf 'error: bench-callgrind requires Valgrind (VALGRIND=%s not found)\n' "$$VALGRIND" >&2; \
+	  exit 2; \
+	fi; \
+	artifacts=$$("$(CARGO)" bench --offline --locked --workspace --all-features --no-run \
+	  --bench "$$CALLGRIND_BENCH" --message-format=json); \
+	exe=$$(printf '%s\n' "$$artifacts" | "$(JQ)" -ser --arg bench "$$CALLGRIND_BENCH" \
+	  '[.[] | select(.reason == "compiler-artifact" and .target.name == $$bench and (.target.kind | index("bench") != null)) \
+	   | .executable | select(type == "string")] | unique \
+	   | if length == 1 then .[0] else error("expected one native benchmark executable for \($$bench)") end'); \
+	exe=$${exe%$$'\r'}; \
+	mkdir -p "$$CALLGRIND_OUTPUT_DIR"; \
+	exec "$$VALGRIND" --tool=callgrind --cache-sim=yes \
+	  "--callgrind-out-file=$$CALLGRIND_OUTPUT_DIR/callgrind.out.%p" "$$exe"
 
 tools-check:
 	"$(AST_GREP)" test --config sgconfig.yml
