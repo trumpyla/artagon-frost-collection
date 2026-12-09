@@ -19,6 +19,21 @@ use std::hint::black_box;
 use support::{as_u64, measure};
 
 fn ordered_case(name: &str, left_values: Vec<u32>, right_values: Vec<u32>) {
+    let suffixes = [
+        "frost_count",
+        "frost_reverse_count",
+        "frost_iter",
+        "frost_next",
+        "std_btree_count",
+        "probe_small_count",
+        "frost_subset",
+    ];
+    if !suffixes
+        .iter()
+        .any(|suffix| support::matches_filter(&format!("ordered.{name}.{suffix}")))
+    {
+        return;
+    }
     let native_left: BTreeSet<_> = left_values.iter().copied().collect();
     let native_right: BTreeSet<_> = right_values.iter().copied().collect();
     let expected = as_u64(native_left.intersection(&native_right).count());
@@ -86,6 +101,18 @@ fn ordered_case(name: &str, left_values: Vec<u32>, right_values: Vec<u32>) {
 fn hash_cases() {
     type Hasher = BuildHasherDefault<DefaultHasher>;
     for size in [128_u32, 65_536] {
+        let suffixes = [
+            "frost_iter_count",
+            "std_iter_count",
+            "frost_intersection",
+            "std_intersection",
+        ];
+        if !suffixes
+            .iter()
+            .any(|suffix| support::matches_filter(&format!("hash.{size}.{suffix}")))
+        {
+            continue;
+        }
         let mut native: HashSet<u32, Hasher> = HashSet::with_hasher(Hasher::default());
         native.extend(0..size);
         native.shrink_to_fit();
@@ -118,6 +145,21 @@ fn hash_cases() {
 }
 
 fn dense_case(left_len: usize, right_len: usize) {
+    let name = format!("dense.{left_len}_{right_len}");
+    let suffixes = [
+        "frost_intersection",
+        "native_intersection",
+        "frost_union",
+        "frost_difference",
+        "frost_symmetric",
+        "frost_materialize_intersection",
+    ];
+    if !suffixes
+        .iter()
+        .any(|suffix| support::matches_filter(&format!("{name}.{suffix}")))
+    {
+        return;
+    }
     let mut native_left = FixedBitSet::with_capacity(left_len);
     native_left.extend((0..left_len).step_by(2));
     let mut native_right = FixedBitSet::with_capacity(right_len);
@@ -130,7 +172,6 @@ fn dense_case(left_len: usize, right_len: usize) {
     let symmetric = as_u64(native_left.symmetric_difference_count(&native_right));
     let left = FixedBitSetAdapter::new(native_left.clone()).seal();
     let right = FixedBitSetAdapter::new(native_right.clone()).seal();
-    let name = format!("dense.{left_len}_{right_len}");
     measure(&format!("{name}.frost_intersection"), intersection, || {
         as_u64(black_box(&left).intersection_len(black_box(&right)))
     });
@@ -157,30 +198,42 @@ fn dense_case(left_len: usize, right_len: usize) {
     );
 }
 
+fn adaptive_case_size(size: u64) {
+    let hash_name = format!("adaptive.hash.{size}.entry_hit");
+    let ordered_name = format!("adaptive.ordered.{size}.entry_hit");
+    if !support::matches_filter(&hash_name) && !support::matches_filter(&ordered_name) {
+        return;
+    }
+    let mut hash = AdaptiveHashMap::with_hasher_and_policy(
+        BuildHasherDefault::<DefaultHasher>::default(),
+        AdaptiveHash::linear_up_to(8),
+    );
+    let mut ordered = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(32));
+    for key in 0..size {
+        hash.insert(key, key);
+        ordered.insert(key, key);
+    }
+    measure(&hash_name, size - 1, || {
+        *black_box(&mut hash).get_or_insert_with(black_box(size - 1), || unreachable!())
+    });
+    measure(&ordered_name, size - 1, || {
+        *black_box(&mut ordered).get_or_insert_with(black_box(size - 1), || unreachable!())
+    });
+}
+
 fn adaptive_cases() {
     for size in [8_u64, 64] {
-        let mut hash = AdaptiveHashMap::with_hasher_and_policy(
-            BuildHasherDefault::<DefaultHasher>::default(),
-            AdaptiveHash::linear_up_to(8),
-        );
-        let mut ordered = AdaptiveOrderedMap::with_policy(AdaptiveOrdered::sorted_up_to(32));
-        for key in 0..size {
-            hash.insert(key, key);
-            ordered.insert(key, key);
-        }
-        measure(&format!("adaptive.hash.{size}.entry_hit"), size - 1, || {
-            *black_box(&mut hash).get_or_insert_with(black_box(size - 1), || unreachable!())
-        });
-        measure(
-            &format!("adaptive.ordered.{size}.entry_hit"),
-            size - 1,
-            || *black_box(&mut ordered).get_or_insert_with(black_box(size - 1), || unreachable!()),
-        );
+        adaptive_case_size(size);
     }
 }
 
 fn main() {
     support::header();
+    if support::quick_mode() {
+        adaptive_case_size(8_u64);
+        support::finish();
+        return;
+    }
     for size in [128_u32, 4096, 65_536] {
         ordered_case(
             &format!("balanced_{size}"),
@@ -226,15 +279,20 @@ fn main() {
         dense_case(left_len, right_len);
     }
     adaptive_cases();
-    let native_left: RoaringBitmap = (0..262_144).step_by(2).collect();
-    let native_right: RoaringBitmap = (0..262_144).step_by(3).collect();
-    let expected = native_left.intersection_len(&native_right);
-    let left = RoaringBitmapAdapter::new(native_left.clone()).seal();
-    let right = RoaringBitmapAdapter::new(native_right.clone()).seal();
-    measure("roaring.frost_intersection", expected, || {
-        black_box(&left).intersection_len(black_box(&right))
-    });
-    measure("roaring.native_intersection", expected, || {
-        black_box(&native_left).intersection_len(black_box(&native_right))
-    });
+    if support::matches_filter("roaring.frost_intersection")
+        || support::matches_filter("roaring.native_intersection")
+    {
+        let native_left: RoaringBitmap = (0..262_144).step_by(2).collect();
+        let native_right: RoaringBitmap = (0..262_144).step_by(3).collect();
+        let expected = native_left.intersection_len(&native_right);
+        let left = RoaringBitmapAdapter::new(native_left.clone()).seal();
+        let right = RoaringBitmapAdapter::new(native_right.clone()).seal();
+        measure("roaring.frost_intersection", expected, || {
+            black_box(&left).intersection_len(black_box(&right))
+        });
+        measure("roaring.native_intersection", expected, || {
+            black_box(&native_left).intersection_len(black_box(&native_right))
+        });
+    }
+    support::finish();
 }

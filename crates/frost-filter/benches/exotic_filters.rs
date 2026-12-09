@@ -22,10 +22,10 @@
 //! timing is skipped.
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::hint::black_box;
 
-use frost_core::read::{MayContain, SetContains};
+use frost_core::read::{LookupRef, MayContain, SetContains};
 use frost_core::{Frozen, SealExt};
 use frost_filter::{
     BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
@@ -33,7 +33,7 @@ use frost_filter::{
 };
 use frost_test_support::bench as support;
 use frost_test_support::bench_workloads::{
-    BenchFilter, BenchWorkloadError, QueryBatch, try_build_query_batch,
+    BenchFilter, BenchPayload, BenchWorkloadError, QueryBatch, try_build_query_batch,
 };
 use frost_test_support::exotic_workloads::random_u64_keys;
 
@@ -45,7 +45,9 @@ const ZERO_HITS: [usize; 1] = [0];
 const BLOOM_BITS: u32 = 10;
 
 type ExactSet = Frozen<HashSet<u64>>;
+type ExactMap = Frozen<HashMap<u64, u32>>;
 type PrefilteredFuse8 = Prefiltered<FrozenBinaryFuse8<u64>, ExactSet>;
+type PrefilteredFuse8Map = Prefiltered<FrozenBinaryFuse8<u64>, ExactMap>;
 
 fn bloom_config() -> BlockedBloomConfig {
     BlockedBloomConfig::bits_per_key(BLOOM_BITS).expect("nonzero bloom bit budget")
@@ -75,6 +77,11 @@ impl Filters {
 fn build_prefiltered(exact: ExactSet) -> PrefilteredFuse8 {
     Prefiltered::try_build_set(exact, FrozenBinaryFuse8::try_from_keys)
         .expect("build prefiltered fuse8")
+}
+
+fn build_prefiltered_map(exact: ExactMap) -> PrefilteredFuse8Map {
+    Prefiltered::try_build_map(exact, FrozenBinaryFuse8::try_from_keys)
+        .expect("build prefiltered fuse8 map")
 }
 
 /// Positive count of `filter` over the batch, after proving that every member
@@ -193,9 +200,113 @@ fn bench_lookups(filter_env: &BenchFilter, n: usize, seed: u64, sorted: &[u64], 
         );
         bench_set_contains(
             filter_env,
+            &format!("{prefix}.frozen_hash_set.contains"),
+            prefiltered.inner(),
+            &batch,
+        );
+        bench_set_contains(
+            filter_env,
             &format!("{prefix}.prefiltered_fuse8_hash_set.contains"),
             &prefiltered,
             &batch,
+        );
+    }
+}
+
+fn bench_map_get<C: LookupRef<u64, Value = u32>>(
+    filter_env: &BenchFilter,
+    name: &str,
+    map: &C,
+    oracle: &HashMap<u64, u32>,
+    batch: &QueryBatch,
+) {
+    let mut expected = 0_u64;
+    let mut hits = 0_usize;
+    for query in &batch.queries {
+        let want = oracle.get(query).copied();
+        let actual = map.get(query).copied();
+        assert_eq!(actual, want, "exact map answer: {name}");
+        if let Some(v) = want {
+            expected = expected.wrapping_add(v.checksum());
+            hits += 1;
+        }
+    }
+    assert_eq!(hits, batch.expected_hits, "exact map hit count: {name}");
+    if filter_env.matches(name) {
+        support::measure(name, expected, || {
+            let mut acc = 0_u64;
+            for query in black_box(&batch.queries) {
+                if let Some(v) = black_box(map).get(query) {
+                    acc = acc.wrapping_add(black_box(*v).checksum());
+                }
+            }
+            acc
+        });
+    }
+}
+
+fn bench_prefiltered_maps(
+    filter_env: &BenchFilter,
+    n: usize,
+    seed: u64,
+    sorted: &[u64],
+    keys: &[u64],
+) {
+    let entries: Vec<(u64, u32)> = keys
+        .iter()
+        .enumerate()
+        .map(|(i, &k)| (k, u32::from_rank(i)))
+        .collect();
+    let std_map: HashMap<u64, u32> = entries.iter().copied().collect();
+    let prefiltered_map = build_prefiltered_map(std_map.clone().seal());
+
+    let hits: &[usize] = if n == 0 { &ZERO_HITS } else { &ALL_HITS };
+    for &hit_pct in hits {
+        let batch = try_build_query_batch(
+            seed ^ 0x4D41 ^ support::as_u64(hit_pct),
+            sorted,
+            BATCH_LEN,
+            hit_pct,
+        )
+        .expect("valid map query batch");
+        let prefix = format!("filter.random_u64.4b.n{n}.hit_{hit_pct}");
+
+        bench_map_get(
+            filter_env,
+            &format!("{prefix}.std_hash_map.get"),
+            &std_map,
+            &std_map,
+            &batch,
+        );
+        bench_map_get(
+            filter_env,
+            &format!("{prefix}.prefiltered_fuse8_hash_map.get"),
+            &prefiltered_map,
+            &std_map,
+            &batch,
+        );
+    }
+
+    let expected_len = support::as_u64(n);
+    let prefix = format!("filter.random_u64.4b.n{n}");
+    let ctrl_build = format!("{prefix}.std_hash_map.build");
+    if filter_env.matches(&ctrl_build) {
+        support::measure_with_setup_output(
+            &ctrl_build,
+            expected_len,
+            || entries.clone(),
+            |owned| owned.into_iter().collect::<HashMap<u64, u32>>(),
+            |built| support::as_u64(built.len()),
+        );
+    }
+    let cand_build = format!("{prefix}.prefiltered_fuse8_hash_map.build");
+    if filter_env.matches(&cand_build) {
+        support::measure_with_setup_output(
+            &cand_build,
+            expected_len,
+            || std_map.clone().seal(),
+            build_prefiltered_map,
+            |built| support::as_u64(built.inner().len()),
         );
     }
 }
@@ -290,6 +401,9 @@ fn bench_builds(filter_env: &BenchFilter, n: usize, keys: &[u64]) {
 }
 
 fn main() {
+    if !support::listing() {
+        support::header();
+    }
     let filter_env = BenchFilter::from_env();
     for n in SIZES {
         let seed = SEED_BASE ^ support::as_u64(n);
@@ -305,5 +419,7 @@ fn main() {
 
         bench_lookups(&filter_env, n, seed, &corpus.sorted_keys, &corpus.keys);
         bench_builds(&filter_env, n, &corpus.keys);
+        bench_prefiltered_maps(&filter_env, n, seed, &corpus.sorted_keys, &corpus.keys);
     }
+    support::finish();
 }
