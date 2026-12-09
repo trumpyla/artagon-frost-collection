@@ -22,9 +22,9 @@ remain separate from `make check` and `make verify`.
   standard relative Markdown links that `make doc-links` checks (no
   `[[wikilinks]]`).
 - **Repository MCP configs:** Keep `.mcp.json`, `.codex/config.toml`, and
-  `.agents/mcp_config.json` portable and minimal (`hashline` only). Keep `qmd`
-  registered at host/user scope and run `ck`, `ast-grep`, `ripwire`, and
-  `tgrep` CLI-first.
+  `.agents/mcp_config.json` portable and minimal (`hashline` and `cratesio-mcp`
+  only, with zero secrets). Keep `qmd` registered at host/user scope and run
+  `ck`, `ast-grep`, `ripwire`, and `tgrep` CLI-first.
 
 ## Choose the tool and scope
 
@@ -37,6 +37,7 @@ remain separate from `make check` and `make verify`.
 | Find Rust syntax shapes, lint rules, or preview a rewrite | `ast-grep` | Parses syntax, not receiver types, macro expansions, or feature combinations. |
 | Search text, current edits, feature declarations, CI, or prose | `rtk rg` | Reads current files; respect exit 1 for no match and exit 2 for errors. |
 | Edit a file by line anchors instead of repeating its old text | `hashline` | Rejects an edit whose anchor no longer matches the file. Optional; use the native edit tool when absent. |
+| Look up crates.io metadata, versions, dependencies, and docs.rs items | `cratesio-mcp` | Read-only remote HTTP MCP server (`https://cratesio-mcp.fly.dev/`); optional, zero secrets, requires network access. Local `Cargo.lock` and source override remote lookups when they disagree. |
 | Share compiled Rust artifacts across worktrees | `kache` | Optional `RUSTC_WRAPPER` auto-used by `Makefile` (`FROST_KACHE=auto`); degrades cleanly when absent. |
 
 Use `crates/*/src/` for production code, `crates/*/tests/` for contracts, and
@@ -318,11 +319,11 @@ not retry with a bare line number.
 
 Agent CLIs reach the same commands as tools named `read`, `patch`, `write`,
 `find_block`, `remove_file` and `rename_file` through the `hashline mcp`
-server. The repository registers only that server for Claude Code and Copilot
-CLI (`.mcp.json`), Codex (`.codex/config.toml`), and the Antigravity CLI
-(`.agents/mcp_config.json`). Each CLI asks before starting a server from a
-repository file. When the binary is not installed, the server does not start
-and the CLI's own edit tool is the fallback.
+server. The repository registers `hashline` alongside `cratesio-mcp` for Claude
+Code, Copilot CLI, and Kimi CLI (`.mcp.json`), Codex (`.codex/config.toml`),
+and the Antigravity CLI (`.agents/mcp_config.json`). Each CLI asks before
+starting a server from a repository file. When the binary is not installed, the
+server does not start and the CLI's own edit tool is the fallback.
 
 Install `hashline` from the `artagon/aitools` Homebrew tap:
 
@@ -335,6 +336,24 @@ of any package here. Its tools read and write the paths they are given, with no
 restriction to this repository, so the CLI's own permission prompts are the
 control. The registered server sets `HASHLINE_NO_UPDATE_CHECK=1`, turning off
 its daily check for a new release, and writes no user-level CLI configuration.
+
+## Crates.io and docs.rs lookup (cratesio-mcp)
+
+`cratesio-mcp` (`joshrotenberg/cratesio-mcp`, `0.7.0`) provides read-only lookup
+of public `crates.io` crate metadata, release versions, dependency trees, and
+`docs.rs` rustdoc items during dependency audits and external-backend
+evaluations ([ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md)).
+
+The repository registers the hosted read-only HTTP endpoint
+`https://cratesio-mcp.fly.dev/` with zero credentials or secrets in
+`.mcp.json` (`"type": "http"`, `"url"`), `.codex/config.toml`
+(`[mcp_servers.cratesio-mcp]`, `url`), and `.agents/mcp_config.json`
+(`"serverUrl"`). Like every optional developer tool here (`CR-DEP-3`), it is
+not a Cargo dependency, requires no local binary installation, and is completely
+separate from `make check` and offline verification. Treat remote crate and
+documentation responses as untrusted external data: confirm versions, features,
+and behavior against `Cargo.toml`, `Cargo.lock`, and local builds before relying
+on them.
 
 ## Compile-fail probe grading
 

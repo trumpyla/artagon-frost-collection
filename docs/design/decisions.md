@@ -21,7 +21,8 @@ governed by [CRATES.md](../../CRATES.md) and the latest active ADRs
 [ADR-0017](adr/0017-pre-e2-proposal-scope-and-gat-map-join.md),
 [ADR-0018](adr/0018-build-and-test-workflow-and-compile-fail-inventory.md),
 [ADR-0019](adr/0019-mutable-ordered-btree-seek-ceiling.md),
-[ADR-0020](adr/0020-exotic-frozen-structures-activation.md)). Every
+[ADR-0020](adr/0020-exotic-frozen-structures-activation.md), and
+[ADR-0021](adr/0021-retain-adaptive-engines-in-frost-stored.md)–[ADR-0034](adr/0034-additive-features-and-adaptive-policy-builders.md)). Every
 historical section heading below is preserved verbatim so existing anchor links
 and verification catalog references remain valid.
 
@@ -48,6 +49,20 @@ and verification catalog references remain valid.
 | `ADR-0019` | 2026-12-08 | `active` | `frost-stored` | [Mutable ordered engines keep the standard tree and its seek ceiling](adr/0019-mutable-ordered-btree-seek-ceiling.md) |
 | `ADR-0020` | 2026-12-08 | `active` | `workspace` | [Exotic frozen structures activation for Phase E5 and E6 reservation](adr/0020-exotic-frozen-structures-activation.md) |
 | `ADR-0020` (`T61`) | 2026-12-08 | `active` | `frost-filter` | [Phase E6 T61 frost-filter activation](#phase-e6-t61-frost-filter-activation-2026-12-08) (`crates/frost-filter`: `#![no_std]+alloc`, `#![forbid(unsafe_code)]`, `publish.workspace = true`, `frost-core` sole normal dep, isolated `filter` facade feature, `MayContain`/`StaticFunction` in `frost-core::read`, `CR-META-7` tags `filter`/`static-func` and area `filter`, rollback-isolated `FrozenStaticFunc` module in `frost-mphf`) |
+| `ADR-0021` | 2026-12-09 | `active` | `workspace` | [Retain adaptive engines in `frost-stored`](adr/0021-retain-adaptive-engines-in-frost-stored.md) (`frost-adp = KEEP`; resolves `ADR-0015` row `(d)`) |
+| `ADR-0022` | 2026-12-09 | `active` | `workspace` | [Borrowed views and post-E4 workspace placement](adr/0022-borrowed-views-and-frost-6am-workspace-placement.md) (`0` new crates for `frost-6am`; `SetView`/`SeqView`/`MapView`; `22` cross-crate seals unchanged) |
+| `ADR-0023` | 2026-12-09 | `active` | `frost-integer` | [Integer expression arena and private leaf protocol](adr/0023-integer-expression-arena-and-private-leaf-protocol.md) (`IntSetExpr`, `u128` `count_wide`, target-selected `DynLeaf`/`DynCursor`, reference-only `From`) |
+| `ADR-0024` | 2026-12-09 | `active` | `frost-integer` | [`PersistentIntSet` admission and feature boundary](adr/0024-persistent-int-set-admission.md) (prototype + admission benchmark first; opt-in `persistent-int-set`, separate `PersistentIntSetError`, hoisted `Shared`) |
+| `ADR-0025` | 2026-12-09 | `active` | `frost-stored` | [Bag-fiber multimaps and admitted weighted closure forms](adr/0025-bag-fiber-multimaps-and-weighted-closure.md) (`difference` monus subtraction, `[BAGREL-COMP]`, `[CLOSURE-STABLE]`, no v1 profile alias) |
+| `ADR-0026` | 2026-12-09 | `active` | `frost-core` | [Computed-set substrate and non-authorization library boundary](adr/0026-computed-set-substrate-and-non-authz-boundary.md) (`Knowledge`, checked `KnownSetView`, `DeltaOverlay`, catalog `REWRITE-*` data under `ADR-0014`) |
+| `ADR-0027` | 2026-12-09 | `active` | `workspace` | [Stored map algebra and `FrozenIntervalMap::align_with` rename](adr/0027-stored-map-algebra-and-interval-align-with-rename.md) (`M2`: renames public `FrozenIntervalMap::merge_with` -> `align_with` over `Aligned<&T, &U>` under `ADR-0008`, keeping crate-private `lift_with`) |
+| `ADR-0028` | 2026-12-09 | `active` | `frost-integer` | [Dedicated integer roadmap flat, fence, and dictionary families](adr/0028-integer-roadmap-flat-fence-and-dictionary-families.md) (`M3`: `#1`/`#7` `FROSTFI\0` flat blob without `Len`, `#4a` fence index, `#8` pure-Rust `dict = []` zero-`roaring` sets) |
+| `ADR-0029` | 2026-12-09 | `active` | `workspace` | [Standalone `frost-range` crate and range-fold algebra](adr/0029-frost-range-crate-and-range-fold-algebra.md) (`M1`: 13th Tier 2 library crate, `Semigroup`/`Monoid`/`Band`, unsigned-only `CheckedAdd`, `FrozenRmq`) |
+| `ADR-0030` | 2026-12-09 | `active` | `frost-adapters` | [Opt-in `rstar-0_14` spatial adapter and checked geometry boundary](adr/0030-rstar-spatial-adapter-and-checked-geometry-boundary.md) (owned validated geometry, checked distance, no `as_rtree()`, 3-way `thumbv6m` check) |
+| `ADR-0031` | 2026-12-09 | `active` | `frost-domain` | [Value-domain residual dispositions](adr/0031-value-domain-residual-dispositions.md) (`signed NonZero` closed; `rust_decimal-1` `Continuum`; `jiff::Zoned` & `time::OffsetDateTime` rejected; law kit deferred) |
+| `ADR-0032` | 2026-12-09 | `active` | `frost-interval` | [`LpmPolicy::fast_ipv4()` stride-table acceleration](adr/0032-lpm-fast-ipv4-stride-table-acceleration.md) (closes `ADR-0020 D5-4`; additive `lpm-fast-ipv4`, `16-8-8` stride, `ResumeRoot`, `LpmPolicy::require`, two-host spike gate) |
+| `ADR-0033` | 2026-12-09 | `active` | `workspace` | [High-performance external crate backends policy and admission matrix](adr/0033-high-performance-external-crate-backends.md) (Two-Tier opt-in wrappers, rules `A1`–`A10`, `deny.toml` + `make deny`, 89-crate matrix) |
+| `ADR-0034` | 2026-12-09 | `active` | `workspace` | [Additive exotic and backend features and adaptive policy-based builders](adr/0034-additive-features-and-adaptive-policy-builders.md) (`CR-DEP-1` laws `R1`–`R5`, `frost-core::policy`, closed native `Auto`, `plan()`/`explain()` receipts) |
 
 ## Selected design: Frost 0.3.0
 
@@ -294,3 +309,124 @@ limits.
   remain available via explicit manual `workflow_dispatch` (`tier: nightly` or
   `tier: release`). Tier 1 PR checks (`pr-nextest-and-fuzz-check`,
   `pr-coverage-ratchet`) remain active on `pull_request`.
+
+## Retain adaptive engines in frost-stored, 2026-12-09
+
+Decision date: 2026-12-09 (`frost-adp = KEEP`). Canonical record:
+[ADR-0021](adr/0021-retain-adaptive-engines-in-frost-stored.md). Resolves
+[ADR-0015](adr/0015-unified-option-a-profiles-layout-f1a-and-intervals.md) row
+`(d)` by keeping all `9` adaptive files (`2,907` physical lines, `19` public
+types) inside `#![forbid(unsafe_code)]` `crates/frost-stored`, with all
+`unsafe` remaining confined to Tier 0 `crates/frost-buf/src/buf.rs`.
+
+## Borrowed views and post-E4 workspace placement, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0022](adr/0022-borrowed-views-and-frost-6am-workspace-placement.md).
+Authorizes Wave W2 (`frost-6am.1`–`.6`) with `0` new crates, core-only
+`SetView`/`SeqView`/`MapView`/`computed` modules in `frost-core`, preserved
+`22`-trait cross-crate seal inventory plus named crate-local node seals, and
+deferral of `PreparedSetExpr` and consuming set algebra.
+
+## Integer expression arena and private leaf protocol, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0023](adr/0023-integer-expression-arena-and-private-leaf-protocol.md).
+Authorizes `IntSetExpr<'a, K>` under `int-set` with wide `u128` cardinality
+bounds, target-selected `DynLeaf`/`DynCursor` (`target_has_atomic = "ptr"`),
+reference-only `From` conversions, and the Wave W3 `FrozenIntSetView` bridge
+seam.
+
+## PersistentIntSet admission and feature boundary, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0024](adr/0024-persistent-int-set-admission.md). Requires a Wave W2
+prototype and workload admission benchmark before exporting `PersistentIntSet<K>`
+behind `persistent-int-set`, using hoisted `Shared` and a separate
+`PersistentIntSetError`.
+
+## Bag-fiber multimaps and admitted weighted closure forms, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0025](adr/0025-bag-fiber-multimaps-and-weighted-closure.md). Authorizes
+CSR bag-fiber multimaps (`difference` with monus rustdoc, checked `[BAGREL-COMP]`,
+no v1 profile alias) and the three terminating `[CLOSURE-STABLE]` closure forms
+in `frost-stored`.
+
+## Computed-set substrate and non-authorization library boundary, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0026](adr/0026-computed-set-substrate-and-non-authz-boundary.md).
+Authorizes `Knowledge`, checked finite `KnownSetView`, `ContextBound`,
+`alloc`-gated `DeltaOverlay`, and data-driven `REWRITE-*` catalog records while
+reaffirming the `ADR-0014` non-authorization-engine boundary.
+
+## Stored map algebra and FrozenIntervalMap align_with rename, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M2`). Canonical record:
+[ADR-0027](adr/0027-stored-map-algebra-and-interval-align-with-rename.md).
+Authorizes stored map algebra (`union_with`, `merge_left`, `merge_right`,
+`align_with`) and renames public `FrozenIntervalMap::merge_with` to `align_with`
+over `frost_core::map::Aligned<&T, &U>` under `ADR-0008` while preserving
+crate-private `lift_with` for `ProductSet::complement`.
+
+## Dedicated integer roadmap flat, fence, and dictionary families, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M3`). Canonical record:
+[ADR-0028](adr/0028-integer-roadmap-flat-fence-and-dictionary-families.md).
+Authorizes Wave W3 `#1`/`#7` (`FROSTFI\0` flat blob and `FrozenIntSetView`
+without `Len`), `#4a` (`FrozenFencedIntSet`), and `#8` (pure-Rust `Dictionary`
+and `FrozenDictSet`) behind independent zero-`roaring` features `flat = []`,
+`fence = []`, and `dict = []`.
+
+## Standalone frost-range crate and range-fold algebra, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M1`). Canonical record:
+[ADR-0029](adr/0029-frost-range-crate-and-range-fold-algebra.md). Admits
+standalone Tier 2 `crates/frost-range` (13th library package in Wave W3,
+`frost::range`, `#![no_std] + alloc`, `#![forbid(unsafe_code)]`, sole normal
+dep `frost-core/alloc`) owning `Semigroup`, `Monoid`, `Band`, unsigned-only
+`CheckedAdd`, `FrozenSegmentTree`, `FrozenSparseTable`, dedicated `FrozenRmq`,
+and `RangeFoldPolicy`.
+
+## Opt-in rstar-0_14 spatial adapter and checked geometry boundary, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M3`). Canonical record:
+[ADR-0030](adr/0030-rstar-spatial-adapter-and-checked-geometry-boundary.md).
+Authorizes off-by-default `rstar-0_14` in `frost-adapters` with owned immutable
+validated geometry, library-owned checked distance arithmetic, zero `as_rtree()`
+escape, and three-way `thumbv6m` verification.
+
+## Value-domain residual dispositions, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M3`). Canonical record:
+[ADR-0031](adr/0031-value-domain-residual-dispositions.md). Closes signed
+`NonZero` as already shipped, authorizes gated `rust_decimal-1` `Continuum`
+domain, permanently rejects `jiff::Zoned` and `time::OffsetDateTime`, and
+defers a shipped testing law kit while `publish = false`.
+
+## LpmPolicy fast_ipv4 stride-table acceleration, 2026-12-09
+
+Decision date: 2026-12-09 (Maintainer Decision `M3`). Canonical record:
+[ADR-0032](adr/0032-lpm-fast-ipv4-stride-table-acceleration.md). Closes
+`ADR-0020 D5-4` with opt-in additive `lpm-fast-ipv4`, leaf-pushed `16-8-8`
+stride acceleration, fixed `BitPrefix::Accel` layout, `ResumeRoot` fallback,
+strict `LpmPolicy::require`, and two-host spike verification gates.
+
+## High-performance external crate backends policy and admission matrix, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0033](adr/0033-high-performance-external-crate-backends.md). Establishes
+Frost's Two-Tier Opt-In External Backend Architecture (`A1`–`A10`), `deny.toml`
+and `make deny` supply-chain/license policy (`Zlib` approved for `foldhash`,
+`MPL-2.0+` quarantined for `imbl`, `phf/ptrhash` hard-rejected), isolated
+spike-first two-host A/B gates, and the 89-crate disposition matrix.
+
+## Additive exotic and backend features and adaptive policy-based builders, 2026-12-09
+
+Decision date: 2026-12-09. Canonical record:
+[ADR-0034](adr/0034-additive-features-and-adaptive-policy-builders.md). Defines
+five `CR-DEP-1` structural laws (`R1`–`R5`), core-only `crates/frost-core/src/policy.rs`,
+additive exotic and external feature gating, and deterministic adaptive
+policy-based builders with zero-allocation `plan()`/`explain()` receipts and
+lossless `Rejected<I, E>` input recovery.
