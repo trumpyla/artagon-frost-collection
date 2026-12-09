@@ -26,5 +26,9 @@ schemars-1 = ["frost-core/schemars-1"]
 [dependencies]
 frost-core = { workspace = true, features = ["alloc"] }
 
+[dev-dependencies]
+# Calibration corpora, FPR envelopes and ownership trackers (dev-only).
+frost-test-support = { workspace = true }
+
 [lints]
 workspace = true

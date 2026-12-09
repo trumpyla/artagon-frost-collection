@@ -1,0 +1,569 @@
+//! Frozen 3-wise XOR filters (`FrozenXor8<K>`, `FrozenXor16<K>`) and the
+//! crate-private peeling core that the binary fuse filters reuse.
+//!
+//! A 3-wise XOR filter stores one fingerprint per slot. Each distinct 64-bit
+//! key digest maps to three slots, and a member's fingerprint equals the XOR of
+//! the fingerprints in its three slots. Construction peels the 3-uniform
+//! hypergraph of digests to a stack and assigns slots in reverse peel order.
+//! The XOR layout places the three slots in three equal blocks of
+//! `ceil((floor(1.23 m) + 32) / 3)` slots for `m` distinct digests.
+
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+use core::fmt;
+use core::hash::Hash;
+use core::mem::size_of;
+use core::ops::BitXor;
+
+use crate::hash::{attempt_seed, hash_key_64, mix64};
+use crate::policy::{FilterError, FilterPolicy};
+
+/// Domain-separation salt for slot positions (`"FLTLAYOT"`).
+const LAYOUT_SALT: u64 = 0x464c_544c_4159_4f54;
+
+/// Domain-separation salt for fingerprints (`"FLTFNGPR"`).
+const FINGERPRINT_SALT: u64 = 0x464c_5446_4e47_5052;
+
+/// Hash word from which a layout derives the three slot positions of a digest.
+#[inline]
+pub(crate) const fn layout_hash(digest: u64) -> u64 {
+    mix64(digest ^ LAYOUT_SALT)
+}
+
+/// Maps `hash` uniformly onto `0..range` with a 128-bit multiply-high.
+#[inline]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the high word of hash * range is below range, which fits in usize"
+)]
+pub(crate) fn reduce(hash: u64, range: usize) -> usize {
+    ((u128::from(hash) * range as u128) >> 64) as usize
+}
+
+/// Fixed-width filter fingerprint.
+pub(crate) trait Fingerprint: Copy + Eq + Default + BitXor<Output = Self> {
+    /// Fingerprint width in bits.
+    const BITS: u32;
+
+    /// Fingerprint of `digest`, independent of its slot positions.
+    fn of_digest(digest: u64) -> Self;
+}
+
+impl Fingerprint for u8 {
+    const BITS: u32 = 8;
+
+    #[inline]
+    fn of_digest(digest: u64) -> Self {
+        let [low, ..] = mix64(digest ^ FINGERPRINT_SALT).to_le_bytes();
+        low
+    }
+}
+
+impl Fingerprint for u16 {
+    const BITS: u32 = 16;
+
+    #[inline]
+    fn of_digest(digest: u64) -> Self {
+        let [b0, b1, ..] = mix64(digest ^ FINGERPRINT_SALT).to_le_bytes();
+        Self::from_le_bytes([b0, b1])
+    }
+}
+
+/// Slot layout of a 3-wise peeling filter.
+pub(crate) trait Layout: Copy + fmt::Debug {
+    /// Plans the layout for `distinct >= 1` distinct digests, or returns
+    /// `None` when a checked size computation overflows.
+    fn plan(distinct: usize) -> Option<Self>;
+
+    /// Number of fingerprint slots.
+    fn array_len(&self) -> usize;
+
+    /// Three distinct slot positions below [`array_len`](Self::array_len) for a
+    /// [`layout_hash`] word.
+    fn positions(&self, hash: u64) -> [usize; 3];
+}
+
+/// Layout of a classic 3-wise XOR filter: three equal blocks.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct XorLayout {
+    block_len: usize,
+}
+
+impl Layout for XorLayout {
+    fn plan(distinct: usize) -> Option<Self> {
+        // capacity = floor(1.23 * m) + 32, rounded up to a multiple of 3.
+        let capacity = distinct.checked_mul(123)? / 100;
+        let capacity = capacity.checked_add(32)?;
+        let block_len = capacity.div_ceil(3);
+        block_len.checked_mul(3)?;
+        Some(Self { block_len })
+    }
+
+    #[inline]
+    fn array_len(&self) -> usize {
+        self.block_len * 3
+    }
+
+    #[inline]
+    fn positions(&self, hash: u64) -> [usize; 3] {
+        let len = self.block_len;
+        [
+            reduce(hash, len),
+            len + reduce(hash.rotate_left(21), len),
+            2 * len + reduce(hash.rotate_left(42), len),
+        ]
+    }
+}
+
+/// Retained state of a built 3-wise peeling filter.
+pub(crate) struct Core<F, L> {
+    /// `None` for an empty filter, which stores no table.
+    layout: Option<L>,
+    /// Seed of the successful construction attempt.
+    seed: u64,
+    table: Box<[F]>,
+    exact_len: usize,
+}
+
+impl<F: Fingerprint, L: Layout> Core<F, L> {
+    /// Empty filter state. Allocates nothing.
+    pub(crate) fn empty(policy: FilterPolicy) -> Self {
+        Self {
+            layout: None,
+            seed: policy.seed(),
+            table: Box::default(),
+            exact_len: 0,
+        }
+    }
+
+    /// Plans and builds a filter over `keys`, which are only borrowed, so a
+    /// failure leaves the caller's input untouched.
+    pub(crate) fn build<K: Eq + Hash>(
+        keys: &[K],
+        policy: FilterPolicy,
+    ) -> Result<Self, FilterError> {
+        if keys.is_empty() {
+            return Ok(Self::empty(policy));
+        }
+        let exact_len = count_distinct_keys(keys, policy.seed())?;
+        let mut digests = try_with_capacity::<u64>(keys.len())?;
+        for attempt in 0..=policy.max_retries() {
+            let seed = attempt_seed(policy.seed(), attempt);
+            digests.clear();
+            digests.extend(keys.iter().map(|key| hash_key_64(seed, key)));
+            digests.sort_unstable();
+            digests.dedup();
+            let layout = L::plan(digests.len()).ok_or(FilterError::CapacityExceeded)?;
+            if let Some(table) = peel::<F, L>(&digests, &layout)? {
+                return Ok(Self {
+                    layout: Some(layout),
+                    seed,
+                    table,
+                    exact_len,
+                });
+            }
+        }
+        Err(FilterError::RetryExhausted {
+            attempts: u64::from(policy.max_retries()) + 1,
+        })
+    }
+
+    /// Whether `query` may be a build key.
+    #[inline]
+    pub(crate) fn contains<Q: Hash + ?Sized>(&self, query: &Q) -> bool {
+        let Some(layout) = &self.layout else {
+            return false;
+        };
+        let digest = hash_key_64(self.seed, query);
+        let [a, b, c] = layout.positions(layout_hash(digest));
+        F::of_digest(digest) == self.table[a] ^ self.table[b] ^ self.table[c]
+    }
+
+    /// Number of distinct build keys by `Eq`, counted before digest dedup.
+    #[inline]
+    pub(crate) fn exact_len(&self) -> usize {
+        self.exact_len
+    }
+
+    /// Number of fingerprint slots (`0` when empty).
+    #[inline]
+    pub(crate) fn slots(&self) -> usize {
+        self.table.len()
+    }
+
+    /// Heap bytes of the fingerprint table.
+    #[inline]
+    pub(crate) fn table_bytes(&self) -> usize {
+        self.table.len() * size_of::<F>()
+    }
+
+    /// Model-based false-positive bound for a query with a fresh uniform digest.
+    ///
+    /// A fresh digest matches a member's fingerprint XOR with probability
+    /// `2^-BITS`, and equals one of the `m <= exact_len` stored digests with
+    /// probability at most `exact_len * 2^-64`. The union bound of both terms is
+    /// rounded up by one unit in the last place.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "the collision term is a conservative estimate; rounding is covered by one ulp"
+    )]
+    pub(crate) fn false_positive_bound(&self) -> f64 {
+        if self.layout.is_none() {
+            return 0.0;
+        }
+        let fingerprint = 1.0 / f64::from(1_u32 << F::BITS);
+        let collisions = self.exact_len as f64 / 18_446_744_073_709_551_616.0;
+        let sum = fingerprint + collisions;
+        f64::from_bits(sum.to_bits() + 1).min(1.0)
+    }
+}
+
+impl<F: Clone, L: Clone> Clone for Core<F, L> {
+    fn clone(&self) -> Self {
+        Self {
+            layout: self.layout.clone(),
+            seed: self.seed,
+            table: self.table.clone(),
+            exact_len: self.exact_len,
+        }
+    }
+}
+
+/// Counts distinct keys by `Eq`. Equal keys have equal digests, so the
+/// equality search only runs within groups of equal digests. Unequal keys with
+/// colliding digests count separately.
+fn count_distinct_keys<K: Eq + Hash>(keys: &[K], seed: u64) -> Result<usize, FilterError> {
+    let mut order = try_with_capacity::<(u64, usize)>(keys.len())?;
+    order.extend(
+        keys.iter()
+            .enumerate()
+            .map(|(index, key)| (hash_key_64(seed, key), index)),
+    );
+    order.sort_unstable();
+    let mut distinct = 0_usize;
+    for group in order.chunk_by(|left, right| left.0 == right.0) {
+        for (position, &(_, index)) in group.iter().enumerate() {
+            let key = &keys[index];
+            if !group[..position]
+                .iter()
+                .any(|&(_, earlier)| keys[earlier] == *key)
+            {
+                distinct += 1;
+            }
+        }
+    }
+    Ok(distinct)
+}
+
+/// Peels the hypergraph of `digests` (sorted, distinct, nonempty) and assigns
+/// the fingerprint table. Returns `Ok(None)` when the hypergraph has a 2-core,
+/// so the caller retries with the next seed.
+fn peel<F: Fingerprint, L: Layout>(
+    digests: &[u64],
+    layout: &L,
+) -> Result<Option<Box<[F]>>, FilterError> {
+    // Slot degrees are bounded by the number of distinct digests.
+    if u32::try_from(digests.len()).is_err() {
+        return Err(FilterError::CapacityExceeded);
+    }
+    let len = layout.array_len();
+    let mut degree = try_filled(len, 0_u32)?;
+    let mut xor_digest = try_filled(len, 0_u64)?;
+    for &digest in digests {
+        for slot in layout.positions(layout_hash(digest)) {
+            degree[slot] += 1;
+            xor_digest[slot] ^= digest;
+        }
+    }
+
+    // Each slot enters the queue at most once: when its degree first equals 1.
+    let mut queue = try_with_capacity::<usize>(len)?;
+    queue.extend(
+        degree
+            .iter()
+            .enumerate()
+            .filter_map(|(slot, &count)| (count == 1).then_some(slot)),
+    );
+    let mut stack = try_with_capacity::<(u64, usize)>(digests.len())?;
+    while let Some(slot) = queue.pop() {
+        if degree[slot] != 1 {
+            continue;
+        }
+        let digest = xor_digest[slot];
+        stack.push((digest, slot));
+        for other in layout.positions(layout_hash(digest)) {
+            degree[other] -= 1;
+            xor_digest[other] ^= digest;
+            if degree[other] == 1 {
+                queue.push(other);
+            }
+        }
+    }
+    drop(queue);
+    drop(xor_digest);
+    drop(degree);
+    if stack.len() != digests.len() {
+        return Ok(None);
+    }
+
+    let mut table = try_filled(len, F::default())?;
+    for &(digest, slot) in stack.iter().rev() {
+        let [a, b, c] = layout.positions(layout_hash(digest));
+        // `table[slot]` is still zero and is one of `a`, `b` and `c`.
+        table[slot] = F::of_digest(digest) ^ table[a] ^ table[b] ^ table[c];
+    }
+    Ok(Some(table.into_boxed_slice()))
+}
+
+/// Empty vector with `capacity` reserved fallibly.
+fn try_with_capacity<T>(capacity: usize) -> Result<Vec<T>, FilterError> {
+    let mut vec = Vec::new();
+    vec.try_reserve_exact(capacity)
+        .map_err(|_| FilterError::CapacityExceeded)?;
+    Ok(vec)
+}
+
+/// Vector of `len` copies of `value`, reserved fallibly.
+fn try_filled<T: Clone>(len: usize, value: T) -> Result<Vec<T>, FilterError> {
+    let mut vec = try_with_capacity(len)?;
+    vec.resize(len, value);
+    Ok(vec)
+}
+
+/// Defines one public frozen 3-wise peeling filter type over [`Core`].
+macro_rules! peeling_filter {
+    (
+        $(#[$meta:meta])*
+        $name:ident, $fingerprint:ty, $layout:ty, $bits:literal
+    ) => {
+        $(#[$meta])*
+        ///
+        /// # Security
+        ///
+        /// [`false_positive_bound`](Self::false_positive_bound) is a
+        /// model-based bound. It assumes distinct, uniform 64-bit digests and
+        /// queries that are independent of the [`FilterPolicy`] seed. Unequal
+        /// keys whose digests collide share one membership outcome. For
+        /// untrusted input, build with a secret per-deployment seed
+        /// ([`FilterPolicy::with_seed`]). Never authorize an untrusted input on
+        /// a `true` answer alone: verify every positive answer against an exact
+        /// store.
+        ///
+        /// # Semantic firewall (`[FILTER-NON-SET]`)
+        ///
+        /// This type implements only
+        /// [`MayContain`](frost_core::read::MayContain). It is not a set, so
+        /// every exact set or map capability bound fails with `E0277`, and no
+        /// profile marker maps to it:
+        ///
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::read::SetContains<u64>>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::read::BatchContains<u64>>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::read::SetGet<u64>>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::read::ValueRef<u64>>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::profile::FrozenSetEngine>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        #[doc = concat!("```compile_fail,E0277\nfn probe<S: frost_core::profile::FrozenMapEngine>() {}\nprobe::<frost_filter::", stringify!($name), "<u64>>();\n```")]
+        ///
+        /// The `MayContain` bound compiles, also as a trait object:
+        ///
+        #[doc = concat!("```\nuse frost_core::read::MayContain;\nuse frost_filter::", stringify!($name), ";\n\nfn probe<F: MayContain<str> + ?Sized>(filter: &F) -> bool {\n    filter.may_contain(\"carol\")\n}\n\nlet keys = vec![String::from(\"alice\"), String::from(\"carol\")];\nlet filter = ", stringify!($name), "::try_from_keys(keys).expect(\"build\");\nlet dyn_filter: &dyn MayContain<str> = &filter;\nassert!(probe(dyn_filter));\nassert_eq!(filter.exact_len(), 2);\n```")]
+        pub struct $name<K> {
+            core: $crate::xor::Core<$fingerprint, $layout>,
+            key: ::core::marker::PhantomData<K>,
+        }
+
+        impl<K> $name<K> {
+            /// Builds a filter over `keys` under [`FilterPolicy::default`].
+            ///
+            /// Equal keys count once. An empty input builds an empty filter
+            /// that allocates no table and answers `false` for every query.
+            ///
+            /// # Errors
+            ///
+            /// Returns the original `keys`, in order and with no element
+            /// dropped, with [`FilterError::RetryExhausted`] when every allowed
+            /// peeling attempt fails, or [`FilterError::CapacityExceeded`] when
+            /// a checked size or a fallible reservation fails.
+            pub fn try_from_keys(
+                keys: ::alloc::vec::Vec<K>,
+            ) -> ::core::result::Result<Self, ::frost_core::Rejected<::alloc::vec::Vec<K>, FilterError>>
+            where
+                K: Eq + ::core::hash::Hash,
+            {
+                Self::try_from_keys_with_policy(keys, FilterPolicy::default())
+            }
+
+            /// Builds a filter over `keys` under an explicit [`FilterPolicy`].
+            ///
+            /// Attempt `i` in `0..=policy.max_retries()` hashes every key with
+            /// a seed derived deterministically from `policy.seed()`. The
+            /// filter keeps the seed of the first successful attempt.
+            ///
+            /// # Errors
+            ///
+            /// Returns the original `keys`, in order and with no element
+            /// dropped, with [`FilterError::RetryExhausted`] (`attempts` is
+            /// `max_retries + 1`) when every allowed peeling attempt fails, or
+            /// [`FilterError::CapacityExceeded`] when a checked size or a
+            /// fallible reservation fails.
+            pub fn try_from_keys_with_policy(
+                keys: ::alloc::vec::Vec<K>,
+                policy: FilterPolicy,
+            ) -> ::core::result::Result<Self, ::frost_core::Rejected<::alloc::vec::Vec<K>, FilterError>>
+            where
+                K: Eq + ::core::hash::Hash,
+            {
+                match $crate::xor::Core::build(&keys, policy) {
+                    Ok(core) => Ok(Self {
+                        core,
+                        key: ::core::marker::PhantomData,
+                    }),
+                    Err(error) => Err(::frost_core::__private::rejected(keys, error)),
+                }
+            }
+
+            /// Number of distinct build keys by `Eq`, counted before digest
+            /// deduplication.
+            #[inline]
+            #[must_use]
+            pub fn exact_len(&self) -> usize {
+                self.core.exact_len()
+            }
+
+            /// `true` when the filter was built from no key.
+            #[inline]
+            #[must_use]
+            pub fn is_empty(&self) -> bool {
+                self.core.exact_len() == 0
+            }
+
+            /// Model-based upper bound on the false-positive probability:
+            #[doc = concat!("`2^-", $bits, "` plus the chance that a fresh 64-bit digest equals a")]
+            /// stored one, rounded up. `0.0` when empty. See the security
+            /// notice on this type.
+            #[inline]
+            #[must_use]
+            pub fn false_positive_bound(&self) -> f64 {
+                self.core.false_positive_bound()
+            }
+
+            /// Number of fingerprint slots (`0` when empty).
+            #[inline]
+            #[must_use]
+            pub fn slots(&self) -> usize {
+                self.core.slots()
+            }
+
+            /// Retained bytes: the inline value plus its fingerprint table.
+            #[inline]
+            #[must_use]
+            pub fn retained_bytes(&self) -> usize {
+                ::core::mem::size_of::<Self>() + self.core.table_bytes()
+            }
+
+            /// Retained bits per distinct build key
+            /// (`retained_bytes * 8 / exact_len`, `0.0` when empty).
+            #[inline]
+            #[must_use]
+            #[expect(
+                clippy::cast_precision_loss,
+                reason = "space reporting tolerates rounding above 2^53"
+            )]
+            pub fn bits_per_key(&self) -> f64 {
+                let len = self.core.exact_len();
+                if len == 0 {
+                    0.0
+                } else {
+                    (self.retained_bytes() as f64) * 8.0 / (len as f64)
+                }
+            }
+        }
+
+        impl<K> ::core::clone::Clone for $name<K> {
+            fn clone(&self) -> Self {
+                Self {
+                    core: self.core.clone(),
+                    key: ::core::marker::PhantomData,
+                }
+            }
+        }
+
+        /// Prints sizes only. The seed stays private.
+        impl<K> ::core::fmt::Debug for $name<K> {
+            fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                f.debug_struct(stringify!($name))
+                    .field("exact_len", &self.core.exact_len())
+                    .field("slots", &self.core.slots())
+                    .finish_non_exhaustive()
+            }
+        }
+
+        impl<K> ::frost_core::__private::sealed::SnapshotValue for $name<K> {}
+        impl<K> ::frost_core::SnapshotValue for $name<K> {}
+
+        impl<K, Q> ::frost_core::read::MayContain<Q> for $name<K>
+        where
+            K: ::core::borrow::Borrow<Q>,
+            Q: ::core::hash::Hash + ?Sized,
+        {
+            #[inline]
+            fn may_contain(&self, query: &Q) -> bool {
+                self.core.contains(query)
+            }
+
+            #[inline]
+            fn false_positive_bound(&self) -> f64 {
+                self.core.false_positive_bound()
+            }
+
+            #[inline]
+            fn exact_len(&self) -> usize {
+                self.core.exact_len()
+            }
+        }
+    };
+}
+
+pub(crate) use peeling_filter;
+
+peeling_filter! {
+    /// Frozen 3-wise XOR filter with 8-bit fingerprints (about `9.84` bits
+    /// per key plus `256` bits, false-positive bound near `2^-8`).
+    ///
+    /// The filter answers "maybe present" or "definitely absent" with zero
+    /// false negatives for its build keys. It stores no key. Queries borrow:
+    /// a `FrozenXor8<String>` accepts `&str`, and a `FrozenXor8<Vec<u8>>`
+    /// accepts `&[u8]`, with no allocation.
+    ///
+    /// ```
+    /// use frost_core::read::MayContain;
+    /// use frost_filter::{FilterPolicy, FrozenXor8};
+    ///
+    /// let keys: Vec<u64> = (0..1_000).collect();
+    /// let filter = FrozenXor8::try_from_keys_with_policy(keys, FilterPolicy::new().with_seed(7))
+    ///     .expect("build");
+    /// assert!((0..1_000_u64).all(|key| filter.may_contain(&key)));
+    /// assert!(filter.bits_per_key() < 11.0);
+    /// ```
+    FrozenXor8, u8, XorLayout, "8"
+}
+
+peeling_filter! {
+    /// Frozen 3-wise XOR filter with 16-bit fingerprints (about `19.68` bits
+    /// per key plus `512` bits, false-positive bound near `2^-16`).
+    ///
+    /// The filter answers "maybe present" or "definitely absent" with zero
+    /// false negatives for its build keys. It stores no key. Queries borrow:
+    /// a `FrozenXor16<String>` accepts `&str`, and a `FrozenXor16<Vec<u8>>`
+    /// accepts `&[u8]`, with no allocation.
+    ///
+    /// ```
+    /// use frost_core::read::MayContain;
+    /// use frost_filter::FrozenXor16;
+    ///
+    /// let filter = FrozenXor16::try_from_keys(vec![b"ab".to_vec(), b"cd".to_vec()])
+    ///     .expect("build");
+    /// assert!(filter.may_contain(b"ab".as_slice()));
+    /// assert_eq!(filter.exact_len(), 2);
+    /// ```
+    FrozenXor16, u16, XorLayout, "16"
+}

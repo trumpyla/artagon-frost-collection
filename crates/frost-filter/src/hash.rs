@@ -10,7 +10,6 @@ const SIP_K3_INIT: u64 = 0x7465_6462_7974_6573;
 
 /// `SplitMix64` bijective finalizer with Weyl increment for seed derivation
 /// and domain-separated mixing.
-#[allow(dead_code)] // Consumed by Wave E6.2 filter engines.
 #[inline]
 pub(crate) const fn mix64(mut input: u64) -> u64 {
     input = input.wrapping_add(0x9e37_79b9_7f4a_7c15);
@@ -23,7 +22,6 @@ pub(crate) const fn mix64(mut input: u64) -> u64 {
 ///
 /// Attempt `0` returns `seed` unchanged; attempts `i > 0` return
 /// `seed ^ mix64(u64::from(i).wrapping_sub(1))`.
-#[allow(dead_code)] // Consumed by Wave E6.2 filter engines.
 #[inline]
 pub(crate) fn attempt_seed(seed: u64, attempt: u32) -> u64 {
     if attempt == 0 {
@@ -216,7 +214,6 @@ impl Hasher for SipHasher13 {
 }
 
 /// Computes a deterministic 64-bit SipHash-1-3 digest for `key` under `seed`.
-#[allow(dead_code)] // Consumed by Wave E6.2 filter engines.
 #[inline]
 pub(crate) fn hash_key_64<Q: Hash + ?Sized>(seed: u64, key: &Q) -> u64 {
     let mut hasher = SipHasher13::new(seed);
