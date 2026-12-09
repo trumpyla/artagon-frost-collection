@@ -17,18 +17,13 @@ verification, and maintenance document; the
 [crate README](../../crates/frost-collections/README.md) explains the
 implemented library.
 
-The active `Layout F1a` core workspace (`E0`–`E4`) now implements the nine
-library crates listed in [CRATES.md](../../CRATES.md) (`frost-domain`,
-`frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
-`frost-concurrent`, `frost-interval`, and facade `frost-collections`, plus
-dev-only `frost-test-support`), backed by curated verification catalogs (`20/20`
-contracts curated, `0` uncurated; `839` discovered test functions, `874`
-catalog cases, `14` benchmark targets / `4,338` cases at `E4.1` base `5b307fa`)
-and the [proof obligations](../design/algebra/proof-obligations.md). The
-[naming dispositions](../design/collection-algebra.md#naming-dispositions) and
-proposals for `E5`–`E6` exotic structures (`frost-trie`, `frost-mphf`,
-`frost-filter`, succinct Elias-Fano, CIDR/LPM) and computed-set/authorization
-layers remain unimplemented research or design proposals. Earlier raw supplied
+The `12+1` Layout F1a workspace is documented in [CRATES.md](../../CRATES.md).
+At Wave E4.1 base `5b307fa`, the nine library crates had 20 curated contracts,
+839 discovered test functions, 874 catalog cases, and 14 benchmark targets
+with 4,338 listed cases. See the
+[proof obligations](../design/algebra/proof-obligations.md) and
+[exotic contracts](../design/algebra/exotic.md) for later model evidence.
+The computed-set and authorization layers remain proposals. Earlier raw supplied
 attachments, point-in-time reviews, formal-model supplement manifests, the
 initial synthesis, and superseded Frost1/2/3 derivatives are archived in git
 history.
@@ -59,18 +54,19 @@ Research status per artifact: `curated` (cited report, template, or prompt),
 | [Deep-dive report template](templates/deep-dive-report.md) | template | curated | Required sections for a deep dive or validation |
 | [Subtopic handoff template](templates/subtopic-handoff.md) | template | curated | Hand one question to a child researcher with stable ids |
 | [Review checklist](templates/review-checklist.md) | template | curated | Review any research or rationale change |
-| [Prompt: algebraic foundations](prompts/algebraic-foundations.md) | prompt | planned task `Q-ALG-1` (`E0`–`E4` core laws verified; `E5`–`E6` open) | Law tables, counterexamples, rewrite permissions per domain and terminal |
-| [Collection algebra implementation swarm](prompts/collection-algebra-implementation-swarm.md) | prompt | planned task `Q-ALG-2` (`E0`–`E4` List/Map/Bag/BiMap/MultiMap/Interval implemented; `E5`–`E6` open) | Compare Rust APIs, value domains, storage, and crate boundaries for List, Map, Bag, BiMap, MultiMap, and remaining `E5`–`E6` families |
-| [Prompt: Frozen API contracts](prompts/frozen-api-contracts.md) | prompt | planned task `Q-FROZEN-1` (`E0`–`E4` core families implemented; `E5`–`E6` open) | A written standard for new frozen families and wrappers |
+| [Prompt: algebraic foundations](prompts/algebraic-foundations.md) | prompt | planned task `Q-ALG-1` (`E0`–`E4` core laws verified) | Law tables, counterexamples, rewrite permissions per domain and terminal |
+| [Collection algebra implementation swarm](prompts/collection-algebra-implementation-swarm.md) | prompt | planned task `Q-ALG-2` (`E0`–`E4` List/Map/Bag/BiMap/MultiMap/Interval implemented) | Compare Rust APIs, value domains, storage, and crate boundaries for List, Map, Bag, BiMap, MultiMap, and the specialized `E5`–`E6` families |
+| [Prompt: Frozen API contracts](prompts/frozen-api-contracts.md) | prompt | planned task `Q-FROZEN-1` (`E0`–`E4` core families implemented) | A written standard for new frozen families and wrappers |
 | [Prompt: computed sets and durable execution](prompts/computed-sets-and-durable-execution.md) | prompt | planned tasks `Q-CSET-1`, `Q-NARY-1` (unimplemented) | Evaluation model, revisions, overlays, budgets, cursors, n-ary cost model |
 | [Prompt: authorization-engine integration](prompts/authorization-engine-integration.md) | prompt | planned task `Q-AUTHZ-1` (unimplemented) | Data contracts at the engine boundary; influences sourced or marked influence-only |
 
-## Implementation status (`E0`–`E4` vs `E5`–`E6`)
+## Implementation status and remaining proposals
 
 | Scope | Status | Crates & primary evidence |
 | --- | --- | --- |
 | `E0`–`E4` core `Layout F1a` workspace | implemented (host gates verified on `5b307fa`; `E1`–`E3` receipts committed, `E4` receipt pending `T45`) | `frost-domain`, `frost-buf`, `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-collections` ([CRATES.md](../../CRATES.md), [evidence manifest](../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md), [proof obligations](../design/algebra/proof-obligations.md)) |
-| `E5`–`E6` exotic structures & remaining proposals | planned / proposal (not implemented) | `frost-trie` (`Prefix`), `frost-mphf` (`Mphf`/`FrozenStaticFunc`), succinct `EliasFano`, CIDR/LPM, `frost-filter`, lazy [general set algebra](../design/proposals/set-algebra.md), [integer views](../design/proposals/integer-views.md), computed sets (`Q-CSET-1`/`Q-NARY-1`), and authorization integration (`Q-AUTHZ-1`) |
+| `E5`–`E6` exotic frozen structures | Implemented. Dual-host crossover calibration and the IPv4 stride table remain `[spike-required]` | Prefix tries, MPHF and keyless static functions, succinct indexes, CIDR/LPM, approximate membership filters, and verified exact prefiltering. [Algebra and tests](../design/algebra/exotic.md) |
+| Computed sets, views, and authorization | Proposed | [General set algebra](../design/proposals/set-algebra.md), [integer views](../design/proposals/integer-views.md), computed sets (`Q-CSET-1`/`Q-NARY-1`), and authorization integration (`Q-AUTHZ-1`) |
 
 ## Relationships
 

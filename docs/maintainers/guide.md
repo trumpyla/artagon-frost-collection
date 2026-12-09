@@ -25,12 +25,11 @@ API obligations it must cover, and the catalog record it needs. The
 `make catalog-inventory` run in `make check`; the
 [catalog README](../../verification/catalog/README.md) explains `scaffold`,
 `inventory-scaffold`, and the difference between `unreviewed` and `curated`
-records. Through E5, the workspace has eleven library crates (adding
-`frost-trie` and `frost-mphf`) plus dev-only `frost-test-support`;
-`frost-filter` remains reserved for Phase E6 task `T61`. The
-[layout standard](../../CRATES.md) and the
+records. The `12+1` Layout F1a workspace includes `frost-trie`, `frost-mphf`,
+and `frost-filter` as Tier 2 libraries. `frost-test-support` is dev-only.
+The layout is governed by the
 [layout decision](../design/decisions.md#unified-option-a-profiles-layout-f1a-and-interval-architecture-2026-12-01)
-distinguish active packages from future phases. For focused runs and local
+and [CRATES.md](../../CRATES.md). For focused runs and local
 workflow tools, see [agent testing routing](agent-testing.md),
 [build caching](build-cache.md), and `make test-group-list` / `make test-group`.
 
@@ -78,9 +77,10 @@ atomics. `make miri` and the formal-tool targets are also separate gates.
 Independent feature checks and all-features tests are complementary; neither
 enumerates every possible subset of features.
 For space regressions, `make bench-footprint` checks integer payloads,
-interval retention, and Phase E5 exotic space bounds (`Prefix`, `Mphf`,
-`EliasFano`, `FrozenRankSelectBitSet`, and `Lpm`). For query allocation
-regressions, use `make zero-alloc`.
+interval retention, Phase E5 exotic space bounds, and the Phase E6 `filter`
+feature. For query allocation regressions, use `make zero-alloc`.
+The [isolated comparison runner](../../verification/sota-comparisons/README.md)
+provides paired performance measurements.
 The [E4 host verification table](testing.md#e4-host-verification-at-5b307fa7)
 records the gate results and names the remaining CI and calibration work.
 

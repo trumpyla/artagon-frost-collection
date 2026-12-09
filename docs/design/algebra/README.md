@@ -20,7 +20,7 @@ Phase `E1` of the superseding `Layout F1a` ADR ([decisions](../decisions.md))
 activated the uniform `frost-*` core workspace packages, including Tier 0
 `frost-domain` (re-exported as `frost::domain`) and unified `WordCodec`/blanket
 `IntKey` codecs, and [ADR-0020](../adr/0020-exotic-frozen-structures-activation.md)
-activated the Phase `E5` exotic packages and features.
+activated the Phase `E5` and `E6` exotic packages and features.
 
 Phases `E2`, `E3`, and `E5` landed the families below. They are now
 source-backed:
@@ -38,18 +38,15 @@ source-backed:
 | Overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`, `EntryId`, `depth()`) in `frost-interval` and facade `frost::interval` | [Overlapping interval trees](interval-trees.md) |
 | Shared ranked storage (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`), `FrozenIntMap`, `PROBE-RANKED-01`/`PROBE-PACKED-06` benches, and `encoded_ranked_families` fuzz target | [Rust integration](rust-integration.md), [terminology](terminology.md) |
 | Phase `E5` exotic frozen families: `Prefix` tries (`frost-trie`, `frost::prefix`), `EliasFano` and `FrozenRankSelectBitSet` (`frost-integer/succinct`, `frost::succinct`), `Mphf` exact collections (`frost-mphf`, `frost::mphf`), `FrozenLpmSet`/`FrozenLpmMap`/`BitPrefix` (`frost-interval/lpm`, `frost::lpm`, optional `ipnet-2`/`cidr-0_3`), and `frost-core::read::{PrefixCount, PrefixLookup, PrefixMapLookup, RankSelect}` | [Exotic structures](exotic.md), [Rust integration](rust-integration.md), [terminology](terminology.md) |
+| Phase `E6` keyless `FrozenStaticFunc`, `MayContain` filters, and `Prefiltered` exact reads | [Exotic structures](exotic.md), [proof obligations](proof-obligations.md#phase-e6-exotic-models) |
 
 These items stay deferred or proposed: dual-host native `aarch64` + `x86_64`
 `T33` calibration (`[spike-required]`, crossover constants provisional);
 `LpmPolicy::fast_ipv4()` stride-table acceleration (`[spike-required]`);
 nearest-neighbor interval distance queries (`preceding`/`following`/`nearest`
 pending `AffineDomain::point_delta` rules); expression plans and views
-(`SetView`, `MapView`, `BagView`); stored-map algebra; `BagMultiMap` and
-weighted composition (`BAGREL-COMP`); and Phase `E6` families (keyless
-`FrozenStaticFunc`, `crates/frost-filter` approximate membership filters, and
-`Prefiltered<F, C>`). Phase `E6` is planned: no `crates/frost-filter` package
-exists, and the four Phase `E6` law IDs remain reserved in
-[catalog.json](catalog.json).
+(`SetView`, `MapView`, `BagView`); stored-map algebra; and `BagMultiMap` and
+weighted composition (`BAGREL-COMP`).
 A chapter with `status: partial` mixes source-backed sections and proposed
 sections, and each section says which it is.
 
@@ -77,7 +74,7 @@ and benchmarks.
 | Collection carriers | [Sets](sets.md), [sequences / lists](sequences.md), [maps](maps.md), [bags](bags.md) | What is the denotation and operation-specific contract? |
 | Relations and uniqueness | [Multimaps](multimaps.md), [BiMaps](bimaps.md) | What changes with fibers, witnesses, and two-sided uniqueness? |
 | Ordered regions | [Intervals](intervals.md), [Overlapping interval trees](interval-trees.md) | How do disjoint interval sets/maps, Allen relations, regions, and overlapping interval trees behave over an ordered domain? |
-| Exotic structures | [Exotic structures](exotic.md) | How do frozen prefix tries, succinct Elias-Fano and rank/select bitsets, exact MPHF collections, and LPM tables behave, and what stays reserved for Phase `E6`? |
+| Exotic structures | [Exotic structures](exotic.md) | How do prefix tries, succinct indexes, MPHF collections, LPM tables, static functions, and membership filters behave? |
 | Ownership | [Frozen values](frozen.md) | What does freezing preserve, and what does it not guarantee? |
 | Execution | [Computed sets](execution-and-computed-sets.md), [rewrite contracts](rewrite-contracts.md) | What may stream, short-circuit, be reordered, or require a snapshot? |
 | Rust integration | [Capabilities and placement](rust-integration.md), [terminology](terminology.md) | How does this fit current Frost without a universal trait or new mandatory parameters? |
@@ -139,9 +136,10 @@ The Phase `E5` alignment adds [exotic.md](exotic.md) and 6 source-backed laws
 and `LPM-INTERVAL-PARITY`), bringing the [contract catalog](catalog.json) to
 67 registered laws and `crates/frost-core/tests/formal_models` to 76 curated
 cases (`T-FORMAL_MODELS-071`..`076` paired with per-crate integration suites
-in `frost-trie`, `frost-integer`, `frost-mphf`, and `frost-interval`). Four
-Phase `E6` law identifiers (`STATIC-FUNC-DOMAIN`, `FILTER-NO-FN`,
-`FILTER-NON-SET`, `PREFILTER-EXACT`) remain reserved and unimplemented.
+in `frost-trie`, `frost-integer`, `frost-mphf`, and `frost-interval`). Phase
+`E6` adds four registered laws and finite-model cases `T-FORMAL_MODELS-077`
+through `080`, for 10 exotic laws, 71 catalog laws, and 80 finite-model cases.
+[Phase E6 model selectors](proof-obligations.md#phase-e6-exotic-models)
 
 ## The core separation
 

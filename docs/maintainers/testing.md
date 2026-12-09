@@ -53,14 +53,13 @@ requiring only `cargo` and `jq`, zero Python; governed by
 It gates `make compile-fail-check` (part of `make check`) and `make doctest-codes`.
 
 - **Downstream inventory and catalog boundary.** At E4, the three consumers ran
-  **180 structured runs across 134 probes**, plus 15 positive sibling runs,
-  1 wrong-span decoy, 3 `unexpected_cfgs` checks, 3 `dep-info` source-inventory
-  checks and 4 isolated dependency-graph checks. Phase E5 Wave E5.3 adds the
-  fourth consumer (`exotic-downstream`), extending privacy (`__private` and
-  `sealed`), `SnapshotStore` admission/rejection (`E0277`), and feature-gated
-  profile boundaries across all eleven activated E0–E5 library crates (keeping
-  `int-key-downstream` isolation of `roaring-0_12` and `succinct` zero-`roaring`
-  isolation). Positive sibling `#[test]`
+  180 structured runs across 134 probes, plus 15 positive siblings, one
+  wrong-span decoy, three `unexpected_cfgs` checks, three `dep-info` inventory
+  checks, and four dependency-graph checks. Phase E5
+  adds `exotic-downstream` for privacy, `SnapshotStore` admission and rejection,
+  and feature isolation. Phase E6 extends that consumer with `MayContain`,
+  `StaticFunction`, and `Prefiltered` capability firewalls. The integer probes
+  keep `roaring-0_12` and `succinct` isolated. Positive sibling `#[test]`
   cases live in [`crates/frost-collections/verification/metadata/catalog.json`](../../crates/frost-collections/verification/metadata/catalog.json)
   via `isolated[]`, while `scripts/check-compile-fail.sh` and the downstream
   `build.rs` + `[lints.rust] unexpected_cfgs = "forbid"` hooks own negative
@@ -158,8 +157,8 @@ obligations:
 
 ## 3. Source coverage denominators, exclusions, and ratchet policy
 
-Coverage is measured with `cargo-llvm-cov` (`0.9.1` validated on
-`aarch64-apple-darwin` with Rust `1.99.1`) over `crates/*/src/**/*.rs` using:
+Use the pinned `cargo-llvm-cov 0.9.3` to measure `crates/*/src/**/*.rs` with
+the workspace toolchain and the following scope:
 
 ```sh
 CARGO_TARGET_DIR=target/coverage cargo llvm-cov --workspace --all-features --locked \
@@ -208,7 +207,7 @@ The authoritative pre-split `aarch64-apple-darwin` baseline at commit
   portable integer adoption floor **below** the `aarch64-apple-darwin` baseline
   used across targets (including `ubuntu-latest` CI). When `make coverage-gate`
   runs on `aarch64-apple-darwin` with the matching compiler (`rustc 1.99.1`),
-  tool (`cargo-llvm-cov 0.9.1`), target, and live workspace exclusion regex
+  tool (`cargo-llvm-cov 0.9.3`), target, and live workspace exclusion regex
   `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
   it additionally enforces an exact `jq -e` non-regression comparison against
   [`verification/crate-standards-validation/baseline-coverage.json`](../../verification/crate-standards-validation/baseline-coverage.json).
@@ -285,12 +284,17 @@ debug/release runs (adding `frost-trie` `zero_alloc` and `frost-interval`
 (`36,536 / 41,880`), and `81.70%` functions (`4,064 / 4,974`), with
 `crates/frost-buf/src/buf.rs` at `96.15%` lines (`125 / 130`), `96.05%` regions
 (`170 / 177`), and `96.00%` functions (`24 / 25`).
-Four items still require evidence beyond these host results.
+The following evidence updates apply to these host results.
 
 - `frost-k4n` awaits the CI Kani proof results. Native helper tests exercise a different gate.
-- `frost-m8d` awaits the CI mutation run recording the outstanding mutants' outcomes.
-- `frost-c7b` awaits acceptance of a post-split, same-scope coverage baseline. Keep dry runs and observations distinct from the enforced ratchet.
-- `G5-p3-cal` remains `[spike-required]` pending paired native `aarch64` and `x86_64` measurements with verified cold-cache eviction of at least twice the host LLC. The automatic ranked layout thresholds remain provisional.
+- The overnight CI mutation run caught all eight historical `frost-m8d`
+  mutants. [Mutation evidence](../../verification/mutation/README.md#current-host-and-frost-m8d-status)
+- `frost-c7b` awaits the Stage E6-INT-3 refresh on `aarch64-apple-darwin` with
+  `scoped_exact_ratchet_enforced` and `cargo-llvm-cov 0.9.3`.
+- `G5-p3-cal` stays `[spike-required]` until the paired native `aarch64` and
+  `x86_64` cold-cache calibration runs. A3 permits single-host local
+  `T45` and `T65` closure while the ranked and `Prefiltered` crossovers
+  remain provisional. [Dated waiver](../design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)
 
 ### Gate tiers
 

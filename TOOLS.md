@@ -200,9 +200,13 @@ collections:
       docs/research: Curated active research prompts, templates, cited reports, and canonical primary-source registry (`SOURCES.md`).
       openspec: OpenSpec configuration, canonical archived capability specs, and active change specifications (`/openspec`).
       openspec/changes: Active phased OpenSpec proposals, modular designs, capability deltas, tasks, and promoted evidence (`/openspec/changes`).
-      crates: Layout F1a per-crate READMEs, changelogs, and implemented contract docs (`frost-collections` sole facade; Tier 0 `frost-domain`/`frost-buf`; Tier 1 `frost-core`; Tier 2 `frost-stored`/`frost-adapters`/`frost-integer`/`frost-concurrent`/`frost-interval`; dev-only `frost-test-support`).
-      verification: Active verification catalog, coverage, and mutation policy READMEs (historical runs live under `verification/archive/` and are ignored).
+      crates: Layout F1a per-crate READMEs, changelogs, and implemented contracts for 12 library packages and dev-only `frost-test-support`.
+      verification: Catalog, coverage, mutation, and isolated SOTA comparison READMEs. Historical evidence lives under `verification/archive/`.
 ```
+
+Use the [isolated comparison runner](verification/sota-comparisons/README.md)
+for `make bench-sota`, `make perf-ab`, and `make bench-callgrind`. These
+measure a different scope from source coverage and footprint checks.
 
 Refresh and query read-only:
 

@@ -45,9 +45,11 @@ declarations.
 | Compressed radix trie (prefix index) | `Prefix`, `FrozenPrefixSet`, `FrozenPrefixMap`, `PrefixBimapSide`, `PrefixKey`, `PrefixCount`/`PrefixLookup`/`PrefixMapLookup` | Implemented in Phase `E5` (`frost-trie`, `frost::prefix`); see [exotic structures](exotic.md#2-prefix-tries-prefix-profile-frost-trie) |
 | Succinct Elias-Fano monotone index | `EliasFano`, `FrozenEliasFanoSet`, `FrozenEliasFanoMap`, `EliasFanoBimapSide`, `RankSelect` | Implemented in Phase `E5` (`frost-integer/succinct`, `frost::succinct`); see [exotic structures](exotic.md#3-succinct-monotone-sets-and-rankselect-bitsets-frost-integersuccinct) |
 | Rank/select superblock bitset | `FrozenRankSelectBitSet`, `RankSelectLayout`, `ProbeCounts`, `CapacityExceeded` | Implemented in Phase `E5` (`frost-integer/succinct`, `frost::succinct`); `universe_len <= u32::MAX` |
-| Minimal perfect hash collection | `Mphf`, `MphfIndex`, `MphfPolicy`, `MphfError`, `FrozenMphfSet`, `FrozenMphfMap`, `MphfBimapSide` | Implemented in Phase `E5` (`frost-mphf`, `frost::mphf`); keyless `FrozenStaticFunc` planned for Phase `E6` |
+| Minimal perfect hash collection | `Mphf`, `MphfIndex`, `MphfPolicy`, `MphfError`, `FrozenMphfSet`, `FrozenMphfMap`, `MphfBimapSide` | Exact Phase `E5` collections under `frost::mphf` |
 | Canonical bit prefix and LPM table | `BitPrefix`, `Ipv4Net`, `Ipv6Net`, `BitNet`, `FrozenLpmSet`, `FrozenLpmMap`, `BatchLpm`, `LpmPolicy` | Implemented in Phase `E5` (`frost-interval/lpm`, `frost::lpm`); `LpmPolicy::fast_ipv4()` deferred `[spike-required]` |
-| Approximate membership filters and verified recovery | `FrozenBinaryFuse8/16`, `FrozenXor8/16`, `FrozenBlockedBloom`, `MayContain`, `Prefiltered` | Planned for Phase `E6` (`crates/frost-filter`, not yet implemented) |
+| Keyless static function | `FrozenStaticFunc`, `StaticFunction` | Phase `E6` evaluation guaranteed on the build domain |
+| Approximate membership filter | `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`, `FrozenBlockedBloom`, `MayContain` | Phase `E6` possible membership with no false negatives on build keys |
+| Verified prefilter | `Prefiltered` | Phase `E6` wrapper that preserves exact membership and lookup |
 | Batch read | BatchContains, BatchValueRef, BatchMultimapSliceRef | Implemented in Phase `E2` |
 | Ordered range argument | OrderedRange, OrderedBounds; `range_by_bounds` | Implemented in Phase `E2` |
 | Snapshot payload admission | SnapshotValue | Implemented sealed marker |
@@ -94,7 +96,7 @@ across crates into a `6 x 6 = 36` frozen bimap matrix. A frozen-only profile
 implements no `Mutable*Profile` trait (`Encoded`, `Prefix`, `EliasFano`, and
 `Mphf` reject every `Mutable*` alias with `E0277`).
 
-## Exotic structure terminology (Phase `E5`)
+## Exotic structure terminology (Phases `E5` and `E6`)
 
 - **`BitPrefix`:** A canonical `(addr, prefix_len)` pair over an `M`-bit
   address space (`Ipv4Net`, `Ipv6Net`, `BitNet<W>`) where `prefix_len <= M`

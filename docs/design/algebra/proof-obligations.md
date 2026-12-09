@@ -17,17 +17,17 @@ laws in [intervals.md](intervals.md)), 9 Phase `E3` source-backed obligations
 (3 Allen laws in [intervals.md](intervals.md) and 6 overlapping interval-tree
 laws in [interval-trees.md](interval-trees.md)), and 6 Phase `E5` source-backed
 exotic obligations (`PREFIX-COMMON`, `EF-SELECT`, `MPHF-EXACT`, `LPM-CANON`,
-`LPM-SPECIFICITY`, and `LPM-INTERVAL-PARITY` in [exotic.md](exotic.md)). Four
-Phase `E6` laws (`STATIC-FUNC-DOMAIN`, `FILTER-NO-FN`, `FILTER-NON-SET`,
-`PREFILTER-EXACT`) remain reserved and unimplemented. A proof argument
-here is ordinary mathematical reasoning, not a machine-checked theorem. The
-finite models (`T-FORMAL_MODELS-001`..`076`) enumerate their recorded domains
-and reproduce counterexamples. Twelve of the 76 Rust finite-model cases
-exercise real Frost types (`BimapEngine`, `Retain`, `ExactLen`, and standard
-set/map/sequence wrappers), while 64 test pure reference models. `BAGREL-COMP`
-remains deferred for production engines (math-only in the finite models). These
-checks perform no unsafe-code analysis and establish no performance advantage.
-A large assertion count is not a coverage percentage.
+`LPM-SPECIFICITY`, and `LPM-INTERVAL-PARITY`) and 4 Phase `E6` obligations
+(`STATIC-FUNC-DOMAIN`, `FILTER-NO-FN`, `FILTER-NON-SET`, and `PREFILTER-EXACT`)
+in [exotic structures](exotic.md). The arguments here are mathematical
+reasoning. The 80 Rust finite-model cases (`T-FORMAL_MODELS-001`..`080`)
+enumerate their recorded domains and reproduce counterexamples. Twelve cases
+enumerate their recorded domains and reproduce counterexamples. In the first
+76 cases, twelve exercise real Frost types (`BimapEngine`, `Retain`,
+`ExactLen`, and standard set/map/sequence wrappers) and 64 test pure reference
+models. `BAGREL-COMP` remains deferred for production engines. The finite
+models cover its mathematical definition. These checks establish semantics
+within their stated bounds.
 
 | ID | Contract | Argument / obligation | Evidence and limit |
 | --- | --- | --- | --- |
@@ -161,6 +161,19 @@ the six source-backed exotic laws with paired wrong-definition controls:
 | `T-FORMAL_MODELS-074` | `LPM-CANON` | `lpm::bit_prefix_constructors_enforce_length_bounds_and_zero_host_bits` |
 | `T-FORMAL_MODELS-075` | `LPM-SPECIFICITY` | `lpm::overlapping_prefix_hierarchies_preserve_specificity_and_relatives` |
 | `T-FORMAL_MODELS-076` | `LPM-INTERVAL-PARITY` | `lpm::compiled_disjoint_intervals_match_longest_prefix_oracle_exhaustively` |
+
+### Phase E6 exotic models
+
+These four cases bring the exotic law registration to 10 of 10. Each model
+checks a deliberately wrong definition with the same oracle.
+
+| Case | Law | Exact selector |
+| --- | --- | --- |
+| `T-FORMAL_MODELS-077` | `STATIC-FUNC-DOMAIN` | `test:static_func::keyless_evaluation_obeys_build_domain_and_batch_preflight` |
+| `T-FORMAL_MODELS-078` | `FILTER-NO-FN` | `test:filters::inserted_keys_survive_digest_collisions_and_duplicates` |
+| `T-FORMAL_MODELS-079` | `FILTER-NON-SET` | `test:filters::false_positives_separate_filter_observations_from_exact_set_algebra` |
+| `T-FORMAL_MODELS-080` | `PREFILTER-EXACT` | `test:prefiltered::verified_pairs_preserve_exact_owned_borrowed_and_batch_reads` |
+
 
 Twelve of those cases check the four laws added with the prior-art survey
 (`BAG-MONUS`, `BIMAP-COMPAT`, `CLOSURE-STABLE`, `CTX-KEY`) and the per-key

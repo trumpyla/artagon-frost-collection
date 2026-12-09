@@ -5,6 +5,10 @@ Changes to this package. Repository-wide entries live in the
 
 ## Unreleased
 
+- Added `FrozenStaticFunc<K, V>` in `T62`. It reuses `MphfIndex` for keyless
+  evaluation on a fixed build domain. `StaticFunction` exposes point and batch
+  evaluation. Exact arbitrary-key lookup remains available through
+  `FrozenMphfMap`. `T-FORMAL_MODELS-077` covers the static-function contract.
 - Implemented `T54` (`G8-mphf`) runtime-constructed minimal perfect hash index
   and exact frozen collections (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`,
   `frost-core` sole normal dependency):

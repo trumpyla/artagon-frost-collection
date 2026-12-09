@@ -51,9 +51,11 @@ the author's defaults; section 1.1 says what each costs to undo.
 > The harness rewrite for `frost-k4n` (decision D10 below) landed in commit
 > `833cf6b1`; the issue stays open because `cargo kani` has not verified the
 > rewritten harnesses ([verification](../verification.md#open-and-provisional-verification-status)).
-> Phase `E6` remains planned: `crates/frost-filter` is strictly reserved for
-> Phase `E6` (`T61`), does not exist on disk, and no placeholder crate is
-> authorized.
+>
+> **Phase `E6` (2026-12-09).** `T61` activated Tier 2 `frost-filter` under
+> `ADR-0020`, bringing the active workspace to `12+1` packages. `frost-filter`
+> depends only on `frost-core`. Keyless static functions live in `frost-mphf`.
+> [Current package roles](../../CRATES.md)
 
 ## 1. Decisions
 

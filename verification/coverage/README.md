@@ -65,7 +65,7 @@ when a gate fails:
    When `make coverage-gate` runs with matching target (`aarch64-apple-darwin`
    with no conflicting `CARGO_BUILD_TARGET`), compiler (`1.99.1` via
    `"${RUSTC:-rustc}" -vV` with no conflicting `RUSTUP_TOOLCHAIN` and empty
-   `RUSTFLAGS` and `CARGO_ENCODED_RUSTFLAGS`), tool (`cargo-llvm-cov 0.9.1`), and ignore regex, it
+   `RUSTFLAGS` and `CARGO_ENCODED_RUSTFLAGS`), tool (`cargo-llvm-cov 0.9.3`), and ignore regex, it
    additionally compares `target/coverage/source-summary.json` against
    [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
    using `jq -e` and fails if any of the three percentages drops below the
@@ -76,7 +76,7 @@ Any scope mismatch uses only the portable floor and records
 ratchet. The catalog targets validate structural metadata and benchmark
 inventories, not the completeness of semantic API obligations.
 
-| Metric | Observed `aarch64-apple-darwin` baseline (`6ab0918`) | Post-Wave-E4.1 observation (`5b307fa7`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.1`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
+| Metric | Observed `aarch64-apple-darwin` baseline (`6ab0918`) | Post-Wave-E4.1 observation (`5b307fa7`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
 | --- | --- | --- | --- | --- | --- | --- |
 | Lines | 7,089 / 9,183 (`77.197%`) | 20,414 / 23,722 (`86.055%`) | `>= 77%` (below baseline) | `>= 77.196994%` | `>= 90.0%` | `frost-c7b` (`in_progress`), `frost-wou.9` |
 | Regions | 11,067 / 14,230 (`77.772%`) | 31,890 / 36,805 (`86.646%`) | `>= 77%` (below baseline) | `>= 77.772312%` | `>= 90.0%` | `frost-c7b` (`in_progress`), `frost-wou.9` |
@@ -101,14 +101,10 @@ ignore regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)
   - **Sole `unsafe` module (`crates/frost-buf/src/buf.rs`)**: `125 / 130` lines
     (`96.153846%`), `170 / 177` regions (`96.045198%`), `24 / 25` functions
     (`96.000000%`).
-- **Tool-version mismatch (`cargo-llvm-cov 0.9.3` versus pinned `0.9.1`)**:
-  The execution host provides `cargo-llvm-cov 0.9.3`, whereas the scoped exact
-  ratchet in [`../../Makefile`](../../Makefile) and
-  [`.github/workflows/verification.yml`](../../.github/workflows/verification.yml)
-  pins `cargo-llvm-cov 0.9.1`. Consequently `scope-metadata.json` records
-  `ratchet_mode = "portable_adoption_floor_only_cross_target"` and passes the
-  `77 / 70 / 77` portable floor (`exit 0`) without activating
-  `scoped_exact_ratchet_enforced`.
+- **Tool mismatch at the time of the run.** The reference host used
+  `cargo-llvm-cov 0.9.3`. The then-active `0.9.1` pin caused the gate to use
+  `portable_adoption_floor_only_cross_target`. The `77 / 70 / 77` floor
+  passed (`exit 0`).
 - **Host `llvm-tools-preview` workaround**:
   When `1.99.1-aarch64-apple-darwin` does not have the `rustup`
   `llvm-tools-preview` component installed locally, bare `make coverage-gate`
@@ -117,14 +113,12 @@ ignore regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)
   LLVM binary pair (for example Homebrew `/opt/homebrew/opt/llvm/bin/llvm-cov`
   and `/opt/homebrew/opt/llvm/bin/llvm-profdata`, LLVM `23.1.7` with `rustc`
   LLVM `23.1.1`) executes non-interactively without altering `rustup` state.
-- **`frost-c7b` status (`in_progress`)**:
-  [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-  and the `cargo-llvm-cov 0.9.1` exact ratchet pin are intentionally left
-  unchanged. Closing `frost-c7b` requires either re-recording on the reference
-  host under `cargo-llvm-cov 0.9.1` (with `llvm-tools-preview`) or an explicit
-  maintainer decision updating the pinned `cargo-llvm-cov` version in
-  `Makefile`, CI, and [`coverage-policy.json`](coverage-policy.json) (or
-  recording a phase waiver).
+- **`frost-c7b` follow-up.** On `2026-12-09` the maintainer approved
+  `cargo-llvm-cov 0.9.3` for the Makefile, CI, and
+  [coverage policy](coverage-policy.json). Stage E6-INT-3 re-records
+  [`baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
+  on `aarch64-apple-darwin` after all Wave E6.3 lanes merge. Record
+  `ratchet_mode = "scoped_exact_ratchet_enforced"` in that run's scope metadata.
 
 ## Commands
 

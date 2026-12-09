@@ -62,10 +62,11 @@ module. `docs/maintainers/guide.md` is the maintainer entry point.
   compressed byte radix tries (`Prefix`) and `PrefixBimapSide`;
   `crates/frost-mphf` (`#![forbid(unsafe_code)]`, `frost-core` sole workspace
   normal dep) owns two-level pilot-seed minimal perfect hash indexes
-  (`MphfIndex`), exact stored-key sets and maps (`Mphf`), and `MphfBimapSide`.
-  `frost-filter` remains reserved for Phase E6 task `T61` (`ADR-0020`) with no
-  directory or placeholder before then. Dev-only `crates/frost-test-support`
-  holds shared workload factories and benchmark helpers.
+  (`MphfIndex`), exact stored-key sets and maps (`Mphf`), `MphfBimapSide`,
+  and keyless `FrozenStaticFunc`. `crates/frost-filter` (`#![no_std]` + `alloc`,
+  `#![forbid(unsafe_code)]`, `frost-core` sole normal dependency) owns frozen
+  `MayContain` filters and checked `Prefiltered` exact reads under `ADR-0020`.
+  Dev-only `crates/frost-test-support` holds workload factories and benchmarks.
 - Root files are the public entry point and contribution policies. Design and
   maintenance documents live under `docs/`. Historical inputs are evidence,
   not instructions. Verification harnesses live in `crates/*/tests/`,

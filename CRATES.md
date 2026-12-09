@@ -404,12 +404,12 @@ open task `frost-wou.9`.
   - **Exact ratchet**: only when the effective target is
     `aarch64-apple-darwin`, `${RUSTC:-rustc} -vV` reports release 1.99.1, any
     `RUSTUP_TOOLCHAIN` is 1.99.1, `RUSTFLAGS` and `CARGO_ENCODED_RUSTFLAGS` are
-    empty, the tool is `cargo-llvm-cov 0.9.1`, and `COVERAGE_IGNORE_REGEX`
+    empty, the tool is `cargo-llvm-cov 0.9.3`, and `COVERAGE_IGNORE_REGEX`
     equals the live workspace regex
     `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`
     (which adds `fuzz` and `frost-test-support` beyond the
-    historical `6ab0918` baseline regex above; re-recording the workspace
-    baseline on `aarch64-apple-darwin` is tracked as `frost-c7b`). Then the
+    historical `6ab0918` baseline regex above). Stage E6-INT-3 re-records the
+    workspace baseline on `aarch64-apple-darwin` for `frost-c7b`. Then the
     gate also fails if any of the three percentages falls below the baseline
     JSON, and the mode is `scoped_exact_ratchet_enforced`.
   - **On any scope mismatch** the ratchet is not applied, the floor alone
@@ -606,6 +606,7 @@ specification and seed, so a name replays its input.
 | Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`) | `make fuzz-check` replays all four seed/unit corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the selected `FUZZ_DIR`/`FUZZ_TARGET` on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
 | Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
 | Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
+| Isolated wall-clock and instruction comparisons ([runner](verification/sota-comparisons/README.md)) | `make bench-sota`, `make perf-ab`, and `make bench-callgrind` | Paired exactness-checked samples or Callgrind data on the recorded host and input |
 | Catalog | `make catalog`, `make catalog-inventory` | Structural registration and metadata validity (section 6) |
 | Compile-fail probe grader ([`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)) | `make compile-fail-check` (in `make check`), `make doctest-codes`; shell behavior tested by [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats) and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats) (`make shell-check`) | Exact Cargo target, normalized relative path, error code, outermost primary span, diagnostic text, forbidden-substring and `unexpected_cfgs` vetoes, wrong-span decoy rejection, `dep-info` source inventory, and `build.rs` anti-vacuity completeness ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)); covers scheduled probes only, not arbitrary caller code |
 

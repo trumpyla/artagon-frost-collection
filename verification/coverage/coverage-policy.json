@@ -55,7 +55,15 @@
       "functions": { "covered": 24, "count": 25, "percent": 96.0 }
     },
     "frost_c7b_status": "in_progress",
-    "disposition": "All three gated workspace metrics exceed both the 77/70/77 portable floor and the 6ab0918 baseline, but remain below the 90/85/90 high-coverage target (frost-wou.9). Baseline file baseline-coverage.json and the cargo-llvm-cov 0.9.1 exact ratchet pin remain unchanged awaiting either a cargo-llvm-cov 0.9.1 reference-host run with llvm-tools-preview or an explicit maintainer decision updating the pinned tool version or recording a waiver."
+    "disposition": "The measured workspace metrics exceeded the portable floor and recorded baseline and remained below the 90/85/90 target (frost-wou.9). At the time of this observation, the exact ratchet required a different tool version. The 2026-12-09 A1 decision supersedes that pin."
+  },
+  "tool_pin_approval": {
+    "decision": "A1",
+    "approved_on": "2026-12-09",
+    "tool": "cargo-llvm-cov 0.9.3",
+    "baseline_refresh": "Stage E6-INT-3 after all three Wave E6.3 lanes merge",
+    "baseline_host": "aarch64-apple-darwin",
+    "required_ratchet_mode": "scoped_exact_ratchet_enforced"
   },
   "enforcement_modes": {
     "portable_adoption_floor": {
@@ -68,7 +76,7 @@
     "scoped_exact_ratchet": {
       "matching_host_target": "aarch64-apple-darwin",
       "matching_toolchain": "1.99.1",
-      "matching_tool": "cargo-llvm-cov 0.9.1",
+      "matching_tool": "cargo-llvm-cov 0.9.3",
       "matching_ignore_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/",
       "baseline_file": "verification/crate-standards-validation/baseline-coverage.json",
       "comparison": "source-summary.json data[0].totals.{lines,functions,regions}.percent >= baseline totals.{lines,functions,regions}.percent",
@@ -82,7 +90,7 @@
     "frost-wou.9": "Reach high coverage targets (lines >= 90%, regions >= 90%, functions >= 85%) with meaningful API tests",
     "frost-wou.10": "Automate verification dependency isolation checks",
     "frost-wlt": "Closed (2026-11-14); workspace split into crates/frost-collections* is complete",
-    "frost-c7b": "Re-record the exact coverage ratchet baseline for the workspace layout on the reference host"
+    "frost-c7b": "Re-record baseline-coverage.json on aarch64-apple-darwin at Stage E6-INT-3 after all Wave E6.3 lanes merge. Require cargo-llvm-cov 0.9.3 and scoped_exact_ratchet_enforced."
   },
   "crates_md_high_coverage_target": {
     "fail_under_lines": 90,

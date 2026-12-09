@@ -64,7 +64,7 @@ jobs:
   # was measured on aarch64-apple-darwin. On ubuntu-latest (x86_64-unknown-linux-gnu),
   # 77/70/77 acts as a coarse portable integer adoption floor; make coverage-gate
   # records exact host/tool scope metadata in target/coverage/scope-metadata.json
-  # and enforces the exact baseline ratchet when run on aarch64-apple-darwin.
+  # and enforces the exact ratchet on aarch64-apple-darwin with cargo-llvm-cov 0.9.3.
   pr-coverage-ratchet:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -75,7 +75,7 @@ jobs:
       - name: Install pinned Rust 1.99.1 with llvm-tools
         run: rustup toolchain install 1.99.1 --profile minimal --component llvm-tools-preview
       - name: Install cargo-llvm-cov
-        run: cargo install cargo-llvm-cov --locked --version 0.9.1
+        run: cargo install cargo-llvm-cov --locked --version 0.9.3
       - name: Enforce portable coverage adoption floor (lines >= 77%, functions >= 70%, regions >= 77%)
         run: make coverage-gate
       - name: Upload source coverage summary and scope metadata
@@ -90,6 +90,7 @@ jobs:
 
   # Tier 2 (Nightly / Scheduled Gate): Branch coverage, bounded libFuzzer smoke,
   # and deep property-test cases.
+  # Branch coverage uses the same cargo-llvm-cov 0.9.3 pin as the PR gate.
   nightly-deep-verification:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release'))
     runs-on: ubuntu-latest
@@ -104,7 +105,7 @@ jobs:
           rustup toolchain install nightly-2026-11-08 --profile minimal --component llvm-tools-preview,miri,rust-src
       - name: Install coverage and fuzz tools
         run: |
-          cargo install cargo-llvm-cov --locked --version 0.9.1
+          cargo install cargo-llvm-cov --locked --version 0.9.3
           cargo install cargo-fuzz --locked --version 0.13.2
       - name: Measure nightly branch coverage
         run: make coverage-branch
@@ -185,6 +186,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.tier == 'release'
     runs-on: ubuntu-latest
     # Host/feature/package gates plus the complete isolated Miri planner matrix.
+    # Coverage uses the PR gate's cargo-llvm-cov 0.9.3 pin.
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,7 +198,7 @@ jobs:
           rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt,llvm-tools-preview --target thumbv7em-none-eabihf,thumbv6m-none-eabi
           rustup toolchain install nightly-2026-11-08 --profile minimal --component miri,rust-src --target i686-unknown-linux-gnu
       - name: Install cargo-llvm-cov
-        run: cargo install cargo-llvm-cov --locked --version 0.9.1
+        run: cargo install cargo-llvm-cov --locked --version 0.9.3
       - name: Run complete host, receipt, embedded, Miri, and coverage verification gates
         run: |
           make verify

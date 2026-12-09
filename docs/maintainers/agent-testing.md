@@ -33,6 +33,7 @@ speed of a code path. It adds no rule of its own except under
 | Cover a collection type for set operations | Use the `frost-test-change` skill, section B | Every set type runs the same checks |
 | Add or change a benchmark | Use the `frost-test-change` skill, section C | `make catalog-inventory` passes |
 | Change a retained-space bound | Exercise the exact payload, dense budget or interval slack in `footprint_bounds.rs`. | `make bench-footprint` passes in debug and release |
+| Compare a frozen exotic index with a standard-library control | Use the [isolated comparison runner](../../verification/sota-comparisons/README.md). | `make bench-sota` or `make perf-ab` with answer parity and raw paired samples |
 | Change a hot query | Exercise it in the relevant allocator harness and retain the fresh-allocation and reallocation failure controls. | `make zero-alloc` passes all ten runs |
 | Investigate a slowdown | Use the `frost-perf-triage` skill | A measured cause, or an open question with its evidence |
 | Prepare for review | Use the `make-gates` skill | Every gate run is reported with its result |

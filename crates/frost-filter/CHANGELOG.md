@@ -12,7 +12,9 @@ Changes to this package. Repository-wide entries live in the
   forwarding (`std`, `serde-1`, `rayon-1`, `arbitrary-1`, `borsh-1`,
   `schemars-1`), crate rustdoc for the `[FILTER-NON-SET]` firewall and the
   filter security notice, and the baseline verification catalog
-  (`verification/metadata/catalog.json`). The scaffold has no public items.
-- The approximate filters (`FrozenBinaryFuse8/16`, `FrozenXor8/16`,
-  `FrozenBlockedBloom`) follow in Wave `E6.2` (`T63`); `Prefiltered<F, C>`
-  follows in Wave `E6.3` (`T64`).
+  (`verification/metadata/catalog.json`).
+- Added `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`,
+  and `FrozenBlockedBloom` in `T63` with the `MayContain` contract.
+- Added checked `Prefiltered<F, C>` in `T64` for exact membership and value
+  lookup over an immutable store. Filter negatives skip the store. Positives
+  are verified in the store.

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Phase E6 static functions and membership filters
+
+- Added `FrozenStaticFunc<K, V>` and `StaticFunction` for keyless evaluation
+  on the build domain. Exact MPHF collections continue to verify keys.
+- Added `frost::filter` with `FrozenBinaryFuse8`, `FrozenBinaryFuse16`,
+  `FrozenXor8`, `FrozenXor16`, and `FrozenBlockedBloom`. `MayContain`
+  returns possible membership and has no false negatives on build keys.
+  Checked `Prefiltered` pairs use filter negatives to skip an exact lookup
+  and verify positives against the frozen backing store.
+- Registered four finite-model cases (`T-FORMAL_MODELS-077` through `080`),
+  bringing the exotic law tally to 10 of 10. Added the isolated standard-library
+  comparison runner and `bench-sota`, `perf-ab`, and `bench-callgrind`.
+- Pinned coverage to `cargo-llvm-cov 0.9.3` and included the activated exotic
+  crates in workspace mutation examination. The updated exact coverage
+  baseline is due at Stage E6-INT-3.
+
 ## Unreleased — Phase E5 exotic frozen structures (`ADR-0020`)
 
 - **Workspace activation (`11+1` active packages, `ADR-0020`):** Activated Tier
@@ -8,9 +24,8 @@
   with zero external dependencies — alongside granular features
   `frost-integer/succinct` (zero `roaring` dependency) and
   `frost-interval/lpm` (zero required external dependencies; optional
-  off-by-default `ipnet-2` and `cidr-0_3`). `crates/frost-filter`, keyless
-  `FrozenStaticFunc`, and `Prefiltered` remain reserved for Phase `E6` and do
-  not exist yet.
+  off-by-default `ipnet-2` and `cidr-0_3`). Phase E6 activation is recorded
+  above.
 - **Core read capabilities (`frost-core::read`, re-exported at `frost::read`
   and `frost::prelude`):** Added `PrefixCount`, `PrefixLookup`,
   `PrefixMapLookup`, and `RankSelect` while keeping the `22`-trait workspace
@@ -59,7 +74,7 @@
   curated cases) and [docs/design/algebra/exotic.md](docs/design/algebra/exotic.md)
   registering `[PREFIX-COMMON]`, `[EF-SELECT]`, `[MPHF-EXACT]`, `[LPM-CANON]`,
   `[LPM-SPECIFICITY]`, and `[LPM-INTERVAL-PARITY]` (`67` total laws in
-  `docs/design/algebra/catalog.json`, with `4` Phase `E6` laws kept reserved).
+  `docs/design/algebra/catalog.json` at the end of Phase E5).
 
 ## Unreleased — Phase E4 facade, snapshots, and verification
 

@@ -14,16 +14,21 @@ This package is internal: depend on
 [`frost-collections`](../frost-collections/README.md) with feature `filter`
 rather than on `frost-filter` directly.
 
-## Phased delivery
+## Frozen filters and checked prefilters
 
-- **Wave `E6.1` (`T61`):** Package scaffold, manifest and feature forwarding,
-  and the baseline verification catalog. The scaffold has no public items.
-- **Wave `E6.2` (`T63`):** `FrozenBinaryFuse8/16`, `FrozenXor8/16` and
-  `FrozenBlockedBloom`, built under a deterministic bounded-retry
-  `FilterPolicy` with zero false negatives. They implement only
-  `frost_core::read::MayContain`.
-- **Wave `E6.3` (`T64`):** Non-mutating `Prefiltered<F, C>`, which answers exact
-  queries with the same results as its frozen exact container `C`.
+`FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`, and
+`FrozenBlockedBloom` expose `MayContain`. Each successful build guarantees
+zero false negatives for its input keys. Fuse and Xor use deterministic
+bounded retries through `FilterPolicy`. Blocked Bloom uses
+`BlockedBloomConfig` for a bits-per-key budget or a target false-positive
+bound.
+
+`Prefiltered<F, C>` validates that the filter covers every key in a frozen
+exact store. Its reads skip the store on a filter negative and verify any
+positive in the exact store. This preserves borrowed and batched lookup
+semantics when the paired filter keeps covering the stored keys and probe
+equivalence matches the backing store. `inner()` is available for queries
+outside that contract. [Filter and prefilter laws](../../docs/design/algebra/exotic.md#6-phase-e6-static-functions-and-filters)
 
 ## Semantic firewall and security notice
 
@@ -46,6 +51,13 @@ an exact store, for example through `Prefiltered<F, C>`.
 | `arbitrary-1` | Forwards `frost-core/arbitrary-1` |
 | `borsh-1` | Forwards `frost-core/borsh-1` |
 | `schemars-1` | Forwards `frost-core/schemars-1` |
+
+## Verification
+
+`T-FORMAL_MODELS-078` through `080` exercise no false negatives, false
+positives as a counterexample to exact membership, and parity with an exact
+store. The Phase E6 verification scope includes `benches/exotic_filters.rs`,
+`fuzz/`, and `verification/kani/`.
 
 ## Repository documents
 
