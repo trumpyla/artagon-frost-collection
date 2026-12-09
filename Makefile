@@ -195,6 +195,7 @@ help:
 	  'make bounded      Finite collection/retry models and native Kani helpers' \
 	  'make doctest-codes Check compile_fail error codes with the pinned nightly' \
 	  'make loom|kani    Optional protocol model or symbolic proofs' \
+	  'make kani KANI_CRATE=frost-domain  Run symbolic proofs for one crate (omit KANI_CRATE to run all)' \
 	  'make verus        Spec-level algebra proofs with the pinned Verus release' \
 	  'make nextest      Run test suite with cargo-nextest (.config/nextest.toml)' \
 	  'make coverage     Export source-only cargo-llvm-cov JSON summary and scope' \
@@ -982,17 +983,31 @@ bounded:
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
 
+# Preserve the selector literally when Make exports it to Bash.
+override KANI_CRATE := $(value KANI_CRATE)
+export KANI_CRATE
+
 kani:
-	"$(CARGO)" kani --version
-	cd crates/frost-domain/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-buf/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-stored/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-adapters/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-integer/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-interval/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-trie/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-mphf/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-filter/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	set -e; \
+	set -- frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; \
+	if [[ -n $$KANI_CRATE ]]; then \
+		selected=; \
+		for crate; do \
+			if [ "$$crate" = "$$KANI_CRATE" ]; then \
+				selected=$$crate; \
+				break; \
+			fi; \
+		done; \
+		if [[ -z $$selected ]]; then \
+			printf 'Unknown KANI_CRATE %q. Expected one of: %s\n' "$$KANI_CRATE" "$$*" >&2; \
+			exit 2; \
+		fi; \
+		set -- "$$selected"; \
+	fi; \
+	"$(CARGO)" kani --version; \
+	for crate; do \
+		(cd "crates/$$crate/verification/kani" && $(NO_KACHE_ENV) "$(CARGO)" kani --lib); \
+	done
 
 # Fails when Verus is absent or is not the pinned release.
 verus:
