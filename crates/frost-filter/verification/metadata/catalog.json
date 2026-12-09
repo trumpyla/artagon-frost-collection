@@ -1,7 +1,24 @@
 {
   "schema": "frost-verification-catalog/1",
-  "isolated": [],
-  "contracts": [],
+  "isolated": [
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
+  ],
+  "contracts": [
+    {
+      "id": "C-FILTER-AMQ",
+      "title": "Frozen approximate membership filters have zero false negatives, count distinct keys exactly, reject an empty-filter probe, match scalar and batch answers, return rejected inputs unchanged, and Prefiltered answers exactly",
+      "source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "obligations": [
+        "FrozenBinaryFuse8",
+        "FrozenBinaryFuse16",
+        "FrozenXor8",
+        "FrozenXor16",
+        "FrozenBlockedBloom",
+        "Prefiltered"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "src/lib.rs",
@@ -26,6 +43,26 @@
     {
       "path": "tests/prefiltered.rs",
       "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/exotic_filters.rs",
+      "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
       "features": []
     }
   ],
@@ -1172,6 +1209,124 @@
       "target": "tests/prefiltered.rs",
       "cfg": "none",
       "cost": "unreviewed"
+    },
+    {
+      "id": "B-EXOTIC_FILTERS-001",
+      "file": "benches/exotic_filters.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "native-control",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "benches/exotic_filters.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "std::collections::HashSet exact hit counts and per-query zero-false-negative checks verified outside timed loops, plus N=0 positive hit-rate rejection",
+      "scenario": "Benchmark Fuse8, Fuse16, Xor8, Xor16, blocked Bloom (10 bits/key) may_contain and Prefiltered<Fuse8, Frozen<HashSet>> contains against native HashSet contains across N in {0, 1024, 16384, 262144}, hit rates 0%..100%, and build",
+      "seed": "fixed",
+      "target": "benches/exotic_filters.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std_hash_set"
+    },
+    {
+      "id": "T-FILTER_FUZZ-001",
+      "file": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BTreeSet of distinct u16 keys: every key probes positive in all five filters, exact_len equals the distinct count, batch equals scalar, Prefiltered contains equals BTreeSet contains, and rejected inputs return unchanged",
+      "scenario": "libFuzzer decodes a seed byte, a Bloom bit-budget byte, and up to 64 u16 keys, then checks every filter and a verified Prefiltered pair",
+      "seed": "fixed",
+      "target": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "cfg": "none",
+      "cost": "slow"
+    },
+    {
+      "id": "T-FILTER_FUZZ-002",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:filter_no_false_negatives::replay_filter_no_false_negatives_corpus",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BTreeSet of distinct u16 keys with zero false negatives, exact distinct length, batch equals scalar, and exact Prefiltered answers",
+      "scenario": "Stable replay of the committed fuzz corpus plus empty, singleton, duplicate-only, boundary, and 64-key multi-seed inputs",
+      "seed": "fixed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_KANI-001",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_three_key_controls",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Hand-expected distinct count (2 or 3) and zero false negatives for Xor8, Fuse8, and blocked Bloom over keys [a % 4, b % 4, 9]",
+      "scenario": "Native control for the bounded Kani harness: every (a, b) in 0..4 x 0..4, including duplicate keys",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_KANI-002",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_empty_filter_controls",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Empty Xor8, Fuse8, and blocked Bloom filters return false and report exact_len 0 for every u8 query",
+      "scenario": "Native control for the bounded Kani empty-filter harness over all 256 u8 queries",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "fast"
     }
   ]
 }

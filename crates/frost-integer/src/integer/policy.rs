@@ -525,16 +525,18 @@ impl IntRankedLedger {
     }
     /// Largest stage total.
     pub const fn peak(self) -> u128 {
-        let mut peak = 0;
-        let mut index = 0;
-        while index < 5 {
-            if self.stages[index] > peak {
-                peak = self.stages[index];
-            }
-            index += 1;
-        }
-        peak
+        let [s0, s1, s2, s3, s4] = self.stages;
+        max_u128(max_u128(max_u128(max_u128(s0, s1), s2), s3), s4)
     }
+}
+
+/// Larger of two `u128` values, branch-free and usable in `const fn`.
+///
+/// `a.saturating_sub(b)` is `a - b` when `a > b` and `0` otherwise, so the sum
+/// is exactly `max(a, b)` and never overflows.
+#[inline]
+const fn max_u128(a: u128, b: u128) -> u128 {
+    b + a.saturating_sub(b)
 }
 
 /// Every ranked candidate price, the selected layout, and the staging ledger.
@@ -594,4 +596,80 @@ pub struct IntSetStatistics {
     pub runs: u64,
     /// Number of distinct upper-32-bit partitions.
     pub high32_partitions: u64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{IntRankedLedger, max_u128};
+
+    const fn ledger(stages: [u128; 5]) -> IntRankedLedger {
+        IntRankedLedger { stages }
+    }
+
+    #[test]
+    fn max_u128_is_exact_for_every_order_and_extreme() {
+        let cases: [(u128, u128, u128); 9] = [
+            (0, 0, 0),
+            (0, 1, 1),
+            (1, 0, 1),
+            (7, 7, 7),
+            (3, 10, 10),
+            (10, 3, 10),
+            (u128::MAX, 0, u128::MAX),
+            (0, u128::MAX, u128::MAX),
+            (u128::MAX - 1, u128::MAX, u128::MAX),
+        ];
+        for (a, b, expected) in cases {
+            assert_eq!(max_u128(a, b), expected, "max_u128({a}, {b})");
+        }
+        assert_eq!(max_u128(u128::MAX, u128::MAX - 1), u128::MAX);
+        assert_eq!(max_u128(u128::MAX, u128::MAX), u128::MAX);
+    }
+
+    #[test]
+    fn peak_finds_the_maximum_at_every_stage() {
+        for position in 0..5 {
+            let mut stages = [11_u128, 13, 17, 19, 23];
+            stages[position] = 1_000;
+            assert_eq!(
+                ledger(stages).peak(),
+                1_000,
+                "maximum at stage index {position}"
+            );
+            // Every other stage is below the maximum and nonzero.
+            let mut ascending = [1_u128, 2, 3, 4, 5];
+            ascending[position] = 6;
+            assert_eq!(ledger(ascending).peak(), 6, "maximum at {position}");
+        }
+    }
+
+    #[test]
+    fn peak_handles_zeros_ties_and_large_values() {
+        assert_eq!(ledger([0; 5]).peak(), 0);
+        assert_eq!(IntRankedLedger::default().peak(), 0);
+        assert_eq!(ledger([9, 9, 9, 9, 9]).peak(), 9);
+        assert_eq!(ledger([2, 9, 3, 9, 4]).peak(), 9);
+        assert_eq!(ledger([9, 2, 9, 3, 9]).peak(), 9);
+        assert_eq!(ledger([5, 4, 3, 2, 1]).peak(), 5);
+        assert_eq!(ledger([1, 2, 3, 4, 5]).peak(), 5);
+
+        let big = u128::MAX;
+        for position in 0..5 {
+            let mut stages = [big - 5, big - 4, big - 3, big - 2, big - 1];
+            stages[position] = big;
+            assert_eq!(ledger(stages).peak(), big, "u128::MAX at {position}");
+            let mut near = [u128::from(u64::MAX); 5];
+            near[position] = u128::from(u64::MAX) + 1;
+            assert_eq!(ledger(near).peak(), u128::from(u64::MAX) + 1);
+        }
+        assert_eq!(ledger([big, big, big, big, big]).peak(), big);
+        assert_eq!(ledger([big, 0, 0, 0, 0]).peak(), big);
+        assert_eq!(ledger([0, 0, 0, 0, big]).peak(), big);
+    }
+
+    #[test]
+    fn peak_is_usable_in_const_context() {
+        const PEAK: u128 = ledger([4, 40, 400, 40, 4]).peak();
+        assert_eq!(PEAK, 400);
+    }
 }

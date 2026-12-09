@@ -263,3 +263,95 @@ impl<T: core::fmt::Debug, const N: usize> core::fmt::Debug for InlineIntoIter<T,
             .finish()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{InlineBuf, InlineIntoIter};
+    use alloc::format;
+
+    fn filled<const N: usize>(count: u32) -> InlineBuf<u32, N> {
+        let mut buf = InlineBuf::new();
+        for value in 0..count {
+            buf.push(value * 10);
+        }
+        buf
+    }
+
+    #[test]
+    fn is_empty_tracks_length_in_both_directions() {
+        let mut buf: InlineBuf<u32, 3> = InlineBuf::new();
+        assert!(buf.is_empty());
+        assert_eq!(buf.len(), 0);
+
+        buf.push(7);
+        assert!(!buf.is_empty(), "a buffer holding one element is not empty");
+        assert_eq!(buf.len(), 1);
+
+        buf.push(8);
+        buf.push(9);
+        assert!(!buf.is_empty(), "a full buffer is not empty");
+        assert!(buf.is_full());
+
+        assert_eq!(buf.pop(), Some(9));
+        assert!(!buf.is_empty());
+        assert_eq!(buf.pop(), Some(8));
+        assert_eq!(buf.pop(), Some(7));
+        assert!(buf.is_empty(), "popping every element empties the buffer");
+        assert_eq!(buf.pop(), None);
+    }
+
+    #[test]
+    fn into_iter_size_hint_is_exact_after_front_and_back_advances() {
+        let mut buf = filled::<6>(6);
+        let mut iter: InlineIntoIter<u32, 6> = buf.take_iter();
+        assert!(buf.is_empty());
+        assert_eq!(iter.size_hint(), (6, Some(6)));
+        assert_eq!(iter.len(), 6);
+
+        for (consumed, expected) in [0_u32, 10, 20].into_iter().enumerate() {
+            assert_eq!(iter.next(), Some(expected));
+            let remaining = 5 - consumed;
+            assert_eq!(
+                iter.size_hint(),
+                (remaining, Some(remaining)),
+                "after {} front advances",
+                consumed + 1
+            );
+            assert_eq!(iter.len(), remaining);
+        }
+
+        // front = 3, back = 6: a back advance must also shrink both bounds.
+        assert_eq!(iter.next_back(), Some(50));
+        assert_eq!(iter.size_hint(), (2, Some(2)));
+        assert_eq!(iter.as_slice(), &[30, 40]);
+
+        assert_eq!(iter.next(), Some(30));
+        assert_eq!(iter.size_hint(), (1, Some(1)));
+        assert_eq!(iter.next_back(), Some(40));
+        assert_eq!(iter.size_hint(), (0, Some(0)));
+        assert_eq!(iter.next(), None);
+        assert_eq!(iter.size_hint(), (0, Some(0)));
+    }
+
+    #[test]
+    fn into_iter_debug_names_the_type_and_lists_only_remaining_items() {
+        let mut buf = filled::<4>(4);
+        let mut iter = buf.take_iter();
+        assert_eq!(format!("{iter:?}"), "InlineIntoIter([0, 10, 20, 30])");
+
+        assert_eq!(iter.next(), Some(0));
+        let after_front = format!("{iter:?}");
+        assert!(after_front.contains("InlineIntoIter"));
+        assert_eq!(after_front, "InlineIntoIter([10, 20, 30])");
+
+        assert_eq!(iter.next_back(), Some(30));
+        assert_eq!(format!("{iter:?}"), "InlineIntoIter([10, 20])");
+
+        assert_eq!(iter.next(), Some(10));
+        assert_eq!(iter.next(), Some(20));
+        assert_eq!(format!("{iter:?}"), "InlineIntoIter([])");
+
+        let mut empty: InlineBuf<u32, 2> = InlineBuf::new();
+        assert_eq!(format!("{:?}", empty.take_iter()), "InlineIntoIter([])");
+    }
+}
