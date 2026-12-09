@@ -1,5 +1,6 @@
 {
   "schema": "frost-coverage-policy/v1",
+  "observation_schema": "frost-coverage-observation/v2",
   "epic": "frost-wou",
   "reorg_epic": "frost-wlt",
   "reorg_epic_status": "closed (2026-11-14)",
@@ -21,9 +22,18 @@
     "functions": { "covered": 4302, "count": 5218, "percent": 82.44538137217324 },
     "regions": { "covered": 39967, "count": 45396, "percent": 88.04079654595118 },
     "instantiations": { "covered": 32269, "count": 46158, "percent": 69.90987477793665, "gate_status": "report_only_not_gated" },
-    "branches": { "status": "unmeasured_on_stable", "target": "provisional_set_after_first_measurement" },
+    "branches": {
+      "status": "unmeasured_on_stable",
+      "count": 0,
+      "percent": null,
+      "require_positive_denominator": true,
+      "target": "provisional_set_after_first_measurement"
+    },
     "doctests": { "status": "unmeasured_on_stable" },
-    "linux_x86_64_baseline": { "status": "unmeasured_not_proven_by_macos" }
+    "linux_x86_64_baseline": {
+      "status": "unmeasured_not_proven_by_macos",
+      "baseline_path": "verification/coverage/ci-baselines/x86_64-unknown-linux-gnu.json"
+    }
   },
   "historical_single_package_observed_baseline": {
     "commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
@@ -118,6 +128,152 @@
       "scope_metadata_output": "target/coverage/scope-metadata.json"
     }
   },
+  "branch_measurement": {
+    "driver": "scripts/coverage-observe.sh branch",
+    "toolchain_override_var": "MIRI_TOOLCHAIN",
+    "default_nightly_toolchain": "nightly-2026-11-08",
+    "cargo_llvm_cov_version": "0.9.3",
+    "raw_output_basename": "branch-summary.json",
+    "observation_basename": "branch-observation.json",
+    "observation_schema": "frost-coverage-observation/v2",
+    "require_positive_branch_denominator": true,
+    "zero_denominator_status": "unmeasured",
+    "zero_denominator_reason": "zero_branch_denominator",
+    "zero_denominator_percent": null,
+    "zero_denominator_exit_code": 3,
+    "external_llvm_pair_rule": "If either LLVM_COV or LLVM_PROFDATA is set, require both, record both versions, and classify the run as an external LLVM pair scope.",
+    "baseline_path_template": "verification/coverage/branch-baselines/<target>/<compiler-commit>.json"
+  },
+  "ci_baselines": {
+    "linux_x86_64": {
+      "target": "x86_64-unknown-linux-gnu",
+      "runner": "ubuntu-24.04",
+      "toolchain_version": "1.99.1",
+      "cargo_llvm_cov_version": "0.9.3",
+      "observation_schema": "frost-coverage-observation/v2",
+      "baseline_path": "verification/coverage/ci-baselines/x86_64-unknown-linux-gnu.json",
+      "status": "unmeasured_pending_linux_ci_run",
+      "separate_from_apple_baseline": true,
+      "promotion_requires_clean_source": true
+    }
+  },
+  "isolated_profiles": {
+    "driver": "scripts/coverage-observe.sh profiles",
+    "single_profile_selector_var": "COVERAGE_PROFILE",
+    "test_package": "frost-collections",
+    "test_target": "coverage_profiles",
+    "test_source": "crates/frost-collections/tests/coverage_profiles.rs",
+    "observation_schema": "frost-coverage-observation/v2",
+    "baseline_path_template": "verification/coverage/profile-baselines/<target>/<profile>.json",
+    "ignore_filename_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/",
+    "all_workspace_members": [
+      "frost-collections",
+      "frost-core",
+      "frost-domain",
+      "frost-buf",
+      "frost-stored",
+      "frost-adapters",
+      "frost-integer",
+      "frost-concurrent",
+      "frost-interval",
+      "frost-trie",
+      "frost-mphf",
+      "frost-filter",
+      "frost-test-support"
+    ],
+    "profiles": [
+      {
+        "name": "core-only",
+        "facade_feature": null,
+        "report_packages": ["frost-collections", "frost-core"],
+        "required_engine_packages": ["frost-core"],
+        "forbid_frost_features": ["alloc", "std"],
+        "probe_filter": "profile_core_only_probe",
+        "description": "Core-only slice and array sealing with fixed length, lookup, batch, and ExactLen rejection oracles."
+      },
+      {
+        "name": "alloc",
+        "facade_feature": "alloc",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-stored", "frost-buf"],
+        "required_engine_packages": ["frost-core", "frost-stored", "frost-buf"],
+        "forbid_frost_features": ["std"],
+        "probe_filter": "profile_alloc_probe",
+        "description": "Ordered frozen collections, inline buffer paths in frost-buf, and domain cuts without std."
+      },
+      {
+        "name": "int-set",
+        "facade_feature": "int-set",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-integer"],
+        "required_engine_packages": ["frost-core", "frost-integer"],
+        "forbid_frost_features": ["std"],
+        "probe_filter": "profile_int_set_probe",
+        "description": "Encoded integer membership and set algebra checked against a sorted oracle without frost-stored or std."
+      },
+      {
+        "name": "succinct",
+        "facade_feature": "succinct",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-integer"],
+        "required_engine_packages": ["frost-core", "frost-integer"],
+        "forbid_frost_features": ["std", "int-set"],
+        "probe_filter": "profile_succinct_probe",
+        "description": "Independent Elias-Fano and rank/select bitset queries without int-set or std."
+      },
+      {
+        "name": "interval",
+        "facade_feature": "interval",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
+        "required_engine_packages": ["frost-core", "frost-interval"],
+        "forbid_frost_features": ["std", "lpm"],
+        "probe_filter": "profile_interval_probe",
+        "description": "Disjoint interval sets, maps, and overlap trees with half-open boundaries and gaps without lpm or std."
+      },
+      {
+        "name": "lpm",
+        "facade_feature": "lpm",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
+        "required_engine_packages": ["frost-core", "frost-interval"],
+        "forbid_frost_features": ["std", "interval"],
+        "probe_filter": "profile_lpm_probe",
+        "description": "Independent longest-prefix-match IPv4 routing sets and maps without interval or std."
+      },
+      {
+        "name": "prefix",
+        "facade_feature": "prefix",
+        "report_packages": ["frost-collections", "frost-core", "frost-trie"],
+        "required_engine_packages": ["frost-core", "frost-trie"],
+        "forbid_frost_features": ["std"],
+        "probe_filter": "profile_prefix_probe",
+        "description": "Frozen prefix trie longest-prefix hits, misses, and prefix counts without std."
+      },
+      {
+        "name": "mphf",
+        "facade_feature": "mphf",
+        "report_packages": ["frost-collections", "frost-core", "frost-mphf"],
+        "required_engine_packages": ["frost-core", "frost-mphf"],
+        "forbid_frost_features": ["std"],
+        "probe_filter": "profile_mphf_probe",
+        "description": "Exact MPHF set/map membership, nonmember rejection, and known-member static function evaluation without std."
+      },
+      {
+        "name": "filter",
+        "facade_feature": "filter",
+        "report_packages": ["frost-collections", "frost-core", "frost-filter"],
+        "required_engine_packages": ["frost-core", "frost-filter"],
+        "forbid_frost_features": ["std"],
+        "probe_filter": "profile_filter_probe",
+        "description": "Approximate filters and Prefiltered exact verification with zero false negatives and batch/scalar agreement without Frost std."
+      },
+      {
+        "name": "concurrent",
+        "facade_feature": "concurrent",
+        "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-stored", "frost-buf", "frost-concurrent"],
+        "required_engine_packages": ["frost-core", "frost-stored", "frost-concurrent"],
+        "forbid_frost_features": [],
+        "probe_filter": "profile_concurrent_probe",
+        "description": "SnapshotStore publication, pre-publication guard retention, and live concurrent access."
+      }
+    ]
+  },
   "followup_beads_tasks": {
     "frost-wou.6": "Curate the complete public API obligation inventory",
     "frost-wou.7": "Measure branch and isolated-profile coverage and establish a separate Linux CI baseline",
@@ -131,6 +287,9 @@
     "fail_under_lines": 90,
     "fail_under_functions": 85,
     "fail_under_regions": 90,
+    "planning_margin_lines": 90.5,
+    "planning_margin_functions": 85.5,
+    "planning_margin_regions": 90.5,
     "instantiations": "report_only",
     "branches": "provisional_set_after_first_measurement",
     "achieved": false

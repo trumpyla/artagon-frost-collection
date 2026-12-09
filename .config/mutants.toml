@@ -1,10 +1,15 @@
 # cargo-mutants configuration for the active Layout F1a (E0–E6) workspace.
 # Reference: https://mutants.rs/config.html
 #
-# Invoke with: cargo mutants --config .config/mutants.toml
-# (or `make mutants`).
+# Invoke full workspace scan (maintainer request only) with:
+#   cargo mutants --config .config/mutants.toml
+#   (or `make mutants`)
 #
-# Covers all 12 library crates. The dev-only frost-test-support is excluded.
+# Invoke deterministic priority shards (`frost-wou.8`, `verification/mutation/priority-shards.json`) with:
+#   scripts/mutation-baseline.sh run-shard <buf|publication|set-ops|plan|integer-policy>
+#
+# Covers all 12 Layout F1a library crates. The dev-only frost-test-support is excluded.
+# When Wave W3 admits crates/frost-range (ADR-0029), add "crates/frost-range/src/**/*.rs" here.
 
 examine_globs = [
     "crates/frost-buf/src/**/*.rs",
@@ -38,6 +43,6 @@ additional_cargo_args = [
 ]
 
 # Bound mutant execution relative to the unmutated baseline while avoiding
-# false timeouts on exhaustive finite-domain tests.
+# false timeouts on exhaustive finite-domain tests: max(30 s, 3 * baseline).
 timeout_multiplier = 3.0
 minimum_test_timeout = 30.0
