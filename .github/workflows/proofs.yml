@@ -16,6 +16,19 @@ jobs:
   kani:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        crate:
+          - frost-domain
+          - frost-buf
+          - frost-stored
+          - frost-adapters
+          - frost-integer
+          - frost-interval
+          - frost-trie
+          - frost-mphf
+          - frost-filter
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,5 +39,5 @@ jobs:
           FROST_KANI_VERSION: ${{ inputs.kani-version }}
         run: cargo install kani-verifier --locked --version "$FROST_KANI_VERSION"
       - run: cargo kani setup
-      - name: Execute every harness with unwind assertions enabled
-        run: make kani
+      - name: Execute crate harnesses with unwind assertions enabled
+        run: make kani KANI_CRATE=${{ matrix.crate }}

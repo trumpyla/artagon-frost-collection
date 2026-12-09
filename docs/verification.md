@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Verification scope and reproducible checks
@@ -327,29 +327,26 @@ execution. Neither target replaces isolated host feature checks.
 
 ## Optional Kani proofs
 
-Four isolated proof packages (`crates/frost-buf/verification/kani`,
-`crates/frost-domain/verification/kani`,
-`crates/frost-stored/verification/kani`, and
-`crates/frost-adapters/verification/kani`) call `frost-buf`, `frost-domain`,
-`frost-stored`, and `frost-adapters` through path dependencies under
-`#![forbid(unsafe_code)]`, so an implementation change changes the program
-submitted to the verifier. They do not stub the algorithms under test or
-substitute copied collection implementations. A fifth package,
-`crates/frost-integer/verification/kani`, includes the production arithmetic
-file `crates/frost-integer/src/integer/storage/ranked_math.rs` by path, also
-under `#![forbid(unsafe_code)]`. One of its harnesses,
-`bitmap_run_end_no_wrap`, is a model: it restates the run-end arithmetic of the
-dense and chunked run visitors, which cannot reach that private module, so it
-proves the formula and not their copies.
+The workspace has nine isolated Kani packages under
+`crates/<crate>/verification/kani`. The stored-set and dense-bitset harnesses
+call the production APIs. Their reference masks describe the expected members
+independently of the implementation.
+The integer package includes the production arithmetic file
+`crates/frost-integer/src/integer/storage/ranked_math.rs` by path.
+Its `bitmap_run_end_no_wrap` harness checks the run-end formula used by the
+dense and chunked run visitors. The visitors' private code is outside that proof.
 
 | Package / Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
-| `frost-stored`: `ordered_set_algebra` | Every pair of subsets of four ordered values (256 pairs). Operands are partitioned by concrete cardinality 0 through 4 into fixed-size arrays | Four set operations, counts, and three relations agree with bit membership | 9 |
+| `frost-stored`: `ordered_set_algebra_union_and_xor` | Two symbolic four-bit masks select fixed-size operands (256 subset pairs) | Union and symmetric difference yield the expected ascending members and counts | 9 |
+| `frost-stored`: `ordered_set_algebra_intersection`, `ordered_set_algebra_difference` (two harnesses) | Each enumerates all 64 concrete pairs of three-key subsets | Each iterator and its length agree with the corresponding mask operation | 9 |
+| `frost-stored`: `ordered_set_algebra_relations` | All 64 concrete pairs of three-key subsets | Subset, superset and disjointness agree with the masks | 9 |
 | `frost-stored`: `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
 | `frost-buf`: `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
 | `frost-buf`: `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
 | `frost-buf`: `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
-| `frost-adapters`: `dense_padding_does_not_create_members` | All 49 pairs of concrete logical lengths 0 through 6, built as zero-word or one-word bitsets; two arbitrary complete machine words | Scalar membership, result counts/universes, subset/disjointness, and sanitized result padding | 9 |
+| `frost-adapters`: `dense_padding_union`, `dense_padding_intersection`, `dense_padding_difference`, `dense_padding_symmetric_difference` (four harnesses) | Each selects one of 49 length pairs (0 through 6 per operand) and two arbitrary machine words. Each length selects a fixed-size bitset. | Each operation checks its logical universe, ascending members, count, cardinality and raw result padding | 8 |
+| `frost-adapters`: `dense_padding_relations` | The same symbolic pair of lengths and words | Subset, superset and disjointness agree with scalar membership masks | 8 |
 | `frost-stored`: `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
 | `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
 | `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
@@ -379,10 +376,10 @@ make kani
 
 The first target includes a check that the property helpers compile and execute
 against the real implementations. It does not exercise `kani::any`, the proof
-attributes, or symbolic verification. A release must report the Kani target
-separately and require all thirty-two expected harnesses (`3` in `frost-buf`,
-`7` in `frost-domain`, `7` in `frost-stored`, `1` in `frost-adapters`, `14` in
-`frost-integer`) to be discovered and pass.
+attributes, or symbolic verification. A release requires a separate solver
+result for every harness. The nine packages declare 50 in total (7 domain,
+3 buf, 10 stored, 5 adapters, 17 integer, 3 interval, 2 trie, 1 mphf and
+2 filter). Use `make kani KANI_CRATE=frost-stored` to select one package.
 
 As reviewed on 2026-11-09, Kani 0.68.0 is the published release and uses its own
 nightly compiler dated 2026-08-21. This crate requires Rust 1.99.1. Compatibility
@@ -449,35 +446,28 @@ Limits of the `set_laws` results:
   prefers the right operand, and failed as expected at the refinement
   assertion.
 
-### Harness rewrite of 2026-12-07 (`frost-k4n`): no solver result yet
+### Stored and adapter proof split (`frost-k4n`)
 
-The recorded run above is historical for the two harnesses that did not
-finish. Commit `833cf6b1` replaced their symbolic-length allocations:
+Commit `833cf6b1` introduced fixed-size operand allocations. The stored
+harness still checked 25 cardinality pairs and 11 operations in one formula.
+The adapter harness checked 49 length pairs and four materialized results in
+one formula.
 
-- `ordered_set_algebra` builds each operand from a fixed-size strictly
-  ascending array, partitioned by cardinality 0 through 4, and writes results
-  to fixed stack buffers. It keeps all 256 subset pairs of four keys. The
-  seeking strategy stays unreachable at this size, as in the `set_laws`
-  harnesses.
-- `dense_padding_does_not_create_members` builds each bitset with a concrete
-  logical length 0 through 6 (zero words or one word) and keeps two symbolic
-  machine words, so padding coverage is unchanged.
+On `main` at `914307d7`, CI run `48334982395`, job `148413445081`, used Kani
+0.68.0 and CBMC 6.11.0. All seven domain harnesses, all three buf harnesses
+and the stored sorted-constructor harness passed. CBMC spent **41m15s** on
+`ordered_set_algebra` before the 45-minute job timed out.
 
-Both harnesses now state `#[kani::unwind(9)]`; the table above gives the
-current bounds.
-
-`cargo kani` was not run on these harnesses on the validation host, where the
-verifier is not installed, so the bounds are stated and not yet confirmed by
-the solver. Tracker issue `frost-k4n` records only native evidence for commit
-`833cf6b1`: `make bounded` and the ordinary checks of both packages. This
-document records no solver run for the two rewritten harnesses, the seven
-`frost-domain` harnesses, or the fourteen `frost-integer` harnesses. The
-manually dispatched [`proofs.yml`](../.github/workflows/proofs.yml) workflow
-runs `make kani` over all five packages. `frost-k4n` stays open until that run
-verifies both rewritten harnesses.
+The four stored algebra harnesses and five adapter padding harnesses above
+split those formulas. The native tests still exercise all 256 ordered subset
+pairs and all 49 bitset length pairs. The manually dispatched
+[`proofs.yml` workflow](../.github/workflows/proofs.yml) gives each of the
+nine packages a separate runner and a 45-minute limit. A failing package
+leaves the other jobs running. `frost-k4n` remains open until CI verifies the
+split harnesses with unwind assertions enabled.
 
 Every harness outside `frost-integer` states an unwind limit; ten of the
-fourteen `frost-integer` harnesses use the package default. Each package
+seventeen `frost-integer` harnesses use the package default. Each package
 defaults to one iteration so newly added loops cannot silently receive an
 arbitrary generous bound. Keep unwinding assertions enabled. If a bound fails, inspect why, increase
 it only to cover the intended finite execution, and rerun. Never disable
@@ -720,7 +710,7 @@ run, and the event that closes it.
 
 | Item | Landed | Not run or not settled | Closes when |
 | --- | --- | --- | --- |
-| `frost-k4n` (Kani) | Bounded rewrites of `ordered_set_algebra` and `dense_padding_does_not_create_members`, commit `833cf6b1` ([details](#harness-rewrite-of-2026-12-07-frost-k4n-no-solver-result-yet)) | `cargo kani` was not run locally; the verifier is absent on the host | The [`proofs.yml`](../.github/workflows/proofs.yml) run of `make kani` verifies both harnesses with their stated bounds |
+| `frost-k4n` (Kani) | [Four stored algebra and five adapter padding harnesses](#stored-and-adapter-proof-split-frost-k4n), with a nine-crate CI matrix | Run `48334982395` timed out after 41m15s in the monolithic `ordered_set_algebra` harness. The split has native coverage only. | CI Kani verifies all nine replacement harnesses with unwind assertions enabled |
 | `frost-m8d` (mutation) | CI caught all eight historical mutants ([evidence](#mutation-status-frost-m8d)) | The job had 77 other survivors. A full workspace mutation score remains unmeasured on the local host | Triage survivors against the mutation policy |
 | `frost-c7b` (coverage ratchet) | `cargo-llvm-cov 0.9.3` approved and pinned ([A1](design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)) | Updated exact baseline pending | Stage E6-INT-3 re-records the baseline on `aarch64-apple-darwin` with `scoped_exact_ratchet_enforced` |
 | `G5-p3-cal` | Ranked and packed calibration harnesses and an `aarch64-apple-darwin` warm smoke run ([E3 receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`. The dated A3 waiver permits local `T45` and `T65` closure on the reference host. `IntRankedPolicy::auto()` and `Prefiltered` crossover constants remain provisional. | Complete paired native `x86_64` and `aarch64` cold-cache calibration with at least 2× LLC eviction, raw samples, and host metadata |

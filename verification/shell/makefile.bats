@@ -16,6 +16,7 @@ setup() {
   unset RUSTFLAGS
   unset CARGO_TERM_COLOR
   unset FROST_MIRI_SURVEY_CASE
+  unset KANI_CRATE
   unset RUSTC_WRAPPER
   unset KACHE_DISABLED
   unset FROST_KACHE
@@ -53,6 +54,10 @@ set -euo pipefail
   fi
   if [[ $1 == tree && -n ${CARGO_TERM_COLOR:-} ]]; then
     printf ' COLOR=%s' "$CARGO_TERM_COLOR"
+  fi
+  if [[ $1 == kani && $2 == --lib ]]; then
+    kani_dir=${PWD%/verification/kani}
+    printf ' CRATE=%s' "${kani_dir##*/}"
   fi
   if [[ -n ${FROST_TEST_LOG_KACHE:-} ]]; then
     if [[ ${RUSTC_WRAPPER+set} == set ]]; then
@@ -1570,6 +1575,49 @@ STUB
   FROST_TEST_LOG_KACHE=1 RUSTC="$frost_rustc" run_make coverage "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <llvm-cov> <--workspace>'* ]]
+}
+
+@test "kani selects one literal crate and bypasses kache for its harness" {
+  local crate
+  for crate in frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; do
+    mkdir -p "$frost_fixture/crates/$crate/verification/kani"
+    : >"$FROST_TEST_LOG"
+    FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER=/custom/wrapper run_make kani "KANI_CRATE=$crate"
+    [ "$status" -eq 0 ]
+    [ "$(<"$FROST_TEST_LOG")" = "CALL WRAPPER=/custom/wrapper KACHE_DISABLED=<unset> <kani> <--version>"$'\n'"CALL CRATE=$crate WRAPPER=<empty> KACHE_DISABLED=1 <kani> <--lib>" ]
+  done
+}
+
+@test "kani rejects unknown or nonliteral selectors before invoking Cargo" {
+  local selector
+  for selector in no-such-crate frost-core FROST-DOMAIN frost-% 'frost-*' 'frost-domain frost-buf' 'frost-domain ' \
+    'frost-domain; false' "\$(error selector is data)" $'frost-domain\nfrost-buf'; do
+    run_make kani "KANI_CRATE=$selector"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *'Unknown KANI_CRATE'* ]]
+    [ ! -e "$FROST_TEST_LOG" ]
+  done
+  KANI_CRATE=" " run_make kani
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'Unknown KANI_CRATE'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "kani with an omitted or empty selector runs all crates in order" {
+  local crate expected='CALL <kani> <--version>'
+  for crate in frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; do
+    mkdir -p "$frost_fixture/crates/$crate/verification/kani"
+    expected+=$'\n'"CALL CRATE=$crate <kani> <--lib>"
+  done
+
+  run_make kani
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = "$expected" ]
+
+  : >"$FROST_TEST_LOG"
+  run_make kani KANI_CRATE=
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = "$expected" ]
 }
 
 @test "tools-check reports optional kache availability when present or absent" {
