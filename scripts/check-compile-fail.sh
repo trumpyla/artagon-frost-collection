@@ -824,7 +824,7 @@ emit_profile_dep_info() {
     default) ;;
     no-default) cmd+=(--no-default-features) ;;
     all) cmd+=(--all-features) ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm | filter)
       cmd+=(--no-default-features --features "$profile")
       ;;
     *)
@@ -880,7 +880,7 @@ run_positive_sibling() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm | filter)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" test \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked >"$log_file" 2>&1; then
         status=0
@@ -944,7 +944,7 @@ run_negative_probe() {
         status=$?
       fi
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm | filter)
       if FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --cfg "$cfg_arg" >"$out_file" 2>"$err_file"; then
@@ -986,7 +986,7 @@ run_negative_probe() {
         --manifest-path "$manifest" --profile test --lib --all-features --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
       ;;
-    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm)
+    alloc | std | int-set | interval | alloc,jiff-0_2 | alloc,time-0_3 | alloc,serde-1 | alloc,int-set | alloc,interval | arc-swap-1 | roaring-0_12 | prefix | mphf | succinct | lpm | filter)
       FROST_COMPILE_FAIL_EXPECTED_PROBES="$expected_probes" "$CARGO_BIN" rustc \
         --manifest-path "$manifest" --profile test --lib --no-default-features --features "$profile" --locked --message-format=json \
         -- --emit=metadata --cfg "$cfg_arg" >"$test_out_file" 2>"$test_err_file" || true
@@ -1236,7 +1236,7 @@ schedule_probe "$exotic_target" prefix e0277_forge_snapshot_value E0277 "sealed:
 # `__private` and `sealed` paths, and the facade links no exotic package by name.
 schedule_probe "$exotic_target" all e0433_root_private E0433 "\`__private\` in \`frost\`" accept
 schedule_probe "$exotic_target" all e0433_root_sealed E0433 "\`sealed\` in \`frost\`" accept
-for module in prefix mphf succinct lpm; do
+for module in prefix mphf succinct lpm filter; do
   for profile in "$module" all; do
     schedule_probe "$exotic_target" "$profile" "e0433_${module}_private" E0433 "\`__private\` in \`${module}\`" accept
     schedule_probe "$exotic_target" "$profile" "e0433_${module}_sealed" E0433 "\`sealed\` in \`${module}\`" accept
@@ -1249,6 +1249,47 @@ done
 for profile in prefix all; do
   schedule_probe "$exotic_target" "$profile" e0433_trie_crate_unlinked E0433 "crate \`frost_trie\`" accept
 done
+
+# E6: exercise each type/capability pair independently in its isolated feature
+# and again with all features enabled.
+for profile in filter all; do
+  for filter in blocked_bloom xor8 xor16 binary_fuse8 binary_fuse16; do
+    for capability in set_contains batch_contains set_get value_ref frozen_set_engine frozen_map_engine; do
+      case "$capability" in
+        set_contains) needle='SetContains<u64>' ;;
+        batch_contains) needle='BatchContains<u64>' ;;
+        set_get) needle='SetGet<u64>' ;;
+        value_ref) needle='ValueRef<u64>' ;;
+        frozen_set_engine) needle='FrozenSetEngine' ;;
+        frozen_map_engine) needle='FrozenMapEngine' ;;
+      esac
+      schedule_probe "$exotic_target" "$profile" "e0277_filter_${filter}_${capability}" E0277 "$needle" accept
+    done
+  done
+  schedule_probe "$exotic_target" "$profile" e0433_filter_crate_unlinked E0433 "crate \`frost_filter\`" accept
+done
+for profile in mphf all; do
+  for capability in value_ref lookup_ref set_contains entries frozen_map_engine; do
+    case "$capability" in
+      value_ref) needle='ValueRef<u64>' ;;
+      lookup_ref) needle='LookupRef<u64>' ;;
+      set_contains) needle='SetContains<u64>' ;;
+      entries) needle='Entries' ;;
+      frozen_map_engine) needle='FrozenMapEngine' ;;
+    esac
+    schedule_probe "$exotic_target" "$profile" "e0277_static_func_${capability}" E0277 "$needle" accept
+  done
+done
+for rejected in mutable_set_parts mutable_map_parts mutable_set_build mutable_map_build shared_set_parts mutable_set_read \
+  mutable_map_read shared_set_read snapshot_mutable_inner snapshot_mutable_filter snapshot_shared_inner snapshot_nested_mutable_inner; do
+  schedule_probe "$exotic_target" all "e0277_prefiltered_${rejected}" E0277 "cannot be published in \`SnapshotStore\`" accept
+done
+schedule_probe "$exotic_target" all e0596_prefiltered_inner_mut E0596 "cannot borrow data in a \`&\` reference as mutable" accept
+schedule_probe "$exotic_target" all e0277_prefiltered_deref_mut E0277 'DerefMut' accept
+schedule_probe "$exotic_target" all e0277_prefiltered_set_insert E0277 'SetInsert' accept
+schedule_probe "$exotic_target" all e0277_prefiltered_set_remove E0277 'SetRemove<u64>' accept
+schedule_probe "$exotic_target" all e0277_prefiltered_map_insert E0277 'MapInsert' accept
+schedule_probe "$exotic_target" all e0277_prefiltered_map_remove E0277 'MapRemove<u64>' accept
 
 # Fail-closed wrong-span decoy: MUST match ACTUAL and MUST be rejected at TARGET.
 schedule_probe "$domain_target" no-default decoy_wrong_span_e0277 E0277 "ExtensionalDomain" reject
@@ -1276,13 +1317,15 @@ verify_isolated_dep_graph "$int_manifest" "$int_target" roaring-0_12 "frost-adap
 #     exotic packages.
 exotic_common_forbidden="frost-stored frost-buf frost-adapters frost-concurrent"
 verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" prefix "frost-trie" \
-  "$exotic_common_forbidden frost-mphf frost-integer frost-interval"
+  "$exotic_common_forbidden frost-mphf frost-integer frost-interval frost-filter"
 verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" mphf "frost-mphf" \
-  "$exotic_common_forbidden frost-trie frost-integer frost-interval"
+  "$exotic_common_forbidden frost-trie frost-integer frost-interval frost-filter"
 verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" succinct "frost-integer" \
-  "$exotic_common_forbidden frost-trie frost-mphf frost-interval"
+  "$exotic_common_forbidden frost-trie frost-mphf frost-interval frost-filter"
 verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" lpm "frost-interval" \
-  "$exotic_common_forbidden frost-trie frost-mphf frost-integer"
+  "$exotic_common_forbidden frost-trie frost-mphf frost-integer frost-filter"
+verify_isolated_dep_graph "$exotic_manifest" "$exotic_target" filter "frost-filter" \
+  "$exotic_common_forbidden frost-trie frost-mphf frost-integer frost-interval"
 
 # 2. Emit fresh compiler `dep-info` files across scheduled feature profiles
 #    (lib + test) and verify every `*.rs` file under each downstream `src/` is
@@ -1332,7 +1375,7 @@ check_source_inventory "$profile_src_dir" \
 source_inventory_checks=$((source_inventory_checks + 1))
 
 exotic_dep_files=()
-for profile in prefix mphf succinct lpm all; do
+for profile in prefix mphf succinct lpm filter all; do
   for cargo_profile in lib test; do
     dep_file="$temporary/exotic_${profile}_${cargo_profile}.d"
     emit_profile_dep_info "$exotic_manifest" "$exotic_target" "$profile" "$cargo_profile" \
@@ -1363,7 +1406,7 @@ run_positive_sibling "$profile_manifest" "$profile_target" int-set "$profile_exp
 run_positive_sibling "$profile_manifest" "$profile_target" interval "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" arc-swap-1 "$profile_expected_probes"
 run_positive_sibling "$profile_manifest" "$profile_target" all "$profile_expected_probes"
-for profile in default prefix mphf succinct lpm all; do
+for profile in default prefix mphf succinct lpm filter all; do
   run_positive_sibling "$exotic_manifest" "$exotic_target" "$profile" "$exotic_expected_probes"
 done
 

@@ -801,3 +801,67 @@ fn publish_lpm_snapshots() {
         *m.longest_match(&Ipv4Addr::LOCALHOST).unwrap().1
     });
 }
+
+#[cfg(feature = "mphf")]
+#[test]
+fn static_function_publication_keeps_displaced_values() {
+    use frost::mphf::FrozenStaticFunc;
+    assert_published(
+        |v| FrozenStaticFunc::try_from_entries(vec![(String::from("port"), v)]).unwrap(),
+        |f| *f.eval_unchecked_member("port"),
+        &(1, 2),
+    );
+}
+
+#[cfg(feature = "filter")]
+#[test]
+fn filters_and_verified_exact_snapshots_publish() {
+    use frost::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16, Prefiltered,
+    };
+    use frost::profile::{FrozenMap, FrozenSet};
+    use frost::read::{MayContain, SetContains, ValueRef};
+
+    fn publish_filter<F: SnapshotValue + MayContain<u8>>(build: impl Fn(Vec<u8>) -> F) {
+        assert_published(
+            |count| build((1..=count).collect()),
+            |f| (f.may_contain(&1), f.exact_len()),
+            &((true, 1), (true, 2)),
+        );
+    }
+
+    publish_filter(|keys| FrozenBinaryFuse8::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenBinaryFuse16::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenXor8::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenXor16::try_from_keys(keys).unwrap());
+    publish_filter(|keys| {
+        FrozenBlockedBloom::try_from_keys(keys, BlockedBloomConfig::bits_per_key(10).unwrap())
+            .unwrap()
+    });
+
+    assert_published(
+        |v| {
+            Prefiltered::try_build_set(
+                [v].into_iter().collect::<FrozenSet<u8>>(),
+                FrozenBinaryFuse8::try_from_keys,
+            )
+            .unwrap()
+        },
+        |set| set.contains(&1),
+        &(true, false),
+    );
+    assert_published(
+        |v| {
+            Prefiltered::try_build_map(
+                [(String::from("port"), v)]
+                    .into_iter()
+                    .collect::<FrozenMap<String, u8>>(),
+                FrozenXor8::try_from_keys,
+            )
+            .unwrap()
+        },
+        |map| map.get_ref("port").copied(),
+        &(Some(1), Some(2)),
+    );
+}

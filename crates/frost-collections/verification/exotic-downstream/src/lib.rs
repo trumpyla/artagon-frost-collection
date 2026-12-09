@@ -1,8 +1,7 @@
-//! Isolated downstream harness for the E5 frozen-only exotic structures.
+//! Isolated downstream harness for frozen-only exotic structures and filters.
 //!
-//! This crate depends only on the `frost` facade. It proves, from outside the
-//! workspace, four boundaries of the `prefix`, `mphf`, `succinct` and `lpm`
-//! features:
+//! This crate depends only on the `frost` facade. It exercises the boundaries
+//! of the `prefix`, `mphf`, `succinct`, `lpm`, and `filter` features:
 //!
 //! 1. The `Prefix`, `Mphf` and `EliasFano` profiles are frozen-only: no
 //!    `Mutable*` family alias resolves for them, and every `Frozen*` alias does.
@@ -11,7 +10,11 @@
 //!    profile markers.
 //! 3. `SnapshotStore` admits the frozen exotic values and rejects mutable and
 //!    non-`SnapshotValue` values.
-//! 4. The internal `__private`, `sealed` and plan paths stay out of reach.
+//! 4. Approximate filters and keyless static functions do not satisfy exact
+//!    set and map capabilities.
+//! 5. Verified prefilters require frozen exact collections for construction
+//!    and reads, expose no mutation, and enforce recursive snapshot admission.
+//! 6. The internal `__private`, `sealed` and plan paths stay out of reach.
 //!
 //! `scripts/check-compile-fail.sh` grades the `cfg(frost_compile_fail_probe)`
 //! items below. The rustdoc examples here are the `compile_fail` pairs that
@@ -183,7 +186,8 @@
     feature = "prefix",
     feature = "mphf",
     feature = "succinct",
-    feature = "lpm"
+    feature = "lpm",
+    feature = "filter"
 ))]
 extern crate alloc;
 #[cfg(feature = "std")]
@@ -649,6 +653,410 @@ pub fn __probe_e0433_mphf_crate_unlinked() {
     let _ = core::any::type_name::<frost_mphf::Mphf>(); //^ TARGET(e0433_mphf_crate_unlinked)
 }
 
+// Each negative activates independently so one diagnostic cannot mask an
+// exact capability accidentally added to another type.
+#[allow(unused_macros)]
+macro_rules! require_bound {
+    ($ty:ty, $bound:path) => {
+        const _: fn() = || {
+            fn require<T: $bound>() {}
+            require::<$ty>();
+        };
+    };
+}
+
+#[cfg(feature = "filter")]
+mod filter_firewalls {
+    #[allow(unused_imports)]
+    use frost::filter::{
+        FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8, FrozenXor16,
+    };
+    #[allow(unused_imports)]
+    use frost::profile::{FrozenMapEngine, FrozenSetEngine};
+    #[allow(unused_imports)]
+    use frost::read::{BatchContains, SetContains, SetGet, ValueRef};
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_set_contains")]
+    require_bound!(FrozenBlockedBloom<u64>, SetContains<u64>);
+    //^ TARGET(e0277_filter_blocked_bloom_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_batch_contains")]
+    require_bound!(FrozenBlockedBloom<u64>, BatchContains<u64>);
+    //^ TARGET(e0277_filter_blocked_bloom_batch_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_set_get")]
+    require_bound!(FrozenBlockedBloom<u64>, SetGet<u64>);
+    //^ TARGET(e0277_filter_blocked_bloom_set_get)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_value_ref")]
+    require_bound!(FrozenBlockedBloom<u64>, ValueRef<u64>);
+    //^ TARGET(e0277_filter_blocked_bloom_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_frozen_set_engine")]
+    require_bound!(FrozenBlockedBloom<u64>, FrozenSetEngine);
+    //^ TARGET(e0277_filter_blocked_bloom_frozen_set_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_blocked_bloom_frozen_map_engine")]
+    require_bound!(FrozenBlockedBloom<u64>, FrozenMapEngine);
+    //^ TARGET(e0277_filter_blocked_bloom_frozen_map_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_set_contains")]
+    require_bound!(FrozenXor8<u64>, SetContains<u64>);
+    //^ TARGET(e0277_filter_xor8_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_batch_contains")]
+    require_bound!(FrozenXor8<u64>, BatchContains<u64>);
+    //^ TARGET(e0277_filter_xor8_batch_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_set_get")]
+    require_bound!(FrozenXor8<u64>, SetGet<u64>);
+    //^ TARGET(e0277_filter_xor8_set_get)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_value_ref")]
+    require_bound!(FrozenXor8<u64>, ValueRef<u64>);
+    //^ TARGET(e0277_filter_xor8_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_frozen_set_engine")]
+    require_bound!(FrozenXor8<u64>, FrozenSetEngine);
+    //^ TARGET(e0277_filter_xor8_frozen_set_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor8_frozen_map_engine")]
+    require_bound!(FrozenXor8<u64>, FrozenMapEngine);
+    //^ TARGET(e0277_filter_xor8_frozen_map_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_set_contains")]
+    require_bound!(FrozenXor16<u64>, SetContains<u64>);
+    //^ TARGET(e0277_filter_xor16_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_batch_contains")]
+    require_bound!(FrozenXor16<u64>, BatchContains<u64>);
+    //^ TARGET(e0277_filter_xor16_batch_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_set_get")]
+    require_bound!(FrozenXor16<u64>, SetGet<u64>);
+    //^ TARGET(e0277_filter_xor16_set_get)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_value_ref")]
+    require_bound!(FrozenXor16<u64>, ValueRef<u64>);
+    //^ TARGET(e0277_filter_xor16_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_frozen_set_engine")]
+    require_bound!(FrozenXor16<u64>, FrozenSetEngine);
+    //^ TARGET(e0277_filter_xor16_frozen_set_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_xor16_frozen_map_engine")]
+    require_bound!(FrozenXor16<u64>, FrozenMapEngine);
+    //^ TARGET(e0277_filter_xor16_frozen_map_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_set_contains")]
+    require_bound!(FrozenBinaryFuse8<u64>, SetContains<u64>);
+    //^ TARGET(e0277_filter_binary_fuse8_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_batch_contains")]
+    require_bound!(FrozenBinaryFuse8<u64>, BatchContains<u64>);
+    //^ TARGET(e0277_filter_binary_fuse8_batch_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_set_get")]
+    require_bound!(FrozenBinaryFuse8<u64>, SetGet<u64>);
+    //^ TARGET(e0277_filter_binary_fuse8_set_get)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_value_ref")]
+    require_bound!(FrozenBinaryFuse8<u64>, ValueRef<u64>);
+    //^ TARGET(e0277_filter_binary_fuse8_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_frozen_set_engine")]
+    require_bound!(FrozenBinaryFuse8<u64>, FrozenSetEngine);
+    //^ TARGET(e0277_filter_binary_fuse8_frozen_set_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse8_frozen_map_engine")]
+    require_bound!(FrozenBinaryFuse8<u64>, FrozenMapEngine);
+    //^ TARGET(e0277_filter_binary_fuse8_frozen_map_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_set_contains")]
+    require_bound!(FrozenBinaryFuse16<u64>, SetContains<u64>);
+    //^ TARGET(e0277_filter_binary_fuse16_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_batch_contains")]
+    require_bound!(FrozenBinaryFuse16<u64>, BatchContains<u64>);
+    //^ TARGET(e0277_filter_binary_fuse16_batch_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_set_get")]
+    require_bound!(FrozenBinaryFuse16<u64>, SetGet<u64>);
+    //^ TARGET(e0277_filter_binary_fuse16_set_get)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_value_ref")]
+    require_bound!(FrozenBinaryFuse16<u64>, ValueRef<u64>);
+    //^ TARGET(e0277_filter_binary_fuse16_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_frozen_set_engine")]
+    require_bound!(FrozenBinaryFuse16<u64>, FrozenSetEngine);
+    //^ TARGET(e0277_filter_binary_fuse16_frozen_set_engine)
+
+    #[cfg(frost_compile_fail_probe = "e0277_filter_binary_fuse16_frozen_map_engine")]
+    require_bound!(FrozenBinaryFuse16<u64>, FrozenMapEngine);
+    //^ TARGET(e0277_filter_binary_fuse16_frozen_map_engine)
+}
+
+#[cfg(feature = "mphf")]
+mod static_function_firewalls {
+    #[allow(unused_imports)]
+    use frost::mphf::FrozenStaticFunc;
+    #[allow(unused_imports)]
+    use frost::profile::FrozenMapEngine;
+    #[allow(unused_imports)]
+    use frost::read::{Entries, LookupRef, SetContains, ValueRef};
+
+    #[cfg(frost_compile_fail_probe = "e0277_static_func_value_ref")]
+    require_bound!(FrozenStaticFunc<u64, u8>, ValueRef<u64>);
+    //^ TARGET(e0277_static_func_value_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_static_func_lookup_ref")]
+    require_bound!(FrozenStaticFunc<u64, u8>, LookupRef<u64>);
+    //^ TARGET(e0277_static_func_lookup_ref)
+
+    #[cfg(frost_compile_fail_probe = "e0277_static_func_set_contains")]
+    require_bound!(FrozenStaticFunc<u64, u8>, SetContains<u64>);
+    //^ TARGET(e0277_static_func_set_contains)
+
+    #[cfg(frost_compile_fail_probe = "e0277_static_func_entries")]
+    require_bound!(FrozenStaticFunc<u64, u8>, Entries);
+    //^ TARGET(e0277_static_func_entries)
+
+    #[cfg(frost_compile_fail_probe = "e0277_static_func_frozen_map_engine")]
+    require_bound!(FrozenStaticFunc<u64, u8>, FrozenMapEngine);
+    //^ TARGET(e0277_static_func_frozen_map_engine)
+}
+
+#[cfg(all(feature = "filter", frost_compile_fail_probe = "e0433_filter_private"))]
+pub fn __probe_e0433_filter_private() {
+    let _ = core::any::type_name::<frost::filter::__private::Item>();
+    //^ TARGET(e0433_filter_private)
+}
+
+#[cfg(all(feature = "filter", frost_compile_fail_probe = "e0433_filter_sealed"))]
+pub fn __probe_e0433_filter_sealed() {
+    let _ = core::any::type_name::<frost::filter::sealed::Item>();
+    //^ TARGET(e0433_filter_sealed)
+}
+
+#[cfg(all(
+    feature = "filter",
+    frost_compile_fail_probe = "e0433_filter_crate_unlinked"
+))]
+pub fn __probe_e0433_filter_crate_unlinked() {
+    let _ = core::any::type_name::<frost_filter::FrozenXor8<u64>>();
+    //^ TARGET(e0433_filter_crate_unlinked)
+}
+
+#[cfg(all(feature = "filter", feature = "alloc"))]
+mod prefiltered_firewalls {
+    #[allow(unused_imports)]
+    use frost::family::{FrozenOrderedMap, FrozenOrderedSet, MutableOrderedMap, MutableOrderedSet};
+    #[allow(unused_imports)]
+    use frost::filter::Prefiltered;
+
+    #[allow(dead_code)]
+    type Filter = frost::filter::FrozenBinaryFuse8<u64>;
+
+    // The shared handle can change the exact set through another owner.
+    // This type still supplies the read traits required by the probes.
+    #[cfg(feature = "std")]
+    #[allow(dead_code)]
+    pub struct SharedSet(alloc::sync::Arc<core::sync::atomic::AtomicBool>);
+
+    #[cfg(feature = "std")]
+    impl frost::read::ElementType for SharedSet {
+        type Item = u64;
+    }
+
+    #[cfg(feature = "std")]
+    impl frost::read::Elements for SharedSet {
+        type Iter<'a> = core::slice::Iter<'a, u64>;
+
+        fn elements(&self) -> Self::Iter<'_> {
+            use core::sync::atomic::Ordering;
+            let keys: &[u64] = if self.0.load(Ordering::Relaxed) {
+                &[1]
+            } else {
+                &[]
+            };
+            keys.iter()
+        }
+    }
+
+    #[cfg(feature = "std")]
+    impl frost::read::SetContains<u64> for SharedSet {
+        fn contains(&self, query: &u64) -> bool {
+            use frost::read::Elements;
+            self.elements().any(|key| key == query)
+        }
+    }
+
+    #[cfg(feature = "std")]
+    impl frost::read::MayContain<u64> for SharedSet {
+        fn may_contain(&self, query: &u64) -> bool {
+            frost::read::SetContains::contains(self, query)
+        }
+
+        fn false_positive_bound(&self) -> f64 {
+            0.0
+        }
+
+        fn exact_len(&self) -> usize {
+            usize::from(self.may_contain(&1))
+        }
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_set_parts"))]
+    pub fn __probe_e0277_prefiltered_mutable_set_parts(
+        filter: Filter,
+        inner: MutableOrderedSet<u64>,
+    ) {
+        let _ = Prefiltered::try_from_parts_checked(filter, inner);
+        //^ TARGET(e0277_prefiltered_mutable_set_parts)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_map_parts"))]
+    pub fn __probe_e0277_prefiltered_mutable_map_parts(
+        filter: Filter,
+        inner: MutableOrderedMap<u64, u8>,
+    ) {
+        let _ = Prefiltered::try_from_map_parts_checked(filter, inner);
+        //^ TARGET(e0277_prefiltered_mutable_map_parts)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_set_build"))]
+    pub fn __probe_e0277_prefiltered_mutable_set_build(inner: MutableOrderedSet<u64>) {
+        let _ = Prefiltered::try_build_set(inner, Filter::try_from_keys);
+        //^ TARGET(e0277_prefiltered_mutable_set_build)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_map_build"))]
+    pub fn __probe_e0277_prefiltered_mutable_map_build(inner: MutableOrderedMap<u64, u8>) {
+        let _ = Prefiltered::try_build_map(inner, Filter::try_from_keys);
+        //^ TARGET(e0277_prefiltered_mutable_map_build)
+    }
+
+    #[cfg(all(
+        feature = "std",
+        frost_compile_fail_probe = "e0277_prefiltered_shared_set_parts"
+    ))]
+    pub fn __probe_e0277_prefiltered_shared_set_parts(filter: Filter, inner: SharedSet) {
+        let _ = Prefiltered::try_from_parts_checked(filter, inner);
+        //^ TARGET(e0277_prefiltered_shared_set_parts)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_set_read"))]
+    pub fn __probe_e0277_prefiltered_mutable_set_read(
+        pair: &Prefiltered<Filter, MutableOrderedSet<u64>>,
+    ) {
+        let _ = frost::read::SetContains::contains(pair, &1);
+        //^ TARGET(e0277_prefiltered_mutable_set_read)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_mutable_map_read"))]
+    pub fn __probe_e0277_prefiltered_mutable_map_read(
+        pair: &Prefiltered<Filter, MutableOrderedMap<u64, u8>>,
+    ) {
+        let _ = frost::read::ValueRef::get_ref(pair, &1);
+        //^ TARGET(e0277_prefiltered_mutable_map_read)
+    }
+
+    #[cfg(all(
+        feature = "std",
+        frost_compile_fail_probe = "e0277_prefiltered_shared_set_read"
+    ))]
+    pub fn __probe_e0277_prefiltered_shared_set_read(pair: &Prefiltered<Filter, SharedSet>) {
+        let _ = frost::read::SetContains::contains(pair, &1);
+        //^ TARGET(e0277_prefiltered_shared_set_read)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0596_prefiltered_inner_mut"))]
+    pub fn __probe_e0596_prefiltered_inner_mut(
+        pair: &mut Prefiltered<Filter, FrozenOrderedSet<u64>>,
+    ) {
+        let _: &mut FrozenOrderedSet<u64> = &mut *pair.inner();
+        //^ TARGET(e0596_prefiltered_inner_mut)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_deref_mut"))]
+    pub fn __probe_e0277_prefiltered_deref_mut() {
+        fn require<T: core::ops::DerefMut<Target = FrozenOrderedSet<u64>>>() {}
+        require::<Prefiltered<Filter, FrozenOrderedSet<u64>>>();
+        //^ TARGET(e0277_prefiltered_deref_mut)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_set_insert"))]
+    pub fn __probe_e0277_prefiltered_set_insert() {
+        fn require<T: frost::write::SetInsert>() {}
+        require::<Prefiltered<Filter, FrozenOrderedSet<u64>>>();
+        //^ TARGET(e0277_prefiltered_set_insert)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_set_remove"))]
+    pub fn __probe_e0277_prefiltered_set_remove() {
+        fn require<T: frost::write::SetRemove<u64>>() {}
+        require::<Prefiltered<Filter, FrozenOrderedSet<u64>>>();
+        //^ TARGET(e0277_prefiltered_set_remove)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_map_insert"))]
+    pub fn __probe_e0277_prefiltered_map_insert() {
+        fn require<T: frost::write::MapInsert>() {}
+        require::<Prefiltered<Filter, FrozenOrderedMap<u64, u8>>>();
+        //^ TARGET(e0277_prefiltered_map_insert)
+    }
+
+    #[cfg(all(frost_compile_fail_probe = "e0277_prefiltered_map_remove"))]
+    pub fn __probe_e0277_prefiltered_map_remove() {
+        fn require<T: frost::write::MapRemove<u64>>() {}
+        require::<Prefiltered<Filter, FrozenOrderedMap<u64, u8>>>();
+        //^ TARGET(e0277_prefiltered_map_remove)
+    }
+
+    #[cfg(all(
+        feature = "arc-swap-1",
+        frost_compile_fail_probe = "e0277_prefiltered_snapshot_mutable_inner"
+    ))]
+    pub fn __probe_e0277_prefiltered_snapshot_mutable_inner(
+        pair: Prefiltered<Filter, MutableOrderedSet<u64>>,
+    ) {
+        let _ = frost::concurrent::SnapshotStore::new(pair);
+        //^ TARGET(e0277_prefiltered_snapshot_mutable_inner)
+    }
+
+    #[cfg(all(
+        feature = "arc-swap-1",
+        frost_compile_fail_probe = "e0277_prefiltered_snapshot_mutable_filter"
+    ))]
+    pub fn __probe_e0277_prefiltered_snapshot_mutable_filter(
+        pair: Prefiltered<SharedSet, FrozenOrderedSet<u64>>,
+    ) {
+        let _ = frost::concurrent::SnapshotStore::new(pair);
+        //^ TARGET(e0277_prefiltered_snapshot_mutable_filter)
+    }
+
+    #[cfg(all(
+        feature = "arc-swap-1",
+        frost_compile_fail_probe = "e0277_prefiltered_snapshot_shared_inner"
+    ))]
+    pub fn __probe_e0277_prefiltered_snapshot_shared_inner(pair: Prefiltered<Filter, SharedSet>) {
+        let _ = frost::concurrent::SnapshotStore::new(pair);
+        //^ TARGET(e0277_prefiltered_snapshot_shared_inner)
+    }
+
+    #[cfg(all(
+        feature = "arc-swap-1",
+        frost_compile_fail_probe = "e0277_prefiltered_snapshot_nested_mutable_inner"
+    ))]
+    pub fn __probe_e0277_prefiltered_snapshot_nested_mutable_inner(
+        pair: Prefiltered<Filter, Prefiltered<Filter, MutableOrderedSet<u64>>>,
+    ) {
+        let _ = frost::concurrent::SnapshotStore::new(pair);
+        //^ TARGET(e0277_prefiltered_snapshot_nested_mutable_inner)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -667,6 +1075,112 @@ mod tests {
         frozen_profile_aliases_resolve();
         #[cfg(feature = "arc-swap-1")]
         snapshot_store_publishes_the_frozen_siblings();
+        #[cfg(feature = "filter")]
+        filter_public_siblings_compile();
+        #[cfg(feature = "mphf")]
+        static_function_public_sibling_compiles();
+        #[cfg(all(feature = "filter", feature = "alloc"))]
+        prefiltered_frozen_siblings_compile();
+    }
+
+    #[cfg(feature = "filter")]
+    fn filter_public_siblings_compile() {
+        use alloc::vec;
+        use frost::filter::{
+            BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom,
+            FrozenXor8, FrozenXor16,
+        };
+        use frost::read::MayContain;
+
+        fn check(filter: &impl MayContain<u64>) {
+            assert!(filter.may_contain(&1));
+        }
+
+        let config = BlockedBloomConfig::bits_per_key(10).expect("positive budget");
+        check(&FrozenBlockedBloom::try_from_keys(vec![1], config).expect("one Bloom key"));
+        check(&FrozenXor8::try_from_keys(vec![1]).expect("one XOR8 key"));
+        check(&FrozenXor16::try_from_keys(vec![1]).expect("one XOR16 key"));
+        check(&FrozenBinaryFuse8::try_from_keys(vec![1]).expect("one Binary Fuse 8 key"));
+        check(&FrozenBinaryFuse16::try_from_keys(vec![1]).expect("one Binary Fuse 16 key"));
+    }
+
+    #[cfg(feature = "mphf")]
+    fn static_function_public_sibling_compiles() {
+        use alloc::vec;
+        use frost::mphf::FrozenStaticFunc;
+        use frost::read::StaticFunction;
+
+        let built = FrozenStaticFunc::try_from_entries(vec![(1_u64, 2_u8)])
+            .expect("one static-function key");
+        let function: &dyn StaticFunction<u64, Value = u8> = &built;
+        assert_eq!(*function.eval_unchecked_member(&1), 2);
+    }
+
+    #[cfg(all(feature = "filter", feature = "alloc"))]
+    fn prefiltered_frozen_siblings_compile() {
+        use alloc::vec;
+        use frost::family::{MutableOrderedMap, MutableOrderedSet};
+        use frost::filter::{FrozenBinaryFuse8, Prefiltered};
+        use frost::profile::{FrozenMapEngine, FrozenSet, FrozenSetEngine};
+        use frost::read::{
+            BatchContains, BatchValueRef, Entries, LookupRef, SetContains, SetGet, ValueRef,
+        };
+
+        fn set_engine(_: &impl FrozenSetEngine) {}
+        fn map_engine(_: &impl FrozenMapEngine) {}
+
+        let mut set = MutableOrderedSet::new();
+        set.insert(1_u64);
+        let set: FrozenSet<u64> = set.freeze();
+        set_engine(&set);
+        let mut map = MutableOrderedMap::new();
+        map.insert(1_u64, 2_u8);
+        let map = map.freeze();
+        map_engine(&map);
+
+        let filter = FrozenBinaryFuse8::try_from_keys(vec![1_u64]).expect("one filter key");
+        let checked_set = Prefiltered::try_from_parts_checked(filter.clone(), set.clone())
+            .expect("filter covers the exact set");
+        let checked_map = Prefiltered::try_from_map_parts_checked(filter, map.clone())
+            .expect("filter covers the exact map");
+        let built_set = Prefiltered::try_build_set(set, FrozenBinaryFuse8::try_from_keys)
+            .expect("build a filter for the frozen set");
+        let built_map = Prefiltered::try_build_map(map, FrozenBinaryFuse8::try_from_keys)
+            .expect("build a filter for the frozen map");
+
+        for set in [&checked_set, &built_set] {
+            assert_eq!(SetGet::get(set, &1), Some(&1));
+            let mut out = [false, true];
+            BatchContains::contains_batch(set, &[1, 9], &mut out);
+            assert_eq!(out, [true, false]);
+            assert!(!SetContains::contains(set, &9));
+        }
+        for map in [&checked_map, &built_map] {
+            assert_eq!(ValueRef::get_ref(map, &1), Some(&2));
+            assert_eq!(LookupRef::get_key_value(map, &1), Some((&1, &2)));
+            assert_eq!(Entries::entries(map).next(), Some((&1, &2)));
+            let mut out = [None, Some(&0)];
+            BatchValueRef::get_ref_batch(map, &[&1, &9], &mut out);
+            assert_eq!(out, [Some(&2), None]);
+        }
+
+        #[cfg(feature = "arc-swap-1")]
+        {
+            use frost::concurrent::SnapshotStore;
+
+            let store = SnapshotStore::new(checked_set);
+            assert!(SetContains::contains(&*store.load(), &1));
+            let nested = Prefiltered::try_build_set(built_set, FrozenBinaryFuse8::try_from_keys)
+                .expect("recursively frozen collection");
+            assert!(SetContains::contains(
+                &*SnapshotStore::new(nested).load(),
+                &1
+            ));
+            assert_eq!(
+                ValueRef::get_ref(&*SnapshotStore::new(built_map).load(), &1),
+                Some(&2)
+            );
+        }
     }
 
     /// Siblings of the `frost::prefix` privacy and crate-unlinked probes.

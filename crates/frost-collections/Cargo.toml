@@ -227,3 +227,8 @@ test = true
 name = "exotic_indexes"
 test = true
 required-features = ["std", "prefix", "mphf", "succinct", "lpm", "interval"]
+
+[[example]]
+name = "filters"
+test = true
+required-features = ["filter", "mphf"]
