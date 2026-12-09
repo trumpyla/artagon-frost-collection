@@ -451,6 +451,69 @@ STUB
   [ ! -e "$FROST_TEST_LOG" ]
 }
 
+@test "SOTA targets appear in help and dry runs do not build" {
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make bench-sota AB_ROUNDS=3'* ]]
+  [[ "$output" == *'make perf-ab AB_ROUNDS=3'* ]]
+  [[ "$output" == *'make bench-callgrind CALLGRIND_BENCH='* ]]
+  run_make -n bench-sota FROST_BENCH_LIST=1
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'run --offline --release --locked --manifest-path "verification/sota-comparisons/Cargo.toml"'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "SOTA timing targets reject fewer than three rounds before invoking Cargo" {
+  for target in bench-sota perf-ab; do
+    for rounds in 2 0002; do
+      run_make "$target" "AB_ROUNDS=$rounds"
+      [ "$status" -ne 0 ]
+      [[ "$output" == *'AB_ROUNDS must be an integer >= 3'* ]]
+      [ ! -e "$FROST_TEST_LOG" ]
+    done
+  done
+}
+
+@test "bench-sota forwards the listing and filter settings to its executable" {
+  cat >"$frost_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $1 == run && $FROST_BENCH_LIST == 1 && $FROST_BENCH_FILTER == lpm_map.cold && $AB_ROUNDS == 3 ]]
+printf 'case\tlpm_map.cold\tdestructive-with-setup\n'
+STUB
+  run_make bench-sota AB_ROUNDS=3 FROST_BENCH_LIST=1 FROST_BENCH_FILTER=lpm_map.cold
+  [ "$status" -eq 0 ]
+  [ "$output" = $'case\tlpm_map.cold\tdestructive-with-setup' ]
+}
+
+@test "bench-callgrind fails explicitly for a missing Valgrind executable" {
+  run_make bench-callgrind VALGRIND=/nonexistent/valgrind
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'bench-callgrind requires Valgrind (VALGRIND=/nonexistent/valgrind not found)'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "bench-callgrind runs the selected Cargo artifact with cache simulation" {
+  cat >"$frost_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $* == 'bench --offline --locked --workspace --all-features --no-run --bench ordered_sets --message-format=json' ]]
+printf '%s\n' \
+  '{"reason":"compiler-artifact","target":{"name":"ordered_sets","kind":["lib"]},"executable":"wrong"}' \
+  '{"reason":"compiler-artifact","target":{"name":"ordered_sets","kind":["bench"]},"executable":"build area/ordered_sets"}'
+STUB
+  valgrind="$BATS_TEST_TMPDIR/valgrind stub"
+  cat >"$valgrind" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '<%s>\n' "$@"
+STUB
+  chmod +x "$valgrind"
+  run_make bench-callgrind "VALGRIND=$valgrind" BENCH=ordered_sets
+  [ "$status" -eq 0 ]
+  [ "$output" = $'<--tool=callgrind>\n<--cache-sim=yes>\n<--callgrind-out-file=target/callgrind/callgrind.out.%p>\n<build area/ordered_sets>' ]
+}
+
 @test "the default is a build and phony targets ignore same-named files" {
   touch "$frost_fixture/all" "$frost_fixture/build"
   run_make

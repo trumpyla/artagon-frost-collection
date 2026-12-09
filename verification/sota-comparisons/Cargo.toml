@@ -1,0 +1,18 @@
+[package]
+name = "frost-sota-comparisons"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Paired comparisons of frozen Frost collections and exact reference collections"
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+frost-collections = { path = "../../crates/frost-collections", default-features = false, features = ["std", "int-set", "interval", "prefix", "mphf", "succinct", "lpm", "filter"] }
+frost-test-support = { path = "../../crates/frost-test-support" }
+
+[lints.rust]
+unsafe_code = "forbid"
