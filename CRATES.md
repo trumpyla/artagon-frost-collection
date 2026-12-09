@@ -538,50 +538,55 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The E5 catalog reports 951 discovered test functions, 18 benchmark targets,
-  and 998 catalog cases (379 curated, 619 scaffolded) across 18 isolated
-  harnesses. It tracks 26 contracts, with 0 contracts without a
+  The E6 catalog reports 1,040 discovered test functions, 19 benchmark targets,
+  and 1,111 catalog cases (433 curated, 678 scaffolded) across 21 isolated
+  harnesses. It tracks 29 contracts, with 0 contracts without a
   curated case. Coverage of individual public API obligations remains
   unmeasured. Legacy case curation continues under `frost-wou.6`. The
-  historical Phase E4 baseline was 839 declarations, 14 benchmark targets,
-  874 cases (302 curated, 572 scaffolded), and 20 contracts; Phase E3 had 803
-  declarations, 9 benchmark targets, 833 cases (217 curated, 616 scaffolded),
-  and 20 contracts; Phase E2 had 676 declarations, 703 cases (106 curated,
-  597 scaffolded), and 17 contracts. Cases by owner appear below.
+  historical Phase E5 baseline was 951 declarations, 18 benchmark targets,
+  998 cases (379 curated, 619 scaffolded), and 26 contracts; Phase E4 had 839
+  declarations, 14 benchmark targets, 874 cases (302 curated, 572 scaffolded),
+  and 20 contracts; Phase E3 had 803 declarations, 9 benchmark targets, 833
+  cases (217 curated, 616 scaffolded), and 20 contracts; Phase E2 had 676
+  declarations, 703 cases (106 curated, 597 scaffolded), and 17 contracts.
+  Cases by owner appear below.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
   | `frost-adapters` | 49 | 5 | 44 | 0 |
-  | `frost-buf` | 11 | 10 | 1 | 0 |
-  | `frost-collections` | 78 | 0 | 78 | 0 |
+  | `frost-buf` | 13 | 13 | 0 | 0 |
+  | `frost-collections` | 95 | 5 | 90 | 1 |
   | `frost-concurrent` | 34 | 10 | 24 | 1 |
-  | `frost-core` | 97 | 74 | 23 | 2 |
+  | `frost-core` | 124 | 99 | 25 | 2 |
   | `frost-domain` | 37 | 13 | 24 | 0 |
-  | `frost-integer` | 222 | 139 | 83 | 4 |
-  | `frost-interval` | 128 | 54 | 74 | 5 |
-  | `frost-mphf` | 13 | 13 | 0 | 1 |
+  | `frost-filter` | 58 | 5 | 53 | 1 |
+  | `frost-integer` | 231 | 143 | 88 | 4 |
+  | `frost-interval` | 133 | 54 | 79 | 5 |
+  | `frost-mphf` | 23 | 20 | 3 | 2 |
   | `frost-stored` | 251 | 35 | 216 | 8 |
-  | `frost-test-support` | 10 | 3 | 7 | 2 |
-  | `frost-trie` | 23 | 23 | 0 | 3 |
-  | Root tooling | 16 | 0 | 16 | 0 |
+  | `frost-test-support` | 14 | 7 | 7 | 2 |
+  | `frost-trie` | 28 | 24 | 4 | 3 |
+  | Root tooling | 21 | 0 | 21 | 0 |
 
-  The Phase E5 harness roster spans 18 isolated Cargo harnesses (12 registered
-  from E4 plus 6 added in Wave E5.3): the catalog tool (`frost-catalog`), eight
-  Kani harnesses (`frost-adapters-kani`, `frost-buf-kani`, `frost-domain-kani`,
-  `frost-integer-kani`, `frost-interval-kani`, `frost-mphf-kani`,
-  `frost-stored-kani`, `frost-trie-kani`), one Loom model package
-  (`frost-loom`), four fuzz workspaces (`frost-fuzz`, `frost-interval-fuzz`,
-  `frost-mphf-fuzz`, `frost-trie-fuzz`), and four facade consumers
-  (`frost-domain-downstream`, `frost-exotic-downstream`,
-  `frost-int-downstream`, `frost-profile-downstream`). The Verus specifications
-  are outside this Cargo harness count. Eighteen benchmark targets register
-  4,885 names across seven inventories (`frost-stored` 2/137,
-  `frost-collections` 2/152, `frost-integer` 8/3,109, `frost-interval` 3/1,233,
-  `frost-concurrent` 1/16, `frost-trie` 1/66, `frost-mphf` 1/172). The
-  historical Phase E4 baseline was 14 targets / 4,338 names across five
-  inventories; Phase E3 had 9 targets / 3,030 names across five inventories;
-  Phase E2 had 7 targets / 922 names across four inventories. Every benchmark
-  inventory entry is `unreviewed`.
+  The Phase E6 harness roster spans 21 isolated Cargo harnesses (18 registered
+  through E5 plus 3 added in E6): the catalog tool (`frost-catalog`), the
+  isolated SOTA comparison runner (`frost-sota-comparisons`), nine Kani
+  harnesses (`frost-adapters-kani`, `frost-buf-kani`, `frost-domain-kani`,
+  `frost-filter-kani`, `frost-integer-kani`, `frost-interval-kani`,
+  `frost-mphf-kani`, `frost-stored-kani`, `frost-trie-kani`), one Loom model
+  package (`frost-loom`), five fuzz workspaces (`frost-fuzz`,
+  `frost-interval-fuzz`, `frost-trie-fuzz`, `frost-mphf-fuzz`,
+  `frost-filter-fuzz`), and four facade consumers (`frost-domain-downstream`,
+  `frost-exotic-downstream`, `frost-int-downstream`,
+  `frost-profile-downstream`). The Verus specifications are outside this Cargo
+  harness count. Nineteen benchmark targets register 5,025 names across eight
+  inventories (`frost-stored` 2/137, `frost-collections` 2/152, `frost-integer`
+  8/3,109, `frost-interval` 3/1,233, `frost-concurrent` 1/16, `frost-trie`
+  1/66, `frost-mphf` 1/172, `frost-filter` 1/140). The historical Phase E5
+  baseline was 18 targets / 4,885 names across seven inventories; Phase E4 had
+  14 targets / 4,338 names across five inventories; Phase E3 had 9 targets /
+  3,030 names across five inventories; Phase E2 had 7 targets / 922 names
+  across four inventories. Every benchmark inventory entry is `unreviewed`.
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.
@@ -603,7 +608,7 @@ specification and seed, so a name replays its input.
 | Loom | `make loom` | The production retry loop under the stated writer bound and store assumption |
 | Kani | `make kani` | Bounded symbolic results with stated unwind limits, only when the verifier ran |
 | Verus, pinned by `VERUS_VERSION` | `make verus` | A law holds for its reference definition over vstd types; says nothing about Frost code |
-| Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`) | `make fuzz-check` replays all four seed/unit corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the selected `FUZZ_DIR`/`FUZZ_TARGET` on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
+| Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`, `crates/frost-filter/fuzz`) | `make fuzz-check` replays all five seed/unit corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the selected `FUZZ_DIR`/`FUZZ_TARGET` on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
 | Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
 | Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
 | Isolated wall-clock and instruction comparisons ([runner](verification/sota-comparisons/README.md)) | `make bench-sota`, `make perf-ab`, and `make bench-callgrind` | Paired exactness-checked samples or Callgrind data on the recorded host and input |

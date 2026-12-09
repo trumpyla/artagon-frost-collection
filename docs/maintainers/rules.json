@@ -2,8 +2,8 @@
   "schema": "frost-maintainer-rule-links/v1",
   "scope": "repository",
   "path_base": "repository-root",
-  "reviewed_base": "5abfb72fc88b495da882c411c4b771e9c88ee7dd",
-  "updated": "2026-12-08",
+  "reviewed_base": "3a95e17ff37560a5150ee339636f6ebdad91a8d0",
+  "updated": "2026-12-09",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {
     "path": "AGENTS.md",
