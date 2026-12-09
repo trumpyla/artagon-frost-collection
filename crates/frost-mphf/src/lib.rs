@@ -22,6 +22,10 @@
 //!   implementing the `frost_core::bimap` reference-value side protocol.
 //! - [`Mphf`]: Frozen-only Option A profile marker (`SetProfile`, GAT
 //!   `MapProfile`, `BimapSideProfile`; `Mutable*Profile` fails `E0277`).
+//! - [`FrozenStaticFunc<K, V>`]: Keyless static function (`T62`,
+//!   `[STATIC-FUNC-DOMAIN]`) reusing [`MphfIndex`] with zero stored keys and
+//!   exposing only `dyn`-compatible [`frost_core::read::StaticFunction`],
+//!   [`frost_core::read::Len`], and [`frost_core::SnapshotValue`].
 //!
 //! This package is internal. Depend on `frost-collections` (imported as
 //! `frost`) rather than on `frost-mphf` directly.
@@ -38,6 +42,7 @@ mod map;
 mod policy;
 mod profile;
 mod set;
+mod static_func;
 mod table;
 
 pub use bimap::{MphfBimapSide, MphfPlan};
@@ -46,3 +51,4 @@ pub use map::FrozenMphfMap;
 pub use policy::{DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, MphfError, MphfPolicy};
 pub use profile::Mphf;
 pub use set::FrozenMphfSet;
+pub use static_func::FrozenStaticFunc;
