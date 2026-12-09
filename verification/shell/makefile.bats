@@ -1601,6 +1601,10 @@ STUB
   [ "$status" -eq 2 ]
   [[ "$output" == *'Unknown KANI_CRATE'* ]]
   [ ! -e "$FROST_TEST_LOG" ]
+  KANI_CRATE="\$(error selector is data)" run_make kani
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'Unknown KANI_CRATE'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
 }
 
 @test "kani with an omitted or empty selector runs all crates in order" {

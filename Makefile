@@ -88,6 +88,12 @@ FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 
+# Preserve the Kani selector literally before any $(shell ...) evaluates
+# exported command-line or environment variables (GNU Make 4.4+ exports them
+# into $(shell ...)).
+override KANI_CRATE := $(value KANI_CRATE)
+export KANI_CRATE
+
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
 else ifeq ($(FROST_KACHE),off)
@@ -982,10 +988,6 @@ bounded:
 
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
-
-# Preserve the selector literally when Make exports it to Bash.
-override KANI_CRATE := $(value KANI_CRATE)
-export KANI_CRATE
 
 kani:
 	set -e; \
