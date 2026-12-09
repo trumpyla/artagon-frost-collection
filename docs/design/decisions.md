@@ -4,7 +4,7 @@ kind: adr
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Design decisions
@@ -269,3 +269,28 @@ limits.
   cold-cache calibration for `IntRankedPolicy::auto()` and `Prefiltered`.
   The crossover constants stay provisional. Use paired runs and an eviction
   footprint of at least twice the last-level cache on each host.
+
+## CI proof and nightly verification policy, 2026-12-09
+
+- **Fast-by-default Kani dispatch ([`proofs.yml`](../../.github/workflows/proofs.yml)).**
+  Default `workflow_dispatch` runs only the fast verified Kani crates
+  (`frost-domain` and `frost-buf`, the sole crate permitted `unsafe` code;
+  `timeout-minutes: 15`, ~4 minutes total). The remaining seven slow SAT-heavy
+  Kani packages (`frost-stored`, `frost-adapters`, `frost-integer`,
+  `frost-interval`, `frost-trie`, `frost-mphf`, `frost-filter`) are disabled
+  from default runs and remain available strictly as opt-in manual dispatch via
+  `include-slow-crates: true` (default `false`, `timeout-minutes: 45`).
+  - Live Kani `0.68.0` / CBMC `6.11.0` CI evidence on `feat/phase-e6-filters-static-functions`:
+    - Run `48399396611` (`71dae80`): `frost-domain` `7/7` PASS (`40s`),
+      `frost-buf` `3/3` PASS (`3m10s`), `frost-stored` `10/10` PASS (`43m16s`).
+    - Run `48413117080` (`a965170`, after splitting `frost-stored` union/xor):
+      `frost-domain` `7/7` PASS (`43s`), `frost-buf` `3/3` PASS (`3m42s`),
+      `frost-stored` `11/11` PASS (`38m31s`); remaining slow crates cancelled
+      and moved to opt-in `include-slow-crates: true`.
+- **Manual-only Tier 2 nightly verification ([`verification.yml`](../../.github/workflows/verification.yml)).**
+  Removed the automatic daily `schedule` (`cron`) trigger so excessive nightly
+  jobs (`nightly-ownership` 150m Miri, `nightly-mutation` 90m, and
+  `nightly-deep-verification` 60m) never run automatically on schedule. They
+  remain available via explicit manual `workflow_dispatch` (`tier: nightly` or
+  `tier: release`). Tier 1 PR checks (`pr-nextest-and-fuzz-check`,
+  `pr-coverage-ratchet`) remain active on `pull_request`.

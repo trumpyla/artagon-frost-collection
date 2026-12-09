@@ -4,8 +4,6 @@ name: Tiered verification and coverage
 # unattained high-coverage targets.
 on:
   pull_request:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       tier:
@@ -88,11 +86,12 @@ jobs:
             target/coverage/scope-metadata.json
           if-no-files-found: warn
 
-  # Tier 2 (Nightly / Scheduled Gate): Branch coverage, bounded libFuzzer smoke,
+  # Tier 2 (Opt-in Manual Nightly Gate; automatic schedule removed by
+  # 2026-12-09 maintainer decision): Branch coverage, bounded libFuzzer smoke,
   # and deep property-test cases.
   # Branch coverage uses the same cargo-llvm-cov 0.9.3 pin as the PR gate.
   nightly-deep-verification:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release'))
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -127,12 +126,13 @@ jobs:
           path: target/coverage/branch-summary.json
           if-no-files-found: warn
 
-  # Tier 2 (Nightly / Scheduled Gate): Focused 5-file mutation suite over
+  # Tier 2 (Opt-in Manual Nightly Gate; automatic schedule removed by
+  # 2026-12-09 maintainer decision): Focused 5-file mutation suite over
   # priority algorithmic modules and frost-m8d targets. This nightly subset
   # does not replace full `make mutants` coverage over the complete
   # `.config/mutants.toml` scope.
   nightly-mutation:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release'))
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -161,12 +161,13 @@ jobs:
           path: target/mutants/
           if-no-files-found: warn
 
-  # Tier 2 (Nightly / Scheduled Gate): Miri under both aliasing models, with the
+  # Tier 2 (Opt-in Manual Nightly Gate; automatic schedule removed by
+  # 2026-12-09 maintainer decision): Miri under both aliasing models, with the
   # full 88-case planner matrix in fresh 32-bit interpreters. It does not run on
   # push or pull request (maintainer decision of 2026-11-14). The release gate
   # below runs the same target, so the release tier does not run this job.
   nightly-ownership:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly')
+    if: github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly'
     runs-on: ubuntu-latest
     # A hosted runner has taken between 36 and 79 minutes.
     timeout-minutes: 150

@@ -463,13 +463,31 @@ On `main` at `914307d7`, CI run `48334982395`, job `148413445081`, used Kani
 and the stored sorted-constructor harness passed. CBMC spent **41m15s** on
 `ordered_set_algebra` before the 45-minute job timed out.
 
-The four stored algebra harnesses and five adapter padding harnesses above
+The five stored algebra harnesses and five adapter padding harnesses above
 split those formulas. The native tests still exercise all 256 ordered subset
-pairs and all 49 bitset length pairs. The manually dispatched
-[`proofs.yml` workflow](../.github/workflows/proofs.yml) gives each of the
-nine packages a separate runner and a 45-minute limit. A failing package
-leaves the other jobs running. `frost-k4n` remains open until CI verifies the
-split harnesses with unwind assertions enabled.
+pairs and all 49 bitset length pairs.
+
+Live Kani `0.68.0` / CBMC `6.11.0` CI runs on `2026-12-09` recorded:
+
+- Run `48399396611` (`71dae80`): `frost-domain` `7/7` PASS (`40s`), `frost-buf`
+  `3/3` PASS (`3m10s`), and `frost-stored` `10/10` PASS (`43m16s`).
+- Run `48413117080` (`a965170`, after splitting `ordered_set_algebra_union` and
+  `ordered_set_algebra_symmetric_difference`): `frost-domain` `7/7` PASS
+  (`43s`), `frost-buf` `3/3` PASS (`3m42s`), and `frost-stored` `11/11` PASS
+  (`38m31s`).
+
+By maintainer decision of `2026-12-09` ([design decisions](design/decisions.md#ci-proof-and-nightly-verification-policy-2026-12-09)),
+the manually dispatched [`proofs.yml` workflow](../.github/workflows/proofs.yml)
+defaults to only the fast verified crates (`frost-domain` and `frost-buf`,
+`timeout-minutes: 15`, ~4 minutes total), while the seven slow SAT-heavy crates
+(`frost-stored`, `frost-adapters`, `frost-integer`, `frost-interval`,
+`frost-trie`, `frost-mphf`, `frost-filter`) run only when explicitly opted in
+via `include-slow-crates: true` (`default: false`, `timeout-minutes: 45`). The
+same decision removed the automatic daily `schedule` (`cron`) trigger from
+[`.github/workflows/verification.yml`](../.github/workflows/verification.yml),
+keeping `nightly-ownership`, `nightly-mutation`, and `nightly-deep-verification`
+strictly manual `workflow_dispatch` (`tier: nightly` / `tier: release`) while
+preserving the Tier 1 PR checks on `pull_request`.
 
 Every harness outside `frost-integer` states an unwind limit; nine of the
 seventeen `frost-integer` harnesses use the package default. Each package
