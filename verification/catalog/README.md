@@ -180,8 +180,8 @@ the normal Cargo test gate.
 ## Benchmark inventory `frost-bench-inventory/1`
 
 Each package with benchmark targets (`frost-stored`, `frost-collections`,
-`frost-integer`, `frost-interval`, `frost-concurrent`, `frost-trie`, and
-`frost-mphf`) keeps its own
+`frost-integer`, `frost-interval`, `frost-concurrent`, `frost-trie`,
+`frost-mphf`, and `frost-filter`) keeps its own
 `<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
 target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and
@@ -192,7 +192,10 @@ native control, or `unreviewed: <reason>` when equivalence is unresolved.
 Name-derived entries are structural, not semantic reviews. No measurement or
 performance claim follows from listing.
 
-The checker rejects malformed JSON or field types, invalid vocabularies,
+The checker rejects malformed JSON or field types, missing or non-array
+top-level `contracts`/`targets`/`cases`/`isolated` fields, duplicate IDs
+within or across the shared contract/case namespace, invalid vocabularies,
 missing paths or target/contract links, stale or missing discovered selectors,
-and missing or invalid benchmark records. It does not prove test quality,
-obligation coverage, performance, or unexpanded macro behavior.
+comment/string decoys for `fn:` and `literal:` selectors, and missing or
+invalid benchmark records. It does not prove test quality, obligation coverage,
+performance, or unexpanded macro behavior.
