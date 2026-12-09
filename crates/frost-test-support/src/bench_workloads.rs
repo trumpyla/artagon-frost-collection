@@ -1345,12 +1345,40 @@ pub struct BenchFilter {
 
 impl BenchFilter {
     /// Read `FROST_BENCH_FILTER` from the process environment.
+    ///
+    /// Inventory mode (`FROST_BENCH_LIST=1`) takes priority over filtering so
+    /// catalog discovery always enumerates every registered case.
     pub fn from_env() -> Self {
+        if listing() {
+            return Self { needle: None };
+        }
         let needle = std::env::var("FROST_BENCH_FILTER")
             .ok()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty());
         Self { needle }
+    }
+
+    /// Construct a filter directly from an optional literal substring.
+    pub fn from_needle(needle: Option<&str>) -> Self {
+        Self {
+            needle: needle
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string),
+        }
+    }
+
+    /// Return `true` when a non-empty filter pattern is active.
+    #[inline]
+    pub fn is_active(&self) -> bool {
+        self.needle.is_some()
+    }
+
+    /// Borrow the active literal substring pattern, if any.
+    #[inline]
+    pub fn needle(&self) -> Option<&str> {
+        self.needle.as_deref()
     }
 
     /// Return `true` when `case_name` matches the active filter (or when no filter is set).
@@ -1359,6 +1387,12 @@ impl BenchFilter {
         self.needle
             .as_deref()
             .is_none_or(|sub| case_name.contains(sub))
+    }
+
+    /// Return `true` when the active filter equals `case_name` exactly.
+    #[inline]
+    pub fn matches_exact(&self, case_name: &str) -> bool {
+        self.needle.as_deref().is_some_and(|sub| case_name == sub)
     }
 
     /// Return `true` when the caller explicitly requested cold-cache cases via `FROST_BENCH_FILTER`.
