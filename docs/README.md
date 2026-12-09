@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Frost documentation
@@ -29,7 +29,7 @@ later changes.
 | [Design philosophy](design/philosophy.md) | Durable principles and review criteria | Current |
 | [Architecture](design/architecture.md) | Families, capabilities, profiles, and backend boundaries | Current |
 | [Frozen API guide](../crates/frost-core/docs/frozen-api.md) | Frozen value kinds, plans, recovery, access models, costs, snapshot admission | Current; proposals marked |
-| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0020`): why the architecture was selected, and later integration decisions | Current |
+| [Design decisions](design/decisions.md) | Anchor-preserving ADR index (`docs/design/adr/` holds canonical ADR bodies, `ADR-0001`–`ADR-0034`): why the architecture was selected, and later integration decisions | Current |
 | [Set operations](../crates/frost-stored/docs/set-operations.md) | Algebra, representatives, complexity, and bitmap universes | Current |
 | [Snapshot publication](../crates/frost-concurrent/docs/snapshots.md) | Ownership, identity, retries, and linearization | Current |
 | [Typed integer profile](../crates/frost-integer/docs/integer-sets.md) | Canonical key codecs, private storage, ranked storage foundation, policies, and encoded algebra | Current |
@@ -50,6 +50,8 @@ in [openspec/config.yaml](../openspec/config.yaml) and
 | [Architecture design](../openspec/changes/unify-profiles-domains-intervals/design.md) | Overview and `5` modular chapters (`design/`): `Layout F1a` topology, seal inventory, profile algebra, exotic engines, and `G0`–`G9` gate table | Active |
 | [Phased task checklist](../openspec/changes/unify-profiles-domains-intervals/tasks.md) | `E0`–`E6` tasks (`T01`–`T65`, `E0-DOCS`–`E6-DOCS`) mirrored 1:1 with Beads slots | Active |
 | [Promoted evidence and receipts](../openspec/changes/unify-profiles-domains-intervals/evidence/README.md) | Promoted research syntheses, prototype probe/benchmark summaries, and `frost-receipt/v1` machine receipts | Active |
+| [Verify public API and measurements](../openspec/changes/verify-public-api-and-measurements/README.md) | Wave W1 API obligation curation (`frost-wou.6`), adaptive placement (`frost-adp` / `ADR-0021`), parameterized contract harness (`frost-wou.12`), coverage/mutation baselines (`frost-wou.7`–`.9`), and external backend qualification (`frost-wou.13` / `ADR-0033`–`0034`) | Active |
+| [Evaluate build and bench tooling](../openspec/changes/evaluate-build-and-bench-tooling/README.md) | Wave W1 normal collection benchmarks and live report (`frost-wou.11`), isolated Criterion pilot (`frost-d1s`), and Linux `kache` / `samply` evidence (`frost-q5l`) under `ADR-0018` | Active |
 
 ## Proposals
 

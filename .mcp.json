@@ -9,6 +9,10 @@
       "env": {
         "HASHLINE_NO_UPDATE_CHECK": "1"
       }
+    },
+    "cratesio-mcp": {
+      "type": "http",
+      "url": "https://cratesio-mcp.fly.dev/"
     }
   }
 }
