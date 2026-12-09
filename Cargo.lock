@@ -383,6 +383,7 @@ name = "frost-filter"
 version = "0.4.0"
 dependencies = [
  "frost-core",
+ "frost-test-support",
 ]
 
 [[package]]

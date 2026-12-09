@@ -17,6 +17,16 @@
       "path": "tests/xor.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/bloom.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/prefiltered.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -782,6 +792,384 @@
       "scenario": "scaffold: xor8 calibration n4k q100k",
       "seed": "unreviewed",
       "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-131",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::block_layout_is_cache_line_sized_and_aligned",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::block layout is cache line sized and aligned",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-132",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::modeled_bound_averages_block_occupancy_and_accounts_for_collisions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::modeled bound averages block occupancy and accounts for collisions",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-133",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::probe_sequence_is_distinct_and_stays_in_its_block",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::probe sequence is distinct and stays in its block",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-134",
+      "file": "src/prefiltered.rs",
+      "selector": "test:prefiltered::tests::pairing_errors_preserve_the_filter_build_cause",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: prefiltered::tests::pairing errors preserve the filter build cause",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-001",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_batches_check_lengths_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom batches check lengths before writing",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-002",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_borrowed_strings_and_bytes_match_owned_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom borrowed strings and bytes match owned queries",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-003",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_collisions_preserve_distinct_logical_count",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom collisions preserve distinct logical count",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-004",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_config_rejects_invalid_budgets_and_targets",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom config rejects invalid budgets and targets",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-005",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_empty_singleton_and_duplicate_only",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom empty singleton and duplicate only",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-006",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_target_uses_first_satisfying_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom target uses first satisfying layout",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-007",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_ten_bits_calibration",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom ten bits calibration",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-008",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_twelve_bits_calibration",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom twelve bits calibration",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-009",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_unattainable_target_returns_original_nonclone_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom unattainable target returns original nonclone keys",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-001",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:batch_length_errors_precede_all_probes_and_writes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length errors precede all probes and writes",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-002",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:builders_check_returned_filters_and_preserve_the_exact_input_on_failure",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: builders check returned filters and preserve the exact input on failure",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-003",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:owned_and_borrowed_reads_short_circuit_and_confirm_positives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: owned and borrowed reads short circuit and confirm positives",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-004",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:parts_checks_recover_move_only_inputs_and_accept_false_positive_coverage",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: parts checks recover move only inputs and accept false positive coverage",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-005",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:sealed_standard_sets_and_maps_support_borrowed_lookups",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: sealed standard sets and maps support borrowed lookups",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
       "cfg": "none",
       "cost": "unreviewed"
     }

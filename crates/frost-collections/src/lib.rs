@@ -366,8 +366,8 @@ pub mod prefix {
 #[cfg(feature = "mphf")]
 pub mod mphf {
     pub use frost_mphf::{
-        DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, FrozenMphfMap, FrozenMphfSet, Mphf,
-        MphfBimapSide, MphfError, MphfIndex, MphfPolicy,
+        DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, FrozenMphfMap, FrozenMphfSet,
+        FrozenStaticFunc, Mphf, MphfBimapSide, MphfError, MphfIndex, MphfPolicy,
     };
 }
 
@@ -389,10 +389,14 @@ pub mod lpm {
     };
 }
 
-/// Frozen approximate membership filters and construction policies.
+/// Frozen approximate membership filters, construction policies, and verified
+/// prefiltering wrappers.
 #[cfg(feature = "filter")]
 pub mod filter {
-    pub use frost_filter::{FilterError, FilterPolicy};
+    pub use frost_filter::{
+        BlockedBloomConfig, FilterError, FilterPolicy, FrozenBinaryFuse8, FrozenBinaryFuse16,
+        FrozenBlockedBloom, FrozenXor8, FrozenXor16, PrefilterError, Prefiltered,
+    };
 }
 
 /// Value domains, order-preserving word codecs, canonical cuts, intervals,
@@ -680,6 +684,11 @@ pub mod prelude {
     #[cfg(feature = "arc-swap-1")]
     pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore};
 
+    #[cfg(feature = "filter")]
+    pub use crate::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16, PrefilterError, Prefiltered,
+    };
     #[cfg(feature = "int-set")]
     pub use crate::integer::{
         Encoded, FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap,
@@ -690,7 +699,7 @@ pub mod prelude {
         BatchLpm, BitNet, BitPrefix, FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net,
     };
     #[cfg(feature = "mphf")]
-    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, Mphf};
+    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, FrozenStaticFunc, Mphf};
     #[cfg(feature = "prefix")]
     pub use crate::prefix::{FrozenPrefixMap, FrozenPrefixSet, Prefix, PrefixKey};
     #[cfg(feature = "succinct")]

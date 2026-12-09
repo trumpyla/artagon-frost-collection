@@ -12,12 +12,14 @@
 //! - **Wave `E6.2` (`T63`):** Adds the frozen approximate filters of design
 //!   Bucket 3: [`FrozenBinaryFuse8<K>`], [`FrozenBinaryFuse16<K>`],
 //!   [`FrozenXor8<K>`], [`FrozenXor16<K>`] and the cache-line blocked
-//!   `FrozenBlockedBloom<K>`. They are built once from a key set under a
-//!   deterministic, bounded-retry [`FilterPolicy`], and they have zero false
-//!   negatives. Each exposes `retained_bytes()` and `bits_per_key()`.
-//! - **Wave `E6.3` (`T64`):** Adds `Prefiltered<F, C>`, which pairs a filter
-//!   `F` with a frozen exact container `C`. It answers exact queries with the
-//!   same results as `C`, and it never exposes `&mut C` or a write trait.
+//!   [`FrozenBlockedBloom<K>`] (configured by [`BlockedBloomConfig`]). They are
+//!   built once from a key set under a deterministic, bounded-retry
+//!   [`FilterPolicy`], and they have zero false negatives. Each exposes
+//!   `retained_bytes()` and `bits_per_key()`.
+//! - **Wave `E6.3` (`T64`):** Adds [`Prefiltered<F, C>`] (with
+//!   [`PrefilterError`]), which pairs a filter `F` with a frozen exact
+//!   container `C`. It answers exact queries with the same results as `C`, and
+//!   it never exposes `&mut C` or a write trait.
 //!
 //! # Semantic firewall (`[FILTER-NON-SET]`)
 //!
@@ -74,10 +76,14 @@
 extern crate alloc;
 
 mod binary_fuse;
+mod bloom;
 mod hash;
 mod policy;
+mod prefiltered;
 mod xor;
 
 pub use binary_fuse::{FrozenBinaryFuse8, FrozenBinaryFuse16};
+pub use bloom::{BlockedBloomConfig, FrozenBlockedBloom};
 pub use policy::{FilterError, FilterPolicy};
+pub use prefiltered::{PrefilterError, Prefiltered};
 pub use xor::{FrozenXor8, FrozenXor16};
