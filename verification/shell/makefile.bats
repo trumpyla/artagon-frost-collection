@@ -16,6 +16,7 @@ setup() {
   unset RUSTFLAGS
   unset CARGO_TERM_COLOR
   unset FROST_MIRI_SURVEY_CASE
+  unset KANI_CRATE
   unset RUSTC_WRAPPER
   unset KACHE_DISABLED
   unset FROST_KACHE
@@ -31,7 +32,7 @@ setup() {
   export FROST_TEST_HARNESS_METADATA=
   export FROST_TEST_PACKAGE_FILES=$'Cargo.toml\nCargo.toml.orig\nCargo.lock\nsrc/lib.rs'
   export FROST_TEST_PACKAGE_FILES_INTERVAL=
-  export FROST_TEST_LLVM_COV_VERSION='0.9.1'
+  export FROST_TEST_LLVM_COV_VERSION='0.9.3'
   export FROST_TEST_METADATA='{"target_directory":"build area","packages":[{
     "name":"frost-collections","version":"0.4.0",
     "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
@@ -53,6 +54,10 @@ set -euo pipefail
   fi
   if [[ $1 == tree && -n ${CARGO_TERM_COLOR:-} ]]; then
     printf ' COLOR=%s' "$CARGO_TERM_COLOR"
+  fi
+  if [[ $1 == kani && $2 == --lib ]]; then
+    kani_dir=${PWD%/verification/kani}
+    printf ' CRATE=%s' "${kani_dir##*/}"
   fi
   if [[ -n ${FROST_TEST_LOG_KACHE:-} ]]; then
     if [[ ${RUSTC_WRAPPER+set} == set ]]; then
@@ -140,6 +145,12 @@ if [[ $1 == tree ]]; then
       profile="interval-${profile}"
     elif [[ $target_pkg == frost-adapters ]]; then
       profile="adapters-${profile}"
+    elif [[ $target_pkg == frost-trie ]]; then
+      profile="trie-${profile}"
+    elif [[ $target_pkg == frost-mphf ]]; then
+      profile="mphf-${profile}"
+    elif [[ $target_pkg == frost-filter ]]; then
+      profile="filter-${profile}"
     fi
     dup_suffix=' (*)'
     if [[ -n ${FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED:-} ]] \
@@ -183,11 +194,17 @@ if [[ $1 == tree ]]; then
         printf '3fearless_simd v1.2.0 [libm]\n'
         printf '4libm v0.2.16 [arch,default]\n'
         ;;
+      succinct)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,succinct]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [succinct]\n'
+        ;;
       interval)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,interval]\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
         printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
-        printf '1frost-interval v0.4.0 (/work/interval) []\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [interval]\n'
         ;;
       int-set,interval)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,int-set,interval]\n'
@@ -197,7 +214,52 @@ if [[ $1 == tree ]]; then
         printf '2roaring v0.12.0 []\n'
         printf '3fearless_simd v1.2.0 [libm]\n'
         printf '4libm v0.2.16 [arch,default]\n'
-        printf '1frost-interval v0.4.0 (/work/interval) [int-set]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [int-set,interval]\n'
+        ;;
+      lpm)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,lpm]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [lpm]\n'
+        ;;
+      lpm,int-set)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,int-set,lpm]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [int-set]\n'
+        printf '2roaring v0.12.0 []\n'
+        printf '3fearless_simd v1.2.0 [libm]\n'
+        printf '4libm v0.2.16 [arch,default]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [int-set,lpm]\n'
+        ;;
+      lpm,ipnet-2)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,ipnet-2,lpm]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [ipnet-2,lpm]\n'
+        printf '2ipnet v2.12.3 []\n'
+        ;;
+      lpm,cidr-0_3)
+        printf '0frost-collections v0.4.0 (/work/facade) [cidr-0_3,domain,lpm]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [cidr-0_3,lpm]\n'
+        printf '2cidr v0.3.2 [no_unsafe]\n'
+        ;;
+      prefix)
+        printf '0frost-collections v0.4.0 (/work/facade) [prefix]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        printf '1frost-trie v0.4.0 (/work/trie) []\n'
+        ;;
+      mphf)
+        printf '0frost-collections v0.4.0 (/work/facade) [mphf]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        printf '1frost-mphf v0.4.0 (/work/mphf) []\n'
+        ;;
+      filter)
+        printf '0frost-collections v0.4.0 (/work/facade) [filter]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        printf '1frost-filter v0.4.0 (/work/filter) []\n'
         ;;
       jiff-0_2)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,jiff-0_2]\n'
@@ -264,7 +326,12 @@ if [[ $1 == tree ]]; then
         printf '1frost-integer v0.4.0 (/work/int) [int-set,std]\n'
         printf '2roaring v0.12.0 [std]%s\n' "$dup_suffix"
         printf '1frost-concurrent v0.4.0 (/work/conc) [arc-swap-1]\n'
-        printf '1frost-interval v0.4.0 (/work/interval) [jiff-0_2,std,time-0_3]\n'
+        printf '1frost-interval v0.4.0 (/work/interval) [cidr-0_3,int-set,interval,ipnet-2,jiff-0_2,lpm,std,time-0_3]\n'
+        printf '2cidr v0.3.2 [no_unsafe]\n'
+        printf '2ipnet v2.12.3 []\n'
+        printf '1frost-trie v0.4.0 (/work/trie) [std]\n'
+        printf '1frost-mphf v0.4.0 (/work/mphf) [std]\n'
+        printf '1frost-filter v0.4.0 (/work/filter) [std]\n'
         ;;
       concurrent-bare)
         printf '0frost-concurrent v0.4.0 (/work/conc) []\n'
@@ -302,6 +369,11 @@ if [[ $1 == tree ]]; then
         printf '2fearless_simd v1.2.0 [libm]\n'
         printf '3libm v0.2.16 [arch,default]\n'
         ;;
+      integer-succinct)
+        printf '0frost-integer v0.4.0 (/work/int) [succinct]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        ;;
       interval-bare)
         printf '0frost-interval v0.4.0 (/work/interval) []\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
@@ -310,6 +382,18 @@ if [[ $1 == tree ]]; then
       adapters-bare)
         printf '0frost-adapters v0.4.0 (/work/adapters) []\n'
         printf '1frost-core v0.4.0 (/work/core) []\n'
+        ;;
+      trie-bare)
+        printf '0frost-trie v0.4.0 (/work/trie) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        ;;
+      mphf-bare)
+        printf '0frost-mphf v0.4.0 (/work/mphf) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
+        ;;
+      filter-bare)
+        printf '0frost-filter v0.4.0 (/work/filter) []\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc]\n'
         ;;
     esac
     if [[ -n ${FROST_TEST_TREE_INJECT:-} ]]; then
@@ -321,7 +405,7 @@ if [[ $1 == tree ]]; then
 fi
 if [[ $1 == llvm-cov ]]; then
   if [[ ${2:-} == --version ]]; then
-    printf 'cargo-llvm-cov %s\n' "${FROST_TEST_LLVM_COV_VERSION:-0.9.1}"
+    printf 'cargo-llvm-cov %s\n' "${FROST_TEST_LLVM_COV_VERSION:-0.9.3}"
   else
     prev=
     for argument in "$@"; do
@@ -370,6 +454,69 @@ STUB
   run_make -n features examples package
   [ "$status" -eq 0 ]
   [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "SOTA targets appear in help and dry runs do not build" {
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make bench-sota AB_ROUNDS=3'* ]]
+  [[ "$output" == *'make perf-ab AB_ROUNDS=3'* ]]
+  [[ "$output" == *'make bench-callgrind CALLGRIND_BENCH='* ]]
+  run_make -n bench-sota FROST_BENCH_LIST=1
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'run --offline --release --locked --manifest-path "verification/sota-comparisons/Cargo.toml"'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "SOTA timing targets reject fewer than three rounds before invoking Cargo" {
+  for target in bench-sota perf-ab; do
+    for rounds in 2 0002; do
+      run_make "$target" "AB_ROUNDS=$rounds"
+      [ "$status" -ne 0 ]
+      [[ "$output" == *'AB_ROUNDS must be an integer >= 3'* ]]
+      [ ! -e "$FROST_TEST_LOG" ]
+    done
+  done
+}
+
+@test "bench-sota forwards the listing and filter settings to its executable" {
+  cat >"$frost_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $1 == run && $FROST_BENCH_LIST == 1 && $FROST_BENCH_FILTER == lpm_map.cold && $AB_ROUNDS == 3 ]]
+printf 'case\tlpm_map.cold\tdestructive-with-setup\n'
+STUB
+  run_make bench-sota AB_ROUNDS=3 FROST_BENCH_LIST=1 FROST_BENCH_FILTER=lpm_map.cold
+  [ "$status" -eq 0 ]
+  [ "$output" = $'case\tlpm_map.cold\tdestructive-with-setup' ]
+}
+
+@test "bench-callgrind fails explicitly for a missing Valgrind executable" {
+  run_make bench-callgrind VALGRIND=/nonexistent/valgrind
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'bench-callgrind requires Valgrind (VALGRIND=/nonexistent/valgrind not found)'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "bench-callgrind runs the selected Cargo artifact with cache simulation" {
+  cat >"$frost_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $* == 'bench --offline --locked --workspace --all-features --no-run --bench ordered_sets --message-format=json' ]]
+printf '%s\n' \
+  '{"reason":"compiler-artifact","target":{"name":"ordered_sets","kind":["lib"]},"executable":"wrong"}' \
+  '{"reason":"compiler-artifact","target":{"name":"ordered_sets","kind":["bench"]},"executable":"build area/ordered_sets"}'
+STUB
+  valgrind="$BATS_TEST_TMPDIR/valgrind stub"
+  cat >"$valgrind" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '<%s>\n' "$@"
+STUB
+  chmod +x "$valgrind"
+  run_make bench-callgrind "VALGRIND=$valgrind" BENCH=ordered_sets
+  [ "$status" -eq 0 ]
+  [ "$output" = $'<--tool=callgrind>\n<--cache-sim=yes>\n<--callgrind-out-file=target/callgrind/callgrind.out.%p>\n<build area/ordered_sets>' ]
 }
 
 @test "the default is a build and phony targets ignore same-named files" {
@@ -641,13 +788,21 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 24 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <metadata> <--format-version> <1> <--no-deps> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked>'$'\n'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <int-set,interval>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,int-set>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,ipnet-2>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,cidr-0_3>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <prefix>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <mphf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <filter>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'<--features> <chrono-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
@@ -664,12 +819,59 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-integer>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-adapters>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-trie>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-mphf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<-p> <frost-filter>'* ]]
+}
+
+@test "feature isolation enforces exotic profile boundaries and cidr no_unsafe" {
+  FROST_TEST_TREE_INJECT_PROFILE=succinct \
+    FROST_TEST_TREE_INJECT='2roaring v0.12.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves roaring under unauthorized parent frost-integer'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=lpm,int-set \
+    FROST_TEST_TREE_INJECT='1frost-interval v0.4.0 (/work/interval) [int-set,interval,lpm]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves frost-interval with forbidden feature interval'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=prefix \
+    FROST_TEST_TREE_INJECT='1frost-domain v0.4.0 (/work/domain) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-domain'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=mphf \
+    FROST_TEST_TREE_INJECT='1frost-buf v0.4.0 (/work/buf) []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-buf'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=filter \
+    FROST_TEST_TREE_INJECT='1frost-domain v0.4.0 (/work/domain) [alloc]' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-domain'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=lpm,cidr-0_3 \
+    FROST_TEST_TREE_INJECT='2cidr v0.3.2 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves cidr without required feature no_unsafe'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=lpm \
+    FROST_TEST_TREE_INJECT='2ipnet v2.12.3 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves ipnet under unauthorized parent frost-interval'* ]]
 }
 
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 24 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
   tree_lines=0
   while IFS= read -r call_line; do
     if [[ $call_line == *'<tree>'* ]]; then
@@ -677,7 +879,7 @@ SEEDS
       tree_lines=$((tree_lines + 1))
     fi
   done <"$FROST_TEST_LOG"
-  [ "$tree_lines" -eq 23 ]
+  [ "$tree_lines" -eq 35 ]
   FROST_TEST_TREE_INJECT_PROFILE=all \
     FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation
@@ -1038,7 +1240,7 @@ STUB
   jq -e '.schema == "frost-coverage-scope/v1" and
     .host_target == "aarch64-apple-darwin" and
     .toolchain_version == "1.99.1" and
-    .tool_version == "cargo-llvm-cov 0.9.1" and
+    .tool_version == "cargo-llvm-cov 0.9.3" and
     .ignore_filename_regex == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/"' \
     "$frost_fixture/target/coverage/scope-metadata.json"
   [[ "$(<"$FROST_TEST_LOG")" == *'<llvm-cov> <--workspace> <--all-features> <--locked> <--json> <--summary-only> <--ignore-filename-regex>'* ]]
@@ -1051,14 +1253,23 @@ STUB
   [ ! -e "$frost_fixture/target/coverage/source-summary.json" ]
 }
 
-@test "embedded builds both Cortex-M targets across core domain alloc integer interval and temporal profiles" {
+@test "embedded builds both Cortex-M targets across core domain alloc integer interval exotic and temporal profiles" {
   run_make embedded
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 17 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 33 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,int-set> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,ipnet-2> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm,cidr-0_3> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <prefix> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <mphf> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <filter> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" != *'chrono-0_4'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL RUSTFLAGS=--cfg portable_atomic_unsafe_assume_single_core <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <build> <-p> <frost-collections> <--lib> <--locked> <--no-default-features> <--features> <jiff-0_2> <--target> <thumbv7em-none-eabihf>'* ]]
@@ -1201,33 +1412,40 @@ RUST
     and all(.[]; .ruleId == "rust-facade-no-glob-reexport" and .file == "crates/frost-collections/src/lib.rs")'
 }
 
-@test "zero-alloc runs zero_alloc_queries, interval_zero_alloc, and int_bridge in debug and release modes" {
+@test "zero-alloc runs facade, interval, and trie zero-alloc targets in debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 6 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <lpm_zero_alloc> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <lpm_zero_alloc> <--all-features> <--release> <--locked>'* ]]
 }
 
-@test "fuzz-check runs both fuzz manifests and fuzz-smoke honors FUZZ_DIR and FUZZ_TARGET" {
+@test "fuzz-check runs all five fuzz manifests and fuzz-smoke honors FUZZ_DIR and FUZZ_TARGET" {
   local kache_stub="$BATS_TEST_TMPDIR/kache stub"
   printf '#!/usr/bin/env bash\nprintf "kache 2.3.1\\n"\n' >"$kache_stub"
   chmod +x "$kache_stub"
 
   run_make fuzz-check
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 2 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 5 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-integer/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-interval/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-trie/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-mphf/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <--manifest-path> <crates/frost-filter/fuzz/Cargo.toml> <--target-dir> <target/fuzz> <--lib> <--locked>'* ]]
 
   : >"$FROST_TEST_LOG"
   run_make fuzz-smoke
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 7 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <fuzz> <--version>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-integer/fuzz> <--target-dir> <target/fuzz> <ordered_set_algebra> <target/fuzz-corpus/ordered_set_algebra> <crates/frost-integer/fuzz/corpus/ordered_set_algebra> <--> <-runs=64> <-max_total_time=10>'* ]]
 
@@ -1236,7 +1454,7 @@ RUST
     FUZZ_DIR=crates/frost-interval/fuzz FUZZ_TARGET=disjoint_interval_algebra \
     FUZZ_RUNS=16 FUZZ_MAX_TIME=5
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 4 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 7 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <+nightly-2026-11-08> <fuzz> <run> <--fuzz-dir> <crates/frost-interval/fuzz> <--target-dir> <target/fuzz> <disjoint_interval_algebra> <target/fuzz-corpus/disjoint_interval_algebra> <crates/frost-interval/fuzz/corpus/disjoint_interval_algebra> <--> <-runs=16> <-max_total_time=5>'* ]]
 }
 
@@ -1258,7 +1476,7 @@ STUB
   chmod +x "$frost_fixture/scripts/check-compile-fail.sh"
   run_make doctest-codes
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 9 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 11 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <check-compile-fail>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--workspace> <--doc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/domain-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
@@ -1268,6 +1486,8 @@ STUB
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <alloc> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--no-default-features> <--features> <arc-swap-1> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/profile-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/exotic-downstream/Cargo.toml> <--no-default-features> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<+nightly-2026-11-08> <test> <--doc> <--manifest-path> <crates/frost-collections/verification/exotic-downstream/Cargo.toml> <--all-features> <--locked>'* ]]
 }
 
 @test "FROST_KACHE auto-detects kache, degrades when absent, and honors overrides and opt-out" {
@@ -1336,7 +1556,11 @@ STUB
     "$frost_fixture/crates/frost-buf/verification/kani" \
     "$frost_fixture/crates/frost-stored/verification/kani" \
     "$frost_fixture/crates/frost-adapters/verification/kani" \
-    "$frost_fixture/crates/frost-integer/verification/kani"
+    "$frost_fixture/crates/frost-integer/verification/kani" \
+    "$frost_fixture/crates/frost-interval/verification/kani" \
+    "$frost_fixture/crates/frost-trie/verification/kani" \
+    "$frost_fixture/crates/frost-mphf/verification/kani" \
+    "$frost_fixture/crates/frost-filter/verification/kani"
 
   FROST_TEST_LOG_KACHE=1 run_make miri-survey-0-32-0 "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
@@ -1351,6 +1575,53 @@ STUB
   FROST_TEST_LOG_KACHE=1 RUSTC="$frost_rustc" run_make coverage "KACHE=$kache_stub"
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'WRAPPER=<empty> KACHE_DISABLED=1 <llvm-cov> <--workspace>'* ]]
+}
+
+@test "kani selects one literal crate and bypasses kache for its harness" {
+  local crate
+  for crate in frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; do
+    mkdir -p "$frost_fixture/crates/$crate/verification/kani"
+    : >"$FROST_TEST_LOG"
+    FROST_TEST_LOG_KACHE=1 RUSTC_WRAPPER=/custom/wrapper run_make kani "KANI_CRATE=$crate"
+    [ "$status" -eq 0 ]
+    [ "$(<"$FROST_TEST_LOG")" = "CALL WRAPPER=/custom/wrapper KACHE_DISABLED=<unset> <kani> <--version>"$'\n'"CALL CRATE=$crate WRAPPER=<empty> KACHE_DISABLED=1 <kani> <--lib>" ]
+  done
+}
+
+@test "kani rejects unknown or nonliteral selectors before invoking Cargo" {
+  local selector
+  for selector in no-such-crate frost-core FROST-DOMAIN frost-% 'frost-*' 'frost-domain frost-buf' 'frost-domain ' \
+    'frost-domain; false' "\$(error selector is data)" $'frost-domain\nfrost-buf'; do
+    run_make kani "KANI_CRATE=$selector"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *'Unknown KANI_CRATE'* ]]
+    [ ! -e "$FROST_TEST_LOG" ]
+  done
+  KANI_CRATE=" " run_make kani
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'Unknown KANI_CRATE'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+  KANI_CRATE="\$(error selector is data)" run_make kani
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'Unknown KANI_CRATE'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+}
+
+@test "kani with an omitted or empty selector runs all crates in order" {
+  local crate expected='CALL <kani> <--version>'
+  for crate in frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; do
+    mkdir -p "$frost_fixture/crates/$crate/verification/kani"
+    expected+=$'\n'"CALL CRATE=$crate <kani> <--lib>"
+  done
+
+  run_make kani
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = "$expected" ]
+
+  : >"$FROST_TEST_LOG"
+  run_make kani KANI_CRATE=
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = "$expected" ]
 }
 
 @test "tools-check reports optional kache availability when present or absent" {
@@ -1568,6 +1839,35 @@ STUB
     run_make feature-isolation
   [ "$status" -ne 0 ]
   [[ "$output" == *'resolves forbidden package frost-profile-downstream'* ]]
+
+  # Negative: E5 isolated packages (exotic-downstream, trie-fuzz, mphf-kani) fail metadata and tree guards.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[{"name":"frost-collections","version":"0.4.0",
+    "manifest_path":"'"$frost_fixture"'/crates/member dir/Cargo.toml",
+    "features":{"default":[]},
+    "targets":[{"name":"frost","kind":["lib"]}],
+    "dependencies":[{"name":"frost-exotic-downstream","kind":"dev","optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden dev dependency frost-exotic-downstream (CR-DEP-3)'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1frost-mphf-kani v0.0.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-mphf-kani'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1frost-filter-kani v0.0.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-filter-kani'* ]]
+
+  FROST_TEST_TREE_INJECT_PROFILE=all \
+    FROST_TEST_TREE_INJECT='1frost-filter-fuzz v0.0.0 []' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'resolves forbidden package frost-filter-fuzz'* ]]
 }
 
 @test "feature isolation metadata guard rejects ungated arbitrary and frost-test-support workspace deps" {

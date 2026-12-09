@@ -11,6 +11,27 @@
 //! The [examples](#examples-and-verification) show profiles, overlapping
 //! intervals, snapshots, and the versioned backends.
 //!
+//! # Profile and family selection crossover guide
+//!
+//! Choose the query semantics first. The sizes, latencies and hit rates below
+//! are observations or hypotheses from the single-host aarch64 lab. Cold-cache
+//! crossovers on a second architecture remain `[spike-required]`.
+//!
+//! | Workload | Select | Evidence or decision point |
+//! |---|---|---|
+//! | Ordered keys and range scans | `Stored` sets and maps | Sorted storage adds no index and supports borrowed ranges. Start here up to about 16k keys. Consider `AdaptiveOrdered` for mutable collections up to 32 keys. |
+//! | Unordered point lookups, 50–100% hits | `Hashed` when table slack fits | The standard hash map baseline measured 6.76–13.62 ns. Direct facade timing remains provisional. |
+//! | Dense or clustered integers | `Encoded` with dense, chunked or sorted storage | Dense batches at 0% hits measured 7.34–8.29× faster in the lab comparison. Chunked storage used 2.18 bits/key on the 1M bimodal fixture. |
+//! | Monotone IDs with a tight memory budget | `EliasFano` for predecessor, successor and rank/select. Use `FrozenRankSelectBitSet` for bit positions. | At 16k keys and above, test the cache crossover. The lab measured 6.54–10.50 bits/key, but scalar membership in cache took 33 ns versus 19 ns for sorted keys. |
+//! | Strings or bytes with shared prefixes | `Prefix` for longest-prefix reads and prefix counts, especially from 256 keys up | On 8k hierarchical URNs the trie used 47% of the memory of sorted strings. Membership at 50% hits was 3.38× as fast. Consider `fst-0_4` for automata. |
+//! | Static registries from about 4k keys | Exact `Mphf` set or map for arbitrary queries. For known members use `mphf::FrozenStaticFunc`. | At 100k keys, the lab index used 3.36 bits/key. The keyless function discards keys and can return a stored value for a nonmember. |
+//! | Overlapping IP routes | `FrozenLpmMap` for the hierarchy, or compile it to an interval map for point routing | On 10k IPv4 rules lookup took 72.37 ns with the hierarchy and 27.97 ns after compilation. |
+//! | Ranges, time windows and regions | `Intervals` for disjoint sets and maps, `FrozenIntervalTree` for overlapping entries | Discrete cuts use no side bits. The tree retains overlapping entries for stabbing and relation queries. |
+//! | Negative-heavy membership queries | Use `MayContain` for approximate answers or `Prefiltered` for exact answers. | Try `FrozenXor8` below 4k keys, binary fuse at 4k and above, and blocked Bloom for cold or streaming queries. At 100k keys the lab prefilter was 3.67× as fast as the exact set alone at 0% hits and 0.84× at 50% hits. The proposed L2 crossover below 30–40% hits is `[spike-required]`. |
+//!
+//! For adversarial input, use a secret deployment seed and confirm every
+//! positive against exact storage before making an authorization decision.
+//!
 //! # Internal packages
 //!
 //! Depend on `frost-collections` only. The facade explicitly re-exports supported
@@ -148,6 +169,12 @@ impl SetProfile<Local> for Hashed<LocalS> {
 "
 )]
 pub mod profile {
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::Mphf;
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::Prefix;
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::EliasFano;
     pub use frost_core::profile::{
         BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
         MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
@@ -231,6 +258,17 @@ pub mod family {
     pub use frost_stored::family::{bag, bimap, multimap, ordered, sets, vec};
     #[cfg(feature = "std")]
     pub use frost_stored::family::{hash_map, hash_set};
+
+    #[cfg(feature = "lpm")]
+    pub use crate::lpm::{FrozenLpmMap, FrozenLpmSet};
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, MphfBimapSide};
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::{FrozenPrefixMap, FrozenPrefixSet, PrefixBimapSide};
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFanoBimapSide, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
+    };
 }
 
 /// Live concurrent map and set capabilities (`std`) and immutable snapshot
@@ -289,6 +327,104 @@ pub mod integer {
     };
 }
 
+/// Exact frozen prefix tries over byte-string and UTF-8 keys.
+///
+/// Internal macro support stays hidden from facade dependents:
+///
+/// ```compile_fail,E0433
+/// # #[cfg(feature = "prefix")]
+/// # {
+/// let _ = core::any::type_name::<frost::prefix::__private::String>();
+/// # }
+/// # #[cfg(not(feature = "prefix"))]
+/// # {
+/// #   let _ = nonexistent_mod::Item;
+/// # }
+/// ```
+///
+/// Newtypes created through [`prefix::newtype_prefix_key!`] work directly through the
+/// facade without exposing internal paths:
+///
+/// ```
+/// # #[cfg(feature = "prefix")]
+/// # {
+/// use frost::prefix::{FrozenPrefixSet, newtype_prefix_key};
+///
+/// #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// struct Urn(String);
+/// newtype_prefix_key!(Urn(String));
+///
+/// let set: FrozenPrefixSet<Urn> = [Urn(String::from("urn:a:b")), Urn(String::from("urn:a"))]
+///     .into_iter()
+///     .collect();
+/// assert!(set.contains("urn:a"));
+/// assert_eq!(set.longest_prefix("urn:a:c"), Some("urn:a"));
+/// # }
+/// ```
+#[cfg(feature = "prefix")]
+pub mod prefix {
+    pub use frost_trie::{
+        CommonPrefixEntries, CommonPrefixes, FrozenPrefixMap, FrozenPrefixSet, Iter, Keys, Prefix,
+        PrefixBimapSide, PrefixBuildError, PrefixBytes, PrefixKey, PrefixQuery, newtype_prefix_key,
+    };
+}
+
+/// Exact frozen maps and sets backed by a runtime-constructed minimal perfect
+/// hash index.
+/// [`FrozenStaticFunc`](crate::mphf::FrozenStaticFunc) uses the same index for known-member
+/// evaluation. Use an exact map when callers need to distinguish absent keys.
+///
+/// Internal bimap build-plan types stay unexported from the facade:
+///
+/// ```compile_fail,E0432
+/// # #[cfg(feature = "mphf")]
+/// # {
+/// use frost::mphf::MphfPlan;
+/// # }
+/// # #[cfg(not(feature = "mphf"))]
+/// # {
+/// #   use nonexistent_mod::Item;
+/// # }
+/// ```
+#[cfg(feature = "mphf")]
+pub mod mphf {
+    pub use frost_mphf::{
+        DEFAULT_MAX_PILOT, DEFAULT_MAX_RETRIES, DEFAULT_SEED, FrozenMphfMap, FrozenMphfSet,
+        FrozenStaticFunc, Mphf, MphfBimapSide, MphfError, MphfIndex, MphfPolicy,
+    };
+}
+
+/// Monotone `EliasFano` collections and standalone rank/select bit sets.
+#[cfg(feature = "succinct")]
+pub mod succinct {
+    pub use frost_integer::succinct::{
+        CapacityExceeded, EliasFano, EliasFanoBimapSide, EliasFanoError, FrozenEliasFanoMap,
+        FrozenEliasFanoSet, FrozenRankSelectBitSet, Iter, ProbeCounts, RankSelectLayout, Values,
+    };
+}
+
+/// Canonical network prefixes and longest-prefix matching tables.
+#[cfg(feature = "lpm")]
+pub mod lpm {
+    pub use frost_interval::lpm::{
+        BatchLpm, BitNet, BitPrefix, BitWord, FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net,
+        LpmBuildError, LpmPolicy, PrefixError,
+    };
+}
+
+/// Frozen approximate membership filters, construction policies, and verified
+/// prefiltering wrappers.
+/// Probe through [`MayContain`](crate::read::MayContain). A definite negative
+/// skips lookup. [`Prefiltered`](crate::filter::Prefiltered) confirms positives against
+/// the verified exact snapshot, including on borrowed queries.
+#[cfg(feature = "filter")]
+pub mod filter {
+    pub use frost_filter::{
+        BlockedBloomConfig, FilterError, FilterPolicy, FrozenBinaryFuse8, FrozenBinaryFuse16,
+        FrozenBlockedBloom, FrozenXor8, FrozenXor16, PrefilterError, Prefiltered,
+    };
+}
+
 /// Value domains, order-preserving word codecs, canonical cuts, intervals,
 /// Allen interval algebra, borrowed ranges, and temporal domains. This facade
 /// path is the supported entry point; internal macro support stays hidden:
@@ -323,9 +459,16 @@ pub mod domain {
         by_endpoint_bounds, cut, duration_from_u128_nanos, float, identity_encoding, interval, lex,
         macros, newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
     };
-    // `interval` and `int-set` enable `frost-domain/alloc` too, so these sets
-    // exist in every build that has `frost::region::{DownSet, UpSet}`.
-    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    // `interval`, `int-set`, `succinct`, and `lpm` enable `frost-domain/alloc`
+    // too, so these sets exist in every build that has
+    // `frost::region::{DownSet, UpSet}`.
+    #[cfg(any(
+        feature = "alloc",
+        feature = "interval",
+        feature = "int-set",
+        feature = "succinct",
+        feature = "lpm",
+    ))]
     pub use frost_domain::{DownSet, UpSet};
 }
 
@@ -381,7 +524,13 @@ pub mod region {
     pub use frost_domain::region::{
         BooleanRegion, Convex, CyclicInterval, FiniteSet, LatticeInterval, ProductRegion, Region,
     };
-    #[cfg(any(feature = "alloc", feature = "interval", feature = "int-set"))]
+    #[cfg(any(
+        feature = "alloc",
+        feature = "interval",
+        feature = "int-set",
+        feature = "succinct",
+        feature = "lpm",
+    ))]
     pub use frost_domain::region::{DownSet, UpSet};
     pub use frost_domain::{OutOfUniverse, ScopeCarrier, ScopeId, Scoped};
     #[cfg(feature = "interval")]
@@ -455,6 +604,11 @@ pub mod backend {
     pub use frost_domain::backend::jiff;
     #[cfg(feature = "time-0_3")]
     pub use frost_domain::backend::time;
+
+    #[cfg(feature = "cidr-0_3")]
+    pub use frost_interval::backend::cidr;
+    #[cfg(feature = "ipnet-2")]
+    pub use frost_interval::backend::ipnet;
 }
 
 /// Common read and freeze traits, profile bounds, and collection types.
@@ -488,8 +642,9 @@ pub mod prelude {
     pub use frost_core::read::{
         BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
         DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
-        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead,
-        RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
+        LookupValue, MapTypes, MayContain, MultimapSliceRef, OrderedElements, OrderedEntries,
+        PrefixCount, PrefixLookup, PrefixMapLookup, PriorityRead, RangeElements, RangeEntries,
+        RankSelect, SetContains, SetGet, StaticFunction, TwoSlices, ValueElements, ValueRef,
     };
     pub use frost_core::{
         Eligible, ExactLen, FreezeWith, Frozen, Retain, SealExt, Shrink, SnapshotValue,
@@ -555,9 +710,26 @@ pub mod prelude {
     #[cfg(feature = "arc-swap-1")]
     pub use frost_concurrent::concurrent::{SnapshotGuard, SnapshotStore};
 
+    #[cfg(feature = "filter")]
+    pub use crate::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16, PrefilterError, Prefiltered,
+    };
     #[cfg(feature = "int-set")]
     pub use crate::integer::{
         Encoded, FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap,
         IntKey, IntRankedPolicy, IntSetPolicy,
+    };
+    #[cfg(feature = "lpm")]
+    pub use crate::lpm::{
+        BatchLpm, BitNet, BitPrefix, FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net,
+    };
+    #[cfg(feature = "mphf")]
+    pub use crate::mphf::{FrozenMphfMap, FrozenMphfSet, FrozenStaticFunc, Mphf};
+    #[cfg(feature = "prefix")]
+    pub use crate::prefix::{FrozenPrefixMap, FrozenPrefixSet, Prefix, PrefixKey};
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFano, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
     };
 }

@@ -1,0 +1,162 @@
+{
+  "schema": "frost-receipt/v1",
+  "change": "unify-profiles-domains-intervals",
+  "phase": "E5",
+  "round": "R1-local",
+  "tested_commit": "a1264f69597f67d1d6928c9feb33a0f35e4948b4",
+  "captured_at": "2026-12-08T21:33:50Z",
+  "host": "aarch64-apple-darwin",
+  "rustc": "1.99.1",
+  "gates": [
+    {
+      "target": "make check",
+      "exit": 0,
+      "summary": "fmt-check, doc-links (1720), doc-check (30 rules / 145 @spec / 75 active / 81 indexed / 90 front-matter docs), dep-isolation, clippy -D warnings, docs -D warnings, workspace tests/doctests/examples, zero-alloc (10/10), compile-fail-check (248/182), catalog (951 test fns / 18 bench targets / 998 cases: 379 curated, 619 scaffolded / 26 contracts, 0 uncurated / 0 dropped IDs), catalog-inventory (18/18 targets, 4885/4885)"
+    },
+    {
+      "target": "make nextest NEXTEST_PROFILE=ci",
+      "exit": 0,
+      "summary": "cargo-nextest 0.9.152 CI profile passed across all 12 workspace packages plus all harness=false targets"
+    },
+    {
+      "target": "make doctest-codes",
+      "exit": 0,
+      "summary": "pinned nightly-2026-11-08 passed across workspace and all 4 isolated downstream crates (incl. frost-exotic-downstream 5/5 positive + 5/5 compile-fail + compile-fail-check)"
+    },
+    {
+      "target": "make docs",
+      "exit": 0,
+      "summary": "RUSTDOCFLAGS=-D warnings across all 12 workspace crates"
+    },
+    {
+      "target": "make doc-links",
+      "exit": 0,
+      "summary": "1720 repository-local documentation links verified"
+    },
+    {
+      "target": "make doc-check",
+      "exit": 0,
+      "summary": "30 rules paths, 145 @spec refs, 75 active docs, 81 indexed docs, 90 front-matter docs"
+    },
+    {
+      "target": "make compile-fail-check",
+      "exit": 0,
+      "summary": "248 structured compile-fail probe runs across 182 probes (21 positive sibling test runs, 1 fail-closed wrong-span decoy rejected, 4 unexpected_cfgs anti-vacuity gates, 4 dep-info source-inventory checks, 8 isolated dep-graph checks)"
+    },
+    {
+      "target": "make zero-alloc",
+      "exit": 0,
+      "summary": "10/10 debug and release zero-alloc harnesses (zero_alloc_queries 217 hot paths x 50/50, interval_zero_alloc 12 x 50/50, frost-interval int_bridge, frost-trie zero_alloc 16 x 50/50, frost-interval lpm_zero_alloc 13 x 50/50)"
+    },
+    {
+      "target": "make bench-footprint",
+      "exit": 0,
+      "summary": "8/8 debug and 8/8 release footprint_bounds tests enforcing all 5 E5 binding ceilings (Prefix, EliasFano, RankSelectBitSet, MphfIndex <= 3.8 b/k, Lpm) plus 3 E0-E4 bounds"
+    },
+    {
+      "target": "make examples",
+      "exit": 0,
+      "summary": "14/14 runnable facade examples passed under --all-features (incl. exotic_indexes)"
+    },
+    {
+      "target": "make feature-forwarding",
+      "exit": 0,
+      "summary": "CR-FEAT-4 forwarding verified across facade and internal packages"
+    },
+    {
+      "target": "make feature-isolation",
+      "exit": 0,
+      "summary": "33 feature profiles verified across facade and internal packages (succinct 0 roaring, lpm+int-set 0 frost-interval/interval, lpm+cidr-0_3 requiring cidr [no_unsafe], prefix/mphf frost-core-only)"
+    },
+    {
+      "target": "make isolated-harnesses",
+      "exit": 0,
+      "summary": "18/18 isolated Cargo harnesses verified and checked"
+    },
+    {
+      "target": "make fuzz-check",
+      "exit": 0,
+      "summary": "4/4 fuzz crates passed (frost-fuzz 10/10, frost-interval-fuzz 3/3, frost-trie-fuzz 1/1, frost-mphf-fuzz 1/1)"
+    },
+    {
+      "target": "make bounded",
+      "exit": 0,
+      "summary": "bounded proptest, all 8 Kani native host suites, and all 4 isolated downstream crates (incl. frost-exotic-downstream)"
+    },
+    {
+      "target": "make loom",
+      "exit": 0,
+      "summary": "6/6 unbounded Loom publication models passed"
+    },
+    {
+      "target": "make integers",
+      "exit": 0,
+      "summary": "debug/release integer_sets, integer_output, ranked_storage, ranked_map, ranked_bag, ranked_multimap, policy_mutants, release snapshots, and int-key-downstream (default + roaring-0_12)"
+    },
+    {
+      "target": "make profiles",
+      "exit": 0,
+      "summary": "11/11 library crates checked across bare, alloc, and default profiles with clippy, test, and doc -D warnings"
+    },
+    {
+      "target": "make package",
+      "exit": 0,
+      "summary": "12/12 workspace packages extracted into scratch workspace (verification/** and fuzz/** excluded, frost-interval saved cc seeds retained) and tested with --all-features"
+    },
+    {
+      "target": "make catalog",
+      "exit": 0,
+      "summary": "16/16 catalog tool tests passed; 951 test fns, 18 bench targets, 998 cases (379 curated, 619 scaffolded), 4885 bench cases, 26 contracts (0 uncurated), 0 dropped IDs"
+    },
+    {
+      "target": "make catalog-inventory",
+      "exit": 0,
+      "summary": "18/18 benchmark targets / 4885 measured cases matched bench-inventory.json exactly"
+    },
+    {
+      "target": "make tools-check",
+      "exit": 0,
+      "summary": "ast-grep 3/3 rule tests, 0 findings across 340 scanned files (unsafe confined to crates/frost-buf/src/buf.rs)"
+    },
+    {
+      "target": "make shell-check",
+      "exit": 0,
+      "summary": "FROST_REQUIRE_KACHE_TEST=1 Bash 5.x shellcheck --severity=info, shfmt, 178/178 Bats (0 skips)"
+    },
+    {
+      "target": "make shell-check (Bash 3.2)",
+      "exit": 0,
+      "summary": "SHELL_TEST_BASH=/bin/bash Bash 3.2 shellcheck, shfmt, 178/178 Bats (0 skips)"
+    },
+    {
+      "target": "make coverage-gate (portable floor)",
+      "exit": 0,
+      "summary": "cargo-llvm-cov 0.9.3 with Homebrew LLVM_COV/LLVM_PROFDATA (ratchet_mode=portable_adoption_floor_only_cross_target): lines 86.7215% (23407/26991), regions 87.2732% (36550/41880), functions 81.7250% (4065/4974); crates/frost-buf/src/buf.rs lines 96.1538% (125/130), regions 96.0452% (170/177), functions 96.0000% (24/25)"
+    },
+    {
+      "target": "actionlint",
+      "exit": 0,
+      "summary": "GitHub Actions workflow lint clean"
+    },
+    {
+      "target": "openspec validate --all --strict --json",
+      "exit": 0,
+      "summary": "valid: true, issues: []"
+    },
+    {
+      "target": "git diff --check origin/main..HEAD",
+      "exit": 0,
+      "summary": "zero whitespace or conflict-marker errors"
+    }
+  ],
+  "pending_ci": [
+    "make embedded [spike-required]: Cortex-M targets thumbv7em-none-eabihf and thumbv6m-none-eabi run on CI (covering frost-trie, frost-mphf, succinct, and lpm)",
+    "make miri (Tier 2 CI lane: 88-shard + i686-unknown-linux-gnu)",
+    "make kani (Tier 2 CI proofs.yml lane across all 8 Kani manifests, incl. frost-trie, frost-mphf, frost-integer/succinct, and frost-interval/lpm)",
+    "make mutants (Tier 3 CI nightly-mutation lane across workspace crates)",
+    "make fuzz-smoke (Tier 3 CI lane across all 4 fuzz crates: frost-fuzz, frost-interval-fuzz, frost-trie-fuzz, frost-mphf-fuzz)",
+    "coverage-exact-ratchet (host has cargo-llvm-cov 0.9.3 without rustup llvm-tools-preview vs pinned cargo-llvm-cov 0.9.1 in Makefile and verification.yml; local portable floor passed at 86.7215% lines / 87.2732% regions / 81.7250% functions)",
+    "G5-p3-cal [spike-required]: paired dual-host (aarch64 + x86_64) PROBE-RANKED-01 and PROBE-PACKED-06 cold-cache calibration with verified >=2x LLC eviction (no native x86_64 host available; IntRankedPolicy::auto() crossover constants remain provisional)",
+    "LpmPolicy::fast_ipv4() deferred post-E5 per ADR-0020 (single compressed Patricia engine in E5; separate IPv4 DIR-24-8/Poptrie fast-path deferred)"
+  ]
+}

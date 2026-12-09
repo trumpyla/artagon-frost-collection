@@ -5,6 +5,30 @@ Changes to this package. Entries from before the package existed are in the
 
 ## Unreleased
 
+- Added Phase `E5` (`T51`, `T53`, `ADR-0020`) independent granular `succinct`
+  feature (`frost_integer::succinct`, re-exported at `frost::succinct`,
+  `frost::profile::EliasFano`, and `frost::family::*`, pulling zero `roaring`
+  dependency and keeping `Storage<W>` unchanged at four variants):
+  - `FrozenRankSelectBitSet`, `RankSelectLayout`, `ProbeCounts`,
+    `CapacityExceeded`, and `Values`: two-level aligned 512-bit superblock
+    dense/sparse directory (`S = 1,024`, dense threshold `<= 1,024` aligned
+    superblocks), `universe_len() <= u32::MAX` cap returning non-`Clone` inputs
+    intact above, deterministic `<= 9` rank probes and `<= 20` select probes,
+    `<= 1.25` bits/universe-bit, and local `SnapshotValue`.
+  - `EliasFano` frozen-only Option A profile (`SetProfile`, GAT `MapProfile`,
+    `BimapSideProfile`; `E0277` firewall on `Mutable*`), `FrozenEliasFanoSet<K>`,
+    `FrozenEliasFanoMap<K, V>` (`0` extra rank bytes, O(1) shared `keys_set()`),
+    `EliasFanoBimapSide<K>`, `EliasFanoError`, and `Iter` over
+    `K: WordCodec<Word: MachineWord> + Copy` with `u128`-safe `{0, u64::MAX}`
+    span arithmetic, `RankSelect<K>`, `SnapshotValue`, `SnapshotBimapSide`, and
+    optional `#[cfg(feature = "int-set")]` `try_from_int_set`/`try_to_int_set`
+    bridge.
+  - Added `tests/rank_select.rs` (`T-RANK_SELECT-001`..`010`),
+    `tests/elias_fano.rs` (`T-ELIAS_FANO-001`..`016`), unit tests
+    `T-LIB-113`..`116`, and `benches/exotic_elias_fano.rs`
+    (`B-EXOTIC_ELIAS_FANO-001`, 75 cases). Formal law `[EF-SELECT]` is
+    specified in [exotic.md](../../docs/design/algebra/exotic.md) and checked
+    by `T-FORMAL_MODELS-072`.
 - Added `integer_maps`, `integer_bags`, `integer_multimaps`, and
   `integer_bimaps` benchmark targets and listing inventories.
 - Refined ranked budget errors. `BudgetExceeded` returns the input with the

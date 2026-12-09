@@ -1,12 +1,18 @@
 {
   "schema": "frost-verification-catalog/1",
   "isolated": [
-    "verification/catalog/Cargo.toml"
+    "verification/catalog/Cargo.toml",
+    "verification/sota-comparisons/Cargo.toml"
   ],
   "contracts": [],
   "targets": [
     {
       "path": "verification/catalog/src/main.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "verification/sota-comparisons/src/main.rs",
       "kind": "bin",
       "features": []
     }
@@ -345,6 +351,111 @@
       "scenario": "scaffold: tests::member catalogs merge with the root catalog",
       "seed": "unreviewed",
       "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SOTA_COMPARISONS-001",
+      "file": "verification/sota-comparisons/src/main.rs",
+      "selector": "test:tests::paired_rounds_alternate_with_equal_query_counts",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::paired rounds alternate with equal query counts",
+      "seed": "unreviewed",
+      "target": "verification/sota-comparisons/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SOTA_COMPARISONS-002",
+      "file": "verification/sota-comparisons/src/main.rs",
+      "selector": "test:tests::rounds_require_at_least_three",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::rounds require at least three",
+      "seed": "unreviewed",
+      "target": "verification/sota-comparisons/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SOTA_COMPARISONS-003",
+      "file": "verification/sota-comparisons/src/main.rs",
+      "selector": "test:tests::listing_is_deterministic_and_filterable",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::listing is deterministic and filterable",
+      "seed": "unreviewed",
+      "target": "verification/sota-comparisons/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SOTA_COMPARISONS-004",
+      "file": "verification/sota-comparisons/src/main.rs",
+      "selector": "test:tests::exactness_mismatch_stops_before_any_sample",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::exactness mismatch stops before any sample",
+      "seed": "unreviewed",
+      "target": "verification/sota-comparisons/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SOTA_COMPARISONS-005",
+      "file": "verification/sota-comparisons/src/host.rs",
+      "selector": "test:host::tests::metadata_has_stable_fields_and_unknown_fallbacks",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: host::tests::metadata has stable fields and unknown fallbacks",
+      "seed": "unreviewed",
+      "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
     }

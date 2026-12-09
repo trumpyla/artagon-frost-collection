@@ -30,19 +30,19 @@ stay separate from verification harnesses:
 
 | Path | Role | Dependency boundary |
 | --- | --- | --- |
-| `crates/*/src/**/*.rs` | Library implementations (`frost-collections`, `frost-domain`, `frost-core`, `frost-adapters`, `frost-buf`, `frost-stored`, `frost-integer`, and `frost-interval` are `#![no_std]` with additive `alloc` and `std` features; `frost-concurrent` requires `std`); inline `#[cfg(test)]` modules only for private kernel invariants (such as `crates/frost-integer/src/integer/**`) | Production dependencies only (`Cargo.toml` `[dependencies]`) |
+| `crates/*/src/**/*.rs` | Library implementations (`frost-collections`, `frost-domain`, `frost-core`, `frost-adapters`, `frost-buf`, `frost-stored`, `frost-integer`, `frost-interval`, `frost-trie`, and `frost-mphf` are `#![no_std]` with additive `alloc` and `std` features; `frost-concurrent` requires `std`); inline `#[cfg(test)]` modules only for private kernel invariants (such as `crates/frost-integer/src/{integer,succinct}/**`) | Production dependencies only (`Cargo.toml` `[dependencies]`) |
 | `crates/*/tests/*.rs` | Public API contract, differential, property, exhaustive finite-domain, and concurrency integration suites (`crates/frost-concurrent/tests/concurrent/*.rs` are submodules of `crates/frost-concurrent/tests/concurrent.rs`) | Library public surface plus `[dev-dependencies]` (`proptest`, reference crates) |
 | `crates/frost-collections/examples/*.rs` | User-facing executable scenarios with `test = true` and explicit `required-features` | Library public surface |
 | `crates/*/benches/*.rs` | Calibrated `harness = false` wall-clock benchmarks sharing `crates/frost-test-support/src/bench.rs` | Library public surface; never run as pass/fail CI speed gates |
 | `crates/frost-concurrent/verification/loom` | Standalone `[workspace]` exploring `crates/frost-concurrent/src/concurrent/publication.rs` via `#[path]` under `loom = "=0.7.3"` | Isolated `Cargo.lock`; zero impact on root `Cargo.toml` |
-| `crates/frost-{buf,domain,stored,adapters,integer}/verification/kani` | Isolated Kani harnesses over storage, domain, adapter and ranked operations | Each package owns its lockfile. `make bounded` exercises native helpers. Proof execution uses `make kani`. |
+| `crates/frost-{buf,domain,stored,adapters,integer,interval,trie,mphf}/verification/kani` | Isolated Kani harnesses over storage, domain, adapter, ranked, succinct, LPM, prefix-trie, and MPHF operations | Each package owns its lockfile. `make bounded` exercises native helpers. Proof execution uses `make kani`. |
 | `crates/frost-core/verification/verus` | Spec-level algebra proofs over `vstd` types (not a Cargo package; does not link to Frost) | Pinned `VERUS_VERSION`; runs via `make verus` |
-| `crates/frost-{integer,interval}/fuzz` | Isolated fuzz targets and checked-in regression corpora for integer and interval operations | `make fuzz-check` replays the seeds on stable Rust |
-| `crates/frost-collections/verification/{domain,int-key,profile}-downstream` | Facade-only consumers for macro hygiene, codecs, profiles, privacy and feature boundaries | Each has an isolated `Cargo.lock` and compiling sibling controls |
+| `crates/frost-{integer,interval,trie,mphf}/fuzz` | Isolated fuzz targets and checked-in regression corpora for integer/succinct, interval/LPM, prefix-trie, and MPHF operations | `make fuzz-check` replays all four workspaces on stable Rust |
+| `crates/frost-collections/verification/{domain,int-key,profile,exotic}-downstream` | Facade-only consumers for macro hygiene, codecs, profiles, exotic engines, privacy and feature boundaries | Each has an isolated `Cargo.lock` and compiling sibling controls |
 | [`scripts/check-compile-fail.sh`](../../scripts/check-compile-fail.sh) | Workspace-owned structured `rustc` JSON compile-fail probe grader (exact Cargo target, normalized relative path, error code, `//^ TARGET(<probe>)` outermost primary span, wrong-span decoy checks, `dep-info` source inventory across `src/**/*.rs`, and `build.rs` `forbid(unexpected_cfgs)` anti-vacuity gates; [ADR-0018](../design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)), covered by [`verification/shell/compile-fail-check.bats`](../../verification/shell/compile-fail-check.bats) and [`verification/shell/check-compile-fail.bats`](../../verification/shell/check-compile-fail.bats) | Runs via `make compile-fail-check` (in `make check`) and `make doctest-codes`; requires `cargo` and `jq` |
 | `verification/coverage` | Source-coverage policy ([`coverage-policy.json`](../../verification/coverage/coverage-policy.json)) and denominator documentation ([`README.md`](../../verification/coverage/README.md)) | Executed via `cargo-llvm-cov` (`make coverage`, `make coverage-gate`) |
 | `verification/mutation` | Mutation policy and survivor triage ledger ([`survivor-triage.json`](../../verification/mutation/survivor-triage.json), [`README.md`](../../verification/mutation/README.md)) | Executed via `cargo-mutants` and [`.config/mutants.toml`](../../.config/mutants.toml) (`make mutants`) |
-| `verification/catalog` | Validates catalog discovery, contract linkage and benchmark inventory names for five owning crates. [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) lists per-owner counts. | `make catalog` and `make catalog-inventory` |
+| `verification/catalog` | Validates catalog discovery, contract linkage and benchmark inventory names for seven owning crates. [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) lists per-owner counts. | `make catalog` and `make catalog-inventory` |
 
 ### Compile-fail probe grader inventory and contract
 
@@ -53,12 +53,13 @@ requiring only `cargo` and `jq`, zero Python; governed by
 It gates `make compile-fail-check` (part of `make check`) and `make doctest-codes`.
 
 - **Downstream inventory and catalog boundary.** At E4, the three consumers ran
-  **180 structured runs across 134 probes**, plus 15 positive sibling runs,
-  1 wrong-span decoy, 3 `unexpected_cfgs` checks, 3 `dep-info` source-inventory
-  checks and 4 isolated dependency-graph checks. The probes cover `__private`
-  and `sealed` across all nine activated E0–E4 library crates, `SnapshotStore`
-  admission (`E0277`) and forgery, and `int-key-downstream` isolation of the
-  `roaring-0_12` backend. Positive sibling `#[test]`
+  180 structured runs across 134 probes, plus 15 positive siblings, one
+  wrong-span decoy, three `unexpected_cfgs` checks, three `dep-info` inventory
+  checks, and four dependency-graph checks. Phase E5
+  adds `exotic-downstream` for privacy, `SnapshotStore` admission and rejection,
+  and feature isolation. Phase E6 extends that consumer with `MayContain`,
+  `StaticFunction`, and `Prefiltered` capability firewalls. The integer probes
+  keep `roaring-0_12` and `succinct` isolated. Positive sibling `#[test]`
   cases live in [`crates/frost-collections/verification/metadata/catalog.json`](../../crates/frost-collections/verification/metadata/catalog.json)
   via `isolated[]`, while `scripts/check-compile-fail.sh` and the downstream
   `build.rs` + `[lints.rust] unexpected_cfgs = "forbid"` hooks own negative
@@ -89,7 +90,7 @@ It gates `make compile-fail-check` (part of `make check`) and `make doctest-code
 - **Maintenance contract and Bats coverage:** Any addition, removal, or rename
   of a compile-fail probe or downstream `src/**/*.rs` file must update
   `schedule_probe` in `scripts/check-compile-fail.sh`, keep
-  the three downstream `build.rs` allowlist readers synchronized,
+  the downstream `build.rs` allowlist readers synchronized,
   keep the cargo stubs in
   [`verification/shell/compile-fail-check.bats`](../../verification/shell/compile-fail-check.bats)
   and [`verification/shell/check-compile-fail.bats`](../../verification/shell/check-compile-fail.bats)
@@ -142,11 +143,22 @@ obligations:
      candidates: `Sorted`, `Dense`, `Roaring`, and `Chunked`), `IntSetLimits`
      inheritance (minimum for commutative ops, left for difference), and
      immutable container sharing across versions.
+6. **Exotic frozen index invariants (`prefix`, `mphf`, `succinct`, `lpm`)**:
+   - UTF-8 character-boundary safety vs raw binary byte preservation on `Prefix`
+     tries, exact `0..N` bijection plus mandatory stored-key verification (`0`
+     false positives) on `Mphf`, `universe_len <= u32::MAX` capacity checks and
+     `<= 9` rank / `<= 20` select probe ceilings on `FrozenRankSelectBitSet`
+     plus `EF-SELECT` parity without `roaring` on `EliasFano`, canonical zero
+     host-bit `BitPrefix` specificity and disjoint-interval compilation parity
+     on `Lpm`, all `6 x 6 = 36` `FrozenBimap` side pairs, and the 6 E5 formal
+     model laws (`76/76` finite-model tests in
+     `crates/frost-core/tests/formal_models/`, adding `prefix.rs`,
+     `elias_fano.rs`, `mphf.rs`, and `lpm.rs`).
 
 ## 3. Source coverage denominators, exclusions, and ratchet policy
 
-Coverage is measured with `cargo-llvm-cov` (`0.9.1` validated on
-`aarch64-apple-darwin` with Rust `1.99.1`) over `crates/*/src/**/*.rs` using:
+Use the pinned `cargo-llvm-cov 0.9.3` to measure `crates/*/src/**/*.rs` with
+the workspace toolchain and the following scope:
 
 ```sh
 CARGO_TARGET_DIR=target/coverage cargo llvm-cov --workspace --all-features --locked \
@@ -195,7 +207,7 @@ The authoritative pre-split `aarch64-apple-darwin` baseline at commit
   portable integer adoption floor **below** the `aarch64-apple-darwin` baseline
   used across targets (including `ubuntu-latest` CI). When `make coverage-gate`
   runs on `aarch64-apple-darwin` with the matching compiler (`rustc 1.99.1`),
-  tool (`cargo-llvm-cov 0.9.1`), target, and live workspace exclusion regex
+  tool (`cargo-llvm-cov 0.9.3`), target, and live workspace exclusion regex
   `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
   it additionally enforces an exact `jq -e` non-regression comparison against
   [`verification/crate-standards-validation/baseline-coverage.json`](../../verification/crate-standards-validation/baseline-coverage.json).
@@ -243,8 +255,8 @@ Mutation testing runs via `make mutants` using
   to Git so discovered counterexamples replay deterministically before random
   generation on every `make test` and `make nextest` run. Override case counts in
   deep nightly runs with `PROPTEST_CASES=1024`.
-- **Isolated fuzzing ([`crates/frost-integer/fuzz`](../../crates/frost-integer/fuzz/README.md))**:
-  `make fuzz-check` replays the checked-in seed corpus deterministically on
+- **Isolated fuzzing ([`crates/frost-integer/fuzz`](../../crates/frost-integer/fuzz/README.md), [`crates/frost-interval/fuzz`](../../crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`)**:
+  `make fuzz-check` replays all four workspaces deterministically on
   stable Rust `1.99.1`. `make fuzz-smoke` runs bounded `libFuzzer` exploration
   on `nightly-2026-11-08` using an ephemeral working corpus directory
   (`target/fuzz-corpus`) so tracked seed files are never mutated in place.
@@ -263,12 +275,26 @@ Mutation testing runs via `make mutants` using
 | `make shell-check` | Bash 5: 175/175 with `FROST_REQUIRE_KACHE_TEST=1`; Bash 3.2: 175/175 (`SHELL_TEST_BASH=/bin/bash` in the run record) | Use `SHELL=/bin/bash` to select the macOS interpreter in Make. |
 
 The catalog and benchmark inventory totals are in [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata).
-Four items still require evidence beyond these host results.
+At Phase E5 base `03e7344c`, the workspace adds 6 E5 formal model tests (`76/76`
+in `crates/frost-core/tests/formal_models/`), extends `make zero-alloc` to 10
+debug/release runs (adding `frost-trie` `zero_alloc` and `frost-interval`
+`lpm_zero_alloc`), reaches 18 benchmark targets / 4,885 registered cases across
+7 inventories, and passes measure-only `make coverage-gate` on
+`aarch64-apple-darwin` at `86.68%` lines (`23,395 / 26,991`), `87.24%` regions
+(`36,536 / 41,880`), and `81.70%` functions (`4,064 / 4,974`), with
+`crates/frost-buf/src/buf.rs` at `96.15%` lines (`125 / 130`), `96.05%` regions
+(`170 / 177`), and `96.00%` functions (`24 / 25`).
+The following evidence updates apply to these host results.
 
 - `frost-k4n` awaits the CI Kani proof results. Native helper tests exercise a different gate.
-- `frost-m8d` awaits the CI mutation run recording the outstanding mutants' outcomes.
-- `frost-c7b` awaits acceptance of a post-split, same-scope coverage baseline. Keep dry runs and observations distinct from the enforced ratchet.
-- `G5-p3-cal` remains `[spike-required]` pending paired native `aarch64` and `x86_64` measurements with verified cold-cache eviction of at least twice the host LLC. The automatic ranked layout thresholds remain provisional.
+- The overnight CI mutation run caught all eight historical `frost-m8d`
+  mutants. [Mutation evidence](../../verification/mutation/README.md#current-host-and-frost-m8d-status)
+- `frost-c7b` awaits the Stage E6-INT-3 refresh on `aarch64-apple-darwin` with
+  `scoped_exact_ratchet_enforced` and `cargo-llvm-cov 0.9.3`.
+- `G5-p3-cal` stays `[spike-required]` until the paired native `aarch64` and
+  `x86_64` cold-cache calibration runs. A3 permits single-host local
+  `T45` and `T65` closure while the ranked and `Prefiltered` crossovers
+  remain provisional. [Dated waiver](../design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)
 
 ### Gate tiers
 

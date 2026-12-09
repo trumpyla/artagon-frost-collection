@@ -10,7 +10,7 @@ updated: 2026-12-08
 # Value domains and collection algebra
 
 This is a formal-first refinement of the research corpus and prior review
-artifacts, reconciled with `Layout F1a` Phases `E1` through `E4` (see the
+artifacts, reconciled with `Layout F1a` Phases `E1` through `E5` (see the
 [evidence manifest](../../../openspec/changes/unify-profiles-domains-intervals/evidence/README.md)
 for tested commit receipts; the historical research supplement is archived in
 git history under `docs/research/formal-models/`). Epic `frost-wlt` completed
@@ -19,10 +19,11 @@ five-package workspace split on 2026-11-14 ([crate split plan](../crate-split-pl
 Phase `E1` of the superseding `Layout F1a` ADR ([decisions](../decisions.md))
 activated the uniform `frost-*` core workspace packages, including Tier 0
 `frost-domain` (re-exported as `frost::domain`) and unified `WordCodec`/blanket
-`IntKey` codecs.
+`IntKey` codecs, and [ADR-0020](../adr/0020-exotic-frozen-structures-activation.md)
+activated the Phase `E5` and `E6` exotic packages and features.
 
-Phase `E2` (tasks `T21`–`T24`) and Phase `E3` (tasks `T31`–`T34`) landed the
-families below. They are now source-backed:
+Phases `E2`, `E3`, and `E5` landed the families below. They are now
+source-backed:
 
 | Landed item | Chapter |
 | --- | --- |
@@ -31,21 +32,21 @@ families below. They are now source-backed:
 | `OrderedRange`, `OrderedBounds`, `range_by_bounds` | [Sets](sets.md#ordered-ranges) |
 | Ordered, hashed, and encoded bags (`FrozenIntBag`, `IntBagBuildError`, `IntBagCountRepr`) with `u64` counts and Tier 1 `frost_core::BagCountOverflow` | [Bags](bags.md#landed-bag-family) |
 | Sequence-fiber and set-fiber multimaps in CSR form (`Stored`, `Hashed<S>`, `Encoded`: `FrozenIntMultimap`, `FrozenIntSetMultimap`); `compose` | [Multimaps](multimaps.md#7-landed-multimap-family) |
-| `BimapEngine`, `BimapSideProfile`, `EncodedBimapSide` (`3x3` conformance), `BimapSideInspect::KeyView`, `SidePlanError::Invalid`, `BimapThaw`, `BimapError` | [BiMaps](bimaps.md#5-landed-bimap-family) |
-| `SnapshotValue` admission across stored, interval, overlapping-tree, and encoded ranked families | [Frozen values](frozen.md#5-frozen-algebra-and-result-policy) |
+| `BimapEngine`, `BimapSideProfile`, `EncodedBimapSide`, `PrefixBimapSide`, `EliasFanoBimapSide`, `MphfBimapSide` (`6x6` composable matrix), `BimapSideInspect::KeyView`, `SidePlanError::Invalid`, `BimapThaw`, `BimapError` | [BiMaps](bimaps.md#5-landed-bimap-family), [exotic structures](exotic.md) |
+| `SnapshotValue` admission across stored, interval, overlapping-tree, encoded ranked, and Phase `E5` exotic families | [Frozen values](frozen.md#5-frozen-algebra-and-result-policy), [exotic structures](exotic.md) |
 | Interval sets, interval maps, Allen 13-relation algebra, regions, integer bridge | [Intervals](intervals.md) |
 | Overlapping interval trees (`FrozenIntervalTree`, `IntervalTree`, `EntryId`, `depth()`) in `frost-interval` and facade `frost::interval` | [Overlapping interval trees](interval-trees.md) |
 | Shared ranked storage (`IntRankedKeys`, `RankIndex`, `IntRankedPolicy`, `IntRankedLedger`), `FrozenIntMap`, `PROBE-RANKED-01`/`PROBE-PACKED-06` benches, and `encoded_ranked_families` fuzz target | [Rust integration](rust-integration.md), [terminology](terminology.md) |
+| Phase `E5` exotic frozen families: `Prefix` tries (`frost-trie`, `frost::prefix`), `EliasFano` and `FrozenRankSelectBitSet` (`frost-integer/succinct`, `frost::succinct`), `Mphf` exact collections (`frost-mphf`, `frost::mphf`), `FrozenLpmSet`/`FrozenLpmMap`/`BitPrefix` (`frost-interval/lpm`, `frost::lpm`, optional `ipnet-2`/`cidr-0_3`), and `frost-core::read::{PrefixCount, PrefixLookup, PrefixMapLookup, RankSelect}` | [Exotic structures](exotic.md), [Rust integration](rust-integration.md), [terminology](terminology.md) |
+| Phase `E6` keyless `FrozenStaticFunc`, `MayContain` filters, and `Prefiltered` exact reads | [Exotic structures](exotic.md), [proof obligations](proof-obligations.md#phase-e6-exotic-models) |
 
 These items stay deferred or proposed: dual-host native `aarch64` + `x86_64`
 `T33` calibration (`[spike-required]`, crossover constants provisional);
+`LpmPolicy::fast_ipv4()` stride-table acceleration (`[spike-required]`);
 nearest-neighbor interval distance queries (`preceding`/`following`/`nearest`
 pending `AffineDomain::point_delta` rules); expression plans and views
-(`SetView`, `MapView`, `BagView`); stored-map algebra; `BagMultiMap` and
-weighted composition (`BAGREL-COMP`); and Phase `E5`–`E6` families (prefix
-tries, minimal perfect hashing, succinct sets, longest-prefix match, filters).
-Phases `E5` and `E6` are planned: no package, feature, or type for those
-families exists, and no chapter here states a contract for them.
+(`SetView`, `MapView`, `BagView`); stored-map algebra; and `BagMultiMap` and
+weighted composition (`BAGREL-COMP`).
 A chapter with `status: partial` mixes source-backed sections and proposed
 sections, and each section says which it is.
 
@@ -73,6 +74,7 @@ and benchmarks.
 | Collection carriers | [Sets](sets.md), [sequences / lists](sequences.md), [maps](maps.md), [bags](bags.md) | What is the denotation and operation-specific contract? |
 | Relations and uniqueness | [Multimaps](multimaps.md), [BiMaps](bimaps.md) | What changes with fibers, witnesses, and two-sided uniqueness? |
 | Ordered regions | [Intervals](intervals.md), [Overlapping interval trees](interval-trees.md) | How do disjoint interval sets/maps, Allen relations, regions, and overlapping interval trees behave over an ordered domain? |
+| Exotic structures | [Exotic structures](exotic.md) | How do prefix tries, succinct indexes, MPHF collections, LPM tables, static functions, and membership filters behave? |
 | Ownership | [Frozen values](frozen.md) | What does freezing preserve, and what does it not guarantee? |
 | Execution | [Computed sets](execution-and-computed-sets.md), [rewrite contracts](rewrite-contracts.md) | What may stream, short-circuit, be reordered, or require a snapshot? |
 | Rust integration | [Capabilities and placement](rust-integration.md), [terminology](terminology.md) | How does this fit current Frost without a universal trait or new mandatory parameters? |
@@ -128,6 +130,16 @@ maps each new case to its laws. The `SnapshotValue` admission evidence of
 Phase `E4` is Rust tests and bounded Loom models, described in
 [verification](../../verification.md#optional-loom-lane); it is not
 finite-model evidence.
+
+The Phase `E5` alignment adds [exotic.md](exotic.md) and 6 source-backed laws
+(`PREFIX-COMMON`, `EF-SELECT`, `MPHF-EXACT`, `LPM-CANON`, `LPM-SPECIFICITY`,
+and `LPM-INTERVAL-PARITY`), bringing the [contract catalog](catalog.json) to
+67 registered laws and `crates/frost-core/tests/formal_models` to 76 curated
+cases (`T-FORMAL_MODELS-071`..`076` paired with per-crate integration suites
+in `frost-trie`, `frost-integer`, `frost-mphf`, and `frost-interval`). Phase
+`E6` adds four registered laws and finite-model cases `T-FORMAL_MODELS-077`
+through `080`, for 10 exotic laws, 71 catalog laws, and 80 finite-model cases.
+[Phase E6 model selectors](proof-obligations.md#phase-e6-exotic-models)
 
 ## The core separation
 

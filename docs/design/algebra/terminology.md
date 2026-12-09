@@ -41,7 +41,15 @@ declarations.
 | Region | Region / BooleanRegion; CyclicSet, ProductSet, Universe, Scoped | Implemented in Phase `E2` |
 | Interval tree for overlapping entries | `FrozenIntervalTree` / `IntervalTree` / `EntryId` / `TreeLimits` / `TreeError` | Implemented in Phase `E3` (`frost-interval` and facade `frost::interval`); see [interval-trees](interval-trees.md) |
 | Allen interval algebra | `Relation`, `RelationSet`, `Interval::relate`, `COMPOSE_TABLE` | Implemented in `frost-domain` (`ExtensionalDomain` gate); see [intervals](intervals.md) |
-| Profile marker | Stored, Hashed<S>, Encoded, Intervals, Inline<N> | Implemented; see the profile table below |
+| Profile marker | `Stored`, `Hashed<S>`, `Encoded`, `Intervals`, `Inline<N>`, `Prefix`, `EliasFano`, `Mphf` | Implemented; see the profile table below |
+| Compressed radix trie (prefix index) | `Prefix`, `FrozenPrefixSet`, `FrozenPrefixMap`, `PrefixBimapSide`, `PrefixKey`, `PrefixCount`/`PrefixLookup`/`PrefixMapLookup` | Implemented in Phase `E5` (`frost-trie`, `frost::prefix`); see [exotic structures](exotic.md#2-prefix-tries-prefix-profile-frost-trie) |
+| Succinct Elias-Fano monotone index | `EliasFano`, `FrozenEliasFanoSet`, `FrozenEliasFanoMap`, `EliasFanoBimapSide`, `RankSelect` | Implemented in Phase `E5` (`frost-integer/succinct`, `frost::succinct`); see [exotic structures](exotic.md#3-succinct-monotone-sets-and-rankselect-bitsets-frost-integersuccinct) |
+| Rank/select superblock bitset | `FrozenRankSelectBitSet`, `RankSelectLayout`, `ProbeCounts`, `CapacityExceeded` | Implemented in Phase `E5` (`frost-integer/succinct`, `frost::succinct`); `universe_len <= u32::MAX` |
+| Minimal perfect hash collection | `Mphf`, `MphfIndex`, `MphfPolicy`, `MphfError`, `FrozenMphfSet`, `FrozenMphfMap`, `MphfBimapSide` | Exact Phase `E5` collections under `frost::mphf` |
+| Canonical bit prefix and LPM table | `BitPrefix`, `Ipv4Net`, `Ipv6Net`, `BitNet`, `FrozenLpmSet`, `FrozenLpmMap`, `BatchLpm`, `LpmPolicy` | Implemented in Phase `E5` (`frost-interval/lpm`, `frost::lpm`); `LpmPolicy::fast_ipv4()` deferred `[spike-required]` |
+| Keyless static function | `FrozenStaticFunc`, `StaticFunction` | Phase `E6` evaluation guaranteed on the build domain |
+| Approximate membership filter | `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`, `FrozenBlockedBloom`, `MayContain` | Phase `E6` possible membership with no false negatives on build keys |
+| Verified prefilter | `Prefiltered` | Phase `E6` wrapper that preserves exact membership and lookup |
 | Batch read | BatchContains, BatchValueRef, BatchMultimapSliceRef | Implemented in Phase `E2` |
 | Ordered range argument | OrderedRange, OrderedBounds; `range_by_bounds` | Implemented in Phase `E2` |
 | Snapshot payload admission | SnapshotValue | Implemented sealed marker |
@@ -68,6 +76,9 @@ implements them.
 | `Stored` | `alloc` | Ordered set, map, bag, multimap, set multimap, bimap side; vector list |
 | `Hashed<S>` | `std` | Hash set, map, bag, multimap, set multimap, bimap side; no list (`E0277`) |
 | `Encoded` | `int-set` | `FrozenIntSet`, `FrozenIntMap`, `FrozenIntBag`, `FrozenIntMultimap`, `FrozenIntSetMultimap`, and `EncodedBimapSide`; frozen-only (no mutable partner, `E0277`) |
+| `Prefix` | `prefix` | `FrozenPrefixSet`, `FrozenPrefixMap`, and `PrefixBimapSide`; frozen-only (no mutable partner, bag, or multimap, `E0277`) |
+| `EliasFano` | `succinct` | `FrozenEliasFanoSet`, `FrozenEliasFanoMap`, and `EliasFanoBimapSide`; frozen-only (no mutable partner, bag, or multimap, `E0277`) |
+| `Mphf` | `mphf` | `FrozenMphfSet`, `FrozenMphfMap`, and `MphfBimapSide`; frozen-only (no mutable partner, bag, or multimap, `E0277`) |
 | `Intervals` | `interval` | Interval set and interval map, frozen and mutable; no bag, multimap or bimap side (`E0277`) |
 | `Inline<N>` | `alloc` | `InlineFrozenVec` and `InlineVec` as the list |
 | `AdaptiveOrderedProfile` | `alloc` | `FrozenOrderedMap` and `AdaptiveOrderedMap` as the map |
@@ -79,10 +90,41 @@ The family aliases take the profile as a parameter that defaults to `Stored`:
 `FrozenSetMultimap`, `MutableSetMultimap`, and
 `FrozenBimap<L, R, PL, PR> = BimapEngine<PL::Side, PR::Side>`. There is no
 `MutableBimap` alias; the mutable bimaps are the concrete
-`MutableOrderedBimap` and `MutableHashBimap`. A frozen-only profile implements
-no `Mutable*Profile` trait (`Encoded` implements `SetProfile`, `MapProfile`,
-`BagProfile`, `MultimapProfile`, and `BimapSideProfile` in Phase `E3` and
-rejects all five `Mutable*` aliases with `E0277`).
+`MutableOrderedBimap` and `MutableHashBimap`. The six bimap-side profiles
+(`Stored`, `Hashed<S>`, `Encoded`, `Prefix`, `EliasFano`, `Mphf`) compose
+across crates into a `6 x 6 = 36` frozen bimap matrix. A frozen-only profile
+implements no `Mutable*Profile` trait (`Encoded`, `Prefix`, `EliasFano`, and
+`Mphf` reject every `Mutable*` alias with `E0277`).
+
+## Exotic structure terminology (Phases `E5` and `E6`)
+
+- **`BitPrefix`:** A canonical `(addr, prefix_len)` pair over an `M`-bit
+  address space (`Ipv4Net`, `Ipv6Net`, `BitNet<W>`) where `prefix_len <= M`
+  and every host bit below the leading `prefix_len` bits is zero. Checked
+  constructors reject non-zero host bits; masking constructors clear them
+  explicitly.
+- **LPM specificity:** Partial order on matching prefixes of an address by
+  `prefix_len`: a prefix with larger `prefix_len` is strictly more specific
+  and wins `longest_match`; `all_matches` yields all matching prefixes in
+  strictly descending `prefix_len` order while exact prefix membership
+  (`SetContains<P>`) stays distinct from address coverage (`contains_addr`).
+- **Compressed radix trie:** A flat depth-first preorder trie using `u32`
+  node/edge indices and one contiguous byte arena for compressed multi-byte
+  edge labels (`frost-trie`), so keys with a shared prefix occupy one
+  contiguous value slice in byte-lexicographic order.
+- **Elias-Fano:** A succinct monotone-sequence encoding (`frost-integer/succinct`)
+  that shifts sorted `MachineWord` keys by `base = min(S)`, stores the
+  `l = floor(log2(span / n))` lowest bits packed densely, and encodes the
+  high-bit gaps in unary inside a rank/select bitset.
+- **Minimal perfect hash function (MPHF):** A collision-free bijection
+  `MphfIndex` from a fixed `n`-key build set onto `{0, …, n - 1}` with zero
+  empty slots (`frost-mphf`). `FrozenMphfSet` and `FrozenMphfMap` pair the
+  index with the stored keys to verify exact membership (`0` false positives).
+- **Rank/select superblock:** A fixed 512-bit (`8` `u64` words) aligned block
+  carrying a `u32` cumulative 1-bit prefix count, paired with two-level
+  dense/sparse select block descriptors (`S = 1,024` matching bits per block,
+  dense threshold `<= 1,024` aligned superblocks) so `rank` reads at most `9`
+  array entries and `select` reads at most `20` within `universe_len <= u32::MAX`.
 
 ## Established terms recorded as aliases
 

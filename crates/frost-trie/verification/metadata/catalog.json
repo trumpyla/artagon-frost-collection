@@ -1,0 +1,727 @@
+{
+  "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
+  ],
+  "contracts": [
+    {
+      "id": "C-PREFIX-COMMON",
+      "title": "Frozen prefix sets and maps answer membership and prefix queries like byte-ordered BTreeSet and BTreeMap oracles, keep binary keys, and return UTF-8 prefixes on character boundaries",
+      "source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
+      "obligations": [
+        "FrozenPrefixSet",
+        "FrozenPrefixSet::longest_prefix",
+        "FrozenPrefixSet::common_prefixes",
+        "FrozenPrefixSet::prefix_count",
+        "FrozenPrefixSet::keys_with_prefix",
+        "FrozenPrefixMap",
+        "FrozenPrefixMap::values_with_prefix",
+        "FrozenPrefixMap::longest_prefix_entry",
+        "FrozenPrefixMap::keys_set",
+        "Prefix",
+        "PrefixKey"
+      ]
+    },
+    {
+      "id": "C-PREFIX-OWNERSHIP-SPACE",
+      "title": "Prefix construction returns rejected input intact, prefix queries allocate nothing, and the trie fits the hierarchical URN space bound",
+      "source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/error.rs",
+      "obligations": [
+        "FrozenPrefixSet::try_from_sorted_unique",
+        "FrozenPrefixMap::try_from_sorted_unique",
+        "PrefixBuildError",
+        "FrozenPrefixSet::retained_bytes",
+        "FrozenPrefixSet::for_each_key_with_prefix"
+      ]
+    },
+    {
+      "id": "C-PREFIX-BIMAP-SIDE",
+      "title": "A prefix bimap side round-trips pairs through BimapEngine, reports the earliest duplicate witness, and shares its trie with its key set",
+      "source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/bimap.rs; crates/frost-core/src/bimap.rs",
+      "obligations": [
+        "PrefixBimapSide",
+        "PrefixBimapSide::keys_set"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "path": "src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/prefix.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/bimap.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/zero_alloc.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/exotic_prefix.rs",
+      "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/prefix_trie.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-TRIE_LIB-001",
+      "file": "src/lib.rs",
+      "selector": "target",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
+      "scenario": "frost-trie crate root exports and rustdoc examples for Prefix, PrefixKey, FrozenPrefixSet, FrozenPrefixMap, and PrefixBimapSide",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-001",
+      "file": "tests/prefix.rs",
+      "selector": "test:empty_set_and_empty_key",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+      "scenario": "empty set, a set holding only the empty key, and a set with the empty key plus children answer contains, longest_prefix, common_prefixes, prefix_count and iteration like the oracle",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-002",
+      "file": "tests/prefix.rs",
+      "selector": "test:in_edge_prefixes_and_strict_prefix_misses",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "queries ending inside a compressed edge count descendants but are not members; longest_prefix skips non-terminal split nodes; map values_with_prefix follows byte order across UTF-8",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-003",
+      "file": "tests/prefix.rs",
+      "selector": "test:binary_keys_keep_every_byte",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+      "scenario": "binary_edge_prefix_corpus keys with 0x00, 0xFF and the empty key keep byte fidelity for every prefix probe, ancestor probe and absent query; Box<[u8]> keys agree",
+      "seed": "fixed",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-004",
+      "file": "tests/prefix.rs",
+      "selector": "test:generated_byte_sets_match_the_oracle",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+      "scenario": "120 deterministic xorshift sets over the alphabet {0x00, a, b, 0xFF} with keys of length 0..6 match the oracle on every prefix of every key and query plus one-byte extensions",
+      "seed": "fixed",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-PREFIX-005",
+      "file": "tests/prefix.rs",
+      "selector": "test:string_corpora_match_the_oracle",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "corpus answers plus BTreeSet byte oracle",
+      "scenario": "utf8_multibyte_prefix_corpus and hierarchical_urn_8k: shuffled build equals sorted build; present, absent, prefix and ancestor probes and every char-boundary prefix match the oracle",
+      "seed": "fixed",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-PREFIX-006",
+      "file": "tests/prefix.rs",
+      "selector": "test:exhaustive_two_byte_utf8_boundaries",
+      "status": "curated",
+      "tags": [
+        "prefix"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "char boundary arithmetic over every scalar",
+      "scenario": "all 1,920 two-byte scalars U+0080..U+07FF: every reported prefix is a whole number of characters; sibling scalars sharing a lead byte never match",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-PREFIX-007",
+      "file": "tests/prefix.rs",
+      "selector": "test:exhaustive_three_byte_utf8_boundaries",
+      "status": "curated",
+      "tags": [
+        "prefix"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "char boundary arithmetic over every scalar",
+      "scenario": "all 61,440 three-byte scalars U+0800..U+FFFF excluding surrogates: every reported prefix is a whole number of characters; sibling scalars sharing lead bytes never match",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-PREFIX-008",
+      "file": "tests/prefix.rs",
+      "selector": "test:split_codepoints_never_produce_a_partial_match",
+      "status": "curated",
+      "tags": [
+        "prefix"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "a trie split after a shared UTF-8 lead byte holds no key, so a query of a sibling scalar finds no prefix",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-009",
+      "file": "tests/prefix.rs",
+      "selector": "test:map_matches_btreemap",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "map-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeMap<String, usize>",
+      "scenario": "hierarchical_urn_8k map: get, iteration, values, values_with_prefix, entries_with_prefix, longest_prefix_entry, common_prefix_entries and for_each_entry_with_prefix match BTreeMap; map_values keeps the shared trie",
+      "seed": "fixed",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-010",
+      "file": "tests/prefix.rs",
+      "selector": "test:map_duplicates_keep_the_last_value",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "map-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeMap FromIterator",
+      "scenario": "[SET-REP] map FromIterator keeps the last value of equal keys, like BTreeMap",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-011",
+      "file": "tests/prefix.rs",
+      "selector": "test:keys_set_shares_the_trie",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "pointer identity",
+      "scenario": "keys_set() shares the map trie allocation; a rebuilt equal set compares equal without sharing",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-012",
+      "file": "tests/prefix.rs",
+      "selector": "test:sorted_unique_rejection_returns_non_clone_input_intact",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "drop counter and allocation pointer",
+      "scenario": "try_from_sorted_unique on unsorted, duplicate and empty-duplicate !Clone input returns Rejected with the same allocation, the first bad index, and zero drops, for sets and maps",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-013",
+      "file": "tests/prefix.rs",
+      "selector": "test:set_duplicates_collapse",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeSet FromIterator",
+      "scenario": "[SET-REP] set FromIterator collapses duplicate keys including the empty key",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-014",
+      "file": "tests/prefix.rs",
+      "selector": "test:newtype_and_boxed_keys",
+      "status": "curated",
+      "tags": [
+        "prefix"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "newtype_prefix_key! over Box<str> gives contains by str and by newtype, longest_prefix, from_query and Debug",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-015",
+      "file": "tests/prefix.rs",
+      "selector": "test:read_traits_and_profile_projections",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "profile",
+        "snapshot"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "Prefix projects SetProfile/MapProfile to FrozenPrefixSet/FrozenPrefixMap engines; SnapshotValue admission; Len, SetContains, BatchContains (dyn), PrefixLookup, ValueRef, BatchValueRef and PrefixMapLookup agree with inherent methods",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-PREFIX-016",
+      "file": "tests/prefix.rs",
+      "selector": "test:hierarchical_urn_8k_fits_the_space_bound",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "Box<[String]> retained bytes",
+      "scenario": "FrozenPrefixSet retained_bytes on hierarchical_urn_8k is at most 0.55x of Box<[String]> (handle + 24 B per String + capacities); map retained bytes add the value slice",
+      "seed": "fixed",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP-001",
+      "file": "tests/bimap.rs",
+      "selector": "test:pairs_round_trip_in_any_input_order",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "bimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/bimap.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-BIMAP-SIDE"
+      ],
+      "oracle": "input pairs and sorted left keys",
+      "scenario": "BimapEngine<PrefixBimapSide<String>, PrefixBimapSide<Vec<u8>>>: forward and reversed input give equal, equally hashed and ordered maps; pair views, decode_by_left/right, contains and shared prefix key sets round-trip; inverse twice restores",
+      "seed": "none",
+      "target": "tests/bimap.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP-002",
+      "file": "tests/bimap.rs",
+      "selector": "test:conflicts_return_every_pair_intact",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "bimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/bimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-PREFIX-BIMAP-SIDE"
+      ],
+      "oracle": "hand-computed witnesses",
+      "scenario": "left, right and both conflicts report the earliest witnesses and return the input Vec in its allocation",
+      "seed": "none",
+      "target": "tests/bimap.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP-003",
+      "file": "tests/bimap.rs",
+      "selector": "test:union_keeps_left_pairs_and_detects_conflicts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "bimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/bimap.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-BIMAP-SIDE"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "try_union and try_union_owned merge equal pairs, and a left-key conflict returns both operands intact",
+      "seed": "none",
+      "target": "tests/bimap.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BIMAP-004",
+      "file": "tests/bimap.rs",
+      "selector": "test:empty_and_single_sides",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "bimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/bimap.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-PREFIX-BIMAP-SIDE"
+      ],
+      "oracle": "hand-computed answers",
+      "scenario": "empty bimap and a single empty-key pair decode correctly; SidePlanError Display",
+      "seed": "none",
+      "target": "tests/bimap.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ZERO_ALLOC-001",
+      "file": "tests/zero_alloc.rs",
+      "selector": "target",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "zero-alloc"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/zero_alloc.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "stats_alloc region deltas with positive allocation and reallocation controls",
+      "scenario": "16 prefix hot paths (contains, get, longest_prefix, common_prefixes, prefix_count, values_with_prefix, batch reads, keys_set, for_each_key_with_prefix with a max_key_len buffer) allocate nothing over 50 calibrated runs",
+      "seed": "fixed",
+      "target": "tests/zero_alloc.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "B-EXOTIC_PREFIX-001",
+      "file": "benches/exotic_prefix.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/benches/exotic_prefix.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "BTreeSet oracle checked outside timing; support::measure checks the kernel answer",
+      "scenario": "FrozenPrefixSet/Map against BTreeSet/BTreeMap controls on hierarchical_urn_8k and N in {0, 64, 1024, 16384}: contains at 0/50/100% hits (0% only at N=0), prefix_count, values_with_prefix, longest_prefix, build",
+      "seed": "fixed",
+      "target": "benches/exotic_prefix.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "none"
+    },
+    {
+      "id": "T-PREFIX_TRIE-001",
+      "file": "fuzz/fuzz_targets/prefix_trie.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/prefix_trie.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-128",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:prefix_trie::replay_prefix_trie_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: prefix trie::replay prefix trie corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-129",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_binary_prefix_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native binary prefix controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-130",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_utf8_boundary_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native utf8 boundary controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFIX-017",
+      "file": "tests/prefix.rs",
+      "selector": "test:inconsistent_prefix_bytes_uses_sealed_borrow_query",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "crates/frost-trie/tests/prefix.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Sealed Borrow<K::Query>::borrow().prefix_bytes() UTF-8 boundary preservation across FrozenPrefixSet, FrozenPrefixMap, and PrefixBimapSide",
+      "scenario": "PrefixKey with deliberately non-UTF-8 PrefixBytes::prefix_bytes() builds and queries cleanly via its sealed Borrow<str> target without panicking",
+      "seed": "none",
+      "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    }
+  ]
+}

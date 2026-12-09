@@ -32,6 +32,16 @@
       "path": "tests/trackers.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/exotic_workloads.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/fpr_bounds.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -122,6 +132,253 @@
       "scenario": "Verify leak assertion fails with a live value and passes after its destructor runs.",
       "seed": "none",
       "target": "tests/trackers.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-001",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:prefix_urn_8k_is_deterministic_sorted_unique_and_prefix_compressible",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Deterministic sorted 8,192-key URN corpus with linear starts_with prefix and ancestor probes and >= 75% adjacent LCP byte sharing",
+      "scenario": "Generate hierarchical_urn_8k twice and verify equality, sorted uniqueness, query disjointness, ancestor probes, and LCP prefix compression.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-002",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:prefix_utf8_and_binary_edge_corpora_cover_multibyte_and_nul_boundaries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Deterministic sorted multi-byte UTF-8 and raw binary byte-slice corpora with shared leading code units, NUL/0xFF edges, and absent queries",
+      "scenario": "Verify utf8_multibyte_prefix_corpus and binary_edge_prefix_corpus determinism, edge keys, 4-byte emoji shared UTF-8 prefix bytes, and probe counts.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-003",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:elias_fano_corpora_satisfy_monotonicity_low_bits_and_32767_seam",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration",
+        "integer",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Strictly monotone 8,192-key Elias-Fano fixtures with l = 4, l = 8, exact span = 32,767 (l = 1), universe_len <= u32::MAX, and u64::MAX extremes",
+      "scenario": "Verify monotone_gap16, monotone_gap256, elias_fano_seam_8k_span_32767, and elias_fano_u64_extremes determinism, bounds, and absent queries.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-004",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:rank_select_bitsets_preserve_popcount_word_packing_and_superblock_seams",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration",
+        "bitmap",
+        "integer"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Exact word popcount, sorted set_bits indices, complement symmetry, and 1,024 vs > 1,024 superblock select spans on U = 262,144 and U = 1,048,576",
+      "scenario": "Verify sparse_long_zero_runs_bitset and dense_long_one_runs_bitset packing, popcounts, and worst-case dense/sparse superblock select seams.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-005",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:mphf_random_u64_corpora_are_distinct_and_disjoint_from_absent_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Exact distinct key counts (1,000 and 100,000), unsorted emission order, and 100% disjointness from absent_queries",
+      "scenario": "Verify random_u64_1k, random_u64_100k, and random_u64_keys determinism, key uniqueness, and absent-query disjointness.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_WORKLOADS-006",
+      "file": "tests/exotic_workloads.rs",
+      "selector": "test:lpm_ipv4_ipv6_and_bitnet4_corpora_enforce_canonical_masks_and_oracles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "factory",
+        "integration",
+        "interval",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Canonical host-bit-masked IPv4 (10,000), IPv6 (2,000 with /63-/65 seams), and 31-prefix 4-bit BitNet rules agreeing with linear max-prefix oracles",
+      "scenario": "Verify ipv4_bgp_10k_overlapping, ipv6_bgp_2k_overlapping, and bitnet4_exhaustive_corpus canonical masks, deep overlaps, misses, and LPM oracles.",
+      "seed": "fixed",
+      "target": "tests/exotic_workloads.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FPR_BOUNDS-001",
+      "file": "tests/fpr_bounds.rs",
+      "selector": "test:normative_fpr_bounds_constants_match_design_table",
+      "status": "curated",
+      "tags": [
+        "factory",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/fpr_bounds.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Exact agreement with design/05-verification-and-gates.md section 6.2 normative filter table constants",
+      "scenario": "Verify build cardinalities, query batch sizes, hash probe counts, two-sided FP envelopes, engineering caps, and bits/key limits on all six normative FprBounds constants.",
+      "seed": "none",
+      "target": "tests/fpr_bounds.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FPR_BOUNDS-002",
+      "file": "tests/fpr_bounds.rs",
+      "selector": "test:fpr_bounds_check_enforces_zero_fn_fp_envelopes_upper_caps_and_bits_per_key",
+      "status": "curated",
+      "tags": [
+        "factory",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/fpr_bounds.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Exact pass below/at inclusive boundaries and typed FprCheckFailure errors on fn_count > 0, fp < min_fp, fp > max_fp, engineering cap overflow, bits_per_key > max_bits_per_key, negative, infinite, and NaN",
+      "scenario": "Exercise FprBounds::check, check_within_upper_cap, and assert_valid below, at, and above every boundary across all six normative filter envelopes.",
+      "seed": "none",
+      "target": "tests/fpr_bounds.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FPR_BOUNDS-003",
+      "file": "tests/fpr_bounds.rs",
+      "selector": "test:constant_hash_key_collides_all_hashes_while_preserving_equality_and_order",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/fpr_bounds.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-TRACKERS"
+      ],
+      "oracle": "Single constant 0u64 hash event on every value while Eq, Ord, HashSet/BTreeSet distinctness, and non-Clone DropTracked drop counts remain exact",
+      "scenario": "Verify ConstantHashKey writes constant 0u64 hashes across 128 distinct keys and non-Clone DropTracked payloads while preserving logical equality and ordering.",
+      "seed": "none",
+      "target": "tests/fpr_bounds.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FPR_BOUNDS-004",
+      "file": "tests/fpr_bounds.rs",
+      "selector": "test:filter_random_u64_corpora_are_deterministic_distinct_and_strictly_disjoint",
+      "status": "curated",
+      "tags": [
+        "factory",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/exotic_workloads.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Exact key and absent-query counts (4k/100k, 100k/100k, 100k/1M, 4k/1M, plus 0/1 edge cases), determinism, unsorted emission order, full-width bit balance, and 100% sorted-union disjointness",
+      "scenario": "Generate all four normative E6 filter corpora and edge sizes and verify determinism, uniqueness, and zero overlap between build keys and absent queries.",
+      "seed": "fixed",
+      "target": "tests/fpr_bounds.rs",
       "cfg": "none",
       "cost": "fast"
     }

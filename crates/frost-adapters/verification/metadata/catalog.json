@@ -65,12 +65,83 @@
       ]
     },
     {
+      "path": "tests/exotic_coexistence.rs",
+      "kind": "test",
+      "features": [
+        "fst-0_4",
+        "phf-0_14"
+      ]
+    },
+    {
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
     }
   ],
   "cases": [
+    {
+      "id": "T-EXOTIC_COEXISTENCE-001",
+      "file": "tests/exotic_coexistence.rs",
+      "selector": "test:fst_frozen_identity_and_binary_reads",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/exotic_coexistence.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Native wrapper TypeId and type name, stream order, exact membership, decoded values and lengths",
+      "scenario": "Frozen FST aliases retain the native map and set wrappers for empty and binary keys",
+      "seed": "none",
+      "target": "tests/exotic_coexistence.rs",
+      "cfg": "cfg (feature = \"fst-0_4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_COEXISTENCE-002",
+      "file": "tests/exotic_coexistence.rs",
+      "selector": "test:phf_frozen_identity_and_borrowed_reads",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/exotic_coexistence.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Four native wrapper types, hit and miss values, cardinality, and declared insertion order",
+      "scenario": "Frozen static unordered and ordered maps and sets answer borrowed string queries",
+      "seed": "none",
+      "target": "tests/exotic_coexistence.rs",
+      "cfg": "cfg (feature = \"phf-0_14\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_COEXISTENCE-003",
+      "file": "tests/exotic_coexistence.rs",
+      "selector": "test:fst_and_phf_agree_on_exact_keys_in_one_build",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/exotic_coexistence.rs",
+      "kind": "regression",
+      "contracts": [],
+      "oracle": "Independent expected values agree with both decoded and borrowed reads",
+      "scenario": "Activate both adapters and query empty keys, stored keys and missing prefixes",
+      "seed": "none",
+      "target": "tests/exotic_coexistence.rs",
+      "cfg": "cfg (all (feature = \"fst-0_4\" , feature = \"phf-0_14\"))",
+      "cost": "fast"
+    },
     {
       "id": "T-LIB-001",
       "file": "src/bitmap.rs",
@@ -935,7 +1006,7 @@
     {
       "id": "T-LIB-023",
       "file": "verification/kani/src/lib.rs",
-      "selector": "test:proofs::dense_padding_does_not_create_members",
+      "selector": "test:proofs::dense_padding_union",
       "status": "curated",
       "tags": [
         "adapters",
@@ -950,8 +1021,108 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Kani symbolic scalar bit oracle across all 49 concrete length pairs (0..=6) and two full symbolic machine words",
-      "scenario": "Verify FixedBitSetAdapter set algebra and cardinality lengths ignore unconstrained high padding bits symbolically under Kani",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+      "scenario": "Check union membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-138",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_intersection",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+      "scenario": "Check intersection membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-139",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_difference",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+      "scenario": "Check difference membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-140",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_symmetric_difference",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+      "scenario": "Check symmetric difference membership, universe length, cardinality and padding.",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (kani)",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LIB-141",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:proofs::dense_padding_relations",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "model",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+      "scenario": "Check subset, superset and disjointness in the presence of arbitrary padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",

@@ -914,6 +914,9 @@ case "$manifest" in
   *profile-downstream/Cargo.toml)
     target="frost_profile_downstream"
     ;;
+  *exotic-downstream/Cargo.toml)
+    target="frost_exotic_downstream"
+    ;;
   *)
     printf 'unexpected manifest %s\n' "$manifest" >&2
     exit 98
@@ -935,10 +938,17 @@ if [[ $subcmd == tree ]]; then
         printf 'frost-integer v0.4.0\n'
         printf 'frost-adapters v0.4.0\n'
         ;;
+      frost_exotic_downstream:prefix) printf 'frost-trie v0.4.0\n' ;;
+      frost_exotic_downstream:mphf) printf 'frost-mphf v0.4.0\n' ;;
+      frost_exotic_downstream:succinct) printf 'frost-integer v0.4.0\n' ;;
+      frost_exotic_downstream:lpm) printf 'frost-interval v0.4.0\n' ;;
+      frost_exotic_downstream:filter) printf 'frost-filter v0.4.0\n' ;;
     esac
   fi
   if [[ -n ${STUB_TREE_LEAK_PKG:-} && ${STUB_TREE_LEAK_FEAT:-$tree_key} == "$tree_key" ]]; then
-    printf '%s v0.4.0\n' "$STUB_TREE_LEAK_PKG"
+    if [[ -z ${STUB_TREE_LEAK_TARGET:-} || $STUB_TREE_LEAK_TARGET == "$target" ]]; then
+      printf '%s v0.4.0\n' "$STUB_TREE_LEAK_PKG"
+    fi
   fi
   exit 0
 fi
@@ -1052,6 +1062,7 @@ if [[ $subcmd == rustc ]]; then
     e0432_*) code_json='{"code":"E0432"}' ;;
     e0603_*) code_json='{"code":"E0603"}' ;;
     e0277_* | decoy_*) code_json='{"code":"E0277"}' ;;
+    e0596_*) code_json='{"code":"E0596"}' ;;
     e0119_*) code_json='{"code":"E0119"}' ;;
     e0117_*) code_json='{"code":"E0117"}' ;;
     e0210_*) code_json='{"code":"E0210"}' ;;
@@ -1070,11 +1081,14 @@ if [[ $subcmd == rustc ]]; then
   msg='__private sealed BimapSideBuild BorrowedBimapSide Inline Hashed FrozenSet fallible freeze plan cannot be sent between threads safely SetProfile<LocalKey> sealed::SetProfile sealed::MutableSetProfile interval profiles do not provide bags FrozenIntervalTree SnapshotValue interval profiles do not provide bimap sides only traits defined in the current crate must be covered by another type ExtensionalDomain Interval<LocalContinuum> LowerEnd UpperEnd DensityFor Discrete CoveredDomain IntervalKey WordCodec OrderedDomain BoundedCardinality Ranked CoverSpec BoundedSpec is_cover_query bounded_domain! lower bound must be <= upper bound invalid `bounded_domain!` syntax Interval<Instant> OrderId IntKey IntWord'
   # Privacy, Roaring-isolation and snapshot-admission needles.
   msg+=' module `sealed` is private unresolved import `frost::interval::kernel` unresolved import `frost::interval::tree` `buf` in `frost` `roaring` in `backend` RoaringBitmapAdapter cannot be published in `SnapshotStore` is not an audited `Eligible` backend sealed::SnapshotValue sealed::SnapshotBimapSide sealed::Eligible'
+  # Exotic LPM firewall, profile-marker and MPHF plan needles.
+  msg+=' SetContains<Ipv4Addr> SetContains<Ipv6Addr> ValueRef<Ipv4Addr> ValueRef<Ipv6Addr> is not a set profile is not a map profile unresolved import `frost::mphf::MphfPlan`'
+  msg+=' SetContains<u64> BatchContains<u64> SetGet<u64> ValueRef<u64> FrozenSetEngine FrozenMapEngine LookupRef<u64> Entries cannot borrow data in a `&` reference as mutable DerefMut SetInsert SetRemove<u64> MapInsert MapRemove<u64>'
   for module in frost domain traits region read write plan iter prelude adapters backend adaptive mutable \
-    profile family bimap concurrent integer interval; do
+    profile family bimap concurrent integer interval prefix mphf succinct lpm filter; do
     msg+=" \`__private\` in \`${module}\` \`sealed\` in \`${module}\`"
   done
-  for crate in domain buf core stored adapters integer interval concurrent; do
+  for crate in domain buf core stored adapters integer interval concurrent trie mphf filter; do
     msg+=" crate \`frost_${crate}\`"
   done
   printf '{"reason":"compiler-message","target":{"name":"%s"},"message":{"level":"error","code":%s,"message":"%s","spans":[{"file_name":"src/lib.rs","line_start":%s,"line_end":%s,"is_primary":true,"label":null,"expansion":null}],"children":[]}}\n' \
@@ -1096,12 +1110,12 @@ STUB
 
   repo_root="$BATS_TEST_DIRNAME/../.."
 
-  # 1. Clean baseline exercises all 180 runs / 134 probes / 15 positive / 1 decoy / 3 gates / 3 inventory / 4 dep-graph checks.
+  # 1. Clean baseline exercises all 342 runs / 238 probes / 22 positive / 1 decoy / 4 gates / 4 inventory / 9 dep-graph checks.
   test_log="$BATS_TEST_TMPDIR/prod_test_profiles.log"
   : >"$test_log"
   run_capture env CARGO="$stub_cargo" STUB_TEST_LOG="$test_log" "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
-  [[ "$(<"$stdout_file")" == *'Verified 180 structured compile-fail probe runs across 134 probes (15 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 4 isolated dep-graph checks).'* ]]
+  [[ "$(<"$stdout_file")" == *'Verified 342 structured compile-fail probe runs across 238 probes (22 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 4 unexpected_cfgs anti-vacuity gates + 4 dep-info source-inventory checks + 9 isolated dep-graph checks).'* ]]
   test_log_text=$(<"$test_log")
   for expected_profile in \
     alloc std alloc,jiff-0_2 alloc,time-0_3 alloc,serde-1 alloc,int-set alloc,interval int-set interval \
@@ -1114,8 +1128,11 @@ STUB
   for expected_profile in no-default all; do
     [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_domain_downstream:${expected_profile}"$'\n'* ]]
   done
+  for expected_profile in default prefix mphf succinct lpm filter all; do
+    [[ $'\n'"$test_log_text"$'\n' == *$'\n'"frost_exotic_downstream:${expected_profile}"$'\n'* ]]
+  done
   positive_run_count=$(wc -l <"$test_log")
-  [ "$((positive_run_count))" -eq 15 ]
+  [ "$((positive_run_count))" -eq 22 ]
 
   # 1b. Isolated dep-graph checks fail closed on leaked frost-stored/frost-buf or missing engine crate.
   run_capture env CARGO="$stub_cargo" STUB_TREE_LEAK_PKG=frost-stored STUB_TREE_LEAK_FEAT=int-set \
@@ -1158,6 +1175,27 @@ STUB
   [ "$status" -eq 1 ]
   [ ! -s "$stdout_file" ]
   [[ "$stderr_text" == *'isolated frost_int_downstream (roaring-0_12) missing required package frost-adapters'* ]]
+
+  # 1d. Exotic isolation: each exotic feature alone fails closed on a leaked
+  #     stored package or a sibling exotic package, and on its missing engine.
+  for leak in prefix:frost-mphf mphf:frost-trie succinct:frost-interval lpm:frost-integer prefix:frost-stored lpm:frost-buf prefix:frost-filter filter:frost-stored filter:frost-mphf; do
+    leak_feat=${leak%%:*}
+    leaked_pkg=${leak#*:}
+    run_capture env CARGO="$stub_cargo" STUB_TREE_LEAK_PKG="$leaked_pkg" STUB_TREE_LEAK_FEAT="$leak_feat" \
+      STUB_TREE_LEAK_TARGET=frost_exotic_downstream "$frost_bash" "$frost_script" "$repo_root"
+    [ "$status" -eq 1 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *"isolated frost_exotic_downstream (${leak_feat}) unexpectedly depends on forbidden package ${leaked_pkg}"* ]]
+  done
+
+  for omitted in prefix:frost-trie mphf:frost-mphf succinct:frost-integer lpm:frost-interval filter:frost-filter; do
+    omit_feat=${omitted%%:*}
+    run_capture env CARGO="$stub_cargo" STUB_TREE_OMIT_REQ="$omit_feat" \
+      "$frost_bash" "$frost_script" "$repo_root"
+    [ "$status" -eq 1 ]
+    [ ! -s "$stdout_file" ]
+    [[ "$stderr_text" == *"isolated frost_exotic_downstream (${omit_feat}) missing required package ${omitted#*:}"* ]]
+  done
 
   # 2. Anti-vacuity gate fails closed if empty allowlist compiles or lacks unexpected_cfgs.
   run_capture env CARGO="$stub_cargo" STUB_GATE_MODE=compile_ok "$frost_bash" "$frost_script" "$repo_root"

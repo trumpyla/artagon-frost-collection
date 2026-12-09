@@ -1,7 +1,8 @@
 {
   "schema": "frost-verification-catalog/1",
   "isolated": [
-    "fuzz/Cargo.toml"
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
   ],
   "contracts": [
     {
@@ -69,13 +70,29 @@
         "EntryId",
         "SnapshotValue"
       ]
+    },
+    {
+      "id": "C-LPM-CANONICAL-ROUTING",
+      "title": "Canonical frozen prefixes preserve longest-match hierarchy, exact lookup, and disjoint interval parity",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md; crates/frost-interval/src/lpm/mod.rs",
+      "obligations": [
+        "BitPrefix",
+        "FrozenLpmMap",
+        "FrozenLpmSet",
+        "BatchLpm",
+        "LPM-CANON",
+        "LPM-SPECIFICITY",
+        "LPM-INTERVAL-PARITY"
+      ]
     }
   ],
   "targets": [
     {
       "path": "examples/readme.rs",
       "kind": "example",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "src/lib.rs",
@@ -85,22 +102,29 @@
     {
       "path": "tests/disjoint.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/domains.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/generic.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/temporal_jiff.rs",
       "kind": "test",
       "features": [
+        "interval",
         "jiff-0_2"
       ]
     },
@@ -108,18 +132,23 @@
       "path": "tests/temporal_time.rs",
       "kind": "test",
       "features": [
+        "interval",
         "time-0_3"
       ]
     },
     {
       "path": "tests/tree.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "tests/region_ops.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
@@ -140,22 +169,60 @@
       "path": "tests/int_bridge.rs",
       "kind": "test",
       "features": [
+        "interval",
         "int-set"
       ]
     },
     {
       "path": "tests/overlap_tree.rs",
       "kind": "test",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "benches/packed_calibration.rs",
       "kind": "bench",
-      "features": []
+      "features": [
+        "interval"
+      ]
     },
     {
       "path": "benches/interval_indexes.rs",
       "kind": "bench",
+      "features": [
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/lpm.rs",
+      "kind": "test",
+      "features": [
+        "lpm"
+      ]
+    },
+    {
+      "path": "tests/lpm_zero_alloc.rs",
+      "kind": "test",
+      "features": [
+        "lpm"
+      ]
+    },
+    {
+      "path": "benches/exotic_lpm.rs",
+      "kind": "bench",
+      "features": [
+        "lpm"
+      ]
+    },
+    {
+      "path": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
       "features": []
     }
   ],
@@ -201,7 +268,7 @@
       "scenario": "SideBitVec bit-packing, push, get, and equality match Vec<(u32, Side)> model across word-boundary seams 0..=513",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -371,7 +438,7 @@
       "scenario": "Boundary-of-a-cut projection is total and lossless across every interior cut of u8",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (all (test , feature = \"interval\"))",
       "cost": "fast"
     },
     {
@@ -1280,7 +1347,7 @@
       "scenario": "Bulk-loading from sorted keys fills every non-root B+tree node to at least half capacity",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1366,7 +1433,7 @@
       "scenario": "Order-statistic rank_le matches sorted-vector model at every probe point",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1391,7 +1458,7 @@
       "scenario": "Owning Box<Node> B+tree grows past height 5 and shrinks back to empty while reclaiming emptied nodes",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1414,7 +1481,7 @@
       "scenario": "Random single-key toggle sequences on a 4x4 BoundaryTree preserve sorted-set semantics and tree invariants",
       "seed": "proptest",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1479,7 +1546,7 @@
       "scenario": "Phase-split unwind sweep on Discrete (MIN atomic starts_inside flip, MAX, split, merge, gap-fill) and Dense IntervalSet mutations",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1502,7 +1569,7 @@
       "scenario": "Deterministic Direct replay of saved BoundaryTree cc regression seed against BTreeSet model and non-vacuous negative controls",
       "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1525,7 +1592,7 @@
       "scenario": "Replays the minimized BoundaryTree toggle sequence recorded alongside its persisted cc seed",
       "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1548,7 +1615,7 @@
       "scenario": "Phase-split unwind sweep on 4x4 BoundaryTree covering splits, merges, rebalances, Merge3/Rebalance3, two-parent LCA, and root collapse",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1571,7 +1638,7 @@
       "scenario": "Phase-split unwind sweep on production 64x64 BoundaryTree across 64->65 split, 32+32 merge collapse, and 32+64 rebalance seams",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -1595,7 +1662,7 @@
       "scenario": "Joint two-path toggle_pair handles Merge3, Rebalance3, grandparent underflow, cloned branch capacities, ZST check, and production 64x64 split/merge seams",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "fast"
     },
     {
@@ -1619,7 +1686,7 @@
       "scenario": "Random joint two-path toggle_pair sequences on a 4x4 BoundaryTree agree with sorted-set semantics and B+tree invariants",
       "seed": "proptest",
       "target": "src/lib.rs",
-      "cfg": "cfg (test)",
+      "cfg": "cfg (feature = \"interval\"); cfg (test)",
       "cost": "bounded"
     },
     {
@@ -2769,6 +2836,343 @@
       "seed": "unreviewed",
       "target": "benches/interval_indexes.rs",
       "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LPM-001",
+      "file": "tests/lpm.rs",
+      "selector": "test:canonical_prefixes_validate_mask_order_and_format",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent 4-bit masking plus IPv4 and IPv6 network endpoints",
+      "scenario": "Reject wrong widths, host bits and out-of-domain addresses, with canonical masks and range endpoints",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-002",
+      "file": "tests/lpm.rs",
+      "selector": "test:bitnet4_all_addresses_and_prefixes_match_independent_oracles",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear max-prefix oracle and BTreeMap representatives over 16 addresses and 31 prefixes",
+      "scenario": "Check exact, longest, ancestor and descendant reads over 64 tables, including unstored queries and last-value duplicates",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-003",
+      "file": "tests/lpm.rs",
+      "selector": "test:batch_preflight_preserves_output_and_lookup_order",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact caller-ordered result slices and unchanged sentinels after caught length mismatch",
+      "scenario": "Verify batched longest-match on both tables, panic before writes, and SnapshotValue admission",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-004",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipv4_bgp_oracle_and_retained_footprint",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "footprint"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent linear IPv4 oracle and size_of_val plus heap bytes <= 45 B per rule",
+      "scenario": "Check 10,000 overlapping IPv4 rules with and without a default route and retained footprint",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LPM-005",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipv6_bgp_oracle_across_word_seams_and_domain_edges",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Independent linear IPv6 oracle for deterministic word seams and boundary probes",
+      "scenario": "Check 2,000 overlapping IPv6 rules with and without a default route",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-LPM-006",
+      "file": "tests/lpm.rs",
+      "selector": "test:interval_compilation_keeps_holes_extrema_and_equal_neighbors",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear 4-bit max-prefix oracle, coalesced adjacent values and explicit IPv6 maximum",
+      "scenario": "Compare disjoint map and set compilation to the independent oracle and exercise reduced domain, IPv6 and coalescing seams",
+      "seed": "factory",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-007",
+      "file": "tests/lpm.rs",
+      "selector": "test:ipnet_interop_rejects_host_bits_and_masks_explicitly",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "ipnet truncated canonical networks and explicit host-bit rejection",
+      "scenario": "Verify IPv4 and IPv6 strict conversions and masked round trips",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"ipnet-2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM-008",
+      "file": "tests/lpm.rs",
+      "selector": "test:cidr_interop_round_trips_canonical_networks",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact equality of original and round-tripped cidr network values",
+      "scenario": "Verify infallible IPv4 and IPv6 value conversion",
+      "seed": "none",
+      "target": "tests/lpm.rs",
+      "cfg": "cfg (feature = \"cidr-0_3\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LPM_ZERO_ALLOC-001",
+      "file": "tests/lpm_zero_alloc.rs",
+      "selector": "target",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "zero-alloc"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Global allocator counters, calibrated with fresh allocation and growth controls",
+      "scenario": "Check 13 borrowed map and set query paths for zero allocations and reallocations over 50 runs",
+      "seed": "none",
+      "target": "tests/lpm_zero_alloc.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "B-EXOTIC_LPM-001",
+      "file": "benches/exotic_lpm.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "lpm"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exact hit schedules and per-query stored rule/payload checks; independent BGP linear max-prefix oracles",
+      "scenario": "Answer-checked Patricia build and lookup matrix with warm and cold inventory rows",
+      "seed": "fixed",
+      "target": "benches/exotic_lpm.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "none"
+    },
+    {
+      "id": "T-LPM_PATRICIA-001",
+      "file": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuzz:fuzz target",
+      "seed": "unreviewed",
+      "target": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-122",
+      "file": "fuzz/src/lpm_patricia.rs",
+      "selector": "test:lpm_patricia::replay_lpm_patricia_corpus",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: lpm patricia::replay lpm patricia corpus",
+      "seed": "unreviewed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-123",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_disjoint_coalescing_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native disjoint coalescing controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-124",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_four_bit_canonical_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native four bit canonical controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-125",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_lpm_bridge_controls",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: checks::native lpm bridge controls",
+      "seed": "unreviewed",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
       "cost": "unreviewed"
     }
   ]

@@ -698,3 +698,170 @@ fn frozen_map_adapters_publish_and_read() {
         );
     }
 }
+
+#[cfg(any(
+    feature = "prefix",
+    feature = "mphf",
+    feature = "succinct",
+    feature = "lpm"
+))]
+fn publish_while_guarded<F: SnapshotValue + Send + Sync>(
+    first: F,
+    second: F,
+    observe: impl Fn(&F) -> usize,
+) {
+    let store = SnapshotStore::new(first);
+    let old = store.load_guard();
+    std::thread::scope(|scope| {
+        let store = &store;
+        let writer = scope.spawn(move || drop(store.publish(second)));
+        assert_eq!(observe(&old), 1);
+        writer.join().unwrap();
+    });
+    let new = store.load_guard();
+    drop(store);
+    assert_eq!(observe(&old), 1);
+    assert_eq!(observe(&new), 2);
+}
+
+#[cfg(feature = "prefix")]
+#[test]
+fn publish_prefix_snapshots() {
+    use frost::prefix::{FrozenPrefixMap, FrozenPrefixSet};
+    use frost::read::ValueRef;
+    let set = |n| {
+        (0..n)
+            .map(|i| format!("k{i}"))
+            .collect::<FrozenPrefixSet<String>>()
+    };
+    let map = |n| {
+        [(String::from("k"), n)]
+            .into_iter()
+            .collect::<FrozenPrefixMap<String, usize>>()
+    };
+    publish_while_guarded(set(1), set(2), |s| s.prefix_count("k"));
+    publish_while_guarded(map(1), map(2), |m| *m.get_ref("k").unwrap());
+}
+
+#[cfg(feature = "mphf")]
+#[test]
+fn publish_mphf_snapshots() {
+    use frost::mphf::{FrozenMphfMap, FrozenMphfSet};
+    use frost::profile::{FrozenBimap, Mphf, Stored};
+    use frost::read::ValueRef;
+    let set = |n| FrozenMphfSet::try_from_unique((0..n).collect::<Vec<u32>>()).unwrap();
+    let map = |n| FrozenMphfMap::try_from_unique_entries(vec![(0u32, n)]).unwrap();
+    let bimap = |n| FrozenBimap::<u32, usize, Mphf, Stored>::try_from_pairs(vec![(0, n)]).unwrap();
+    publish_while_guarded(set(1), set(2), FrozenMphfSet::len);
+    publish_while_guarded(map(1), map(2), |m| *m.get_ref(&0).unwrap());
+    publish_while_guarded(bimap(1), bimap(2), |m| *m.get_by_left(&0).unwrap());
+}
+
+#[cfg(feature = "succinct")]
+#[test]
+fn publish_succinct_snapshots() {
+    use frost::read::ValueRef;
+    use frost::succinct::{FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet};
+    let set = |n| FrozenEliasFanoSet::try_from_iter([n]).unwrap();
+    let map = |n| FrozenEliasFanoMap::try_from_iter([(0u32, n)]).unwrap();
+    let bits = |n| FrozenRankSelectBitSet::try_from_ones(8, [n]).unwrap();
+    publish_while_guarded(set(1u32), set(2), |s| s.select(0).unwrap() as usize);
+    publish_while_guarded(map(1), map(2), |m| *m.get_ref(&0).unwrap());
+    publish_while_guarded(bits(1), bits(2), |s| s.select1(0).unwrap());
+
+    #[cfg(feature = "prefix")]
+    {
+        use frost::profile::{EliasFano, FrozenBimap, Prefix};
+        let bimap = |n| {
+            FrozenBimap::<String, u32, Prefix, EliasFano>::try_from_pairs(vec![(
+                String::from("k"),
+                n,
+            )])
+            .unwrap()
+        };
+        publish_while_guarded(bimap(1), bimap(2), |m| {
+            m.decode_by_left("k").unwrap() as usize
+        });
+    }
+}
+
+#[cfg(feature = "lpm")]
+#[test]
+fn publish_lpm_snapshots() {
+    use frost::lpm::{FrozenLpmMap, FrozenLpmSet, Ipv4Net};
+    use std::net::Ipv4Addr;
+    let net = Ipv4Net::new(Ipv4Addr::UNSPECIFIED, 0).unwrap();
+    let local = Ipv4Net::new(Ipv4Addr::LOCALHOST, 32).unwrap();
+    let set = |prefixes| FrozenLpmSet::try_from_prefixes(prefixes).unwrap();
+    let map = |n| FrozenLpmMap::try_from_entries(vec![(net, n)]).unwrap();
+    publish_while_guarded(set(vec![net]), set(vec![net, local]), |s| {
+        s.all_matches(&Ipv4Addr::LOCALHOST).count()
+    });
+    publish_while_guarded(map(1), map(2), |m| {
+        *m.longest_match(&Ipv4Addr::LOCALHOST).unwrap().1
+    });
+}
+
+#[cfg(feature = "mphf")]
+#[test]
+fn static_function_publication_keeps_displaced_values() {
+    use frost::mphf::FrozenStaticFunc;
+    assert_published(
+        |v| FrozenStaticFunc::try_from_entries(vec![(String::from("port"), v)]).unwrap(),
+        |f| *f.eval_unchecked_member("port"),
+        &(1, 2),
+    );
+}
+
+#[cfg(feature = "filter")]
+#[test]
+fn filters_and_verified_exact_snapshots_publish() {
+    use frost::filter::{
+        BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
+        FrozenXor16, Prefiltered,
+    };
+    use frost::profile::{FrozenMap, FrozenSet};
+    use frost::read::{MayContain, SetContains, ValueRef};
+
+    fn publish_filter<F: SnapshotValue + MayContain<u8>>(build: impl Fn(Vec<u8>) -> F) {
+        assert_published(
+            |count| build((1..=count).collect()),
+            |f| (f.may_contain(&1), f.exact_len()),
+            &((true, 1), (true, 2)),
+        );
+    }
+
+    publish_filter(|keys| FrozenBinaryFuse8::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenBinaryFuse16::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenXor8::try_from_keys(keys).unwrap());
+    publish_filter(|keys| FrozenXor16::try_from_keys(keys).unwrap());
+    publish_filter(|keys| {
+        FrozenBlockedBloom::try_from_keys(keys, BlockedBloomConfig::bits_per_key(10).unwrap())
+            .unwrap()
+    });
+
+    assert_published(
+        |v| {
+            Prefiltered::try_build_set(
+                [v].into_iter().collect::<FrozenSet<u8>>(),
+                FrozenBinaryFuse8::try_from_keys,
+            )
+            .unwrap()
+        },
+        |set| set.contains(&1),
+        &(true, false),
+    );
+    assert_published(
+        |v| {
+            Prefiltered::try_build_map(
+                [(String::from("port"), v)]
+                    .into_iter()
+                    .collect::<FrozenMap<String, u8>>(),
+                FrozenXor8::try_from_keys,
+            )
+            .unwrap()
+        },
+        |map| map.get_ref("port").copied(),
+        &(Some(1), Some(2)),
+    );
+}

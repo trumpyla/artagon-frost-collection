@@ -1,0 +1,269 @@
+//! Pure-`core` deterministic seeded 64-bit hashing (SipHash-1-3), mixing, and
+//! retry seed derivation for approximate membership filters.
+
+use core::hash::{Hash, Hasher};
+
+const SIP_K0_INIT: u64 = 0x736f_6d65_7073_6575;
+const SIP_K1_INIT: u64 = 0x646f_7261_6e64_6f6d;
+const SIP_K2_INIT: u64 = 0x6c79_6765_6e65_7261;
+const SIP_K3_INIT: u64 = 0x7465_6462_7974_6573;
+
+/// `SplitMix64` bijective finalizer with Weyl increment for seed derivation
+/// and domain-separated mixing.
+#[inline]
+pub(crate) const fn mix64(mut input: u64) -> u64 {
+    input = input.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    input = (input ^ (input >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    input = (input ^ (input >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    input ^ (input >> 31)
+}
+
+/// Derives the deterministic seed for construction attempt `attempt`.
+///
+/// Attempt `0` returns `seed` unchanged; attempts `i > 0` return
+/// `seed ^ mix64(u64::from(i).wrapping_sub(1))`.
+#[inline]
+pub(crate) fn attempt_seed(seed: u64, attempt: u32) -> u64 {
+    if attempt == 0 {
+        seed
+    } else {
+        seed ^ mix64(u64::from(attempt).wrapping_sub(1))
+    }
+}
+
+/// Pure-`core` streaming SipHash-1-3 (64-bit finalization) hasher.
+///
+/// Uses little-endian integer encoding and fixed 64-bit encoding for `usize`
+/// and `isize` while preserving `core::hash::Hash` owned/borrowed equivalence.
+struct SipHasher13 {
+    v0: u64,
+    v1: u64,
+    v2: u64,
+    v3: u64,
+    buf: u64,
+    buf_len: usize,
+    total_len: u64,
+}
+
+impl SipHasher13 {
+    #[inline]
+    fn new(seed: u64) -> Self {
+        let k0 = mix64(seed);
+        let k1 = mix64(k0);
+        Self {
+            v0: SIP_K0_INIT ^ k0,
+            v1: SIP_K1_INIT ^ k1,
+            v2: SIP_K2_INIT ^ k0,
+            v3: SIP_K3_INIT ^ k1,
+            buf: 0,
+            buf_len: 0,
+            total_len: 0,
+        }
+    }
+
+    #[inline]
+    fn sip_round(&mut self) {
+        self.v0 = self.v0.wrapping_add(self.v1);
+        self.v1 = self.v1.rotate_left(13);
+        self.v1 ^= self.v0;
+        self.v0 = self.v0.rotate_left(32);
+
+        self.v2 = self.v2.wrapping_add(self.v3);
+        self.v3 = self.v3.rotate_left(16);
+        self.v3 ^= self.v2;
+
+        self.v0 = self.v0.wrapping_add(self.v3);
+        self.v3 = self.v3.rotate_left(21);
+        self.v3 ^= self.v0;
+
+        self.v2 = self.v2.wrapping_add(self.v1);
+        self.v1 = self.v1.rotate_left(17);
+        self.v1 ^= self.v2;
+        self.v2 = self.v2.rotate_left(32);
+    }
+
+    #[inline]
+    fn absorb_block(&mut self, block: u64) {
+        self.v3 ^= block;
+        self.sip_round();
+        self.v0 ^= block;
+    }
+
+    #[inline]
+    fn finish_64(mut self) -> u64 {
+        let last = self.buf | ((self.total_len & 0xff) << 56);
+        self.absorb_block(last);
+
+        self.v2 ^= 0xff;
+        self.sip_round();
+        self.sip_round();
+        self.sip_round();
+        self.v0 ^ self.v1 ^ self.v2 ^ self.v3
+    }
+}
+
+impl Hasher for SipHasher13 {
+    #[inline]
+    fn finish(&self) -> u64 {
+        let copy = Self {
+            v0: self.v0,
+            v1: self.v1,
+            v2: self.v2,
+            v3: self.v3,
+            buf: self.buf,
+            buf_len: self.buf_len,
+            total_len: self.total_len,
+        };
+        copy.finish_64()
+    }
+
+    #[inline]
+    fn write(&mut self, mut bytes: &[u8]) {
+        self.total_len = self
+            .total_len
+            .wrapping_add(u64::try_from(bytes.len()).unwrap_or(u64::MAX));
+
+        if self.buf_len > 0 {
+            let take = (8 - self.buf_len).min(bytes.len());
+            for &byte in &bytes[..take] {
+                self.buf |= u64::from(byte) << (self.buf_len * 8);
+                self.buf_len += 1;
+            }
+            bytes = &bytes[take..];
+            if self.buf_len == 8 {
+                let block = self.buf;
+                self.buf = 0;
+                self.buf_len = 0;
+                self.absorb_block(block);
+            }
+        }
+
+        while bytes.len() >= 8 {
+            let chunk = [
+                bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            ];
+            self.absorb_block(u64::from_le_bytes(chunk));
+            bytes = &bytes[8..];
+        }
+
+        for &byte in bytes {
+            self.buf |= u64::from(byte) << (self.buf_len * 8);
+            self.buf_len += 1;
+        }
+    }
+
+    #[inline]
+    fn write_u8(&mut self, i: u8) {
+        self.write(&[i]);
+    }
+
+    #[inline]
+    fn write_u16(&mut self, i: u16) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u32(&mut self, i: u32) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_usize(&mut self, i: usize) {
+        self.write(&u64::try_from(i).unwrap_or(u64::MAX).to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i8(&mut self, i: i8) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i16(&mut self, i: i16) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i32(&mut self, i: i32) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i64(&mut self, i: i64) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i128(&mut self, i: i128) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_isize(&mut self, i: isize) {
+        self.write(&i64::try_from(i).unwrap_or(i64::MAX).to_le_bytes());
+    }
+}
+
+/// Computes a deterministic 64-bit SipHash-1-3 digest for `key` under `seed`.
+#[inline]
+pub(crate) fn hash_key_64<Q: Hash + ?Sized>(seed: u64, key: &Q) -> u64 {
+    let mut hasher = SipHasher13::new(seed);
+    key.hash(&mut hasher);
+    hasher.finish_64()
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::string::String;
+    use alloc::vec;
+
+    use super::*;
+
+    #[test]
+    fn borrowed_and_owned_hash_equivalence() {
+        let seed = crate::policy::DEFAULT_SEED;
+        let owned = String::from("frost:filter:key");
+        assert_eq!(hash_key_64(seed, &owned), hash_key_64(seed, owned.as_str()));
+
+        let bytes = vec![1_u8, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        assert_eq!(
+            hash_key_64(seed, &bytes),
+            hash_key_64(seed, bytes.as_slice())
+        );
+    }
+
+    #[test]
+    fn streaming_chunk_boundaries_match_single_write() {
+        let data = b"0123456789abcdefghijklmnopqrstuvwxyz";
+        let mut whole = SipHasher13::new(0x1234_5678_9abc_def0);
+        whole.write(data);
+        let expected = whole.finish_64();
+
+        for chunk_len in 1..=13 {
+            let mut streamed = SipHasher13::new(0x1234_5678_9abc_def0);
+            for chunk in data.chunks(chunk_len) {
+                streamed.write(chunk);
+            }
+            assert_eq!(streamed.finish_64(), expected);
+        }
+    }
+
+    #[test]
+    fn attempt_seed_matches_contract() {
+        let base = 0xfeed_face_cafe_beef;
+        assert_eq!(attempt_seed(base, 0), base);
+        assert_eq!(attempt_seed(base, 1), base ^ mix64(0));
+        assert_eq!(attempt_seed(base, 2), base ^ mix64(1));
+        assert_ne!(attempt_seed(base, 0), attempt_seed(base, 1));
+        assert_ne!(attempt_seed(base, 1), attempt_seed(base, 2));
+    }
+}

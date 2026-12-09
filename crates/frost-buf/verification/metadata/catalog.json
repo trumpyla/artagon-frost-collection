@@ -24,26 +24,78 @@
   "cases": [
     {
       "id": "T-BUF_LIB-001",
-      "file": "src/lib.rs",
-      "selector": "target",
-      "status": "unreviewed",
+      "file": "src/buf.rs",
+      "selector": "test:buf::tests::is_empty_tracks_length_in_both_directions",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "buf",
         "inline",
-        "ownership"
+        "ownership",
+        "integration"
       ],
       "features": "inherit",
       "area": "buf",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "src/buf.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "Exact is_empty, is_full and len values after every push and pop, including non-empty and full states",
+      "scenario": "Kill the is_empty comparison mutant: push to full, then pop to empty, checking is_empty both ways",
+      "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BUF_LIB-002",
+      "file": "src/buf.rs",
+      "selector": "test:buf::tests::into_iter_size_hint_is_exact_after_front_and_back_advances",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "Exact (n, Some(n)) size_hint and len after each next and next_back, with front above zero",
+      "scenario": "Kill the InlineIntoIter::size_hint arithmetic mutants by advancing front three times and back twice",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BUF_LIB-003",
+      "file": "src/buf.rs",
+      "selector": "test:buf::tests::into_iter_debug_names_the_type_and_lists_only_remaining_items",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "Exact InlineIntoIter Debug strings listing only the unconsumed items",
+      "scenario": "Kill the InlineIntoIter Debug mutant: format before, during and after front and back consumption",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
     },
     {
       "id": "T-INLINE_BUF-001",

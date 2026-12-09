@@ -4,7 +4,7 @@ kind: contract
 status: active
 owner_crate: workspace
 superseded_by: null
-reviewed_base: 5b307fa700751eee2826d22406581970407203cd
+reviewed_base: 5abfb72fc88b495da882c411c4b771e9c88ee7dd
 updated: 2026-12-08
 implementation: unchanged
 ---
@@ -18,10 +18,16 @@ or the preserved [implementation contracts](implementation-contracts.md).
    `frost-collections`, Rust import `frost`, is the library and the only
    supported entry point. Active internal packages are Tier 0 `frost-domain`
    and `frost-buf`, Tier 1 `frost-core`, Tier 2 `frost-stored`,
-   `frost-adapters`, `frost-integer`, `frost-concurrent`, and `frost-interval`,
-   and dev-only `frost-test-support` ([decisions](../design/decisions.md),
-   [crate split plan](../design/crate-split-plan.md)). Do not create unapproved
-   packages or copy historical research layouts without a design record.
+   `frost-adapters`, `frost-integer`, `frost-concurrent`, `frost-interval`,
+   `frost-trie`, `frost-mphf`, and `frost-filter`, with dev-only
+   `frost-test-support` ([decisions](../design/decisions.md),
+   [crate split plan](../design/crate-split-plan.md)). The facade brings the
+   total to twelve library packages.
+   [ADR-0020](../design/adr/0020-exotic-frozen-structures-activation.md)
+   activates Tier 2 `frost-filter` in Phase `E6` task `T61`. It uses `#![no_std]`
+   with `alloc` and `#![forbid(unsafe_code)]`. Its sole normal dependency is
+   `frost-core`. Do not create unapproved packages or copy historical research
+   layouts without a design record.
    Check public imports through `frost` and its feature-gated `prelude`.
    The bare facade has only `frost-core` as a normal dependency.
 2. **Code.** Keep features additive and preserve the semantic contracts:

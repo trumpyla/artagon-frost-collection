@@ -228,7 +228,7 @@ in-memory index alone does not prove that an authorization answer is fresh.
 | Generic borrowed set expressions; borrowed integer expressions | Proposal | [Set algebra](../../docs/design/proposals/set-algebra.md), [integer views](../../docs/design/proposals/integer-views.md) |
 | Bags, sequence and set multimaps, and bimaps | Implemented | [Stored family contracts](../frost-stored/README.md#stored-family-contracts) |
 | Disjoint interval collections, overlapping trees, regions, and integer bridge | Implemented (`interval`, bridge also needs `int-set`) | [Interval contract](../frost-interval/docs/intervals.md) |
-| Generic map and sequence algebra, expanded multimap variants, and prefix indexes | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
+| Generic map and sequence algebra and expanded multimap variants | Proposal | [Collection algebra](../../docs/design/collection-algebra.md) |
 | Persistent tree directories; a separate persistent integer family | Proposal | [Persistent storage](../../docs/design/proposals/persistent-integer-storage.md) |
 | Computed sets over durable or indexed relations | Research | [Computed-source model](../../docs/design/algebra/execution-and-computed-sets.md), [research prompt](../../docs/research/prompts/computed-sets-and-durable-execution.md) |
 | Layout F1a workspace | `frost-collections` is the supported entry point | [Crate standard](../../CRATES.md) |
@@ -412,6 +412,9 @@ when their features select those engines directly.
 | `Hashed<S>` | Hashed sets, maps, bags, multimaps, and bimap sides under `std` |
 | `Encoded` | Frozen integer sets (`FrozenIntSet`), maps (`FrozenIntMap`), bags (`FrozenIntBag`), multimaps (`FrozenIntMultimap`, `FrozenIntSetMultimap`), and bimap sides (`EncodedBimapSide`) under `int-set` (frozen-only; mutable aliases fail `E0277`) |
 | `Intervals` | Disjoint interval sets and maps under `interval` (concrete overlapping `FrozenIntervalTree`/`IntervalTree` are exported at `frost::interval` under `interval`) |
+| `Prefix` | Frozen string and byte indexes for prefix counts and longest-prefix queries. |
+| `Mphf` | Frozen exact-key sets and maps with a minimal perfect hash index and stored-key verification. |
+| `EliasFano` | Frozen ordered integer keys for rank, select and predecessor/successor queries. |
 | `Inline<N>` | The inline list family |
 
 Choose `FrozenSet` or `MutableSet`, `FrozenMap` or `MutableMap`, `FrozenList`
@@ -435,6 +438,8 @@ lookup, `Frozen`, and `SnapshotValue`. With `alloc` it adds stored aliases,
 ordered families, and inline sequences. With `std` it adds hashed and
 adaptive maps and the live concurrent traits. The `domain`, `int-set`,
 `interval`, and `arc-swap-1` features add their common types independently.
+The prelude includes `MayContain` and `StaticFunction`. Enable `filter` for
+its concrete filters and `Prefiltered`, or `mphf` for `FrozenStaticFunc`.
 
 | Module | What to import |
 | --- | --- |
@@ -445,6 +450,9 @@ adaptive maps and the live concurrent traits. The `domain`, `int-set`,
 | `frost::integer` | Concrete encoded families and rank policies with `int-set` |
 | `frost::interval` | Disjoint sets and maps, overlapping trees, and interval-backed regions with `interval` |
 | `frost::concurrent` | Live concurrent traits with `std`. `arc-swap-1` adds `SnapshotStore` and `SnapshotGuard`. |
+| `frost::{prefix,succinct,lpm}` | Frozen prefix search, rank/select, and longest-prefix matching |
+| `frost::mphf` | Exact MPHF collections and `FrozenStaticFunc` for keyless evaluation |
+| `frost::filter` | Five frozen filter families and checked `Prefiltered` exact collections |
 | `frost::{adapters,backend}` | Enabled wrappers and versioned dependency re-exports. `adapters::rayon` exposes stored parallel iterator types with `rayon-1`. |
 
 
@@ -542,6 +550,19 @@ representation or selects a different hasher. Backends are reexported from
 | `int-set` | Typed frozen integer sets, ranked maps, bags, multimaps, and bimap sides. Sorted, dense, Roaring, and chunked storage are set candidates. | `no_std + alloc` internally |
 | `domain` | Value domains, codecs, cuts, Allen relations, and core region algebra at `frost::domain` and `frost::region` | `core` (zero `alloc`). Allocating features add heap-backed regions. |
 | `interval` | Disjoint interval sets and maps, overlapping trees, `Intervals`, cyclic sets, products, and scoped universes. Combine with `int-set` for the integer bridge. | `no_std + alloc` internally. `std` adds `SystemTime` and `Instant` domains. |
+| `prefix` | Prefix sets, maps and bimap sides at `frost::prefix` | Allocating frozen indexes |
+| `mphf` | Minimal perfect hash sets, maps, bimap sides, and keyless `FrozenStaticFunc` at `frost::mphf` | Allocating frozen indexes |
+| `succinct` | Elias–Fano sets, maps, bimap sides and rank/select bitsets at `frost::succinct` | Integer indexes |
+| `lpm` | IPv4 and IPv6 longest-prefix match tables at `frost::lpm` | Combine with `interval` for interval-map compilation |
+| `filter` | `FrozenBinaryFuse8`, `FrozenBinaryFuse16`, `FrozenXor8`, `FrozenXor16`, `FrozenBlockedBloom`, and `Prefiltered` at `frost::filter` | Approximate membership and checked exact reads |
+| `ipnet-2` | Interoperability with network prefixes from ipnet 2 | LPM |
+| `cidr-0_3` | Interoperability with network prefixes from cidr 0.3 | LPM |
+
+`frost::read::StaticFunction` evaluates keys in a fixed build domain. For
+queries outside that domain, an exact MPHF map verifies the key before
+returning a value. `frost::read::MayContain` gives a definite absence or a
+possible match. Use a checked `Prefiltered` pair when callers require exact
+membership or lookup. [Exotic contracts](../../docs/design/algebra/exotic.md)
 | `jiff-0_2` | jiff date, time, timestamp and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`, never enables `jiff/alloc`); targets without pointer-width CAS (such as `thumbv6m-none-eabi`) require firmware to configure `portable-atomic`'s `critical-section` feature or `RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core"` |
 | `time-0_3` | time-crate date, time and duration domains (`domain`; also forwards to `interval` when enabled) | `core` (zero `alloc`) |
 | `fixedbitset-0_5` | dense bitsets | `alloc` |
@@ -833,6 +854,12 @@ doctested.
 | [integer_sets](examples/integer_sets.rs) | `int-set` | Typed integer set operations |
 | [interval](examples/interval.rs) | `interval` | Disjoint interval construction and algebra |
 | [profiles](examples/profiles.rs) | `std,int-set,interval,arc-swap-1` | Profile aliases, ranked families, overlapping tree queries, and snapshot publication |
+| [exotic_indexes](examples/exotic_indexes.rs) | `std,prefix,mphf,succinct,lpm,interval` | Prefix search, static lookup, integer rank/select and longest-prefix routing |
+
+
+Run `cargo run -p frost-collections --example exotic_indexes --no-default-features --features std,prefix,mphf,succinct,lpm,interval` for the E5 indexes.
+The Phase E6 `examples/filters.rs` demonstrates possible membership and
+exact verification through `Prefiltered`.
 
 The root Makefile requires GNU Make 3.81+ and Bash 3.2+. Targets that discover
 Cargo features, examples, or package paths also require `jq` 1.6+.

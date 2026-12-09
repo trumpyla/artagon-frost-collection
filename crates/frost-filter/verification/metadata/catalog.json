@@ -1,0 +1,1355 @@
+{
+  "schema": "frost-verification-catalog/1",
+  "isolated": [
+    "fuzz/Cargo.toml",
+    "verification/kani/Cargo.toml"
+  ],
+  "contracts": [
+    {
+      "id": "C-FILTER-AMQ",
+      "title": "Frozen approximate membership filters have zero false negatives, count distinct keys exactly, reject an empty-filter probe, match scalar and batch answers, return rejected inputs unchanged, and Prefiltered answers exactly",
+      "source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "obligations": [
+        "FrozenBinaryFuse8",
+        "FrozenBinaryFuse16",
+        "FrozenXor8",
+        "FrozenXor16",
+        "FrozenBlockedBloom",
+        "Prefiltered"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "path": "src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "tests/binary_fuse.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/xor.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/bloom.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/prefiltered.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/exotic_filters.rs",
+      "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "fuzz/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "verification/kani/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-FILTER_LIB-001",
+      "file": "src/policy.rs",
+      "selector": "test:policy::tests::policy_defaults_and_builders",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: policy::tests::policy defaults and builders",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-002",
+      "file": "src/policy.rs",
+      "selector": "test:policy::tests::error_display_and_error_trait",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: policy::tests::error display and error trait",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-003",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::attempt_seed_matches_contract",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::attempt seed matches contract",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-004",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::borrowed_and_owned_hash_equivalence",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::borrowed and owned hash equivalence",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FILTER_LIB-005",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::streaming_chunk_boundaries_match_single_write",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: hash::tests::streaming chunk boundaries match single write",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-001",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-002",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::batch_queries_match_scalar_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::batch queries match scalar queries",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-003",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::borrowed_str_and_byte_queries_match_owned_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::borrowed str and byte queries match owned queries",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-004",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::constant_hash_keys_keep_exact_len_and_no_false_negatives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::constant hash keys keep exact len and no false negatives",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-005",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::construction_is_deterministic",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::construction is deterministic",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-006",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::empty_input_builds_an_empty_filter",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::empty input builds an empty filter",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-007",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::footprint_and_bound_reporting",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::footprint and bound reporting",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-008",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::no false negatives across sizes and seeds",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-009",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::retry_exhaustion_reports_every_attempt",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::retry exhaustion reports every attempt",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-010",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::retry exhaustion returns non clone input without drops",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-011",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::singleton_and_duplicate_only_inputs_keep_their_key",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::singleton and duplicate only inputs keep their key",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-012",
+      "file": "tests/binary_fuse.rs",
+      "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::snapshot value auto traits and dyn compatibility",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-013",
+      "file": "tests/binary_fuse.rs",
+      "selector": "test:fuse16_calibration_n100k_q1m",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuse16 calibration n100k q1m",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BINARY_FUSE-014",
+      "file": "tests/binary_fuse.rs",
+      "selector": "test:fuse8_calibration_n100k_q100k",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: fuse8 calibration n100k q100k",
+      "seed": "unreviewed",
+      "target": "tests/binary_fuse.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-001",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::batch length mismatch panics before writing",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-002",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::batch_queries_match_scalar_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::batch queries match scalar queries",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-003",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::borrowed_str_and_byte_queries_match_owned_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::borrowed str and byte queries match owned queries",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-004",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::constant_hash_keys_keep_exact_len_and_no_false_negatives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::constant hash keys keep exact len and no false negatives",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-005",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::construction_is_deterministic",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::construction is deterministic",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-006",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::empty_input_builds_an_empty_filter",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::empty input builds an empty filter",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-007",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::footprint_and_bound_reporting",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::footprint and bound reporting",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-008",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::no false negatives across sizes and seeds",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-009",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::retry_exhaustion_reports_every_attempt",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::retry exhaustion reports every attempt",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-010",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::retry exhaustion returns non clone input without drops",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-011",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::singleton_and_duplicate_only_inputs_keep_their_key",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::singleton and duplicate only inputs keep their key",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-012",
+      "file": "tests/xor.rs",
+      "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: macro:filter suite::snapshot value auto traits and dyn compatibility",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-013",
+      "file": "tests/xor.rs",
+      "selector": "test:xor16_calibration_n100k_q1m",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: xor16 calibration n100k q1m",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-014",
+      "file": "tests/xor.rs",
+      "selector": "test:xor16_calibration_n4k_q1m",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: xor16 calibration n4k q1m",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-015",
+      "file": "tests/xor.rs",
+      "selector": "test:xor8_calibration_n100k_q100k",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: xor8 calibration n100k q100k",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-XOR-016",
+      "file": "tests/xor.rs",
+      "selector": "test:xor8_calibration_n4k_q100k",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: xor8 calibration n4k q100k",
+      "seed": "unreviewed",
+      "target": "tests/xor.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-131",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::block_layout_is_cache_line_sized_and_aligned",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::block layout is cache line sized and aligned",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-132",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::modeled_bound_averages_block_occupancy_and_accounts_for_collisions",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::modeled bound averages block occupancy and accounts for collisions",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-133",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::probe_sequence_is_distinct_and_stays_in_its_block",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: bloom::tests::probe sequence is distinct and stays in its block",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-134",
+      "file": "src/prefiltered.rs",
+      "selector": "test:prefiltered::tests::pairing_errors_preserve_the_filter_build_cause",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: prefiltered::tests::pairing errors preserve the filter build cause",
+      "seed": "unreviewed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-001",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_batches_check_lengths_before_writing",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom batches check lengths before writing",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-002",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_borrowed_strings_and_bytes_match_owned_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom borrowed strings and bytes match owned queries",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-003",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_collisions_preserve_distinct_logical_count",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom collisions preserve distinct logical count",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-004",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_config_rejects_invalid_budgets_and_targets",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom config rejects invalid budgets and targets",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-005",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_empty_singleton_and_duplicate_only",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom empty singleton and duplicate only",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-006",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_target_uses_first_satisfying_layout",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom target uses first satisfying layout",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-007",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_ten_bits_calibration",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom ten bits calibration",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-008",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_twelve_bits_calibration",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom twelve bits calibration",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-BLOOM-009",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_unattainable_target_returns_original_nonclone_keys",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: blocked bloom unattainable target returns original nonclone keys",
+      "seed": "unreviewed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-001",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:batch_length_errors_precede_all_probes_and_writes",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: batch length errors precede all probes and writes",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-002",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:builders_check_returned_filters_and_preserve_the_exact_input_on_failure",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: builders check returned filters and preserve the exact input on failure",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-003",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:owned_and_borrowed_reads_short_circuit_and_confirm_positives",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: owned and borrowed reads short circuit and confirm positives",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-004",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:parts_checks_recover_move_only_inputs_and_accept_false_positive_coverage",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: parts checks recover move only inputs and accept false positive coverage",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-PREFILTERED-005",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:sealed_standard_sets_and_maps_support_borrowed_lookups",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: sealed standard sets and maps support borrowed lookups",
+      "seed": "unreviewed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "B-EXOTIC_FILTERS-001",
+      "file": "benches/exotic_filters.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "native-control",
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "benches/exotic_filters.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "std::collections::HashSet exact hit counts and per-query zero-false-negative checks verified outside timed loops, plus N=0 positive hit-rate rejection",
+      "scenario": "Benchmark Fuse8, Fuse16, Xor8, Xor16, blocked Bloom (10 bits/key) may_contain and Prefiltered<Fuse8, Frozen<HashSet>> contains against native HashSet contains across N in {0, 1024, 16384, 262144}, hit rates 0%..100%, and build",
+      "seed": "fixed",
+      "target": "benches/exotic_filters.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std_hash_set"
+    },
+    {
+      "id": "T-FILTER_FUZZ-001",
+      "file": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "selector": "fuzz:fuzz_target",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BTreeSet of distinct u16 keys: every key probes positive in all five filters, exact_len equals the distinct count, batch equals scalar, Prefiltered contains equals BTreeSet contains, and rejected inputs return unchanged",
+      "scenario": "libFuzzer decodes a seed byte, a Bloom bit-budget byte, and up to 64 u16 keys, then checks every filter and a verified Prefiltered pair",
+      "seed": "fixed",
+      "target": "fuzz/fuzz_targets/filter_no_false_negatives.rs",
+      "cfg": "none",
+      "cost": "slow"
+    },
+    {
+      "id": "T-FILTER_FUZZ-002",
+      "file": "fuzz/src/lib.rs",
+      "selector": "test:filter_no_false_negatives::replay_filter_no_false_negatives_corpus",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BTreeSet of distinct u16 keys with zero false negatives, exact distinct length, batch equals scalar, and exact Prefiltered answers",
+      "scenario": "Stable replay of the committed fuzz corpus plus empty, singleton, duplicate-only, boundary, and 64-key multi-seed inputs",
+      "seed": "fixed",
+      "target": "fuzz/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_KANI-001",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_three_key_controls",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Hand-expected distinct count (2 or 3) and zero false negatives for Xor8, Fuse8, and blocked Bloom over keys [a % 4, b % 4, 9]",
+      "scenario": "Native control for the bounded Kani harness: every (a, b) in 0..4 x 0..4, including duplicate keys",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_KANI-002",
+      "file": "verification/kani/src/lib.rs",
+      "selector": "test:checks::native_empty_filter_controls",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Empty Xor8, Fuse8, and blocked Bloom filters return false and report exact_len 0 for every u8 query",
+      "scenario": "Native control for the bounded Kani empty-filter harness over all 256 u8 queries",
+      "seed": "none",
+      "target": "verification/kani/src/lib.rs",
+      "cfg": "cfg (any (kani , test))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BLOOM-010",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_20k_unattainable_target_stops_at_block_saturation",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "crates/frost-filter/tests/bloom.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BlockedBloomConfig::target_fpr(1e-9) stops once probes saturate a 512-bit block and returns FilterError::TargetFprUnattainable with the original 20,000-key Vec intact",
+      "scenario": "Unattainable target FPR above the 64-bit digest collision floor on 20,000 keys terminates deterministically at block saturation without OOM or CapacityExceeded",
+      "seed": "none",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "fast"
+    }
+  ]
+}

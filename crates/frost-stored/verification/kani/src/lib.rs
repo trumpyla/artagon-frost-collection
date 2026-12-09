@@ -17,7 +17,6 @@ mod checks {
 
     pub(super) const KEYS: u8 = 4;
     const MAX_ELEMENTS: usize = KEYS as usize;
-    const MASK_LIMIT: u8 = 1 << KEYS;
 
     fn expected_members(mask: u8) -> ([u8; MAX_ELEMENTS], usize) {
         let mut values = [0_u8; MAX_ELEMENTS];
@@ -69,68 +68,78 @@ mod checks {
         (set, mask)
     }
 
-    pub(super) fn check_ordered_pair(
-        left: &FrozenOrderedSet<u8>,
-        left_mask: u8,
-        right: &FrozenOrderedSet<u8>,
-        right_mask: u8,
-    ) {
-        assert!(left_mask < MASK_LIMIT && right_mask < MASK_LIMIT);
-        let expected = [
-            left_mask | right_mask,
-            left_mask & right_mask,
-            left_mask & !right_mask,
-            left_mask ^ right_mask,
-        ];
-        let actual = [
-            collect_members(left.union(right).copied()),
-            collect_members(left.intersection(right).copied()),
-            collect_members(left.difference(right).copied()),
-            collect_members(left.symmetric_difference(right).copied()),
-        ];
-        let counts = [
-            left.union_len(right),
-            left.intersection_len(right),
-            left.difference_len(right),
-            left.symmetric_difference_len(right),
-        ];
-        for index in 0..4 {
-            let expected_set = expected_members(expected[index]);
-            assert_eq!(actual[index], expected_set);
-            assert_eq!(counts[index], actual[index].1);
-        }
-        assert_eq!(left.is_subset(right), left_mask & !right_mask == 0);
-        assert_eq!(left.is_superset(right), right_mask & !left_mask == 0);
-        assert_eq!(left.is_disjoint(right), left_mask & right_mask == 0);
+    fn set_for_mask(mask: u8) -> FrozenOrderedSet<u8> {
+        let (set, built_mask) = match mask {
+            0b0000 => fixed_ordered_set([]),
+            0b0001 => fixed_ordered_set([0]),
+            0b0010 => fixed_ordered_set([1]),
+            0b0011 => fixed_ordered_set([0, 1]),
+            0b0100 => fixed_ordered_set([2]),
+            0b0101 => fixed_ordered_set([0, 2]),
+            0b0110 => fixed_ordered_set([1, 2]),
+            0b0111 => fixed_ordered_set([0, 1, 2]),
+            0b1000 => fixed_ordered_set([3]),
+            0b1001 => fixed_ordered_set([0, 3]),
+            0b1010 => fixed_ordered_set([1, 3]),
+            0b1011 => fixed_ordered_set([0, 1, 3]),
+            0b1100 => fixed_ordered_set([2, 3]),
+            0b1101 => fixed_ordered_set([0, 2, 3]),
+            0b1110 => fixed_ordered_set([1, 2, 3]),
+            0b1111 => fixed_ordered_set([0, 1, 2, 3]),
+            _ => panic!("mask out of four-bit domain"),
+        };
+        assert_eq!(built_mask, mask);
+        set
     }
 
-    pub(super) fn ordered_fixed_matrix(
-        left_1: [u8; 1],
-        left_2: [u8; 2],
-        left_3: [u8; 3],
-        right_1: [u8; 1],
-        right_2: [u8; 2],
-        right_3: [u8; 3],
-    ) {
-        let lefts = [
-            fixed_ordered_set([]),
-            fixed_ordered_set(left_1),
-            fixed_ordered_set(left_2),
-            fixed_ordered_set(left_3),
-            fixed_ordered_set([0, 1, 2, 3]),
-        ];
-        let rights = [
-            fixed_ordered_set([]),
-            fixed_ordered_set(right_1),
-            fixed_ordered_set(right_2),
-            fixed_ordered_set(right_3),
-            fixed_ordered_set([0, 1, 2, 3]),
-        ];
-        for (left, left_mask) in &lefts {
-            for (right, right_mask) in &rights {
-                check_ordered_pair(left, *left_mask, right, *right_mask);
-            }
-        }
+    fn check_members(iter: impl Iterator<Item = u8>, count: usize, mask: u8) {
+        let expected = expected_members(mask);
+        assert_eq!(collect_members(iter), expected);
+        assert_eq!(count, expected.1);
+    }
+
+    pub(super) fn union([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
+        check_members(left.union(&right).copied(), left.union_len(&right), a | b);
+    }
+
+    pub(super) fn symmetric_difference([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
+        check_members(
+            left.symmetric_difference(&right).copied(),
+            left.symmetric_difference_len(&right),
+            a ^ b,
+        );
+    }
+
+    pub(super) fn intersection([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
+        check_members(
+            left.intersection(&right).copied(),
+            left.intersection_len(&right),
+            a & b,
+        );
+    }
+
+    pub(super) fn difference([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
+        check_members(
+            left.difference(&right).copied(),
+            left.difference_len(&right),
+            a & !b,
+        );
+    }
+
+    pub(super) fn relations([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
+        assert_eq!(left.is_subset(&right), a & !b == 0);
+        assert_eq!(left.is_superset(&right), b & !a == 0);
+        assert_eq!(left.is_disjoint(&right), a & b == 0);
     }
 
     pub(super) fn sorted_validation(values: [u8; 4], len: usize) {
@@ -154,40 +163,49 @@ mod checks {
 mod proofs {
     use super::checks;
 
-    fn symbolic_sorted_1() -> [u8; 1] {
-        let values: [u8; 1] = kani::any();
-        kani::assume(values[0] < checks::KEYS);
-        values
-    }
-
-    fn symbolic_sorted_2() -> [u8; 2] {
-        let values: [u8; 2] = kani::any();
-        kani::assume(values[0] < values[1] && values[1] < checks::KEYS);
-        values
-    }
-
-    fn symbolic_sorted_3() -> [u8; 3] {
-        let values: [u8; 3] = kani::any();
-        kani::assume(values[0] < values[1] && values[1] < values[2] && values[2] < checks::KEYS);
-        values
-    }
-
-    // Partitioning the 16 subsets of `{0, 1, 2, 3}` by concrete cardinality
-    // `0..=4` gives every operand a fixed-size `[u8; N]` allocation and concrete
-    // slice length while symbolically covering all `16 * 16 = 256` subset pairs.
-    // Merge loops over two `<= 4`-element slices run at most `4 + 4 - 1 = 7`
-    // body iterations (8 condition checks), calibrated under `unwind(9)`.
     #[kani::proof]
     #[kani::unwind(9)]
-    fn ordered_set_algebra() {
-        checks::ordered_fixed_matrix(
-            symbolic_sorted_1(),
-            symbolic_sorted_2(),
-            symbolic_sorted_3(),
-            symbolic_sorted_1(),
-            symbolic_sorted_2(),
-            symbolic_sorted_3(),
-        );
+    fn ordered_set_algebra_union() {
+        let masks: [u8; 2] = kani::any();
+        kani::assume(masks[0] < 16 && masks[1] < 16);
+        checks::union(masks);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn ordered_set_algebra_symmetric_difference() {
+        let masks: [u8; 2] = kani::any();
+        kani::assume(masks[0] < 16 && masks[1] < 16);
+        checks::symmetric_difference(masks);
+    }
+
+    // Concrete masks keep operand lengths known at the strategy selection,
+    // as in set_laws. Each harness covers all 64 pairs in the three-key domain.
+    fn every_three_key_pair(check: impl Fn([u8; 2])) {
+        const KEYS: u8 = 3;
+        for left in 0..1 << KEYS {
+            for right in 0..1 << KEYS {
+                check([left, right]);
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn ordered_set_algebra_intersection() {
+        every_three_key_pair(checks::intersection);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn ordered_set_algebra_difference() {
+        every_three_key_pair(checks::difference);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn ordered_set_algebra_relations() {
+        every_three_key_pair(checks::relations);
     }
 
     #[kani::proof]
@@ -202,58 +220,16 @@ mod proofs {
 #[cfg(test)]
 mod tests {
     use super::checks;
-    use frost::family::FrozenOrderedSet;
-
-    fn set_for_mask(mask: u8) -> FrozenOrderedSet<u8> {
-        let (set, built_mask) = match mask {
-            0b0000 => checks::fixed_ordered_set([]),
-            0b0001 => checks::fixed_ordered_set([0]),
-            0b0010 => checks::fixed_ordered_set([1]),
-            0b0011 => checks::fixed_ordered_set([0, 1]),
-            0b0100 => checks::fixed_ordered_set([2]),
-            0b0101 => checks::fixed_ordered_set([0, 2]),
-            0b0110 => checks::fixed_ordered_set([1, 2]),
-            0b0111 => checks::fixed_ordered_set([0, 1, 2]),
-            0b1000 => checks::fixed_ordered_set([3]),
-            0b1001 => checks::fixed_ordered_set([0, 3]),
-            0b1010 => checks::fixed_ordered_set([1, 3]),
-            0b1011 => checks::fixed_ordered_set([0, 1, 3]),
-            0b1100 => checks::fixed_ordered_set([2, 3]),
-            0b1101 => checks::fixed_ordered_set([0, 2, 3]),
-            0b1110 => checks::fixed_ordered_set([1, 2, 3]),
-            0b1111 => checks::fixed_ordered_set([0, 1, 2, 3]),
-            _ => panic!("mask out of four-bit domain"),
-        };
-        assert_eq!(built_mask, mask);
-        set
-    }
 
     #[test]
     fn property_helpers_execute_against_production_code() {
-        let sets: [FrozenOrderedSet<u8>; 16] =
-            core::array::from_fn(|mask| set_for_mask(mask as u8));
-        for (left_mask, left) in sets.iter().enumerate() {
-            for (right_mask, right) in sets.iter().enumerate() {
-                checks::check_ordered_pair(left, left_mask as u8, right, right_mask as u8);
-            }
-        }
-
-        let singletons = [[0], [1], [2], [3]];
-        let pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
-        let triples = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
-        for &l1 in &singletons {
-            for &r1 in &singletons {
-                checks::ordered_fixed_matrix(l1, pairs[0], triples[0], r1, pairs[5], triples[3]);
-            }
-        }
-        for &l2 in &pairs {
-            for &r2 in &pairs {
-                checks::ordered_fixed_matrix([0], l2, triples[1], [3], r2, triples[2]);
-            }
-        }
-        for &l3 in &triples {
-            for &r3 in &triples {
-                checks::ordered_fixed_matrix([1], pairs[2], l3, [2], pairs[3], r3);
+        for a in 0..1 << checks::KEYS {
+            for b in 0..1 << checks::KEYS {
+                checks::union([a, b]);
+                checks::symmetric_difference([a, b]);
+                checks::intersection([a, b]);
+                checks::difference([a, b]);
+                checks::relations([a, b]);
             }
         }
 

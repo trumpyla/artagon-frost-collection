@@ -24,10 +24,10 @@ as unreviewed; it does not remove stale names.
 Cargo metadata supplies roots for every package of the root manifest (library,
 integration tests, examples, benches) and for each isolated package a catalog
 lists under `isolated[]`. See the [canonical harness roster](../../CRATES.md#6-test-and-benchmark-metadata)
-for the catalog tool, the integer and interval fuzz packages, the domain, buf,
-stored, adapters, and integer Kani packages, the concurrency Loom package, and
-the `domain-downstream`, `int-key-downstream`, and `profile-downstream`
-consumers.
+for the catalog tool, the integer, interval, trie, and MPHF fuzz packages, the
+domain, buf, stored, adapters, integer, interval, trie, and MPHF Kani packages,
+the concurrency Loom package, and the `domain-downstream`, `int-key-downstream`,
+`profile-downstream`, and `exotic-downstream` consumers.
 Negative consumer probes are graded by `make compile-fail-check`. The catalog
 also discovers their registered positive test siblings.
 The parser follows inline and external modules, including `#[path]`, and uses
@@ -71,18 +71,19 @@ target feature inheritance and `cfg` must both be considered.
 
 Statuses are `curated` or `unreviewed`; scaffolding never establishes semantic
 coverage. Kinds are differential, exhaustive, property, regression, model,
-ownership, contract, benchmark, example, and unreviewed. Areas are family,
-adaptive, buf, domain, integer, interval, backends, adapters, concurrent,
-verification, and support. Seeds are none, fixed, proptest, factory, or
-unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
+ownership, contract, benchmark, example, and unreviewed. The 14 areas are family,
+adaptive, buf, domain, integer, interval, backends, adapters, concurrent, trie,
+mphf, filter, verification, and support. Seeds are none, fixed, proptest, factory,
+or unreviewed. Costs are fast, bounded, slow, timed, or unreviewed. Timing is
 operation, destructive-with-setup, or aggregate-readers. Curated cases require
 an oracle, scenario, and contract.
 
 The [crate standard](../../CRATES.md#6-test-and-benchmark-metadata) defines the
-controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
+42 controlled tags. `ordered`, `hash`, `vec`, `adaptive`, `inline`, `buf`,
 `domain`, `integer`, `interval`, `profile`, `bitmap`, `roaring`, `concurrent`,
-`snapshot`, `adapters`, and `backends` identify the affected family, profile,
-storage, or access area (`profile` marks the Option A profile traits, markers,
+`snapshot`, `adapters`, `backends`, `prefix`, `mphf`, `succinct`, `lpm`, `filter`,
+and `static-func` identify the affected family, profile, storage, or access
+area (`profile` marks the Option A profile traits, markers,
 and family aliases); `freeze-thaw`, `map-entry`, `iterator`, `ownership`, `zero-alloc`,
 `footprint`, and the algebra tags below name contract topics; `factory` and `catalog`
 identify verification machinery; `native-control` identifies a native
@@ -96,6 +97,28 @@ at and above its inclusive limit, or bits per key against a binding threshold
 (for example `crates/frost-collections/tests/footprint_bounds.rs`). Use
 `zero-alloc` instead when the assertion counts allocations and reallocations
 of a query. A case that checks both carries both tags.
+
+### Phase E5 and E6 tags and areas
+
+[ADR-0020](../../docs/design/adr/0020-exotic-frozen-structures-activation.md)
+schedules vocabulary registration before first use. Phase E5 task `T51`
+registered four tags and two areas. Phase E6 task `T61` added two tags and
+one area. A registered term is available for catalog validation.
+
+| Term | Vocabulary | When to use it |
+| --- | --- | --- |
+| `prefix` | tag | The case exercises the `Prefix` profile of `frost-trie`: a prefix trie or a prefix query. |
+| `mphf` | tag and area | Tag: the case exercises the runtime exact `Mphf` profile of `frost-mphf`. Area: `frost-mphf` owns the case. |
+| `succinct` | tag | The case exercises the `frost-integer/succinct` feature: the `EliasFano` profile or `FrozenRankSelectBitSet`. The area stays `integer`. |
+| `lpm` | tag | The case exercises the `frost-interval/lpm` feature: a longest-prefix-match map or set. The area stays `interval`. |
+| `trie` | area | `frost-trie` owns the case. |
+| `filter` | tag and area | Tag: the case exercises approximate membership or verified exact reads through `Prefiltered`. Area: `frost-filter` owns the case. |
+| `static-func` | tag | The case exercises the keyless `StaticFunction` contract or `FrozenStaticFunc`. Use the `mphf` area for cases owned by `frost-mphf`. |
+
+The Phase E6 formal models use `static-func` for `T-FORMAL_MODELS-077`
+and `filter` for `T-FORMAL_MODELS-078` through `080`. These tests live in
+`frost-core`, so their tags describe the behavior and their area identifies
+the owning package. [Exact selectors](../../docs/design/algebra/proof-obligations.md#phase-e6-exotic-models)
 
 ### Collection algebra tags
 
@@ -157,7 +180,8 @@ the normal Cargo test gate.
 ## Benchmark inventory `frost-bench-inventory/1`
 
 Each package with benchmark targets (`frost-stored`, `frost-collections`,
-`frost-integer`, `frost-interval`, and `frost-concurrent`) keeps its own
+`frost-integer`, `frost-interval`, `frost-concurrent`, `frost-trie`, and
+`frost-mphf`) keeps its own
 `<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
 target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and

@@ -43,8 +43,9 @@ pub mod prelude {
     pub use crate::read::{
         BatchContains, BatchMultimapSliceRef, BatchValueRef, Cardinality, ContiguousSlice,
         DequeRead, ElementType, Elements, Entries, IndexOf, IndexedEntries, Len, LookupRef,
-        LookupValue, MapTypes, MultimapSliceRef, OrderedElements, OrderedEntries, PriorityRead,
-        RangeElements, RangeEntries, SetContains, SetGet, TwoSlices, ValueElements, ValueRef,
+        LookupValue, MapTypes, MayContain, MultimapSliceRef, OrderedElements, OrderedEntries,
+        PrefixCount, PrefixLookup, PrefixMapLookup, PriorityRead, RangeElements, RangeEntries,
+        RankSelect, SetContains, SetGet, StaticFunction, TwoSlices, ValueElements, ValueRef,
     };
 }
 

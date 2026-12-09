@@ -68,12 +68,14 @@ build_stub_line_map() {
       emit_file("frost_domain_downstream", ARGV[1])
       emit_file("frost_int_downstream", ARGV[2])
       emit_file("frost_profile_downstream", ARGV[3])
+      emit_file("frost_exotic_downstream", ARGV[4])
       exit 0
     }
   ' \
     "$repo_root/crates/frost-collections/verification/domain-downstream/src/lib.rs" \
     "$repo_root/crates/frost-collections/verification/int-key-downstream/src/lib.rs" \
     "$repo_root/crates/frost-collections/verification/profile-downstream/src/lib.rs" \
+    "$repo_root/crates/frost-collections/verification/exotic-downstream/src/lib.rs" \
     >"$out_file"
 }
 
@@ -129,6 +131,7 @@ case "$manifest" in
   *domain-downstream/Cargo.toml) target="frost_domain_downstream" ;;
   *int-key-downstream/Cargo.toml) target="frost_int_downstream" ;;
   *profile-downstream/Cargo.toml) target="frost_profile_downstream" ;;
+  *exotic-downstream/Cargo.toml) target="frost_exotic_downstream" ;;
   *)
     printf 'unexpected manifest %s\n' "$manifest" >&2
     exit 98
@@ -149,6 +152,11 @@ if [[ $subcmd == tree ]]; then
       printf 'frost-integer v0.4.0\n'
       printf 'frost-adapters v0.4.0\n'
       ;;
+    frost_exotic_downstream:prefix) printf 'frost-trie v0.4.0\n' ;;
+    frost_exotic_downstream:mphf) printf 'frost-mphf v0.4.0\n' ;;
+    frost_exotic_downstream:succinct) printf 'frost-integer v0.4.0\n' ;;
+    frost_exotic_downstream:lpm) printf 'frost-interval v0.4.0\n' ;;
+    frost_exotic_downstream:filter) printf 'frost-filter v0.4.0\n' ;;
   esac
   exit 0
 fi
@@ -484,6 +492,101 @@ if [[ $subcmd == rustc ]]; then
     frost_profile_downstream:e0432_stored_alias_without_alloc)
       code_json='{"code":"E0432"}'
       msg='unresolved import `frost::profile::FrozenSet`'
+      ;;
+    frost_exotic_downstream:e0277_mutable_*)
+      code_json='{"code":"E0277"}'
+      msg='may be frozen-only: build through a fallible freeze plan'
+      ;;
+    frost_exotic_downstream:e0277_lpm_*_set_contains_ipv*_addr | frost_exotic_downstream:e0277_lpm_*_value_ref_ipv*_addr)
+      # `e0277_lpm_<table>_<trait>_ipv<family>_addr`
+      code_json='{"code":"E0277"}'
+      family=${probe%_addr}
+      family=${family##*_ipv}
+      read_trait=SetContains
+      if [[ $probe == *_value_ref_* ]]; then
+        read_trait=ValueRef
+      fi
+      msg="the trait bound \`FrozenLpmTable: ${read_trait}<Ipv${family}Addr>\` is not satisfied"
+      ;;
+    frost_exotic_downstream:e0277_lpm_*_set_profile_marker)
+      code_json='{"code":"E0277"}'
+      msg='`FrozenLpmTable` is not a set profile for keys of type `Ipv4Net`'
+      ;;
+    frost_exotic_downstream:e0277_lpm_*_map_profile_marker)
+      code_json='{"code":"E0277"}'
+      msg='`FrozenLpmTable` is not a map profile for keys of type `Ipv4Net`'
+      ;;
+    frost_exotic_downstream:e0277_filter_* | frost_exotic_downstream:e0277_static_func_*)
+      code_json='{"code":"E0277"}'
+      case "$probe" in
+        *_set_contains) needle='SetContains<u64>' ;;
+        *_batch_contains) needle='BatchContains<u64>' ;;
+        *_set_get) needle='SetGet<u64>' ;;
+        *_value_ref) needle='ValueRef<u64>' ;;
+        *_frozen_set_engine) needle='FrozenSetEngine' ;;
+        *_frozen_map_engine) needle='FrozenMapEngine' ;;
+        *_lookup_ref) needle='LookupRef<u64>' ;;
+        *_entries) needle='Entries' ;;
+      esac
+      msg="required capability ${needle}"
+      ;;
+    frost_exotic_downstream:e0277_prefiltered_*)
+      code_json='{"code":"E0277"}'
+      case "$probe" in
+        e0277_prefiltered_mutable_set_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_set_build) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_build) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_shared_set_parts) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_set_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_mutable_map_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_shared_set_read) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_deref_mut) needle='DerefMut' ;;
+        e0277_prefiltered_set_insert) needle='SetInsert' ;;
+        e0277_prefiltered_set_remove) needle='SetRemove<u64>' ;;
+        e0277_prefiltered_map_insert) needle='MapInsert' ;;
+        e0277_prefiltered_map_remove) needle='MapRemove<u64>' ;;
+        e0277_prefiltered_snapshot_mutable_inner) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_mutable_filter) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_shared_inner) needle='cannot be published in `SnapshotStore`' ;;
+        e0277_prefiltered_snapshot_nested_mutable_inner) needle='cannot be published in `SnapshotStore`' ;;
+      esac
+      msg="$needle"
+      ;;
+    frost_exotic_downstream:e0596_prefiltered_inner_mut)
+      code_json='{"code":"E0596"}'
+      msg='cannot borrow data in a `&` reference as mutable'
+      ;;
+    frost_exotic_downstream:e0277_snapshot_store_*)
+      code_json='{"code":"E0277"}'
+      msg='`F` cannot be published in `SnapshotStore`'
+      ;;
+    frost_exotic_downstream:e0277_forge_snapshot_value)
+      code_json='{"code":"E0277"}'
+      msg='the trait bound `LocalPrefixWrapper: frost_core::__private::sealed::SnapshotValue` is not satisfied'
+      ;;
+    frost_exotic_downstream:e0433_*_private | frost_exotic_downstream:e0433_*_sealed)
+      code_json='{"code":"E0433"}'
+      module=${probe#e0433_}
+      module=${module%_*}
+      segment=${probe##*_}
+      if [[ $module == root ]]; then
+        module=frost
+      fi
+      if [[ $segment == private ]]; then
+        segment=__private
+      fi
+      msg="cannot find \`${segment}\` in \`${module}\`"
+      ;;
+    frost_exotic_downstream:e0433_*_crate_unlinked)
+      code_json='{"code":"E0433"}'
+      crate=${probe#e0433_}
+      crate=${crate%_crate_unlinked}
+      msg="cannot find module or crate \`frost_${crate}\` in this scope"
+      ;;
+    frost_exotic_downstream:e0432_mphf_plan)
+      code_json='{"code":"E0432"}'
+      msg='unresolved import `frost::mphf::MphfPlan`'
       ;;
     *)
       printf 'unrecognized probe %s:%s\n' "$target" "$probe" >&2
@@ -854,7 +957,7 @@ DEP
     "$frost_bash" "$frost_script" "$repo_root"
   [ "$status" -eq 0 ]
   [ -z "$stderr_text" ]
-  [ "$stdout_text" = 'Verified 180 structured compile-fail probe runs across 134 probes (15 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 3 unexpected_cfgs anti-vacuity gates + 3 dep-info source-inventory checks + 4 isolated dep-graph checks).' ]
+  [ "$stdout_text" = 'Verified 342 structured compile-fail probe runs across 238 probes (22 positive sibling test runs + 1 fail-closed wrong-span decoy rejected + 4 unexpected_cfgs anti-vacuity gates + 4 dep-info source-inventory checks + 9 isolated dep-graph checks).' ]
   assert_no_compile_fail_tmpdirs "$tmp_dir"
 }
 

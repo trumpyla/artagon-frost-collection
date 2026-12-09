@@ -14,7 +14,7 @@ pub use frost_domain::traits::{
     UpperEnd, WordCodec,
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "interval"))]
 mod tests {
     use crate::kernel::{RawBoundary, RawCut, cut_to_boundary};
     use frost_domain::__private::NoSideSlot;

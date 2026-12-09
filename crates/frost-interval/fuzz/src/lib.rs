@@ -6,6 +6,10 @@
 //! typed edge cases under the pinned stable Rust 1.99.1 compiler, while
 //! `cargo-fuzz` / `libFuzzer` drives the binary targets under `fuzz_targets/`.
 
+#![forbid(unsafe_code)]
+
+pub mod lpm_patricia;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Bound;
 

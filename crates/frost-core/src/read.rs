@@ -264,6 +264,53 @@ pub trait SetContains<Q: ?Sized> {
     fn contains(&self, query: &Q) -> bool;
 }
 
+/// Counts distinct stored keys that start with a borrowed prefix, without allocation.
+/// An empty prefix counts every key. The prefix itself need not be a stored key.
+pub trait PrefixCount<Q: ?Sized> {
+    /// Number of keys beginning with `prefix`.
+    fn prefix_count(&self, prefix: &Q) -> usize;
+}
+
+/// Exact membership and allocation-free lookup of stored prefixes of a query.
+/// Matches borrow the query, so a string match always ends on a UTF-8 boundary.
+pub trait PrefixLookup<Q: ?Sized>: SetContains<Q> + PrefixCount<Q> {
+    /// Longest stored prefix of `query`, including the empty key if stored.
+    /// Returns `None` when no stored key is a prefix.
+    fn longest_prefix<'q>(&self, query: &'q Q) -> Option<&'q Q>;
+
+    /// Visits every stored prefix of `query` once, from shortest to longest.
+    fn common_prefixes<'q>(&self, query: &'q Q, visit: &mut dyn FnMut(&'q Q));
+}
+
+/// Allocation-free prefix lookup on a map. Matched keys borrow the query and
+/// matched values borrow the map.
+pub trait PrefixMapLookup<Q: ?Sized>: ValueRef<Q> + PrefixCount<Q> {
+    /// Longest stored prefix of `query` and its value, or `None` if none matches.
+    fn longest_prefix_entry<'q>(&self, query: &'q Q) -> Option<(&'q Q, &Self::Value)>;
+
+    /// Values whose keys start with `prefix`, in byte-lexicographic key order.
+    /// The slice length equals `prefix_count(prefix)`, including for an empty prefix.
+    fn values_with_prefix(&self, prefix: &Q) -> &[Self::Value]
+    where
+        Self::Value: Sized;
+}
+
+/// Order statistics for distinct keys in ascending order, without allocation.
+/// For every stored key `k`, `select(rank(&k))` returns `Some(k)`.
+pub trait RankSelect<K> {
+    /// Number of stored keys strictly less than `key`, including when `key` is absent.
+    fn rank(&self, key: &K) -> usize;
+
+    /// Key at zero-based `index`, or `None` when the index is out of range.
+    fn select(&self, index: usize) -> Option<K>;
+
+    /// Least stored key greater than or equal to `key`, or `None` if none exists.
+    fn next_geq(&self, key: &K) -> Option<K>;
+
+    /// Greatest stored key less than or equal to `key`, or `None` if none exists.
+    fn prev_leq(&self, key: &K) -> Option<K>;
+}
+
 /// Retrieve the stored representative element for a query.
 pub trait SetGet<Q: ?Sized>: SetContains<Q> + ElementType {
     /// Stored element equivalent to `query`.
@@ -348,6 +395,94 @@ pub fn check_batch_len(method: &'static str, queries: usize, out: usize) {
         queries == out,
         "{method}: queries.len() is {queries} but out.len() is {out}; the lengths must be equal"
     );
+}
+
+/// Approximate membership of the distinct keys used to build a filter.
+///
+/// Every build key must return `true`. An empty filter always returns `false`.
+/// A positive result for any other key is a false positive.
+///
+/// # Security
+///
+/// [`false_positive_bound`](Self::false_positive_bound) is a model-based
+/// theoretical upper bound for distinct, uniformly distributed 64-bit digests
+/// independent of the filter seed. Colliding digests share a result. For
+/// adversarial inputs, use a secret per-deployment seed. Never use an
+/// approximate filter as the sole basis for authorization. Verify positive
+/// results against the exact store, for example through a verified
+/// `Prefiltered<F, C>`.
+pub trait MayContain<Q: ?Sized> {
+    /// Returns whether `query` could be a build key.
+    fn may_contain(&self, query: &Q) -> bool;
+
+    /// Writes the scalar result for each borrowed query in input order.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a result.
+    #[track_caller]
+    fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("may_contain_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.may_contain(query);
+        }
+    }
+
+    /// Writes the scalar result for each query in a contiguous slice in input order.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a result.
+    #[track_caller]
+    fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        check_batch_len("may_contain_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.may_contain(query);
+        }
+    }
+
+    /// Upper bound on the false-positive probability under the trait's digest model.
+    fn false_positive_bound(&self) -> f64;
+
+    /// Number of distinct build keys, counted before deduplicating their digests.
+    fn exact_len(&self) -> usize;
+}
+
+/// Evaluates a keyless static function. Each build key yields its associated
+/// value. Other queries on a nonempty function yield an unspecified stored
+/// value. Callers needing a membership decision must verify the key separately.
+pub trait StaticFunction<Q: ?Sized> {
+    /// Value borrowed from the function.
+    type Value: ?Sized;
+
+    /// Evaluates a query, returning its exact value when it is a build key.
+    ///
+    /// # Panics
+    /// If and only if the function is empty.
+    #[track_caller]
+    fn eval_unchecked_member(&self, query: &Q) -> &Self::Value {
+        self.eval_if_nonempty(query)
+            .expect("cannot evaluate an empty static function")
+    }
+
+    /// Returns `None` exactly when the function is empty. Otherwise returns
+    /// a stored value for every query, including keys outside the build set.
+    fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value>;
+
+    /// Writes [`eval_unchecked_member`](Self::eval_unchecked_member) results
+    /// in query order. Two empty slices require no evaluations.
+    ///
+    /// # Panics
+    /// When the slice lengths differ, before evaluating a query or writing a
+    /// result. An empty function also panics when given a nonempty batch.
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        check_batch_len("eval_unchecked_member_ref_batch", queries.len(), out.len());
+        for (slot, query) in out.iter_mut().zip(queries) {
+            *slot = self.eval_unchecked_member(query);
+        }
+    }
 }
 
 /// Membership for many queries at once, in caller order.
@@ -473,6 +608,98 @@ pub trait BatchMultimapSliceRef<Q: ?Sized>: MultimapSliceRef<Q> {
         for (slot, query) in out.iter_mut().zip(queries) {
             *slot = self.get_values(query);
         }
+    }
+}
+
+impl<B: MayContain<Q>, Q: ?Sized> MayContain<Q> for crate::Frozen<B> {
+    fn may_contain(&self, query: &Q) -> bool {
+        self.backend().may_contain(query)
+    }
+
+    #[track_caller]
+    fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        self.backend().may_contain_ref_batch(queries, out);
+    }
+
+    #[track_caller]
+    fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        self.backend().may_contain_batch(queries, out);
+    }
+
+    fn false_positive_bound(&self) -> f64 {
+        self.backend().false_positive_bound()
+    }
+
+    fn exact_len(&self) -> usize {
+        self.backend().exact_len()
+    }
+}
+
+impl<B: StaticFunction<Q>, Q: ?Sized> StaticFunction<Q> for crate::Frozen<B> {
+    type Value = B::Value;
+
+    #[track_caller]
+    fn eval_unchecked_member(&self, query: &Q) -> &Self::Value {
+        self.backend().eval_unchecked_member(query)
+    }
+
+    fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value> {
+        self.backend().eval_if_nonempty(query)
+    }
+
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        self.backend().eval_unchecked_member_ref_batch(queries, out);
+    }
+}
+
+impl<B: PrefixCount<Q>, Q: ?Sized> PrefixCount<Q> for crate::Frozen<B> {
+    fn prefix_count(&self, prefix: &Q) -> usize {
+        self.backend().prefix_count(prefix)
+    }
+}
+
+impl<B: PrefixLookup<Q>, Q: ?Sized> PrefixLookup<Q> for crate::Frozen<B> {
+    fn longest_prefix<'q>(&self, query: &'q Q) -> Option<&'q Q> {
+        self.backend().longest_prefix(query)
+    }
+
+    fn common_prefixes<'q>(&self, query: &'q Q, visit: &mut dyn FnMut(&'q Q)) {
+        self.backend().common_prefixes(query, visit);
+    }
+}
+
+impl<B: PrefixMapLookup<Q>, Q: ?Sized> PrefixMapLookup<Q> for crate::Frozen<B> {
+    fn longest_prefix_entry<'q>(&self, query: &'q Q) -> Option<(&'q Q, &Self::Value)> {
+        self.backend().longest_prefix_entry(query)
+    }
+
+    fn values_with_prefix(&self, prefix: &Q) -> &[Self::Value]
+    where
+        Self::Value: Sized,
+    {
+        self.backend().values_with_prefix(prefix)
+    }
+}
+
+impl<B: RankSelect<K>, K> RankSelect<K> for crate::Frozen<B> {
+    fn rank(&self, key: &K) -> usize {
+        self.backend().rank(key)
+    }
+
+    fn select(&self, index: usize) -> Option<K> {
+        self.backend().select(index)
+    }
+
+    fn next_geq(&self, key: &K) -> Option<K> {
+        self.backend().next_geq(key)
+    }
+
+    fn prev_leq(&self, key: &K) -> Option<K> {
+        self.backend().prev_leq(key)
     }
 }
 

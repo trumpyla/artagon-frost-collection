@@ -7,12 +7,14 @@
 //! against `frost`.
 //!
 //! The root mirrors the paths of `frost`: it re-exports `frost-core` and adds
-//! the `integer` module under `int-set`.
+//! the `integer` module under `int-set` and the `succinct` module under
+//! `succinct`. The two features are independent: `succinct` needs no `std`
+//! and never resolves `roaring`.
 #![no_std]
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[cfg(feature = "int-set")]
+#[cfg(any(feature = "int-set", feature = "succinct"))]
 extern crate alloc;
 
 #[doc(no_inline)]
@@ -27,6 +29,9 @@ pub use frost_domain as domain;
 
 #[cfg(feature = "int-set")]
 pub mod integer;
+
+#[cfg(feature = "succinct")]
+pub mod succinct;
 
 /// Workspace-internal encoded run streaming entry point for `frost-interval`.
 ///
@@ -79,8 +84,9 @@ pub mod __private {
     }
 }
 
-/// Glob-importable names for everyday use: the core prelude and, under
-/// `int-set`, the integer profile's main types.
+/// Glob-importable names for everyday use: the core prelude, under `int-set`
+/// the integer profile's main types, and under `succinct` the succinct
+/// profile's main types.
 pub mod prelude {
     #[doc(no_inline)]
     pub use frost_core::prelude::*;
@@ -89,5 +95,10 @@ pub mod prelude {
     pub use crate::integer::{
         FrozenIntBag, FrozenIntMap, FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntKey,
         IntSetPolicy,
+    };
+
+    #[cfg(feature = "succinct")]
+    pub use crate::succinct::{
+        EliasFano, FrozenEliasFanoMap, FrozenEliasFanoSet, FrozenRankSelectBitSet,
     };
 }

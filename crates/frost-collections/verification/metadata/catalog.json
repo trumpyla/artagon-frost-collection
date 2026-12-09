@@ -1,6 +1,17 @@
 {
   "schema": "frost-verification-catalog/1",
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-FACADE-FILTER-STATIC-FUNC",
+      "title": "Facade filter, keyless evaluation and exact publication guarantees",
+      "source": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "obligations": [
+        "Filter footprint and false-positive bounds",
+        "Keyless index footprint",
+        "Snapshot publication and verified exact reads"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "examples/adaptive.rs",
@@ -220,6 +231,42 @@
         "std",
         "int-set",
         "interval"
+      ]
+    },
+    {
+      "path": "examples/exotic_indexes.rs",
+      "kind": "example",
+      "features": [
+        "std",
+        "prefix",
+        "mphf",
+        "succinct",
+        "lpm",
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/exotic_bimap_conformance.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "int-set",
+        "prefix",
+        "mphf",
+        "succinct"
+      ]
+    },
+    {
+      "path": "verification/exotic-downstream/src/lib.rs",
+      "kind": "lib",
+      "features": []
+    },
+    {
+      "path": "examples/filters.rs",
+      "kind": "example",
+      "features": [
+        "filter",
+        "mphf"
       ]
     }
   ],
@@ -1937,10 +1984,383 @@
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
       "cost": "unreviewed"
+    },
+    {
+      "id": "T-EXOTIC_INDEXES-001",
+      "file": "examples/exotic_indexes.rs",
+      "selector": "test:exotic_index_queries",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: exotic index queries",
+      "seed": "unreviewed",
+      "target": "examples/exotic_indexes.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-EXOTIC_BIMAP_CONFORMANCE-001",
+      "file": "tests/exotic_bimap_conformance.rs",
+      "selector": "test:all_six_by_six_frozen_bimap_profiles",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: all six by six frozen bimap profiles",
+      "seed": "unreviewed",
+      "target": "tests/exotic_bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-004",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:e5_elias_fano_calibrated_footprint_bounds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: e5 elias fano calibrated footprint bounds",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-005",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:e5_lpm_bgp_footprint_bound",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: e5 lpm bgp footprint bound",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"lpm\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-006",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:e5_mphf_index_footprint_bounds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: e5 mphf index footprint bounds",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-007",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:e5_prefix_urn_footprint_bound",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: e5 prefix urn footprint bound",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"prefix\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-008",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:e5_rank_select_footprint_and_probe_bounds",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: e5 rank select footprint and probe bounds",
+      "seed": "unreviewed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-013",
+      "file": "tests/snapshots.rs",
+      "selector": "test:publish_lpm_snapshots",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: publish lpm snapshots",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"lpm\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-014",
+      "file": "tests/snapshots.rs",
+      "selector": "test:publish_mphf_snapshots",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: publish mphf snapshots",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"mphf\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-015",
+      "file": "tests/snapshots.rs",
+      "selector": "test:publish_prefix_snapshots",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: publish prefix snapshots",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"prefix\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-SNAPSHOTS-016",
+      "file": "tests/snapshots.rs",
+      "selector": "test:publish_succinct_snapshots",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: publish succinct snapshots",
+      "seed": "unreviewed",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"succinct\")",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-LIB-117",
+      "file": "verification/exotic-downstream/src/lib.rs",
+      "selector": "test:tests::exotic_public_siblings_compile",
+      "status": "unreviewed",
+      "tags": [
+        "unreviewed",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "discovery:scaffold",
+      "kind": "unreviewed",
+      "contracts": [],
+      "oracle": "unreviewed",
+      "scenario": "scaffold: tests::exotic public siblings compile",
+      "seed": "unreviewed",
+      "target": "verification/exotic-downstream/src/lib.rs",
+      "cfg": "cfg (test)",
+      "cost": "unreviewed"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-009",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:static_function_discards_keys_within_index_budget",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Retained index bytes and key bytes for 1k and 100k keys",
+      "scenario": "Check the keyless index against both inclusive budgets",
+      "seed": "fixed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-FOOTPRINT_BOUNDS-010",
+      "file": "tests/footprint_bounds.rs",
+      "selector": "test:filters_meet_footprint_and_error_bounds",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Disjoint fixed workloads and two-sided FprBounds",
+      "scenario": "Check every member, absent query count and retained-space ceiling across all five filters",
+      "seed": "fixed",
+      "target": "tests/footprint_bounds.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"filter\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-SNAPSHOTS-017",
+      "file": "tests/snapshots.rs",
+      "selector": "test:static_function_publication_keeps_displaced_values",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Old and new known-member values",
+      "scenario": "Publish a replacement and read both snapshots",
+      "seed": "none",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"mphf\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-SNAPSHOTS-018",
+      "file": "tests/snapshots.rs",
+      "selector": "test:filters_and_verified_exact_snapshots_publish",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Old and new membership, distinct counts and exact values",
+      "scenario": "Publish a replacement and read both snapshots",
+      "seed": "none",
+      "target": "tests/snapshots.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"filter\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTERS-001",
+      "file": "examples/filters.rs",
+      "selector": "test:verified_service_registry",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "static-func",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "Known service ports and exact service names",
+      "scenario": "Recover exact answers after building and checking a prefilter",
+      "seed": "none",
+      "target": "examples/filters.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ],
   "isolated": [
     "verification/domain-downstream/Cargo.toml",
+    "verification/exotic-downstream/Cargo.toml",
     "verification/int-key-downstream/Cargo.toml",
     "verification/profile-downstream/Cargo.toml"
   ]

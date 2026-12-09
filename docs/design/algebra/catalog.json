@@ -2,7 +2,7 @@
   "schema": "frost-formal-algebra-catalog/v1",
   "repository_base": "27b14399b0245df2a018fd5eb6f24f47ce7c2dbe",
   "status": "partial",
-  "status_note": "Mixed since the Phase E2 and Phase E3 alignments of 2026-12-08. A law whose record has case_catalogs is source-backed by Rust integration tests in those catalogs. A law without case_catalogs keeps its earlier standing: a proposed contract checked by the finite models in checks.target, or an obligation. This catalog is documentation metadata; editing it changes no production API.",
+  "status_note": "Mixed source-backed and proposed obligations. The E2, E3, E5, and E6 alignments link production contracts to the case catalogs that exercise them. A law without case_catalogs keeps its earlier standing as a finite-model contract or an open obligation.",
   "production_api_changed": false,
   "authority": {
     "implementation": "source/rustdoc/contracts at pinned revision",
@@ -161,6 +161,9 @@
         "OrderedBimapSide",
         "HashedBimapSide",
         "EncodedBimapSide",
+        "PrefixBimapSide",
+        "EliasFanoBimapSide",
+        "MphfBimapSide",
         "MutableOrderedBimap",
         "MutableHashBimap",
         "BimapThaw",
@@ -264,6 +267,9 @@
         "Encoded",
         "Intervals",
         "Inline",
+        "Prefix",
+        "EliasFano",
+        "Mphf",
         "AdaptiveOrderedProfile",
         "AdaptiveHashProfile",
         "SetProfile",
@@ -274,6 +280,77 @@
         "SeqProfile",
         "FrozenSetEngine",
         "FrozenMapEngine"
+      ]
+    },
+    {
+      "name": "Prefix trie",
+      "model": "byte-ordered finite prefix-indexed set and partial function over compressed DFS-preorder radix nodes with UTF-8 boundary preservation",
+      "document": "docs/design/algebra/exotic.md",
+      "implemented": [
+        "Prefix",
+        "FrozenPrefixSet",
+        "FrozenPrefixMap",
+        "PrefixBimapSide",
+        "PrefixKey",
+        "PrefixQuery",
+        "PrefixBytes",
+        "PrefixBuildError",
+        "PrefixCount",
+        "PrefixLookup",
+        "PrefixMapLookup"
+      ]
+    },
+    {
+      "name": "Succinct Elias-Fano and rank/select bitset",
+      "model": "monotone machine-word set with constant-probe rank/select superblocks within u32::MAX universe length",
+      "document": "docs/design/algebra/exotic.md",
+      "implemented": [
+        "EliasFano",
+        "FrozenEliasFanoSet",
+        "FrozenEliasFanoMap",
+        "EliasFanoBimapSide",
+        "EliasFanoError",
+        "FrozenRankSelectBitSet",
+        "RankSelect",
+        "RankSelectLayout",
+        "ProbeCounts",
+        "CapacityExceeded"
+      ]
+    },
+    {
+      "name": "Minimal perfect hash collection",
+      "model": "runtime bijective slot index paired with stored-key verification for zero-false-positive exact lookups",
+      "document": "docs/design/algebra/exotic.md",
+      "implemented": [
+        "Mphf",
+        "MphfIndex",
+        "MphfPolicy",
+        "MphfError",
+        "FrozenMphfSet",
+        "FrozenMphfMap",
+        "MphfBimapSide"
+      ],
+      "planned_e6": [
+        "FrozenStaticFunc",
+        "StaticFunction"
+      ]
+    },
+    {
+      "name": "Longest-prefix matching table",
+      "model": "canonical bit-prefix hierarchy with maximal-prefix-length address routing and single-pass disjoint-interval compilation",
+      "document": "docs/design/algebra/exotic.md",
+      "implemented": [
+        "BitPrefix",
+        "BitWord",
+        "Ipv4Net",
+        "Ipv6Net",
+        "BitNet",
+        "PrefixError",
+        "FrozenLpmSet",
+        "FrozenLpmMap",
+        "BatchLpm",
+        "LpmPolicy",
+        "LpmBuildError"
       ]
     },
     {
@@ -1238,10 +1315,217 @@
       "case_catalogs": [
         "crates/frost-interval/verification/metadata/catalog.json"
       ]
+    },
+    {
+      "id": "PREFIX-COMMON",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Prefix trie byte-oracle parity and UTF-8 boundary preservation",
+      "statement": "contains, get, prefix_count, longest_prefix, longest_prefix_entry, common_prefixes, keys_with_prefix, and values_with_prefix match byte-ordered BTreeSet/BTreeMap semantics including empty keys, 0x00/0xFF bytes, and in-edge queries, with valid UTF-8 character boundaries on str",
+      "evidence": "Rust byte/UTF-8 differential suites, exhaustive 2-byte and 3-byte UTF-8 boundary tests, zero-alloc stats_alloc checks, non-Clone rejection recovery, and finite byte-prefix model",
+      "cases": [
+        "T-PREFIX-001",
+        "T-PREFIX-002",
+        "T-PREFIX-003",
+        "T-PREFIX-004",
+        "T-PREFIX-005",
+        "T-PREFIX-006",
+        "T-PREFIX-007",
+        "T-PREFIX-008",
+        "T-PREFIX-009",
+        "T-PREFIX-010",
+        "T-PREFIX-011",
+        "T-PREFIX-012",
+        "T-PREFIX-013",
+        "T-PREFIX-014",
+        "T-PREFIX-015",
+        "T-PREFIX-016",
+        "T-BIMAP-001",
+        "T-BIMAP-002",
+        "T-BIMAP-003",
+        "T-BIMAP-004",
+        "T-ZERO_ALLOC-001",
+        "T-FORMAL_MODELS-071"
+      ],
+      "case_catalogs": [
+        "crates/frost-trie/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "EF-SELECT",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Elias-Fano and rank/select order statistics, u32 cap, and probe bounds",
+      "statement": "select(i)==Some(k_i), strict-less rank(x)==|{k<x}|, next_geq(x), prev_leq(x), and contains(x) match BTreeSet across all MachineWord widths and {0, u64::MAX} within universe_len<=u32::MAX (CapacityExceeded above), with <=9 rank probes and <=20 select probes",
+      "evidence": "Rust exhaustive small-universe and seam tests, probe-count bounds with linear-scan control, u32::MAX layout boundary tests, calibrated corpus footprint checks, and finite rank/select and Elias-Fano model",
+      "cases": [
+        "T-ELIAS_FANO-001",
+        "T-ELIAS_FANO-002",
+        "T-ELIAS_FANO-003",
+        "T-ELIAS_FANO-004",
+        "T-ELIAS_FANO-005",
+        "T-ELIAS_FANO-006",
+        "T-ELIAS_FANO-007",
+        "T-ELIAS_FANO-008",
+        "T-ELIAS_FANO-009",
+        "T-ELIAS_FANO-010",
+        "T-ELIAS_FANO-011",
+        "T-ELIAS_FANO-012",
+        "T-ELIAS_FANO-013",
+        "T-ELIAS_FANO-014",
+        "T-ELIAS_FANO-015",
+        "T-ELIAS_FANO-016",
+        "T-RANK_SELECT-001",
+        "T-RANK_SELECT-002",
+        "T-RANK_SELECT-003",
+        "T-RANK_SELECT-004",
+        "T-RANK_SELECT-005",
+        "T-RANK_SELECT-006",
+        "T-RANK_SELECT-007",
+        "T-RANK_SELECT-008",
+        "T-RANK_SELECT-009",
+        "T-RANK_SELECT-010",
+        "T-LIB-113",
+        "T-LIB-114",
+        "T-LIB-115",
+        "T-LIB-116",
+        "T-FORMAL_MODELS-072"
+      ],
+      "case_catalogs": [
+        "crates/frost-integer/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "MPHF-EXACT",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Minimal perfect hash bijection and key-verified exact parity",
+      "statement": "MphfIndex maps n distinct keys bijectively onto 0..n within normative index space bounds; FrozenMphfSet and FrozenMphfMap verify stored keys so hits and misses match HashSet/HashMap with zero false positives and zero-drop non-Clone rejection recovery",
+      "evidence": "Rust boundary, 1k/100k space-bound, zero-false-positive, non-Clone duplicate/retry recovery, proptest HashMap parity, cross-crate bimap conformance tests, and finite MPHF model",
+      "cases": [
+        "T-MPHF_CONFORMANCE-001",
+        "T-MPHF_CONFORMANCE-002",
+        "T-MPHF_CONFORMANCE-003",
+        "T-MPHF_CONFORMANCE-004",
+        "T-MPHF_CONFORMANCE-005",
+        "T-MPHF_CONFORMANCE-006",
+        "T-MPHF_CONFORMANCE-007",
+        "T-MPHF_CONFORMANCE-008",
+        "T-MPHF_CONFORMANCE-009",
+        "T-MPHF_CONFORMANCE-010",
+        "T-MPHF_CONFORMANCE-011",
+        "T-FORMAL_MODELS-073"
+      ],
+      "case_catalogs": [
+        "crates/frost-mphf/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "LPM-CANON",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Canonical bit-prefix length bounds and zero host bits",
+      "statement": "Every constructed BitPrefix satisfies prefix_len<=MAX_PREFIX_LEN and zero host bits; new() and checked interop reject invalid lengths and non-zero host bits while new_masked() masks explicitly",
+      "evidence": "Rust prefix validation, formatting, ipnet-2/cidr-0_3 interop tests, and finite canonical-prefix model",
+      "cases": [
+        "T-LPM-001",
+        "T-LPM-007",
+        "T-LPM-008",
+        "T-FORMAL_MODELS-074"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "LPM-SPECIFICITY",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Longest-prefix specificity order and overlapping hierarchy preservation",
+      "statement": "longest_match returns the unique maximal-prefix_len matching rule, all_matches descends strictly in prefix_len, and exact_match/subnets/supernets preserve coexisting overlapping hierarchies including unstored query prefixes",
+      "evidence": "Rust exhaustive BitNet<u8> 4-bit oracle, IPv4/IPv6 BGP-style oracles, batch preflight and zero-alloc checks, and finite specificity model",
+      "cases": [
+        "T-LPM-002",
+        "T-LPM-003",
+        "T-LPM-004",
+        "T-LPM-005",
+        "T-LPM_ZERO_ALLOC-001",
+        "T-FORMAL_MODELS-075"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "LPM-INTERVAL-PARITY",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "LPM compilation parity with canonical disjoint intervals",
+      "statement": "compile_to_interval_map().get(&a)==longest_match(&a).map(|(_,v)| v) and compile_to_interval_set().contains(&a)==contains_addr(&a) match an independent linear maximal-prefix oracle for every address",
+      "evidence": "Rust interval compilation tests covering holes, extrema, and equal-value coalescing plus exhaustive finite LPM-interval parity model",
+      "cases": [
+        "T-LPM-006",
+        "T-FORMAL_MODELS-076"
+      ],
+      "case_catalogs": [
+        "crates/frost-interval/verification/metadata/catalog.json",
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "STATIC-FUNC-DOMAIN",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Keyless static-function build domain",
+      "statement": "For each build key, evaluation returns its associated value. A nonmember has no membership guarantee; an empty function has no value to evaluate.",
+      "evidence": "Finite model test:static_func::keyless_evaluation_obeys_build_domain_and_batch_preflight with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-077"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "FILTER-NO-FN",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Inserted keys always return a possible match",
+      "statement": "For every logical key in the build input, a query for that key returns true, including when unequal keys have the same digest.",
+      "evidence": "Finite model test:filters::inserted_keys_survive_digest_collisions_and_duplicates with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-078"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "FILTER-NON-SET",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Approximate membership is distinct from exact set membership",
+      "statement": "A true response means possible membership. An absent key may produce the same response as an inserted key, so the filter cannot supply exact set algebra.",
+      "evidence": "Finite model test:filters::false_positives_separate_filter_observations_from_exact_set_algebra with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-079"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
+    },
+    {
+      "id": "PREFILTER-EXACT",
+      "document": "docs/design/algebra/exotic.md",
+      "name": "Verified prefilters preserve exact observations",
+      "statement": "Prefiltered membership and lookup preserve owned, borrowed, and batched exact reads when the filter retains coverage of the immutable store and probes use the same key equivalence.",
+      "evidence": "Finite model test:prefiltered::verified_pairs_preserve_exact_owned_borrowed_and_batch_reads with a wrong-definition control",
+      "cases": [
+        "T-FORMAL_MODELS-080"
+      ],
+      "case_catalogs": [
+        "crates/frost-core/verification/metadata/catalog.json"
+      ]
     }
   ],
   "implementation_plan": "docs/design/algebra/rust-integration.md",
-  "package_decision": "frost-wlt executed 2026-11-14 in docs/design/crate-split-plan.md and superseded by Layout F1a ADR in docs/design/decisions.md (Phase E1 core packages and Phase E2 bag, multimap, bimap and interval families active inside existing packages); a package for a further algebra family remains unapproved beyond the ADR",
+  "package_decision": "Layout F1a ADR-0015 and ADR-0020 govern the 12+1 active packages. Phase E5 activated frost-trie and frost-mphf and Phase E6 activated frost-filter.",
   "reserved_law_ids": {
     "note": "Identifiers named by the design record with no statement in this layer yet. They are not laws of this catalog.",
     "convex_interval_ops": [
@@ -1260,18 +1544,6 @@
       "DOM-POSET",
       "DOM-LATTICE",
       "DOM-NEWTYPE"
-    ],
-    "phases_e5_e6_exotic": [
-      "PREFIX-COMMON",
-      "MPHF-EXACT",
-      "STATIC-FUNC-DOMAIN",
-      "EF-SELECT",
-      "LPM-CANON",
-      "LPM-SPECIFICITY",
-      "LPM-INTERVAL-PARITY",
-      "FILTER-NO-FN",
-      "FILTER-NON-SET",
-      "PREFILTER-EXACT"
     ]
   },
   "checks": {
@@ -1283,6 +1555,9 @@
       "crates/frost-integer/verification/metadata/catalog.json",
       "crates/frost-stored/verification/metadata/catalog.json",
       "crates/frost-interval/verification/metadata/catalog.json",
+      "crates/frost-trie/verification/metadata/catalog.json",
+      "crates/frost-mphf/verification/metadata/catalog.json",
+      "crates/frost-filter/verification/metadata/catalog.json",
       "crates/frost-collections/verification/metadata/catalog.json"
     ],
     "unmapped_cases": [

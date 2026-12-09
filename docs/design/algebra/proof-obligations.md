@@ -9,21 +9,25 @@ updated: 2026-12-08
 
 # Proof and implementation obligations
 
-The catalog tracks 61 registered laws ([catalog.json](catalog.json)): 31
+The catalog tracks 67 registered laws ([catalog.json](catalog.json)): 31
 original formal-model obligations in the table below, 21 Phase `E2`
 source-backed obligations (`BATCH-PARITY`, `ORD-RANGE-PARITY`,
 `BAG-WIDTH-OVERFLOW`, `REJECT-OWNERSHIP`, `PROF-ADDITIVE`, and the 16 interval
-laws in [intervals.md](intervals.md)), and 9 Phase `E3` source-backed
-obligations (3 Allen laws in [intervals.md](intervals.md) and 6 overlapping
-interval-tree laws in [interval-trees.md](interval-trees.md)). A proof argument
-here is ordinary mathematical reasoning, not a machine-checked theorem. The
-finite models (`T-FORMAL_MODELS-001`..`070`) enumerate their recorded domains
-and reproduce counterexamples. Twelve of the 70 Rust finite-model cases
-exercise real Frost types (`BimapEngine`, `Retain`, `ExactLen`, and standard
-set/map/sequence wrappers), while 58 test pure reference models. `BAGREL-COMP`
-remains deferred for production engines (math-only in the finite models). These
-checks perform no unsafe-code analysis and establish no performance advantage.
-A large assertion count is not a coverage percentage.
+laws in [intervals.md](intervals.md)), 9 Phase `E3` source-backed obligations
+(3 Allen laws in [intervals.md](intervals.md) and 6 overlapping interval-tree
+laws in [interval-trees.md](interval-trees.md)), and 6 Phase `E5` source-backed
+exotic obligations (`PREFIX-COMMON`, `EF-SELECT`, `MPHF-EXACT`, `LPM-CANON`,
+`LPM-SPECIFICITY`, and `LPM-INTERVAL-PARITY`) and 4 Phase `E6` obligations
+(`STATIC-FUNC-DOMAIN`, `FILTER-NO-FN`, `FILTER-NON-SET`, and `PREFILTER-EXACT`)
+in [exotic structures](exotic.md). The arguments here are mathematical
+reasoning. The 80 Rust finite-model cases (`T-FORMAL_MODELS-001`..`080`)
+enumerate their recorded domains and reproduce counterexamples. Twelve cases
+enumerate their recorded domains and reproduce counterexamples. In the first
+76 cases, twelve exercise real Frost types (`BimapEngine`, `Retain`,
+`ExactLen`, and standard set/map/sequence wrappers) and 64 test pure reference
+models. `BAGREL-COMP` remains deferred for production engines. The finite
+models cover its mathematical definition. These checks establish semantics
+within their stated bounds.
 
 | ID | Contract | Argument / obligation | Evidence and limit |
 | --- | --- | --- | --- |
@@ -113,18 +117,19 @@ not cause memory unsafety, regardless of the mathematical assumption.
 
 The finite models are the Rust test target
 [`crates/frost-core/tests/formal_models`](../../../crates/frost-core/tests/formal_models/main.rs):
-70 curated cases (`T-FORMAL_MODELS-001`..`070`), covering every chapter
-including intervals, overlapping interval trees, computed sets, and operation
-sequences, run by `make check` and recorded in the verification catalog under
-`C-ALGEBRA-FORMAL-MODELS`. Finite domains come from `exhaust` and `itertools`;
-sampled domains and operation sequences from `proptest` and
-`proptest-state-machine`. Each law checker also runs on deliberately wrong
-definitions, which must fail. Twelve cases (`T-FORMAL_MODELS-023`, `-024`,
-`-028`, `-038`, `-041`, `-044`, `-045`, `-060`, `-061`, `-062`, `-069`, and
-`-070`) exercise real Frost core types (`BimapEngine`, `Retain`, `ExactLen`,
-and core set/map/sequence wrappers) on the same inputs; the remaining 58 cases
-test pure reference models. A passing case covers only its stated finite domain;
-it is not a proof, a coverage measure, or a mutation score for Frost.
+76 curated cases (`T-FORMAL_MODELS-001`..`076`), covering every chapter
+including intervals, overlapping interval trees, Phase `E5` exotic structures,
+computed sets, and operation sequences, run by `make check` and recorded in
+the verification catalog under `C-ALGEBRA-FORMAL-MODELS`. Finite domains come
+from `exhaust` and `itertools`; sampled domains and operation sequences from
+`proptest` and `proptest-state-machine`. Each law checker also runs on
+deliberately wrong definitions, which must fail. Twelve cases
+(`T-FORMAL_MODELS-023`, `-024`, `-028`, `-038`, `-041`, `-044`, `-045`, `-060`,
+`-061`, `-062`, `-069`, and `-070`) exercise real Frost core types
+(`BimapEngine`, `Retain`, `ExactLen`, and core set/map/sequence wrappers) on
+the same inputs; the remaining 64 cases test pure reference models. A passing
+case covers only its stated finite domain; it is not a proof, a coverage
+measure, or a mutation score for Frost.
 
 Twelve Phase `E4` (`T44`) cases (`T-FORMAL_MODELS-059`..`070`) consolidate
 finite-model and wrong-definition coverage across the `E0`–`E3` families (with
@@ -145,6 +150,31 @@ finite-model and wrong-definition coverage across the `E0`–`E3` families (with
 | `T-FORMAL_MODELS-069` | `SEQ-MONOID`, `FROZEN-DENOTE`, `FROZEN-STABLE` |
 | `T-FORMAL_MODELS-070` | `SET-BOOLEAN`, `FROZEN-DENOTE` |
 
+Six Phase `E5` exotic finite-model cases (`T-FORMAL_MODELS-071`..`076`) verify
+the six source-backed exotic laws with paired wrong-definition controls:
+
+| Case | Law verified | Reference model selector |
+| --- | --- | --- |
+| `T-FORMAL_MODELS-071` | `PREFIX-COMMON` | `prefix::prefix_queries_match_byte_prefix_oracle_and_preserve_utf8_boundaries` |
+| `T-FORMAL_MODELS-072` | `EF-SELECT` | `elias_fano::rank_select_and_elias_fano_match_ordered_set_within_probe_and_u32_caps` |
+| `T-FORMAL_MODELS-073` | `MPHF-EXACT` | `mphf::mphf_bijection_and_key_verification_match_exact_hash_collections` |
+| `T-FORMAL_MODELS-074` | `LPM-CANON` | `lpm::bit_prefix_constructors_enforce_length_bounds_and_zero_host_bits` |
+| `T-FORMAL_MODELS-075` | `LPM-SPECIFICITY` | `lpm::overlapping_prefix_hierarchies_preserve_specificity_and_relatives` |
+| `T-FORMAL_MODELS-076` | `LPM-INTERVAL-PARITY` | `lpm::compiled_disjoint_intervals_match_longest_prefix_oracle_exhaustively` |
+
+### Phase E6 exotic models
+
+These four cases bring the exotic law registration to 10 of 10. Each model
+checks a deliberately wrong definition with the same oracle.
+
+| Case | Law | Exact selector |
+| --- | --- | --- |
+| `T-FORMAL_MODELS-077` | `STATIC-FUNC-DOMAIN` | `test:static_func::keyless_evaluation_obeys_build_domain_and_batch_preflight` |
+| `T-FORMAL_MODELS-078` | `FILTER-NO-FN` | `test:filters::inserted_keys_survive_digest_collisions_and_duplicates` |
+| `T-FORMAL_MODELS-079` | `FILTER-NON-SET` | `test:filters::false_positives_separate_filter_observations_from_exact_set_algebra` |
+| `T-FORMAL_MODELS-080` | `PREFILTER-EXACT` | `test:prefiltered::verified_pairs_preserve_exact_owned_borrowed_and_batch_reads` |
+
+
 Twelve of those cases check the four laws added with the prior-art survey
 (`BAG-MONUS`, `BIMAP-COMPAT`, `CLOSURE-STABLE`, `CTX-KEY`) and the per-key
 reading of `KNOW-BOUNDS`. They assert the survey's eight counterexamples at
@@ -160,11 +190,11 @@ equivalences by construction), and `SEQ-EFFECT`. `FM-REFINE`, `FM-OBS`,
 counterexample. `FROZEN-DENOTE` is checked for the ordered and hash set
 families only in `formal_models`.
 
-### Phase E2 and E3 source-backed evidence
+### Phase E2, E3, and E5 source-backed evidence
 
 Package-level integration tests, isolated Kani harnesses, and property models
-supply executable evidence for the 30 source-backed laws added in Phase `E2`
-and Phase `E3` (exact case lists live in [catalog.json](catalog.json)):
+supply executable evidence for the 36 source-backed laws added across Phases
+`E2`, `E3`, and `E5` (exact case lists live in [catalog.json](catalog.json)):
 
 - **Phase `E2` core, bag, multimap, bimap, and disjoint intervals (21 laws):**
   verified by `frost-stored`, `frost-interval`, and `frost-collections`
@@ -204,6 +234,33 @@ and Phase `E3` (exact case lists live in [catalog.json](catalog.json)):
   native `aarch64` + `x86_64` `T33` calibration measurements land for
   `PROBE-RANKED-01` (`B-RANKED_CALIBRATION-001`) and `PROBE-PACKED-06`
   (`B-PACKED_CALIBRATION-001`).
+- **Phase `E5` exotic frozen structures (`PREFIX-COMMON`, `EF-SELECT`,
+  `MPHF-EXACT`, `LPM-CANON`, `LPM-SPECIFICITY`, `LPM-INTERVAL-PARITY`):**
+  - `frost-trie`: `T-PREFIX-001`..`016`, `T-BIMAP-001`..`004`,
+    `T-ZERO_ALLOC-001`, and `B-EXOTIC_PREFIX-001` (`exotic_prefix`, 66 cases)
+    checking byte/UTF-8 oracle parity, exhaustive 2-byte and 3-byte UTF-8
+    boundaries, zero-allocation hot paths, `!Clone` `Rejected` recovery, and
+    `<= 0.55x` `Box<[String]>` space on `hierarchical_urn_8k`.
+  - `frost-integer` (`succinct`): `T-ELIAS_FANO-001`..`016`,
+    `T-RANK_SELECT-001`..`010`, `T-LIB-113`..`116`, and
+    `B-EXOTIC_ELIAS_FANO-001` (`exotic_elias_fano`, 75 cases) checking
+    `BTreeSet`/`BTreeMap` parity across all `MachineWord` widths and
+    `{0, u64::MAX}`, `<= 9` rank and `<= 20` select probe bounds with linear
+    control, `u32::MAX` vs `u32::MAX + 1` cap enforcement, and calibrated
+    bits/key bounds.
+  - `frost-mphf`: `T-MPHF_CONFORMANCE-001`..`011` and `B-EXOTIC_MPHF-001`
+    (`exotic_mphf`, 172 cases) checking `0..n` bijection, `0` false positives
+    against `HashSet`/`HashMap`, `<= 4.5` (`n = 1,000`) and `<= 3.8`
+    (`n = 100,000`) bits/key index bounds, `!Clone` duplicate/retry-exhaustion
+    zero-drop recovery, zero-copy `keys_set()`/`map_values()`, and bimap
+    conformance.
+  - `frost-interval` (`lpm`): `T-LPM-001`..`008`, `T-LPM_ZERO_ALLOC-001`, and
+    `B-EXOTIC_LPM-001` (`exotic_lpm`, 234 cases) checking canonical `BitPrefix`
+    validation, exhaustive `BitNet<u8>` 4-bit and IPv4/IPv6 BGP-style oracles,
+    interval compilation parity, `ipnet-2`/`cidr-0_3` interop, and
+    zero-allocation lookup paths. `LpmPolicy::fast_ipv4()` remains deferred
+    `[spike-required]`, and Phase `E6` (`crates/frost-filter`,
+    `FrozenStaticFunc`, `Prefiltered`) remains unimplemented.
 
 ## Before implementing any public API
 

@@ -9,6 +9,7 @@ CARGO ?= cargo
 GIT ?= git
 JQ ?= jq
 BATS ?= bats
+SHELL_TEST_BASH ?= $(SHELL)
 SHELLCHECK ?= shellcheck
 SHFMT ?= shfmt
 AST_GREP ?= ast-grep
@@ -59,6 +60,11 @@ AB_ROUNDS ?= 3
 # For a baseline from before that layout, pass AB_LOCKED= (empty).
 AB_LOCKED ?= --locked
 AB_HARNESS_DIR := verification/integer-optimizations/ab-harness
+SOTA_MANIFEST := verification/sota-comparisons/Cargo.toml
+SOTA_TARGET_DIR ?= target/sota-comparisons
+VALGRIND ?= valgrind
+CALLGRIND_BENCH ?= $(BENCH)
+CALLGRIND_OUTPUT_DIR ?= target/callgrind
 # The facade package. Recipes name a package with -p; none relies on feature
 # unification across workspace members.
 FACADE ?= frost-collections
@@ -71,6 +77,9 @@ ADAPTERS ?= frost-adapters
 INTEGER ?= frost-integer
 INTERVAL ?= frost-interval
 CONCURRENT ?= frost-concurrent
+TRIE ?= frost-trie
+MPHF ?= frost-mphf
+FILTER ?= frost-filter
 PACKAGE_CHECK_DIR ?= target/package-check
 CHANGE ?= unify-profiles-domains-intervals
 PHASE ?=
@@ -78,6 +87,12 @@ ROUND ?=
 FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
+
+# Preserve the Kani selector literally before any $(shell ...) evaluates
+# exported command-line or environment variables (GNU Make 4.4+ exports them
+# into $(shell ...)).
+override KANI_CRATE := $(value KANI_CRATE)
+export KANI_CRATE
 
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
@@ -128,7 +143,7 @@ endif
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
-	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint
+	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint bench-sota perf-ab bench-callgrind
 
 all: build
 
@@ -170,6 +185,9 @@ help:
 	  'make isolated-harnesses Check every isolated verification harness lockfile, linkage, and buildability (requires jq)' \
 	  'make zero-alloc   Debug and release zero-allocation query checks (stats_alloc)' \
 	  'make bench-footprint Debug and release deterministic space-bound checks (footprint_bounds)' \
+	  'make bench-sota AB_ROUNDS=3  Compare Frost with exact standard-library controls; FROST_BENCH_LIST=1 lists cases' \
+	  'make perf-ab AB_ROUNDS=3     Run paired same-executable calibration; pin CPU 0 with taskset on Linux' \
+	  'make bench-callgrind CALLGRIND_BENCH=ordered_sets  Run a native benchmark under Valgrind Callgrind' \
 	  'make compile-fail-check Structured JSON primary-span compile-fail grader + decoy check' \
 	  'make temporal     Isolated release exhaustive calendar + Duration::MAX/+1ns checks' \
 	  'make profiles     Core-only, alloc-only, and default profiles' \
@@ -183,6 +201,7 @@ help:
 	  'make bounded      Finite collection/retry models and native Kani helpers' \
 	  'make doctest-codes Check compile_fail error codes with the pinned nightly' \
 	  'make loom|kani    Optional protocol model or symbolic proofs' \
+	  'make kani KANI_CRATE=frost-domain  Run symbolic proofs for one crate (omit KANI_CRATE to run all)' \
 	  'make verus        Spec-level algebra proofs with the pinned Verus release' \
 	  'make nextest      Run test suite with cargo-nextest (.config/nextest.toml)' \
 	  'make coverage     Export source-only cargo-llvm-cov JSON summary and scope' \
@@ -248,10 +267,14 @@ zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
+	"$(CARGO)" test -p "$(TRIE)" --test zero_alloc --all-features --locked
+	"$(CARGO)" test -p "$(TRIE)" --test zero_alloc --all-features --release --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test lpm_zero_alloc --all-features --locked
+	"$(CARGO)" test -p "$(INTERVAL)" --test lpm_zero_alloc --all-features --release --locked
 
 bench-footprint:
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval --locked
-	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval --release --locked
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm,filter --locked
+	$(REQUIRE_TESTS) "$(CARGO)" test -p "$(FACADE)" --test footprint_bounds --features std,int-set,interval,prefix,mphf,succinct,lpm,filter --release --locked
 
 compile-fail-check:
 	CARGO="$(CARGO)" JQ="$(JQ)" "$(SHELL)" scripts/check-compile-fail.sh
@@ -309,9 +332,10 @@ feature-isolation:
 	     "libfuzzer-sys", "afl", "honggfuzz", "bolero", "bolero-generator", \
 	     "loom", "kani", "kani-verifier", "kani_macros", \
 	     "vstd", "verus_builtin", "verus_builtin_macros", "mutants", \
-	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-loom", \
+	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-trie-fuzz", "frost-mphf-fuzz", "frost-filter-fuzz", "frost-loom", \
 	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", "frost-integer-kani", \
-	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-integer-optimizations-ab" \
+	     "frost-interval-kani", "frost-trie-kani", "frost-mphf-kani", "frost-filter-kani", \
+	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-exotic-downstream", "frost-integer-optimizations-ab", "frost-sota-comparisons" \
 	   ]; \
 	   def forbidden_normal: [ \
 	     "chrono", "boomphf", "pthash", "qp-trie", "clubcard", "rart", \
@@ -325,7 +349,7 @@ feature-isolation:
 	     "exhaust", "itertools", \
 	     "criterion", "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
 	   ] + forbidden_isolated; \
-	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "interval"]; \
+	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf", "filter"]; \
 	   def feature_closure($$pkg; $$start): \
 	     ([$$start]) | \
 	     until( \
@@ -362,7 +386,7 @@ feature-isolation:
 	   end'); \
 	meta_result=$${meta_result%$$'\r'}; \
 	[[ $$meta_result == ok ]]; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-integer-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-integer-optimizations-ab'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-trie-fuzz frost-mphf-fuzz frost-filter-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-integer-kani frost-interval-kani frost-trie-kani frost-mphf-kani frost-filter-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-exotic-downstream frost-integer-optimizations-ab frost-sota-comparisons'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
 	  if [[ $$# -gt 0 ]]; then \
@@ -426,6 +450,22 @@ feature-isolation:
 	          exit 1; \
 	        fi; \
 	      fi; \
+	      if [[ $$pkg == ipnet ]]; then \
+	        if [[ $$parent_pkg != "$(INTERVAL)" || $$parent_feats != *",ipnet-2,"* ]]; then \
+	          printf 'error: %s resolves ipnet under unauthorized parent %s\n' "$$profile_label" "$$parent_pkg" >&2; \
+	          exit 1; \
+	        fi; \
+	      fi; \
+	      if [[ $$pkg == cidr ]]; then \
+	        if [[ $$parent_pkg != "$(INTERVAL)" || $$parent_feats != *",cidr-0_3,"* ]]; then \
+	          printf 'error: %s resolves cidr under unauthorized parent %s\n' "$$profile_label" "$$parent_pkg" >&2; \
+	          exit 1; \
+	        fi; \
+	        if [[ $$resolved != *",no_unsafe,"* ]]; then \
+	          printf 'error: %s resolves cidr without required feature no_unsafe\n' "$$profile_label" >&2; \
+	          exit 1; \
+	        fi; \
+	      fi; \
 	    fi; \
 	    seen="$$seen$$pkg "; \
 	    case " $$forbidden_roster $$forbidden_pkgs " in \
@@ -464,29 +504,41 @@ feature-isolation:
 	check_profile() { \
 	  check_pkg_profile "$(FACADE)" "$$@"; \
 	}; \
-	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval arbitrary' 'std alloc' --no-default-features; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features domain; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) frost-interval roaring arbitrary' 'std' --no-default-features --features alloc; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) frost-interval roaring fst arbitrary' ''; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval arbitrary' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(FACADE) $(CORE) $(DOMAIN) frost-interval' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) roaring arbitrary' 'std' --no-default-features --features interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) frost-interval roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) fst arbitrary' 'std' --no-default-features --features int-set,interval; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) frost-interval arbitrary' 'std alloc' --no-default-features --features time-0_3; \
-	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) frost-interval arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) frost-interval arbitrary' '' --no-default-features --features imbl-7; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) frost-interval arbitrary' '' --no-default-features --features fst-0_4; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) frost-interval arbitrary' '' --no-default-features --features roaring-0_12; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval' '*' '' '' --all-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --no-default-features; \
-	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) frost-interval $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --all-features; \
-	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features; \
-	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring' '' --all-features; \
-	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) frost-interval fst arbitrary' 'std' --no-default-features --features int-set; \
-	check_pkg_profile 'frost-interval' 'frost-interval $(CORE) $(DOMAIN)' 'frost-interval $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) fst roaring arbitrary' 'std' --no-default-features; \
-	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) frost-interval fst roaring arbitrary' 'std alloc' --no-default-features
+	check_profile '$(FACADE) $(CORE)' '$(FACADE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features domain; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std' --no-default-features --features alloc; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring fst ipnet cidr arbitrary' ''; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std lpm' --no-default-features --features interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst ipnet cidr arbitrary' 'std lpm' --no-default-features --features int-set,interval; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm,int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) ipnet' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring cidr arbitrary' 'std interval' --no-default-features --features lpm,ipnet-2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL) cidr' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet arbitrary' 'std interval' --no-default-features --features lpm,cidr-0_3; \
+	check_profile '$(FACADE) $(CORE) $(TRIE)' '$(FACADE) $(CORE) $(TRIE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(MPHF) $(FILTER) roaring fst arbitrary' 'std' --no-default-features --features prefix; \
+	check_profile '$(FACADE) $(CORE) $(MPHF)' '$(FACADE) $(CORE) $(MPHF)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(TRIE) $(FILTER) roaring phf arbitrary' 'std' --no-default-features --features mphf; \
+	check_profile '$(FACADE) $(CORE) $(FILTER)' '$(FACADE) $(CORE) $(FILTER)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) roaring fst phf arbitrary' 'std' --no-default-features --features filter; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) jiff' '$(FACADE) $(CORE) $(DOMAIN) jiff jiff-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features jiff-0_2; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) time' '$(FACADE) $(CORE) $(DOMAIN) time deranged num-conv powerfmt time-core' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features time-0_3; \
+	check_profile '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(FACADE) $(CORE) $(ADAPTERS) arrayvec' '$(BUF) $(STORED) $(DOMAIN) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features arrayvec-0_7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) imbl' '*' 'fst roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features imbl-7; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) fst' '*' 'roaring $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features fst-0_4; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(ADAPTERS) $(CONCURRENT) roaring' '*' 'fst $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' '' --no-default-features --features roaring-0_12; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) ipnet cidr' '*' '' '' --all-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE)' '$(CONCURRENT) $(CORE)' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --no-default-features; \
+	check_pkg_profile '$(CONCURRENT)' '$(CONCURRENT) $(CORE) arc-swap dashmap scc crossbeam-skiplist' '*' '$(STORED) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) $(ADAPTERS) $(DOMAIN) $(BUF) fst roaring arbitrary' '' --all-features; \
+	check_pkg_profile '$(CORE)' '$(CORE) $(DOMAIN)' '*' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring' '' --all-features; \
+	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring' '' --all-features; \
+	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst arbitrary' 'std' --no-default-features --features int-set; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_pkg_profile '$(INTERVAL)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst roaring ipnet cidr arbitrary' 'std interval lpm' --no-default-features; \
+	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
+	check_pkg_profile '$(TRIE)' '$(TRIE) $(CORE)' '$(TRIE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(MPHF) $(FILTER) fst roaring arbitrary' 'std' --no-default-features; \
+	check_pkg_profile '$(MPHF)' '$(MPHF) $(CORE)' '$(MPHF) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(FILTER) fst roaring arbitrary' 'std' --no-default-features; \
+	check_pkg_profile '$(FILTER)' '$(FILTER) $(CORE)' '$(FILTER) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) fst roaring arbitrary' 'std' --no-default-features
 
 # Enforces simplified 2-rule CR-FEAT-4 with explicit forwarding-edge checks and
 # registered fixed-tier marker exemptions (CRATES.md CR-FEAT-4):
@@ -689,7 +741,8 @@ isolated-harnesses:
 	if [[ $$harness_count -eq 0 ]]; then \
 	  printf 'error: no isolated verification harnesses discovered from catalog metadata\n' >&2; \
 	  exit 1; \
-	fi
+	fi; \
+	printf 'verified isolated harnesses: %d/%d\n' "$$harness_count" "$$harness_count"
 
 features:
 	@set -euo pipefail; \
@@ -813,8 +866,16 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features domain --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features alloc --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features succinct --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features interval --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set,interval --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm,int-set --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm,ipnet-2 --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm,cidr-0_3 --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features prefix --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features mphf --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features filter --target "$$target"; \
 	  if [[ $$target == "$(EMBEDDED_NO_ATOMICS_TARGET)" ]]; then \
 	    RUSTFLAGS="$${RUSTFLAGS:+$${RUSTFLAGS} }--cfg portable_atomic_unsafe_assume_single_core" \
 	      "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
@@ -824,7 +885,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,interval,jiff-0_2,time-0_3 \
+	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,succinct,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,filter,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned
@@ -839,6 +900,8 @@ doctest-codes: compile-fail-check
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/exotic-downstream/Cargo.toml --no-default-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" "+$(MIRI_TOOLCHAIN)" test --doc --manifest-path crates/frost-collections/verification/exotic-downstream/Cargo.toml --all-features --locked
 
 miri: doctest-codes
 	$(NO_KACHE_ENV) MIRIFLAGS='-Zmiri-strict-provenance' \
@@ -909,6 +972,10 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-integer/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-interval/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-trie/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-mphf/verification/kani/Cargo.toml --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-filter/verification/kani/Cargo.toml --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --no-default-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/domain-downstream/Cargo.toml --all-features --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features alloc --locked
@@ -916,17 +983,33 @@ bounded:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features interval --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --no-default-features --features arc-swap-1 --locked
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --all-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/exotic-downstream/Cargo.toml --no-default-features --locked
+	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-collections/verification/exotic-downstream/Cargo.toml --all-features --locked
 
 loom:
 	$(REQUIRE_TESTS) --total "$(CARGO)" test --manifest-path crates/frost-concurrent/verification/loom/Cargo.toml --release --locked
 
 kani:
-	"$(CARGO)" kani --version
-	cd crates/frost-domain/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-buf/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-stored/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-adapters/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
-	cd crates/frost-integer/verification/kani && $(NO_KACHE_ENV) "$(CARGO)" kani --lib
+	set -e; \
+	set -- frost-domain frost-buf frost-stored frost-adapters frost-integer frost-interval frost-trie frost-mphf frost-filter; \
+	if [[ -n $$KANI_CRATE ]]; then \
+		selected=; \
+		for crate; do \
+			if [ "$$crate" = "$$KANI_CRATE" ]; then \
+				selected=$$crate; \
+				break; \
+			fi; \
+		done; \
+		if [[ -z $$selected ]]; then \
+			printf 'Unknown KANI_CRATE %q. Expected one of: %s\n' "$$KANI_CRATE" "$$*" >&2; \
+			exit 2; \
+		fi; \
+		set -- "$$selected"; \
+	fi; \
+	"$(CARGO)" kani --version; \
+	for crate; do \
+		(cd "crates/$$crate/verification/kani" && $(NO_KACHE_ENV) "$(CARGO)" kani --lib); \
+	done
 
 # Fails when Verus is absent or is not the pinned release.
 verus:
@@ -974,7 +1057,7 @@ coverage-gate:
 	  rustflags_env="$${RUSTFLAGS:-}$${CARGO_ENCODED_RUSTFLAGS:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
-	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.1" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
+	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \
 	  else \
 	    ratchet_mode="portable_adoption_floor_only_cross_target"; \
@@ -1019,6 +1102,12 @@ fuzz-check:
 	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
 	"$(CARGO)" test --manifest-path crates/frost-interval/fuzz/Cargo.toml \
+	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
+	"$(CARGO)" test --manifest-path crates/frost-trie/fuzz/Cargo.toml \
+	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
+	"$(CARGO)" test --manifest-path crates/frost-mphf/fuzz/Cargo.toml \
+	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
+	"$(CARGO)" test --manifest-path crates/frost-filter/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
 
 fuzz-smoke: fuzz-check
@@ -1067,7 +1156,7 @@ shell-check:
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.
@@ -1078,6 +1167,57 @@ integer-ab:
 	@"$(SHELL)" "$(AB_HARNESS_DIR)/prepare-baseline.sh" "$(AB_BASELINE)" >&2
 	@"$(CARGO)" build --release $(AB_LOCKED) --manifest-path "$(AB_HARNESS_DIR)/Cargo.toml" >&2
 	@"$(AB_HARNESS_DIR)/target/release/frost-integer-optimizations-ab" "$(AB_ROUNDS)"
+
+# Keep the minimum check ahead of Cargo, including listing runs.
+define check-ab-rounds
+if [[ ! $$AB_ROUNDS =~ ^[0-9]+$$ || $$AB_ROUNDS =~ ^0*[0-2]$$ ]]; then \
+  printf 'error: AB_ROUNDS must be an integer >= 3\n' >&2; \
+  exit 2; \
+fi
+endef
+
+bench-sota perf-ab: export AB_ROUNDS := $(AB_ROUNDS)
+bench-sota perf-ab: export FROST_BENCH_LIST := $(FROST_BENCH_LIST)
+bench-sota perf-ab: export FROST_BENCH_FILTER := $(FROST_BENCH_FILTER)
+bench-sota:
+	@set -eu; \
+	$(check-ab-rounds); \
+	exec "$(CARGO)" run --offline --release --locked --manifest-path "$(SOTA_MANIFEST)" --target-dir "$(SOTA_TARGET_DIR)"
+
+perf-ab:
+	@set -eu; \
+	$(check-ab-rounds); \
+	"$(CARGO)" build --offline --release --locked --manifest-path "$(SOTA_MANIFEST)" --target-dir "$(SOTA_TARGET_DIR)"; \
+	exe="$(SOTA_TARGET_DIR)/release/frost-sota-comparisons"; \
+	if [[ $${FROST_BENCH_LIST:-} == 1 ]]; then exec "$$exe"; fi; \
+	host=$$(uname -s); \
+	if [[ $$host == Linux ]] && command -v taskset >/dev/null 2>&1; then \
+	  export FROST_BENCH_CPU_AFFINITY=taskset-cpu0; \
+	  exec taskset -c 0 "$$exe"; \
+	fi; \
+	printf 'note: perf-ab runs unpinned on %s (Linux taskset CPU pinning unavailable)\n' "$$host" >&2; \
+	export FROST_BENCH_CPU_AFFINITY=unpinned; \
+	exec "$$exe"
+
+bench-callgrind: export VALGRIND := $(VALGRIND)
+bench-callgrind: export CALLGRIND_BENCH := $(CALLGRIND_BENCH)
+bench-callgrind: export CALLGRIND_OUTPUT_DIR := $(CALLGRIND_OUTPUT_DIR)
+bench-callgrind:
+	@set -euo pipefail; \
+	if ! command -v "$$VALGRIND" >/dev/null 2>&1; then \
+	  printf 'error: bench-callgrind requires Valgrind (VALGRIND=%s not found)\n' "$$VALGRIND" >&2; \
+	  exit 2; \
+	fi; \
+	artifacts=$$("$(CARGO)" bench --offline --locked --workspace --all-features --no-run \
+	  --bench "$$CALLGRIND_BENCH" --message-format=json); \
+	exe=$$(printf '%s\n' "$$artifacts" | "$(JQ)" -ser --arg bench "$$CALLGRIND_BENCH" \
+	  '[.[] | select(.reason == "compiler-artifact" and .target.name == $$bench and (.target.kind | index("bench") != null)) \
+	   | .executable | select(type == "string")] | unique \
+	   | if length == 1 then .[0] else error("expected one native benchmark executable for \($$bench)") end'); \
+	exe=$${exe%$$'\r'}; \
+	mkdir -p "$$CALLGRIND_OUTPUT_DIR"; \
+	exec "$$VALGRIND" --tool=callgrind --cache-sim=yes \
+	  "--callgrind-out-file=$$CALLGRIND_OUTPUT_DIR/callgrind.out.%p" "$$exe"
 
 tools-check:
 	"$(AST_GREP)" test --config sgconfig.yml

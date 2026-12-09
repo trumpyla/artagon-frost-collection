@@ -15,6 +15,9 @@ default = ["int-set", "std"]
 alloc = []
 # Granular encoded integer-set profile (`CR-FEAT-4`).
 int-set = ["dep:roaring"]
+# Granular succinct profile (`CR-FEAT-4`, ADR-0020). It is independent of
+# `int-set`, activates no dependency, and never resolves `roaring`.
+succinct = []
 std = ["frost-core/std", "frost-domain/std", "roaring?/std"]
 # Framework compatibility lines forwarded to `frost-core` and `frost-domain`.
 serde-1 = ["frost-core/serde-1", "frost-domain/serde-1"]
@@ -44,6 +47,14 @@ required-features = ["int-set"]
 [[test]]
 name = "metadata_and_factories"
 required-features = ["int-set"]
+
+[[test]]
+name = "elias_fano"
+required-features = ["succinct"]
+
+[[test]]
+name = "rank_select"
+required-features = ["succinct"]
 
 [[bench]]
 name = "integer_sets"
@@ -78,6 +89,11 @@ harness = false
 [[bench]]
 name = "integer_bimaps"
 required-features = ["int-set"]
+harness = false
+
+[[bench]]
+name = "exotic_elias_fano"
+required-features = ["succinct"]
 harness = false
 
 [lints]

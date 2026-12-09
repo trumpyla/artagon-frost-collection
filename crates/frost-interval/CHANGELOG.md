@@ -13,6 +13,32 @@ Changes to this package.
 
 ### Added
 
+- Added Phase `E5` (`T51`, `T55`, `ADR-0020`) granular `lpm` feature and
+  optional off-by-default `ipnet-2` and `cidr-0_3` interop features
+  (`frost_interval::lpm`, re-exported at `frost::lpm` and
+  `frost::backend::{ipnet, cidr}`):
+  - Canonical `BitPrefix` types `Ipv4Net`, `Ipv6Net`, and `BitNet<W>`
+    (`BitWord`, `PrefixError`) enforcing `prefix_len <= MAX_PREFIX_LEN` and
+    zero host bits in checked constructors (`new`, `ipnet-2` `TryFrom`), with
+    explicit `new_masked()` and `from_ipnet_masked()`, plus infallible `From`
+    under `cidr-0_3` (`cidr/no_unsafe`).
+  - Flat DFS-preorder compressed Patricia tables `FrozenLpmSet<P>` and
+    `FrozenLpmMap<P, T>` (`LpmPolicy::compact()`, `LpmBuildError`, `BatchLpm`,
+    local `SnapshotValue`) preserving overlapping hierarchies with
+    `longest_match`, `exact_match`, `all_matches`, `subnets`, `supernets`,
+    `contains_addr`, and exact-prefix `SetContains<P>` (statically rejecting
+    `SetContains<Ipv4Addr>` and `ValueRef<Ipv4Addr>` with `E0277`).
+    `LpmPolicy::fast_ipv4()` stride-table acceleration stays deferred
+    `[spike-required]`.
+  - Under `interval`, single-pass `O(N)` `compile_to_interval_set()` and
+    `compile_to_interval_map()` (`T: Clone + Eq`, coalesced) compile LPM tables
+    into canonical disjoint interval collections.
+  - Added `tests/lpm.rs` (`T-LPM-001`..`008`), `tests/lpm_zero_alloc.rs`
+    (`T-LPM_ZERO_ALLOC-001`), and `benches/exotic_lpm.rs` (`B-EXOTIC_LPM-001`,
+    234 cases). Formal laws `[LPM-CANON]`, `[LPM-SPECIFICITY]`, and
+    `[LPM-INTERVAL-PARITY]` are specified in
+    [exotic.md](../../docs/design/algebra/exotic.md) and checked by
+    `T-FORMAL_MODELS-074`..`076`.
 - Added `benches/interval_indexes.rs` and its listing inventory for disjoint
   interval maps and overlapping trees. The facade's interval-only example
   and debug/release footprint checks cover the landed interval engines.
