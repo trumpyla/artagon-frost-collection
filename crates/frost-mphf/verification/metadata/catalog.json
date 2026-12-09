@@ -18,6 +18,15 @@
         "MphfBimapSide",
         "Mphf"
       ]
+    },
+    {
+      "id": "C-STATIC-FUNC-DOMAIN",
+      "title": "Keyless FrozenStaticFunc reuses MphfIndex with zero stored keys, exact build-key evaluation, non-panicking non-empty misses, non-Clone rejection recovery, normative index footprint, and compile-time semantic firewalls against exact set/map traits",
+      "source": "openspec/changes/unify-profiles-domains-intervals/specs/mphf-and-static-functions/spec.md; openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; crates/frost-mphf/src/static_func.rs",
+      "obligations": [
+        "FrozenStaticFunc",
+        "StaticFunction"
+      ]
     }
   ],
   "targets": [
@@ -28,6 +37,11 @@
     },
     {
       "path": "tests/mphf_conformance.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/static_func.rs",
       "kind": "test",
       "features": []
     },
@@ -344,6 +358,179 @@
       "scenario": "Property-test FrozenMphfMap and projected FrozenMphfSet against HashMap across arbitrary deduplicated u64 inputs and probes",
       "seed": "proptest",
       "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-001",
+      "file": "tests/static_func.rs",
+      "selector": "test:empty_static_func_eval_and_batch_contracts",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Empty FrozenStaticFunc returns None on eval_if_nonempty, panics on eval_unchecked_member and non-empty batches without writing out, allows empty/empty batches, and reports 0 key bytes and 0.0 bits/key",
+      "scenario": "Verify N=0 empty/default/try_from_entries([]) evaluation, dyn StaticFunction panics, empty/empty batch success, and non-empty batch sentinel preservation",
+      "seed": "none",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-002",
+      "file": "tests/static_func.rs",
+      "selector": "test:singleton_and_boundary_sizes_exact_build_keys_and_nonempty_misses",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "HashMap exact value match on every build key and non-panicking stored-slice value reference on non-empty misses across N in {0, 1, 2, 3, 5, 16, 63, 64, 65, 255, 512}",
+      "scenario": "Verify FrozenStaticFunc exact member evaluation and non-empty miss safety across singleton and boundary key counts",
+      "seed": "fixed",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-003",
+      "file": "tests/static_func.rs",
+      "selector": "test:borrowed_str_and_bytes_dyn_static_function_and_batch_preflight",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Borrowed &str and &[u8] dyn StaticFunction evaluation matches build entries and pre-write length mismatch panics leave out sentinel pointers untouched",
+      "scenario": "Verify dyn StaticFunction<str> and dyn StaticFunction<[u8]> evaluation, non-empty misses, and pre-write batch mismatch panics on non-empty and empty functions",
+      "seed": "none",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-004",
+      "file": "tests/static_func.rs",
+      "selector": "test:non_clone_duplicate_key_and_retry_exhaustion_zero_drop_recovery",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact DuplicateKey(0, 2) and RetryExhausted(3) errors with DropTracker 0-drop counts and intact encounter-order recovery of non-Clone (K, V) inputs",
+      "scenario": "Verify non-Clone DropTracked (K, V) input recovery with zero drops on both duplicate-key rejection and constant-Hash retry exhaustion",
+      "seed": "fixed",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-005",
+      "file": "tests/static_func.rs",
+      "selector": "test:keys_dropped_on_build_clone_without_key_clone_debug_and_snapshot_value",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "ownership",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "DropTracker confirms all keys drop during build while values survive until func drop; Clone/Debug compile without K: Clone/Debug; SnapshotValue static bound holds",
+      "scenario": "Verify keyless build drops all keys immediately, Clone/Debug work over !Clone+!Debug keys, and FrozenStaticFunc implements SnapshotValue",
+      "seed": "none",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-STATIC_FUNC-006",
+      "file": "tests/static_func.rs",
+      "selector": "test:static_func_normative_1k_and_100k_footprint_and_eval",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "footprint",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact member evaluation and non-panicking stored-value misses on random_u64_1k (<= 4.5 b/k) and random_u64_100k (<= 3.8 b/k) with key_retained_bytes() == 0",
+      "scenario": "Verify normative index_bits_per_key bounds (<= 4.5 b/k at 1k, <= 3.8 b/k at 100k) and zero retained key bytes on keyless FrozenStaticFunc",
+      "seed": "fixed",
+      "target": "tests/static_func.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-STATIC_FUNC-007",
+      "file": "tests/static_func.rs",
+      "selector": "test:proptest_static_func_matches_oracle_for_members_and_never_panics_on_misses",
+      "status": "curated",
+      "tags": [
+        "static-func",
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/static_func.rs",
+      "kind": "property",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "HashMap exact value parity for every deduplicated build key and non-panicking stored-slice value references for arbitrary probe keys",
+      "scenario": "Property-test FrozenStaticFunc across arbitrary deduplicated u64->u32 entries and arbitrary query probes",
+      "seed": "proptest",
+      "target": "tests/static_func.rs",
       "cfg": "none",
       "cost": "fast"
     },
