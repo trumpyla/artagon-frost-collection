@@ -1,20 +1,76 @@
 {
-  "schema": "frost-mutation-triage/v1",
+  "schema": "frost-mutation-triage/v2",
   "epic": "frost-wou",
+  "task": "frost-wou.8",
   "config_path": ".config/mutants.toml",
+  "shards_path": "verification/mutation/priority-shards.json",
+  "observation_schema": "frost-mutation-observation/v1",
   "baseline_commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
   "status": "unmeasured_tool_unavailable_on_host",
+  "score_policy": {
+    "formula": "caught / (caught + missed)",
+    "zero_denominator_ratio": null,
+    "timeouts_excluded_from_score_denominator": true,
+    "unviable_excluded_from_score_denominator": true,
+    "promotion_inconclusive_on_unclassified_timeout": true,
+    "score_gating_enabled": false
+  },
+  "historical_five_file_observation": {
+    "workflow_run_id": "48221240238",
+    "job_id": "148021702761",
+    "tool": "cargo-mutants 25.3.1",
+    "raw_exit_code": 3,
+    "counts": {
+      "caught": 139,
+      "missed": 77,
+      "timeout": 1,
+      "unviable": 56,
+      "total_mutants": 273
+    },
+    "v1_score_caught_over_caught_plus_missed": {
+      "numerator": 139,
+      "denominator": 216,
+      "percent": 64.35185185185185
+    },
+    "historical_timeout_inclusive_score": {
+      "numerator": 139,
+      "denominator": 217,
+      "percent": 64.0552995391705
+    }
+  },
   "tool": {
     "name": "cargo-mutants",
+    "pinned_version": "25.3.1",
     "host_observed": false,
-    "command": "cargo mutants --config .config/mutants.toml --output target/mutants"
+    "shard_driver": "scripts/mutation-baseline.sh run-shard <shard>",
+    "full_workspace_command": "cargo mutants --config .config/mutants.toml --output target/mutants"
   },
   "allowed_dispositions": [
     "test-gap",
     "equivalent-mutant",
     "performance-fast-path",
     "defensive-overflow-guard",
-    "diagnostic-only"
+    "diagnostic-only",
+    "timeout-progress-defect",
+    "timeout-slow-test",
+    "timeout-infrastructure"
   ],
-  "triaged_survivors": []
+  "waiver_dispositions": [
+    "equivalent-mutant",
+    "performance-fast-path",
+    "defensive-overflow-guard",
+    "diagnostic-only",
+    "timeout-slow-test"
+  ],
+  "required_waiver_fields": [
+    "scope",
+    "rationale",
+    "owner",
+    "tracker",
+    "review_date",
+    "expiry_date",
+    "recheck_trigger"
+  ],
+  "triaged_survivors": [],
+  "triaged_timeouts": []
 }
