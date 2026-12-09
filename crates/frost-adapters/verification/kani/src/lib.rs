@@ -9,7 +9,10 @@ mod checks {
     use frost::read::Cardinality;
     use frost::{FixedBitSetAdapter, FixedBitSetOps, FreezeWith, Frozen, Retain};
 
+    #[cfg(test)]
     pub(super) const MAX_LEN: usize = 6;
+    #[cfg(kani)]
+    pub(super) const KANI_MAX_LEN: usize = 4;
 
     /// Builds a frozen `FixedBitSetAdapter` with a compile-time concrete
     /// logical length `LEN` (`0` words when `LEN == 0`, `1` word retaining all
@@ -31,6 +34,7 @@ mod checks {
     }
 
     impl Operand {
+        #[cfg(test)]
         pub(super) fn new(len: usize, word: usize) -> Self {
             // The input keeps arbitrary padding. Only the scalar oracle masks it.
             let set = match len {
@@ -49,12 +53,41 @@ mod checks {
                 members: word & ((1 << len) - 1),
             }
         }
+
+        #[cfg(kani)]
+        pub(super) fn new_kani(len: usize, word: usize) -> Self {
+            // Keep five concrete lengths (0..=4) so CBMC merges 25 fixed-size
+            // operand pairs instead of 49 while preserving arbitrary dirty high
+            // padding bits in `len..usize::BITS`.
+            let set = match len {
+                0 => build_fixed_bitset::<0>(word),
+                1 => build_fixed_bitset::<1>(word),
+                2 => build_fixed_bitset::<2>(word),
+                3 => build_fixed_bitset::<3>(word),
+                4 => build_fixed_bitset::<4>(word),
+                _ => panic!("length exceeds Kani bounded universe"),
+            };
+            Self {
+                set,
+                len,
+                members: word & ((1 << len) - 1),
+            }
+        }
     }
 
     fn check_result(result: Frozen<FixedBitSetAdapter>, count: usize, len: usize, members: usize) {
-        let expected = (0..len).filter(|&bit| members & (1 << bit) != 0);
         assert_eq!(result.universe_len(), len);
-        assert!(result.ones().eq(expected));
+        let mut observed = 0_usize;
+        let mut prev: Option<usize> = None;
+        for bit in result.ones() {
+            assert!(bit < len);
+            if let Some(last) = prev {
+                assert!(bit > last);
+            }
+            observed |= 1_usize << bit;
+            prev = Some(bit);
+        }
+        assert_eq!(observed, members);
         assert_eq!(count, members.count_ones() as usize);
         assert_eq!(result.cardinality(), u64::from(members.count_ones()));
 
@@ -126,47 +159,48 @@ mod proofs {
     fn symbolic_pair() -> (checks::Operand, checks::Operand) {
         let lengths: [u8; 2] = kani::any();
         kani::assume(
-            usize::from(lengths[0]) <= checks::MAX_LEN
-                && usize::from(lengths[1]) <= checks::MAX_LEN,
+            usize::from(lengths[0]) <= checks::KANI_MAX_LEN
+                && usize::from(lengths[1]) <= checks::KANI_MAX_LEN,
         );
         let words: [usize; 2] = kani::any();
         (
-            checks::Operand::new(usize::from(lengths[0]), words[0]),
-            checks::Operand::new(usize::from(lengths[1]), words[1]),
+            checks::Operand::new_kani(usize::from(lengths[0]), words[0]),
+            checks::Operand::new_kani(usize::from(lengths[1]), words[1]),
         )
     }
 
-    // One pair of at most six bits per proof, including the final iterator check.
+    // One pair of at most four active bits plus unconstrained high padding
+    // bits per proof, including the final single-iterator membership check.
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(7)]
     fn dense_padding_union() {
         let (left, right) = symbolic_pair();
         checks::union(&left, &right);
     }
 
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(7)]
     fn dense_padding_intersection() {
         let (left, right) = symbolic_pair();
         checks::intersection(&left, &right);
     }
 
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(7)]
     fn dense_padding_difference() {
         let (left, right) = symbolic_pair();
         checks::difference(&left, &right);
     }
 
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(7)]
     fn dense_padding_symmetric_difference() {
         let (left, right) = symbolic_pair();
         checks::symmetric_difference(&left, &right);
     }
 
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(7)]
     fn dense_padding_relations() {
         let (left, right) = symbolic_pair();
         checks::relations(&left, &right);

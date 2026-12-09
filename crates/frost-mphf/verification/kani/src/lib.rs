@@ -50,7 +50,15 @@ mod checks {
     #[cfg_attr(kani, kani::proof)]
     #[cfg_attr(kani, kani::unwind(24))]
     fn three_key_bijection_exact_reads_and_duplicate_rejection() {
-        tiny_index(kani::any(), kani::any());
+        // Enumerate all 16 `(a, b)` pairs in `0..4 x 0..4` concretely inside
+        // CBMC so SipHash-1-3-128, `order.sort_unstable`, `detect_duplicates`,
+        // and pilot search stay concrete instead of exploding symbolic sort
+        // and duplicate-scan unwinding.
+        for a in 0_u8..4 {
+            for b in 0_u8..4 {
+                tiny_index(a, b);
+            }
+        }
     }
 
     #[test]

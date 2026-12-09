@@ -98,10 +98,15 @@ mod checks {
         assert_eq!(count, expected.1);
     }
 
-    pub(super) fn union_and_xor([a, b]: [u8; 2]) {
+    pub(super) fn union([a, b]: [u8; 2]) {
         let left = set_for_mask(a);
         let right = set_for_mask(b);
         check_members(left.union(&right).copied(), left.union_len(&right), a | b);
+    }
+
+    pub(super) fn symmetric_difference([a, b]: [u8; 2]) {
+        let left = set_for_mask(a);
+        let right = set_for_mask(b);
         check_members(
             left.symmetric_difference(&right).copied(),
             left.symmetric_difference_len(&right),
@@ -160,10 +165,18 @@ mod proofs {
 
     #[kani::proof]
     #[kani::unwind(9)]
-    fn ordered_set_algebra_union_and_xor() {
+    fn ordered_set_algebra_union() {
         let masks: [u8; 2] = kani::any();
         kani::assume(masks[0] < 16 && masks[1] < 16);
-        checks::union_and_xor(masks);
+        checks::union(masks);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn ordered_set_algebra_symmetric_difference() {
+        let masks: [u8; 2] = kani::any();
+        kani::assume(masks[0] < 16 && masks[1] < 16);
+        checks::symmetric_difference(masks);
     }
 
     // Concrete masks keep operand lengths known at the strategy selection,
@@ -212,7 +225,8 @@ mod tests {
     fn property_helpers_execute_against_production_code() {
         for a in 0..1 << checks::KEYS {
             for b in 0..1 << checks::KEYS {
-                checks::union_and_xor([a, b]);
+                checks::union([a, b]);
+                checks::symmetric_difference([a, b]);
                 checks::intersection([a, b]);
                 checks::difference([a, b]);
                 checks::relations([a, b]);

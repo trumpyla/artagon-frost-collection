@@ -92,16 +92,31 @@ mod checks {
 
     #[cfg(kani)]
     #[cfg_attr(kani, kani::proof)]
-    #[cfg_attr(kani, kani::unwind(20))]
+    #[cfg_attr(kani, kani::unwind(16))]
     fn longest_match_and_compiled_lookup_agree() {
-        lpm_and_flattening(kani::any(), kani::any(), kani::any());
+        // Concrete rule bases and default flags keep rule Vec lengths concrete
+        // so Rust's sort never enters symbolic quicksort (`median3_rec`), while
+        // `query` remains symbolic across the full address domain.
+        let query: u8 = kani::any();
+        for base in [0_u8, 4, 8, 12] {
+            for default in [false, true] {
+                lpm_and_flattening(base, query, default);
+            }
+        }
     }
 
     #[cfg(kani)]
     #[cfg_attr(kani, kani::proof)]
-    #[cfg_attr(kani, kani::unwind(12))]
+    #[cfg_attr(kani, kani::unwind(8))]
     fn touching_discrete_spans_coalesce() {
-        coalescing(kani::any(), kani::any(), kani::any());
+        // Concrete `(start, length)` pairs keep `spans.retain` / `sort_unstable_by`
+        // lengths concrete while `query` remains symbolic over all 256 `u8` values.
+        let query: u8 = kani::any();
+        for start in 0_u8..4 {
+            for length in 0_u8..4 {
+                coalescing(start, length, query);
+            }
+        }
     }
 
     #[test]

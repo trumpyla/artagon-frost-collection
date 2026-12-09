@@ -1021,7 +1021,7 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
       "scenario": "Check union membership, universe length, cardinality and padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
@@ -1046,7 +1046,7 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
       "scenario": "Check intersection membership, universe length, cardinality and padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
@@ -1071,7 +1071,7 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
       "scenario": "Check difference membership, universe length, cardinality and padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
@@ -1096,7 +1096,7 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
       "scenario": "Check symmetric difference membership, universe length, cardinality and padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
@@ -1121,7 +1121,7 @@
       "contracts": [
         "C-ORDERED-SET-ALGEBRA"
       ],
-      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through six.",
+      "oracle": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
       "scenario": "Check subset, superset and disjointness in the presence of arbitrary padding.",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",

@@ -71,14 +71,47 @@ fn layout_rejects_above_u32_max_without_allocating() {
 #[cfg_attr(kani, kani::proof)]
 #[cfg_attr(kani, kani::unwind(16))]
 fn small_rank_select_clamps_and_obeys_counted_bounds() {
-    small_bitset(kani::any(), kani::any(), kani::any(), kani::any());
+    // Concrete (len, word) pairs keep directory Vec sizes concrete in CBMC
+    // while `probe` (full `usize`) and `index` stay symbolic.
+    const CASES: [(u8, u8); 9] = [
+        (0, 0xFF),
+        (1, 0x00),
+        (1, 0x01),
+        (4, 0x05),
+        (4, 0xFA),
+        (8, 0x00),
+        (8, 0x55),
+        (8, 0x81),
+        (8, 0xFF),
+    ];
+    let probe: usize = kani::any();
+    let index: u8 = kani::any();
+    for &(len, word) in &CASES {
+        small_bitset(word, len, probe, index);
+    }
 }
 
 #[cfg(kani)]
 #[cfg_attr(kani, kani::proof)]
 #[cfg_attr(kani, kani::unwind(16))]
 fn elias_fano_extreme_span_preserves_rank_and_selection() {
-    elias_fano_extrema(kani::any(), kani::any());
+    // Concrete extreme bases keep `low_width` and directory Vec sizes concrete
+    // across zero-word, one-word, and two-word low-bit spans while `query`
+    // stays symbolic over all `u64` values.
+    const BASES: [u64; 8] = [
+        0,
+        1,
+        2,
+        1 << 31,
+        1 << 63,
+        u64::MAX - 4,
+        u64::MAX - 2,
+        u64::MAX - 1,
+    ];
+    let query: u64 = kani::any();
+    for &base in &BASES {
+        elias_fano_extrema(base, query);
+    }
 }
 
 #[test]

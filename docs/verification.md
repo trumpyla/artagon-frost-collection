@@ -338,27 +338,32 @@ dense and chunked run visitors. The visitors' private code is outside that proof
 
 | Package / Harness | Symbolic domain | Assertions and checks | Unwind limit |
 | --- | --- | --- | --- |
-| `frost-stored`: `ordered_set_algebra_union_and_xor` | Two symbolic four-bit masks select fixed-size operands (256 subset pairs) | Union and symmetric difference yield the expected ascending members and counts | 9 |
+| `frost-stored`: `ordered_set_algebra_union`, `ordered_set_algebra_symmetric_difference` (two harnesses) | Two symbolic four-bit masks select fixed-size operands (256 subset pairs) | Union and symmetric difference each yield the expected ascending members and counts | 9 |
 | `frost-stored`: `ordered_set_algebra_intersection`, `ordered_set_algebra_difference` (two harnesses) | Each enumerates all 64 concrete pairs of three-key subsets | Each iterator and its length agree with the corresponding mask operation | 9 |
 | `frost-stored`: `ordered_set_algebra_relations` | All 64 concrete pairs of three-key subsets | Subset, superset and disjointness agree with the masks | 9 |
 | `frost-stored`: `sorted_constructor_preserves_or_rejects_input` | Four arbitrary bytes, length 0 through 4 | Accept exactly strict ascending inputs; preserve accepted or rejected input; report first invalid adjacent pair | 16 |
 | `frost-buf`: `inline_prefix_preserved` | Five arbitrary operation bytes and five arbitrary value bytes, capacity 3 | Push rejection, pop, truncate, mutable access, initialized prefix, length, and full-state invariants | 16 |
 | `frost-buf`: `inline_transfer_drops_each_owner_once` | Length and consumed count 0 through 3, arbitrary front/back choices, heap/iterator transfer | Every original owner is destroyed exactly once; source ownership becomes empty | 16 |
 | `frost-buf`: `inline_zero_capacity` | Capacity zero | Rejected push, empty pop/slice/iterator, and empty heap transfer | 4 |
-| `frost-adapters`: `dense_padding_union`, `dense_padding_intersection`, `dense_padding_difference`, `dense_padding_symmetric_difference` (four harnesses) | Each selects one of 49 length pairs (0 through 6 per operand) and two arbitrary machine words. Each length selects a fixed-size bitset. | Each operation checks its logical universe, ascending members, count, cardinality and raw result padding | 8 |
-| `frost-adapters`: `dense_padding_relations` | The same symbolic pair of lengths and words | Subset, superset and disjointness agree with scalar membership masks | 8 |
+| `frost-adapters`: `dense_padding_union`, `dense_padding_intersection`, `dense_padding_difference`, `dense_padding_symmetric_difference` (four harnesses) | Each selects one of 25 length pairs (0 through 4 per operand) and two arbitrary machine words. Each length selects a fixed-size bitset. | Each operation checks its logical universe, ascending members, count, cardinality and raw result padding | 7 |
+| `frost-adapters`: `dense_padding_relations` | The same symbolic pair of lengths and words | Subset, superset and disjointness agree with scalar membership masks | 7 |
 | `frost-stored`: `set_laws::ordered_{union,symmetric_difference}_refines_the_representative_rule` (two harnesses) | Every pair of subsets of three keys, symbolic masks, fixed distinct labels per operand | `SET-REP` refinement: the label stored per key in the real result equals the reference rule on the operands; keys strictly ascending | 8 |
 | `frost-stored`: `set_laws::ordered_{intersection,difference}_refines_the_representative_rule` (two harnesses) | The same 64 pairs, enumerated concretely inside the model checker | The same assertions. Only the merge strategy runs at this size | 9 |
 | `frost-stored`: `set_laws::nested_ordered_union_keeps_the_first_representative` | Every triple of subsets of three keys, symbolic masks, fixed distinct labels | Both groupings, with materialized intermediate frozen sets, select the objects the reference selects left to right | 8 |
 | `frost-domain`: `signed_i32_word_codec`, `nonzero_i8_word_codec`, `not_nan_f32_codec` (three harnesses) | Symbolic `i32`, `NonZeroI8`, and non-NaN `f32` values | Order-preserving `WordCodec` round-trip, canonical decode, and `-0.0 -> 0.0` normalization | 1 |
 | `frost-domain`: `cut_canonicalize_subrange` | Symbolic `SubRange(0..=10)` cuts (`Discrete`, `Lower = Least`, `Upper = NoGreatest`) | Maximal upper cut canonicalization (`Cut::Above(10) -> Cut::Top`), absence of `Cut::Above`, idempotence, `le_below`/`ge_above` comparison preservation, and `Interval::closed(0, 10)` membership | 4 |
 | `frost-domain`: `interval_u8_allen_laws`, `temporal_duration_max_boundary`, `scoped_empty_mismatch` (three harnesses) | Symbolic `u8` intervals, `Duration::MAX`/`+1ns` boundaries, and `Scoped` pairs | Allen converse/symmetry laws, non-wrapping `AffineDomain` bounds, and pre-shortcut scope mismatch rejection | 1 |
-| `frost-integer`: `array_bytes_64_bit`, `array_bytes_32_bit`, `array_cap_boundaries_both_widths` (three harnesses) | Symbolic `u64` element count and `u16` element size against `isize::MAX` of a 64-bit and of a 32-bit target | `array_bytes` is the exact product at or below the allocation limit, else `None`; the largest legal count, one less, and one more | 1 |
-| `frost-integer`: `add_bytes_checked` | Symbolic byte counts and stage parts for both allocation limits; the longest stage has eight parts | `add_bytes` never wraps and never exceeds the limit; the budget clamp is bounded; a stage sum is exact or `None` and monotone; the stage selections of the five-stage ledger nest | 9 |
+| `frost-integer`: `array_bytes_64_bit`, `array_bytes_32_bit`, `array_cap_boundaries_both_widths` (three harnesses) | Symbolic `u64` element count and `u16` element size against `isize::MAX` of a 64-bit and of a 32-bit target; 32 representative concrete element sizes (including all powers of two up to `32,768` and `u16::MAX`) for exact cap boundaries | `array_bytes` is the exact product at or below the allocation limit, else `None`; the largest legal count, one less, and one more | 34 for `array_cap_boundaries_both_widths`; 1 otherwise |
+| `frost-integer`: `add_bytes_checked` | Symbolic byte counts and stage parts for both allocation limits; the longest stage has eight parts | `add_bytes` never wraps and never exceeds the limit; the budget clamp is bounded; a stage sum is exact or `None` and monotone; the stage selections of the five-stage ledger nest | 10 |
 | `frost-integer`: `dense_rank_width`, `dense_window_covers`, `dense_local_rank`, `superblock_floor` (four harnesses) | Symbolic member counts, word counts, window bounds, 64-bit words, and bit positions | Dense rank width, aligned window coverage, local rank equal to a naive count of lower bits (a reference model), and 8-word superblock floors | 65 for `dense_local_rank`; 1 otherwise |
 | `frost-integer`: `bitmap_run_end_no_wrap` | Symbolic block, start bit, and run length inside one 64-bit word | The run end `lo + (run_len - 1)` cannot overflow, including at `u64::MAX`. This is the model harness named above | 1 |
 | `frost-integer`: `chunk_kinds`, `census_totals`, `chunked_prices` (three harnesses) | Symbolic member counts, chunk census, node shape, and both allocation limits | Container shapes switch at 4,097 and 65,536 members; the census accounts for every member and container once; chunked directory, storage, and rank prices are exact | 4 for `census_totals`; 1 otherwise |
 | `frost-integer`: `auto_choice`, `least_minimum` (two harnesses) | Symbolic candidate prices, each present or absent | `auto()` returns an eligible candidate, or `None` exactly when none is eligible; `least` is the minimum of its present arguments | 4 for `least_minimum`; 1 otherwise |
+| `frost-integer`: `succinct::layout_rejects_above_u32_max_without_allocating`, `succinct::small_rank_select_clamps_and_obeys_counted_bounds`, `succinct::elias_fano_extreme_span_preserves_rank_and_selection` (three harnesses) | Symbolic `u64` universe length; 9 concrete `(len, word)` bitsets with symbolic `usize` probe and `u8` index; 8 concrete extreme `u64` bases with symbolic `u64` query | `RankSelectLayout` caps above `u32::MAX`; counted rank/select clamp probes and stay within 9/20 array reads; Elias-Fano rank/select/`next_geq` agree across extreme 64-bit spans | 2 for layout; 16 otherwise |
+| `frost-interval`: `four_bit_prefix_mask_and_errors`, `longest_match_and_compiled_lookup_agree`, `touching_discrete_spans_coalesce` (three harnesses) | Symbolic 4-bit address/prefix length; 8 concrete LPM tables with symbolic `u8` query; 16 concrete `(start, length)` touching spans with symbolic `u8` query | Canonical masking/errors; LPM lookup agrees with compiled interval set/map; touching discrete spans coalesce into one closed interval | 2, 16, 8 |
+| `frost-trie`: `utf8_ends_on_character_boundaries`, `small_binary_trie_matches_prefix_oracle` (two harnesses) | All 16 concrete UTF-8 subsets with symbolic 5-way query; concrete empty/non-empty binary tries with symbolic `[u8; 2]` query | Prefix results stay on UTF-8 character boundaries; binary trie longest-prefix, exact get, and prefix count match oracle | 20, 12 |
+| `frost-mphf`: `three_key_bijection_exact_reads_and_duplicate_rejection` | All 16 concrete `(a, b)` pairs in `0..4 x 0..4` (`[a, b, 9]`) across queries `0..=10` | Duplicate inputs return owned input with earliest `(first, second)`; distinct keys form a bijection and exact set/map reads | 24 |
+| `frost-filter`: `three_key_xor8_has_no_false_negatives`, `three_key_binary_fuse8_has_no_false_negatives`, `three_key_blocked_bloom_has_no_false_negatives`, `empty_filters_reject_every_query` (four harnesses) | All 16 concrete `(a, b)` pairs in `0..4 x 0..4` (`[a, b, 9]`) per filter family; symbolic `u8` query against empty filters | Zero false negatives, exact distinct count, valid FP bound, and owned input preservation on retry exhaustion; empty filters reject every query | 48, 36, 16, 8 |
 
 Kani also checks the supported classes of memory errors, panics, and arithmetic
 errors in the explored program. The inline destruction harness uses a bounded
@@ -377,9 +382,9 @@ make kani
 The first target includes a check that the property helpers compile and execute
 against the real implementations. It does not exercise `kani::any`, the proof
 attributes, or symbolic verification. A release requires a separate solver
-result for every harness. The nine packages declare 50 in total (7 domain,
-3 buf, 10 stored, 5 adapters, 17 integer, 3 interval, 2 trie, 1 mphf and
-2 filter). Use `make kani KANI_CRATE=frost-stored` to select one package.
+result for every harness. The nine packages declare 53 in total (7 domain,
+3 buf, 11 stored, 5 adapters, 17 integer, 3 interval, 2 trie, 1 mphf and
+4 filter). Use `make kani KANI_CRATE=frost-stored` to select one package.
 
 As reviewed on 2026-11-09, Kani 0.68.0 is the published release and uses its own
 nightly compiler dated 2026-08-21. This crate requires Rust 1.99.1. Compatibility
@@ -466,7 +471,7 @@ nine packages a separate runner and a 45-minute limit. A failing package
 leaves the other jobs running. `frost-k4n` remains open until CI verifies the
 split harnesses with unwind assertions enabled.
 
-Every harness outside `frost-integer` states an unwind limit; ten of the
+Every harness outside `frost-integer` states an unwind limit; nine of the
 seventeen `frost-integer` harnesses use the package default. Each package
 defaults to one iteration so newly added loops cannot silently receive an
 arbitrary generous bound. Keep unwinding assertions enabled. If a bound fails, inspect why, increase

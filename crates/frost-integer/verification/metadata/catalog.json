@@ -2593,8 +2593,8 @@
       "contracts": [
         "C-ENCODED-RANKED"
       ],
-      "oracle": "Exact cap and adjacent allocation limits for both widths",
-      "scenario": "Kani harness checks array cap boundaries both widths on symbolic inputs under its harness configuration; execution not implied",
+      "oracle": "Exact cap and adjacent allocation limits for 32 representative concrete element sizes on both widths",
+      "scenario": "Kani harness checks array cap boundaries for 32 representative concrete element sizes on both widths; execution not implied",
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (kani)",

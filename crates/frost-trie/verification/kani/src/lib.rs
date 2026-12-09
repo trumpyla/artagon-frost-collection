@@ -23,25 +23,23 @@ mod checks {
         )
         .unwrap();
         let map = FrozenPrefixMap::try_from_sorted_unique(entries.clone()).unwrap();
-        let expected: Vec<_> = entries
-            .iter()
-            .filter(|(key, _)| query.starts_with(key.as_str()))
-            .collect();
-        assert_eq!(
-            set.longest_prefix(query),
-            expected.last().map(|(key, _)| key.as_str())
-        );
-        assert_eq!(
-            map.longest_prefix_entry(query),
-            expected.last().map(|(key, v)| (key.as_str(), v))
-        );
+        let mut expected_last: Option<(&str, usize)> = None;
         let mut observed = map.common_prefix_entries(query);
-        for (key, v) in expected {
-            let (prefix, value) = observed.next().unwrap();
-            assert!(query.is_char_boundary(prefix.len()));
-            assert_eq!((prefix, value), (key.as_str(), v));
+        for (key, v) in &entries {
+            if query.starts_with(key.as_str()) {
+                expected_last = Some((key.as_str(), *v));
+                let (prefix, value) = observed.next().unwrap();
+                assert!(query.is_char_boundary(prefix.len()));
+                assert_eq!((prefix, value), (key.as_str(), v));
+            }
         }
         assert_eq!(observed.next(), None);
+        assert_eq!(set.longest_prefix(query), expected_last.map(|(key, _)| key));
+        assert_eq!(
+            map.longest_prefix_entry(query)
+                .map(|(key, &value)| (key, value)),
+            expected_last
+        );
     }
 
     fn binary_prefix(first: u8, second: u8, include_empty: bool) {
@@ -78,16 +76,27 @@ mod checks {
 
     #[cfg(kani)]
     #[cfg_attr(kani, kani::proof)]
-    #[cfg_attr(kani, kani::unwind(16))]
+    #[cfg_attr(kani, kani::unwind(20))]
     fn utf8_ends_on_character_boundaries() {
-        utf8_boundary_and_prefix(kani::any(), kani::any());
+        // Concrete masks keep `Trie::build` inputs concrete across all 16
+        // subsets while `choice` stays symbolic across all five UTF-8 queries.
+        let choice: u8 = kani::any();
+        for mask in 0_u8..16 {
+            utf8_boundary_and_prefix(mask, choice);
+        }
     }
 
     #[cfg(kani)]
     #[cfg_attr(kani, kani::proof)]
-    #[cfg_attr(kani, kani::unwind(16))]
+    #[cfg_attr(kani, kani::unwind(12))]
     fn small_binary_trie_matches_prefix_oracle() {
-        binary_prefix(kani::any(), kani::any(), kani::any());
+        // Concrete `include_empty` keeps `Trie::build` concrete while
+        // `(first, second)` stays symbolic over all 65,536 two-byte queries.
+        let first: u8 = kani::any();
+        let second: u8 = kani::any();
+        for include_empty in [false, true] {
+            binary_prefix(first, second, include_empty);
+        }
     }
 
     #[test]

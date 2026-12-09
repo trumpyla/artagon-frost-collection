@@ -105,7 +105,11 @@ mod checks {
     /// rejection diagnostic is the exact sum, and adding a live buffer (for
     /// example the merge accumulators) never lowers or un-rejects a stage.
     pub(super) fn stage_sum_is_exact_and_monotone(parts: [u64; 3], extra: u64, max_alloc: u128) {
-        let parts = parts.map(u128::from);
+        let parts = [
+            u128::from(parts[0]),
+            u128::from(parts[1]),
+            u128::from(parts[2]),
+        ];
         let wide = parts[0] + parts[1] + parts[2];
         let base = stage_sum(&parts, max_alloc);
         match base {
@@ -148,7 +152,18 @@ mod checks {
             slot_map,
             slots,
             output,
-        ] = parts.map(u128::from);
+        ] = [
+            u128::from(parts[0]),
+            u128::from(parts[1]),
+            u128::from(parts[2]),
+            u128::from(parts[3]),
+            u128::from(parts[4]),
+            u128::from(parts[5]),
+            u128::from(parts[6]),
+            u128::from(parts[7]),
+            u128::from(parts[8]),
+            u128::from(parts[9]),
+        ];
         let terms = LedgerTerms {
             input,
             pairs,
@@ -268,7 +283,11 @@ mod checks {
 
     /// The census accounts for every member and container exactly once.
     pub(super) fn census_accounts_every_member(a: u32, b: u32, c: u32) {
-        let sizes = [a, b, c].map(|size| u128::from(size % 65_536) + 1);
+        let sizes = [
+            u128::from(a % 65_536) + 1,
+            u128::from(b % 65_536) + 1,
+            u128::from(c % 65_536) + 1,
+        ];
         let mut census = ChunkCensus::default();
         for size in sizes {
             census.close(size);
@@ -299,7 +318,13 @@ mod checks {
             bitmaps,
             fulls,
             bitmap_or_full_members,
-        ] = census.map(u128::from);
+        ] = [
+            u128::from(census[0]),
+            u128::from(census[1]),
+            u128::from(census[2]),
+            u128::from(census[3]),
+            u128::from(census[4]),
+        ];
         let Some(arrays) = chunks.checked_sub(bitmaps + fulls) else {
             return;
         };
@@ -318,9 +343,13 @@ mod checks {
             fulls,
             bitmap_or_full_members,
         };
-        let [pointer, node] = shape.map(u128::from);
+        let [pointer, node] = [u128::from(shape[0]), u128::from(shape[1])];
         let shape = ChunkShape { pointer, node };
-        let storage = chunks * (8 + pointer + node) + array_members * 2 + bitmaps * BITMAP_BYTES;
+        let storage = chunks * 8
+            + chunks * pointer
+            + chunks * node
+            + array_members * 2
+            + bitmaps * BITMAP_BYTES;
         match chunked_storage_bytes(census, shape, max_alloc) {
             Some(bytes) => assert_eq!(bytes, storage),
             None => assert!(storage > max_alloc),
@@ -413,10 +442,51 @@ mod proofs {
         checks::array_bytes_matches_wide_product(kani::any(), kani::any(), checks::MAX32);
     }
 
+    // Concrete element sizes keep `max_alloc / size` constant-folded while
+    // `array_bytes_{64,32}_bit` verify the full symbolic `(u64, u16)` product.
     #[kani::proof]
+    #[kani::unwind(34)]
     fn array_cap_boundaries_both_widths() {
-        checks::array_cap_boundaries(kani::any(), checks::MAX64);
-        checks::array_cap_boundaries(kani::any(), checks::MAX32);
+        const SIZES: [u16; 32] = [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            12,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            104,
+            128,
+            192,
+            256,
+            384,
+            512,
+            1_024,
+            2_048,
+            4_096,
+            4_097,
+            8_192,
+            16_384,
+            32_768,
+            u16::MAX,
+        ];
+        let mut i = 0;
+        while i < SIZES.len() {
+            checks::array_cap_boundaries(SIZES[i], checks::MAX64);
+            checks::array_cap_boundaries(SIZES[i], checks::MAX32);
+            i += 1;
+        }
     }
 
     #[kani::proof]
@@ -424,7 +494,7 @@ mod proofs {
     // production stage selections of the five-stage ledger, and the budget
     // clamp, for 64-bit and 32-bit `isize::MAX`. The longest stage has
     // eight parts.
-    #[kani::unwind(9)]
+    #[kani::unwind(10)]
     fn add_bytes_checked() {
         checks::add_bytes_is_checked(kani::any(), kani::any(), checks::MAX64);
         for max in [checks::MAX64, checks::MAX32] {

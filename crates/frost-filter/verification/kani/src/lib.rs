@@ -45,13 +45,12 @@ mod checks {
         }
     }
 
-    fn tiny_filters(a: u8, b: u8) {
+    fn tiny_xor8(a: u8, b: u8) {
         let a = a % 4;
         let b = b % 4;
         let keys = [a, b, 9];
         let distinct = if a == b { 2 } else { 3 };
         let policy = FilterPolicy::new().with_max_retries(1);
-        let config = BlockedBloomConfig::bits_per_key(8).expect("nonzero bits");
 
         covers(
             FrozenXor8::try_from_keys_with_policy(keys.to_vec(), policy),
@@ -59,12 +58,31 @@ mod checks {
             distinct,
             policy,
         );
+    }
+
+    fn tiny_binary_fuse8(a: u8, b: u8) {
+        let a = a % 4;
+        let b = b % 4;
+        let keys = [a, b, 9];
+        let distinct = if a == b { 2 } else { 3 };
+        let policy = FilterPolicy::new().with_max_retries(1);
+
         covers(
             FrozenBinaryFuse8::try_from_keys_with_policy(keys.to_vec(), policy),
             &keys,
             distinct,
             policy,
         );
+    }
+
+    fn tiny_blocked_bloom(a: u8, b: u8) {
+        let a = a % 4;
+        let b = b % 4;
+        let keys = [a, b, 9];
+        let distinct = if a == b { 2 } else { 3 };
+        let policy = FilterPolicy::new().with_max_retries(1);
+        let config = BlockedBloomConfig::bits_per_key(8).expect("nonzero bits");
+
         let bloom = FrozenBlockedBloom::try_from_keys_with_policy(keys.to_vec(), config, policy);
         assert!(bloom.is_ok());
         covers(bloom, &keys, distinct, policy);
@@ -83,11 +101,40 @@ mod checks {
         assert_eq!(MayContain::<u8>::exact_len(&bloom), 0);
     }
 
+    // Enumerate all 16 `(a, b)` pairs in `0..4 x 0..4` concretely per filter
+    // family so digest sorting, hypergraph peeling, `f64` sizing, and
+    // rejection-sampled Bloom probes stay concrete inside CBMC.
     #[cfg(kani)]
     #[cfg_attr(kani, kani::proof)]
-    #[cfg_attr(kani, kani::unwind(80))]
-    fn three_key_filters_have_no_false_negatives() {
-        tiny_filters(kani::any(), kani::any());
+    #[cfg_attr(kani, kani::unwind(48))]
+    fn three_key_xor8_has_no_false_negatives() {
+        for a in 0_u8..4 {
+            for b in 0_u8..4 {
+                tiny_xor8(a, b);
+            }
+        }
+    }
+
+    #[cfg(kani)]
+    #[cfg_attr(kani, kani::proof)]
+    #[cfg_attr(kani, kani::unwind(36))]
+    fn three_key_binary_fuse8_has_no_false_negatives() {
+        for a in 0_u8..4 {
+            for b in 0_u8..4 {
+                tiny_binary_fuse8(a, b);
+            }
+        }
+    }
+
+    #[cfg(kani)]
+    #[cfg_attr(kani, kani::proof)]
+    #[cfg_attr(kani, kani::unwind(16))]
+    fn three_key_blocked_bloom_has_no_false_negatives() {
+        for a in 0_u8..4 {
+            for b in 0_u8..4 {
+                tiny_blocked_bloom(a, b);
+            }
+        }
     }
 
     #[cfg(kani)]
@@ -101,7 +148,9 @@ mod checks {
     fn native_three_key_controls() {
         for a in 0..4 {
             for b in 0..4 {
-                tiny_filters(a, b);
+                tiny_xor8(a, b);
+                tiny_binary_fuse8(a, b);
+                tiny_blocked_bloom(a, b);
             }
         }
     }
