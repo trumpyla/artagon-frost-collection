@@ -21,7 +21,7 @@ const RANGE_RUN: usize = 32;
 /// justify unchecked indexing, layout casts, or construction of Rust values.
 pub(crate) trait Word: DomainIntWord {
     type Roaring: Clone + Eq + Send + Sync;
-    type RoaringIter<'a>: Iterator<Item = Self> + Clone
+    type RoaringIter<'a>: Iterator<Item = Self> + Clone + Send
     where
         Self: 'a;
     type RoaringRuns<'a>: Iterator<Item = (u64, u64)> + FusedIterator + Clone
@@ -36,6 +36,7 @@ pub(crate) trait Word: DomainIntWord {
     fn roaring_from_ascending(codes: impl Iterator<Item = Self>) -> Self::Roaring;
     fn roaring_from_dense(base: u64, words: &[u64]) -> Self::Roaring;
     fn roaring_iter(value: &Self::Roaring) -> Self::RoaringIter<'_>;
+    fn roaring_iter_advance_to(iter: &mut Self::RoaringIter<'_>, target: Self);
     fn roaring_runs(value: &Self::Roaring) -> Self::RoaringRuns<'_>;
     fn roaring_visit_runs(value: &Self::Roaring, visit: impl FnMut(u64, u64));
     fn roaring_try_visit_runs<B>(
@@ -117,6 +118,9 @@ macro_rules! word {
             }
             fn roaring_iter(value: &Self::Roaring) -> Self::RoaringIter<'_> {
                 value.iter()
+            }
+            fn roaring_iter_advance_to(iter: &mut Self::RoaringIter<'_>, target: Self) {
+                iter.advance_to(target);
             }
             fn roaring_runs(value: &Self::Roaring) -> Self::RoaringRuns<'_> {
                 $runs_new(value)

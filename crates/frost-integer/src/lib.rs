@@ -32,6 +32,9 @@ pub use frost_core::{
 pub use frost_domain as domain;
 
 #[cfg(feature = "int-set")]
+pub(crate) mod expr;
+
+#[cfg(feature = "int-set")]
 pub mod integer;
 
 #[cfg(feature = "succinct")]

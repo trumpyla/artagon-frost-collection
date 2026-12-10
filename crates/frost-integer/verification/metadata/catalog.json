@@ -57,6 +57,17 @@
         "ProbeCounts",
         "CapacityExceeded"
       ]
+    },
+    {
+      "id": "C-INT-EXPR",
+      "title": "Borrowed integer set expressions (IntSetExpr), sound u128 cardinality bounds, target-selected DynLeaf/DynCursor protocol, and cursor/windowed execution match BTreeSet across all representations",
+      "source": "docs/design/adr/0023-integer-expression-arena-and-private-leaf-protocol.md; openspec/changes/integer-expressions/specs/integer-expressions/spec.md; crates/frost-integer/src/expr/mod.rs",
+      "obligations": [
+        "IntSetExpr",
+        "IntSetCardinalityBounds",
+        "IntSetExprIter",
+        "FrozenIntSet::view"
+      ]
     }
   ],
   "targets": [
@@ -235,6 +246,20 @@
       "kind": "test",
       "features": [
         "succinct"
+      ]
+    },
+    {
+      "path": "benches/integer_expr.rs",
+      "kind": "bench",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/contracts_int_expr.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
       ]
     }
   ],
@@ -6177,6 +6202,394 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "B-INTEGER_EXPR-001",
+      "file": "benches/integer_expr.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/benches/integer_expr.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact cardinality, first-member, and windowed/ranged digest oracles checked outside timed regions via support::measure",
+      "scenario": "Benchmark fused IntSetExpr count_wide, first, window_take20, range_window, and materialize against eager FrozenIntSet intermediates and BTreeSet controls at n=4096 and n=65536",
+      "seed": "fixed",
+      "target": "benches/integer_expr.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet"
+    },
+    {
+      "id": "T-LIB-150",
+      "file": "src/expr/bounds.rs",
+      "selector": "test:expr::bounds::tests::exhaustive_small_universe_bounds_are_sound",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/expr/bounds.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Exhaustive bitmask subset oracle across all universes U=0..=6 verifying lower <= actual <= upper for union, intersection, difference, parity, and range restriction",
+      "scenario": "Verify IntSetCardinalityBounds binary and range combinators enclose exact subset counts across all enclosing intervals for U=0..=6",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-151",
+      "file": "src/expr/bounds.rs",
+      "selector": "test:expr::bounds::tests::size_hint_clamps_wide_counts_and_respects_exhaustion",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/expr/bounds.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Rust Iterator::size_hint contract clamping wide u128 lower bounds to usize::MAX, unrepresentable upper bounds to None, and exhausted/zero-limit windows to (0, Some(0))",
+      "scenario": "Verify size_hint_for wide-universe clamping, consumed-member subtraction, offset/limit windowing, and exhaustion handling",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-152",
+      "file": "src/expr/bounds.rs",
+      "selector": "test:expr::bounds::tests::wide_universe_bounds_avoid_overflow_at_u32_and_u64_caps",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/expr/bounds.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "u128 interval arithmetic invariants 0 <= lower <= upper <= U at U=2^32 and U=2^64 including exact full-domain disjoint union reaching 2^64",
+      "scenario": "Verify IntSetCardinalityBounds binary combinators never overflow at u32 and u64 universe caps and report exact 2^32/2^64 disjoint-half unions",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-153",
+      "file": "src/expr/leaf.rs",
+      "selector": "test:expr::leaf::tests::all_four_backends_obey_cursor_contract_u32_and_u64",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "iterator",
+        "roaring",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/expr/leaf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Sorted slice seek_ge/advance reference across BeforeFirst, exact, gap, backward, idempotent, MAX, and absorbing exhaustion transitions plus non-static synthetic LeafSource seam",
+      "scenario": "Verify SortedCursor, DenseCursor, ChunkedCursor (Array/Bitmap/Full), RoaringCursor, bare Storage, and non-static SyntheticSliceLeaf obey LeafCursor/LeafSource contracts",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-001",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_all_execution_drivers_and_windowed_fusion",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "iterator",
+        "roaring",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact membership, count_wide, first, iter, bounds, and materialize equivalence across ProbeAll, LeapfrogAll, CoverHeap (>8 leaves), and 2^16 windowed 64-bit fusion",
+      "scenario": "Verify skewed ProbeAll, comparable-size LeapfrogAll with u64::MAX, 12-leaf CoverHeap unions/XORs, and multi-chunk 2^16 windowed 64-bit execution over Dense/Chunked/Sorted",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-002",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_deep_plans_stack_safety_and_spill_scratch",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact equivalence on depth-80 alternating trees exceeding 32-frame inline scratch and 2000-step chained plans verifying iterative evaluation and Drop",
+      "scenario": "Verify EvalScratch and BlockScratch heap-spill paths at depth 80 and iterative construction, evaluation, and Drop on 2000-node expression chains without stack overflow",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-003",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_empty_singleton_disjoint_and_full_overlap_oracle",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "roaring",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact equivalence and cardinality_bounds enclosure across all 4x4 Sorted/Dense/Roaring/Chunked representation pairs for and, or, and_not, xor, and complement_in",
+      "scenario": "Verify empty, default, singleton, disjoint, partial-overlap, full-overlap, and cross-word clustered shapes across all 16 representation pairs",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-004",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_gap_ranges_window_cache_and_edge_branches",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact equivalence on empty-gap ranges inside envelopes, excluded MAX/0 bounds, u32 LeapfrogAll, u64 CoverHeap, and u32/u64 gapped Dense+Chunked+Sorted windowed execution",
+      "scenario": "Verify empty-gap range initialization across all WordDriver variants, u32/u64 generic instantiation symmetry, gapped Dense window skipping, and parity-unwrapped single-leaf Arena roots",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-005",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_materialize_policy_enforcement_and_sharing",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "IntSetPolicy error enforcement (DenseBudgetExceeded, RoaringPartitionLimit) on both single-leaf identity shortcuts and compound expressions plus O(1) Arc sharing on matching explicit policy",
+      "scenario": "Verify materialize checks dense byte budgets and roaring partition limits on identity, compound, and empty shortcuts while preserving O(1) storage sharing when eligible",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-006",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_nested_trees_and_rewrite_identities",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact equivalence verifying REWRITE-INT-SELF, REWRITE-INT-DIFF-CHAIN ((A-B)-C = A-(B|C)), REWRITE-INT-PARITY-FLATTEN-CANCEL (pair-only), REWRITE-INT-FLATTEN-ALL/ANY, and REWRITE-INT-RANGE-INTERSECT",
+      "scenario": "Verify algebraic normalization rewrites, cloned shared-storage identity shortcuts, compound arena absorption, and nested within_range intersections",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-007",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_parameterized_read_and_iter_contracts",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "iterator",
+        "profile"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Parameterized frost-test-support assert_frost_read! and assert_frost_iter! ([fused]) runners plus ElementType, SetContains, and ValueElements trait parity",
+      "scenario": "Verify IntSetExpr satisfies shared read and fused-iterator contract runners across empty, singleton, extreme u64, and multi-element fixtures",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-008",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_proptest_arbitrary_trees_match_btreeset_across_backends",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "roaring",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Proptest differential BTreeSet oracle over arbitrary recursive ASTs (And, Or, AndNot, Xor, CompIn, Range) across random Sorted/Dense/Roaring/Chunked leaves and window slices",
+      "scenario": "Generate arbitrary nested integer expression trees across all 4 representations and assert exact agreement on all terminals, bounds, size_hint, and iter_window",
+      "seed": "proptest",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-009",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_signed_restricted_codecs_and_wide_extremes",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "domain",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "BTreeSet exact equivalence on i64 extremes, char surrogate-gap boundaries, NonZeroU32, and custom WordCodec newtype proving no invalid codes are fabricated",
+      "scenario": "Verify signed i64 boundaries, char surrogate-gap range/complement queries, NonZeroU32 subtraction, and custom WordCodec newtype expressions",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-010",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_thread_safety_and_concurrent_readers",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "concurrent",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Compile-time Send+Sync check on IntSetExpr and Send check on IntSetExprIter on pointer-atomic targets plus concurrent multi-thread reader equivalence",
+      "scenario": "Verify host IntSetExpr is Send+Sync and 4 concurrent threads reading one shared &IntSetExpr produce identical count_wide, first, iter, iter_window, and contains results",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_INT_EXPR-011",
+      "file": "tests/contracts_int_expr.rs",
+      "selector": "test:int_expr_window_offset_limit_and_range_slicing",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "iterator",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_int_expr.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-EXPR"
+      ],
+      "oracle": "Exact vector slice oracle for iter_window(offset, limit), iter_range, iter_range_window, Iterator::nth, per-step remaining size_hint, and fused exhaustion",
+      "scenario": "Verify offset/limit windowing across zero/boundary/overflow offsets and limits, inclusive/exclusive/inverted ranges, nth skipping, and accurate per-step size_hint",
+      "seed": "none",
+      "target": "tests/contracts_int_expr.rs",
+      "cfg": "cfg (feature = \"int-set\")",
       "cost": "fast"
     }
   ]

@@ -52708,6 +52708,1334 @@
           "scaling"
         ]
       }
+    ],
+    "benches/integer_expr.rs": [
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      }
     ]
   }
 }
