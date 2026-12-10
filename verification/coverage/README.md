@@ -136,7 +136,7 @@ a baseline file:
 
 - **Apple `aarch64-apple-darwin` all-feature baseline**:
   [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-  (frozen at Wave W1 `a228a200`: `97.659%` lines, `97.368%` regions, `98.333%`
+  (frozen at Wave W1 `98f50c19`: `97.669%` lines, `97.370%` regions, `98.333%`
   functions across `143` library files under `scoped_exact_ratchet_enforced`,
   achieving the `>= 90/90/85` target with `> 7` percentage points of margin).
 - **Linux `x86_64-unknown-linux-gnu` CI baseline**:
@@ -186,16 +186,16 @@ when a gate fails:
    `1000 * covered >= {905, 905, 855} * count` on every newly added library
    source file.
 
-| Metric | Historical Phase E6 baseline (`278c8413`, `0.9.3`) | Active Wave W1 baseline (`a228a200`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
+| Metric | Historical Phase E6 baseline (`278c8413`, `0.9.3`) | Active Wave W1 baseline (`98f50c19`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lines | 25,198 / 28,828 (`87.408%`) | 28,153 / 28,828 (`97.659%`) | `>= 77%` | `>= 97.658526%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
-| Regions | 39,967 / 45,396 (`88.041%`) | 44,202 / 45,397 (`97.368%`) | `>= 77%` | `>= 97.367667%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
+| Lines | 25,198 / 28,828 (`87.408%`) | 28,156 / 28,828 (`97.669%`) | `>= 77%` | `>= 97.668933%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
+| Regions | 39,967 / 45,396 (`88.041%`) | 44,203 / 45,397 (`97.370%`) | `>= 77%` | `>= 97.369870%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
 | Functions | 4,302 / 5,218 (`82.445%`) | 5,131 / 5,218 (`98.333%`) | `>= 70%` | `>= 98.332695%` | `>= 85.0%` (**achieved**) | `frost-wou.9` |
-| Instantiations | 32,269 / 46,158 (`69.910%`) | 43,675 / 58,639 (`74.481%`) | Report only | Report only | Report only | Not gated |
+| Instantiations | 32,269 / 46,158 (`69.910%`) | 43,701 / 58,641 (`74.523%`) | Report only | Report only | Report only | Not gated |
 | Branches | `0 / 0` on stable 1.99.1 | `0 / 0` on stable 1.99.1 | Nightly `coverage-observe.sh branch` (`count > 0` guard) | Unmeasured | Provisional (set after first nightly CI run) | `frost-wou.7` |
 | Isolated profiles (10 rows) | Unmeasured | 10/10 measured locally (`aarch64-apple-darwin`) | `make coverage-profiles` | Local observation recorded | Report per profile | `frost-wou.7` |
 | Linux `x86_64` CI baseline | Unmeasured | Pending `ubuntu-24.04` workflow dispatch | `ci-baselines/x86_64-unknown-linux-gnu.json` | Unmeasured | Separate Linux CI baseline | `frost-wou.7` |
-| Public API obligations | Unmeasured; catalog linkage only | `135` obligations across `13` packages (`0` uncovered; `1,293/1,293` curated catalog cases) | Not measured by the source floor | Not measured by the source ratchet | 100% dispositioned, zero `uncovered` (**achieved**) | `frost-wou.6` |
+| Public API obligations | Unmeasured; catalog linkage only | `137` obligations across `13` packages (`131` public-library; `0` uncovered; `1,298/1,298` curated catalog cases) | Not measured by the source floor | Not measured by the source ratchet | 100% dispositioned, zero `uncovered` (**achieved**) | `frost-wou.6` |
 
 ## Commands
 
@@ -203,8 +203,10 @@ when a gate fails:
 make coverage                                       # Emit target/coverage/source-summary.json + scope-metadata.json
 make coverage-gate                                  # Enforce portable floor (77/70/77) + scoped aarch64-apple-darwin ratchet
 scripts/coverage-observe.sh list-profiles           # List the 10 canonical isolated facade coverage profiles
-scripts/coverage-observe.sh check-ratchet ...       # Verify exact integer total ratchet + new-file 90.5/90.5/85.5 gate
-scripts/coverage-observe.sh validate-workspace ...  # Normalize workspace LLVM JSON into frost-coverage-observation/v2
+scripts/coverage-observe.sh sanitize-raw ...        # Rewrite LLVM summary paths to repo-relative and reject host/worktree leaks
+scripts/coverage-observe.sh verify-archive ...      # Verify archived LLVM JSON has no host/worktree paths and reconciled file sums
+scripts/coverage-observe.sh check-ratchet ...       # Verify exact integer total ratchet, file-sum reconciliation, and new-file 90.5/90.5/85.5 gate
+scripts/coverage-observe.sh validate-workspace ...  # Normalize workspace LLVM JSON bound to a scope-metadata.json producer receipt into v2
 scripts/coverage-observe.sh branch                  # Nightly branch coverage with branches.count > 0 guard
 scripts/coverage-observe.sh profiles                # Run all 10 isolated facade profiles (or COVERAGE_PROFILE=<name>)
 scripts/coverage-observe.sh compare BASE CANDIDATE  # Compare two frost-coverage-observation/v2 records

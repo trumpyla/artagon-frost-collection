@@ -1,0 +1,5483 @@
+{
+  "data": [
+    {
+      "files": [
+        {
+          "filename": "crates/frost-adapters/src/arrayvec.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 65,
+              "covered": 43,
+              "percent": 66.15384615384615
+            },
+            "lines": {
+              "count": 49,
+              "covered": 48,
+              "percent": 97.95918367346938
+            },
+            "regions": {
+              "count": 71,
+              "covered": 68,
+              "notcovered": 3,
+              "percent": 95.77464788732394
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/bitmap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 73,
+              "covered": 73,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 242,
+              "covered": 148,
+              "percent": 61.15702479338842
+            },
+            "lines": {
+              "count": 356,
+              "covered": 356,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 513,
+              "covered": 513,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/framework.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 32,
+              "covered": 18,
+              "percent": 56.25
+            },
+            "lines": {
+              "count": 42,
+              "covered": 42,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 58,
+              "covered": 58,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/fst.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 11,
+              "covered": 11,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 50,
+              "covered": 38,
+              "percent": 76.0
+            },
+            "lines": {
+              "count": 33,
+              "covered": 33,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 48,
+              "covered": 48,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/hashbrown.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 16,
+              "covered": 16,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 58,
+              "covered": 34,
+              "percent": 58.620689655172406
+            },
+            "lines": {
+              "count": 50,
+              "covered": 50,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 77,
+              "covered": 77,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/indexmap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 16,
+              "covered": 16,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 58,
+              "covered": 33,
+              "percent": 56.896551724137936
+            },
+            "lines": {
+              "count": 50,
+              "covered": 50,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 77,
+              "covered": 77,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/lib.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 236,
+              "covered": 222,
+              "percent": 94.0677966101695
+            },
+            "lines": {
+              "count": 42,
+              "covered": 42,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 46,
+              "covered": 46,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/persistent.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 51,
+              "covered": 51,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 170,
+              "covered": 108,
+              "percent": 63.52941176470588
+            },
+            "lines": {
+              "count": 155,
+              "covered": 155,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 242,
+              "covered": 242,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/phf.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 20,
+              "covered": 20,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 101,
+              "covered": 65,
+              "percent": 64.35643564356435
+            },
+            "lines": {
+              "count": 60,
+              "covered": 60,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 90,
+              "covered": 90,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/slotmap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 8,
+              "covered": 8,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 62,
+              "covered": 38,
+              "percent": 61.29032258064516
+            },
+            "lines": {
+              "count": 24,
+              "covered": 24,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 36,
+              "covered": 36,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-adapters/src/smallvec.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 10,
+              "covered": 10,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 38,
+              "covered": 26,
+              "percent": 68.42105263157895
+            },
+            "lines": {
+              "count": 35,
+              "covered": 34,
+              "percent": 97.14285714285714
+            },
+            "regions": {
+              "count": 48,
+              "covered": 45,
+              "notcovered": 3,
+              "percent": 93.75
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-buf/src/buf.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 29,
+              "covered": 29,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 784,
+              "covered": 703,
+              "percent": 89.66836734693877
+            },
+            "lines": {
+              "count": 195,
+              "covered": 194,
+              "percent": 99.48717948717949
+            },
+            "regions": {
+              "count": 330,
+              "covered": 329,
+              "notcovered": 1,
+              "percent": 99.6969696969697
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/dashmap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 7,
+              "covered": 7,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 47,
+              "covered": 36,
+              "percent": 76.59574468085107
+            },
+            "lines": {
+              "count": 21,
+              "covered": 21,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 39,
+              "covered": 39,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/live.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 31,
+              "covered": 27,
+              "percent": 87.09677419354838
+            },
+            "lines": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 18,
+              "covered": 18,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/publication.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 3,
+              "covered": 2,
+              "percent": 66.66666666666666
+            },
+            "instantiations": {
+              "count": 61,
+              "covered": 39,
+              "percent": 63.934426229508205
+            },
+            "lines": {
+              "count": 29,
+              "covered": 28,
+              "percent": 96.55172413793105
+            },
+            "regions": {
+              "count": 29,
+              "covered": 28,
+              "notcovered": 1,
+              "percent": 96.55172413793105
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/scc.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 23,
+              "covered": 19,
+              "percent": 82.6086956521739
+            },
+            "lines": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 23,
+              "covered": 23,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/skiplist.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 5,
+              "covered": 5,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 33,
+              "covered": 26,
+              "percent": 78.78787878787878
+            },
+            "lines": {
+              "count": 11,
+              "covered": 11,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 22,
+              "covered": 22,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-concurrent/src/concurrent/snapshot.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 19,
+              "covered": 19,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 669,
+              "covered": 640,
+              "percent": 95.66517189835574
+            },
+            "lines": {
+              "count": 65,
+              "covered": 65,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 91,
+              "covered": 91,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/adapters/arbitrary.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 11,
+              "covered": 5,
+              "percent": 45.45454545454545
+            },
+            "lines": {
+              "count": 9,
+              "covered": 9,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 14,
+              "covered": 14,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/adapters/borsh.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 2,
+              "covered": 2,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 9,
+              "covered": 5,
+              "percent": 55.55555555555556
+            },
+            "lines": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 10,
+              "covered": 10,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/adapters/rayon.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 9,
+              "covered": 3,
+              "percent": 33.33333333333333
+            },
+            "lines": {
+              "count": 9,
+              "covered": 9,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 14,
+              "covered": 14,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/adapters/schemars.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 16,
+              "covered": 8,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 13,
+              "covered": 13,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/adapters/serde.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 95,
+              "covered": 60,
+              "percent": 63.1578947368421
+            },
+            "lines": {
+              "count": 55,
+              "covered": 55,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 81,
+              "covered": 78,
+              "notcovered": 3,
+              "percent": 96.29629629629629
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/backends/array.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 2,
+              "covered": 2,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 24,
+              "covered": 20,
+              "percent": 83.33333333333334
+            },
+            "lines": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 7,
+              "covered": 7,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/backends/std_btree.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 32,
+              "covered": 32,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 129,
+              "covered": 64,
+              "percent": 49.6124031007752
+            },
+            "lines": {
+              "count": 127,
+              "covered": 127,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 140,
+              "covered": 140,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/backends/std_hash.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 23,
+              "covered": 23,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 97,
+              "covered": 51,
+              "percent": 52.57731958762887
+            },
+            "lines": {
+              "count": 89,
+              "covered": 89,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 100,
+              "covered": 100,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/backends/std_seq.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 25,
+              "covered": 25,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 241,
+              "covered": 162,
+              "percent": 67.21991701244814
+            },
+            "lines": {
+              "count": 81,
+              "covered": 81,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 101,
+              "covered": 101,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/bag.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2,
+              "covered": 1,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 5,
+              "covered": 5,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/bimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 66,
+              "covered": 66,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2989,
+              "covered": 2440,
+              "percent": 81.63265306122447
+            },
+            "lines": {
+              "count": 492,
+              "covered": 468,
+              "percent": 95.1219512195122
+            },
+            "regions": {
+              "count": 699,
+              "covered": 682,
+              "notcovered": 17,
+              "percent": 97.56795422031473
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/domain_impls.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 9,
+              "covered": 9,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 58,
+              "covered": 38,
+              "percent": 65.51724137931035
+            },
+            "lines": {
+              "count": 31,
+              "covered": 31,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 47,
+              "covered": 47,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 46,
+              "covered": 46,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 683,
+              "covered": 563,
+              "percent": 82.43045387994144
+            },
+            "lines": {
+              "count": 152,
+              "covered": 152,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 207,
+              "covered": 207,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/iter.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 20,
+              "covered": 20,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 147,
+              "covered": 107,
+              "percent": 72.78911564625851
+            },
+            "lines": {
+              "count": 56,
+              "covered": 56,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 90,
+              "covered": 90,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/lib.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 16,
+              "covered": 16,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 712,
+              "covered": 385,
+              "percent": 54.07303370786517
+            },
+            "lines": {
+              "count": 57,
+              "covered": 57,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 71,
+              "covered": 71,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/plan.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 16,
+              "covered": 16,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 660,
+              "covered": 229,
+              "percent": 34.696969696969695
+            },
+            "lines": {
+              "count": 53,
+              "covered": 53,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 68,
+              "covered": 68,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/read.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 41,
+              "covered": 41,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 757,
+              "covered": 641,
+              "percent": 84.67635402906208
+            },
+            "lines": {
+              "count": 162,
+              "covered": 162,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 283,
+              "covered": 283,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/set_ops.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 98,
+              "covered": 94,
+              "percent": 95.91836734693877
+            },
+            "instantiations": {
+              "count": 892,
+              "covered": 634,
+              "percent": 71.0762331838565
+            },
+            "lines": {
+              "count": 1045,
+              "covered": 1035,
+              "percent": 99.04306220095694
+            },
+            "regions": {
+              "count": 2231,
+              "covered": 2218,
+              "notcovered": 13,
+              "percent": 99.41730165844913
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-core/src/write.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 19,
+              "covered": 19,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 96,
+              "covered": 47,
+              "percent": 48.95833333333333
+            },
+            "lines": {
+              "count": 65,
+              "covered": 63,
+              "percent": 96.92307692307692
+            },
+            "regions": {
+              "count": 103,
+              "covered": 99,
+              "notcovered": 4,
+              "percent": 96.11650485436894
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/allen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 23,
+              "covered": 23,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 63,
+              "covered": 40,
+              "percent": 63.49206349206349
+            },
+            "lines": {
+              "count": 108,
+              "covered": 108,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 126,
+              "covered": 126,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/builtins.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 151,
+              "covered": 151,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1651,
+              "covered": 1130,
+              "percent": 68.44336765596609
+            },
+            "lines": {
+              "count": 451,
+              "covered": 451,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 606,
+              "covered": 606,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/cut.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 5,
+              "covered": 5,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 774,
+              "covered": 746,
+              "percent": 96.38242894056847
+            },
+            "lines": {
+              "count": 47,
+              "covered": 45,
+              "percent": 95.74468085106383
+            },
+            "regions": {
+              "count": 85,
+              "covered": 82,
+              "notcovered": 3,
+              "percent": 96.47058823529412
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/ext_jiff.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 78,
+              "covered": 78,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 229,
+              "covered": 148,
+              "percent": 64.62882096069869
+            },
+            "lines": {
+              "count": 306,
+              "covered": 306,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 467,
+              "covered": 460,
+              "notcovered": 7,
+              "percent": 98.50107066381157
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/ext_time.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 63,
+              "covered": 63,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 228,
+              "covered": 147,
+              "percent": 64.47368421052632
+            },
+            "lines": {
+              "count": 225,
+              "covered": 225,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 310,
+              "covered": 308,
+              "notcovered": 2,
+              "percent": 99.35483870967742
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/float.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 25,
+              "covered": 25,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 200,
+              "covered": 146,
+              "percent": 73.0
+            },
+            "lines": {
+              "count": 91,
+              "covered": 90,
+              "percent": 98.9010989010989
+            },
+            "regions": {
+              "count": 135,
+              "covered": 133,
+              "notcovered": 2,
+              "percent": 98.51851851851852
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/interval.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 65,
+              "covered": 65,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2312,
+              "covered": 2050,
+              "percent": 88.66782006920415
+            },
+            "lines": {
+              "count": 373,
+              "covered": 358,
+              "percent": 95.97855227882037
+            },
+            "regions": {
+              "count": 553,
+              "covered": 528,
+              "notcovered": 25,
+              "percent": 95.47920433996383
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/lex.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 31,
+              "covered": 31,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 163,
+              "covered": 123,
+              "percent": 75.4601226993865
+            },
+            "lines": {
+              "count": 104,
+              "covered": 102,
+              "percent": 98.07692307692307
+            },
+            "regions": {
+              "count": 166,
+              "covered": 160,
+              "notcovered": 6,
+              "percent": 96.3855421686747
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/lib.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 378,
+              "covered": 280,
+              "percent": 74.07407407407408
+            },
+            "lines": {
+              "count": 18,
+              "covered": 18,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 18,
+              "covered": 18,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/macros.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 49,
+              "covered": 49,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 857,
+              "covered": 394,
+              "percent": 45.97432905484247
+            },
+            "lines": {
+              "count": 181,
+              "covered": 181,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 217,
+              "covered": 217,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/query.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 110,
+              "covered": 110,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1007,
+              "covered": 740,
+              "percent": 73.48560079443894
+            },
+            "lines": {
+              "count": 480,
+              "covered": 467,
+              "percent": 97.29166666666667
+            },
+            "regions": {
+              "count": 798,
+              "covered": 775,
+              "notcovered": 23,
+              "percent": 97.11779448621552
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/region.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 143,
+              "covered": 143,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 839,
+              "covered": 635,
+              "percent": 75.68533969010727
+            },
+            "lines": {
+              "count": 561,
+              "covered": 561,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 812,
+              "covered": 812,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/scoped.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 31,
+              "covered": 31,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 191,
+              "covered": 120,
+              "percent": 62.82722513089005
+            },
+            "lines": {
+              "count": 136,
+              "covered": 136,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 166,
+              "covered": 166,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/temporal.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 49,
+              "covered": 49,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 130,
+              "covered": 78,
+              "percent": 60.0
+            },
+            "lines": {
+              "count": 189,
+              "covered": 185,
+              "percent": 97.88359788359789
+            },
+            "regions": {
+              "count": 258,
+              "covered": 254,
+              "notcovered": 4,
+              "percent": 98.44961240310077
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-domain/src/traits.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 48,
+              "covered": 48,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1834,
+              "covered": 1675,
+              "percent": 91.33042529989095
+            },
+            "lines": {
+              "count": 152,
+              "covered": 152,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 194,
+              "covered": 194,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/binary_fuse.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 8,
+              "covered": 8,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 40,
+              "covered": 29,
+              "percent": 72.5
+            },
+            "lines": {
+              "count": 70,
+              "covered": 70,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 116,
+              "covered": 112,
+              "notcovered": 4,
+              "percent": 96.55172413793105
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/bloom.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 38,
+              "covered": 38,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 299,
+              "covered": 220,
+              "percent": 73.57859531772574
+            },
+            "lines": {
+              "count": 260,
+              "covered": 257,
+              "percent": 98.84615384615385
+            },
+            "regions": {
+              "count": 432,
+              "covered": 417,
+              "notcovered": 15,
+              "percent": 96.52777777777779
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/hash.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 24,
+              "covered": 23,
+              "percent": 95.83333333333334
+            },
+            "instantiations": {
+              "count": 186,
+              "covered": 155,
+              "percent": 83.33333333333334
+            },
+            "lines": {
+              "count": 166,
+              "covered": 154,
+              "percent": 92.7710843373494
+            },
+            "regions": {
+              "count": 268,
+              "covered": 257,
+              "notcovered": 11,
+              "percent": 95.89552238805969
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/policy.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 9,
+              "covered": 9,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 16,
+              "covered": 15,
+              "percent": 93.75
+            },
+            "lines": {
+              "count": 53,
+              "covered": 53,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 72,
+              "covered": 72,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/prefiltered.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 25,
+              "covered": 24,
+              "percent": 96.0
+            },
+            "instantiations": {
+              "count": 247,
+              "covered": 159,
+              "percent": 64.37246963562752
+            },
+            "lines": {
+              "count": 137,
+              "covered": 135,
+              "percent": 98.54014598540147
+            },
+            "regions": {
+              "count": 189,
+              "covered": 183,
+              "notcovered": 6,
+              "percent": 96.82539682539682
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-filter/src/xor.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 37,
+              "covered": 37,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1040,
+              "covered": 814,
+              "percent": 78.26923076923077
+            },
+            "lines": {
+              "count": 247,
+              "covered": 246,
+              "percent": 99.59514170040485
+            },
+            "regions": {
+              "count": 400,
+              "covered": 383,
+              "notcovered": 17,
+              "percent": 95.75
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/bag.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 66,
+              "covered": 62,
+              "percent": 93.93939393939394
+            },
+            "instantiations": {
+              "count": 260,
+              "covered": 166,
+              "percent": 63.84615384615384
+            },
+            "lines": {
+              "count": 328,
+              "covered": 310,
+              "percent": 94.5121951219512
+            },
+            "regions": {
+              "count": 546,
+              "covered": 518,
+              "notcovered": 28,
+              "percent": 94.87179487179486
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/bimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 39,
+              "covered": 39,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 526,
+              "covered": 407,
+              "percent": 77.37642585551332
+            },
+            "lines": {
+              "count": 226,
+              "covered": 211,
+              "percent": 93.36283185840708
+            },
+            "regions": {
+              "count": 414,
+              "covered": 400,
+              "notcovered": 14,
+              "percent": 96.61835748792271
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/chunked.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 90,
+              "covered": 89,
+              "percent": 98.88888888888889
+            },
+            "instantiations": {
+              "count": 1046,
+              "covered": 512,
+              "percent": 48.94837476099426
+            },
+            "lines": {
+              "count": 922,
+              "covered": 898,
+              "percent": 97.39696312364426
+            },
+            "regions": {
+              "count": 1610,
+              "covered": 1566,
+              "notcovered": 44,
+              "percent": 97.26708074534162
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/dense.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 56,
+              "covered": 56,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 979,
+              "covered": 505,
+              "percent": 51.5832482124617
+            },
+            "lines": {
+              "count": 453,
+              "covered": 428,
+              "percent": 94.48123620309052
+            },
+            "regions": {
+              "count": 859,
+              "covered": 821,
+              "notcovered": 38,
+              "percent": 95.57625145518044
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 38,
+              "covered": 36,
+              "percent": 94.73684210526316
+            },
+            "instantiations": {
+              "count": 364,
+              "covered": 291,
+              "percent": 79.94505494505495
+            },
+            "lines": {
+              "count": 137,
+              "covered": 126,
+              "percent": 91.97080291970804
+            },
+            "regions": {
+              "count": 202,
+              "covered": 188,
+              "notcovered": 14,
+              "percent": 93.06930693069307
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/multimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 54,
+              "covered": 51,
+              "percent": 94.44444444444444
+            },
+            "instantiations": {
+              "count": 827,
+              "covered": 659,
+              "percent": 79.68561064087062
+            },
+            "lines": {
+              "count": 269,
+              "covered": 255,
+              "percent": 94.79553903345726
+            },
+            "regions": {
+              "count": 406,
+              "covered": 388,
+              "notcovered": 18,
+              "percent": 95.56650246305419
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/policy.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 47,
+              "covered": 47,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 89,
+              "covered": 64,
+              "percent": 71.91011235955057
+            },
+            "lines": {
+              "count": 267,
+              "covered": 267,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 302,
+              "covered": 302,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 137,
+              "covered": 134,
+              "percent": 97.81021897810218
+            },
+            "instantiations": {
+              "count": 2263,
+              "covered": 1770,
+              "percent": 78.21475916924436
+            },
+            "lines": {
+              "count": 793,
+              "covered": 777,
+              "percent": 97.98234552332912
+            },
+            "regions": {
+              "count": 1297,
+              "covered": 1260,
+              "notcovered": 37,
+              "percent": 97.1472629144179
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/storage.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 183,
+              "covered": 174,
+              "percent": 95.08196721311475
+            },
+            "instantiations": {
+              "count": 2789,
+              "covered": 1396,
+              "percent": 50.053782717820006
+            },
+            "lines": {
+              "count": 1693,
+              "covered": 1631,
+              "percent": 96.33786178381571
+            },
+            "regions": {
+              "count": 3042,
+              "covered": 2929,
+              "notcovered": 113,
+              "percent": 96.2853385930309
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/storage/rank.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 18,
+              "covered": 17,
+              "percent": 94.44444444444444
+            },
+            "instantiations": {
+              "count": 203,
+              "covered": 131,
+              "percent": 64.5320197044335
+            },
+            "lines": {
+              "count": 171,
+              "covered": 156,
+              "percent": 91.22807017543859
+            },
+            "regions": {
+              "count": 340,
+              "covered": 312,
+              "notcovered": 28,
+              "percent": 91.76470588235294
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/storage/ranked_math.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 24,
+              "covered": 24,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 48,
+              "covered": 48,
+              "percent": 100.0
+            },
+            "lines": {
+              "count": 202,
+              "covered": 187,
+              "percent": 92.57425742574257
+            },
+            "regions": {
+              "count": 257,
+              "covered": 242,
+              "notcovered": 15,
+              "percent": 94.16342412451361
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/storage/ranked_plan.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 27,
+              "covered": 26,
+              "percent": 96.29629629629629
+            },
+            "instantiations": {
+              "count": 1271,
+              "covered": 1002,
+              "percent": 78.83556254917387
+            },
+            "lines": {
+              "count": 351,
+              "covered": 333,
+              "percent": 94.87179487179486
+            },
+            "regions": {
+              "count": 593,
+              "covered": 549,
+              "notcovered": 44,
+              "percent": 92.58010118043845
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/integer/storage/word.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 48,
+              "covered": 48,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 244,
+              "covered": 146,
+              "percent": 59.83606557377049
+            },
+            "lines": {
+              "count": 321,
+              "covered": 321,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 583,
+              "covered": 580,
+              "notcovered": 3,
+              "percent": 99.48542024013722
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/lib.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 31,
+              "covered": 27,
+              "percent": 87.09677419354838
+            },
+            "lines": {
+              "count": 16,
+              "covered": 16,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 15,
+              "covered": 15,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/succinct/bimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 22,
+              "covered": 22,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 282,
+              "covered": 203,
+              "percent": 71.98581560283688
+            },
+            "lines": {
+              "count": 110,
+              "covered": 109,
+              "percent": 99.0909090909091
+            },
+            "regions": {
+              "count": 189,
+              "covered": 181,
+              "notcovered": 8,
+              "percent": 95.76719576719577
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/succinct/bridge.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 2,
+              "covered": 2,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 7,
+              "covered": 5,
+              "percent": 71.42857142857143
+            },
+            "lines": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 11,
+              "covered": 11,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/succinct/elias_fano.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 66,
+              "covered": 66,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 505,
+              "covered": 431,
+              "percent": 85.34653465346534
+            },
+            "lines": {
+              "count": 394,
+              "covered": 391,
+              "percent": 99.23857868020303
+            },
+            "regions": {
+              "count": 627,
+              "covered": 617,
+              "notcovered": 10,
+              "percent": 98.40510366826156
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/succinct/map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 28,
+              "covered": 28,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 111,
+              "covered": 73,
+              "percent": 65.76576576576578
+            },
+            "lines": {
+              "count": 113,
+              "covered": 112,
+              "percent": 99.11504424778762
+            },
+            "regions": {
+              "count": 188,
+              "covered": 184,
+              "notcovered": 4,
+              "percent": 97.87234042553192
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-integer/src/succinct/rank_select.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 55,
+              "covered": 54,
+              "percent": 98.18181818181819
+            },
+            "instantiations": {
+              "count": 130,
+              "covered": 87,
+              "percent": 66.92307692307692
+            },
+            "lines": {
+              "count": 397,
+              "covered": 390,
+              "percent": 98.23677581863979
+            },
+            "regions": {
+              "count": 667,
+              "covered": 655,
+              "notcovered": 12,
+              "percent": 98.20089955022489
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/bridge.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 22,
+              "covered": 21,
+              "percent": 95.45454545454545
+            },
+            "instantiations": {
+              "count": 142,
+              "covered": 87,
+              "percent": 61.267605633802816
+            },
+            "lines": {
+              "count": 147,
+              "covered": 136,
+              "percent": 92.51700680272108
+            },
+            "regions": {
+              "count": 216,
+              "covered": 199,
+              "notcovered": 17,
+              "percent": 92.12962962962963
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/domain.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "lines": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 8,
+              "covered": 8,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/interval_map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 51,
+              "covered": 51,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 509,
+              "covered": 352,
+              "percent": 69.15520628683693
+            },
+            "lines": {
+              "count": 385,
+              "covered": 377,
+              "percent": 97.92207792207792
+            },
+            "regions": {
+              "count": 692,
+              "covered": 681,
+              "notcovered": 11,
+              "percent": 98.41040462427746
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/interval_set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 63,
+              "covered": 60,
+              "percent": 95.23809523809523
+            },
+            "instantiations": {
+              "count": 223,
+              "covered": 173,
+              "percent": 77.57847533632287
+            },
+            "lines": {
+              "count": 408,
+              "covered": 396,
+              "percent": 97.05882352941178
+            },
+            "regions": {
+              "count": 621,
+              "covered": 604,
+              "notcovered": 17,
+              "percent": 97.26247987117553
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/kernel.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 85,
+              "covered": 83,
+              "percent": 97.6470588235294
+            },
+            "instantiations": {
+              "count": 2024,
+              "covered": 1785,
+              "percent": 88.19169960474308
+            },
+            "lines": {
+              "count": 543,
+              "covered": 530,
+              "percent": 97.60589318600368
+            },
+            "regions": {
+              "count": 890,
+              "covered": 873,
+              "notcovered": 17,
+              "percent": 98.08988764044943
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/lpm/bridge.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 5,
+              "covered": 4,
+              "percent": 80.0
+            },
+            "instantiations": {
+              "count": 48,
+              "covered": 29,
+              "percent": 60.416666666666664
+            },
+            "lines": {
+              "count": 49,
+              "covered": 48,
+              "percent": 97.95918367346938
+            },
+            "regions": {
+              "count": 80,
+              "covered": 79,
+              "notcovered": 1,
+              "percent": 98.75
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/lpm/interop.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 5,
+              "covered": 5,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 20,
+              "covered": 10,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 18,
+              "covered": 18,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 41,
+              "covered": 41,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/lpm/mod.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2,
+              "covered": 1,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 3,
+              "covered": 3,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/lpm/prefix.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 31,
+              "covered": 31,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 170,
+              "covered": 103,
+              "percent": 60.588235294117645
+            },
+            "lines": {
+              "count": 127,
+              "covered": 127,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 205,
+              "covered": 204,
+              "notcovered": 1,
+              "percent": 99.51219512195122
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/lpm/table.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 50,
+              "covered": 49,
+              "percent": 98.0
+            },
+            "instantiations": {
+              "count": 545,
+              "covered": 443,
+              "percent": 81.28440366972477
+            },
+            "lines": {
+              "count": 240,
+              "covered": 234,
+              "percent": 97.5
+            },
+            "regions": {
+              "count": 421,
+              "covered": 411,
+              "notcovered": 10,
+              "percent": 97.624703087886
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 57,
+              "covered": 57,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 800,
+              "covered": 636,
+              "percent": 79.5
+            },
+            "lines": {
+              "count": 254,
+              "covered": 254,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 411,
+              "covered": 409,
+              "notcovered": 2,
+              "percent": 99.51338199513383
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/overlap_tree.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 35,
+              "covered": 35,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 323,
+              "covered": 258,
+              "percent": 79.87616099071208
+            },
+            "lines": {
+              "count": 193,
+              "covered": 193,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 298,
+              "covered": 291,
+              "notcovered": 7,
+              "percent": 97.6510067114094
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/overlap_tree/index.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 16,
+              "covered": 15,
+              "percent": 93.75
+            },
+            "instantiations": {
+              "count": 162,
+              "covered": 130,
+              "percent": 80.24691358024691
+            },
+            "lines": {
+              "count": 223,
+              "covered": 218,
+              "percent": 97.75784753363229
+            },
+            "regions": {
+              "count": 364,
+              "covered": 353,
+              "notcovered": 11,
+              "percent": 96.97802197802197
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/overlap_tree/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 40,
+              "covered": 40,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 338,
+              "covered": 227,
+              "percent": 67.15976331360946
+            },
+            "lines": {
+              "count": 357,
+              "covered": 346,
+              "percent": 96.9187675070028
+            },
+            "regions": {
+              "count": 706,
+              "covered": 678,
+              "notcovered": 28,
+              "percent": 96.03399433427762
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/profile.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 2,
+              "covered": 2,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 6,
+              "covered": 2,
+              "percent": 33.33333333333333
+            },
+            "lines": {
+              "count": 6,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 8,
+              "covered": 8,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/region.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 83,
+              "covered": 78,
+              "percent": 93.97590361445783
+            },
+            "instantiations": {
+              "count": 423,
+              "covered": 245,
+              "percent": 57.919621749408975
+            },
+            "lines": {
+              "count": 309,
+              "covered": 289,
+              "percent": 93.52750809061487
+            },
+            "regions": {
+              "count": 480,
+              "covered": 448,
+              "notcovered": 32,
+              "percent": 93.33333333333333
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 57,
+              "covered": 56,
+              "percent": 98.24561403508771
+            },
+            "instantiations": {
+              "count": 1323,
+              "covered": 1065,
+              "percent": 80.49886621315194
+            },
+            "lines": {
+              "count": 229,
+              "covered": 228,
+              "percent": 99.56331877729258
+            },
+            "regions": {
+              "count": 358,
+              "covered": 348,
+              "notcovered": 10,
+              "percent": 97.20670391061452
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-interval/src/tree.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 152,
+              "covered": 149,
+              "percent": 98.02631578947368
+            },
+            "instantiations": {
+              "count": 1369,
+              "covered": 869,
+              "percent": 63.47699050401753
+            },
+            "lines": {
+              "count": 2257,
+              "covered": 2184,
+              "percent": 96.76561807709348
+            },
+            "regions": {
+              "count": 3739,
+              "covered": 3643,
+              "notcovered": 96,
+              "percent": 97.43246857448516
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/bimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 15,
+              "covered": 14,
+              "percent": 93.33333333333333
+            },
+            "instantiations": {
+              "count": 173,
+              "covered": 134,
+              "percent": 77.45664739884393
+            },
+            "lines": {
+              "count": 78,
+              "covered": 74,
+              "percent": 94.87179487179486
+            },
+            "regions": {
+              "count": 113,
+              "covered": 106,
+              "notcovered": 7,
+              "percent": 93.80530973451329
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/hash.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 10,
+              "covered": 9,
+              "percent": 90.0
+            },
+            "instantiations": {
+              "count": 143,
+              "covered": 109,
+              "percent": 76.22377622377621
+            },
+            "lines": {
+              "count": 113,
+              "covered": 101,
+              "percent": 89.38053097345133
+            },
+            "regions": {
+              "count": 165,
+              "covered": 155,
+              "notcovered": 10,
+              "percent": 93.93939393939394
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/index.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 30,
+              "covered": 30,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 420,
+              "covered": 246,
+              "percent": 58.57142857142858
+            },
+            "lines": {
+              "count": 389,
+              "covered": 382,
+              "percent": 98.20051413881748
+            },
+            "regions": {
+              "count": 644,
+              "covered": 616,
+              "notcovered": 28,
+              "percent": 95.65217391304348
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 30,
+              "covered": 30,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 147,
+              "covered": 108,
+              "percent": 73.46938775510205
+            },
+            "lines": {
+              "count": 122,
+              "covered": 122,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 147,
+              "covered": 147,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/policy.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 9,
+              "covered": 9,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 18,
+              "covered": 9,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 41,
+              "covered": 41,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 40,
+              "covered": 40,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/profile.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2,
+              "covered": 1,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 5,
+              "covered": 5,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 25,
+              "covered": 25,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 115,
+              "covered": 82,
+              "percent": 71.30434782608695
+            },
+            "lines": {
+              "count": 100,
+              "covered": 100,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 114,
+              "covered": 114,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/static_func.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 19,
+              "covered": 19,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 184,
+              "covered": 145,
+              "percent": 78.80434782608695
+            },
+            "lines": {
+              "count": 109,
+              "covered": 107,
+              "percent": 98.1651376146789
+            },
+            "regions": {
+              "count": 134,
+              "covered": 131,
+              "notcovered": 3,
+              "percent": 97.76119402985076
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-mphf/src/table.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 11,
+              "covered": 11,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 123,
+              "covered": 92,
+              "percent": 74.79674796747967
+            },
+            "lines": {
+              "count": 108,
+              "covered": 103,
+              "percent": 95.37037037037037
+            },
+            "regions": {
+              "count": 152,
+              "covered": 147,
+              "notcovered": 5,
+              "percent": 96.71052631578947
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adapters/arbitrary.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 115,
+              "covered": 64,
+              "percent": 55.65217391304348
+            },
+            "lines": {
+              "count": 65,
+              "covered": 65,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 137,
+              "covered": 125,
+              "notcovered": 12,
+              "percent": 91.24087591240875
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adapters/borsh.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 24,
+              "covered": 23,
+              "percent": 95.83333333333334
+            },
+            "instantiations": {
+              "count": 167,
+              "covered": 116,
+              "percent": 69.46107784431138
+            },
+            "lines": {
+              "count": 124,
+              "covered": 117,
+              "percent": 94.35483870967742
+            },
+            "regions": {
+              "count": 217,
+              "covered": 189,
+              "notcovered": 28,
+              "percent": 87.09677419354838
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adapters/rayon.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 62,
+              "covered": 61,
+              "percent": 98.38709677419355
+            },
+            "instantiations": {
+              "count": 364,
+              "covered": 218,
+              "percent": 59.89010989010989
+            },
+            "lines": {
+              "count": 220,
+              "covered": 217,
+              "percent": 98.63636363636363
+            },
+            "regions": {
+              "count": 327,
+              "covered": 322,
+              "notcovered": 5,
+              "percent": 98.47094801223241
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adapters/schemars.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 144,
+              "covered": 84,
+              "percent": 58.333333333333336
+            },
+            "lines": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 13,
+              "covered": 13,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adapters/serde.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 22,
+              "covered": 21,
+              "percent": 95.45454545454545
+            },
+            "instantiations": {
+              "count": 132,
+              "covered": 72,
+              "percent": 54.54545454545454
+            },
+            "lines": {
+              "count": 52,
+              "covered": 51,
+              "percent": 98.07692307692307
+            },
+            "regions": {
+              "count": 104,
+              "covered": 99,
+              "notcovered": 5,
+              "percent": 95.1923076923077
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adaptive/hash_map/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 42,
+              "covered": 41,
+              "percent": 97.61904761904762
+            },
+            "instantiations": {
+              "count": 280,
+              "covered": 222,
+              "percent": 79.28571428571428
+            },
+            "lines": {
+              "count": 189,
+              "covered": 186,
+              "percent": 98.4126984126984
+            },
+            "regions": {
+              "count": 265,
+              "covered": 261,
+              "notcovered": 4,
+              "percent": 98.49056603773585
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adaptive/hash_map/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 66,
+              "covered": 66,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 535,
+              "covered": 444,
+              "percent": 82.99065420560747
+            },
+            "lines": {
+              "count": 333,
+              "covered": 329,
+              "percent": 98.7987987987988
+            },
+            "regions": {
+              "count": 552,
+              "covered": 545,
+              "notcovered": 7,
+              "percent": 98.731884057971
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adaptive/ordered_map/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 100,
+              "covered": 100,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 738,
+              "covered": 600,
+              "percent": 81.30081300813008
+            },
+            "lines": {
+              "count": 434,
+              "covered": 427,
+              "percent": 98.38709677419355
+            },
+            "regions": {
+              "count": 720,
+              "covered": 703,
+              "notcovered": 17,
+              "percent": 97.63888888888889
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adaptive/seq/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 24,
+              "covered": 22,
+              "percent": 91.66666666666666
+            },
+            "instantiations": {
+              "count": 162,
+              "covered": 123,
+              "percent": 75.92592592592592
+            },
+            "lines": {
+              "count": 85,
+              "covered": 79,
+              "percent": 92.94117647058822
+            },
+            "regions": {
+              "count": 120,
+              "covered": 113,
+              "notcovered": 7,
+              "percent": 94.16666666666667
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/adaptive/seq/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 62,
+              "covered": 62,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 503,
+              "covered": 409,
+              "percent": 81.31212723658051
+            },
+            "lines": {
+              "count": 302,
+              "covered": 299,
+              "percent": 99.00662251655629
+            },
+            "regions": {
+              "count": 473,
+              "covered": 466,
+              "notcovered": 7,
+              "percent": 98.5200845665962
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bag/hash.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 41,
+              "covered": 37,
+              "percent": 90.2439024390244
+            },
+            "instantiations": {
+              "count": 285,
+              "covered": 206,
+              "percent": 72.28070175438597
+            },
+            "lines": {
+              "count": 243,
+              "covered": 231,
+              "percent": 95.06172839506173
+            },
+            "regions": {
+              "count": 306,
+              "covered": 288,
+              "notcovered": 18,
+              "percent": 94.11764705882352
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bag/mod.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 5,
+              "covered": 5,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 26,
+              "covered": 21,
+              "percent": 80.76923076923077
+            },
+            "lines": {
+              "count": 20,
+              "covered": 20,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 34,
+              "covered": 34,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bag/ordered.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 59,
+              "covered": 56,
+              "percent": 94.91525423728814
+            },
+            "instantiations": {
+              "count": 343,
+              "covered": 260,
+              "percent": 75.80174927113703
+            },
+            "lines": {
+              "count": 293,
+              "covered": 284,
+              "percent": 96.9283276450512
+            },
+            "regions": {
+              "count": 427,
+              "covered": 407,
+              "notcovered": 20,
+              "percent": 95.31615925058547
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bimap/hashed.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 17,
+              "covered": 17,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 506,
+              "covered": 428,
+              "percent": 84.58498023715416
+            },
+            "lines": {
+              "count": 102,
+              "covered": 101,
+              "percent": 99.01960784313727
+            },
+            "regions": {
+              "count": 148,
+              "covered": 144,
+              "notcovered": 4,
+              "percent": 97.2972972972973
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bimap/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 57,
+              "covered": 57,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 239,
+              "covered": 170,
+              "percent": 71.1297071129707
+            },
+            "lines": {
+              "count": 317,
+              "covered": 311,
+              "percent": 98.10725552050474
+            },
+            "regions": {
+              "count": 494,
+              "covered": 477,
+              "notcovered": 17,
+              "percent": 96.5587044534413
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/bimap/ordered.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 21,
+              "covered": 21,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 881,
+              "covered": 653,
+              "percent": 74.12031782065834
+            },
+            "lines": {
+              "count": 83,
+              "covered": 83,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 121,
+              "covered": 120,
+              "notcovered": 1,
+              "percent": 99.17355371900827
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/hash_map/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 28,
+              "covered": 25,
+              "percent": 89.28571428571429
+            },
+            "instantiations": {
+              "count": 176,
+              "covered": 139,
+              "percent": 78.97727272727273
+            },
+            "lines": {
+              "count": 103,
+              "covered": 91,
+              "percent": 88.3495145631068
+            },
+            "regions": {
+              "count": 117,
+              "covered": 102,
+              "notcovered": 15,
+              "percent": 87.17948717948718
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/hash_map/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 76,
+              "covered": 76,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 430,
+              "covered": 348,
+              "percent": 80.93023255813954
+            },
+            "lines": {
+              "count": 289,
+              "covered": 287,
+              "percent": 99.30795847750866
+            },
+            "regions": {
+              "count": 389,
+              "covered": 384,
+              "notcovered": 5,
+              "percent": 98.7146529562982
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/hash_set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 38,
+              "covered": 36,
+              "percent": 94.73684210526316
+            },
+            "instantiations": {
+              "count": 404,
+              "covered": 356,
+              "percent": 88.11881188118812
+            },
+            "lines": {
+              "count": 167,
+              "covered": 157,
+              "percent": 94.0119760479042
+            },
+            "regions": {
+              "count": 222,
+              "covered": 212,
+              "notcovered": 10,
+              "percent": 95.4954954954955
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/hash_set_ops.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 36,
+              "covered": 36,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 317,
+              "covered": 268,
+              "percent": 84.54258675078864
+            },
+            "lines": {
+              "count": 166,
+              "covered": 166,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 239,
+              "covered": 239,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/mod.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 1,
+              "covered": 1,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 2,
+              "covered": 1,
+              "percent": 50.0
+            },
+            "lines": {
+              "count": 3,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 6,
+              "covered": 6,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/multimap/hash.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 68,
+              "covered": 65,
+              "percent": 95.58823529411765
+            },
+            "instantiations": {
+              "count": 706,
+              "covered": 591,
+              "percent": 83.71104815864022
+            },
+            "lines": {
+              "count": 358,
+              "covered": 346,
+              "percent": 96.64804469273743
+            },
+            "regions": {
+              "count": 464,
+              "covered": 443,
+              "notcovered": 21,
+              "percent": 95.47413793103449
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/multimap/mod.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 17,
+              "covered": 17,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 266,
+              "covered": 249,
+              "percent": 93.60902255639098
+            },
+            "lines": {
+              "count": 119,
+              "covered": 119,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 179,
+              "covered": 179,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/multimap/ordered.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 75,
+              "covered": 71,
+              "percent": 94.66666666666667
+            },
+            "instantiations": {
+              "count": 651,
+              "covered": 548,
+              "percent": 84.17818740399386
+            },
+            "lines": {
+              "count": 345,
+              "covered": 331,
+              "percent": 95.94202898550724
+            },
+            "regions": {
+              "count": 437,
+              "covered": 417,
+              "notcovered": 20,
+              "percent": 95.4233409610984
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/ordered/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 102,
+              "covered": 102,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 1469,
+              "covered": 1288,
+              "percent": 87.6786929884275
+            },
+            "lines": {
+              "count": 377,
+              "covered": 374,
+              "percent": 99.20424403183023
+            },
+            "regions": {
+              "count": 500,
+              "covered": 498,
+              "notcovered": 2,
+              "percent": 99.6
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/ordered/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 75,
+              "covered": 75,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 386,
+              "covered": 309,
+              "percent": 80.0518134715026
+            },
+            "lines": {
+              "count": 309,
+              "covered": 304,
+              "percent": 98.38187702265373
+            },
+            "regions": {
+              "count": 409,
+              "covered": 399,
+              "notcovered": 10,
+              "percent": 97.55501222493888
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/ordered/range.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 12,
+              "covered": 12,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 531,
+              "covered": 479,
+              "percent": 90.20715630885122
+            },
+            "lines": {
+              "count": 49,
+              "covered": 49,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 64,
+              "covered": 64,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/sets.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 106,
+              "covered": 106,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 812,
+              "covered": 658,
+              "percent": 81.03448275862068
+            },
+            "lines": {
+              "count": 382,
+              "covered": 382,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 497,
+              "covered": 497,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/vec/frozen.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 20,
+              "covered": 20,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 112,
+              "covered": 89,
+              "percent": 79.46428571428571
+            },
+            "lines": {
+              "count": 68,
+              "covered": 68,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 75,
+              "covered": 75,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/family/vec/mutable.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 59,
+              "covered": 59,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 168,
+              "covered": 108,
+              "percent": 64.28571428571429
+            },
+            "lines": {
+              "count": 183,
+              "covered": 183,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 236,
+              "covered": 236,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/iter.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 15,
+              "covered": 12,
+              "percent": 80.0
+            },
+            "instantiations": {
+              "count": 568,
+              "covered": 224,
+              "percent": 39.436619718309856
+            },
+            "lines": {
+              "count": 47,
+              "covered": 40,
+              "percent": 85.1063829787234
+            },
+            "regions": {
+              "count": 63,
+              "covered": 52,
+              "notcovered": 11,
+              "percent": 82.53968253968253
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/plan.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 15,
+              "covered": 15,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 117,
+              "covered": 102,
+              "percent": 87.17948717948718
+            },
+            "lines": {
+              "count": 47,
+              "covered": 47,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 69,
+              "covered": 69,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-stored/src/profile.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 6,
+              "covered": 4,
+              "percent": 66.66666666666666
+            },
+            "instantiations": {
+              "count": 22,
+              "covered": 9,
+              "percent": 40.909090909090914
+            },
+            "lines": {
+              "count": 16,
+              "covered": 12,
+              "percent": 75.0
+            },
+            "regions": {
+              "count": 19,
+              "covered": 14,
+              "notcovered": 5,
+              "percent": 73.68421052631578
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/bimap.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 27,
+              "covered": 26,
+              "percent": 96.29629629629629
+            },
+            "instantiations": {
+              "count": 324,
+              "covered": 278,
+              "percent": 85.80246913580247
+            },
+            "lines": {
+              "count": 129,
+              "covered": 126,
+              "percent": 97.67441860465115
+            },
+            "regions": {
+              "count": 202,
+              "covered": 194,
+              "notcovered": 8,
+              "percent": 96.03960396039604
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/error.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 4,
+              "covered": 4,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 34,
+              "covered": 30,
+              "percent": 88.23529411764706
+            },
+            "lines": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 22,
+              "covered": 22,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/key.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 14,
+              "covered": 14,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 124,
+              "covered": 103,
+              "percent": 83.06451612903226
+            },
+            "lines": {
+              "count": 42,
+              "covered": 42,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 47,
+              "covered": 47,
+              "notcovered": 0,
+              "percent": 100.0
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/map.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 48,
+              "covered": 46,
+              "percent": 95.83333333333334
+            },
+            "instantiations": {
+              "count": 279,
+              "covered": 192,
+              "percent": 68.81720430107528
+            },
+            "lines": {
+              "count": 214,
+              "covered": 211,
+              "percent": 98.5981308411215
+            },
+            "regions": {
+              "count": 292,
+              "covered": 285,
+              "notcovered": 7,
+              "percent": 97.6027397260274
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/set.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 50,
+              "covered": 48,
+              "percent": 96.0
+            },
+            "instantiations": {
+              "count": 372,
+              "covered": 280,
+              "percent": 75.26881720430107
+            },
+            "lines": {
+              "count": 197,
+              "covered": 193,
+              "percent": 97.96954314720813
+            },
+            "regions": {
+              "count": 262,
+              "covered": 256,
+              "notcovered": 6,
+              "percent": 97.70992366412212
+            }
+          }
+        },
+        {
+          "filename": "crates/frost-trie/src/trie.rs",
+          "summary": {
+            "branches": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0.0
+            },
+            "functions": {
+              "count": 24,
+              "covered": 24,
+              "percent": 100.0
+            },
+            "instantiations": {
+              "count": 152,
+              "covered": 127,
+              "percent": 83.55263157894737
+            },
+            "lines": {
+              "count": 236,
+              "covered": 236,
+              "percent": 100.0
+            },
+            "regions": {
+              "count": 396,
+              "covered": 387,
+              "notcovered": 9,
+              "percent": 97.72727272727273
+            }
+          }
+        }
+      ],
+      "totals": {
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        },
+        "functions": {
+          "count": 5218,
+          "covered": 5131,
+          "percent": 98.33269451897279
+        },
+        "instantiations": {
+          "count": 58641,
+          "covered": 43701,
+          "percent": 74.52294469739601
+        },
+        "lines": {
+          "count": 28828,
+          "covered": 28156,
+          "percent": 97.66893298182323
+        },
+        "mcdc": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        },
+        "regions": {
+          "count": 45397,
+          "covered": 44203,
+          "notcovered": 1194,
+          "percent": 97.36987025574378
+        }
+      }
+    }
+  ],
+  "type": "llvm.coverage.json.export",
+  "version": "3.1.0",
+  "cargo_llvm_cov": {
+    "version": "0.9.3",
+    "manifest_path": "Cargo.toml"
+  }
+}

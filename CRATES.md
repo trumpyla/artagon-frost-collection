@@ -23,7 +23,7 @@ or test metadata, this file wins; fix the other document in the same change.
 | Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm` | **Implemented in Phase E5 (`T51`, `T53`, `T55`).** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
-| Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.659%`/`97.368%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/ban/source plus advisory gates | **Implemented in Wave W1** (`1,298/1,298` curated catalog cases, `0` scaffolds; `137` API obligations across all 13 packages / `131` public-library obligations with `0` uncovered; offline `make deny` checking `licenses bans sources`, explicit `make deny-advisories` for RustSec advisories, `make coverage-profiles`, `make bench`, `make bench-criterion`). RustSec `make deny-advisories` (requires network or pre-provisioned DB with `DENY_OFFLINE=1`), nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
+| Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.669%`/`97.370%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/ban/source plus advisory gates | **Implemented in Wave W1** (`1,298/1,298` curated catalog cases, `0` scaffolds; `137` API obligations across all 13 packages / `131` public-library obligations with `0` uncovered; offline `make deny` checking `licenses bans sources`, explicit `make deny-advisories` for RustSec advisories, `make coverage-profiles`, `make bench`, `make bench-criterion`). RustSec `make deny-advisories` (requires network or pre-provisioned DB with `DENY_OFFLINE=1`), nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
 | Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) and adaptive package decision (`frost-adp`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). **`frost-adp` closed as `KEEP`**: adaptive engines remain in `frost-stored` (`12 + 1` packages unchanged). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADRs: [decisions](docs/design/decisions.md), [ADR-0021](docs/design/adr/0021-retain-adaptive-engines-in-frost-stored.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
@@ -383,11 +383,12 @@ baseline at `278c8413` (`87.408%` lines, `88.041%` regions, `82.445%` functions)
 are preserved in [standards evidence](verification/crate-standards-validation/README.md)
 and [verification scope](docs/verification.md). The current frozen Wave W1
 exact-ratchet [baseline](verification/crate-standards-validation/baseline-coverage.json)
-was recorded by `make coverage-gate` at revision `a228a200`
-(`a228a20049db5f23f8f1f4ca496f150804a10db3`), Rust 1.99.1,
-`aarch64-apple-darwin`, `cargo-llvm-cov` 0.9.3, LLVM 23.1.7, all features,
-workspace test and example targets, and the live workspace exclusion regex
-`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`.
+was recorded by `make coverage-gate` at revision `98f50c19`
+(`98f50c19f8437b49f0cf99c85bf179b953a0509b`, superseding initial Wave W1 pass
+`a228a200`), Rust 1.99.1 (commit `58cf8f9c35b355199727627d07ae34a4e2846d67`),
+`aarch64-apple-darwin`, `cargo-llvm-cov` 0.9.3, Homebrew LLVM 23.1.7, all
+features, workspace test and example targets, and the live workspace exclusion
+regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`.
 Benchmarks do not run and doctests are not instrumented.
 
 The denominator covers instrumented code in `src/` files in the stated build
@@ -395,15 +396,15 @@ scope, **including inline `#[cfg(test)]` modules inside those files**.
 It is file-scoped library-source coverage, not a test-free production-code
 denominator. Code excluded by conditional compilation is not counted.
 
-| Metric | Historical baseline (`6ab0918`) | Frozen Wave W1 baseline (`a228a200`, `aarch64-apple-darwin`) | Target | Status |
+| Metric | Historical baseline (`6ab0918`) | Frozen Wave W1 baseline (`98f50c19`, `aarch64-apple-darwin`) | Target | Status |
 | --- | --- | --- | --- | --- |
-| Lines | 77.197% (7,089/9,183) | 97.659% (28,153/28,828) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
-| Regions | 77.772% (11,067/14,230) | 97.368% (44,202/45,397) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
+| Lines | 77.197% (7,089/9,183) | 97.669% (28,156/28,828) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
+| Regions | 77.772% (11,067/14,230) | 97.370% (44,203/45,397) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
 | Functions | 70.908% (1,343/1,894) | 98.333% (5,131/5,218) | ≥ 85% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
-| Generic instantiations | 63.171% (5,434/8,602) | 74.481% (43,675/58,639) | Report only | Not gated |
+| Generic instantiations | 63.171% (5,434/8,602) | 74.523% (43,701/58,641) | Report only | Not gated |
 | Branch and MC/DC | Unmeasured (a zero denominator, not 0%) | Harness & positive-denominator guard implemented (`scripts/coverage-observe.sh`); nightly run pending CI dispatch | Set after first nightly measurement | Harness ready (`frost-wou.7`) |
 | Isolated facade profiles (`10` profiles) | Unmeasured | 10/10 measured via `make coverage-profiles` (`core-only`, `alloc`, `int-set`, `succinct`, `interval`, `lpm`, `prefix`, `mphf`, `filter`, `concurrent`) | Report per scope | Attained locally (`frost-wou.7`); doctests/Linux CI pending |
-| Public API obligations | Unmeasured | `135` total (`128` `covered`, `6` `partial`, `0` `uncovered`, `0` `waived`, `1` `not-applicable` on `frost-test-support`) | 100% dispositioned, zero `uncovered` | Attained (`frost-wou.6`) |
+| Public API obligations | Unmeasured | `137` total across `13` packages (`130` `covered`, `6` `partial`, `0` `uncovered`, `0` `waived`, `1` `not-applicable` on `frost-test-support`; `131` across the `12` public-library packages) | 100% dispositioned, zero `uncovered` | Attained (`frost-wou.6`) |
 | Mutation survivors | Unmeasured; `cargo-mutants` not installed on the host | Five-shard harness and `frost-mutation-triage/v2` implemented (`scripts/mutation-baseline.sh`); CI dispatch pending | Every survivor triaged; tier scores in the [mutation policy](verification/mutation/README.md) | Harness ready (`frost-wou.8`) |
 
 Wave W1 (`frost-wou.9`) raised all three matched-scope metrics on
@@ -429,8 +430,8 @@ and live mutation baseline measurements remain pending CI workflow dispatch.
     `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`
     (which adds `fuzz` and `frost-test-support` beyond the
     historical `6ab0918` baseline regex above). Wave W1 (`frost-wou.9`)
-    re-recorded the workspace baseline on `aarch64-apple-darwin` at `a228a200`
-    (`97.659%` lines, `97.368%` regions, `98.333%` functions), superseding the
+    re-recorded the workspace baseline on `aarch64-apple-darwin` at `98f50c19`
+    (`97.669%` lines, `97.370%` regions, `98.333%` functions), superseding the
     Stage E6-INT-3b baseline (`278c8413`: `87.408%` lines, `88.041%` regions,
     `82.445%` functions). Then the gate also fails if any of the three
     percentages falls below the baseline JSON, and the mode is

@@ -1,11 +1,15 @@
 {
   "schema": "frost-coverage-observation/v1",
-  "observed_at": "2026-12-10T00:59:49Z",
-  "source_revision": "a228a20049db5f23f8f1f4ca496f150804a10db3",
-  "source_state": "Clean Wave W1 workspace (12 library crates + frost-test-support) after Sub-Wave W1-A and W1-B merges (P0 parameterized contract conformance harness and per-crate suites, 100% curated catalog with 0 scaffolds, 13-package API obligation inventories); zero production source edits during this baseline run.",
+  "observed_at": "2026-12-10T05:54:36Z",
+  "source_revision": "98f50c19f8437b49f0cf99c85bf179b953a0509b",
+  "source_state": "Clean Wave W1 workspace (12 library crates + frost-test-support) after contract conformance suites and verification gate hardening; zero production library crates/*/src edits relative to base.",
   "toolchain": "1.99.1",
+  "rustc_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
   "target": "aarch64-apple-darwin",
   "tool": "cargo-llvm-cov 0.9.3",
+  "llvm_pair_scope": "external_llvm_pair",
+  "llvm_cov_version": "Homebrew LLVM version 23.1.7",
+  "llvm_profdata_version": "Homebrew LLVM version 23.1.7",
   "command": "LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata make coverage-gate",
   "exit_code": 0,
   "instrumentation": "Default cfg(coverage); host all-feature workspace tests and example tests under Layout F1a (12 library crates). Instrumented library source only in report.",
@@ -20,9 +24,9 @@
     "Linux x86_64 CI baseline (separate ubuntu-24.04 workflow artifact)",
     "mutation score"
   ],
-  "interpretation": "Wave W1 exact-ratchet baseline on aarch64-apple-darwin achieving CRATES.md section 5 high coverage targets (lines >= 90%, regions >= 90%, functions >= 85% with > 7pp margin: 97.659% lines, 97.368% regions, 98.333% functions across 143 library files) under scoped_exact_ratchet_enforced (frost-wou.9).",
-  "raw_summary_sha256": "8d76c177a30311268abf4920d89942208d73d5e0675da603d4747c47d6d61c6a",
-  "raw_summary_location": "target/coverage/source-summary.json (local ignored artifact)",
+  "interpretation": "Wave W1 exact-ratchet baseline on aarch64-apple-darwin achieving CRATES.md section 5 high coverage targets (lines >= 90%, regions >= 90%, functions >= 85% with > 7pp margin: 97.669% lines, 97.370% regions, 98.333% functions across 143 library files) under scoped_exact_ratchet_enforced (frost-wou.9).",
+  "raw_summary_sha256": "55e0b4db34849a749451a30751a1472dcc981d9e4dfe150b3aa582c639ead9be",
+  "raw_summary_location": "verification/archive/coverage/source-summary-55e0b4db34849a749451a30751a1472dcc981d9e4dfe150b3aa582c639ead9be.json",
   "totals": {
     "branches": {
       "count": 0,
@@ -36,14 +40,14 @@
       "percent": 98.33269451897279
     },
     "instantiations": {
-      "count": 58639,
-      "covered": 43675,
-      "percent": 74.48114735926602
+      "count": 58641,
+      "covered": 43701,
+      "percent": 74.52294469739601
     },
     "lines": {
       "count": 28828,
-      "covered": 28153,
-      "percent": 97.65852643263494
+      "covered": 28156,
+      "percent": 97.66893298182323
     },
     "mcdc": {
       "count": 0,
@@ -53,9 +57,9 @@
     },
     "regions": {
       "count": 45397,
-      "covered": 44202,
-      "notcovered": 1195,
-      "percent": 97.36766746701323
+      "covered": 44203,
+      "notcovered": 1194,
+      "percent": 97.36987025574378
     }
   },
   "files": [
@@ -498,9 +502,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 783,
-          "covered": 702,
-          "percent": 89.65517241379311
+          "count": 784,
+          "covered": 703,
+          "percent": 89.66836734693877
         },
         "lines": {
           "count": 195,
@@ -1448,9 +1452,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 95,
+          "count": 96,
           "covered": 47,
-          "percent": 49.473684210526315
+          "percent": 48.95833333333333
         },
         "lines": {
           "count": 65,
@@ -2399,8 +2403,8 @@
         },
         "instantiations": {
           "count": 979,
-          "covered": 501,
-          "percent": 51.174668028600614
+          "covered": 505,
+          "percent": 51.5832482124617
         },
         "lines": {
           "count": 453,
@@ -2589,8 +2593,8 @@
         },
         "instantiations": {
           "count": 2789,
-          "covered": 1377,
-          "percent": 49.372534958766586
+          "covered": 1396,
+          "percent": 50.053782717820006
         },
         "lines": {
           "count": 1693,
@@ -2627,8 +2631,8 @@
         },
         "instantiations": {
           "count": 203,
-          "covered": 129,
-          "percent": 63.54679802955665
+          "covered": 131,
+          "percent": 64.5320197044335
         },
         "lines": {
           "count": 171,
@@ -2708,8 +2712,8 @@
         },
         "lines": {
           "count": 351,
-          "covered": 332,
-          "percent": 94.58689458689459
+          "covered": 333,
+          "percent": 94.87179487179486
         },
         "regions": {
           "count": 593,
@@ -3772,14 +3776,14 @@
         },
         "lines": {
           "count": 389,
-          "covered": 380,
-          "percent": 97.68637532133675
+          "covered": 382,
+          "percent": 98.20051413881748
         },
         "regions": {
           "count": 644,
-          "covered": 613,
-          "notcovered": 31,
-          "percent": 95.1863354037267
+          "covered": 616,
+          "notcovered": 28,
+          "percent": 95.65217391304348
         }
       }
     },
@@ -4298,9 +4302,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 736,
-          "covered": 598,
-          "percent": 81.25
+          "count": 738,
+          "covered": 600,
+          "percent": 81.30081300813008
         },
         "lines": {
           "count": 434,
@@ -4499,9 +4503,9 @@
         },
         "regions": {
           "count": 427,
-          "covered": 409,
-          "notcovered": 18,
-          "percent": 95.78454332552693
+          "covered": 407,
+          "notcovered": 20,
+          "percent": 95.31615925058547
         }
       }
     },
@@ -5248,9 +5252,9 @@
           "percent": 66.66666666666666
         },
         "instantiations": {
-          "count": 24,
-          "covered": 11,
-          "percent": 45.83333333333333
+          "count": 22,
+          "covered": 9,
+          "percent": 40.909090909090914
         },
         "lines": {
           "count": 16,
