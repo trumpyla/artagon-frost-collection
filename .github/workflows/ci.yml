@@ -64,7 +64,7 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/.local/frost-portability
-          key: frost-shell-portability-v2-${{ runner.os }}-${{ runner.arch }}-make4.4.1-make3.81-bash3.2.57
+          key: frost-shell-portability-v3-${{ runner.os }}-${{ runner.arch }}-make4.4.1-make3.81-bash3.2.57
       - name: Build pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57 when cache misses
         if: steps.portability-tools-cache.outputs.cache-hit != 'true'
         run: |
@@ -106,17 +106,23 @@ jobs:
             "f3e69023771e23908f5d5592954d8271d3d6af09693cecfd29cee6fde8550dc8" \
             "$work/make-3.81.tar.bz2"
           tar -xjf "$work/make-3.81.tar.bz2" -C "$work"
-          python3 -I - "$work/make-3.81/glob/glob.c" <<'PY'
+          python3 -I - "$work/make-3.81/glob/glob.c" "$work/make-3.81/job.c" <<'PY'
           import pathlib, sys
-          p = pathlib.Path(sys.argv[1])
-          src = p.read_text(encoding="latin1")
+          glob_p = pathlib.Path(sys.argv[1])
+          glob_src = glob_p.read_text(encoding="latin1")
           old_alloca = "#if !defined __alloca && !defined __GNU_LIBRARY__"
           old_stat = "#ifndef __GNU_LIBRARY__\n# define __stat stat"
-          assert old_alloca in src, "expected __alloca guard in make-3.81/glob/glob.c"
-          assert old_stat in src, "expected __stat guard in make-3.81/glob/glob.c"
-          src = src.replace(old_alloca, "#if !defined __alloca", 1)
-          src = src.replace(old_stat, "#if !defined _LIBC\n# define __stat stat", 1)
-          p.write_text(src, encoding="latin1")
+          assert old_alloca in glob_src, "expected __alloca guard in make-3.81/glob/glob.c"
+          assert old_stat in glob_src, "expected __stat guard in make-3.81/glob/glob.c"
+          glob_src = glob_src.replace(old_alloca, "#if !defined __alloca", 1)
+          glob_src = glob_src.replace(old_stat, "#if !defined _LIBC\n# define __stat stat", 1)
+          glob_p.write_text(glob_src, encoding="latin1")
+          job_p = pathlib.Path(sys.argv[2])
+          job_src = job_p.read_text(encoding="latin1")
+          old_strcpy = "      if (out != in)\n\tstrcpy (out, in);"
+          assert old_strcpy in job_src, "expected overlapping strcpy in make-3.81/job.c"
+          job_src = job_src.replace(old_strcpy, "      if (out != in)\n\tmemmove (out, in, strlen (in) + 1);", 1)
+          job_p.write_text(job_src, encoding="latin1")
           PY
           (
             cd "$work/make-3.81"
