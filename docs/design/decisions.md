@@ -430,3 +430,26 @@ five `CR-DEP-1` structural laws (`R1`–`R5`), core-only `crates/frost-core/src/
 additive exotic and external feature gating, and deterministic adaptive
 policy-based builders with zero-allocation `plan()`/`explain()` receipts and
 lossless `Rejected<I, E>` input recovery.
+
+## Ordered slice-narrowing skew threshold, 2026-12-10
+
+Decision date: 2026-12-10 (`frost-9fn.2`, `P1-05`). Inside
+`crates/frost-stored/src/family/ordered_search.rs`, pure-safe branchless
+slice-narrowing (`candidate_ref` and `candidate_ref_and_index`) uses exact
+halving (`len >> 1`) for `len <= 4,096` and multiply-free skewed splitting
+(`(len >> 1) - (len >> 7)`, ~49.2%) strictly above `SKEW_THRESHOLD = 4_096` to
+avoid power-of-two L1D cache-set-0 thrashing on large ordered tables without
+affecting `range_indices` comparison budgets or `N <= 4,096` exact comparison
+ceilings.
+
+- **Measured on `aarch64-apple-darwin` (`Apple M2 Pro`):** Paired frozen-binary
+  `BAAB` runs verified `2.19x`–`4.87x` gains on `N = 65,536` ordered lookups
+  alongside `1.04x`–`1.30x` gains across non-power-of-two sizes (`1,000`,
+  `4,095`, `4,097`, `10,000`, `50,000`) and `String` keys, with zero regressions
+  on `N <= 4,096`, `iter`, or `set_operations`.
+- **Follow-up (`x86_64` validation):** Because this tuning was verified on
+  Apple Silicon (`aarch64-apple-darwin`), paired `x86_64-unknown-linux-gnu`
+  confirmation of `SKEW_THRESHOLD = 4_096` remains tracked as a cross-host
+  follow-up; if an `x86_64` host shows `> 3%` regression on skewed splits,
+  `SKEW_THRESHOLD` may be gate-adjusted per target without any public API or
+  semantic change.

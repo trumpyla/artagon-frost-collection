@@ -1605,9 +1605,12 @@ def main(argv: list[str]) -> int:
     profile_dir = Path(args.profile_dir) if args.profile_dir else None
     profile_links = discover_profile_summaries(profile_dir, html_dir)
 
+    display_rows = dict(baseline_rows)
+    display_rows.update(candidate_rows)
+
     svgs = {
-        "scaling-curves.svg": render_scaling_curves_svg(baseline_rows),
-        "speedup-ratios.svg": render_speedup_ratios_svg(baseline_rows, results_rows),
+        "scaling-curves.svg": render_scaling_curves_svg(display_rows),
+        "speedup-ratios.svg": render_speedup_ratios_svg(display_rows, results_rows),
         "alloc-scaling.svg": render_alloc_scaling_svg(alloc_rows),
         "opt-deltas.svg": render_opt_deltas_svg(baseline_rows, candidate_rows, results_rows),
     }
