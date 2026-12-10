@@ -264,6 +264,10 @@ case ${STUB_MODE:-corrupt} in
     printf '{"threads":[{"name":"main","samples":{"length":5,"time":[1,2,3,4,5]}}]}\n' | gzip -c >"$4"
     printf '%s\n%s\n%s\n' "$hdr" "$row1" "$row2"
     ;;
+  redacted_only)
+    printf '{"threads":[{"name":"main","stringArray":["/Users/alice/private/path.rs","unknown"],"funcTable":{"name":[0,1]},"frameTable":{"func":[0,1]},"stackTable":{"frame":[0,1]},"samples":{"length":5,"stack":[0,0,0,1,1],"time":[1,2,3,4,5]}}]}\n' | gzip -c >"$4"
+    printf '%s\n%s\n%s\n' "$hdr" "$row1" "$row2"
+    ;;
   bad_symtab_schema)
     printf '{"threads":[{"name":"main","stringArray":42,"samples":{"length":5,"time":[1,2,3,4,5]}}]}\n' | gzip -c >"$4"
     printf '%s\n%s\n%s\n' "$hdr" "$row1" "$row2"
@@ -347,6 +351,37 @@ STUB
   [ "$status" -eq 0 ]
   obs=(target/bench-profiles/sets.*/observation.json)
   jq -e '.status == "unsymbolicated" and .reason == "no_resolved_symbols" and .sample_total == 5' "${obs[0]}"
+
+  # Archive containing ONLY redacted and unresolved leaves MUST report unsymbolicated (not measured) while keeping buckets.
+  rm -rf target/bench-profiles
+  STUB_MODE=redacted_only FROST_BENCH_LOCK_PATH="$lock_path" BENCH=sets SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -eq 0 ]
+  obs=(target/bench-profiles/sets.*/observation.json)
+  jq -e '
+    .status == "unsymbolicated" and
+    .reason == "no_resolved_symbols" and
+    any(.top_symbols[]; .symbol == "<redacted>" and .samples == 3) and
+    any(.top_symbols[]; .symbol == "<unresolved>" and .samples == 2)
+  ' "${obs[0]}"
+
+  # Whitespace-padded FROST_BENCH_LLC_BYTES="  65536  " is accepted cleanly (matching Rust trim() grammar).
+  cp "$fixture/crates/frost-stored/verification/metadata/bench-tags.json" "$fixture/bench-tags.orig.json"
+  cat >"$fixture/crates/frost-stored/verification/metadata/bench-tags.json" <<'JSON'
+{"schema":"frost-bench-tags/1","package":"frost-stored","targets":{"benches/sets.rs":[
+  {"name":"ordered.balanced_65536.frost_count","family":"ordered","crate":"frost-stored","op":"count","size":65536,"role":"frost","hit_rate":null,"tier":"default","tags":["default","frost","ordered"]},
+  {"name":"ordered.balanced_65536.std_count","family":"ordered","crate":"frost-stored","op":"count","size":65536,"role":"control","hit_rate":null,"tier":"default","tags":["control","default","ordered"]},
+  {"name":"ordered.balanced_65536.cold_get","family":"ordered","crate":"frost-stored","op":"get","size":65536,"role":"frost","hit_rate":null,"tier":"cold","tags":["cold","frost","ordered"]}
+]}}
+JSON
+  rm -rf target/bench-profiles
+  STUB_MODE=unsymbolicated FROST_BENCH_LLC_BYTES="  65536  " FROST_BENCH_LOCK_PATH="$lock_path" \
+    BENCH=sets BENCH_TAGS="tier=cold" SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  # Cold case was admitted by preflight (so it reached samply/CSV verification rather than failing zero-match exit 2).
+  [ "$status" -eq 1 ]
+  [[ "$output" == *'unexpected_bench_csv_case'* || "$output" == *'missing_expected_bench_csv_case'* ]]
+  mv "$fixture/bench-tags.orig.json" "$fixture/crates/frost-stored/verification/metadata/bench-tags.json"
 
   # Unsupported symbol table layout propagates jq extractor failure instead of emitting measured [].
   rm -rf target/bench-profiles
@@ -653,6 +688,13 @@ STUB
 
   cat >"$work/before_multi" <<'STUB'
 #!/usr/bin/env bash
+if [[ ${FROST_BENCH_LIST:-0} == 1 ]]; then
+  printf 'case\tnormal.ordered_map.n4096.frost.lookup.hit_50\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.std.lookup.hit_50\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.iter\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.build\tdestructive-with-setup\n'
+  exit 0
+fi
 printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
 printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
 printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.0,99.0,101.0,99,99.5,100,100,100.5,100.8,101\n'
@@ -739,6 +781,13 @@ STUB
   # Flat timing binary for allocation-only KEEP testing.
   cat >"$work/after_flat_timing" <<'STUB'
 #!/usr/bin/env bash
+if [[ ${FROST_BENCH_LIST:-0} == 1 ]]; then
+  printf 'case\tnormal.ordered_map.n4096.frost.lookup.hit_50\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.std.lookup.hit_50\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.iter\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.build\tdestructive-with-setup\n'
+  exit 0
+fi
 printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
 printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
 printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.0,99.0,101.0,99,99.5,100,100,100.5,100.8,101\n'
@@ -780,7 +829,13 @@ JSON
     .worst_guardrail.delta_pct == 1.0 and
     .worst_guardrail.pair_deltas_pct == [1, 1] and
     .control_stability.ok == true and
-    (.control_stability.pair_drifts | length == 2)
+    (.control_stability.pair_drifts | length == 2) and
+    (.primary_pairs | length == 2) and
+    (.before_bin_sha256 | length == 64) and
+    (.after_bin_sha256 | length == 64) and
+    .aa_band_derivation.declared_aa_noise_pct == 2.0 and
+    .base_revision == "1111111111111111111111111111111111111111" and
+    .candidate_revision == "2222222222222222222222222222222222222222"
   ' "$work/out-ok/baab-summary.json"
   grep -Fq 'normal.ordered_map.n4096.frost.iter:+1%' "$work/multi.tsv"
   grep -Fq 'guardrail_pairs=p1:+1%,p2:+1%' "$work/multi.tsv"
@@ -823,6 +878,28 @@ JSON
   [ "$status" -eq 4 ]
   jq -e '.decision == "BLOCKED" and .control_stability.ok == false and .control_stability.limit_pct == 1 and .guardrail_limit_pct == 3' \
     "$work/out-ctrl-floor/baab-summary.json"
+
+  # Dropped guardrail in BOTH before and after arms against a frozen pre-timing roster MUST return BLOCKED (exit 4).
+  cat >"$work/frozen-roster.txt" <<'ROSTER'
+normal.ordered_map.n4096.frost.lookup.hit_50
+normal.ordered_map.n4096.std.lookup.hit_50
+normal.ordered_map.n4096.frost.iter
+normal.ordered_map.n4096.frost.build
+ROSTER
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/after_dropped_guardrail" --after-bin "$work/after_dropped_guardrail" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --roster-file "$work/frozen-roster.txt" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-both-dropped"
+  [ "$status" -eq 4 ]
+  jq -e '
+    .decision == "BLOCKED" and
+    .roster_source == "roster_file" and
+    .roster_complete == false and
+    any(.roster_issues[]; .case_name == "normal.ordered_map.n4096.frost.iter" and .arm == "before") and
+    any(.roster_issues[]; .case_name == "normal.ordered_map.n4096.frost.iter" and .arm == "after")
+  ' "$work/out-both-dropped/baab-summary.json"
 
   # Dropped guardrail in candidate arm fails closed (BLOCKED, exit 4), even with large alloc drop.
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \

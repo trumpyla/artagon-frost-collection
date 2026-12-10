@@ -1139,7 +1139,8 @@ fn main() {
         .iter()
         .filter(|spec| case_selected(spec.name, &opts))
         .collect();
-    let has_filter = !opts.explicit_cases.is_empty() || !opts.filters.is_empty();
+    let has_filter =
+        !opts.explicit_cases.is_empty() || !opts.filters.is_empty() || !opts.skips.is_empty();
 
     if opts.list {
         if opts.ignored {

@@ -317,6 +317,12 @@
         "max_bytes": 240000
       },
       {
+        "case": "exotic.build.xor8_retry_reuse",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 6656
+      },
+      {
         "case": "exotic.build.xor16",
         "max_allocs": 5,
         "max_reallocs": 0,

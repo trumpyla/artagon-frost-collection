@@ -469,6 +469,7 @@ fn e5_elias_fano_calibrated_footprint_bounds() {
         }
     }
     let clustered = FrozenEliasFanoSet::try_from_sorted_unique(clustered_keys).unwrap();
+    assert_eq!(clustered.low_bits(), 25, "clustered");
     let clustered_hundredths = 385 + (clustered.low_bits() as usize) * 100;
     let clustered_retained = size_of_val(&clustered) + clustered.heap_bytes();
     check_retained(

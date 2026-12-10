@@ -185,6 +185,16 @@
         "BatchValueRef",
         "BatchMultimapSliceRef"
       ]
+    },
+    {
+      "id": "C-ORDERED-SEARCH-PARITY",
+      "title": "Ordered rank and insertion-position search matches slice::binary_search across empty, singleton, sampled sizes, skew transitions, and ZST elements",
+      "source": "docs/maintainers/implementation-contracts.md 'Contracts that must survive optimization'; src/family/ordered_search.rs",
+      "obligations": [
+        "ordered_search::candidate_ref",
+        "ordered_search::candidate_ref_and_index",
+        "ordered_search::binary_search_by"
+      ]
     }
   ],
   "targets": [
@@ -7806,17 +7816,17 @@
       "status": "curated",
       "tags": [
         "ordered",
-        "set-algebra"
+        "iterator"
       ],
       "features": "inherit",
       "area": "family",
       "provenance": "crates/frost-stored/src/family/ordered_search.rs",
-      "kind": "exhaustive",
+      "kind": "regression",
       "contracts": [
-        "C-ORDERED-SET-ALGEBRA"
+        "C-ORDERED-SEARCH-PARITY"
       ],
-      "oracle": "Exact parity with slice::binary_search across sizes 0..=5000, skew threshold transitions, and zero-sized-type rank computation",
-      "scenario": "Verify private ordered_search branchless/standard rank seams and ZST index fallback without exposing release test drivers",
+      "oracle": "Exact parity with slice::binary_search across sampled sizes [0, 1, 2, 3, 7, 16, 127, 128, 129, 255, 256, 4096, 5000], skew-threshold transitions, and zero-sized-type rank computation",
+      "scenario": "Verify private ordered_search branchless/standard rank and insertion-position seams and ZST index fallback across sampled table sizes and boundary probes without exposing release test drivers",
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",

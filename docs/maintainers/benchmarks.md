@@ -118,24 +118,28 @@ selector and scaling tier rules as timed `make bench` while unfiltered
 `make bench-list` preserves full inventory listing.
 
 For quiet-host serialization across competing benchmark and profiling entry
-points, `make bench`, `make bench-quick`, `make bench-profile`, and
-`scripts/bench-baab.sh` participate in the shared host lock via
-`scripts/bench-lock.sh` (atomic `mkdir` with serialized compare-and-reclaim and
-owner-verified cleanup; stable user-scoped default
-`/tmp/frost-bench-host-$(id -u).lock.d`, overridable via
+points, `make bench`, `make bench-list`, `make bench-quick`, `make bench-profile`,
+and `scripts/bench-baab.sh` participate in the shared host lock via
+`scripts/bench-lock.sh` (kernel `fcntl.flock` via `python3 -I` with zero
+stale-lock races, verified canonical-path + live-token + live-flock reentrancy,
+and prompt `INT`/`TERM`/`HUP` child reaping before lock release; stable
+user-scoped default `/tmp/frost-bench-host-$(id -u).lock.d`, overridable via
 `FROST_BENCH_LOCK_DIR` / `FROST_BENCH_LOCK_PATH` or explicitly bypassed with
 `FROST_BENCH_LOCK_BYPASS=1` only when desired). Paired revision-to-revision
 timing interleaves pinned native executables in `before -> after -> after -> before`
 (`BAAB`) order via `scripts/bench-baab.sh`, requiring an explicit paired
-`--control-case`, enforcing per-pair control drift against the measured A/A
-noise band, rejecting missing/duplicate guardrail rows (`BLOCKED`), and
+`--control-case`, freezing the expected guardrail roster before timing
+(`--roster-file`, `--inventory-sidecar`, `--guardrail`, `--no-guardrails`, or
+`FROST_BENCH_LIST=1` preflight), enforcing per-pair control drift against the
+measured A/A noise band, rejecting missing/duplicate guardrail rows (`BLOCKED`),
+recording per-pair primary medians and executable SHA-256 digests, and
 supporting verified allocation-JSON diffs (`--alloc-json-before` /
 `--alloc-json-after`). Allocation accounting harnesses (`allocation_accounting`
 and `exotic_alloc_accounting`) are verified in `make zero-alloc` via
 `scripts/check-alloc-roster.sh` against
 [`allocation-rosters.json`](../../crates/frost-collections/verification/metadata/allocation-rosters.json)
-(full `--list`/`--json` case-set completeness, configured ceilings, and exit-2
-malformed-selector checks).
+(full `--list`/`--json` case-set completeness, configured ceilings, inline
+deletion negative control, and exit-2 malformed-selector/skip-only checks).
 
 Raw `host.json` receipts emitted under `target/bench-runs/` stay off-Git;
 committed benchmark archives under `verification/benchmarks/` store only
@@ -144,9 +148,9 @@ timestamps and raw `RUSTFLAGS`). Generate deterministic offline SVGs under
 `docs/benchmark-assets/` (with byte-stable provenance footers) and an
 interactive offline HTML explorer (over the union of baseline and candidate
 cases, with control-shift flagging) under `target/bench-viz/index.html` with
-`make bench-viz`. Verify shell portability locally across all four Make/Bash
-combinations (`gmake` 4.4.1 and `/usr/bin/make` 3.81 × Bash 5.x and `/bin/bash`
-3.2) via `make SHELL=... SHELL_TEST_BASH=... shell-check`.
+`make bench-viz`. Verify shell portability across all four Make/Bash
+combinations (GNU Make `4.x` and `3.81` × GNU Bash `5.x` and `3.2`) locally and
+in CI (`shell-tooling`) via `make shell-portability`.
 
 Run `make bench-sota` for standard-library comparisons and `make perf-ab`
 for paired same-executable calibration. Supply at least three `AB_ROUNDS`.

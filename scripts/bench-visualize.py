@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import math
@@ -145,10 +146,12 @@ def _redact_env_segments(text: str) -> str:
         if not user_val or len(user_val) < 2:
             continue
         esc_u = re.escape(user_val)
-        # Only redact when appearing as a path segment (/user/, \user\, ~user/) so usernames
-        # like "frost" or "std" never corrupt benchmark identifiers across hosts.
-        seg_re = re.compile(r"([/\\~])" + esc_u + r"(?=[/\\]|$|[\s\"'<>|,;()])")
-        text = seg_re.sub(r"\1[redacted-user]", text)
+        # Restrict USER redaction strictly to home-root prefixes (/Users/<u >, /home/<u>,
+        # C:\Users\<u>, ~<u>) so slash-delimited tokens like "bag/map" are never altered.
+        home_user_re = re.compile(
+            r"(/Users/|/home/|[A-Za-z]:\\Users\\|~)" + esc_u + r"(?=[/\\]|$|[\s\"'<>|,;()])"
+        )
+        text = home_user_re.sub(r"\1[redacted-user]", text)
     return text
 
 
@@ -372,15 +375,18 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
     }
 
 
-def load_bench_tags(tags_root: Path | None) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+def load_bench_tags(
+    tags_root: Path | None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, str], dict[tuple[str, str, str], str]]:
     """Load bench-tags.json and bench-inventory.json control links via strict allowlist."""
     meta_by_case: dict[str, dict[str, Any]] = {}
     controls_by_case: dict[str, str] = {}
+    controls_by_key: dict[tuple[str, str, str], str] = {}
     if tags_root is None or not tags_root.is_dir():
-        return meta_by_case, controls_by_case
+        return meta_by_case, controls_by_case, controls_by_key
     crates_dir = tags_root / "crates"
     if not crates_dir.is_dir():
-        return meta_by_case, controls_by_case
+        return meta_by_case, controls_by_case, controls_by_key
 
     for tag_file in sorted(crates_dir.glob("*/verification/metadata/bench-tags.json")):
         try:
@@ -441,6 +447,8 @@ def load_bench_tags(tags_root: Path | None) -> tuple[dict[str, dict[str, Any]], 
             continue
         if not isinstance(payload, dict) or payload.get("schema") != "frost-bench-inventory/1":
             continue
+        pkg_dir_name = inv_file.parent.parent.parent.name
+        pkg_clean = sanitize_ident(pkg_dir_name, _RE_IDENT, "unknown")
         targets = payload.get("targets")
         if not isinstance(targets, dict):
             continue
@@ -448,6 +456,7 @@ def load_bench_tags(tags_root: Path | None) -> tuple[dict[str, dict[str, Any]], 
             entries = targets[target_name]
             if not isinstance(entries, list):
                 continue
+            target_clean = sanitize_ident(Path(target_name).stem, _RE_IDENT, "default")
             for entry in entries:
                 if not isinstance(entry, dict):
                     continue
@@ -458,8 +467,9 @@ def load_bench_tags(tags_root: Path | None) -> tuple[dict[str, dict[str, Any]], 
                 ctrl_clean = sanitize_ident(ctrl, _RE_CASE_ID, "", max_len=256)
                 if ctrl_clean:
                     controls_by_case[name] = ctrl_clean
+                    controls_by_key[(pkg_clean, target_clean, name)] = ctrl_clean
 
-    return meta_by_case, controls_by_case
+    return meta_by_case, controls_by_case, controls_by_key
 
 
 def load_provenance(source_path: Path) -> dict[str, str]:
@@ -566,14 +576,40 @@ def _pkg_and_target_from_filename(path: Path) -> tuple[str, str]:
     return "", ""
 
 
+def _csv_source_revision(csv_path: Path) -> str:
+    """Read allowlisted source_revision from the CSV's sibling provenance/host sidecar."""
+    sidecar_candidates = [
+        csv_path.with_suffix(".provenance.json"),
+        csv_path.with_suffix(".host.json"),
+        csv_path.parent / "provenance.json",
+        csv_path.parent / "host.json",
+    ]
+    for fp in sidecar_candidates:
+        if not fp.is_file():
+            continue
+        try:
+            doc = json.loads(fp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(doc, dict) and isinstance(doc.get("source_revision"), str):
+            rev_s = doc["source_revision"].strip().lower()
+            if _RE_REV_HEX.match(rev_s):
+                return rev_s[:8]
+    return ""
+
+
 def load_native_csv_dir(
-    root: Path, tags_index: dict[str, dict[str, Any]]
+    root: Path,
+    tags_index: dict[str, dict[str, Any]],
+    *,
+    require_single_revision: bool = True,
 ) -> tuple[dict[tuple[str, str, str], dict[str, Any]], dict[str, dict[str, Any]]]:
     """Strictly load all 12-column publishable native benchmark CSVs under root.
 
     Rejects quick-mode / commented CSVs, malformed headers, wrong column counts,
-    invalid case identifiers, non-positive timings, and duplicate rows before
-    any output is written.
+    invalid case identifiers, non-positive timings, duplicate rows, and (when
+    require_single_revision is True) conflicting per-file source revisions inside
+    one dataset before any output is written.
     """
     csv_files: list[Path] = []
     if root.is_file():
@@ -594,8 +630,16 @@ def load_native_csv_dir(
 
     keyed_rows: dict[tuple[str, str, str], dict[str, Any]] = {}
     by_case: dict[str, dict[str, Any]] = {}
+    dataset_revs: set[str] = set()
 
     for csv_path in csv_files:
+        csv_rev = _csv_source_revision(csv_path)
+        if csv_rev:
+            dataset_revs.add(csv_rev)
+            if require_single_revision and len(dataset_revs) > 1:
+                raise InputValidationError(
+                    f"conflicting source_revision values in dataset {root}: {sorted(dataset_revs)}"
+                )
         try:
             raw_text = csv_path.read_text(encoding="utf-8")
         except OSError as exc:
@@ -682,6 +726,7 @@ def load_native_csv_dir(
                 "case": case_name,
                 "package": pkg,
                 "target": target,
+                "source_revision": csv_rev,
                 "iterations": iterations,
                 "median_ns": median_ns,
                 "min_ns": min_ns,
@@ -811,8 +856,44 @@ def _parse_opt_positive_float(raw: str | None) -> float | None:
     return val
 
 
-def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
+_RE_GUARDRAIL_PCT = re.compile(r"^([+-]?[0-9]+(?:\.[0-9]+)?)%$")
+_RE_GUARDRAIL_BPK = re.compile(r"^(bpk_[A-Za-z0-9_.]+):([0-9]+(?:\.[0-9]+)?[<>]=?[0-9]+(?:\.[0-9]+)?)$")
+
+
+def parse_guardrail_field(
+    raw: str | None, registered_cases: set[str]
+) -> tuple[str | None, float | None, str]:
+    """Parse worst_guardrail_and_delta strictly into (case_id, delta_pct, display).
+
+    Accepts only 'none', '<registered_case_id>:<signed_pct>%', or structured
+    footprint bounds ('bpk_...:<num>><num>'). Any unregistered token, bare
+    hostname, or free-text suffix is omitted so raw input never reaches the HTML.
+    """
+    text = (raw or "").strip()
+    if not text or re.match(r"^none(?::0(?:\.0+)?%)?$", text, flags=re.IGNORECASE):
+        return None, None, "none:0.0%"
+    m_bpk = _RE_GUARDRAIL_BPK.match(text)
+    if m_bpk:
+        return None, None, f"{m_bpk.group(1)}:{m_bpk.group(2)}"
+    if ":" in text:
+        cand_case, cand_delta = text.rsplit(":", 1)
+        m_pct = _RE_GUARDRAIL_PCT.match(cand_delta.strip())
+        if m_pct and _RE_CASE_ID.match(cand_case):
+            delta_val = float(m_pct.group(1))
+            if math.isfinite(delta_val):
+                if registered_cases:
+                    if cand_case in registered_cases:
+                        return cand_case, delta_val, f"{cand_case}:{m_pct.group(1)}%"
+                elif "." in cand_case:
+                    return cand_case, delta_val, f"{cand_case}:{m_pct.group(1)}%"
+    return None, None, "none"
+
+
+def load_results_tsvs(
+    paths: list[str], registered_cases: set[str] | None = None
+) -> list[dict[str, Any]]:
     """Load unified optimization TSV ledger rows (preserving KEEP, REVERT, BLOCKED, untimed)."""
+    known_cases = registered_cases or set()
     files: list[Path] = []
     for raw in paths:
         for part in raw.split(","):
@@ -873,8 +954,9 @@ def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
                 if re.match(r"^(?:[0-9]+(?:/|->)[0-9]+|NA|n/a)$", bytes_raw)
                 else "NA"
             )
-            guard_clean = sanitize_text(rec.get("worst_guardrail_and_delta") or "none", max_len=96)
-            notes_clean = sanitize_text(rec.get("notes") or "", max_len=140)
+            guard_case, guard_delta, guard_clean = parse_guardrail_field(
+                rec.get("worst_guardrail_and_delta"), known_cases
+            )
 
             rows.append(
                 {
@@ -891,8 +973,9 @@ def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
                     "untimed": untimed,
                     "allocs_before_after": allocs_ba,
                     "bytes_before_after": bytes_ba,
+                    "guardrail_case": guard_case,
+                    "guardrail_delta_pct": guard_delta,
                     "worst_guardrail_and_delta": guard_clean,
-                    "notes": notes_clean,
                 }
             )
     rows.sort(
@@ -907,13 +990,39 @@ def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
     return rows
 
 
+def _validated_profile_label_from_observation(obs_path: Path, root_resolved: Path) -> str | None:
+    """Derive a deterministic label solely from validated target IDs inside observation.json."""
+    if not obs_path.is_file():
+        return None
+    try:
+        resolved_obs = obs_path.resolve()
+        if not resolved_obs.is_relative_to(root_resolved):
+            return None
+        doc = json.loads(resolved_obs.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(doc, dict) or doc.get("schema") != "frost-bench-profile-observation/v1":
+        return None
+    target = doc.get("target")
+    if not isinstance(target, dict):
+        return None
+    pkg = sanitize_ident(target.get("package"), _RE_IDENT, "")
+    bench = sanitize_ident(target.get("bench"), _RE_IDENT, "")
+    if pkg and bench:
+        return f"{pkg}/{bench}"
+    if bench:
+        return bench
+    return None
+
+
 def discover_and_stage_profile_summaries(
     profile_dir: Path | None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Discover top-symbols.tsv strictly inside profile_dir and build safe local copies.
 
     Returns (profile_entries, staged_local_files_rel_to_html_dir).
-    Never emits external relative paths or raw unsanitized symbols.
+    Never emits external relative paths, directory basenames, mktemp suffixes,
+    or raw unsanitized symbols.
     """
     entries: list[dict[str, Any]] = []
     staged_files: dict[str, str] = {}
@@ -923,7 +1032,7 @@ def discover_and_stage_profile_summaries(
         raise InputValidationError(f"profile directory not found: {profile_dir}")
 
     root_resolved = profile_dir.resolve()
-    idx = 0
+    discovered: list[tuple[str, str, str, list[str]]] = []
     for tsv in sorted(root_resolved.rglob("top-symbols.tsv")):
         resolved_tsv = tsv.resolve()
         # Strict parent-directory containment check (blocks symlinks escaping profile_dir).
@@ -948,14 +1057,35 @@ def discover_and_stage_profile_summaries(
             sym = sanitize_symbol(cols[2])
             sanitized_rows.append((samples_s, pct_s, sym))
 
-        idx += 1
-        local_rel = validate_safe_local_href(f"profiles/profile-{idx:02d}-top-symbols.tsv")
         out_lines = ["samples\tpct\tsymbol"] + [f"{s}\t{p}\t{sym}" for s, p, sym in sanitized_rows]
-        staged_files[local_rel] = "\n".join(out_lines) + "\n"
-
-        raw_label = sanitize_text(tsv.parent.name, max_len=48)
-        label = sanitize_ident(raw_label, _RE_IDENT, f"profile-{idx:02d}", max_len=48)
+        content = "\n".join(out_lines) + "\n"
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        obs_label = _validated_profile_label_from_observation(
+            resolved_tsv.parent / "observation.json", root_resolved
+        )
         top_syms = [f"{sym} ({pct})" for _, pct, sym in sanitized_rows[:5]]
+        # Sort by validated benchmark ID (or "" for fallback) + content hash so
+        # renaming capture directories yields byte-identical output.
+        discovered.append((obs_label or "", content_hash, content, top_syms))
+
+    discovered.sort(key=lambda item: (item[0] == "", item[0], item[1]))
+    label_counts: dict[str, int] = {}
+    for base_label, _, _, _ in discovered:
+        if base_label:
+            label_counts[base_label] = label_counts.get(base_label, 0) + 1
+    seen_labels: dict[str, int] = {}
+
+    for idx, (base_label, _, content, top_syms) in enumerate(discovered, start=1):
+        local_rel = validate_safe_local_href(f"profiles/profile-{idx:02d}-top-symbols.tsv")
+        staged_files[local_rel] = content
+        if base_label:
+            if label_counts[base_label] > 1:
+                seen_labels[base_label] = seen_labels.get(base_label, 0) + 1
+                label = f"{base_label} #{seen_labels[base_label]}"
+            else:
+                label = base_label
+        else:
+            label = f"profile-{idx:02d}"
         entries.append({"label": label, "local_href": local_rel, "top_symbols": top_syms})
 
     return entries, staged_files
@@ -1105,29 +1235,42 @@ def _short_case_label(case_name: str, family: str) -> str:
 
 
 def pair_speedup_cases(
-    rows: dict[str, dict[str, Any]],
-    inventory_controls: dict[str, str],
+    keyed_rows: dict[tuple[str, str, str], dict[str, Any]],
+    inventory_controls_by_key: dict[tuple[str, str, str], str],
+    inventory_controls_by_case: dict[str, str],
 ) -> tuple[list[dict[str, Any]], int]:
-    """Pair same-revision Frost vs Control cases by a deterministic per-family rule.
+    """Pair same-revision, same-(package, target) Frost vs Control cases deterministically.
 
     Selects the largest win (highest Control/Frost ratio) and largest loss (lowest
     Control/Frost ratio) per family among non-empty (N > 0) cases in ONE dataset.
+    Never pairs across different targets or differing source revisions.
     Returns (selected_pairs, unmatched_frost_count).
     """
     all_pairs: list[dict[str, Any]] = []
     unmatched_frost = 0
 
-    for case_name in sorted(rows.keys()):
-        fr = rows[case_name]
+    rows_by_group: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    for (pkg, target, case_name), rec in keyed_rows.items():
+        rows_by_group.setdefault((pkg, target), {})[case_name] = rec
+
+    for key in sorted(keyed_rows.keys()):
+        pkg, target, case_name = key
+        fr = keyed_rows[key]
         if fr.get("role") == "control":
             continue
-        ctrl_key = inventory_controls.get(case_name)
-        if ctrl_key is None:
-            ctrl_key = _fallback_control_for_case(case_name, rows)
-        if not ctrl_key or ctrl_key not in rows:
+        group_rows = rows_by_group.get((pkg, target), {})
+        ctrl_case = inventory_controls_by_key.get(key)
+        if ctrl_case is None:
+            ctrl_case = inventory_controls_by_case.get(case_name)
+        if ctrl_case is None or ctrl_case not in group_rows:
+            ctrl_case = _fallback_control_for_case(case_name, group_rows)
+        if not ctrl_case or ctrl_case not in group_rows:
             unmatched_frost += 1
             continue
-        ct = rows[ctrl_key]
+        ct = group_rows[ctrl_case]
+        if fr.get("source_revision", "") != ct.get("source_revision", ""):
+            unmatched_frost += 1
+            continue
         if fr["median_ns"] <= 0.0 or ct["median_ns"] <= 0.0:
             unmatched_frost += 1
             continue
@@ -1136,8 +1279,10 @@ def pair_speedup_cases(
                 "label": _short_case_label(case_name, fr["family"]),
                 "family": fr["family"],
                 "size": fr.get("size"),
+                "package": pkg,
+                "target": target,
                 "frost_case": case_name,
-                "control_case": ctrl_key,
+                "control_case": ctrl_case,
                 "frost_ns": fr["median_ns"],
                 "control_ns": ct["median_ns"],
                 "ratio": ct["median_ns"] / fr["median_ns"],
@@ -1159,15 +1304,20 @@ def pair_speedup_cases(
     for p in pool:
         by_family.setdefault(p["family"], []).append(p)
 
-    selected_by_case: dict[str, dict[str, Any]] = {}
+    selected_by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
     for fam in sorted(by_family.keys()):
-        fam_items = sorted(by_family[fam], key=lambda x: (x["ratio"], x["frost_case"]))
+        fam_items = sorted(
+            by_family[fam], key=lambda x: (x["ratio"], x["package"], x["target"], x["frost_case"])
+        )
         worst = fam_items[0]
         best = fam_items[-1]
-        selected_by_case[best["frost_case"]] = best
-        selected_by_case[worst["frost_case"]] = worst
+        selected_by_key[(best["package"], best["target"], best["frost_case"])] = best
+        selected_by_key[(worst["package"], worst["target"], worst["frost_case"])] = worst
 
-    selected = sorted(selected_by_case.values(), key=lambda x: (-x["ratio"], x["frost_case"]))
+    selected = sorted(
+        selected_by_key.values(),
+        key=lambda x: (-x["ratio"], x["package"], x["target"], x["frost_case"]),
+    )
     return selected, unmatched_frost
 
 
@@ -1421,18 +1571,21 @@ def _draw_scaling_panel(
 
 
 def render_speedup_ratios_svg(
-    rows: dict[str, dict[str, Any]],
-    inventory_controls: dict[str, str],
+    keyed_rows: dict[tuple[str, str, str], dict[str, Any]],
+    inventory_controls_by_key: dict[tuple[str, str, str], str],
+    inventory_controls_by_case: dict[str, str],
     provenance: dict[str, str],
     dataset_label: str,
 ) -> str:
     """Render same-revision symmetric log-ratio speedup chart (Control / Frost).
 
     Selects the highest and lowest Control/Frost ratio per family (N > 0) strictly
-    within ONE dataset. Never mixes baseline and candidate rows; REVERT rows are
-    rendered exclusively in opt-deltas.svg.
+    within ONE dataset and matching (package, target, source_revision). Never mixes
+    baseline and candidate rows; REVERT rows are rendered exclusively in opt-deltas.svg.
     """
-    pairs, unmatched_count = pair_speedup_cases(rows, inventory_controls)
+    pairs, unmatched_count = pair_speedup_cases(
+        keyed_rows, inventory_controls_by_key, inventory_controls_by_case
+    )
 
     row_h = 24
     top_pad = 92
@@ -1629,9 +1782,11 @@ def render_alloc_scaling_svg(
 
 
 def render_opt_deltas_svg(
+    baseline_keyed: dict[tuple[str, str, str], dict[str, Any]],
     baseline_rows: dict[str, dict[str, Any]],
     candidate_rows: dict[str, dict[str, Any]],
     results_rows: list[dict[str, Any]],
+    inventory_controls_by_key: dict[tuple[str, str, str], str],
     inventory_controls: dict[str, str],
     provenance: dict[str, str],
 ) -> str:
@@ -1675,7 +1830,9 @@ def render_opt_deltas_svg(
         items = top_movers
     else:
         mode_subtitle = "Baseline-only mode: current Control/Frost < 1.0x optimization targets."
-        pairs, _ = pair_speedup_cases(baseline_rows, inventory_controls)
+        pairs, _ = pair_speedup_cases(
+            baseline_keyed, inventory_controls_by_key, inventory_controls
+        )
         losses = [p for p in pairs if p["ratio"] < 1.0]
         losses.sort(key=lambda p: (p["ratio"], p["label"]))
         for p in losses[:18]:
@@ -1861,6 +2018,8 @@ def render_html_dashboard(
                 "untimed": r["untimed"],
                 "allocs_before_after": r["allocs_before_after"],
                 "bytes_before_after": r["bytes_before_after"],
+                "guardrail_case": r.get("guardrail_case"),
+                "guardrail_delta_pct": r.get("guardrail_delta_pct"),
                 "worst_guardrail_and_delta": r["worst_guardrail_and_delta"],
             }
             for r in results_rows
@@ -2156,56 +2315,93 @@ def render_html_dashboard(
 """
 
 
-def publish_bundle_atomically(file_plan: list[tuple[Path, str]]) -> None:
-    """Stage every rendered artifact beside its destination and commit atomically with rollback."""
+def _default_write_temp_file(fd: int, content: str) -> None:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(content)
+        fh.flush()
+
+
+def publish_bundle_atomically(
+    file_plan: list[tuple[Path, str]],
+    *,
+    _write_fn: Any = None,
+    _replace_fn: Any = None,
+) -> None:
+    """Stage every rendered artifact beside its destination and commit atomically with rollback.
+
+    Registers every temp file immediately upon exclusive creation so mid-write
+    failures leave zero stray temp files, and preserves backup files whenever a
+    rollback rename fails while reporting their recovery path on stderr.
+    """
+    write_fn = _write_fn if _write_fn is not None else _default_write_temp_file
+    replace_fn = _replace_fn if _replace_fn is not None else os.replace
     pid = os.getpid()
+    created_temps: list[Path] = []
     staged: list[tuple[Path, Path]] = []
     backups: list[tuple[Path, Path | None]] = []
     committed: list[tuple[Path, Path | None]] = []
 
     try:
-        # Phase 1: create directories and stage all temp files before touching any final file.
-        for dest, content in file_plan:
+        # Phase 1: create directories and exclusively stage all temp files,
+        # registering each path immediately on creation before writing bytes.
+        for idx, (dest, content) in enumerate(file_plan):
             dest.parent.mkdir(parents=True, exist_ok=True)
-            tmp_path = dest.parent / f".{dest.name}.tmp.{pid}"
-            with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(content)
-                fh.flush()
+            tmp_path = dest.parent / f".{dest.name}.tmp.{pid}.{idx}"
+            fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+            created_temps.append(tmp_path)
+            try:
+                write_fn(fd, content)
+            except BaseException:
+                # Close fd if custom write_fn failed before taking ownership.
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                raise
             staged.append((tmp_path, dest))
 
         # Phase 2: snapshot existing destinations so a mid-commit error restores prior bytes.
-        for _, dest in staged:
+        for idx, (_, dest) in enumerate(staged):
             if dest.exists() and dest.is_file():
-                bak_path = dest.parent / f".{dest.name}.bak.{pid}"
-                bak_path.write_bytes(dest.read_bytes())
+                bak_path = dest.parent / f".{dest.name}.bak.{pid}.{idx}"
+                bak_fd = os.open(bak_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
                 backups.append((dest, bak_path))
+                with os.fdopen(bak_fd, "wb") as bfh:
+                    bfh.write(dest.read_bytes())
+                    bfh.flush()
             else:
                 backups.append((dest, None))
 
         # Phase 3: atomically replace every destination.
         for (tmp_path, dest), (_, bak_path) in zip(staged, backups):
-            os.replace(tmp_path, dest)
+            replace_fn(tmp_path, dest)
             committed.append((dest, bak_path))
 
     except BaseException:
+        preserved_backups: set[Path] = set()
         # Roll back every committed file to its exact prior bytes.
         for dest, bak_path in reversed(committed):
             try:
                 if bak_path is not None and bak_path.exists():
-                    os.replace(bak_path, dest)
+                    replace_fn(bak_path, dest)
                 elif dest.exists() and dest.is_file():
                     dest.unlink()
-            except OSError:
-                pass
-        # Clean up any leftover temp or backup files.
-        for tmp_path, _ in staged:
+            except OSError as restore_exc:
+                if bak_path is not None and bak_path.exists():
+                    preserved_backups.add(bak_path)
+                    sys.stderr.write(
+                        f"error: rollback restore failed for {dest}; recovery backup preserved at {bak_path}: {restore_exc}\n"
+                    )
+        # Clean up any leftover temp files (including partial mid-write temps).
+        for tmp_path in created_temps:
             try:
                 if tmp_path.exists():
                     tmp_path.unlink()
             except OSError:
                 pass
+        # Clean up unused backups ONLY when not preserved for failed-restore recovery.
         for _, bak_path in backups:
-            if bak_path is not None:
+            if bak_path is not None and bak_path not in preserved_backups:
                 try:
                     if bak_path.exists():
                         bak_path.unlink()
@@ -2296,20 +2492,28 @@ def main(argv: list[str]) -> int:
         tags_root = script_root if (script_root / "crates").is_dir() else None
 
     try:
-        tags_index, inventory_controls = load_bench_tags(tags_root)
-        baseline_keyed, baseline_rows = load_native_csv_dir(baseline_path, tags_index)
+        tags_index, inventory_controls, inventory_controls_by_key = load_bench_tags(tags_root)
+        has_candidate = bool(args.candidate)
+        baseline_keyed, baseline_rows = load_native_csv_dir(
+            baseline_path, tags_index, require_single_revision=not has_candidate
+        )
 
         candidate_keyed: dict[tuple[str, str, str], dict[str, Any]] = {}
         candidate_rows: dict[str, dict[str, Any]] = {}
-        if args.candidate:
+        if has_candidate:
             cand_path = Path(args.candidate)
             if not cand_path.exists():
                 sys.stderr.write(f"error: candidate path not found: {cand_path}\n")
                 return 2
-            candidate_keyed, candidate_rows = load_native_csv_dir(cand_path, tags_index)
+            candidate_keyed, candidate_rows = load_native_csv_dir(
+                cand_path, tags_index, require_single_revision=True
+            )
 
         alloc_rows = load_alloc_inputs(args.alloc_input)
-        results_rows = load_results_tsvs(args.results_tsv)
+        registered_cases = (
+            set(tags_index.keys()) | set(baseline_rows.keys()) | set(candidate_rows.keys())
+        )
+        results_rows = load_results_tsvs(args.results_tsv, registered_cases=registered_cases)
 
         profile_dir = Path(args.profile_dir) if args.profile_dir else None
         profile_entries, staged_profiles = discover_and_stage_profile_summaries(profile_dir)
@@ -2318,11 +2522,13 @@ def main(argv: list[str]) -> int:
         return 2
 
     # Same-revision charts strictly use ONE dataset (candidate if supplied, else baseline).
-    if candidate_rows:
+    if candidate_keyed:
+        active_keyed = candidate_keyed
         active_rows = candidate_rows
         active_label = "Candidate"
         provenance = load_provenance(Path(args.candidate))
     else:
+        active_keyed = baseline_keyed
         active_rows = baseline_rows
         active_label = "Baseline"
         provenance = load_provenance(baseline_path)
@@ -2333,11 +2539,17 @@ def main(argv: list[str]) -> int:
     svgs = {
         "scaling-curves.svg": render_scaling_curves_svg(active_rows, provenance),
         "speedup-ratios.svg": render_speedup_ratios_svg(
-            active_rows, inventory_controls, provenance, active_label
+            active_keyed, inventory_controls_by_key, inventory_controls, provenance, active_label
         ),
         "alloc-scaling.svg": render_alloc_scaling_svg(alloc_rows, provenance),
         "opt-deltas.svg": render_opt_deltas_svg(
-            baseline_rows, candidate_rows, results_rows, inventory_controls, provenance
+            baseline_keyed,
+            baseline_rows,
+            candidate_rows,
+            results_rows,
+            inventory_controls_by_key,
+            inventory_controls,
+            provenance,
         ),
     }
     for filename, svg_content in sorted(svgs.items()):

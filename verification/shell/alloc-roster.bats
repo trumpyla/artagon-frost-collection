@@ -32,12 +32,21 @@ ignored=0
 json=0
 exact_cases=()
 filters=()
+skips=()
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --list) list=1; shift ;;
     --ignored) ignored=1; shift ;;
     --json) json=1; shift ;;
+    --skip)
+      if [ "$#" -lt 2 ]; then
+        echo "error: --skip requires a value" >&2
+        exit 2
+      fi
+      skips+=("$2")
+      shift 2
+      ;;
     --case=*)
       val="${1#--case=}"
       if [ -z "$val" ]; then
@@ -82,7 +91,7 @@ if [ "$list" -eq 1 ]; then
   if [ "$ignored" -eq 1 ]; then
     exit 0
   fi
-  if [ "${#filters[@]}" -gt 0 ]; then
+  if [ "${#filters[@]}" -gt 0 ] || [ "${#skips[@]}" -gt 0 ]; then
     echo "error: no cases matched filter" >&2
     exit 2
   fi

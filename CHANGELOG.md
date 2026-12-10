@@ -38,10 +38,10 @@
     `H-N3b` ablation in
     [docs/design/decisions.md](docs/design/decisions.md#ordered-slice-narrowing-skew-threshold-2026-12-10)),
     improving `n = 65,536` `hit_50` lookup by paired `BAAB` `3.858x`
-    (`FrozenOrderedBag`, standalone skew ablation `4.573x`) and `2.191x`
-    (`FrozenOrderedMap`, standalone skew ablation `2.217x`), plus eager
+    (`FrozenOrderedBag`, standalone skew ablation `4.529x`) and `2.191x`
+    (`FrozenOrderedMap`, standalone skew ablation `2.251x`), plus eager
     streaming `Csr::into_fiber_iter()` thaw (`1.290x`, `-45.7%` allocs, `-22.4%`
-    bytes) and `1.313x` `ordered_multimap` `n = 4,096` lookup recovery.
+    bytes) and `1.309x` `ordered_multimap` `n = 4,096` lookup recovery.
   - `FrozenBimap` / `Mutable{Ordered,Hash}Bimap`: SoA mutable storage (`O(1)`
     zero-alloc `freeze`/`thaw`, paired `BAAB` `1,053x`/`1,185x`), compact `u32`
     `SortedIds`, and tie-breaker-free `plan()` (`1.287x` build, `1.254x` `n = 65,536`
@@ -67,12 +67,12 @@
     reusable `u32` `PeelScratch` (`1.520x` `fuse8` build, `7 -> 5` allocs).
   - `frost-integer`: single-`select0` bounded-scan `locate`, zero-search
     `next_geq`/`prev_leq`, private `Q=256` `EfHighBits` select index (compounded
-    paired `BAAB` `2.642x` `contains`, `2.050x` `select`, `3.290x` `next_geq`,
+    paired `BAAB` `2.642x` `contains`, `2.139x` `select`, `3.290x` `next_geq`,
     `3.973x` `prev_leq`, `-53.5%` build bytes), branchless `select_in_word` +
     zero-temp-alloc dense `select_directory`, and `Chunked`/`Dense` exact-capacity
     builders, heap `boxed_words` initialization, and single-pass
     `LowSink`/`ScratchOrBitmap` merges (`19.91x`/`44.62x` `u32.runs` intersect,
-    `1.971x` `u32.factory_chunks` recovery, `-93.0%` `chunked_from_dense` bytes,
+    `1.974x` `u32.factory_chunks` recovery, `-93.0%` `chunked_from_dense` bytes,
     `110 -> 0` reallocs).
   - `frost-adapters`: cross-crate `#[inline]` parity on `RoaringSetOps` and
     `FixedBitSetOps` (`roaring.frost_count` `1.0005x`, within `0.995x` native parity).

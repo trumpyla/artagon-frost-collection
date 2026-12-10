@@ -450,23 +450,27 @@ ceilings.
   `2.191x`), alongside `1.036x`–`1.300x` gains on non-power-of-two sizes
   (`1,000`, `4,097`, `10,000`, `50,000`) and `String` keys.
 - **Standalone `H-N3b` skew-threshold ablation (`SKEW_THRESHOLD = usize::MAX` vs `4_096`):**
-  Paired 3-round `BAAB` ablations at clean revision `fcf9e6e0` (archived under
+  Paired 3-round `BAAB` ablations comparing a locally patched base build
+  (`SKEW_THRESHOLD = usize::MAX` on top of `fcf9e6e0`) against the unpatched
+  clean `fcf9e6e0` candidate build (`SKEW_THRESHOLD = 4_096`, archived under
   [`baab-hn3b-ablation-bag.json`](../../verification/benchmarks/perf-wave/baab/baab-hn3b-ablation-bag.json)
   and
   [`baab-hn3b-ablation-map.json`](../../verification/benchmarks/perf-wave/baab/baab-hn3b-ablation-map.json))
   isolated the skew contribution alone:
-  - `FrozenOrderedBag` `n=65,536` `hit_50`: **`4.573x`** (`19,609 -> 4,288 ns`,
-    per-pair control drifts `0.75%`–`4.38%`, worst guardrail `+1.20%`).
-  - `FrozenOrderedMap` `n=65,536` `hit_50`: **`2.217x`** (`16,485 -> 7,438 ns`,
-    per-pair control drifts `0.28%`–`3.63%`, worst guardrail `+3.70%`).
+  - `FrozenOrderedBag` `n=65,536` `hit_50`: **`4.529x`** (`19,410 -> 4,286 ns`,
+    per-pair control drifts `1.01%`–`5.31%`, worst guardrail `+1.26%`, distinct
+    arm binary SHA-256s archived in receipt).
+  - `FrozenOrderedMap` `n=65,536` `hit_50`: **`2.251x`** (`16,824 -> 7,474 ns`,
+    per-pair control drifts `0.30%`–`3.85%`, worst guardrail `+2.42%`, distinct
+    arm binary SHA-256s archived in receipt).
 - **Residual small-table trade-offs (`N <= 4,096`):** Switching
   `candidate_ref_and_index` to strict-provenance `.addr()` rank recovery
-  (`H-N3c-multimap-addr`, `1.313x` paired `BAAB` recovery in
+  (`H-N3c-multimap-addr`, `1.309x` paired `BAAB` recovery in
   [`baab-multimap-addr.json`](../../verification/benchmarks/perf-wave/baab/baab-multimap-addr.json))
   removed most of the initial `FrozenOrderedMultimap` slowdown; residual
   small-table trade-offs (`FrozenOrderedMultimap` `n=64`/`4,096` `hit_0`/`hit_50`
-  `1.04x`–`1.14x` slower than W1, and `FrozenOrderedMap` `n=64` `hit_0` `1.07x`
-  / `+0.26 ns/op`) remain disclosed in [docs/benchmarks.md](../benchmarks.md).
+  `1.05x`–`1.14x` slower than W1, and `FrozenOrderedMap` `n=64` `hit_0` `1.05x`
+  / `+0.19 ns/op`) remain disclosed in [docs/benchmarks.md](../benchmarks.md).
 - **Dated cross-host waiver (`x86_64-unknown-linux-gnu`):**
   - **Owner:** workspace maintainer (`trumpyla`)
   - **Tracking ID:** `frost-9fn.2`

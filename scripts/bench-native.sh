@@ -547,10 +547,34 @@ require_tag_sidecars_if_needed() {
   done
 }
 
-# Shared name + tag + scaling-tier selector used by both filtered bench-list and timed bench preflight.
+allow_cold_llc_flag() {
+  local raw=${FROST_BENCH_LLC_BYTES:-}
+  local stripped=$raw
+  local digits=''
+  # Match Rust `raw.trim().parse::<usize>().ok().filter(|&b| b >= 65_536)`.
+  while [[ $stripped == [' '$'\t'$'\r'$'\n']* ]]; do
+    stripped=${stripped#?}
+  done
+  while [[ $stripped == *[' '$'\t'$'\r'$'\n'] ]]; do
+    stripped=${stripped%?}
+  done
+  if [[ -n $stripped ]] && is_valid_u64 "$stripped"; then
+    digits=${stripped#"${stripped%%[!0]*}"}
+    [[ -n $digits ]] || digits='0'
+    if ((${#digits} > 5)) || ((10#$digits >= 65536)); then
+      printf '1\n'
+      return 0
+    fi
+  fi
+  printf '0\n'
+}
+
+# Shared name + tag + scaling-tier + LLC cold-cache selector used by both
+# filtered bench-list and timed bench preflight.
 # Prints matching case names (one per line) and returns:
 #   0 when a sidecar was evaluated (stdout may be empty if zero cases matched)
 #   3 when no sidecar exists (only possible when tags_expr is empty)
+#   1 when sidecar evaluation fails (malformed JSON / jq error)
 select_sidecar_cases() {
   local pkg_dir=$1
   local rel_src=$2
@@ -559,6 +583,10 @@ select_sidecar_cases() {
   local scaling_flag=$5
   local inv_sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
   local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
+  local allow_cold='0'
+  local jq_rc=0
+
+  allow_cold=$(allow_cold_llc_flag)
 
   if [[ -n $tags_expr && ! -f $tags_sidecar ]]; then
     printf 'error: BENCH_TAGS requires missing bench-tags.json sidecar: %s\n' "$tags_sidecar" >&2
@@ -567,11 +595,12 @@ select_sidecar_cases() {
 
   if [[ -f $tags_sidecar ]]; then
     # shellcheck disable=SC2016 # jq variables are intentional.
-    "$jq_bin" -r \
+    if "$jq_bin" -r \
       --arg target "$rel_src" \
       --arg needle "$needle" \
       --arg tags_expr "$tags_expr" \
-      --arg scaling_flag "$scaling_flag" '
+      --arg scaling_flag "$scaling_flag" \
+      --arg cold_flag "$allow_cold" '
       def strip_leading_zeros:
         if test("^0+$") then "0" else sub("^0+"; "") end;
       def norm_val($k; $v):
@@ -611,30 +640,57 @@ select_sidecar_cases() {
          else [] end) as $hay |
         (any($c.vals[]; . as $v | any($hay[]; . == $v))) as $hit |
         if $c.neg then ($hit | not) else $hit end;
-      (parse_clauses) as $clauses |
-      (selects_scaling($clauses)) as $allow_scaling |
-      (.targets[$target] // [])[] |
-      select($needle == "" or (.name | contains($needle))) |
-      select(.tier != "scaling" or $allow_scaling) |
-      select(. as $e | all($clauses[]; match_clause($e; .))) |
-      .name
-    ' "$tags_sidecar"
-    return 0
+      if (type != "object") or ((.targets | type) != "object") then
+        error("malformed bench-tags.json: expected top-level targets object")
+      elif (.targets[$target] != null) and ((.targets[$target] | type) != "array") then
+        error("malformed bench-tags.json: targets[\($target)] must be an array")
+      else
+        (parse_clauses) as $clauses |
+        (selects_scaling($clauses)) as $allow_scaling |
+        ($cold_flag == "1") as $allow_cold |
+        (.targets[$target] // [])[] |
+        select($needle == "" or (.name | contains($needle))) |
+        select(.tier != "scaling" or $allow_scaling) |
+        select(.tier != "cold" or $allow_cold) |
+        select(. as $e | all($clauses[]; match_clause($e; .))) |
+        .name
+      end
+    ' "$tags_sidecar"; then
+      return 0
+    else
+      jq_rc=$?
+      printf 'error: failed to query bench-tags sidecar %s (jq exit %d)\n' "$tags_sidecar" "$jq_rc" >&2
+      return 1
+    fi
   fi
 
   if [[ -f $inv_sidecar ]]; then
     # shellcheck disable=SC2016 # jq variables are intentional.
-    "$jq_bin" -r \
+    if "$jq_bin" -r \
       --arg target "$rel_src" \
       --arg needle "$needle" \
-      --arg scaling_flag "$scaling_flag" '
-      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
-      (.targets[$target] // [])[] |
-      .name |
-      select($needle == "" or contains($needle)) |
-      select((startswith("scaling.") | not) or $allow_scaling)
-    ' "$inv_sidecar"
-    return 0
+      --arg scaling_flag "$scaling_flag" \
+      --arg cold_flag "$allow_cold" '
+      if (type != "object") or ((.targets | type) != "object") then
+        error("malformed bench-inventory.json: expected top-level targets object")
+      elif (.targets[$target] != null) and ((.targets[$target] | type) != "array") then
+        error("malformed bench-inventory.json: targets[\($target)] must be an array")
+      else
+        (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
+        ($cold_flag == "1") as $allow_cold |
+        (.targets[$target] // [])[] |
+        .name |
+        select($needle == "" or contains($needle)) |
+        select((startswith("scaling.") | not) or $allow_scaling) |
+        select((endswith(".cold_get") | not) or $allow_cold)
+      end
+    ' "$inv_sidecar"; then
+      return 0
+    else
+      jq_rc=$?
+      printf 'error: failed to query bench-inventory sidecar %s (jq exit %d)\n' "$inv_sidecar" "$jq_rc" >&2
+      return 1
+    fi
   fi
 
   return 3
@@ -815,6 +871,9 @@ run_list_mode() {
                 continue
               fi
               if [[ $case_name == scaling.* && $bench_scaling != 1 && $bench_filter != *scaling* ]]; then
+                continue
+              fi
+              if [[ $case_name == *.cold_get && $(allow_cold_llc_flag) != 1 ]]; then
                 continue
               fi
             fi
@@ -1188,13 +1247,16 @@ main() {
 
   validate_selectors
 
-  # Participate in the shared host lock for timed run and quick modes (not list).
-  if [[ $mode == run || $mode == quick ]] && [[ -z ${FROST_BENCH_LOCK_HELD:-} && ${FROST_BENCH_LOCK_BYPASS:-0} != 1 ]]; then
+  # Participate in the shared host lock for all build-capable modes (run, quick, and list),
+  # validating canonical path + live owner token + live kernel flock on reentrancy.
+  if [[ ${FROST_BENCH_LOCK_BYPASS:-0} != 1 ]]; then
     if [[ ! -f $lock_script ]]; then
       printf 'error: missing shared benchmark lock helper: %s\n' "$lock_script" >&2
       exit 2
     fi
-    exec "$bash_bin" "$lock_script" -- "$bash_bin" "$0" "$mode"
+    if ! "$bash_bin" "$lock_script" --check-held; then
+      exec "$bash_bin" "$lock_script" -- "$bash_bin" "$0" "$mode"
+    fi
   fi
 
   discover_targets

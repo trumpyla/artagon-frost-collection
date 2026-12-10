@@ -14,6 +14,24 @@ usage() {
   exit 2
 }
 
+sha256_file() {
+  local path=$1
+  local out=''
+  if [[ ! -f $path ]]; then
+    printf 'unavailable'
+    return 0
+  fi
+  if command -v sha256sum >/dev/null 2>&1; then
+    out=$(sha256sum "$path")
+    printf '%s' "${out%% *}"
+  elif command -v shasum >/dev/null 2>&1; then
+    out=$(shasum -a 256 "$path")
+    printf '%s' "${out%% *}"
+  else
+    printf 'unavailable'
+  fi
+}
+
 script_dir=$(cd "$(dirname "$0")" && pwd -P)
 jq_bin=${JQ:-jq}
 bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
@@ -35,6 +53,9 @@ hyp_id='UNSET'
 bead_id='UNSET'
 base_sha='unknown'
 cand_sha=''
+source_dirty='unknown'
+variant_note=''
+aa_receipt=''
 bench_target='unknown'
 allocs_ba='0/0'
 bytes_ba='0/0'
@@ -45,6 +66,10 @@ alloc_json_after=''
 alloc_case=''
 notes=''
 use_lock=1
+roster_file=''
+inventory_sidecar=''
+target_src=''
+no_guardrails=0
 guardrail_cases=()
 
 while (($# > 0)); do
@@ -72,6 +97,40 @@ while (($# > 0)); do
     --guardrail)
       (($# >= 2)) || usage
       guardrail_cases+=("$2")
+      shift 2
+      ;;
+    --roster-file)
+      (($# >= 2)) || usage
+      roster_file=$2
+      shift 2
+      ;;
+    --inventory-sidecar)
+      (($# >= 2)) || usage
+      inventory_sidecar=$2
+      shift 2
+      ;;
+    --target-src)
+      (($# >= 2)) || usage
+      target_src=$2
+      shift 2
+      ;;
+    --no-guardrails)
+      no_guardrails=1
+      shift
+      ;;
+    --source-dirty)
+      (($# >= 2)) || usage
+      source_dirty=$2
+      shift 2
+      ;;
+    --variant-note)
+      (($# >= 2)) || usage
+      variant_note=$2
+      shift 2
+      ;;
+    --aa-receipt)
+      (($# >= 2)) || usage
+      aa_receipt=$2
       shift 2
       ;;
     --filter)
@@ -223,6 +282,24 @@ fi
 if [[ -n $bench_scaling && $bench_scaling != 0 && $bench_scaling != 1 ]]; then
   printf 'error: --scaling must be 0 or 1: %q\n' "$bench_scaling" >&2
   exit 2
+fi
+if [[ $source_dirty != unknown && $source_dirty != true && $source_dirty != false ]]; then
+  printf 'error: --source-dirty must be true, false, or unknown: %q\n' "$source_dirty" >&2
+  exit 2
+fi
+if [[ -n $roster_file && ! -f $roster_file ]]; then
+  printf 'error: --roster-file not found: %s\n' "$roster_file" >&2
+  exit 2
+fi
+if [[ -n $inventory_sidecar ]]; then
+  if [[ ! -f $inventory_sidecar ]]; then
+    printf 'error: --inventory-sidecar not found: %s\n' "$inventory_sidecar" >&2
+    exit 2
+  fi
+  if [[ -z $target_src ]]; then
+    printf 'error: --inventory-sidecar requires --target-src\n' >&2
+    exit 2
+  fi
 fi
 if [[ -n $alloc_json_before && -z $alloc_json_after ]] || [[ -z $alloc_json_before && -n $alloc_json_after ]]; then
   printf 'error: --alloc-json-before and --alloc-json-after must be provided together\n' >&2
@@ -472,6 +549,24 @@ if ((use_lock == 1)); then
   if [[ -n $notes ]]; then
     reexec_args+=(--notes "$notes")
   fi
+  if [[ -n $roster_file ]]; then
+    reexec_args+=(--roster-file "$roster_file")
+  fi
+  if [[ -n $inventory_sidecar ]]; then
+    reexec_args+=(--inventory-sidecar "$inventory_sidecar" --target-src "$target_src")
+  fi
+  if ((no_guardrails == 1)); then
+    reexec_args+=(--no-guardrails)
+  fi
+  if [[ $source_dirty != unknown ]]; then
+    reexec_args+=(--source-dirty "$source_dirty")
+  fi
+  if [[ -n $variant_note ]]; then
+    reexec_args+=(--variant-note "$variant_note")
+  fi
+  if [[ -n $aa_receipt ]]; then
+    reexec_args+=(--aa-receipt "$aa_receipt")
+  fi
   if ((${#guardrail_cases[@]} > 0)); then
     for g in "${guardrail_cases[@]}"; do
       reexec_args+=(--guardrail "$g")
@@ -482,12 +577,86 @@ if ((use_lock == 1)); then
   exit $?
 fi
 
-records_jsonl="$out_dir/records.jsonl"
-run_baab_sequence "$records_jsonl"
-
+# Freeze the expected pre-timing roster BEFORE running any timed arm so a
+# guardrail omitted from BOTH arms can never vanish silently into KEEP.
 explicit_guardrails_json='[]'
 if ((${#guardrail_cases[@]} > 0)); then
   explicit_guardrails_json=$(printf '%s\n' "${guardrail_cases[@]}" | "$jq_bin" -R . | "$jq_bin" -sc 'unique')
+fi
+
+frozen_roster_json='[]'
+roster_source=''
+if [[ -n $roster_file ]]; then
+  roster_source='roster_file'
+  # Accept either a JSON array of case strings or newline-delimited case IDs.
+  if ! frozen_roster_json=$("$jq_bin" -ce 'if type == "array" and all(.[]; type == "string" and length > 0) then unique else error("expected string array") end' "$roster_file" 2>/dev/null); then
+    # shellcheck disable=SC2016
+    frozen_roster_json=$("$jq_bin" -Rsc 'split("\n") | map(gsub("\r$"; "") | gsub("^\\s+|\\s+$"; "")) | map(select(length > 0 and (startswith("#") | not))) | unique' "$roster_file")
+  fi
+elif [[ -n $inventory_sidecar ]]; then
+  roster_source='inventory_sidecar'
+  # shellcheck disable=SC2016
+  frozen_roster_json=$("$jq_bin" -ec \
+    --arg target "$target_src" \
+    --arg needle "$bench_filter" \
+    --arg scaling_flag "$bench_scaling" '
+    if (type != "object") or ((.targets | type) != "object") or ((.targets[$target] | type) != "array") then
+      error("missing or malformed target array in inventory sidecar")
+    else
+      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
+      [
+        .targets[$target][] | .name |
+        select($needle == "" or contains($needle)) |
+        select((startswith("scaling.") | not) or $allow_scaling)
+      ] | unique
+    end
+  ' "$inventory_sidecar")
+elif ((${#guardrail_cases[@]} > 0)); then
+  roster_source='explicit_guardrails'
+elif ((no_guardrails == 1)); then
+  roster_source='explicit_no_guardrails'
+else
+  # Preflight `FROST_BENCH_LIST=1` on `--before-bin` before timing.
+  preflight_list="$out_dir/preflight.list"
+  preflight_err="$out_dir/preflight.stderr"
+  if (
+    unset FROST_BENCH_QUICK FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_LIST_META
+    export FROST_BENCH_LIST=1
+    "$before_bin"
+  ) >"$preflight_list" 2>"$preflight_err"; then
+    # shellcheck disable=SC2016
+    frozen_roster_json=$("$jq_bin" -Rsc \
+      --arg needle "$bench_filter" \
+      --arg scaling_flag "$bench_scaling" '
+      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
+      split("\n") | map(gsub("\r$"; "")) |
+      map(select(startswith("case\t")) | split("\t")[1]) |
+      map(select(
+        (length > 0)
+        and ($needle == "" or contains($needle))
+        and ((startswith("scaling.") | not) or $allow_scaling)
+      )) | unique
+    ' "$preflight_list")
+    if [[ $(printf '%s\n' "$frozen_roster_json" | "$jq_bin" 'length') -gt 0 ]]; then
+      roster_source='before_bin_preflight'
+    fi
+  fi
+fi
+
+if [[ -z $roster_source ]]; then
+  printf 'error: pre-timing guardrail roster required; pass --roster-file, --inventory-sidecar + --target-src, --guardrail, --no-guardrails, or use a FROST_BENCH_LIST-capable binary\n' >&2
+  exit 2
+fi
+
+before_bin_sha256=$(sha256_file "$before_bin")
+after_bin_sha256=$(sha256_file "$after_bin")
+
+records_jsonl="$out_dir/records.jsonl"
+run_baab_sequence "$records_jsonl"
+
+effective_cand_sha_meta=$cand_sha
+if [[ -z $effective_cand_sha_meta ]]; then
+  effective_cand_sha_meta='none'
 fi
 
 summary_json="$out_dir/baab-summary.json"
@@ -495,12 +664,21 @@ summary_json="$out_dir/baab-summary.json"
 "$jq_bin" -s \
   --arg primary "$primary_case" \
   --arg control "$control_case" \
+  --arg base_sha "$base_sha" \
+  --arg cand_sha "$effective_cand_sha_meta" \
+  --arg source_dirty "$source_dirty" \
+  --arg before_bin_sha "$before_bin_sha256" \
+  --arg after_bin_sha "$after_bin_sha256" \
+  --arg variant_note "$variant_note" \
+  --arg aa_receipt "$aa_receipt" \
+  --arg roster_source "$roster_source" \
   --argjson rounds "$rounds" \
   --argjson aa_noise "$aa_noise_pct" \
   --arg allocs_ba "$allocs_ba" \
   --arg bytes_ba "$bytes_ba" \
   --arg alloc_evidence "$alloc_evidence" \
   --argjson explicit_guardrails "$explicit_guardrails_json" \
+  --argjson frozen_roster "$frozen_roster_json" \
   '
   def median:
     sort |
@@ -522,10 +700,13 @@ summary_json="$out_dir/baab-summary.json"
   . as $rows |
   [range(1; ($rounds * 2) + 1)] as $expected_pairs |
   (
+    $frozen_roster | map(select(. != $primary and . != $control and (is_control_name | not)))
+  ) as $frozen_guardrails |
+  (
     [$rows[] | select(.arm == "before") | .case_name] | unique |
     map(select(. != $primary and . != $control and (is_control_name | not)))
   ) as $before_guardrails |
-  (($explicit_guardrails + $before_guardrails) | unique) as $expected_guardrails |
+  (($explicit_guardrails + $frozen_guardrails + $before_guardrails) | unique) as $expected_guardrails |
   (([$primary, $control] + $expected_guardrails) | unique) as $expected_cases |
 
   # Verify exact count == 1 positive row per (expected case, arm, expected pair).
@@ -555,9 +736,22 @@ summary_json="$out_dir/baab-summary.json"
     ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "before") | .median_ns]) as $pbl |
     ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "after") | .median_ns]) as $pal |
     if ($pbl | length) == 1 and ($pal | length) == 1 and $pbl[0] > 0 and $pal[0] > 0 then
-      (($pbl[0] / $pal[0]) >= (1.0 + ($aa_noise / 100.0)))
-    else false end
-  ] | all) as $all_pairs_faster |
+      ($pbl[0] / $pal[0]) as $pr |
+      (((($pal[0] - $pbl[0]) | fabs) / $pbl[0]) * 100.0) as $pdrift |
+      {
+        pair: $p,
+        before_ns: ($pbl[0] | round3),
+        after_ns: ($pal[0] | round3),
+        ratio: ($pr | round4),
+        drift_pct: ($pdrift | round2),
+        exceeds_noise: ($pr >= (1.0 + ($aa_noise / 100.0)))
+      }
+    else
+      {pair: $p, before_ns: ($pbl[0] // null), after_ns: ($pal[0] // null), ratio: null, drift_pct: null, exceeds_noise: false}
+    end
+  ]) as $primary_pairs |
+  ([$primary_pairs[] | .exceeds_noise] | all) as $all_pairs_faster |
+  ([$primary_pairs[] | .drift_pct | select(. != null)] | max // null) as $primary_max_drift |
 
   # Per-pair control drift checked strictly against declared aa_noise (no 3% floor).
   (
@@ -688,6 +882,14 @@ summary_json="$out_dir/baab-summary.json"
 
   {
     schema: "frost-bench-baab/v1",
+    base_revision: $base_sha,
+    candidate_revision: $cand_sha,
+    source_dirty: (if $source_dirty == "true" then true elif $source_dirty == "false" then false else null end),
+    before_bin_sha256: $before_bin_sha,
+    after_bin_sha256: $after_bin_sha,
+    variant_note: (if $variant_note == "" then null else $variant_note end),
+    aa_receipt: (if $aa_receipt == "" then null else $aa_receipt end),
+    roster_source: $roster_source,
     primary_case: $primary,
     control_case: $control,
     expected_guardrails: $expected_guardrails,
@@ -695,9 +897,15 @@ summary_json="$out_dir/baab-summary.json"
     roster_issues: $roster_issues,
     rounds: $rounds,
     aa_noise_pct: $aa_noise,
+    aa_band_derivation: {
+      declared_aa_noise_pct: $aa_noise,
+      primary_max_pair_drift_pct: $primary_max_drift,
+      control_max_pair_drift_pct: $ctrl.max_pair_drift_pct
+    },
     before_median_ns: (if $before_med == null then null else ($before_med | round3) end),
     after_median_ns: (if $after_med == null then null else ($after_med | round3) end),
     speedup_ratio: (if $ratio == null then null else ($ratio | round4) end),
+    primary_pairs: $primary_pairs,
     all_pairs_exceed_noise: $all_pairs_faster,
     control_stability: $ctrl,
     guardrail_limit_pct: $guard_limit,

@@ -64,21 +64,27 @@ JSON
 }
 JSON
 
-  # Include hostile path, foreign hostname, UUID, timestamp, URL, compiler flag, XSS, and an untimed REVERT row.
+  # Include hostile path, foreign bare hostname in guardrail, UUID, timestamp, URL, compiler flag, XSS, and untimed REVERT.
   cat >"$work/results.tsv" <<'TSV'
 iter	hyp_id	bead_id	base_sha	cand_sha	decision	bench_target	primary_case	rounds	aa_noise_pct	before_ns	after_ns	speedup_ratio	allocs_before_after	bytes_before_after	worst_guardrail_and_delta	notes
 1	H-N3a	frost-9fn.2	1111111111111111111111111111111111111111	2222222222222222222222222222222222222222	KEEP	hashed_collections	normal.ordered_map.n4096.frost.lookup.hit_50	3	1.2	4864.0	2432.0	2.000	1/1	16384/16384	none	clean win
-2	H-N9x	frost-9fn.2	2222222222222222222222222222222222222222	none	REVERT	hashed_collections	normal.hash_map.n4096.frost.lookup.hit_50	3	1.2	1640.0	1750.0	0.937	1/2	16384/32768	</script><script>alert(1)</script>	/Users/alice/secret /opt/private/ws build-box.corp.local 550e8400-e29b-41d4-a716-446655440000 2026-12-10T01:02:03Z https://evil.example/leak RUSTFLAGS=-Ctarget-cpu=native
+2	H-N9x	frost-9fn.2	2222222222222222222222222222222222222222	none	REVERT	hashed_collections	normal.hash_map.n4096.frost.lookup.hit_50	3	1.2	1640.0	1750.0	0.937	1/2	16384/32768	foreignbox07:+4.2% </script><script>alert(1)</script>	/Users/alice/secret /opt/private/ws build-box.corp.local 550e8400-e29b-41d4-a716-446655440000 2026-12-10T01:02:03Z https://evil.example/leak RUSTFLAGS=-Ctarget-cpu=native
 3	H-C1b-r1	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_seed13:4.602>4.50	untimed rejection
 TSV
 
-  cat >"$work/profiles/run1/top-symbols.tsv" <<'TSV'
+  mkdir -p "$work/profiles/hashed_collections.MkTmp99X" "$work/profiles_renamed/foreignhost-bob-capture"
+  cat >"$work/profiles/hashed_collections.MkTmp99X/observation.json" <<'JSON'
+{"schema":"frost-bench-profile-observation/v1","target":{"package":"frost-stored","bench":"hashed_collections"}}
+JSON
+  cp "$work/profiles/hashed_collections.MkTmp99X/observation.json" "$work/profiles_renamed/foreignhost-bob-capture/observation.json"
+  cat >"$work/profiles/hashed_collections.MkTmp99X/top-symbols.tsv" <<'TSV'
 samples	pct	symbol
 42	70.0%	frost::ordered::lookup
 18	30.0%	/Users/alice/private/frame
 10	10.0%	build-box.corp.local
 5	5.0%	550e8400-e29b-41d4-a716-446655440000
 TSV
+  cp "$work/profiles/hashed_collections.MkTmp99X/top-symbols.tsv" "$work/profiles_renamed/foreignhost-bob-capture/top-symbols.tsv"
 
   USER=alice HOME=/Users/alice run "$py" -I "$viz_script" \
     --baseline "$work/base" \
@@ -154,11 +160,35 @@ for f in sorted(glob.glob(sys.argv[1] + '/*.svg')):
   run grep -Fq '../profiles' "$work/out1/html/index.html"
   [ "$status" -ne 0 ]
 
-  # Strict PII / path / hostname / UUID / flag / timestamp / XSS absence across ALL outputs.
+  # Renamed capture dir with foreign host/user basename MUST yield byte-identical output and zero basename leakage.
+  mkdir -p "$work/out_renamed/svgs" "$work/out_renamed/html"
+  USER=map HOME=/Users/map run "$py" -I "$viz_script" \
+    --baseline "$work/base" \
+    --candidate "$work/cand" \
+    --alloc-input "$work/alloc.json" \
+    --results-tsv "$work/results.tsv" \
+    --profile-dir "$work/profiles_renamed" \
+    --svg-dir "$work/out_renamed/svgs" \
+    --html-dir "$work/out_renamed/html"
+  [ "$status" -eq 0 ]
+  cmp -s "$work/out1/html/index.html" "$work/out_renamed/html/index.html"
+  grep -Fq '"label":"frost-stored/hashed_collections"' "$work/out1/html/index.html"
+
+  # Home-root USER redaction must not alter non-home slash tokens such as "bag/map" when USER=map.
+  USER=map run "$py" -I -c 'import importlib.util, sys
+spec = importlib.util.spec_from_file_location("bv", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+assert mod.sanitize_text("bag/map") == "bag/map", mod.sanitize_text("bag/map")
+assert "map" not in mod.sanitize_text("/Users/map/secret")' "$viz_script"
+  [ "$status" -eq 0 ]
+
+  # Strict PII / path / hostname / UUID / flag / timestamp / XSS / dir-basename absence across ALL outputs.
   local artifact leak
   for artifact in "$work"/out1/svgs/*.svg "$work/out1/html/index.html" "$work/out1/html/profiles/profile-01-top-symbols.tsv"; do
     for leak in '/Users/alice' '/opt/private' 'build-box.corp.local' '550e8400-e29b-41d4-a716-446655440000' \
-      '2026-12-10T01:02:03Z' 'https://evil.example' 'RUSTFLAGS' '<script>alert(1)</script>'; do
+      '2026-12-10T01:02:03Z' 'https://evil.example' 'RUSTFLAGS' '<script>alert(1)</script>' \
+      'MkTmp99X' 'foreignhost' 'foreignbox07'; do
       run grep -Fq "$leak" "$artifact"
       [ "$status" -ne 0 ]
     done
@@ -216,6 +246,42 @@ CSV
   grep -Fq '1 Frost case(s) without a same-revision control were omitted' "$work/out2/svgs/speedup-ratios.svg"
   run grep -Fq '2.50x' "$work/out2/svgs/speedup-ratios.svg"
   [ "$status" -ne 0 ]
+
+  # Single-directory mixed-revision provenance sidecars MUST be rejected (exit 2), never silently paired.
+  mkdir -p "$work/mixed_rev/native" "$work/out_mixed/svgs" "$work/out_mixed/html"
+  cat >"$work/mixed_rev/native/frost-stored.a.csv" <<'CSV'
+case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns
+normal.ordered_map.n64.frost.lookup.hit_50,100,100.0,95.0,105.0,95,98,100,100,102,104,105
+CSV
+  cat >"$work/mixed_rev/native/frost-stored.a.provenance.json" <<'JSON'
+{"schema":"frost-bench-provenance/v1","source_revision":"1111111111111111111111111111111111111111","source_dirty":false,"rustc":"rustc 1.99.1","cpu_model":"Apple M2 Pro"}
+JSON
+  cat >"$work/mixed_rev/native/frost-stored.b.csv" <<'CSV'
+case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns
+normal.ordered_map.n64.std.lookup.hit_50,100,500.0,495.0,505.0,495,498,500,500,502,504,505
+CSV
+  cat >"$work/mixed_rev/native/frost-stored.b.provenance.json" <<'JSON'
+{"schema":"frost-bench-provenance/v1","source_revision":"2222222222222222222222222222222222222222","source_dirty":false,"rustc":"rustc 1.99.1","cpu_model":"Apple M2 Pro"}
+JSON
+  run "$py" -I "$viz_script" \
+    --baseline "$work/mixed_rev" \
+    --svg-dir "$work/out_mixed/svgs" \
+    --html-dir "$work/out_mixed/html"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'conflicting source_revision'* ]]
+
+  # Cross-target isolation: Frost in target A and Control in target B at the SAME revision do NOT cross-pair.
+  mkdir -p "$work/cross_target/native" "$work/out_cross/svgs" "$work/out_cross/html"
+  cp "$work/mixed_rev/native/frost-stored.a.csv" "$work/cross_target/native/frost-stored.a.csv"
+  cp "$work/mixed_rev/native/frost-stored.a.provenance.json" "$work/cross_target/native/frost-stored.a.provenance.json"
+  cp "$work/mixed_rev/native/frost-stored.b.csv" "$work/cross_target/native/frost-stored.b.csv"
+  cp "$work/mixed_rev/native/frost-stored.a.provenance.json" "$work/cross_target/native/frost-stored.b.provenance.json"
+  run "$py" -I "$viz_script" \
+    --baseline "$work/cross_target" \
+    --svg-dir "$work/out_cross/svgs" \
+    --html-dir "$work/out_cross/html"
+  [ "$status" -eq 0 ]
+  grep -Fq 'No same-revision Frost-vs-Control pairs found' "$work/out_cross/svgs/speedup-ratios.svg"
 }
 
 @test "bench-visualize rejects quick-mode and malformed CSVs, blocks profile symlink escapes, and preserves prior bytes atomically on failure" {
@@ -288,6 +354,57 @@ CSV
   [ "$status" -eq 0 ]
   run grep -Fq 'secret_outside_symbol' "$work/out_esc/html/index.html"
   [ "$status" -ne 0 ]
+
+  # Fault injection for atomic publisher:
+  # (1) Mid-write staging failure cleans up the partial temp file immediately.
+  # (2) Failed rollback rename preserves the backup copy and logs its recovery path on stderr.
+  run "$py" -I -c 'import importlib.util, os, pathlib, sys
+spec = importlib.util.spec_from_file_location("bv", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+work = pathlib.Path(sys.argv[2])
+
+# Case 1: mid-write staging failure leaves zero stray temp files.
+d1 = work / "fi_stage"
+d1.mkdir()
+dest_a = d1 / "a.svg"
+dest_a.write_text("orig-a", encoding="utf-8")
+def bad_write(fd, content):
+    os.write(fd, b"partial")
+    os.close(fd)
+    raise OSError("injected ENOSPC")
+try:
+    mod.publish_bundle_atomically([(dest_a, "new-a")], _write_fn=bad_write)
+    raise AssertionError("expected OSError")
+except OSError:
+    pass
+assert dest_a.read_text(encoding="utf-8") == "orig-a"
+assert [p.name for p in d1.iterdir()] == ["a.svg"], list(d1.iterdir())
+
+# Case 2: failed rollback rename preserves backup copy and logs recovery path.
+d2 = work / "fi_rollback"
+d2.mkdir()
+f1 = d2 / "first.svg"
+f2 = d2 / "second.svg"
+f1.write_text("orig-1", encoding="utf-8")
+f2.write_text("orig-2", encoding="utf-8")
+calls = {"n": 0}
+def flaky_replace(src, dst):
+    calls["n"] += 1
+    if calls["n"] == 1:
+        return os.replace(src, dst)
+    raise OSError(f"injected replace failure on {dst}")
+try:
+    mod.publish_bundle_atomically([(f1, "new-1"), (f2, "new-2")], _replace_fn=flaky_replace)
+    raise AssertionError("expected OSError")
+except OSError:
+    pass
+baks = sorted(d2.glob(".first.svg.bak.*"))
+assert len(baks) == 1, f"expected preserved backup, got {list(d2.iterdir())}"
+assert baks[0].read_text(encoding="utf-8") == "orig-1"
+' "$viz_script" "$work"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'recovery backup preserved'* ]]
 }
 
 @test "bench-visualize matches committed perf-wave docs/benchmark-assets SVGs byte-for-byte" {

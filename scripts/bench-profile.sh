@@ -259,10 +259,18 @@ resolve_expected_cases() {
   local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
   local allow_cold='0'
   local llc_raw=${FROST_BENCH_LLC_BYTES:-}
+  local llc_stripped=$llc_raw
   local llc_trimmed=''
 
-  if [[ -n $llc_raw ]] && is_valid_u64 "$llc_raw"; then
-    llc_trimmed=${llc_raw#"${llc_raw%%[!0]*}"}
+  # Match Rust `raw.trim().parse::<usize>().ok().filter(|&b| b >= 65_536)`.
+  while [[ $llc_stripped == [' '$'\t'$'\r'$'\n']* ]]; do
+    llc_stripped=${llc_stripped#?}
+  done
+  while [[ $llc_stripped == *[' '$'\t'$'\r'$'\n'] ]]; do
+    llc_stripped=${llc_stripped%?}
+  done
+  if [[ -n $llc_stripped ]] && is_valid_u64 "$llc_stripped"; then
+    llc_trimmed=${llc_stripped#"${llc_stripped%%[!0]*}"}
     [[ -n $llc_trimmed ]] || llc_trimmed='0'
     if ((${#llc_trimmed} > 5)) || ((10#$llc_trimmed >= 65536)); then
       allow_cold='1'
@@ -525,7 +533,7 @@ extract_top_symbols() {
           pct: (((length * 10000 / $tot) | round) / 100)
         }) | sort_by(-.samples, .symbol) | .[0:15]) as $top |
         {
-          has_resolved_symbols: any($top[]; .symbol != "<unresolved>"),
+          has_resolved_symbols: any($top[]; .symbol != "<unresolved>" and .symbol != "<redacted>"),
           top_symbols: $top
         }
       end
@@ -790,13 +798,15 @@ if ! command -v "$sampler" >/dev/null 2>&1; then
   exit 1
 fi
 
-# Participate in the shared host lock unless already held or explicitly bypassed.
-if [[ -z ${FROST_BENCH_LOCK_HELD:-} && ${FROST_BENCH_LOCK_BYPASS:-0} != 1 ]]; then
+# Participate in the shared host lock unless verified-held reentrantly or explicitly bypassed.
+if [[ ${FROST_BENCH_LOCK_BYPASS:-0} != 1 ]]; then
   if [[ ! -f $lock_script ]]; then
     printf 'error: missing shared benchmark lock helper: %s\n' "$lock_script" >&2
     exit 2
   fi
-  exec "$bash_bin" "$lock_script" -- "$bash_bin" "$0"
+  if ! "$bash_bin" "$lock_script" --check-held; then
+    exec "$bash_bin" "$lock_script" -- "$bash_bin" "$0"
+  fi
 fi
 
 collect_host_meta

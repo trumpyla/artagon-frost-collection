@@ -169,7 +169,7 @@ endif
 	test-examples zero-alloc compile-fail-check temporal profiles dep-isolation feature-isolation feature-forwarding isolated-harnesses features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch coverage-profiles mutants mutants-priority deny deny-advisories \
-	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
+	fuzz-check fuzz-smoke catalog catalog-inventory shell-lint shell-check shell-test shell-portability \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
 	build-cached bench-build-cache test-group-list test-group bench bench-list bench-quick bench-criterion bench-profile bench-viz bench-footprint bench-sota perf-ab bench-callgrind
 
@@ -281,6 +281,7 @@ help:
 	  'make receipt      Write append-only frost-receipt/v1 JSON (PHASE=E<n> ROUND=R<n> RECEIPT_GATES_JSON=...)' \
 	  'make receipt-check Validate committed frost-receipt/v1 receipts and git ancestry (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
+	  'make shell-portability  Run 4-combo GNU Make (4.x/3.81) x Bash (5.x/3.2) shell gate' \
 	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd/kache status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
 	  'make search-index Refresh the local tgrep index' \
@@ -1403,18 +1404,25 @@ catalog-inventory:
 	  FROST_BENCH_LIST=1 FROST_BENCH_LIST_META=1 FROST_BENCH_PKG="$$package" "$(CARGO)" bench -p "$$package" --locked --all-features --bench "$$bench" >"$$list_file"; \
 	  "$(CARGO)" run --locked --manifest-path verification/catalog/Cargo.toml \
 	    --target-dir "$(CATALOG_TARGET_DIR)" -- inventory "$$source" "$$list_file" \
-	    --root "$$(dirname "$$manifest")"; \
+	    --root "$$(dirname "$$manifest")" --require-runtime-tags; \
 	done <<< "$$benches"
 
 SHELL_SCRIPTS := scripts/*.sh "$(AB_HARNESS_DIR)/prepare-baseline.sh"
-shell-check:
+SHELL_TEST_FILES ?= verification/shell
+shell-lint:
 	"$(SHELLCHECK)" --shell=bash --severity=info $(SHELL_SCRIPTS) verification/shell/*.bats
 	"$(SHFMT)" -ln bash -d -i 2 -ci -bn $(SHELL_SCRIPTS)
 	"$(SHFMT)" -ln bats -d -i 2 -ci -bn verification/shell/*.bats
+
+shell-check: shell-lint
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" $(SHELL_TEST_FILES)
+
+shell-portability:
+	JQ="$(JQ)" SHELLCHECK="$(SHELLCHECK)" SHFMT="$(SHFMT)" BATS="$(BATS)" \
+	  "$(SHELL)" scripts/shell-portability.sh
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.

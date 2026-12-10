@@ -172,6 +172,7 @@ struct CliArgs {
     root: PathBuf,
     require_curated: bool,
     require_obligations: bool,
+    require_runtime_tags: bool,
     extra: Vec<String>,
 }
 
@@ -181,6 +182,7 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
         root,
         require_curated,
         require_obligations,
+        require_runtime_tags,
         extra,
     } = match parse_args(args) {
         Ok(parsed) => parsed,
@@ -197,16 +199,20 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
         let _ = writeln!(stderr, "--require-obligations is only valid with `check`");
         return ExitCode::from(2);
     }
+    if require_runtime_tags && command != "inventory" {
+        let _ = writeln!(stderr, "--require-runtime-tags is only valid with `inventory`");
+        return ExitCode::from(2);
+    }
     match command.as_str() {
         "inventory" => {
             let [target, file] = extra.as_slice() else {
                 let _ = writeln!(
                     stderr,
-                    "usage: frost-catalog inventory <bench target path> <FROST_BENCH_LIST output file> [--root DIR]"
+                    "usage: frost-catalog inventory <bench target path> <FROST_BENCH_LIST output file> [--root DIR] [--require-runtime-tags]"
                 );
                 return ExitCode::from(2);
             };
-            match inventory(&root, target, Path::new(file)) {
+            match inventory_with_options(&root, target, Path::new(file), require_runtime_tags) {
                 Ok(errors) if errors.is_empty() => {
                     let _ = writeln!(
                         stdout,
@@ -325,6 +331,7 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
     let mut root = PathBuf::from(".");
     let mut require_curated = false;
     let mut require_obligations = false;
+    let mut require_runtime_tags = false;
     let mut extra = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -334,6 +341,8 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
             require_curated = true;
         } else if arg == "--require-obligations" {
             require_obligations = true;
+        } else if arg == "--require-runtime-tags" {
+            require_runtime_tags = true;
         } else if command.is_none() {
             command = Some(arg.clone());
         } else {
@@ -345,6 +354,7 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
         root,
         require_curated,
         require_obligations,
+        require_runtime_tags,
         extra,
     })
 }
@@ -355,29 +365,47 @@ fn read_listing(file: &Path) -> Result<Vec<bench::Executed>, String> {
     bench::parse_listing(&text, &TIMINGS).map_err(|errors| errors.join("\n"))
 }
 
-/// Return `true` only when `sidecar` is the workspace-root isolated pilot
-/// inventory (`verification/criterion-pilot/...`), which intentionally has no
-/// package-level `bench-tags.json` companion.
-fn is_isolated_pilot_only(sidecar: &Json) -> bool {
+const ISOLATED_PILOT_TARGET: &str = "verification/criterion-pilot/benches/ordered_set.rs";
+
+/// Return `true` only when `root` is the workspace root (owning
+/// `verification/criterion-pilot/Cargo.toml`) and `sidecar` contains strictly
+/// the registered isolated pilot target `verification/criterion-pilot/benches/ordered_set.rs`,
+/// which intentionally has no package-level `bench-tags.json` companion.
+fn is_isolated_pilot_only(root: &Path, sidecar: &Json) -> bool {
+    if !root.join("verification/criterion-pilot/Cargo.toml").is_file() {
+        return false;
+    }
     let Some(targets) = sidecar.get("targets").and_then(Json::as_object) else {
         return false;
     };
-    !targets.is_empty()
-        && targets
-            .iter()
-            .all(|(t, _)| t.starts_with("verification/criterion-pilot/"))
+    targets.len() == 1 && targets.iter().all(|(t, _)| t == ISOLATED_PILOT_TARGET)
 }
 
 /// Exact comparison of one executed listing with the bench inventory sidecar
 /// and required companion `bench-tags.json` (except the root isolated pilot).
+#[cfg(test)]
 fn inventory(root: &Path, target: &str, file: &Path) -> Result<Vec<String>, String> {
+    inventory_with_options(root, target, file, false)
+}
+
+fn inventory_with_options(
+    root: &Path,
+    target: &str,
+    file: &Path,
+    require_runtime_tags: bool,
+) -> Result<Vec<String>, String> {
     let executed = read_listing(file)?;
     let sidecar = bench::load_sidecar(root)?;
     let mut errors = bench::compare(&sidecar, target, &executed);
     let tags_path = root.join(bench::TAGS_SIDECAR_PATH);
-    if !is_isolated_pilot_only(&sidecar) || tags_path.exists() {
+    if !is_isolated_pilot_only(root, &sidecar) || tags_path.exists() {
         let tags_sidecar = bench::load_tags_sidecar(root)?;
-        errors.extend(bench::compare_tags(&tags_sidecar, target, &executed));
+        errors.extend(bench::compare_tags_with_options(
+            &tags_sidecar,
+            target,
+            &executed,
+            require_runtime_tags,
+        ));
     }
     Ok(errors)
 }
@@ -3124,14 +3152,52 @@ mod tests {
             "expected missing companion error, got: {err}"
         );
 
-        // An isolated Criterion pilot root inventory intentionally has no companion `bench-tags.json`.
+        // A package-root inventory with a pilot-shaped target name MUST STILL fail
+        // standalone CLI `inventory` when `bench-tags.json` is absent.
+        let spoof_root =
+            std::env::temp_dir().join(format!("frost-catalog-spoof-pilot-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&spoof_root);
+        fs::create_dir_all(spoof_root.join("verification/metadata")).unwrap();
+        fs::write(
+            spoof_root.join(bench::SIDECAR_PATH),
+            "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"verification/criterion-pilot/benches/ordered_set.rs\": [\n  {\"name\": \"ordered.balanced_65536.frost_count\", \"timing\": \"operation\", \"status\": \"curated\", \"tags\": [\"benchmark\"], \"features\": \"inherit\", \"scenario\": \"pilot\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"none\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
+        )
+        .unwrap();
+        let spoof_list = spoof_root.join("pilot.list");
+        fs::write(
+            &spoof_list,
+            "case\tordered.balanced_65536.frost_count\toperation\n",
+        )
+        .unwrap();
+        let (spoof_code, _, spoof_err) = run_cli_capture(&[
+            "inventory",
+            "verification/criterion-pilot/benches/ordered_set.rs",
+            spoof_list.to_str().unwrap(),
+            "--root",
+            spoof_root.to_str().unwrap(),
+        ]);
+        assert_ne!(spoof_code, ExitCode::SUCCESS);
+        assert!(
+            spoof_err.contains("bench-tags.json"),
+            "package-root pilot-shaped fixture must require bench-tags.json, got: {spoof_err}"
+        );
+        let _ = fs::remove_dir_all(&spoof_root);
+
+        // Only a workspace root owning `verification/criterion-pilot/Cargo.toml` and
+        // targeting the exact registered pilot `ordered_set.rs` is exempt from `bench-tags.json`.
         let pilot_root =
             std::env::temp_dir().join(format!("frost-catalog-pilot-{}", std::process::id()));
         let _ = fs::remove_dir_all(&pilot_root);
         fs::create_dir_all(pilot_root.join("verification/metadata")).unwrap();
+        fs::create_dir_all(pilot_root.join("verification/criterion-pilot")).unwrap();
+        fs::write(
+            pilot_root.join("verification/criterion-pilot/Cargo.toml"),
+            "[package]\nname = \"frost-criterion-pilot\"\nversion = \"0.0.0\"\n",
+        )
+        .unwrap();
         fs::write(
             pilot_root.join(bench::SIDECAR_PATH),
-            "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"verification/criterion-pilot/benches/ordered_sets_pilot.rs\": [\n  {\"name\": \"ordered.balanced_65536.frost_count\", \"timing\": \"operation\", \"status\": \"curated\", \"tags\": [\"benchmark\"], \"features\": \"inherit\", \"scenario\": \"pilot\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"none\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
+            "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"verification/criterion-pilot/benches/ordered_set.rs\": [\n  {\"name\": \"ordered.balanced_65536.frost_count\", \"timing\": \"operation\", \"status\": \"curated\", \"tags\": [\"benchmark\"], \"features\": \"inherit\", \"scenario\": \"pilot\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"none\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
         )
         .unwrap();
         let pilot_list = pilot_root.join("pilot.list");
@@ -3140,15 +3206,14 @@ mod tests {
             "case\tordered.balanced_65536.frost_count\toperation\n",
         )
         .unwrap();
-        assert_eq!(
-            inventory(
-                &pilot_root,
-                "verification/criterion-pilot/benches/ordered_sets_pilot.rs",
-                &pilot_list,
-            )
-            .unwrap(),
-            Vec::<String>::new()
-        );
+        let (pilot_code, _, pilot_err) = run_cli_capture(&[
+            "inventory",
+            "verification/criterion-pilot/benches/ordered_set.rs",
+            pilot_list.to_str().unwrap(),
+            "--root",
+            pilot_root.to_str().unwrap(),
+        ]);
+        assert_eq!(pilot_code, ExitCode::SUCCESS, "pilot stderr: {pilot_err}");
         let _ = fs::remove_dir_all(&pilot_root);
     }
 

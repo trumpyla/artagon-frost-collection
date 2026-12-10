@@ -143,12 +143,16 @@ list_json="$tmp_dir/list.json"
     )
 ' <"$list_out" >"$list_json"
 
-# shellcheck disable=SC2016
-"$jq_bin" -rn \
-  --arg suite "$suite" \
-  --slurpfile roster "$roster_path" \
-  --slurpfile listed "$list_json" \
-  --slurpfile actual "$json_out" '
+validate_roster_pair() {
+  local v_roster="$1"
+  local v_listed="$2"
+  local v_actual="$3"
+  # shellcheck disable=SC2016
+  "$jq_bin" -rn \
+    --arg suite "$suite" \
+    --slurpfile roster "$v_roster" \
+    --slurpfile listed "$v_listed" \
+    --slurpfile actual "$v_actual" '
   def duplicates:
     group_by(.) | map(select(length > 1) | .[0]);
 
@@ -225,6 +229,9 @@ list_json="$tmp_dir/list.json"
       "alloc-roster: " + $suite + " verified (" + (($actual[0].cases | length) | tostring) + " cases, exact ceilings match)"
     end
 '
+}
+
+validate_roster_pair "$roster_path" "$list_json" "$json_out"
 
 expect_exit_2() {
   local label="$1"
@@ -236,6 +243,10 @@ expect_exit_2() {
   "$binary_path" "$@" >"$out_file" 2>"$err_file" || rc=$?
   if [ "$rc" -ne 2 ]; then
     echo "error: CLI check '$label' expected exit 2, got $rc (stdout: $(cat "$out_file"), stderr: $(cat "$err_file"))" >&2
+    exit 1
+  fi
+  if [ -s "$out_file" ]; then
+    echo "error: CLI check '$label' exited 2 with unexpected stdout: $(cat "$out_file")" >&2
     exit 1
   fi
   if [ ! -s "$err_file" ]; then
@@ -269,6 +280,31 @@ if [ "$check_cli" -eq 1 ]; then
     --frost-unknown-switch
   expect_exit_2 "filtered empty --list" "no cases matched" \
     --list "__frost_missing_filter__"
+  expect_exit_2 "skip-only empty --list" "no cases matched" \
+    --list --skip "$suite"
+
+  # Built-in deletion negative control: dropping the first registered case from
+  # both --list and --json MUST be rejected by validate_roster_pair.
+  deleted_list_json="$tmp_dir/deleted-list.json"
+  deleted_actual_json="$tmp_dir/deleted-actual.json"
+  deleted_err="$tmp_dir/deleted.err"
+  # shellcheck disable=SC2016
+  "$jq_bin" --arg drop "$first_case" 'map(select(. != $drop))' "$list_json" >"$deleted_list_json"
+  # shellcheck disable=SC2016
+  "$jq_bin" --arg drop "$first_case" '.cases |= map(select(.case != $drop))' "$json_out" >"$deleted_actual_json"
+  del_rc=0
+  validate_roster_pair "$roster_path" "$deleted_list_json" "$deleted_actual_json" >/dev/null 2>"$deleted_err" || del_rc=$?
+  if [ "$del_rc" -eq 0 ]; then
+    echo "error: deletion negative control unexpectedly passed for $suite" >&2
+    exit 1
+  fi
+  case "$(cat "$deleted_err")" in
+    *"missing case in --list: $first_case"*"missing case in --json: $first_case"*) ;;
+    *)
+      echo "error: deletion negative control lacked expected missing-case diagnostics: $(cat "$deleted_err")" >&2
+      exit 1
+      ;;
+  esac
 
   ignored_out="$tmp_dir/ignored.out"
   ignored_err="$tmp_dir/ignored.err"

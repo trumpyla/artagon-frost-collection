@@ -1,557 +1,394 @@
 #!/usr/bin/env bash
-# Atomic mkdir quiet-host benchmark lock shared across worktrees on the same host.
-# Compatible with Bash 3.2+ and 5.x (no flock dependency, no associative arrays).
+# Kernel-atomic fcntl.flock quiet-host benchmark lock shared across worktrees.
+# Preserves stdin/stdout/stderr, exact child exit codes, prompt INT/TERM/HUP
+# child reaping before lock release, and live-token + kernel-flock reentrancy.
+# Compatible with Bash 3.2+ and 5.x on macOS and Linux.
 set -euo pipefail
 export LC_ALL=C
 
-usage() {
-  printf 'usage: %s [--lock-dir PATH] [--timeout SECS] [--stale-seconds SECS] [--init-grace-seconds SECS] -- <command> [args...]\n' "$0" >&2
-  exit 2
-}
-
-is_uint() {
-  [[ $1 =~ ^[0-9]+$ ]]
-}
-
-make_token() {
-  local rand=''
-  if [[ -r /dev/urandom ]] && command -v od >/dev/null 2>&1; then
-    rand=$(od -An -N8 -tx1 /dev/urandom 2>/dev/null | tr -d ' \t\n\r' || true)
-  fi
-  if [[ -z $rand ]]; then
-    rand="${RANDOM}-${RANDOM}"
-  fi
-  printf '%s-%s-%s\n' "$$" "$(date -u '+%s')" "$rand"
-}
-
-pid_is_alive() {
-  local pid=$1
-  local err=''
-  if err=$(kill -0 "$pid" 2>&1); then
-    return 0
-  fi
-  case $err in
-    *'not permitted'*)
-      return 0
-      ;;
-    *) ;;
-  esac
-  return 1
-}
-
-dir_mtime_epoch() {
-  local path=$1
-  local os_name=''
-  local mtime=''
-  os_name=$(uname -s 2>/dev/null || printf 'unknown')
-  case $os_name in
-    Darwin | *BSD)
-      if mtime=$(stat -f '%m' "$path" 2>/dev/null) && is_uint "$mtime"; then
-        printf '%s\n' "$mtime"
-        return 0
-      fi
-      if mtime=$(stat -c '%Y' "$path" 2>/dev/null) && is_uint "$mtime"; then
-        printf '%s\n' "$mtime"
-        return 0
-      fi
-      ;;
-    *)
-      if mtime=$(stat -c '%Y' "$path" 2>/dev/null) && is_uint "$mtime"; then
-        printf '%s\n' "$mtime"
-        return 0
-      fi
-      if mtime=$(stat -f '%m' "$path" 2>/dev/null) && is_uint "$mtime"; then
-        printf '%s\n' "$mtime"
-        return 0
-      fi
-      ;;
-  esac
-  return 1
-}
-
-read_owner_field() {
-  local dir=$1
-  local field=$2
-  local owner_file="$dir/owner"
-  local line=''
-  if [[ ! -f $owner_file ]]; then
-    return 1
-  fi
-  while IFS= read -r line || [[ -n $line ]]; do
-    line=${line%$'\r'}
-    case $line in
-      "$field"=*)
-        printf '%s\n' "${line#*=}"
-        return 0
-        ;;
-      *) ;;
-    esac
-  done <"$owner_file"
-  return 1
-}
-
-write_owner_atomic() {
-  local dir=$1
-  local token=$2
-  local epoch=$3
-  local utc=$4
-  local tmp_file="$dir/.owner.$$.tmp"
-  printf 'pid=%s\ntoken=%s\nstarted_epoch=%s\nstarted_utc=%s\n' \
-    "$$" "$token" "$epoch" "$utc" >"$tmp_file"
-  mv -f "$tmp_file" "$dir/owner"
-}
-
-owner_matches_self() {
-  local dir=$1
-  local expected_token=$2
-  local cur_pid=''
-  local cur_token=''
-  cur_pid=$(read_owner_field "$dir" pid || true)
-  cur_token=$(read_owner_field "$dir" token || true)
-  [[ $cur_pid == "$$" && $cur_token == "$expected_token" ]]
-}
-
-default_lock_dir="/tmp/frost-bench-host-$(id -u).lock.d"
-lock_dir=${FROST_BENCH_LOCK_DIR:-${FROST_BENCH_LOCK_PATH:-$default_lock_dir}}
-timeout_secs=${FROST_BENCH_LOCK_TIMEOUT:-3600}
-stale_secs=${FROST_BENCH_LOCK_STALE_SECS:-14400}
-init_grace_secs=${FROST_BENCH_LOCK_INIT_GRACE_SECS:-5}
-reclaim_stale_secs=60
-
-while (($# > 0)); do
-  case $1 in
-    --lock-dir)
-      (($# >= 2)) || usage
-      lock_dir=$2
-      shift 2
-      ;;
-    --timeout)
-      (($# >= 2)) || usage
-      timeout_secs=$2
-      shift 2
-      ;;
-    --stale-seconds)
-      (($# >= 2)) || usage
-      stale_secs=$2
-      shift 2
-      ;;
-    --init-grace-seconds)
-      (($# >= 2)) || usage
-      init_grace_secs=$2
-      shift 2
-      ;;
-    --)
-      shift
-      break
-      ;;
-    -h | --help)
-      usage
-      ;;
-    *)
-      printf 'error: unknown option before --: %s\n' "$1" >&2
-      usage
-      ;;
-  esac
-done
-
-if (($# == 0)); then
-  usage
-fi
-
-# Strip trailing slashes while preserving "/" so root is rejected below.
-while [[ $lock_dir == */ && $lock_dir != / ]]; do
-  lock_dir=${lock_dir%/}
-done
-if [[ -z $lock_dir || $lock_dir == / ]]; then
-  printf 'error: invalid lock directory: %q\n' "$lock_dir" >&2
-  exit 2
-fi
-if ! is_uint "$timeout_secs"; then
-  printf 'error: --timeout must be a non-negative integer: %q\n' "$timeout_secs" >&2
-  exit 2
-fi
-if ! is_uint "$stale_secs"; then
-  printf 'error: --stale-seconds must be a non-negative integer: %q\n' "$stale_secs" >&2
-  exit 2
-fi
-if ! is_uint "$init_grace_secs"; then
-  printf 'error: --init-grace-seconds must be a non-negative integer: %q\n' "$init_grace_secs" >&2
+python_bin=${PYTHON:-python3}
+if ! command -v "$python_bin" >/dev/null 2>&1; then
+  printf 'error: bench-lock requires python3 (PYTHON=%q not found)\n' "$python_bin" >&2
   exit 2
 fi
 
-lock_parent=$(dirname "$lock_dir")
-mkdir -p "$lock_parent"
-lock_parent_phys=$(cd "$lock_parent" && pwd -P)
-lock_base=$(basename "$lock_dir")
-if [[ $lock_parent_phys == / ]]; then
-  lock_dir_canon="/$lock_base"
-else
-  lock_dir_canon="$lock_parent_phys/$lock_base"
-fi
-reclaim_lock="${lock_dir_canon}.reclaim.d"
+py_supervisor=$(
+  cat <<'PY'
+import errno
+import fcntl
+import os
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import time
 
-# Reentrant pass-through when this process tree already holds this host lock.
-if [[ -n ${FROST_BENCH_LOCK_HELD:-} ]]; then
-  if [[ -z ${FROST_BENCH_LOCK_HELD_DIR:-} || ${FROST_BENCH_LOCK_HELD_DIR} == "$lock_dir_canon" ]]; then
-    cmd_rc=0
-    if "$@"; then
-      cmd_rc=0
-    else
-      cmd_rc=$?
-    fi
-    exit "$cmd_rc"
-  fi
-fi
 
-owns_lock=0
-owner_written=0
-owner_token=''
-owns_reclaim=0
-reclaim_owner_written=0
-reclaim_token=''
-child_pid=''
-sleep_pid=''
+def usage(prog: str) -> None:
+    sys.stderr.write(
+        f"usage: {prog} [--lock-dir PATH] [--timeout SECS] [--stale-seconds SECS] "
+        "[--init-grace-seconds SECS] [--check-held] -- <command> [args...]\n"
+    )
+    sys.exit(2)
 
-release_reclaim_lock() {
-  if ((owns_reclaim == 1)); then
-    if ((reclaim_owner_written == 1)); then
-      if owner_matches_self "$reclaim_lock" "$reclaim_token"; then
-        rm -rf "$reclaim_lock" 2>/dev/null || true
-      fi
-    else
-      if [[ ! -e $reclaim_lock/owner ]]; then
-        rm -f "$reclaim_lock/.owner.$$.tmp" 2>/dev/null || true
-        rmdir "$reclaim_lock" 2>/dev/null || true
-      fi
-    fi
-    owns_reclaim=0
-    reclaim_owner_written=0
-    reclaim_token=''
-  fi
-}
 
-cleanup_lock() {
-  if [[ -n $sleep_pid ]]; then
-    kill "$sleep_pid" 2>/dev/null || true
-    wait "$sleep_pid" 2>/dev/null || true
-    sleep_pid=''
-  fi
-  release_reclaim_lock
-  if ((owns_lock == 1)); then
-    if ((owner_written == 1)); then
-      if owner_matches_self "$lock_dir_canon" "$owner_token"; then
-        rm -rf "$lock_dir_canon" 2>/dev/null || true
-      fi
-    else
-      if [[ ! -e $lock_dir_canon/owner ]]; then
-        rm -f "$lock_dir_canon/.owner.$$.tmp" 2>/dev/null || true
-        rmdir "$lock_dir_canon" 2>/dev/null || true
-      fi
-    fi
-    owns_lock=0
-    owner_written=0
-    owner_token=''
-  fi
-}
+def is_uint(val: str) -> bool:
+    return bool(val) and val.isdigit()
 
-# shellcheck disable=SC2329 # Invoked via INT/TERM/HUP signal traps.
-on_signal() {
-  local sig=$1
-  local code=$2
-  trap - EXIT INT TERM HUP
-  if [[ -n $sleep_pid ]]; then
-    kill "$sleep_pid" 2>/dev/null || true
-    wait "$sleep_pid" 2>/dev/null || true
-    sleep_pid=''
-  fi
-  if [[ -n $child_pid ]]; then
-    if pid_is_alive "$child_pid"; then
-      kill "-$sig" "$child_pid" 2>/dev/null || true
-    fi
-    wait "$child_pid" 2>/dev/null || true
-    child_pid=''
-  fi
-  cleanup_lock
-  exit "$code"
-}
 
-trap 'cleanup_lock' EXIT
-trap 'on_signal INT 130' INT
-trap 'on_signal TERM 143' TERM
-trap 'on_signal HUP 129' HUP
+def pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
 
-acquire_lock_now() {
-  local now_epoch=''
-  local now_utc=''
-  if mkdir "$lock_dir_canon" 2>/dev/null; then
-    owns_lock=1
-    owner_written=0
-    owner_token=$(make_token)
-    now_epoch=$(date -u '+%s')
-    now_utc=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-    write_owner_atomic "$lock_dir_canon" "$owner_token" "$now_epoch" "$now_utc"
-    owner_written=1
-    return 0
-  fi
-  return 1
-}
 
-try_clear_stale_reclaim_lock() {
-  local now_epoch=$1
-  local r_pid=''
-  local r_token=''
-  local r_epoch=''
-  local r_mtime=''
-  local r_stale=0
-  local dead_dir=''
-  local post_pid=''
-  local post_token=''
+def read_owner(lock_dir: str) -> dict[str, str]:
+    owner_file = os.path.join(lock_dir, "owner")
+    data: dict[str, str] = {}
+    try:
+        with open(owner_file, "r", encoding="utf-8", errors="replace") as fh:
+            for raw in fh:
+                line = raw.rstrip("\r\n")
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    data[k] = v
+    except OSError:
+        return {}
+    return data
 
-  if [[ ! -d $reclaim_lock ]]; then
-    return 1
-  fi
-  r_pid=$(read_owner_field "$reclaim_lock" pid || true)
-  r_token=$(read_owner_field "$reclaim_lock" token || true)
-  r_epoch=$(read_owner_field "$reclaim_lock" started_epoch || true)
 
-  if [[ -n $r_pid ]] && is_uint "$r_pid"; then
-    if pid_is_alive "$r_pid"; then
-      return 1
-    fi
-    r_stale=1
-  elif [[ -s $reclaim_lock/owner ]]; then
-    if [[ -n $r_epoch ]] && is_uint "$r_epoch" && ((now_epoch - r_epoch >= reclaim_stale_secs)); then
-      r_stale=1
-    fi
-  else
-    r_mtime=$(dir_mtime_epoch "$reclaim_lock" || true)
-    if [[ -n $r_mtime ]] && is_uint "$r_mtime" && ((now_epoch - r_mtime >= init_grace_secs)); then
-      r_stale=1
-    fi
-  fi
+def write_owner_atomic(lock_dir: str, pid: int, token: str, epoch: int, utc: str) -> None:
+    tmp_path = os.path.join(lock_dir, f".owner.{pid}.tmp")
+    final_path = os.path.join(lock_dir, "owner")
+    payload = f"pid={pid}\ntoken={token}\nstarted_epoch={epoch}\nstarted_utc={utc}\n"
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, payload.encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp_path, final_path)
 
-  if ((r_stale == 0)); then
-    return 1
-  fi
 
-  dead_dir="${reclaim_lock}.dead.$$.${now_epoch}.${RANDOM}"
-  if ! mv "$reclaim_lock" "$dead_dir" 2>/dev/null; then
-    return 1
-  fi
-  post_pid=$(read_owner_field "$dead_dir" pid || true)
-  post_token=$(read_owner_field "$dead_dir" token || true)
-  if [[ -n $post_pid ]] && is_uint "$post_pid" && pid_is_alive "$post_pid"; then
-    mv "$dead_dir" "$reclaim_lock" 2>/dev/null || true
-    return 1
-  fi
-  if [[ -n $r_pid && ($post_pid != "$r_pid" || $post_token != "$r_token") ]]; then
-    mv "$dead_dir" "$reclaim_lock" 2>/dev/null || true
-    return 1
-  fi
-  rm -rf "$dead_dir" 2>/dev/null || true
-  return 0
-}
+def flock_is_held_by_other(flock_path: str) -> bool:
+    if not os.path.exists(flock_path):
+        return False
+    fd = -1
+    try:
+        fd = os.open(flock_path, os.O_RDWR)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        except OSError as exc:
+            if exc.errno in (errno.EACCES, errno.EAGAIN):
+                return True
+            return False
+        else:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            return False
+    except OSError:
+        return False
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
 
-try_reclaim_stale() {
-  local holder_pid=''
-  local holder_token=''
-  local holder_epoch=''
-  local now_epoch=0
-  local now_utc=''
-  local age=0
-  local dir_mtime=''
-  local stale_reason=''
-  local stale_dir=''
-  local post_pid=''
-  local post_token=''
-  local post_epoch=''
-  local verified_stale=0
 
-  if [[ ! -d $lock_dir_canon ]]; then
-    return 0
-  fi
+def is_valid_reentrant(lock_dir_canon: str, flock_path: str) -> bool:
+    held_token = os.environ.get("FROST_BENCH_LOCK_HELD", "")
+    held_dir = os.environ.get("FROST_BENCH_LOCK_HELD_DIR", "")
+    if not held_token or not held_dir:
+        return False
+    if held_dir != lock_dir_canon:
+        return False
+    owner = read_owner(lock_dir_canon)
+    cur_pid_s = owner.get("pid", "")
+    cur_token = owner.get("token", "")
+    if not is_uint(cur_pid_s) or cur_token != held_token:
+        return False
+    if not pid_is_alive(int(cur_pid_s)):
+        return False
+    return flock_is_held_by_other(flock_path)
 
-  now_epoch=$(date -u '+%s')
-  if ! mkdir "$reclaim_lock" 2>/dev/null; then
-    if try_clear_stale_reclaim_lock "$now_epoch"; then
-      return 0
-    fi
-    return 1
-  fi
-  owns_reclaim=1
-  reclaim_owner_written=0
-  reclaim_token=$(make_token)
-  now_utc=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-  write_owner_atomic "$reclaim_lock" "$reclaim_token" "$now_epoch" "$now_utc"
-  reclaim_owner_written=1
 
-  if [[ ! -d $lock_dir_canon ]]; then
-    release_reclaim_lock
-    return 0
-  fi
+def main() -> int:
+    if len(sys.argv) < 2:
+        usage("bench-lock.sh")
+    prog = sys.argv[1]
+    args = sys.argv[2:]
 
-  holder_pid=$(read_owner_field "$lock_dir_canon" pid || true)
-  holder_token=$(read_owner_field "$lock_dir_canon" token || true)
-  holder_epoch=$(read_owner_field "$lock_dir_canon" started_epoch || true)
-  now_epoch=$(date -u '+%s')
+    default_lock_dir = f"/tmp/frost-bench-host-{os.getuid()}.lock.d"
+    lock_dir = os.environ.get(
+        "FROST_BENCH_LOCK_DIR",
+        os.environ.get("FROST_BENCH_LOCK_PATH", default_lock_dir),
+    )
+    timeout_s = os.environ.get("FROST_BENCH_LOCK_TIMEOUT", "3600")
+    stale_s = os.environ.get("FROST_BENCH_LOCK_STALE_SECS", "14400")
+    init_grace_s = os.environ.get("FROST_BENCH_LOCK_INIT_GRACE_SECS", "5")
+    check_held = False
 
-  if [[ -n $holder_pid ]] && is_uint "$holder_pid"; then
-    if pid_is_alive "$holder_pid"; then
-      release_reclaim_lock
-      return 1
-    fi
-    stale_reason='dead_pid'
-  elif [[ -s $lock_dir_canon/owner ]]; then
-    if [[ -n $holder_epoch ]] && is_uint "$holder_epoch"; then
-      age=$((now_epoch - holder_epoch))
-      if ((stale_secs > 0 && age >= stale_secs)); then
-        stale_reason='aged_owner'
-      fi
-    fi
-    if [[ -z $stale_reason ]]; then
-      dir_mtime=$(dir_mtime_epoch "$lock_dir_canon" || true)
-      if [[ -n $dir_mtime ]] && is_uint "$dir_mtime" && ((now_epoch - dir_mtime >= init_grace_secs)); then
-        stale_reason='corrupt_owner'
-      fi
-    fi
-  else
-    dir_mtime=$(dir_mtime_epoch "$lock_dir_canon" || true)
-    if [[ -n $dir_mtime ]] && is_uint "$dir_mtime" && ((now_epoch - dir_mtime >= init_grace_secs)); then
-      stale_reason='abandoned_init'
-    fi
-  fi
+    cmd: list[str] = []
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--lock-dir":
+            if i + 1 >= len(args):
+                usage(prog)
+            lock_dir = args[i + 1]
+            i += 2
+        elif arg == "--timeout":
+            if i + 1 >= len(args):
+                usage(prog)
+            timeout_s = args[i + 1]
+            i += 2
+        elif arg == "--stale-seconds":
+            if i + 1 >= len(args):
+                usage(prog)
+            stale_s = args[i + 1]
+            i += 2
+        elif arg == "--init-grace-seconds":
+            if i + 1 >= len(args):
+                usage(prog)
+            init_grace_s = args[i + 1]
+            i += 2
+        elif arg == "--check-held":
+            check_held = True
+            i += 1
+        elif arg == "--":
+            cmd = args[i + 1 :]
+            break
+        elif arg in ("-h", "--help"):
+            usage(prog)
+        else:
+            sys.stderr.write(f"error: unknown option before --: {arg}\n")
+            usage(prog)
 
-  if [[ -z $stale_reason ]]; then
-    release_reclaim_lock
-    return 1
-  fi
+    while len(lock_dir) > 1 and lock_dir.endswith("/"):
+        lock_dir = lock_dir[:-1]
+    if not lock_dir or lock_dir == "/":
+        sys.stderr.write(f"error: invalid lock directory: {lock_dir!r}\n")
+        return 2
+    if not is_uint(timeout_s):
+        sys.stderr.write(f"error: --timeout must be a non-negative integer: {timeout_s!r}\n")
+        return 2
+    if not is_uint(stale_s):
+        sys.stderr.write(f"error: --stale-seconds must be a non-negative integer: {stale_s!r}\n")
+        return 2
+    if not is_uint(init_grace_s):
+        sys.stderr.write(
+            f"error: --init-grace-seconds must be a non-negative integer: {init_grace_s!r}\n"
+        )
+        return 2
 
-  stale_dir="${lock_dir_canon}.stale.$$.${now_epoch}.${RANDOM}"
-  if ! mv "$lock_dir_canon" "$stale_dir" 2>/dev/null; then
-    release_reclaim_lock
-    return 1
-  fi
+    timeout_secs = int(timeout_s)
+    stale_secs = int(stale_s)
+    init_grace_secs = int(init_grace_s)
 
-  # Re-verify owner identity after atomic move before deleting the directory.
-  post_pid=$(read_owner_field "$stale_dir" pid || true)
-  post_token=$(read_owner_field "$stale_dir" token || true)
-  post_epoch=$(read_owner_field "$stale_dir" started_epoch || true)
+    lock_parent = os.path.dirname(lock_dir) or "."
+    lock_base = os.path.basename(lock_dir)
+    if not check_held:
+        os.makedirs(lock_parent, exist_ok=True)
+    lock_parent_phys = os.path.realpath(lock_parent)
+    lock_dir_canon = f"/{lock_base}" if lock_parent_phys == "/" else os.path.join(lock_parent_phys, lock_base)
+    flock_path = f"{lock_dir_canon}.flock"
 
-  verified_stale=0
-  if [[ -n $post_pid ]] && is_uint "$post_pid" && pid_is_alive "$post_pid"; then
-    verified_stale=0
-  else
-    case $stale_reason in
-      dead_pid)
-        if [[ $post_pid == "$holder_pid" && $post_token == "$holder_token" ]]; then
-          verified_stale=1
-        fi
-        ;;
-      aged_owner | corrupt_owner)
-        if [[ -z $post_pid && $post_token == "$holder_token" && $post_epoch == "$holder_epoch" ]]; then
-          verified_stale=1
-        fi
-        ;;
-      abandoned_init)
-        if [[ ! -s $stale_dir/owner ]]; then
-          verified_stale=1
-        fi
-        ;;
-      *) ;;
-    esac
-  fi
+    if check_held:
+        return 0 if is_valid_reentrant(lock_dir_canon, flock_path) else 1
 
-  if ((verified_stale == 0)); then
-    mv "$stale_dir" "$lock_dir_canon" 2>/dev/null || true
-    release_reclaim_lock
-    return 1
-  fi
+    if not cmd:
+        usage(prog)
 
-  rm -rf "$stale_dir" 2>/dev/null || true
-  case $stale_reason in
-    dead_pid)
-      printf 'bench-lock: reclaimed stale lock held by dead pid %s\n' "$holder_pid" >&2
-      ;;
-    aged_owner)
-      printf 'bench-lock: reclaimed aged lock (%ss >= %ss)\n' "$age" "$stale_secs" >&2
-      ;;
-    corrupt_owner)
-      printf 'bench-lock: reclaimed lock with invalid owner metadata\n' >&2
-      ;;
-    abandoned_init)
-      printf 'bench-lock: reclaimed lock from interrupted initialization\n' >&2
-      ;;
-    *) ;;
-  esac
+    if is_valid_reentrant(lock_dir_canon, flock_path):
+        proc = subprocess.run(cmd, check=False)
+        return proc.returncode if proc.returncode >= 0 else 128 + (-proc.returncode)
 
-  # Claim the newly freed lock before releasing the reclaim mutex so concurrent
-  # waiters always observe a fully initialized live owner directory.
-  acquire_lock_now || true
-  release_reclaim_lock
-  return 0
-}
+    my_pid = os.getpid()
+    owner_token = f"{my_pid}-{int(time.time())}-{secrets.token_hex(8)}"
+    received_sig: list[tuple[int, int]] = []
+    child_holder: list[subprocess.Popen[bytes] | None] = [None]
+    owns_lock_dir = False
+    flock_fd = -1
 
-start_epoch=$(date -u '+%s')
-waited=0
-while true; do
-  if acquire_lock_now; then
-    if ((waited == 1)); then
-      printf 'bench-lock: acquired %s after waiting\n' "$lock_dir_canon" >&2
-    fi
-    break
-  fi
+    def on_signal(signum: int, _frame: object) -> None:
+        code = 128 + signum
+        if not received_sig:
+            received_sig.append((signum, code))
+        proc = child_holder[0]
+        if proc is not None and proc.poll() is None:
+            # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
+            # children that started with SIG_IGN on SIGINT terminate promptly.
+            fwd = signal.SIGTERM if signum == signal.SIGINT else signum
+            try:
+                os.kill(proc.pid, fwd)
+            except OSError:
+                pass
 
-  if try_reclaim_stale; then
-    if ((owns_lock == 1)); then
-      if ((waited == 1)); then
-        printf 'bench-lock: acquired %s after waiting\n' "$lock_dir_canon" >&2
-      fi
-      break
-    fi
-    continue
-  fi
+    signal.signal(signal.SIGINT, on_signal)
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGHUP, on_signal)
 
-  now_epoch=$(date -u '+%s')
-  elapsed=$((now_epoch - start_epoch))
-  if ((elapsed >= timeout_secs)); then
-    holder_pid=$(read_owner_field "$lock_dir_canon" pid || printf 'unknown')
-    printf 'error: bench-lock timed out after %ss waiting for %s (holder pid=%s)\n' \
-      "$elapsed" "$lock_dir_canon" "$holder_pid" >&2
-    exit 3
-  fi
-  if ((waited == 0)); then
-    holder_pid=$(read_owner_field "$lock_dir_canon" pid || printf 'unknown')
-    printf 'bench-lock: waiting on %s (holder pid=%s)\n' "$lock_dir_canon" "$holder_pid" >&2
-    waited=1
-  fi
-  sleep 1 &
-  sleep_pid=$!
-  wait "$sleep_pid" 2>/dev/null || true
-  sleep_pid=''
-done
+    def cleanup() -> None:
+        nonlocal owns_lock_dir, flock_fd
+        if owns_lock_dir:
+            owner = read_owner(lock_dir_canon)
+            if (owner.get("pid") == str(my_pid) and owner.get("token") == owner_token) or (
+                not os.path.exists(os.path.join(lock_dir_canon, "owner"))
+            ):
+                shutil.rmtree(lock_dir_canon, ignore_errors=True)
+            owns_lock_dir = False
+        if flock_fd >= 0:
+            try:
+                fcntl.flock(flock_fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+            try:
+                os.close(flock_fd)
+            except OSError:
+                pass
+            flock_fd = -1
 
-cmd_rc=0
-if { true <&0; } 2>/dev/null; then
-  exec 3<&0
-  FROST_BENCH_LOCK_HELD="$owner_token" \
-    FROST_BENCH_LOCK_HELD_DIR="$lock_dir_canon" \
-    "$@" <&3 3<&- &
-  child_pid=$!
-  exec 3<&-
-else
-  FROST_BENCH_LOCK_HELD="$owner_token" \
-    FROST_BENCH_LOCK_HELD_DIR="$lock_dir_canon" \
-    "$@" &
-  child_pid=$!
-fi
+    try:
+        flock_fd = os.open(flock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        start_mono = time.monotonic()
+        waited = False
 
-if wait "$child_pid"; then
-  cmd_rc=0
-else
-  cmd_rc=$?
-fi
-child_pid=''
+        # Step 1: Acquire exclusive kernel flock (atomic on macOS BSD & Linux,
+        # automatically released by the OS on SIGKILL/crash with zero mv races).
+        while True:
+            if received_sig:
+                return received_sig[0][1]
+            try:
+                fcntl.flock(flock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
+                    sys.stderr.write(f"error: bench-lock flock failed on {flock_path}: {exc}\n")
+                    return 1
+            elapsed = time.monotonic() - start_mono
+            if elapsed >= timeout_secs:
+                holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                sys.stderr.write(
+                    f"error: bench-lock timed out after {int(elapsed)}s waiting for "
+                    f"{lock_dir_canon} (holder pid={holder_pid})\n"
+                )
+                return 3
+            if not waited:
+                holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                sys.stderr.write(
+                    f"bench-lock: waiting on {lock_dir_canon} (holder pid={holder_pid})\n"
+                )
+                waited = True
+            time.sleep(0.05)
 
-cleanup_lock
-trap - EXIT INT TERM HUP
-exit "$cmd_rc"
+        # Step 2: Under exclusive kernel flock, cleanly reconcile any stale or
+        # orphaned lock directory (e.g., from SIGKILL or external test setup).
+        while os.path.exists(lock_dir_canon):
+            if received_sig:
+                return received_sig[0][1]
+            owner = read_owner(lock_dir_canon)
+            holder_pid_s = owner.get("pid", "")
+            holder_epoch_s = owner.get("started_epoch", "")
+            now_epoch = int(time.time())
+            stale_reason = ""
+
+            if is_uint(holder_pid_s):
+                if not pid_is_alive(int(holder_pid_s)):
+                    stale_reason = f"dead pid {holder_pid_s}"
+            elif os.path.isfile(os.path.join(lock_dir_canon, "owner")):
+                if is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
+                    stale_reason = f"aged lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
+                else:
+                    try:
+                        age = now_epoch - int(os.stat(lock_dir_canon).st_mtime)
+                    except OSError:
+                        age = init_grace_secs
+                    if age >= init_grace_secs:
+                        stale_reason = "invalid owner metadata"
+            else:
+                try:
+                    age = now_epoch - int(os.stat(lock_dir_canon).st_mtime)
+                except OSError:
+                    age = init_grace_secs
+                if age >= init_grace_secs:
+                    stale_reason = "interrupted initialization"
+
+            if stale_reason:
+                shutil.rmtree(lock_dir_canon, ignore_errors=True)
+                sys.stderr.write(f"bench-lock: reclaimed stale lock ({stale_reason})\n")
+                break
+
+            elapsed = time.monotonic() - start_mono
+            if elapsed >= timeout_secs:
+                holder_pid = holder_pid_s or "unknown"
+                sys.stderr.write(
+                    f"error: bench-lock timed out after {int(elapsed)}s waiting for "
+                    f"{lock_dir_canon} (holder pid={holder_pid})\n"
+                )
+                return 3
+            if not waited:
+                sys.stderr.write(
+                    f"bench-lock: waiting on {lock_dir_canon} (holder pid={holder_pid_s or 'unknown'})\n"
+                )
+                waited = True
+            time.sleep(0.05)
+
+        if received_sig:
+            return received_sig[0][1]
+
+        # Step 3: Publish lock directory and owner atomically; fail closed on any error.
+        os.mkdir(lock_dir_canon, 0o700)
+        owns_lock_dir = True
+        now_epoch = int(time.time())
+        now_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now_epoch))
+        write_owner_atomic(lock_dir_canon, my_pid, owner_token, now_epoch, now_utc)
+        if waited:
+            sys.stderr.write(f"bench-lock: acquired {lock_dir_canon} after waiting\n")
+
+        # Step 4: Execute wrapped command while keeping signal traps armed until
+        # the child is completely reaped and cleanup finishes.
+        child_env = os.environ.copy()
+        child_env["FROST_BENCH_LOCK_HELD"] = owner_token
+        child_env["FROST_BENCH_LOCK_HELD_DIR"] = lock_dir_canon
+        proc = subprocess.Popen(cmd, env=child_env)
+        child_holder[0] = proc
+
+        if received_sig and proc.poll() is None:
+            sig, _ = received_sig[0]
+            fwd = signal.SIGTERM if sig == signal.SIGINT else sig
+            try:
+                os.kill(proc.pid, fwd)
+            except OSError:
+                pass
+
+        while True:
+            rc = proc.poll()
+            if rc is not None:
+                break
+            time.sleep(0.02)
+        child_holder[0] = None
+
+        if received_sig:
+            return received_sig[0][1]
+        return rc if rc >= 0 else 128 + (-rc)
+    finally:
+        cleanup()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+PY
+)
+
+exec "$python_bin" -I -c "$py_supervisor" "$0" "$@"

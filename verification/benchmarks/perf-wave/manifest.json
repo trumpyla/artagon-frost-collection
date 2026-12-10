@@ -126,10 +126,10 @@
     },
     "exotic_alloc_accounting.json": {
       "path": "alloc/exotic_alloc_accounting.json",
-      "cases": 20,
+      "cases": 21,
       "source_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
       "source_dirty": false,
-      "sha256": "8eb568ea924aa371352fa96019c56735679686be9d36cad66716ed9c9edb79e3"
+      "sha256": "73d48e066df47b1725e7fd371f7865ba7b9fbd2fb1072c0360cc5ff6fe1d0ac5"
     }
   },
   "alloc_baseline": {
@@ -152,71 +152,151 @@
     {
       "name": "aa-factory-chunks",
       "path": "baab/aa-factory-chunks.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "76275b851dbf08cea7a4730d0a9c1aee617be4984f75ad9ed04914657ee10b6b",
+      "after_bin_sha256": "76275b851dbf08cea7a4730d0a9c1aee617be4984f75ad9ed04914657ee10b6b",
+      "variant_note": "A/A calibration: identical clean fcf9e6e0 integer_sets executable on both arms",
+      "aa_receipt": null,
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "REVERT",
+      "ledger_decision": "AA_CALIBRATION",
       "decision": "REVERT",
       "primary_case": "u32.factory_chunks_seed=31;left=16384;right=16384;shared=4096;layout=chunks:first=2:bits=16:per=512;partition=shuffled;lemit=asc+0;remit=asc+0.chunked.intersection_materialize",
-      "speedup_ratio": 0.9811,
-      "sha256": "0dad117dba898192e2ed89923395ded9a77d635c3625f290d827ed2e0dd14688"
+      "speedup_ratio": 1.0323,
+      "sha256": "e26d506a361230a82214d90658019c27b14712c7b5cf53cf038e7038c7f69cc9"
     },
     {
       "name": "aa-ordered-bag",
       "path": "baab/aa-ordered-bag.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
+      "after_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
+      "variant_note": "A/A calibration: identical clean fcf9e6e0 bags_multimaps_bimaps executable on both arms",
+      "aa_receipt": null,
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "REVERT",
+      "ledger_decision": "AA_CALIBRATION",
       "decision": "REVERT",
       "primary_case": "normal.ordered_bag.n65536.frost.lookup.hit_50",
-      "speedup_ratio": 0.9639,
-      "sha256": "14a789f64ca7cbada8e27bbe5c8cf20494c0da7ed34fbdfee21567eb4b0ce5df"
+      "speedup_ratio": 1.0095,
+      "sha256": "12570414ea8a3bad6c1477b9ae98cdf50c467850ee487f03e67436838d87fe4c"
     },
     {
       "name": "aa-ordered-map",
       "path": "baab/aa-ordered-map.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "3c42ee358f71eac6207444f821c94f379cb99e67bb51ddf34edc3f24ab38de8e",
+      "after_bin_sha256": "3c42ee358f71eac6207444f821c94f379cb99e67bb51ddf34edc3f24ab38de8e",
+      "variant_note": "A/A calibration: identical clean fcf9e6e0 hashed_collections executable on both arms",
+      "aa_receipt": null,
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "REVERT",
+      "ledger_decision": "AA_CALIBRATION",
       "decision": "REVERT",
       "primary_case": "normal.ordered_map.n65536.frost.lookup.hit_50",
-      "speedup_ratio": 1.0175,
-      "sha256": "bdcd1408bd9b9d5d94de863da2624730db06849a1bc459bf3f24df614ab475fd"
+      "speedup_ratio": 0.9991,
+      "sha256": "5dc280087363458a7a290a7cc5eb199b6301e632ba3d010c1ee5e5e50b384189"
     },
     {
       "name": "baab-chunked-sink",
       "path": "baab/baab-chunked-sink.json",
+      "base_revision": "a6c7d3c46dad0c8f7a21b99b59a033465acc2d0b",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "cdd21a7dae3b47688edef22e7046a1920de7ac4bf40657f88d8c1161d349ea10",
+      "after_bin_sha256": "76275b851dbf08cea7a4730d0a9c1aee617be4984f75ad9ed04914657ee10b6b",
+      "variant_note": "isolated_single_file_diff: before=a6c7d3c4 chunked.rs (two-pass array_binary_shared); after=fcf9e6e0 (single-pass LowSink + boxed_words)",
+      "aa_receipt": "baab/aa-factory-chunks.json",
+      "roster_source": "explicit_guardrails",
+      "harness_decision": "KEEP",
+      "ledger_decision": "KEEP",
       "decision": "KEEP",
       "primary_case": "u32.factory_chunks_seed=31;left=16384;right=16384;shared=4096;layout=chunks:first=2:bits=16:per=512;partition=shuffled;lemit=asc+0;remit=asc+0.chunked.intersection_materialize",
-      "speedup_ratio": 1.9708,
-      "sha256": "2918bf37dd93640194327a61e6eab2d1af55a0b0e0ff90e14e8ff8e37463bd1b"
+      "speedup_ratio": 1.9739,
+      "sha256": "a5dd1dc561cce093df9b26c20debe349f31c22390d22e552c235e280fb8ab2d8"
     },
     {
       "name": "baab-fuse8-empty-reverted",
       "path": "baab/baab-fuse8-empty-reverted.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "none",
+      "source_dirty": false,
+      "before_bin_sha256": "17cf0c186b647fa9c53c47135d7e1ccb3ceb98612de8a1db4ea400333469d723",
+      "after_bin_sha256": "9a78c2d1dbf99ad28cfca237ffab353f0804e709409a5f47cc240ad4e00548a4",
+      "variant_note": "reverted_experiment: after=fcf9e6e0+patch(#[inline(never)] contains_nonempty) regressed non-empty xor8/xor16/fuse16; reverted to clean fcf9e6e0",
+      "aa_receipt": null,
+      "roster_source": "explicit_guardrails",
+      "harness_decision": "BLOCKED",
+      "ledger_decision": "REVERT",
       "decision": "BLOCKED",
       "primary_case": "filter.random_u64.n0.hit_0.fuse8.may_contain",
-      "speedup_ratio": 3.665,
-      "sha256": "83be71edbfdfc5dff38e49aba183d7c571620c8d162626faf82d1bf5ebfc6855"
+      "speedup_ratio": 3.7594,
+      "sha256": "5e48ba6be258ad7496a7405169660c96666a2e4cdaae341f96c5fc8254dd0a8a"
     },
     {
       "name": "baab-hn3b-ablation-bag",
       "path": "baab/baab-hn3b-ablation-bag.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "59a5b84dbc3d656a3a7572ac2a9234baa79ed51803a7d452a0a3d471ccf3129a",
+      "after_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
+      "variant_note": "patched_base_arm: before=fcf9e6e0+patch(SKEW_THRESHOLD=usize::MAX); after=clean fcf9e6e0(SKEW_THRESHOLD=4_096)",
+      "aa_receipt": "baab/aa-ordered-bag.json",
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "KEEP",
+      "ledger_decision": "KEEP",
       "decision": "KEEP",
       "primary_case": "normal.ordered_bag.n65536.frost.lookup.hit_50",
-      "speedup_ratio": 4.5729,
-      "sha256": "d7fc9ba02043f6a227e25ebc7b7c594b0237f701417de49ce97acd548f93a6b2"
+      "speedup_ratio": 4.5292,
+      "sha256": "06cf2d081422d5fc18dd3346ea38ca5c4e3f41f28c2330422887c3d0d66ce3f9"
     },
     {
       "name": "baab-hn3b-ablation-map",
       "path": "baab/baab-hn3b-ablation-map.json",
+      "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "c604b7e7e5759fec7887a9f3c79b5dde14164b2a566cfe339708fae5c1525278",
+      "after_bin_sha256": "3c42ee358f71eac6207444f821c94f379cb99e67bb51ddf34edc3f24ab38de8e",
+      "variant_note": "patched_base_arm: before=fcf9e6e0+patch(SKEW_THRESHOLD=usize::MAX); after=clean fcf9e6e0(SKEW_THRESHOLD=4_096)",
+      "aa_receipt": "baab/aa-ordered-map.json",
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "KEEP",
+      "ledger_decision": "KEEP",
       "decision": "KEEP",
       "primary_case": "normal.ordered_map.n65536.frost.lookup.hit_50",
-      "speedup_ratio": 2.2165,
-      "sha256": "d17a4d58c6665bd42822d6dc6b0e9c8fb973b5163d1a0e95c8925fcdf3b688c2"
+      "speedup_ratio": 2.251,
+      "sha256": "fefe456aadd3da3a4ed157b1944c58ece4c5c89581cba53fc380b88a698b6fad"
     },
     {
       "name": "baab-multimap-addr",
       "path": "baab/baab-multimap-addr.json",
+      "base_revision": "a6c7d3c46dad0c8f7a21b99b59a033465acc2d0b",
+      "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+      "source_dirty": false,
+      "before_bin_sha256": "0fc547d769610dee29d16f1dcdb0d94a776122143e1e99cf1d9ad1df8be8dbfe",
+      "after_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
+      "variant_note": "isolated_single_file_diff: before=a6c7d3c4 ordered_search.rs (dual-pointer loop); after=fcf9e6e0 (candidate_ref + .addr() rank)",
+      "aa_receipt": "baab/aa-ordered-bag.json",
+      "roster_source": "before_bin_preflight",
+      "harness_decision": "KEEP",
+      "ledger_decision": "KEEP",
       "decision": "KEEP",
       "primary_case": "normal.ordered_multimap.n4096.frost.lookup.hit_0",
-      "speedup_ratio": 1.3126,
-      "sha256": "a0899d56e1490aa728252961033afac4cede86130973d2d8e5cf5ea28105e3ce"
+      "speedup_ratio": 1.3091,
+      "sha256": "50683af3ae2478cd443c1e35b0f2436141004f451feb311dcfb9f52db46009fe"
     }
   ],
   "ledger": {
     "path": "results-ledger.tsv",
     "rows": 44,
-    "sha256": "d5ab380414e02838756aedd4de06717d4d3d67dcf566a6ca93b26efe4c312ca2"
+    "sha256": "25a170f5e695660c43d532e21b2891548744dac798f3fe4038f4de5319a9cf79"
   }
 }

@@ -16,7 +16,7 @@
   <rect x="0" y="0" width="980" height="816" fill="#ffffff" rx="6" />
   <rect x="0.5" y="0.5" width="979" height="815" fill="none" stroke="#cbd5e1" rx="6" />
   <text x="24" y="30" class="title">Allocation Count &amp; Bytes Allocated (stats_alloc)</text>
-  <text x="24" y="48" class="subtitle">Showing 28 of 63 measured cases sorted by bytes allocated (deterministic single-threaded System allocator).</text>
+  <text x="24" y="48" class="subtitle">Showing 28 of 64 measured cases sorted by bytes allocated (deterministic single-threaded System allocator).</text>
   <text x="306" y="72" class="panel-title">Heap Allocations (count)</text>
   <text x="641" y="72" class="panel-title">Bytes Allocated</text>
   <text x="290" y="101.5" text-anchor="end" class="tick">exotic.build.mphf_map_single_attempt</text>

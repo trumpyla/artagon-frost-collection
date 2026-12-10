@@ -1244,9 +1244,23 @@ mod tests {
     fn low_parts_round_trip_at_every_width() {
         for width in 0_usize..=127 {
             let mask = if width == 0 { 0 } else { (1_u128 << width) - 1 };
-            let values: Vec<u128> = (0..65_u128)
-                .map(|i| (i.wrapping_mul(0x9E37_79B9_7F4A_7C15_F39C_C060_5CED_C835) + i) & mask)
-                .collect();
+            let mut values: Vec<u128> = if width == 1 {
+                // Alternate 0 and 1 across all 65 entries (spanning word 0..1 at indices 63/64).
+                (0..65_u128).map(|i| i & 1).collect()
+            } else {
+                (0..65_u128)
+                    .map(|i| (i.wrapping_mul(0x9E37_79B9_7F4A_7C15_F39C_C060_5CED_C835) ^ i) & mask)
+                    .collect()
+            };
+            if width > 0 {
+                values[0] = 0;
+                values[1] = 1;
+                values[2] = mask;
+            }
+            if width == 1 {
+                assert_eq!(values[63], 1);
+                assert_eq!(values[64], 0);
+            }
             let (words, tail) = low_position(values.len(), width);
             let mut low_bits = alloc::vec![0_u64; words + usize::from(tail != 0)];
             for (index, &value) in values.iter().enumerate() {
@@ -1266,6 +1280,10 @@ mod tests {
                     value,
                     "width {width}, index {index}"
                 );
+            }
+            if width == 1 {
+                assert_eq!(storage.read_low(63), 1);
+                assert_eq!(storage.read_low(64), 0);
             }
         }
     }

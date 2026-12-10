@@ -841,6 +841,50 @@ mod tests {
         assert!((modeled_bound(&[full], 512, collision) - 1.0).abs() < f64::EPSILON);
     }
 
+    #[allow(clippy::cast_possible_truncation)]
+    fn assert_lemire_exact_threshold_boundaries() {
+        // u64 threshold boundary: count = 5 -> threshold = (-5_u64) % 5 = 1.
+        // Verify product_lo == threshold (1) is accepted (exact >= boundary),
+        // and product_lo > threshold (4) is accepted.
+        let thresh5 = compute_block_threshold(5);
+        assert_eq!(thresh5, 1);
+        let eq_r = 0xcccc_cccc_cccc_cccd_u64;
+        assert_eq!((u128::from(eq_r) * 5_u128) as u64, thresh5);
+        assert_eq!((u128::from(eq_r) * 5_u128) >> 64, 4);
+        assert_eq!(
+            block_index_fast(unmix64(eq_r) ^ BLOCK_STREAM, 5, thresh5),
+            4
+        );
+        let direct_r = 0x3333_3333_3333_3334_u64;
+        assert_eq!(((u128::from(direct_r) * 5_u128) as u64), 4);
+        let direct_digest = unmix64(direct_r) ^ BLOCK_STREAM;
+        assert_eq!(block_index_fast(direct_digest, 5, thresh5), 1);
+
+        // u32 threshold boundary: limit = 3 -> threshold = (-3_u32) % 3 = 1.
+        // low32 = 0 -> product_lo = 0 == threshold - 1 (rejected);
+        // high32 = 0xaaaa_aaab -> product_lo = 1 == threshold (accepted -> upper word 2, consuming 1 word);
+        // high32 = 0x5555_5556 -> product_lo = 2 > threshold (accepted -> upper word 1).
+        let eq_word = 0xaaaa_aaab_u64 << 32;
+        let eq_hi = eq_word >> 32;
+        assert_eq!((eq_hi * 3) as u32, FLOYD_THRESHOLDS_U32[3]);
+        assert_eq!((eq_hi * 3) >> 32, 2);
+        let mut eq_rng = FloydRng::new(unmix64(eq_word) ^ PROBE_STREAM);
+        assert_eq!(eq_rng.draw_below_u32(3), 2);
+        assert!(!eq_rng.has_spare);
+        assert_eq!(eq_rng.state, unmix64(eq_word).wrapping_add(STREAM_STEP));
+
+        let boundary_word = 0x5555_5556_u64 << 32;
+        let boundary_hi = boundary_word >> 32;
+        assert_eq!((boundary_hi * 3) as u32, 2);
+        let mut boundary_rng = FloydRng::new(unmix64(boundary_word) ^ PROBE_STREAM);
+        assert_eq!(boundary_rng.draw_below_u32(3), 1);
+        assert!(!boundary_rng.has_spare);
+        assert_eq!(
+            boundary_rng.state,
+            unmix64(boundary_word).wrapping_add(STREAM_STEP)
+        );
+    }
+
     #[test]
     #[allow(clippy::cast_possible_truncation)]
     fn lemire_rejection_retry_seams_and_swar_collision_lanes_are_exact() {
@@ -867,17 +911,6 @@ mod tests {
         );
         assert_eq!(block_index_fast(blk_digest, 3, thresh3), expected_blk);
         assert_eq!(block_index_fast(blk_digest, 1, 0), 0);
-
-        // Threshold boundary check: count = 5 -> threshold = (-5_u64) % 5 = 1.
-        // Verify product_lo == threshold - 1 is rejected while product_lo == threshold is accepted.
-        let thresh5 = compute_block_threshold(5);
-        assert_eq!(thresh5, 1);
-        // `r = 0` gives product = 0 < 1 (rejected); `r = 0x3333_3333_3333_3334` gives
-        // `(r * 5) mod 2^64 = 4 >= 1` (accepted directly on first draw, upper word = 1).
-        let direct_r = 0x3333_3333_3333_3334_u64;
-        assert_eq!(((u128::from(direct_r) * 5_u128) as u64), 4);
-        let direct_digest = unmix64(direct_r) ^ BLOCK_STREAM;
-        assert_eq!(block_index_fast(direct_digest, 5, thresh5), 1);
 
         // 2. Force `FloydRng::draw_below_u32` through BOTH low-32 and high-32
         // rejection-retry iterations (`limit = 506` -> `threshold = (-506_u32) % 506 = 334 > 0`, first
@@ -915,18 +948,7 @@ mod tests {
             zero_preimage.wrapping_add(STREAM_STEP.wrapping_mul(2))
         );
 
-        // Exact u32 threshold boundary at limit = 3 (`threshold = (-3_u32) % 3 = 1`):
-        // low32 = 0 -> product_lo = 0 == threshold - 1 (rejected);
-        // high32 = 0x5555_5556 -> product_lo = 2 >= threshold (accepted -> upper word 1).
-        let boundary_word = 0x5555_5556_u64 << 32;
-        assert_eq!((0x5555_5556_u64 * 3) as u32, 2);
-        let mut boundary_rng = FloydRng::new(unmix64(boundary_word) ^ PROBE_STREAM);
-        assert_eq!(boundary_rng.draw_below_u32(3), 1);
-        assert!(!boundary_rng.has_spare);
-        assert_eq!(
-            boundary_rng.state,
-            unmix64(boundary_word).wrapping_add(STREAM_STEP)
-        );
+        assert_lemire_exact_threshold_boundaries();
 
         // 3. Exhaustively verify `swar_has_lane` across all 8 lane positions and all 0..512 candidates.
         for lane in 0..8 {

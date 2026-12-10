@@ -998,12 +998,93 @@ pub(crate) fn validate_tags_sidecar(
     errors
 }
 
+/// Validate typed fields of a runtime metadata JSON object and extract its
+/// string tag set without silently discarding non-string tag elements.
+fn extract_strict_tags<'a>(
+    entry: &'a Json,
+    label: &str,
+    errors: &mut Vec<String>,
+) -> Option<BTreeSet<&'a str>> {
+    let Some(raw_tags) = entry.get("tags") else {
+        errors.push(format!("{label}: missing required field \"tags\""));
+        return None;
+    };
+    let Some(arr) = raw_tags.as_array() else {
+        errors.push(format!("{label}: field \"tags\" must be a JSON array"));
+        return None;
+    };
+    let mut out = BTreeSet::new();
+    let mut bad = false;
+    for (idx, item) in arr.iter().enumerate() {
+        match item.as_str() {
+            Some(s) if !s.is_empty() => {
+                out.insert(s);
+            }
+            _ => {
+                errors.push(format!(
+                    "{label}: field \"tags\"[{idx}] must be a non-empty string (got {item:?})"
+                ));
+                bad = true;
+            }
+        }
+    }
+    if bad { None } else { Some(out) }
+}
+
+/// Validate required field types on a runtime 4th-column metadata object.
+fn validate_runtime_meta(
+    meta: &Json,
+    target: &str,
+    case_name: &str,
+    errors: &mut Vec<String>,
+) -> bool {
+    let label = format!("bench runtime metadata {target} {case_name}");
+    let mut ok = true;
+    for field in ["family", "crate", "op", "role", "tier"] {
+        match meta.get(field).and_then(Json::as_str) {
+            Some(s) if !s.is_empty() => {}
+            other => {
+                errors.push(format!(
+                    "{label}: field {field:?} must be a non-empty string (got {other:?})"
+                ));
+                ok = false;
+            }
+        }
+    }
+    for field in ["size", "hit_rate"] {
+        match meta.get(field) {
+            Some(Json::Null | Json::Int(_)) => {}
+            other => {
+                errors.push(format!(
+                    "{label}: field {field:?} must be an integer or null (got {other:?})"
+                ));
+                ok = false;
+            }
+        }
+    }
+    ok
+}
+
 /// Check exact two-way name AND typed-value parity between an executed listing
 /// and `bench-tags.json` for `target`.
+#[cfg(test)]
 pub(crate) fn compare_tags(
     tags_sidecar: &Json,
     target: &str,
     executed: &[Executed],
+) -> Vec<String> {
+    compare_tags_with_options(tags_sidecar, target, executed, false)
+}
+
+/// Check exact two-way name AND typed-value parity between an executed listing
+/// and `bench-tags.json` for `target`. When `require_runtime_meta` is `true`,
+/// every executed row MUST supply a valid typed 4th-column metadata JSON object
+/// (never falling back to name-derived defaults).
+pub(crate) fn compare_tags_with_options(
+    tags_sidecar: &Json,
+    target: &str,
+    executed: &[Executed],
+    require_runtime_meta: bool,
 ) -> Vec<String> {
     let mut errors = Vec::new();
     let package = tags_sidecar.get("package").and_then(Json::as_str);
@@ -1037,7 +1118,23 @@ pub(crate) fn compare_tags(
         };
         let derived;
         let expected_meta: Option<&Json> = if let Some(ref runtime_meta) = case.meta {
-            Some(runtime_meta)
+            let valid_fields = validate_runtime_meta(runtime_meta, target, &case.name, &mut errors);
+            let exp_tags = extract_strict_tags(
+                runtime_meta,
+                &format!("bench runtime metadata {target} {}", case.name),
+                &mut errors,
+            );
+            if valid_fields && exp_tags.is_some() {
+                Some(runtime_meta)
+            } else {
+                None
+            }
+        } else if require_runtime_meta {
+            errors.push(format!(
+                "bench tags {target} {}: missing required runtime 4th metadata column (--require-runtime-tags)",
+                case.name
+            ));
+            None
         } else if let Some(pkg) = package {
             derived = derive_tag_entry(pkg, &case.name);
             Some(&derived)
@@ -1055,17 +1152,21 @@ pub(crate) fn compare_tags(
                     ));
                 }
             }
-            let reg_tags: Option<BTreeSet<&str>> = reg_entry
-                .get("tags")
-                .and_then(Json::as_array)
-                .map(|arr| arr.iter().filter_map(Json::as_str).collect());
-            let exp_tags: Option<BTreeSet<&str>> = expected
-                .get("tags")
-                .and_then(Json::as_array)
-                .map(|arr| arr.iter().filter_map(Json::as_str).collect());
-            if reg_tags != exp_tags {
+            let reg_tags = extract_strict_tags(
+                reg_entry,
+                &format!("bench tags {target} {}", case.name),
+                &mut errors,
+            );
+            let exp_tags = extract_strict_tags(
+                expected,
+                &format!("bench expected tags {target} {}", case.name),
+                &mut errors,
+            );
+            if let (Some(reg_set), Some(exp_set)) = (reg_tags, exp_tags)
+                && reg_set != exp_set
+            {
                 errors.push(format!(
-                    "bench tags {target} {}: field \"tags\" drifted (checked-in={reg_tags:?}, expected={exp_tags:?})",
+                    "bench tags {target} {}: field \"tags\" drifted (checked-in={reg_set:?}, expected={exp_set:?})",
                     case.name
                 ));
             }
@@ -1346,17 +1447,68 @@ mod tests {
 
         // 3. Runtime 4th-column metadata override mismatch MUST fail compare_tags even
         // when checked-in sidecar matches name-derived defaults.
-        let runtime_override = format!(
-            "case\tordered.balanced.frost_count\toperation\t{{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"ordered\"]}}\n\
+        let runtime_override = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"ordered\"]}\n\
              case\tordered.balanced.std_count\toperation\n\
-             case\tordered.skew.frost_count\tdestructive-with-setup\n\
-             case\tordered.skew.std_count\tdestructive-with-setup\n"
-        );
-        let executed_meta = parse_listing(&runtime_override, &TIMINGS).unwrap();
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\n";
+        let executed_meta = parse_listing(runtime_override, &TIMINGS).unwrap();
         let meta_errs = compare_tags(&tags, "benches/ordered_sets.rs", &executed_meta);
         assert!(
             meta_errs.iter().any(|e| e.contains("field \"role\" drifted")),
             "expected runtime metadata override drift error: {meta_errs:?}"
+        );
+
+        // 3b. Strict runtime-tags mode rejects a missing 4th column in a mixed listing,
+        // rejects non-string tag elements, and catches valid explicit overrides differing
+        // from the checked-in sidecar.
+        let strict_missing_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_meta,
+            true,
+        );
+        assert!(
+            strict_missing_errs
+                .iter()
+                .any(|e| e.contains("ordered.balanced.std_count")
+                    && e.contains("missing required runtime 4th metadata column")),
+            "expected missing 4th column error under strict mode: {strict_missing_errs:?}"
+        );
+
+        let bad_tag_elem = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",123,\"ordered\"]}\n\
+             case\tordered.balanced.std_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"ordered\"]}\n\
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"snapshot\"]}\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"snapshot\"]}\n";
+        let executed_bad_tag = parse_listing(bad_tag_elem, &TIMINGS).unwrap();
+        let bad_tag_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_bad_tag,
+            true,
+        );
+        assert!(
+            bad_tag_errs
+                .iter()
+                .any(|e| e.contains("field \"tags\"[1] must be a non-empty string")),
+            "expected non-string runtime tag error: {bad_tag_errs:?}"
+        );
+
+        let valid_override = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"custom_override_op\",\"size\":null,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"ordered\"]}\n\
+             case\tordered.balanced.std_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"ordered\"]}\n\
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"snapshot\"]}\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"snapshot\"]}\n";
+        let executed_override = parse_listing(valid_override, &TIMINGS).unwrap();
+        let override_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_override,
+            true,
+        );
+        assert!(
+            override_errs
+                .iter()
+                .any(|e| e.contains("field \"op\" drifted")),
+            "expected explicit runtime override drift error: {override_errs:?}"
         );
 
         // 4. Paired extend_interleaved workload derives identical op for Frost and control.

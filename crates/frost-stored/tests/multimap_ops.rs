@@ -341,8 +341,23 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
             .fold(0_usize, |acc, (_, vals)| acc + vals.len()),
         3
     );
+    let expected_hashed = |first: (&String, &[u8])| -> Vec<(String, Vec<u8>)> {
+        let mut expected = vec![
+            (String::from("fig"), vec![9_u8]),
+            (String::from("pear"), vec![2_u8, 1_u8]),
+        ];
+        let first_owned = (first.0.clone(), first.1.to_vec());
+        let pos = expected
+            .iter()
+            .position(|entry| entry == &first_owned)
+            .expect("first yielded pair must match independent fixture");
+        expected.remove(pos);
+        expected.sort();
+        expected
+    };
     let mut hashed_iter = hashed.iter();
     let first_pair = hashed_iter.next().expect("nonempty hashed multimap");
+    let expected_rem = expected_hashed(first_pair);
     let mut cloned_rem: Vec<(String, Vec<u8>)> = hashed_iter
         .clone()
         .map(|(k, v)| (k.clone(), v.to_vec()))
@@ -351,9 +366,8 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
     let mut orig_rem: Vec<(String, Vec<u8>)> =
         hashed_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
     orig_rem.sort();
-    assert_eq!(cloned_rem, orig_rem);
-    assert_eq!(cloned_rem.len(), 1);
-    assert_ne!(cloned_rem[0].0.as_str(), first_pair.0.as_str());
+    assert_eq!(cloned_rem, expected_rem);
+    assert_eq!(orig_rem, expected_rem);
     let mut ord_iter = ordered.iter();
     assert_eq!(
         ord_iter.next().map(|(k, v)| (k.as_str(), v)),
@@ -381,6 +395,7 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
     let mut mutable = hashed.thaw();
     let mut mut_iter = mutable.iter();
     let mut_first = mut_iter.next().expect("nonempty mutable hashed multimap");
+    let expected_mut_rem = expected_hashed(mut_first);
     let mut mut_cloned: Vec<(String, Vec<u8>)> = mut_iter
         .clone()
         .map(|(k, v)| (k.clone(), v.to_vec()))
@@ -389,9 +404,8 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
     let mut mut_orig: Vec<(String, Vec<u8>)> =
         mut_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
     mut_orig.sort();
-    assert_eq!(mut_cloned, mut_orig);
-    assert_eq!(mut_cloned.len(), 1);
-    assert_ne!(mut_cloned[0].0.as_str(), mut_first.0.as_str());
+    assert_eq!(mut_cloned, expected_mut_rem);
+    assert_eq!(mut_orig, expected_mut_rem);
     assert_eq!(mutable.pop_value("pear"), Some(1));
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert!(!mutable.contains_key("pear"));

@@ -33,8 +33,8 @@ use core::hash::{Hash, Hasher};
 use core::hint::black_box;
 use frost::family::FrozenOrderedSet;
 use frost::filter::{
-    BlockedBloomConfig, FrozenBinaryFuse8, FrozenBinaryFuse16, FrozenBlockedBloom, FrozenXor8,
-    FrozenXor16, Prefiltered,
+    BlockedBloomConfig, FilterError, FilterPolicy, FrozenBinaryFuse8, FrozenBinaryFuse16,
+    FrozenBlockedBloom, FrozenXor8, FrozenXor16, Prefiltered,
 };
 use frost::integer::{FrozenIntSet, IntSetPolicy};
 use frost::mphf::{FrozenMphfMap, FrozenMphfSet, FrozenStaticFunc, MphfError, MphfPolicy};
@@ -620,6 +620,38 @@ fn case_build_xor8() -> Stats {
     measure_once(|| FrozenXor8::try_from_keys(keys).unwrap())
 }
 
+fn case_build_xor8_retry_reuse() -> Stats {
+    // Production-path retry proof: `0..100_u64` with `seed = 0` leaves a 2-core
+    // on attempt 0 (`RetryExhausted { attempts: 1 }` with `max_retries = 0`) and
+    // succeeds on attempt 1 (`max_retries = 1`) through `Core::build`.
+    let keys: Vec<u64> = (0..100_u64).collect();
+    let keys_attempt0 = keys.clone();
+    let policy_fail = FilterPolicy::default().with_seed(0).with_max_retries(0);
+    let attempt0_err_stats = measure_once(|| {
+        let err = FrozenXor8::try_from_keys_with_policy(keys_attempt0, policy_fail)
+            .expect_err("0..100 seed=0 must fail peeling on attempt 0");
+        assert_eq!(err.error, FilterError::RetryExhausted { attempts: 1 });
+        err.into_input()
+    });
+    let policy_ok = FilterPolicy::default().with_seed(0).with_max_retries(1);
+    let retry_stats = measure_once(|| {
+        let filter = FrozenXor8::try_from_keys_with_policy(keys, policy_ok)
+            .expect("0..100 seed=0 must peel on attempt 1");
+        assert_eq!(filter.exact_len(), 100);
+        filter
+    });
+    // Attempt 1 reuses both `digests` and `PeelScratch` with zero fresh scratch
+    // allocations; the sole additional allocation over failed attempt 0 is the
+    // final `Box<[u8]>` fingerprint table (moving scratch inside the loop adds +2).
+    assert_eq!(
+        retry_stats.allocations,
+        attempt0_err_stats.allocations + 1,
+        "attempt 1 must add only the final fingerprint table allocation: attempt0={attempt0_err_stats:?}, retry={retry_stats:?}"
+    );
+    assert_eq!(retry_stats.reallocations, 0);
+    retry_stats
+}
+
 fn case_build_xor16() -> Stats {
     let keys = make_unique_u64(BUILD_N);
     measure_once(|| FrozenXor16::try_from_keys(keys).unwrap())
@@ -800,6 +832,13 @@ const CASES: &[CaseSpec] = &[
         budget: budget(5, 0, 240_000),
         run: case_build_xor8,
     },
+    // Production retry loop (`0..100_u64`, `seed = 0`, fails attempt 0, succeeds attempt 1):
+    // reusing `PeelScratch` keeps total allocs at 5 (moving scratch inside the loop raises to 7).
+    CaseSpec {
+        name: "exotic.build.xor8_retry_reuse",
+        budget: budget(5, 0, 6_656),
+        run: case_build_xor8_retry_reuse,
+    },
     // Iter-0: (7, 0, 275_380) -> H-C6b: (5, 0, 238_716)
     CaseSpec {
         name: "exotic.build.xor16",
@@ -959,7 +998,8 @@ fn main() {
         .iter()
         .filter(|spec| case_selected(spec.name, &opts))
         .collect();
-    let has_filter = !opts.explicit_cases.is_empty() || !opts.filters.is_empty();
+    let has_filter =
+        !opts.explicit_cases.is_empty() || !opts.filters.is_empty() || !opts.skips.is_empty();
 
     if opts.list {
         if opts.ignored {

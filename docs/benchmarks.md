@@ -34,7 +34,7 @@ and reproduction rules.
 | Field | Value |
 | --- | --- |
 | Active source revision & dirty flag | `fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d` (`source_dirty: false`) |
-| Active native capture sequence (`perf-wave`) | `13` serial clean-tree runs (`2026-12-10T15:20:28Z` – `2026-12-10T15:25:42Z` UTC via `scripts/bench-lock.sh`), followed by source-bound `bench-sota`, `--release` `stats_alloc`, and `BAAB` ablation/verification captures |
+| Active native capture sequence (`perf-wave`) | `13` serial clean-tree runs via `scripts/bench-lock.sh` (allowlisted `.provenance.json` sidecars omit wall-clock timestamps by design), followed by source-bound `bench-sota`, `--release` `stats_alloc`, and `BAAB` ablation/verification captures |
 | Iteration-0 allocation baseline | `6aa498c8047b9f9d57fee3cc65d439e0f52a945f` (`source_dirty: false`, archived in `alloc-baseline/iter0-*.json`) |
 | Unpaired Wave W1 reference archive | `a228a20049db5f23f8f1f4ca496f150804a10db3` / `c0517ab221c7f66ae57c143a1813311a78117027` (`source_dirty: true`; unpaired reference / ranking only) |
 | Host / OS / CPU | `aarch64-apple-darwin`, `Darwin 27.2.0 arm64`, `Apple M2 Pro` (12 cores) |
@@ -82,9 +82,9 @@ are reported beside them.
 
 | Area & Case | Active `perf-wave` (`fcf9e6e0`) | Paired `BAAB` Gain (Ledger) | Same-Run vs Control | Allocation Delta (`6aa498c8 -> fcf9e6e0`) |
 | --- | ---: | ---: | ---: | --- |
-| `FrozenOrderedBag` `n65536` `hit_50` lookup | `16.63 ns/op` | **`3.858x`** (`H-N3a+N3b`; skew alone **`4.573x`**) | `0.94x` vs `BTreeMap` (`n4096`: **`1.28x`**) | `0` query allocs |
-| `FrozenOrderedMap` `n65536` `hit_50` lookup | `28.19 ns/op` | **`2.191x`** (`H-N3a+N3b`; skew alone **`2.217x`**) | `0.56x` vs `BTreeMap` (`iter`: **`3.16x`**) | `0` query allocs |
-| `FrozenOrderedMultimap` `n4096` `hit_0` lookup | `8.56 ns/op` | **`1.313x`** (`H-N3c-multimap-addr` recovery) | `n4096` `hit_50`: `0.97x` (`n64`: **`1.40x`**) | `thaw`: `1,122 -> 609` allocs (**`-45.7%`**) |
+| `FrozenOrderedBag` `n65536` `hit_50` lookup | `16.63 ns/op` | **`3.858x`** (`H-N3a+N3b`; skew alone **`4.529x`**) | `0.94x` vs `BTreeMap` (`n4096`: **`1.28x`**) | `0` query allocs |
+| `FrozenOrderedMap` `n65536` `hit_50` lookup | `28.19 ns/op` | **`2.191x`** (`H-N3a+N3b`; skew alone **`2.251x`**) | `0.56x` vs `BTreeMap` (`iter`: **`3.16x`**) | `0` query allocs |
+| `FrozenOrderedMultimap` `n4096` `hit_0` lookup | `8.50 ns/op` | **`1.309x`** (`H-N3c-multimap-addr` recovery) | `n4096` `hit_50`: `0.97x` (`n64`: **`1.40x`**) | `thaw`: `1,122 -> 609` allocs (**`-45.7%`**) |
 | `FrozenBimap` `n65536` `freeze` / `thaw` | `25.2 ns` / `16.9 ns` | **`1,053x` / `1,185x`** (`H-N6`) | O(1) ownership transfer | `2/1 -> 0/0` allocs (**`-100%`**) |
 | `FrozenBimap` `n65536` `build` / `hit_50` | `2.31 ms` / `61.82 ns/op` | **`1.287x` / `1.254x`** (`H-N6`) | `build` **`1.05x`** vs dual `BTreeMap` | `build` bytes `32,768 -> 24,576` (**`-25.0%`**) |
 | `FrozenHashMultimap` `n65536` `build` | `4.09 ms` | **`1.473x`** (`H-N1+H-N2a`) | `0.75x` (`n64`: **`1.21x`** vs `std`) | `1,037 -> 4` allocs (**`-99.6%`**), bytes `-44.7%` |
@@ -92,12 +92,12 @@ are reported beside them.
 | `FrozenIntervalTree` `n262144` `build` | `30.10 ms` | **`2.12x`** (`H-N5a`) | `0.29x` vs `SortedSpanControl` | `build` bytes `110,592 -> 102,400` (`-7.4%`) |
 | `FrozenIntervalMap` `n262144` `build` | `15.62 ms` | **`1.537x`** (`H-N7b`) | `0.52x` vs `BTreeMap` | `0` temp runs `Vec` |
 | `FrozenEliasFanoSet` `gap16` `contains` / `prev_leq` | `29.41 us` / `36.85 us` | **`2.642x` / `3.973x`** (`H-C4` × `H-C5`) | **`1.18x`** / `0.92x` vs `BTreeSet` | `build` bytes `14,816 -> 6,888` (**`-53.5%`**) |
-| `FrozenEliasFanoSet` `gap16` `select` / `next_geq` | `14.16 us` / `35.05 us` | **`2.050x` / `3.290x`** (`H-C4` × `H-C5`) | `0.09x` vs `Vec` / `0.98x` vs `BTreeSet` | `rank_select` bytes `26,128 -> 17,936` (`-31.4%`) |
-| `FrozenBinaryFuse8` `n262144` `hit_100` / `build` | `8.12 us` (`hit_0`) / `10.61 ms` | **`1.749x` / `1.520x`** (`H-C3` / `H-C6b`) | `0.94x` / `0.24x` vs warm `HashSet` | `build` allocs `7 -> 5` (`-28.6%`) |
+| `FrozenEliasFanoSet` `gap16` `select` / `next_geq` | `14.16 us` / `35.05 us` | **`2.139x` / `3.290x`** (`H-C4` × `H-C5` `KEEP` rows) | `0.09x` vs `Vec` / `0.98x` vs `BTreeSet` | `rank_select` bytes `26,128 -> 17,936` (`-31.4%`) |
+| `FrozenBinaryFuse8` `n262144` `hit_0` / `hit_100` / `build` | `8.12 us` / `8.33 us` / `10.61 ms` | **`1.749x`** (`H-C3` `hit_100`) / **`1.520x`** (`H-C6b` `build`) | `0.94x` / `1.00x` / `0.24x` vs warm `HashSet` | `build` allocs `7 -> 5` (`-28.6%`) |
 | `FrozenBlockedBloom` `n262144` `hit_0` / `hit_100` | `12.26 us` (`hit_0`) | **`2.172x` / `1.766x`** (`H-C2`) | `0.62x` vs warm `HashSet` | `0` query allocs |
 | `FrozenMphfMap` `n16384` `hit_100` / `build` | `15.32 us` / `2.86 ms` | **`1.499x` / `1.154x`** (`H-C1a` / `H-C6a`) | `0.50x` / `0.05x` vs `HashMap` | `mphf_multi_retry` allocs `82 -> 10` (**`-87.8%`**) |
 | `FrozenIntSet` `u32.runs` `chunked` intersect (mat / cnt) | `436.2 ns` / `66.2 ns` | **`19.91x` / `44.62x`** (`H-C7`) | Shared-chunk `Array x Array` | `chunked_from_dense` bytes **`-93.0%`**, reallocs `110 -> 0` |
-| `FrozenIntSet` `u32.factory_chunks` `chunked` intersect | `124.3 us` | **`1.971x`** (`H-C7b-chunked-sink` recovery) | Single-pass `LowSink`/`ScratchOrBitmap` | `0` chunked-array reallocs |
+| `FrozenIntSet` `u32.factory_chunks` `chunked` intersect | `124.3 us` | **`1.974x`** (`H-C7b-chunked-sink` recovery) | Single-pass `LowSink`/`ScratchOrBitmap` | `0` chunked-array reallocs |
 | `RoaringSetOps` `roaring.frost_count` | `657.0 ns` | `1.0005x` (`H-C8a` parity) | `0.99x` vs native `RoaringBitmap` | `0` query allocs |
 
 ## Regressions, Resolved Issues, and Structural Trade-offs
@@ -113,9 +113,9 @@ slowdowns or structural trade-offs that remain and are disclosed below.
   `u32.factory_chunks` materialization cases by `1.17x–1.67x` (up to `247.1 us`
   vs W1 `148.2 us`). Replacing two-pass merges and stack bitmaps with heap
   `boxed_words` and single-pass `LowSink`/`ScratchOrBitmap` (`chunked.rs`)
-  recovered **`1.971x`** in paired `BAAB`
+  recovered **`1.974x`** in paired `BAAB`
   ([`baab-chunked-sink.json`](../verification/benchmarks/perf-wave/baab/baab-chunked-sink.json),
-  control drifts `0.61%–2.40%`), bringing all `15` cases faster than W1 in the
+  control drifts `0.08%–5.30%`), bringing all `15` cases faster than W1 in the
   clean-tree archive (`0.51x–0.99x` of W1; `chunked.union_materialize`
   `143.1 us`, `intersection_materialize` `124.3 us`, `difference_materialize`
   `132.0 us`, `symmetric_difference_materialize` `136.4 us`).
@@ -123,29 +123,33 @@ slowdowns or structural trade-offs that remain and are disclosed below.
   Dual-pointer index tracking in `candidate_ref_and_index` initially slowed
   `ordered_multimap` `<= 4,096` lookups by `1.15x–1.50x`. Switching to
   single-select `candidate_ref` plus strict-provenance `.addr()` rank recovery
-  recovered **`1.313x`** in paired `BAAB`
+  recovered **`1.309x`** in paired `BAAB`
   ([`baab-multimap-addr.json`](../verification/benchmarks/perf-wave/baab/baab-multimap-addr.json),
-  control drifts `0.51%–2.16%`; every lookup guardrail improved `-7.89%` to
-  `-22.0%`). Small residual `hit_0`/`hit_50` deltas remain disclosed below.
+  control drifts `0.09%–4.68%`; every lookup guardrail improved `-7.56%` to
+  `-23.99%`). Small residual `hit_0`/`hit_50` deltas remain disclosed below.
 - **Cleared transient host-capture artifacts:** Clean quiet-host re-capture
   at `fcf9e6e0` eliminated the earlier `ordered.balanced_65536.std_count`
   control shift (`844.14 us` / `13.30x` -> clean `151.71 us` / `2.44x`,
   matching `ordered.65536.frost_count`'s `2.38x`), the `normal.hash_set.n64`
   build spike (`2,069 ns` / `0.80x` -> clean `581.3 ns` vs `std 558.7 ns` /
   `0.96x`), and the `mphf.random_u64.4b.n0.mphf_map.build` spike (`71.8 ns` ->
-  `31.4 ns` vs W1 `29.1 ns`).
+  `30.9 ns` median, `31.4 ns` max, vs W1 `29.1 ns`).
 
 ### Disclosed Remaining Regressions and Trade-offs
 
 | Case | Reference (W1 or Control) | Active `perf-wave` (`fcf9e6e0`) | Slower By / Ratio | Root Cause & Disposition |
 | --- | ---: | ---: | ---: | --- |
-| `filter.random_u64.n0.hit_0.fuse8.may_contain` | `0.38 us` (W1) | `1.29 us` (`1.29 ns/op`) | `3.4x` slower vs W1 | LLVM outlines `Core<u8, FuseLayout>::contains` when `FrozenBinaryFuse8` is called from both standalone and `Prefiltered` sites. Splitting out `#[inline(never)] contains_nonempty` (`H-C3b-fuse8-empty`) cut `n=0` to `337 ns` (`3.67x`) but regressed non-empty `xor8`/`xor16`/`fuse16` by `+6%..+13%` across all 6 pairs ([`baab-fuse8-empty-reverted.json`](../verification/benchmarks/perf-wave/baab/baab-fuse8-empty-reverted.json)), so `H-C3b-fuse8-empty` was reverted to preserve zero regression on non-empty filters. |
+| `filter.random_u64.n0.hit_0.fuse8.may_contain` | `0.38 us` (W1) | `1.29 us` (`1.29 ns/op`) | `3.4x` slower vs W1 | LLVM outlines `Core<u8, FuseLayout>::contains` when `FrozenBinaryFuse8` is called from both standalone and `Prefiltered` sites. Splitting out `#[inline(never)] contains_nonempty` (`H-C3b-fuse8-empty`) cut `n=0` to `330 ns` (`3.76x`) but regressed non-empty `xor16.hit_50` (`+6.03%..+12.55%` across all 6 pairs) and `xor8`/`xor16`/`fuse16` medians (`+5.45%..+8.56%`, [`baab-fuse8-empty-reverted.json`](../verification/benchmarks/perf-wave/baab/baab-fuse8-empty-reverted.json)), so `H-C3b-fuse8-empty` was reverted to preserve zero regression on non-empty filters. |
+| `filter.random_u64.n0.hit_0.prefiltered_fuse8_hash_set.contains` | `1,237 ns` (W1) | `1,561 ns` | `1.262x` | Empty `n=0` `Prefiltered` wrapper shares the same outlined `Core<u8, FuseLayout>::contains` codegen as standalone empty `fuse8` above. |
+| `filter.random_u64.n0.blocked_bloom_b10.build` | `19.0 ns` (W1) | `24.4 ns` | `1.281x` (`+5.4 ns`) | Empty `n=0` `FrozenBlockedBloom` build initializes precomputed `SipKey` fields (`+5.4 ns` absolute) alongside `1.77x–2.17x` query gains on populated filters. |
 | `normal.hash_bag.n65536.frost.freeze` | `24.8 ns` (W1) | `33.7 ns` | `1.36x` (`+8.9 ns`) | Guarded `shrink_to_fit` capacity check in batched O(1) freeze; accepted sub-40 ns trade-off alongside `1.168x` build and `-89%` algebra allocs. |
-| `normal.hash_bag.n64/n4096.frost.thaw` | `4.9–5.0 ns` (W1) | `4.9–5.5 ns` | up to `1.10x` (`+0.5 ns`) | Sub-nanosecond O(1) transition variance; disclosed alongside `H-N7-hash_bag`. |
-| `normal.ordered_multimap.n4096/n64.frost.lookup.hit_0` | `1,917 / 822 ns` (W1) | `2,191 / 935 ns` | `1.14x` (`+0.4–1.1 ns/op`) | Residual branchless `ordered_search` loop trade-off after `H-N3c-multimap-addr` (`1.313x` recovery); accepted alongside `1.40x` (`n64` `hit_50` vs `BTreeMap`) and `2.19x–4.87x` `n=65,536` ordered wins. |
-| `normal.bimap.n4096.frost.lookup.hit_50` / `n64.hit_100` | `11.71 us` / `3.02 us` (W1) | `13.16 us` / `3.34 us` | `1.12x` / `1.11x` | Accepted SoA + branchless `SortedIds` trade-off alongside `1,053x`/`1,185x` O(1) zero-alloc `freeze`/`thaw` and `1.287x` `build`. |
-| `normal.ordered_map.n64.frost.lookup.hit_0` | `931.8 ns` (W1) | `998.4 ns` | `1.07x` (`+0.26 ns/op`) | Accepted residual small-table miss cost alongside `2.191x` `n=65,536` `hit_50` lookup (`H-N3a+N3b`). |
-| Compact exotic build / warm-RAM ratios | `std` / `Vec` controls | `0.05x` MPHF build, `0.09x` EF `select`, `0.24x` `fuse8` build, `0.29x` interval-tree build | `0.05x–0.29x` vs uncompressed controls | Fundamental space-vs-build/warm-RAM trade-off of compact bit-level indexes (`<= 3.8–6.8 bpk`), plotted explicitly in `speedup-ratios.svg`. |
+| `normal.hash_bag.n64/n4096/n65536.frost.thaw` | `4.9 / 5.0 / 18.07 ns` (W1) | `4.9 / 5.5 / 21.40 ns` | `1.00x / 1.10x / 1.185x` (`+0.5–3.3 ns`) | Small O(1) transition delta (`+3.3 ns` at `n65536`); disclosed alongside `H-N7-hash_bag`. |
+| `u64.factory_uniform_seed=32;...chunked.intersection_count` | `17,554 ns` (W1) | `21,373 ns` | `1.218x` | Residual `u64` uniform sparse chunked count trade-off alongside `19.91x`/`44.62x` `u32.runs` and `1.974x` `u32.factory_chunks` recoveries. |
+| `ordered.head_64_65536.frost_subset` | `41.6 ns` (W1) | `46.6 ns` | `1.120x` (`+5.0 ns`) | Small sub-50 ns subset probe trade-off from `ordered_search` narrowing alongside `2.19x–4.87x` `n=65,536` ordered lookup gains. |
+| `normal.ordered_multimap.n4096/n64.frost.lookup` (`hit_0` / `hit_50`) | `1,917 / 822 ns` (`hit_0`, W1) | `2,175.7 / 924.4 ns` (`hit_0`); `hit_50` `1.105x / 1.050x` (overlapping ranges) | `1.135x / 1.125x` (`hit_0`, `+0.4–1.0 ns/op`) | Residual branchless `ordered_search` loop trade-off after `H-N3c-multimap-addr` (`1.309x` recovery); accepted alongside `1.40x` (`n64` `hit_50` vs `BTreeMap`) and `2.19x–4.87x` `n=65,536` ordered wins. |
+| `normal.bimap.n4096.frost.lookup.hit_50` / `n64.hit_100` | `11.71 us` / `3.02 us` (W1) | `13.16 us` / `3.28 us` | `1.12x` / `1.09x` | Accepted SoA + branchless `SortedIds` trade-off alongside `1,053x`/`1,185x` O(1) zero-alloc `freeze`/`thaw` and `1.287x` `build`. |
+| `normal.ordered_map.n64.frost.lookup.hit_0` | `931.8 ns` (W1) | `981.2 ns` | `1.05x` (`+0.19 ns/op`) | Accepted residual small-table miss cost alongside `2.191x` `n=65,536` `hit_50` lookup (`H-N3a+N3b`). |
+| Compact exotic build / warm-RAM ratios | `std` / `Vec` controls | `0.05x` MPHF build (`n16384`), `0.09x` EF `select` (`gap16`), `0.24x` `fuse8` build (`n262144`), `0.29x` interval-tree build (`n262144`) | `0.05x–0.29x` vs uncompressed controls | Fundamental space-vs-build/warm-RAM trade-off of compact bit-level indexes (`<= 3.8–6.8 bpk`); `speedup-ratios.svg` explicitly plots each family's deepest loss (`mphf_set.build n64` `0.001x`, `ef.seam.select` `0.08x`, prefiltered build `0.19x`, interval-tree `n64` build `0.19x`). |
 
 ## 1. Normal Collection Families vs `std::collections`
 
@@ -206,10 +210,10 @@ Batch-divisor and timing contract:
 
 Key takeaways from the normal collection suite:
 
-- **Ordered contiguous families (`FrozenOrderedMap`, `FrozenOrderedBag`, `FrozenOrderedMultimap`, `FrozenBimap`):** Branchless zero-bounds-check slice narrowing (`ordered_search.rs`, skewed above `4,096`; see dated waiver and standalone `H-N3b` ablation in [decisions.md](design/decisions.md#ordered-slice-narrowing-skew-threshold-2026-12-10)) delivered paired `BAAB` gains of `3.858x` (`FrozenOrderedBag` `n=65,536` `hit_50`; skew alone `4.573x`) and `2.191x` (`FrozenOrderedMap` `n=65,536` `hit_50`; skew alone `2.217x`) while keeping full `iter` **`1.08x–5.77x`** faster than `BTreeMap`.
+- **Ordered contiguous families (`FrozenOrderedMap`, `FrozenOrderedBag`, `FrozenOrderedMultimap`, `FrozenBimap`):** Branchless zero-bounds-check slice narrowing (`ordered_search.rs`, skewed above `4,096`; see dated waiver and standalone `H-N3b` ablation in [decisions.md](design/decisions.md#ordered-slice-narrowing-skew-threshold-2026-12-10)) delivered paired `BAAB` gains of `3.858x` (`FrozenOrderedBag` `n=65,536` `hit_50`; skew alone `4.529x`) and `2.191x` (`FrozenOrderedMap` `n=65,536` `hit_50`; skew alone `2.251x`) while keeping full `iter` **`1.08x–5.77x`** faster than `BTreeMap`.
 - **`FrozenBimap` (`H-N6`):** Structure-of-Arrays mutable storage plus compact `u32` `SortedIds` and tie-breaker-free planning turned `freeze` (`25.2 ns`, paired `BAAB` `1,053x`) and `thaw` (`16.9 ns`, paired `BAAB` `1,185x`) into O(1) zero-allocation ownership moves, while `build` beats dual `BTreeMap::collect` across all sizes (`1.05x–1.37x`).
 - **`FrozenHashMultimap` (`H-N1` + `H-N2a`):** Packed 8-byte `FiberSpan` entries, direct 4-allocation cycle-swap construction (`1,037 -> 4` allocs at `N=1,024`, `-99.6%`), and inline `SmallFiber::{One,Two}` delivered paired `BAAB` `1.473x` `n=65,536` build (`n=64` now **`1.21x`** vs `std`) and brought lookup (`0.94x–0.96x`) and `iter` (`0.95x–0.98x`) close to `HashMap<K, Vec<V>>`.
-- **`FrozenOrderedMultimap` (`H-N8-lite` + `H-N3c-multimap-addr`):** Eager streaming `Csr::into_fiber_iter()` + `SmallFiber` delivered paired `BAAB` `1.290x` `n=65,536` `thaw` (`-45.7%` allocs and `-22.4%` bytes), and strict-provenance `.addr()` rank recovery improved `n=4,096` `hit_0` lookup `1.313x` (`n=64` `hit_50` now **`1.40x`** vs `BTreeMap`).
+- **`FrozenOrderedMultimap` (`H-N8-lite` + `H-N3c-multimap-addr`):** Eager streaming `Csr::into_fiber_iter()` + `SmallFiber` delivered paired `BAAB` `1.290x` `n=65,536` `thaw` (`-45.7%` allocs and `-22.4%` bytes), and strict-provenance `.addr()` rank recovery improved `n=4,096` `hit_0` lookup `1.309x` (`n=64` `hit_50` now **`1.40x`** vs `BTreeMap`).
 
 ## 2. Set Algebra, Adaptive Counterworkloads, and Concurrent Snapshots
 
@@ -242,7 +246,7 @@ Executed via `make bench BENCH_PKG=frost-integer BENCH=integer_sets` (`502`
 timed cases). `H-C7` + `H-C7b-chunked-sink` added exact
 `Chunked::from_sorted_exact`, popcount-first `Chunked::from_dense` (`-93.0%`
 bytes), heap `boxed_words`, single-pass `LowSink`/`ScratchOrBitmap` container
-merges (`19.91x` materialize / `44.62x` count on `u32.runs` and `1.971x`
+merges (`19.91x` materialize / `44.62x` count on `u32.runs` and `1.974x`
 recovery on `u32.factory_chunks`), and pre-trimmed NEON-friendly `Dense::binary`:
 
 | Operation (`u32.cluster`) | `auto` (Frost) `[min, max]` | `sorted` | `roaring` | `chunked` | Speedup (`auto` vs `sorted` / `roaring`) |
@@ -291,7 +295,7 @@ warm timed), `exotic_mphf` (`229` warm timed with `BENCH_SCALING=1`),
 | `exotic_mphf`: `random_u64.4b.n16384.mphf_map.build` | `2.86 ms` `[2.84, 2.89]` | `148.30 us` `[146.50, 158.34]` | `HashMap` | `0.05x` | **`1.154x`** (`H-C6a`) |
 | `exotic_filters`: `random_u64.n262144.hit_0` (`fuse8` / `xor8` / `bloom_b10`) | `8.12 us` / `7.84 us` / `12.26 us` | `7.66 us` (`std_hash_set`), `8.45 us` (`prefiltered`) | Warm-cache `HashSet` | `0.94x` / `0.98x` / `0.62x` (`prefiltered`: `0.91x`) | **`1.749x` / `1.874x` / `2.172x`** (`H-C2`/`H-C3`) |
 | `exotic_filters`: `random_u64.n262144.fuse8.build` | `10.61 ms` `[10.16, 10.89]` | `2.59 ms` `[2.50, 2.80]` | `HashSet` | `0.24x` | **`1.520x`** (`H-C6b`) |
-| `exotic_elias_fano`: `gap16.contains` / `select` | `29.41 us` `[27.05, 33.57]` / `14.16 us` `[13.61, 14.61]` | `8.56 us` / `1.24 us` (`sorted_vec`); `34.82 us` (`BTreeSet`) | `BTreeSet` (`contains`: **`1.18x`**) / `sorted_vec` (`0.29x` / `0.09x`) | **`1.18x`** vs `BTreeSet` (`<= 6.8 bpk`) | **`2.642x` / `2.050x`** (`H-C4` × `H-C5`) |
+| `exotic_elias_fano`: `gap16.contains` / `select` | `29.41 us` `[27.05, 33.57]` / `14.16 us` `[13.61, 14.61]` | `8.56 us` / `1.24 us` (`sorted_vec`); `34.82 us` (`BTreeSet`) | `BTreeSet` (`contains`: **`1.18x`**) / `sorted_vec` (`0.29x` / `0.09x`) | **`1.18x`** vs `BTreeSet` (`<= 6.8 bpk`) | **`2.642x` / `2.139x`** (`H-C4` × `H-C5` `KEEP` rows) |
 | `exotic_elias_fano`: `gap16.next_geq` / `prev_leq` | `35.05 us` / `36.85 us` | `34.22 us` / `33.94 us` | `BTreeSet` | `0.98x` / `0.92x` | **`3.290x` / `3.973x`** (`H-C4` × `H-C5`) |
 | `exotic_elias_fano`: `clustered.contains` | `50.79 us` `[47.70, 55.03]` | `35.18 us` `[33.36, 40.04]` | `BTreeSet` | `0.69x` | new guardrail |
 
@@ -299,10 +303,11 @@ Honest exotic performance note: `H-C1a`–`H-C6b` delivered paired `BAAB`
 speedups of `1.15x–3.97x` across MPHF, Bloom/peeling filters, and Elias-Fano
 while retaining strict memory bounds verified in debug and release by
 `make bench-footprint` (`FrozenEliasFanoSet <= 6.8 bpk` on `gap16`,
-`<= 4.85 bpk` on `clustered`, `MphfIndex <= 4.5 / 3.8 bpk`, and
-`FrozenBinaryFuse8/Xor8` fingerprint ceilings). Compact bit-level structures
-still trade build time and warm-RAM latency against uncompressed
-`Vec`/`HashMap` tables when datasets already fit in L2/SLC cache.
+`<= 4.85 bpk` on `seam`, `<= 3.85 + l` bpk on `clustered` with `l = 25` ->
+`28.85 bpk`, `MphfIndex <= 4.5 / 3.8 bpk`, and `FrozenBinaryFuse8/Xor8`
+fingerprint ceilings). Compact bit-level structures still trade build time and
+warm-RAM latency against uncompressed `Vec`/`HashMap` tables when datasets
+already fit in L2/SLC cache.
 
 ## 6. Paired Standard-Library SOTA Comparisons (`make bench-sota AB_ROUNDS=3`)
 
@@ -352,8 +357,13 @@ JSON, and TSV artifacts committed under
 (schema `frost-perf-wave-manifest/v1`, clean commit `fcf9e6e0`,
 `source_dirty: false`). Each native CSV has an allowlisted companion
 `.provenance.json` (`frost-bench-provenance/v1`, zero timestamps, zero raw
-`RUSTFLAGS`, zero host paths) indexed with its SHA-256 in `manifest.json`. The
-pre-optimization Wave W1 receipts remain archived unchanged under
+`RUSTFLAGS`, zero host paths) indexed with its SHA-256 in `manifest.json`.
+Ledger rows `1`–`39` predate per-pair JSON receipt archiving (their summary
+metrics and explicit guardrail dispositions are recorded in
+`results-ledger.tsv`); rows `40`–`44` and the three A/A calibration runs carry
+archived JSON receipts under `baab/` with arm revisions, variant notes, and
+per-pair control/guardrail deltas. The pre-optimization Wave W1 receipts remain
+archived unchanged under
 [`verification/benchmarks/w1-baseline/`](../verification/benchmarks/w1-baseline/manifest.json).
 
 | Artifact | Scope / Provenance | Rows / Cases | SHA-256 |
@@ -373,11 +383,11 @@ pre-optimization Wave W1 receipts remain archived unchanged under
 | [`native/frost-interval.exotic_lpm.csv`](../verification/benchmarks/perf-wave/native/frost-interval.exotic_lpm.csv) | `fcf9e6e0` (`dirty=false`, `.provenance.json`) | `163` | `b1ff0ba04c773d8493b39f15e2209e7eea92717761ed02d7792d049c9e1a4a9d` |
 | [`sota-comparisons.csv`](../verification/benchmarks/perf-wave/sota-comparisons.csv) | `make bench-sota AB_ROUNDS=3` (`fcf9e6e0`) | `60` samples (`5` skips) | `f768e897509e90049bb14a5f13a4fec42032897903eb27f00c032dff7bf5b727` |
 | [`alloc/allocation_accounting.json`](../verification/benchmarks/perf-wave/alloc/allocation_accounting.json) | `stats_alloc` (`--release`, `fcf9e6e0`) | `43` cases | `5ada6c0f26905844a128e9f05538c1888b9b57aa73bc90339ee65e7064c72757` |
-| [`alloc/exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json) | `stats_alloc` (`--release`, `fcf9e6e0`) | `20` cases | `8eb568ea924aa371352fa96019c56735679686be9d36cad66716ed9c9edb79e3` |
+| [`alloc/exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json) | `stats_alloc` (`--release`, `fcf9e6e0`) | `21` cases | `73d48e066df47b1725e7fd371f7865ba7b9fbd2fb1072c0360cc5ff6fe1d0ac5` |
 | [`alloc-baseline/iter0-allocation_accounting.json`](../verification/benchmarks/perf-wave/alloc-baseline/iter0-allocation_accounting.json) | Iteration-0 `stats_alloc` (`6aa498c8`) | `39` cases | `54500630ccfb7c77d3f41144c2e77d6eefe5245fd4c15aea6fb5453c31c1e16c` |
 | [`alloc-baseline/iter0-exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc-baseline/iter0-exotic_alloc_accounting.json) | Iteration-0 `stats_alloc` (`6aa498c8`) | `20` cases | `e1b94e26489a822e93fec6e5fac7dbd4bb03145a671d1e2dc49012f153463caf` |
-| [`baab/`](../verification/benchmarks/perf-wave/manifest.json) | `3` A/A + `5` paired `BAAB` JSON receipts | `8` files | Indexed in `manifest.json` |
-| [`results-ledger.tsv`](../verification/benchmarks/perf-wave/results-ledger.tsv) | Normalized paired `BAAB` ledger (`KEEP` + `REVERT`) | `44` rows | `d5ab380414e02838756aedd4de06717d4d3d67dcf566a6ca93b26efe4c312ca2` |
+| [`baab/`](../verification/benchmarks/perf-wave/manifest.json) | `3` A/A + `5` paired `BAAB` JSON receipts (per-pair primary medians, binary SHA-256s, A/A derivations) | `8` files | Indexed in `manifest.json` |
+| [`results-ledger.tsv`](../verification/benchmarks/perf-wave/results-ledger.tsv) | Normalized paired `BAAB` ledger (`KEEP` + `REVERT`, receipt-linked rows `40`–`44`) | `44` rows | `25a170f5e695660c43d532e21b2891548744dac798f3fe4038f4de5319a9cf79` |
 
 ## 9. Reproduction and Measurement Limits
 

@@ -3248,14 +3248,19 @@ STUB
   local p1=$!
   "$frost_bash" "$lock_script" --lock-dir "$race_lock" --timeout 10 -- "$frost_bash" "$worker_script" w2 "$active_flag" "$overlap_log" "$events_log" &
   local p2=$!
+  "$frost_bash" "$lock_script" --lock-dir "$race_lock" --timeout 10 -- "$frost_bash" "$worker_script" w3 "$active_flag" "$overlap_log" "$events_log" &
+  local p3=$!
   wait "$p1"
   local rc1=$?
   wait "$p2"
   local rc2=$?
+  wait "$p3"
+  local rc3=$?
   [ "$rc1" -eq 0 ]
   [ "$rc2" -eq 0 ]
+  [ "$rc3" -eq 0 ]
   [ ! -e "$overlap_log" ]
-  [ "$(wc -l <"$events_log")" -eq 4 ]
+  [ "$(wc -l <"$events_log")" -eq 6 ]
   [ ! -d "$race_lock" ]
 
   # Interrupted initialization (lock dir with missing owner file) is reclaimed after init grace window.
@@ -3275,6 +3280,25 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *'nested_ok'* ]]
   [ ! -d "$reent_lock" ]
+
+  # Forged/stale FROST_BENCH_LOCK_HELD or mismatched FROST_BENCH_LOCK_HELD_DIR MUST NOT bypass lock acquisition.
+  local forged_lock="$BATS_TEST_TMPDIR/forged.lock.d"
+  "$frost_bash" "$lock_script" --lock-dir "$forged_lock" -- "$frost_bash" -c 'sleep 3' &
+  local forged_holder=$!
+  local fwait=0
+  while [[ ! -f $forged_lock/owner && $fwait -lt 30 ]]; do
+    sleep 0.1
+    fwait=$((fwait + 1))
+  done
+  [ -f "$forged_lock/owner" ]
+  FROST_BENCH_LOCK_HELD="forged-token" FROST_BENCH_LOCK_HELD_DIR="$forged_lock" \
+    run "$frost_bash" "$lock_script" --lock-dir "$forged_lock" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  [ "$status" -eq 3 ]
+  FROST_BENCH_LOCK_HELD="forged-token" FROST_BENCH_LOCK_HELD_DIR="$BATS_TEST_TMPDIR/other.lock.d" \
+    run "$frost_bash" "$lock_script" --lock-dir "$forged_lock" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  [ "$status" -eq 3 ]
+  wait "$forged_holder" || true
+  [ ! -d "$forged_lock" ]
 
   # Live holder blocks second caller until timeout (exit 3), and TERM/INT during wait exit 143/130 promptly.
   "$frost_bash" "$lock_script" --lock-dir "$lock_dir" -- "$frost_bash" -c 'sleep 4' &
@@ -3355,6 +3379,35 @@ STUB
   [ "$(<"$child_log")" = 'lock_held_until_child_exit' ]
   [ ! -d "$hold_term_lock" ]
 
+  # INT delivered while holding the lock terminates the child promptly, releases the lock, and exits 130.
+  local hold_int_lock="$BATS_TEST_TMPDIR/hold-int.lock.d"
+  local int_child_pidfile="$BATS_TEST_TMPDIR/hold-int.child.pid"
+  local int_child_script="$BATS_TEST_TMPDIR/hold-int-child.sh"
+  cat >"$int_child_script" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$$" >"$1"
+exec sleep 30
+STUB
+  chmod +x "$int_child_script"
+  "${PYTHON:-python3}" -I -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' \
+    "$frost_bash" "$lock_script" --lock-dir "$hold_int_lock" -- "$frost_bash" "$int_child_script" "$int_child_pidfile" >/dev/null 2>&1 &
+  local hold_int_pid=$!
+  waited=0
+  while [[ ! -s $int_child_pidfile && $waited -lt 30 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$int_child_pidfile" ]
+  local inner_pid=''
+  inner_pid=$(<"$int_child_pidfile")
+  kill -INT "$hold_int_pid"
+  local hold_int_rc=0
+  if wait "$hold_int_pid"; then hold_int_rc=0; else hold_int_rc=$?; fi
+  [ "$hold_int_rc" -eq 130 ]
+  [ ! -d "$hold_int_lock" ]
+  run kill -0 "$inner_pid"
+  [ "$status" -ne 0 ]
+
   # Default lock path is stable across differing TMPDIR values (never process-varying TMPDIR).
   local host_uid=''
   host_uid=$(id -u)
@@ -3416,13 +3469,14 @@ STUB
     --before-bin "$work/before_bin" --after-bin "$work/after_fast" \
     --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
     --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --no-guardrails \
     --rounds 1 --aa-noise-pct 2.0 \
     --out-dir "$work/out-keep" --tsv "$work/results.tsv" \
     --iter 1 --hyp-id H-N3a --bead-id frost-9fn.2 --base-sha "$sha_a" --cand-sha "$sha_b" \
     --bench-target hashed_collections --notes 'branchless lower bound'
   [ "$status" -eq 0 ]
   [ "$(<"$seq_log")" = $'before\nafter\nafter\nbefore' ]
-  jq -e '.decision == "KEEP" and .speedup_ratio > 1.4 and .all_pairs_exceed_noise == true' "$work/out-keep/baab-summary.json"
+  jq -e '.decision == "KEEP" and .speedup_ratio > 1.4 and .all_pairs_exceed_noise == true and (.primary_pairs | length == 2) and (.before_bin_sha256 | length == 64)' "$work/out-keep/baab-summary.json"
   [ "$(wc -l <"$work/results.tsv")" -eq 2 ]
   grep -Fq $'iter\thyp_id\tbead_id\tbase_sha\tcand_sha\tdecision\tbench_target\tprimary_case\trounds\taa_noise_pct\tbefore_ns\tafter_ns\tspeedup_ratio\tallocs_before_after\tbytes_before_after\tworst_guardrail_and_delta\tnotes' "$work/results.tsv"
 
@@ -3431,10 +3485,126 @@ STUB
     --before-bin "$work/before_bin" --after-bin "$work/after_drift" \
     --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
     --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --no-guardrails \
     --rounds 1 --aa-noise-pct 2.0 \
     --out-dir "$work/out-drift" --tsv "$work/results.tsv" \
     --iter 2 --hyp-id H-N3b --bead-id frost-9fn.2 --base-sha "$sha_b"
   [ "$status" -eq 4 ]
   jq -e '.decision == "BLOCKED"' "$work/out-drift/baab-summary.json"
   [ "$(wc -l <"$work/results.tsv")" -eq 3 ]
+}
+
+@test "bench-native unifies cold-cache LLC admission across list/run, locks build-capable list, and fails closed on malformed sidecars" {
+  local work="$BATS_TEST_TMPDIR/native-cold-sidecar"
+  mkdir -p "$work/scripts" "$work/crates/frost-int/verification/metadata" "$work/crates/frost-bad/verification/metadata"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-native.sh" "$work/scripts/bench-native.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$work/scripts/bench-lock.sh"
+  chmod +x "$work/scripts/bench-native.sh" "$work/scripts/bench-lock.sh"
+
+  cat >"$work/crates/frost-int/verification/metadata/bench-inventory.json" <<'JSON'
+{"schema":"frost-bench-inventory/1","targets":{"benches/ranked.rs":[
+  {"name":"ranked.warm_get","timing":"operation"},
+  {"name":"ranked.cold_get","timing":"operation"}
+]}}
+JSON
+  cat >"$work/crates/frost-int/verification/metadata/bench-tags.json" <<'JSON'
+{"schema":"frost-bench-tags/1","package":"frost-int","targets":{"benches/ranked.rs":[
+  {"name":"ranked.warm_get","family":"ranked","crate":"frost-int","op":"get","size":null,"role":"frost","hit_rate":null,"tier":"default","tags":["default","frost","ranked"]},
+  {"name":"ranked.cold_get","family":"ranked","crate":"frost-int","op":"get","size":null,"role":"frost","hit_rate":null,"tier":"cold","tags":["cold","frost","ranked"]}
+]}}
+JSON
+  # Second package has intentionally malformed bench-tags.json.
+  printf '{not valid json\n' >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
+
+  cat >"$work/cargo-stub" <<STUB
+#!/usr/bin/env bash
+set -euo pipefail
+case "\${1:-}" in
+  metadata)
+    printf '{"packages":[{"name":"frost-int","manifest_path":"%s/crates/frost-int/Cargo.toml","targets":[{"name":"ranked","kind":["bench"],"src_path":"%s/crates/frost-int/benches/ranked.rs"}]},{"name":"frost-bad","manifest_path":"%s/crates/frost-bad/Cargo.toml","targets":[{"name":"bad","kind":["bench"],"src_path":"%s/crates/frost-bad/benches/bad.rs"}]}]}\n' "$work" "$work" "$work" "$work"
+    ;;
+  bench)
+    if [[ \${FROST_BENCH_LIST:-0} == 1 ]]; then
+      printf 'case\tranked.warm_get\toperation\n'
+      printf 'case\tranked.cold_get\toperation\n'
+      exit 0
+    fi
+    printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+    if [[ \${FROST_BENCH_TAGS:-} == *tier=cold* ]]; then
+      printf 'ranked.cold_get,10,50.0,49.0,51.0,49,50,50,50,50,51,51\n'
+    else
+      printf 'ranked.warm_get,10,10.0,9.0,11.0,9,10,10,10,10,11,11\n'
+      if [[ -n \${FROST_BENCH_LLC_BYTES:-} ]]; then
+        printf 'ranked.cold_get,10,50.0,49.0,51.0,49,50,50,50,50,51,51\n'
+      fi
+    fi
+    ;;
+  run)
+    exit 0
+    ;;
+esac
+STUB
+  chmod +x "$work/cargo-stub"
+
+  local lock_dir="$work/shared.lock.d"
+
+  # Filtered list with tier=cold and unset FROST_BENCH_LLC_BYTES MUST NOT advertise cold cases (exits 2).
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 2 ]
+
+  # Filtered list with whitespace-padded FROST_BENCH_LLC_BYTES="  65536  " admits cold_get (matching Rust trim()).
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES="  65536  " \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.cold_get'* ]]
+  [[ "$output" != *'ranked.warm_get'* ]]
+
+  # Warm + cold filter with unset LLC emits only warm_get; with padded LLC emits both warm_get and cold_get.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_FILTER="ranked." FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" != *'ranked.cold_get'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_FILTER="ranked." FROST_BENCH_LLC_BYTES="  65536  " \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" == *'ranked.cold_get'* ]]
+
+  # Unfiltered full inventory listing stays independent of LLC admission and lists both warm and cold cases.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" == *'ranked.cold_get'* ]]
+
+  # Multi-target timed run where one package has a malformed bench-tags.json MUST fail closed BEFORE timing.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_FILTER="ranked.warm_get" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'ranked.warm_get,10,'* ]]
+
+  # Build-capable bench-list participates in the shared host lock (times out with exit 3 while lock is held).
+  "$frost_bash" "$work/scripts/bench-lock.sh" --lock-dir "$lock_dir" -- "$frost_bash" -c 'sleep 3' &
+  local holder=$!
+  local w=0
+  while [[ ! -f $lock_dir/owner && $w -lt 30 ]]; do
+    sleep 0.1
+    w=$((w + 1))
+  done
+  [ -f "$lock_dir/owner" ]
+  FROST_BENCH_LOCK_DIR="$lock_dir" FROST_BENCH_LOCK_TIMEOUT=1 CARGO="$work/cargo-stub" \
+    BENCH_PKG="frost-int" BENCH="ranked" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 3 ]
+  wait "$holder" || true
+  [ ! -d "$lock_dir" ]
 }

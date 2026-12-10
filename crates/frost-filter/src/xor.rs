@@ -815,5 +815,24 @@ mod tests {
         assert_eq!(scratch.u32_buf.capacity(), u32_cap_grown);
         assert_eq!(scratch.u64_buf.as_ptr(), u64_ptr_grown);
         assert_eq!(scratch.u64_buf.capacity(), u64_cap_grown);
+
+        // 2. Production `Core::build` retry path: keys `0..100_u64` with `seed = 0`
+        // fail attempt 0 peeling (`max_retries = 0` -> `RetryExhausted { attempts: 1 }`)
+        // and succeed on retry attempt 1 (`max_retries = 1` -> `Ok`), reusing scratch
+        // across the production retry loop without reallocating.
+        let retry_keys: Vec<u64> = (0..100_u64).collect();
+        let err = Core::<u8, XorLayout>::build(
+            &retry_keys,
+            FilterPolicy::new().with_seed(0).with_max_retries(0),
+        )
+        .err();
+        assert_eq!(err, Some(FilterError::RetryExhausted { attempts: 1 }));
+        let rebuilt = Core::<u8, XorLayout>::build(
+            &retry_keys,
+            FilterPolicy::new().with_seed(0).with_max_retries(1),
+        )
+        .expect("attempt 1 succeeds");
+        assert_eq!(rebuilt.exact_len, 100);
+        assert!(retry_keys.iter().all(|k| rebuilt.contains(k)));
     }
 }
