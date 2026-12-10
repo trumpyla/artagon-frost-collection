@@ -316,3 +316,72 @@ fn skewed_predicates_skip_gaps_when_the_answer_requires_the_whole_small_operand(
         );
     }
 }
+
+#[test]
+fn branchless_ordered_search_matches_binary_search_and_copy_key_comparison_bounds() {
+    use frost::family::{FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap};
+    use frost_test_support::trackers::CopyMeasuredKey;
+
+    frost::__private::exercise_ordered_search_seams();
+
+    // Exhaustively prove <= 16 comparisons and 0 PartialEq::eq calls at N = 4,096
+    // using a `!needs_drop`, `size_of == 8` CopyMeasuredKey<u64>.
+    let map: FrozenOrderedMap<CopyMeasuredKey<u64>, u64> = (0..4_096_u64)
+        .map(|i| (CopyMeasuredKey::new(i * 2), i))
+        .collect();
+    let bag = FrozenOrderedBag::try_from_counts(
+        (0..4_096_u64)
+            .map(|i| (CopyMeasuredKey::new(i * 2), i + 1))
+            .collect(),
+    )
+    .unwrap();
+    let mm: FrozenOrderedMultimap<CopyMeasuredKey<u64>, u64> = (0..4_096_u64)
+        .map(|i| (CopyMeasuredKey::new(i * 2), i))
+        .collect();
+
+    for probe in 0..=8_192_u64 {
+        let key = CopyMeasuredKey::new(probe);
+        CopyMeasuredKey::<u64>::reset_all();
+        let got = map.get(&key).copied();
+        let cmps = CopyMeasuredKey::<u64>::comparisons();
+        let eqs = CopyMeasuredKey::<u64>::eq_calls();
+        let want = (probe % 2 == 0 && probe < 8_192).then_some(probe / 2);
+        assert_eq!(got, want, "map.get mismatch at {probe}");
+        assert!(cmps <= 16, "map.get at N=4096 used {cmps} > 16 cmps");
+        assert_eq!(eqs, 0, "map.get must use Ord::cmp only");
+
+        CopyMeasuredKey::<u64>::reset_all();
+        let cnt = bag.count(&key);
+        let bag_cmps = CopyMeasuredKey::<u64>::comparisons();
+        assert_eq!(cnt, want.map_or(0, |v| v + 1));
+        assert!(bag_cmps <= 16, "bag.count at N=4096 used {bag_cmps} > 16");
+        assert_eq!(CopyMeasuredKey::<u64>::eq_calls(), 0);
+
+        CopyMeasuredKey::<u64>::reset_all();
+        let fiber = mm.get_values(&key);
+        let mm_cmps = CopyMeasuredKey::<u64>::comparisons();
+        assert_eq!(fiber.first().copied(), want);
+        assert!(mm_cmps <= 16, "mm.get_values at N=4096 used {mm_cmps} > 16");
+        assert_eq!(CopyMeasuredKey::<u64>::eq_calls(), 0);
+    }
+
+    // Non-power-of-two checkpoints crossing SKEW_THRESHOLD and String keys.
+    for n in [1_000_usize, 4_095, 4_097, 5_000] {
+        let m: FrozenOrderedMap<u64, usize> = (0..n).map(|i| ((i as u64) * 3 + 1, i)).collect();
+        for idx in [0, 1, n / 3, n / 2, n - 2, n - 1] {
+            let k = (idx as u64) * 3 + 1;
+            assert_eq!(m.get(&k), Some(&idx));
+            assert_eq!(m.rank(&k), Ok(idx));
+            assert_eq!(m.get(&(k - 1)), None);
+            assert_eq!(m.rank(&(k - 1)), Err(idx));
+        }
+    }
+
+    let str_map: FrozenOrderedMap<String, usize> = (0..5_000_usize)
+        .map(|i| (format!("key-{i:06}"), i))
+        .collect();
+    assert_eq!(str_map.get("key-000000"), Some(&0));
+    assert_eq!(str_map.get("key-002500"), Some(&2500));
+    assert_eq!(str_map.get("key-004999"), Some(&4999));
+    assert_eq!(str_map.get("key-002500a"), None);
+}

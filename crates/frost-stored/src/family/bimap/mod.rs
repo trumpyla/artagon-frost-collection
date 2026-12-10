@@ -40,6 +40,8 @@ pub use hashed::HashedBimapSide;
 #[cfg(feature = "std")]
 pub use mutable::MutableHashBimap;
 pub use mutable::MutableOrderedBimap;
+#[doc(hidden)]
+pub use mutable::exercise_bimap_seams;
 pub use ordered::OrderedBimapSide;
 
 /// Conversion of a frozen stored bimap into its mutable counterpart.

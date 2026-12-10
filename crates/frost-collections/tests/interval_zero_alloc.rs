@@ -263,6 +263,45 @@ fn verify_frozen_tree_queries() {
             .sum::<u32>();
         assert_eq!(equal, 2);
     });
+
+    // Indexed pivot layout (`size_of::<Cut<u128>>() > 16`) must also stay zero-alloc.
+    let wide_tree = FrozenIntervalTree::try_from_entries(vec![
+        (Interval::closed(1_u128, 8), 1_u32),
+        (Interval::closed(3, 5), 2),
+        (Interval::closed(9, 11), 4),
+    ])
+    .unwrap();
+    let wide_query = Interval::closed(3_u128, 5);
+    assert_zero_alloc("FrozenIntervalTree<u128> indexed layout queries", || {
+        assert_eq!(
+            wide_tree
+                .stab(black_box(&4_u128))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+        assert_eq!(
+            wide_tree
+                .overlapping(black_box(&wide_query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+        assert_eq!(
+            wide_tree
+                .contained_in(black_box(&wide_query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            2
+        );
+        assert_eq!(
+            wide_tree
+                .containing(black_box(&wide_query))
+                .map(|entry| entry.value)
+                .sum::<u32>(),
+            3
+        );
+    });
 }
 
 /// Reads of a disjoint set bridged from an encoded integer set. The bridge

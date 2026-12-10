@@ -49,6 +49,148 @@ impl<V: IntervalKey, T: core::fmt::Debug> core::fmt::Debug for RawIntervalMap<V,
     }
 }
 
+struct DisjointChanges<V: IntervalKey, T, F> {
+    iter: core::iter::Peekable<alloc::vec::IntoIter<(Interval<V>, T)>>,
+    equivalent: F,
+    pending_end: Option<RawCut<<BoundariesOf<V> as Boundaries>::Owned>>,
+}
+
+impl<V: IntervalKey, T, F: FnMut(&T, &T) -> bool> Iterator for DisjointChanges<V, T, F> {
+    type Item = (RawCut<<BoundariesOf<V> as Boundaries>::Owned>, Option<T>);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(end) = self.pending_end.take() {
+            return Some((end, None));
+        }
+        let (first_span, first_val) = self.iter.next()?;
+        let (lo, mut hi) = first_span.into_cuts();
+        while let Some((next_span, next_val)) = self.iter.peek() {
+            if *next_span.lo() == hi && (self.equivalent)(&first_val, next_val) {
+                let (span, _) = self.iter.next().expect("peeked entry");
+                hi = span.into_cuts().1;
+            } else {
+                break;
+            }
+        }
+        let touches_next = self
+            .iter
+            .peek()
+            .is_some_and(|(next_span, _)| *next_span.lo() == hi);
+        if !touches_next {
+            self.pending_end = Some(cut_to_boundary::<V>(hi));
+        }
+        Some((cut_to_boundary::<V>(lo), Some(first_val)))
+    }
+}
+
+const NONE_IDX: usize = usize::MAX;
+
+type IndexedChange<V> = (RawCut<<BoundariesOf<V> as Boundaries>::Owned>, usize);
+type IndexedDisjointPlan<V, T> =
+    Result<(Vec<(Interval<V>, T)>, Vec<IndexedChange<V>>), DisjointError<V, T>>;
+
+fn plan_disjoint_inline<V: IntervalKey, T>(
+    entries: Vec<(Interval<V>, T)>,
+    mut equivalent: impl FnMut(&T, &T) -> bool,
+) -> IndexedDisjointPlan<V, T> {
+    let mut keys = Vec::with_capacity(entries.len());
+    for (i, (span, _)) in entries.iter().enumerate() {
+        if !span.is_empty() {
+            keys.push((cut_to_boundary::<V>(span.lo().clone()), i));
+        }
+    }
+    if keys.is_empty() {
+        return Ok((entries, Vec::new()));
+    }
+    keys.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+    for pair in keys.windows(2) {
+        let a = &entries[pair[0].1].0;
+        let b = &entries[pair[1].1].0;
+        if a.hi() > b.lo() {
+            let interval = Interval::new(b.lo().clone(), a.hi().min(b.hi()).clone());
+            return Err(frost_core::__private::rejected(
+                entries,
+                Overlap { interval },
+            ));
+        }
+    }
+    let mut changes = Vec::with_capacity(keys.len().saturating_mul(2));
+    let mut iter = keys.into_iter().peekable();
+    while let Some((lo_cut, first)) = iter.next() {
+        let mut last = first;
+        while let Some(&(_, next_idx)) = iter.peek() {
+            if entries[last].0.hi() == entries[next_idx].0.lo()
+                && equivalent(&entries[first].1, &entries[next_idx].1)
+            {
+                last = next_idx;
+                let _ = iter.next();
+            } else {
+                break;
+            }
+        }
+        changes.push((lo_cut, first));
+        let end = entries[last].0.hi();
+        let touches_next = iter
+            .peek()
+            .is_some_and(|&(_, next_idx)| end == entries[next_idx].0.lo());
+        if !touches_next {
+            changes.push((cut_to_boundary::<V>(end.clone()), NONE_IDX));
+        }
+    }
+    Ok((entries, changes))
+}
+
+fn plan_disjoint_indexed<V: IntervalKey, T>(
+    entries: Vec<(Interval<V>, T)>,
+    mut equivalent: impl FnMut(&T, &T) -> bool,
+) -> IndexedDisjointPlan<V, T> {
+    let mut order = Vec::with_capacity(entries.len());
+    for (i, (span, _)) in entries.iter().enumerate() {
+        if !span.is_empty() {
+            order.push(i);
+        }
+    }
+    if order.is_empty() {
+        return Ok((entries, Vec::new()));
+    }
+    order.sort_unstable_by(|&a, &b| entries[a].0.lo().cmp(entries[b].0.lo()));
+    for pair in order.windows(2) {
+        let a = &entries[pair[0]].0;
+        let b = &entries[pair[1]].0;
+        if a.hi() > b.lo() {
+            let interval = Interval::new(b.lo().clone(), a.hi().min(b.hi()).clone());
+            return Err(frost_core::__private::rejected(
+                entries,
+                Overlap { interval },
+            ));
+        }
+    }
+    let mut changes = Vec::with_capacity(order.len().saturating_mul(2));
+    let mut iter = order.into_iter().peekable();
+    while let Some(first) = iter.next() {
+        let mut last = first;
+        while let Some(&next_idx) = iter.peek() {
+            if entries[last].0.hi() == entries[next_idx].0.lo()
+                && equivalent(&entries[first].1, &entries[next_idx].1)
+            {
+                last = next_idx;
+                let _ = iter.next();
+            } else {
+                break;
+            }
+        }
+        changes.push((cut_to_boundary::<V>(entries[first].0.lo().clone()), first));
+        let end = entries[last].0.hi();
+        let touches_next = iter
+            .peek()
+            .is_some_and(|&next_idx| end == entries[next_idx].0.lo());
+        if !touches_next {
+            changes.push((cut_to_boundary::<V>(end.clone()), NONE_IDX));
+        }
+    }
+    Ok((entries, changes))
+}
+
 impl<V: IntervalKey, T> RawIntervalMap<V, T> {
     /// Builds last-writer-wins runs. Equivalent neighbors keep the left value.
     pub fn from_entries_by<R: IntoInterval<V>>(
@@ -73,56 +215,72 @@ impl<V: IntervalKey, T> RawIntervalMap<V, T> {
     /// Returns every original entry if two nonempty intervals intersect.
     pub fn try_from_disjoint_by(
         entries: Vec<(Interval<V>, T)>,
-        mut equivalent: impl FnMut(&T, &T) -> bool,
+        equivalent: impl FnMut(&T, &T) -> bool,
     ) -> Result<Self, DisjointError<V, T>> {
-        let mut order: Vec<_> = (0..entries.len())
-            .filter(|&i| !entries[i].0.is_empty())
-            .collect();
-        order.sort_unstable_by(|&a, &b| entries[a].0.lo().cmp(entries[b].0.lo()));
-        for pair in order.windows(2) {
-            let a = &entries[pair[0]].0;
-            let b = &entries[pair[1]].0;
-            if a.hi() > b.lo() {
-                let interval = Interval::new(b.lo().clone(), a.hi().min(b.hi()).clone());
-                return Err(frost_core::__private::rejected(
-                    entries,
-                    Overlap { interval },
-                ));
+        let mut all_nonempty_and_sorted = true;
+        let mut prev_lo: Option<&Cut<V>> = None;
+        for (span, _) in &entries {
+            if span.is_empty() {
+                all_nonempty_and_sorted = false;
+                break;
             }
-        }
-        // Plan runs using indices. Equal neighbors keep the first payload.
-        let mut runs: Vec<(usize, usize)> = Vec::new();
-        for index in order {
-            if let Some((first, last)) = runs.last_mut()
-                && entries[*last].0.hi() == entries[index].0.lo()
-                && equivalent(&entries[*first].1, &entries[index].1)
+            if let Some(prev) = prev_lo
+                && prev > span.lo()
             {
-                *last = index;
-            } else {
-                runs.push((index, index));
+                all_nonempty_and_sorted = false;
+                break;
             }
+            prev_lo = Some(span.lo());
         }
-        let mut changes = Vec::new();
-        for (pos, &(first, last)) in runs.iter().enumerate() {
-            changes.push((
-                cut_to_boundary::<V>(entries[first].0.lo().clone()),
-                Some(first),
-            ));
-            let end = entries[last].0.hi();
-            if runs
-                .get(pos + 1)
-                .is_none_or(|&(next, _)| end != entries[next].0.lo())
-            {
-                changes.push((cut_to_boundary::<V>(end.clone()), None));
+
+        if all_nonempty_and_sorted {
+            for pair in entries.windows(2) {
+                let a = &pair[0].0;
+                let b = &pair[1].0;
+                if a.hi() > b.lo() {
+                    let interval = Interval::new(b.lo().clone(), a.hi().min(b.hi()).clone());
+                    return Err(frost_core::__private::rejected(
+                        entries,
+                        Overlap { interval },
+                    ));
+                }
             }
+            let stream = DisjointChanges {
+                iter: entries.into_iter().peekable(),
+                equivalent,
+                pending_end: None,
+            };
+            return Ok(Self {
+                raw: RawMap::from_changes(stream),
+            });
         }
-        let mut values: Vec<_> = entries.into_iter().map(|(_, value)| Some(value)).collect();
+
+        let (entries, changes) = if const {
+            !core::mem::needs_drop::<V>()
+                && core::mem::size_of::<RawCut<<BoundariesOf<V> as Boundaries>::Owned>>() <= 16
+        } {
+            plan_disjoint_inline(entries, equivalent)?
+        } else {
+            plan_disjoint_indexed(entries, equivalent)?
+        };
+
+        if changes.is_empty() {
+            return Ok(Self {
+                raw: RawMap::from_changes(core::iter::empty()),
+            });
+        }
+
+        let mut values: Vec<Option<T>> =
+            entries.into_iter().map(|(_, value)| Some(value)).collect();
         Ok(Self {
-            raw: RawMap::from_changes(
-                changes
-                    .into_iter()
-                    .map(|(cut, i)| (cut, i.and_then(|i| values[i].take()))),
-            ),
+            raw: RawMap::from_changes(changes.into_iter().map(|(cut, idx)| {
+                let val = if idx == NONE_IDX {
+                    None
+                } else {
+                    values[idx].take()
+                };
+                (cut, val)
+            })),
         })
     }
 

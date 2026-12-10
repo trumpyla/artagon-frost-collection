@@ -451,6 +451,16 @@ fn case_freeze_hash_bag() -> Stats {
     measure_once(|| m.freeze())
 }
 
+fn case_mutate_ordered_bimap_ascending() -> Stats {
+    let mut m = MutableOrderedBimap::new();
+    measure_once(|| {
+        for i in 0..N as u64 {
+            m.try_insert(i * 2, i * 3).unwrap();
+        }
+        m
+    })
+}
+
 fn case_freeze_ordered_bimap() -> Stats {
     let mut m = MutableOrderedBimap::new();
     for (l, r) in make_bimap_pairs(N) {
@@ -659,22 +669,22 @@ fn case_algebra_interval_set_union() -> Stats {
 // Iteration-0 baseline-plus-small-headroom ceilings measured identically in
 // debug and `--release` on PERF_COMMON_BASE_SHA (tightened as Phase 2 lands).
 const CASES: &[CaseSpec] = &[
-    // Iter-0: (1037, 8, 155_668)
+    // Post H-N1+H-N2a: (4, 0, 86_024) [Iter-0: (1037, 8, 155_668)]
     CaseSpec {
         name: "build.hash_multimap",
-        budget: budget(1_100, 12, 185_000),
+        budget: budget(6, 0, 104_000),
         run: case_build_hash_multimap,
     },
-    // Iter-0: (1037, 8, 155_668)
+    // Post H-N1+H-N2a: (4, 0, 86_024) [Iter-0: (1037, 8, 155_668)]
     CaseSpec {
         name: "build.hash_set_multimap",
-        budget: budget(1_100, 12, 185_000),
+        budget: budget(6, 0, 104_000),
         run: case_build_hash_set_multimap,
     },
-    // Iter-0: (4, 19, 86_016)
+    // Post H-N7: (4, 0, 77_832) [Iter-0: (4, 19, 86_016)]
     CaseSpec {
         name: "build.ordered_multimap",
-        budget: budget(8, 24, 105_000),
+        budget: budget(6, 0, 86_016),
         run: case_build_ordered_multimap,
     },
     // Iter-0: (1, 0, 16_384)
@@ -695,16 +705,22 @@ const CASES: &[CaseSpec] = &[
         budget: budget(3, 2, 48_000),
         run: case_build_hash_bag,
     },
-    // Iter-0: (4, 0, 32_768)
+    // Post H-N6: (4, 0, 24_576) [Iter-0: (4, 0, 32_768)]
     CaseSpec {
         name: "build.ordered_bimap",
-        budget: budget(6, 0, 44_000),
+        budget: budget(5, 0, 28_672),
         run: case_build_ordered_bimap,
     },
-    // Iter-0: (9, 0, 110_592)
+    // Post H-N6: ascending MutableOrderedBimap keeps Identity (0 rank-index allocs; 2 Vecs grow for keys).
+    CaseSpec {
+        name: "mutate.ordered_bimap_ascending",
+        budget: budget(2, 20, 40_960),
+        run: case_mutate_ordered_bimap_ascending,
+    },
+    // Post H-N5a: (9, 2, 102_400) [Iter-0: (9, 0, 110_592)]
     CaseSpec {
         name: "build.interval_tree",
-        budget: budget(12, 2, 132_000),
+        budget: budget(11, 2, 116_000),
         run: case_build_interval_tree,
     },
     // Iter-0: (0, 0, 0)
@@ -725,22 +741,22 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_freeze_hash_bag,
     },
-    // Iter-0: (2, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (2, 0, 16_384)]
     CaseSpec {
         name: "freeze.ordered_bimap",
-        budget: budget(4, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_freeze_ordered_bimap,
     },
-    // Iter-0: (2, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (2, 0, 16_384)]
     CaseSpec {
         name: "freeze.hash_bimap",
-        budget: budget(4, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_freeze_hash_bimap,
     },
-    // Iter-0: (2, 0, 28_680)
+    // Post H-N1+H-N2a: (1, 0, 20_480) [Iter-0: (2, 0, 28_680)]
     CaseSpec {
         name: "freeze.hash_multimap",
-        budget: budget(4, 2, 40_000),
+        budget: budget(2, 0, 28_000),
         run: case_freeze_hash_multimap,
     },
     // Iter-0: (1, 0, 16_384)
@@ -779,22 +795,22 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_thaw_hash_bag,
     },
-    // Iter-0: (1025, 0, 45_056)
+    // Post H-N1+H-N2a: (513, 0, 36_864) [Iter-0: (1025, 0, 45_056)]
     CaseSpec {
         name: "thaw.hash_multimap",
-        budget: budget(1_080, 2, 60_000),
+        budget: budget(540, 0, 48_000),
         run: case_thaw_hash_multimap,
     },
-    // Iter-0: (1, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (1, 0, 16_384)]
     CaseSpec {
         name: "thaw.ordered_bimap",
-        budget: budget(3, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_thaw_ordered_bimap,
     },
-    // Iter-0: (1, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (1, 0, 16_384)]
     CaseSpec {
         name: "thaw.hash_bimap",
-        budget: budget(3, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_thaw_hash_bimap,
     },
     // Iter-0: (96, 0, 35_488)
@@ -809,10 +825,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(112, 2, 48_000),
         run: case_thaw_ordered_bag,
     },
-    // Iter-0: (1122, 0, 146_416)
+    // Post H-N8-lite: (609, 0, 113_648) [Iter-0: (1122, 0, 146_416)]
     CaseSpec {
         name: "thaw.ordered_multimap",
-        budget: budget(1_180, 2, 172_000),
+        budget: budget(640, 2, 128_000),
         run: case_thaw_ordered_multimap,
     },
     // Iter-0: (2, 2, 32_784)
@@ -833,58 +849,58 @@ const CASES: &[CaseSpec] = &[
         budget: budget(3, 9, 12_288),
         run: case_algebra_ordered_set_difference,
     },
-    // Iter-0: (1, 10, 32_768)
+    // Post H-N7: (1, 1, 32_768) [Iter-0: (1, 10, 32_768)]
     CaseSpec {
         name: "algebra.ordered_bag_sum",
-        budget: budget(3, 12, 44_000),
+        budget: budget(2, 2, 36_864),
         run: case_algebra_ordered_bag_sum,
     },
-    // Iter-0: (1, 9, 16_384)
+    // Post H-N7: (1, 1, 16_384) [Iter-0: (1, 9, 16_384)]
     CaseSpec {
         name: "algebra.ordered_bag_intersection",
-        budget: budget(3, 11, 24_576),
+        budget: budget(2, 2, 20_480),
         run: case_algebra_ordered_bag_intersection,
     },
-    // Iter-0: (1, 8, 8_192)
+    // Post H-N7: (1, 1, 16_384) [Iter-0: (1, 8, 8_192)]
     CaseSpec {
         name: "algebra.ordered_bag_difference",
-        budget: budget(3, 10, 16_384),
+        budget: budget(2, 2, 16_384),
         run: case_algebra_ordered_bag_difference,
     },
-    // Iter-0: (10, 0, 69_644)
+    // Post H-N7: (1, 0, 69_640) [Iter-0: (10, 0, 69_644)]
     CaseSpec {
         name: "algebra.hash_bag_sum",
-        budget: budget(14, 2, 86_000),
+        budget: budget(2, 0, 78_000),
         run: case_algebra_hash_bag_sum,
     },
-    // Iter-0: (9, 0, 34_820)
+    // Post H-N7: (1, 0, 34_824) [Iter-0: (9, 0, 34_820)]
     CaseSpec {
         name: "algebra.hash_bag_intersection",
-        budget: budget(12, 2, 48_000),
+        budget: budget(2, 0, 40_000),
         run: case_algebra_hash_bag_intersection,
     },
-    // Iter-0: (9, 0, 34_820)
+    // Post H-N7: (1, 0, 34_824) [Iter-0: (9, 0, 34_820)]
     CaseSpec {
         name: "algebra.hash_bag_difference",
-        budget: budget(12, 2, 48_000),
+        budget: budget(2, 0, 40_000),
         run: case_algebra_hash_bag_difference,
     },
-    // Iter-0: (4, 29, 57_376)
+    // Post H-N7: (4, 2, 49_192) [Iter-0: (4, 29, 57_376)]
     CaseSpec {
         name: "algebra.ordered_set_multimap_compose",
-        budget: budget(8, 34, 72_000),
+        budget: budget(6, 4, 58_000),
         run: case_algebra_ordered_set_multimap_compose,
     },
-    // Iter-0: (5, 29, 92_200)
+    // Post H-N7: (5, 2, 84_016) [Iter-0: (5, 29, 92_200)]
     CaseSpec {
         name: "algebra.hash_set_multimap_compose",
-        budget: budget(9, 34, 112_000),
+        budget: budget(7, 4, 96_000),
         run: case_algebra_hash_set_multimap_compose,
     },
-    // Iter-0: (2, 18, 114_688)
+    // Post H-N5a: (2, 0, 78_448) [Iter-0: (2, 18, 114_688)]
     CaseSpec {
         name: "algebra.interval_tree_depth",
-        budget: budget(4, 22, 136_000),
+        budget: budget(4, 0, 96_000),
         run: case_algebra_interval_tree_depth,
     },
     // Iter-0: (2, 10, 65_528)

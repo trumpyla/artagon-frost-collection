@@ -34,6 +34,7 @@ pub mod bimap;
 pub mod hash_set;
 pub mod multimap;
 pub mod ordered;
+pub(crate) mod ordered_search;
 pub mod sets;
 pub mod vec;
 

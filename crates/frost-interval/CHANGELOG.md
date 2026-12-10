@@ -11,6 +11,16 @@ Changes to this package.
   `RawIntervalMap` provides custom-equivalence construction and can
   normalize into a canonical map when `T: Eq`.
 
+### Changed
+
+- Replaced flat stack cursors in `FrozenIntervalTree` with zero-stack `Stab`
+  and `Cover` cursors, compact `[u32; 34]` + bitmask `Walk` cursors, hoisted
+  inline-pivot vs indexed `NodeView` loops, cold 4-byte `min_hi` extrema,
+  strictly stable single-pass partitioning, and exact `depth()` presizing.
+- Added a sorted zero-temp-allocation streaming fast path, inline
+  `(RawCut, usize)` sort keys for small `!needs_drop` domains, and pre-sized
+  sentinel change staging in `FrozenIntervalMap::try_from_disjoint_by`.
+
 ### Added
 
 - Added Phase `E5` (`T51`, `T55`, `ADR-0020`) granular `lpm` feature and

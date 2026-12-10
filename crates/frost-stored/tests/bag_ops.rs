@@ -702,6 +702,13 @@ macro_rules! representatives_are_kept {
                 [held(&intersection, 1), held(&intersection, 2), held(&intersection, 3)],
                 [Some(('L', 1)), None, None]
             );
+            // Smaller right operand still preserves the left representative.
+            let small_right = build(vec![(tagged(2, 'r'), 3)]);
+            let asym_inter = left.intersection(&small_right).expect("fits");
+            assert_eq!(
+                [held(&asym_inter, 1), held(&asym_inter, 2)],
+                [None, Some(('L', 1))]
+            );
             let difference = left.difference(&right).expect("fits");
             assert_eq!(
                 [held(&difference, 1), held(&difference, 2), held(&difference, 3)],

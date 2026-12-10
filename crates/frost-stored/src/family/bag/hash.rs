@@ -7,7 +7,7 @@ use std::collections::{HashMap, hash_map};
 use std::hash::RandomState;
 use std::vec::Vec;
 
-use super::{BagCountOverflow, Op, add_total, checked_total};
+use super::{BagCountOverflow, Op, add_total, checked_total_and_zeros};
 use crate::iter::wrap_iter;
 use crate::read::{BatchContains, SetContains};
 use crate::{Compact, FreezeWith, Rejected, SnapshotValue};
@@ -43,8 +43,24 @@ where
     S: BuildHasher + Clone,
     S2: BuildHasher,
 {
-    let mut out = HashMap::with_hasher(left.hasher().clone());
+    let cap = match op {
+        Op::Intersection => left.len().min(right.len()),
+        Op::Difference => left.len(),
+        Op::Sum | Op::MaxUnion | Op::AbsoluteDifference => left.len().saturating_add(right.len()),
+    };
+    let mut out = HashMap::with_capacity_and_hasher(cap, left.hasher().clone());
     let mut total = 0_u64;
+    if matches!(op, Op::Intersection) && right.len() < left.len() {
+        for (key, &b) in right {
+            if let Some((left_key, &a)) = left.get_key_value(key) {
+                // Every stored multiplicity is nonzero, so `a.min(b) >= 1`.
+                let count = a.min(b);
+                total = add_total(total, count)?;
+                out.insert(left_key.clone(), count);
+            }
+        }
+        return Ok((out, total));
+    }
     for (key, &a) in left {
         let b = right.get(key).copied().unwrap_or(0);
         let count = op.apply(a, b)?;
@@ -66,14 +82,20 @@ where
 }
 
 /// Sum the counts of equal keys onto the first representative and drop zero
-/// sums. The caller has checked the total.
-fn reduce<K: Eq + Hash, S: BuildHasher>(input: Vec<(K, u64)>, hasher: S) -> HashMap<K, u64, S> {
+/// sums when any input count was zero. The caller has checked the total.
+fn reduce<K: Eq + Hash, S: BuildHasher>(
+    input: Vec<(K, u64)>,
+    hasher: S,
+    has_zero: bool,
+) -> HashMap<K, u64, S> {
     let mut counts = HashMap::with_capacity_and_hasher(input.len(), hasher);
     for (key, count) in input {
         // Cannot overflow: the caller checked the sum of every count.
         *counts.entry(key).or_insert(0) += count;
     }
-    counts.retain(|_, count| *count != 0);
+    if has_zero {
+        counts.retain(|_, count| *count != 0);
+    }
     counts
 }
 
@@ -428,9 +450,9 @@ impl<K: Eq + Hash, S: BuildHasher> MutableHashBag<K, S> {
         input: Vec<(K, u64)>,
         hasher: S,
     ) -> Result<Self, Rejected<Vec<(K, u64)>, BagCountOverflow>> {
-        match checked_total(&input) {
-            Ok(total) => Ok(Self {
-                counts: reduce(input, hasher),
+        match checked_total_and_zeros(&input) {
+            Ok((total, has_zero)) => Ok(Self {
+                counts: reduce(input, hasher, has_zero),
                 total,
             }),
             Err(error) => Err(rejected(input, error)),
@@ -552,6 +574,16 @@ impl<K: Eq + Hash, S: BuildHasher + Default> FromIterator<K> for MutableHashBag<
 /// If the total would exceed `u64::MAX`.
 impl<K: Eq + Hash, S: BuildHasher> Extend<K> for MutableHashBag<K, S> {
     fn extend<I: IntoIterator<Item = K>>(&mut self, iter: I) {
+        let iter = iter.into_iter();
+        let (lower, _) = iter.size_hint();
+        if lower > 0 {
+            let reserve = if self.counts.is_empty() {
+                lower
+            } else {
+                lower / 2
+            };
+            self.counts.reserve(reserve);
+        }
         for key in iter {
             assert!(self.try_insert(key).is_ok(), "bag count exceeds u64::MAX");
         }

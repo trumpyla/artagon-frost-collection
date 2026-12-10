@@ -6,42 +6,125 @@ use core::borrow::Borrow;
 use core::fmt;
 use core::hash::{BuildHasher, Hash};
 use core::iter::FusedIterator;
+use std::boxed::Box;
 use std::collections::{HashMap, hash_map};
 use std::hash::RandomState;
 use std::vec::Vec;
 
-use super::{Csr, CsrBuilder, compose_groups, sort_dedup_tail};
+use super::{Csr, SmallFiber, compose_groups};
 use crate::SnapshotValue;
 use crate::read::{BatchMultimapSliceRef, MultimapSliceRef};
 use frost_core::__private::sealed;
+
+/// Contiguous value span inside [`FrozenCore::values`].
+#[derive(Clone, Copy)]
+struct FiberSpan {
+    start: usize,
+    len: usize,
+}
+
+type GroupedParts<K, V, S> = (HashMap<K, u64, S>, Vec<V>, Box<[FiberSpan]>);
+
+#[inline]
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "slot and wide-span indices always originate from a live in-memory usize"
+)]
+const fn index_from_u64(raw: u64) -> usize {
+    raw as usize
+}
+
+#[inline]
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "inline spans pack two u32 endpoints into the low and high 32 bits of u64"
+)]
+const fn unpack_inline(packed: u64) -> FiberSpan {
+    FiberSpan {
+        start: (packed as u32) as usize,
+        len: (packed >> 32) as usize,
+    }
+}
+
+#[inline]
+fn decode_span(packed: u64, wide: &[FiberSpan]) -> FiberSpan {
+    if wide.is_empty() {
+        unpack_inline(packed)
+    } else {
+        wide[index_from_u64(packed)]
+    }
+}
+
+/// Convert `span` into a packed `u64` when both endpoints fit in `inline_limit`.
+#[inline]
+fn encode_span_with_limit(span: FiberSpan, inline_limit: usize) -> Option<u64> {
+    if span.start <= inline_limit && span.len <= inline_limit {
+        let start = u32::try_from(span.start).ok()?;
+        let len = u32::try_from(span.len).ok()?;
+        Some(u64::from(start) | (u64::from(len) << 32))
+    } else {
+        None
+    }
+}
 
 // ===========================================================================
 // Iterator
 // ===========================================================================
 
 enum Source<'a, V> {
-    Csr(&'a Csr<V>),
-    Slots(&'a [Vec<V>]),
+    Frozen {
+        values: &'a [V],
+        wide: &'a [FiberSpan],
+    },
+    Slots(&'a [SmallFiber<V>]),
 }
 
 /// `(key, fiber)` pairs of a hash multimap, in unspecified order.
 pub struct HashFibers<'a, K, V> {
-    index: hash_map::Iter<'a, K, usize>,
+    index: hash_map::Iter<'a, K, u64>,
     source: Source<'a, V>,
 }
 
 impl<'a, K, V> Iterator for HashFibers<'a, K, V> {
     type Item = (&'a K, &'a [V]);
+
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
-        let (key, &at) = self.index.next()?;
+        let (key, &packed) = self.index.next()?;
         let fiber = match self.source {
-            Source::Csr(csr) => csr.fiber(at),
-            Source::Slots(slots) => slots[at].as_slice(),
+            Source::Frozen { values, wide } => {
+                let span = decode_span(packed, wide);
+                &values[span.start..span.start + span.len]
+            }
+            Source::Slots(slots) => slots[index_from_u64(packed)].as_slice(),
         };
         Some((key, fiber))
     }
+
+    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.index.size_hint()
+    }
+
+    #[inline]
+    fn fold<B, F>(self, init: B, mut f: F) -> B
+    where
+        Self: Sized,
+        F: FnMut(B, Self::Item) -> B,
+    {
+        match self.source {
+            Source::Frozen { values, wide: [] } => self.index.fold(init, |acc, (key, &packed)| {
+                let span = unpack_inline(packed);
+                f(acc, (key, &values[span.start..span.start + span.len]))
+            }),
+            Source::Frozen { values, wide } => self.index.fold(init, |acc, (key, &packed)| {
+                let span = wide[index_from_u64(packed)];
+                f(acc, (key, &values[span.start..span.start + span.len]))
+            }),
+            Source::Slots(slots) => self.index.fold(init, |acc, (key, &slot)| {
+                f(acc, (key, slots[index_from_u64(slot)].as_slice()))
+            }),
+        }
     }
 }
 
@@ -53,7 +136,7 @@ impl<K, V> Clone for HashFibers<'_, K, V> {
         Self {
             index: self.index.clone(),
             source: match self.source {
-                Source::Csr(csr) => Source::Csr(csr),
+                Source::Frozen { values, wide } => Source::Frozen { values, wide },
                 Source::Slots(slots) => Source::Slots(slots),
             },
         }
@@ -72,25 +155,64 @@ impl<K, V> fmt::Debug for HashFibers<'_, K, V> {
 
 #[derive(Clone)]
 struct FrozenCore<K, V, S> {
-    // Invariant: `index` maps each key to a distinct fiber of `csr`, and
-    // every fiber has a key.
-    index: HashMap<K, usize, S>,
-    csr: Csr<V>,
+    // Invariant: when `wide_spans` is empty, each `index` value packs
+    // `(start as u32) | ((len as u32) << 32)`; otherwise it indexes
+    // `wide_spans`. The resulting nonempty spans partition `values`.
+    index: HashMap<K, u64, S>,
+    values: Box<[V]>,
+    wide_spans: Box<[FiberSpan]>,
 }
 
 impl<K, V, S> FrozenCore<K, V, S> {
+    #[inline]
     fn iter(&self) -> HashFibers<'_, K, V> {
         HashFibers {
             index: self.index.iter(),
-            source: Source::Csr(&self.csr),
+            source: Source::Frozen {
+                values: &self.values,
+                wide: &self.wide_spans,
+            },
         }
     }
 
-    fn thaw(self) -> MutableCore<K, V, S> {
-        let total = self.csr.total();
+    fn thaw(mut self) -> MutableCore<K, V, S> {
+        let total = self.values.len();
+        let groups = self.index.len();
+        if groups == 0 {
+            return MutableCore {
+                index: self.index,
+                slots: Vec::new(),
+                free: Vec::new(),
+                total: 0,
+            };
+        }
+        let wide = &self.wide_spans;
+        let mut slots: Vec<SmallFiber<V>> = Vec::with_capacity(groups);
+        let mut iter = self.values.into_vec().into_iter();
+        let mut cursor = 0_usize;
+        let mut out_of_order: Vec<(usize, usize, usize)> = Vec::new();
+        for (slot, packed) in self.index.values_mut().enumerate() {
+            let span = decode_span(*packed, wide);
+            *packed = slot as u64;
+            if out_of_order.is_empty() && span.start == cursor {
+                slots.push(SmallFiber::from_drained(&mut iter, span.len));
+                cursor += span.len;
+            } else {
+                out_of_order.push((span.start, span.len, slot));
+                slots.push(SmallFiber::Empty);
+            }
+        }
+        if !out_of_order.is_empty() {
+            out_of_order.sort_unstable_by_key(|&(start, _, _)| start);
+            for (start, len, slot) in out_of_order {
+                debug_assert_eq!(start, cursor);
+                slots[slot] = SmallFiber::from_drained(&mut iter, len);
+                cursor += len;
+            }
+        }
         MutableCore {
             index: self.index,
-            slots: self.csr.into_fibers(),
+            slots,
             free: Vec::new(),
             total,
         }
@@ -100,23 +222,228 @@ impl<K, V, S> FrozenCore<K, V, S> {
 impl<K: Eq + Hash, V, S: BuildHasher> FrozenCore<K, V, S> {
     /// Distinct `keys`, with `keys[i]` owning fiber `i` of `csr`.
     fn from_parts(keys: Vec<K>, csr: Csr<V>, hasher: S) -> Self {
-        debug_assert_eq!(keys.len(), csr.groups());
-        let mut index = HashMap::with_capacity_and_hasher(keys.len(), hasher);
-        index.extend(
-            keys.into_iter()
-                .enumerate()
-                .map(|(group, key)| (key, group)),
-        );
-        Self { index, csr }
+        Self::from_parts_with_limit(keys, csr, hasher, u32::MAX as usize)
     }
 
+    fn from_parts_with_limit(keys: Vec<K>, csr: Csr<V>, hasher: S, inline_limit: usize) -> Self {
+        debug_assert_eq!(keys.len(), csr.groups());
+        let (offsets, values) = csr.into_parts();
+        let mut index: HashMap<K, u64, S> = HashMap::with_capacity_and_hasher(keys.len(), hasher);
+        let fits_inline = values.len() <= inline_limit;
+        if fits_inline {
+            index.extend(keys.into_iter().enumerate().map(|(group, key)| {
+                let start = offsets[group];
+                let len = offsets[group + 1] - start;
+                let packed =
+                    encode_span_with_limit(FiberSpan { start, len }, inline_limit).unwrap_or(0);
+                (key, packed)
+            }));
+            Self {
+                index,
+                values,
+                wide_spans: Box::new([]),
+            }
+        } else {
+            let mut wide_spans = Vec::with_capacity(keys.len());
+            for (group, key) in keys.into_iter().enumerate() {
+                let start = offsets[group];
+                let len = offsets[group + 1] - start;
+                wide_spans.push(FiberSpan { start, len });
+                index.insert(key, group as u64);
+            }
+            Self {
+                index,
+                values,
+                wide_spans: wide_spans.into_boxed_slice(),
+            }
+        }
+    }
+
+    /// Direct bulk builder: collects values into one staging vector, lays out
+    /// fiber spans in hash-table iteration order, and permutes `values` in
+    /// place via cycle swaps (preserving encounter order, first-key retention,
+    /// and `!Clone`/`!Default` support).
+    fn from_iter_grouped<I>(iter: I, hasher: S, inline_limit: usize) -> GroupedParts<K, V, S>
+    where
+        I: IntoIterator<Item = (K, V)>,
+    {
+        let iter = iter.into_iter();
+        let (lo, _) = iter.size_hint();
+        let key_cap = lo.div_ceil(2);
+        let mut index: HashMap<K, u64, S> = HashMap::with_capacity_and_hasher(key_cap, hasher);
+        let mut values: Vec<V> = Vec::with_capacity(lo);
+        let mut entry_group: Vec<usize> = Vec::with_capacity(lo);
+        let mut group_lens: Vec<usize> = Vec::with_capacity(key_cap);
+
+        for (key, value) in iter {
+            let group = match index.entry(key) {
+                hash_map::Entry::Occupied(entry) => {
+                    let g = index_from_u64(*entry.get());
+                    group_lens[g] += 1;
+                    g
+                }
+                hash_map::Entry::Vacant(entry) => {
+                    let g = group_lens.len();
+                    group_lens.push(1);
+                    entry.insert(g as u64);
+                    g
+                }
+            };
+            values.push(value);
+            entry_group.push(group);
+        }
+
+        if values.is_empty() {
+            return (index, values, Box::new([]));
+        }
+
+        // Reclaim wildly oversized tables before locking in bucket scan order.
+        if index.capacity() > index.len().saturating_mul(2).saturating_add(16) {
+            index.shrink_to_fit();
+        }
+
+        let fits_inline = values.len() <= inline_limit;
+        let mut wide_spans = if fits_inline {
+            Vec::new()
+        } else {
+            Vec::with_capacity(group_lens.len())
+        };
+        let mut write_pos = group_lens;
+        let mut cursor = 0_usize;
+        for packed in index.values_mut() {
+            let g = index_from_u64(*packed);
+            let len = write_pos[g];
+            write_pos[g] = cursor;
+            if fits_inline {
+                *packed = encode_span_with_limit(FiberSpan { start: cursor, len }, inline_limit)
+                    .unwrap_or(0);
+            } else {
+                let span_idx = wide_spans.len();
+                wide_spans.push(FiberSpan { start: cursor, len });
+                *packed = span_idx as u64;
+            }
+            cursor += len;
+        }
+
+        for slot in &mut entry_group {
+            let g = *slot;
+            let dst = write_pos[g];
+            write_pos[g] = dst + 1;
+            *slot = dst;
+        }
+        drop(write_pos);
+
+        for i in 0..values.len() {
+            let mut dst = entry_group[i];
+            if dst == i {
+                continue;
+            }
+            entry_group[i] = i;
+            while dst != i {
+                values.swap(i, dst);
+                dst = core::mem::replace(&mut entry_group[dst], dst);
+            }
+        }
+        drop(entry_group);
+
+        (index, values, wide_spans.into_boxed_slice())
+    }
+
+    fn from_iter_sequence<I>(iter: I, hasher: S) -> Self
+    where
+        I: IntoIterator<Item = (K, V)>,
+    {
+        Self::from_iter_sequence_with_limit(iter, hasher, u32::MAX as usize)
+    }
+
+    fn from_iter_sequence_with_limit<I>(iter: I, hasher: S, inline_limit: usize) -> Self
+    where
+        I: IntoIterator<Item = (K, V)>,
+    {
+        let (index, values, wide_spans) = Self::from_iter_grouped(iter, hasher, inline_limit);
+        Self {
+            index,
+            values: values.into_boxed_slice(),
+            wide_spans,
+        }
+    }
+
+    fn from_iter_set<I>(iter: I, hasher: S) -> Self
+    where
+        I: IntoIterator<Item = (K, V)>,
+        V: Ord,
+    {
+        Self::from_iter_set_with_limit(iter, hasher, u32::MAX as usize)
+    }
+
+    fn from_iter_set_with_limit<I>(iter: I, hasher: S, inline_limit: usize) -> Self
+    where
+        I: IntoIterator<Item = (K, V)>,
+        V: Ord,
+    {
+        let (mut index, mut values, mut wide_spans) =
+            Self::from_iter_grouped(iter, hasher, inline_limit);
+        if values.is_empty() {
+            return Self {
+                index,
+                values: Box::new([]),
+                wide_spans: Box::new([]),
+            };
+        }
+        // Fibers are laid out contiguously in `index.values_mut()` order;
+        // stable-sort each bounded fiber and compact surviving first
+        // representatives forward in one move-only pass.
+        let mut write = 0_usize;
+        for packed in index.values_mut() {
+            let span = decode_span(*packed, &wide_spans);
+            let start = span.start;
+            let end = start + span.len;
+            debug_assert!(write <= start);
+            if span.len > 1 {
+                values[start..end].sort();
+            }
+            let new_start = write;
+            if write != start {
+                values.swap(write, start);
+            }
+            write += 1;
+            for read in (start + 1)..end {
+                if values[read].cmp(&values[write - 1]) != core::cmp::Ordering::Equal {
+                    if write != read {
+                        values.swap(write, read);
+                    }
+                    write += 1;
+                }
+            }
+            let updated = FiberSpan {
+                start: new_start,
+                len: write - new_start,
+            };
+            if wide_spans.is_empty() {
+                *packed = encode_span_with_limit(updated, inline_limit).unwrap_or(0);
+            } else {
+                wide_spans[index_from_u64(*packed)] = updated;
+            }
+        }
+        values.truncate(write);
+        Self {
+            index,
+            values: values.into_boxed_slice(),
+            wide_spans,
+        }
+    }
+
+    #[inline]
     fn get_values<Q>(&self, key: &Q) -> &[V]
     where
         K: Borrow<Q>,
         Q: Hash + Eq + ?Sized,
     {
         match self.index.get(key) {
-            Some(&group) => self.csr.fiber(group),
+            Some(&packed) => {
+                let span = decode_span(packed, &self.wide_spans);
+                &self.values[span.start..span.start + span.len]
+            }
             None => &[],
         }
     }
@@ -124,11 +451,11 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenCore<K, V, S> {
 
 #[derive(Clone)]
 struct MutableCore<K, V, S> {
-    // Invariants: `index` maps each key to a distinct slot with a nonempty
-    // fiber; every other slot is empty and listed in `free`; `total` is the
-    // sum of the fiber lengths.
-    index: HashMap<K, usize, S>,
-    slots: Vec<Vec<V>>,
+    // Invariants: `index` maps each key to a distinct slot index (`u64`) with
+    // a nonempty fiber; every other slot is empty and listed in `free`; `total`
+    // is the sum of the fiber lengths.
+    index: HashMap<K, u64, S>,
+    slots: Vec<SmallFiber<V>>,
     free: Vec<usize>,
     total: usize,
 }
@@ -143,6 +470,7 @@ impl<K, V, S> MutableCore<K, V, S> {
         }
     }
 
+    #[inline]
     fn iter(&self) -> HashFibers<'_, K, V> {
         HashFibers {
             index: self.index.iter(),
@@ -166,28 +494,41 @@ impl<K, V, S> MutableCore<K, V, S> {
 }
 
 impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
+    fn reserve_for_extend(&mut self, lower_bound: usize) {
+        if lower_bound == 0 || !self.index.is_empty() {
+            return;
+        }
+        // Conservative key estimate (~2 values/key) clamped to bound initial
+        // reservation on duplicate-heavy streams.
+        let key_hint = lower_bound.div_ceil(2).min(65_536);
+        self.index.reserve(key_hint);
+        self.slots.reserve(key_hint);
+    }
+
+    #[inline]
     fn get_values<Q>(&self, key: &Q) -> &[V]
     where
         K: Borrow<Q>,
         Q: Hash + Eq + ?Sized,
     {
         match self.index.get(key) {
-            Some(&slot) => &self.slots[slot],
+            Some(&slot) => self.slots[index_from_u64(slot)].as_slice(),
             None => &[],
         }
     }
 
     /// The fiber of `key`, created empty for a new key. The caller restores
     /// the invariant: it pushes a value to a new fiber.
-    fn fiber_mut(&mut self, key: K) -> &mut Vec<V> {
+    fn fiber_mut(&mut self, key: K) -> &mut SmallFiber<V> {
         let slot = match self.index.entry(key) {
-            hash_map::Entry::Occupied(entry) => *entry.get(),
+            hash_map::Entry::Occupied(entry) => index_from_u64(*entry.get()),
             hash_map::Entry::Vacant(entry) => {
                 let slot = self.free.pop().unwrap_or_else(|| {
-                    self.slots.push(Vec::new());
+                    self.slots.push(SmallFiber::Empty);
                     self.slots.len() - 1
                 });
-                *entry.insert(slot)
+                entry.insert(slot as u64);
+                slot
             }
         };
         &mut self.slots[slot]
@@ -205,15 +546,11 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
     where
         V: Ord,
     {
-        let fiber = self.fiber_mut(key);
-        match fiber.binary_search(&value) {
-            Ok(_) => false,
-            Err(position) => {
-                fiber.insert(position, value);
-                self.total += 1;
-                true
-            }
+        let inserted = self.fiber_mut(key).insert_sorted(value);
+        if inserted {
+            self.total += 1;
         }
+        inserted
     }
 
     /// Sort every fiber and keep the first representative of each value.
@@ -223,7 +560,7 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
     {
         self.total = 0;
         for fiber in &mut self.slots {
-            sort_dedup_tail(fiber, 0);
+            fiber.normalize();
             self.total += fiber.len();
         }
     }
@@ -237,19 +574,20 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
         // The key's `Drop` runs last, after the slot and the total are
         // consistent again.
         drop(detached);
-        Some(fiber)
+        Some(fiber.into_vec())
     }
 
     /// Remove `key` from the table and take its whole fiber. The slot and
     /// the total are consistent when this returns; no user `Drop` has run.
     ///
     /// A panic in a key hash or equality call leaves the map unchanged.
-    fn detach<Q>(&mut self, key: &Q) -> Option<(K, Vec<V>)>
+    fn detach<Q>(&mut self, key: &Q) -> Option<(K, SmallFiber<V>)>
     where
         K: Borrow<Q>,
         Q: Hash + Eq + ?Sized,
     {
         let (detached, slot) = self.index.remove_entry(key)?;
+        let slot = index_from_u64(slot);
         let fiber = core::mem::take(&mut self.slots[slot]);
         self.free.push(slot);
         self.total -= fiber.len();
@@ -267,19 +605,19 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
         K: Borrow<Q>,
         Q: Hash + Eq + ?Sized,
     {
-        let slot = *self.index.get(key)?;
+        let slot = index_from_u64(*self.index.get(key)?);
         let fiber = &mut self.slots[slot];
-        let at = position(fiber)?;
+        let at = position(fiber.as_slice())?;
         if fiber.len() > 1 {
-            let value = fiber.remove(at);
+            let value = fiber.remove_from_multi(at);
             self.total -= 1;
             return Some(value);
         }
         // The last value of the key. Detach the key and its whole fiber in
         // one step, so a hash or equality call that panics in this second
         // probe cannot leave an empty fiber for `freeze` to publish.
-        let (detached, mut fiber) = self.detach(key)?;
-        let value = fiber.pop();
+        let (detached, fiber) = self.detach(key)?;
+        let value = fiber.pop_single();
         // The key's `Drop` runs last, after the slot and the total are
         // consistent again.
         drop(detached);
@@ -287,18 +625,43 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
     }
 
     /// Move every fiber into one buffer, in table order. The table is
-    /// shrunk and re-pointed in place; no key is rehashed by this type.
-    fn freeze(mut self) -> FrozenCore<K, V, S> {
-        self.index.shrink_to_fit();
-        let mut builder = CsrBuilder::with_capacity(self.index.len(), self.total);
-        for (group, slot) in self.index.values_mut().enumerate() {
-            builder.values.append(&mut self.slots[*slot]);
-            builder.close_fiber();
-            *slot = group;
+    /// shrunk when noticeably oversized and re-pointed in place; no key is
+    /// rehashed unless shrinking runs.
+    fn freeze(self) -> FrozenCore<K, V, S> {
+        self.freeze_with_limit(u32::MAX as usize)
+    }
+
+    fn freeze_with_limit(mut self, inline_limit: usize) -> FrozenCore<K, V, S> {
+        if self.index.capacity() > self.index.len().saturating_mul(2).saturating_add(16) {
+            self.index.shrink_to_fit();
+        }
+        let mut values = Vec::with_capacity(self.total);
+        let fits_inline = self.total <= inline_limit;
+        let mut wide_spans = if fits_inline {
+            Vec::new()
+        } else {
+            Vec::with_capacity(self.index.len())
+        };
+        for packed in self.index.values_mut() {
+            let slot = index_from_u64(*packed);
+            let start = values.len();
+            self.slots[slot].drain_into(&mut values);
+            let span = FiberSpan {
+                start,
+                len: values.len() - start,
+            };
+            if fits_inline {
+                *packed = encode_span_with_limit(span, inline_limit).unwrap_or(0);
+            } else {
+                let span_idx = wide_spans.len();
+                wide_spans.push(span);
+                *packed = span_idx as u64;
+            }
         }
         FrozenCore {
             index: self.index,
-            csr: builder.finish(),
+            values: values.into_boxed_slice(),
+            wide_spans: wide_spans.into_boxed_slice(),
         }
     }
 }
@@ -311,19 +674,23 @@ macro_rules! hash_common {
     ($name:ident) => {
         impl<K, V, S> $name<K, V, S> {
             /// Number of keys.
+            #[inline]
             pub fn distinct_keys_len(&self) -> usize {
                 self.0.index.len()
             }
             /// `true` when no key is present.
+            #[inline]
             pub fn is_empty(&self) -> bool {
                 self.0.index.is_empty()
             }
             /// `(key, fiber)` pairs, in unspecified order. No fiber is
             /// empty.
+            #[inline]
             pub fn iter(&self) -> HashFibers<'_, K, V> {
                 self.0.iter()
             }
             /// The hasher.
+            #[inline]
             pub fn hasher(&self) -> &S {
                 self.0.index.hasher()
             }
@@ -332,6 +699,7 @@ macro_rules! hash_common {
         impl<K: Eq + Hash, V, S: BuildHasher> $name<K, V, S> {
             /// The fiber of `key`; empty when `key` is absent. No
             /// allocation.
+            #[inline]
             pub fn get_values<Q>(&self, key: &Q) -> &[V]
             where
                 K: Borrow<Q>,
@@ -341,6 +709,7 @@ macro_rules! hash_common {
             }
 
             /// `true` if `key` has a fiber.
+            #[inline]
             pub fn contains_key<Q>(&self, key: &Q) -> bool
             where
                 K: Borrow<Q>,
@@ -357,6 +726,7 @@ macro_rules! hash_common {
             S: BuildHasher,
         {
             type Value = V;
+            #[inline]
             fn get_values(&self, query: &Q) -> &[V] {
                 self.0.get_values(query)
             }
@@ -406,8 +776,9 @@ macro_rules! frozen_common {
 
         impl<K, V, S> $name<K, V, S> {
             /// Number of stored values over all fibers.
+            #[inline]
             pub fn total_values_len(&self) -> usize {
-                self.0.csr.total()
+                self.0.values.len()
             }
 
             /// Back to the paired mutable family. O(n) over the values; the
@@ -423,7 +794,8 @@ macro_rules! frozen_common {
             fn default() -> Self {
                 Self(FrozenCore {
                     index: HashMap::default(),
-                    csr: Csr::default(),
+                    values: Box::new([]),
+                    wide_spans: Box::new([]),
                 })
             }
         }
@@ -460,7 +832,10 @@ macro_rules! mutable_common {
         }
 
         impl<K: Eq + Hash, V, S: BuildHasher> $name<K, V, S> {
-            /// Remove `key` and return its fiber.
+            /// Remove `key` and return its fiber as an owned `Vec<V>`.
+            ///
+            /// Singleton fibers are stored inline and materialize a 1-element
+            /// `Vec` on removal.
             pub fn remove_key<Q>(&mut self, key: &Q) -> Option<Vec<V>>
             where
                 K: Borrow<Q>,
@@ -516,7 +891,7 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenHashMultimap<K, V, S> {
     where
         I: IntoIterator<Item = (K, V)>,
     {
-        MutableHashMultimap::from_iter_with_hasher(iter, hasher).freeze()
+        Self(FrozenCore::from_iter_sequence(iter, hasher))
     }
 }
 
@@ -600,6 +975,8 @@ impl<K: Eq + Hash, V, S: BuildHasher + Default> FromIterator<(K, V)>
 
 impl<K: Eq + Hash, V, S: BuildHasher> Extend<(K, V)> for MutableHashMultimap<K, V, S> {
     fn extend<I: IntoIterator<Item = (K, V)>>(&mut self, iter: I) {
+        let iter = iter.into_iter();
+        self.0.reserve_for_extend(iter.size_hint().0);
         for (key, value) in iter {
             self.insert(key, value);
         }
@@ -639,7 +1016,7 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenHashSetMultimap<K, V, S> {
         I: IntoIterator<Item = (K, V)>,
         V: Ord,
     {
-        MutableHashSetMultimap::from_iter_with_hasher(iter, hasher).freeze()
+        Self(FrozenCore::from_iter_set(iter, hasher))
     }
 
     /// `true` if `key` is related to `value`.
@@ -711,7 +1088,9 @@ impl<K: Eq + Hash, V: Ord, S: BuildHasher> MutableHashSetMultimap<K, V, S> {
     where
         I: IntoIterator<Item = (K, V)>,
     {
+        let iter = iter.into_iter();
         let mut core = MutableCore::with_hasher(hasher);
+        core.reserve_for_extend(iter.size_hint().0);
         for (key, value) in iter {
             core.push(key, value);
         }
@@ -764,8 +1143,167 @@ impl<K: Eq + Hash, V: Ord, S: BuildHasher + Default> FromIterator<(K, V)>
 
 impl<K: Eq + Hash, V: Ord, S: BuildHasher> Extend<(K, V)> for MutableHashSetMultimap<K, V, S> {
     fn extend<I: IntoIterator<Item = (K, V)>>(&mut self, iter: I) {
+        let iter = iter.into_iter();
+        self.0.reserve_for_extend(iter.size_hint().0);
         for (key, value) in iter {
             self.insert(key, value);
         }
     }
+}
+
+/// Internal test seam exercising wide-span fallback (`inline_limit = 1`) and
+/// `SmallFiber` transitions without exposing internal types publicly.
+#[doc(hidden)]
+pub fn exercise_hash_multimap_seams() {
+    exercise_wide_span_fallback();
+    exercise_small_fiber_transitions();
+}
+
+fn exercise_wide_span_fallback() {
+    use crate::family::multimap::CsrBuilder;
+
+    #[derive(Clone, Default)]
+    struct IdentityBuildHasher;
+
+    struct IdentityHasher(u64);
+
+    impl core::hash::Hasher for IdentityHasher {
+        fn finish(&self) -> u64 {
+            self.0
+        }
+        fn write(&mut self, bytes: &[u8]) {
+            for &b in bytes {
+                self.0 = self.0.wrapping_mul(131).wrapping_add(u64::from(b));
+            }
+        }
+    }
+
+    impl BuildHasher for IdentityBuildHasher {
+        type Hasher = IdentityHasher;
+        fn build_hasher(&self) -> Self::Hasher {
+            IdentityHasher(0)
+        }
+    }
+
+    let entries = [
+        (1_u32, 30_i32),
+        (2, 20),
+        (3, 10),
+        (1, 10),
+        (2, 20),
+        (1, 30),
+        (4, 99),
+        (3, 5),
+    ];
+
+    let seq = FrozenCore::from_iter_sequence_with_limit(entries, IdentityBuildHasher, 1);
+    assert!(!seq.wide_spans.is_empty());
+    assert_eq!(seq.get_values(&1), &[30, 10, 30]);
+    assert_eq!(seq.get_values(&2), &[20, 20]);
+    assert_eq!(seq.get_values(&3), &[10, 5]);
+    assert_eq!(seq.get_values(&4), &[99]);
+    assert_eq!(seq.get_values(&999), &[0_i32; 0]);
+
+    let mut via_next: Vec<(u32, Vec<i32>)> = seq.iter().map(|(&k, f)| (k, f.to_vec())).collect();
+    via_next.sort_unstable();
+    let mut via_fold: Vec<(u32, Vec<i32>)> = Vec::new();
+    seq.iter().fold((), |(), (&k, f)| {
+        via_fold.push((k, f.to_vec()));
+    });
+    via_fold.sort_unstable();
+    assert_eq!(via_next, via_fold);
+
+    let thawed = seq.thaw();
+    let refrozen = thawed.freeze_with_limit(1);
+    assert!(!refrozen.wide_spans.is_empty());
+    assert_eq!(refrozen.get_values(&1), &[30, 10, 30]);
+    assert_eq!(refrozen.get_values(&4), &[99]);
+
+    let set_core = FrozenCore::from_iter_set_with_limit(entries, IdentityBuildHasher, 1);
+    assert!(!set_core.wide_spans.is_empty());
+    assert_eq!(set_core.get_values(&1), &[10, 30]);
+    assert_eq!(set_core.get_values(&2), &[20]);
+    assert_eq!(set_core.get_values(&3), &[5, 10]);
+    assert_eq!(set_core.get_values(&4), &[99]);
+
+    let empty_set: FrozenCore<u32, i32, IdentityBuildHasher> =
+        FrozenCore::from_iter_set_with_limit(core::iter::empty(), IdentityBuildHasher, 1);
+    assert!(empty_set.values.is_empty());
+    assert!(empty_set.thaw().slots.is_empty());
+
+    let mut builder = CsrBuilder::with_capacity(3, 5);
+    builder.values.extend([1_i32, 2]);
+    builder.close_fiber();
+    builder.values.push(3);
+    builder.close_fiber();
+    builder.values.extend([4, 5]);
+    builder.close_fiber();
+    let parts = FrozenCore::from_parts_with_limit(
+        std::vec![10_u32, 20, 30],
+        builder.finish(),
+        IdentityBuildHasher,
+        1,
+    );
+    assert!(!parts.wide_spans.is_empty());
+    let thawed_parts = parts.thaw();
+    assert_eq!(thawed_parts.get_values(&10), &[1, 2]);
+    assert_eq!(thawed_parts.get_values(&20), &[3]);
+    assert_eq!(thawed_parts.get_values(&30), &[4, 5]);
+
+    let mut m_fold_total = 0_usize;
+    thawed_parts.iter().fold((), |(), (_, f)| {
+        m_fold_total += f.len();
+    });
+    assert_eq!(m_fold_total, 5);
+}
+
+fn exercise_small_fiber_transitions() {
+    let mut f = SmallFiber::<i32>::Empty;
+    assert_eq!(f.as_slice(), &[0_i32; 0]);
+    assert_eq!(f.len(), 0);
+    assert!(f.insert_sorted(20));
+    assert!(!f.insert_sorted(20));
+    assert!(f.insert_sorted(10));
+    assert_eq!(f.as_slice(), &[10, 20]);
+    assert!(!f.insert_sorted(10));
+    assert!(!f.insert_sorted(20));
+    assert!(f.insert_sorted(15));
+    assert_eq!(f.as_slice(), &[10, 15, 20]);
+
+    let mut f_front = SmallFiber::Two([10, 20]);
+    assert!(f_front.insert_sorted(5));
+    assert_eq!(f_front.as_slice(), &[5, 10, 20]);
+    let mut f_back = SmallFiber::Two([10, 20]);
+    assert!(f_back.insert_sorted(25));
+    assert_eq!(f_back.as_slice(), &[10, 20, 25]);
+    assert_eq!(f_back.into_vec(), std::vec![10, 20, 25]);
+
+    let mut f_two_norm = SmallFiber::Two([5, 5]);
+    f_two_norm.normalize();
+    assert_eq!(f_two_norm.as_slice(), &[5]);
+    assert_eq!(f_two_norm.into_vec(), std::vec![5]);
+
+    let mut f_two_swap = SmallFiber::Two([9, 3]);
+    f_two_swap.normalize();
+    assert_eq!(f_two_swap.as_slice(), &[3, 9]);
+    assert_eq!(f_two_swap.remove_from_multi(0), 3);
+    assert_eq!(f_two_swap.pop_single(), Some(9));
+
+    let mut f_two_rm1 = SmallFiber::Two([3, 9]);
+    assert_eq!(f_two_rm1.remove_from_multi(1), 9);
+    assert_eq!(f_two_rm1.as_slice(), &[3]);
+
+    let mut f_many_collapse = SmallFiber::Many(std::vec![7, 7, 7]);
+    f_many_collapse.normalize();
+    assert_eq!(f_many_collapse.as_slice(), &[7]);
+
+    let mut f_many_two = SmallFiber::Many(std::vec![8, 2, 8]);
+    f_many_two.normalize();
+    assert_eq!(f_many_two.as_slice(), &[2, 8]);
+    assert_eq!(f_many_two.into_vec(), std::vec![2, 8]);
+
+    assert_eq!(SmallFiber::<i32>::Empty.into_vec(), Vec::<i32>::new());
+    assert_eq!(SmallFiber::<i32>::Empty.pop_single(), None);
+    assert_eq!(SmallFiber::Two([4, 6]).pop_single(), Some(4));
+    assert_eq!(SmallFiber::Many(std::vec![4, 6]).pop_single(), Some(6));
 }

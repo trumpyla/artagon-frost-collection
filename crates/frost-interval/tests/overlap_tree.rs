@@ -579,3 +579,314 @@ fn frozen_tree_admits_structural_snapshots_and_auto_traits() {
     fn snapshot<T: SnapshotValue + Send + Sync>() {}
     snapshot::<FrozenIntervalTree<u8, ()>>();
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct OwnedKey(String);
+
+impl Domain for OwnedKey {}
+impl WordCodec for OwnedKey {
+    identity_encoding!();
+}
+impl OrderedDomain for OwnedKey {
+    type Density = Dense;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+impl DenseDomain for OwnedKey {}
+
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "single integration test exercises inline, drop-bearing indexed, and wide u128 layouts against linear oracles"
+)]
+fn inline_and_indexed_layouts_cover_all_queries_and_cold_extrema() {
+    assert!(!core::mem::needs_drop::<u32>());
+    assert!(core::mem::size_of::<frost_interval::Cut<u32>>() <= 16);
+    assert!(core::mem::needs_drop::<OwnedKey>());
+    assert!(core::mem::size_of::<frost_interval::Cut<u128>>() > 16);
+
+    // Inline layout (u32): exercise empty tree, Straddle cover early-exit and
+    // mismatch, right-only min_hi reduction, and cold min_hi pruning.
+    let empty_u32 = FrozenIntervalTree::<u32, usize>::try_from_entries(Vec::new()).unwrap();
+    assert_eq!(empty_u32.stab(&5).count(), 0);
+    assert_eq!(empty_u32.overlapping(&Interval::closed(1, 5)).count(), 0);
+    assert_eq!(empty_u32.contained_in(&Interval::closed(1, 5)).count(), 0);
+    assert_eq!(empty_u32.containing(&Interval::closed(1, 5)).count(), 0);
+    assert_eq!(empty_u32.containing(&Interval::empty()).count(), 0);
+
+    let u32_spans = vec![
+        Interval::closed(10_u32, 100),
+        Interval::closed(10, 20),
+        Interval::closed(12, 95),
+        Interval::closed(15, 90),
+        Interval::closed(16, 40),
+        Interval::closed(18, 25),
+        Interval::closed(30, 80),
+        Interval::closed(35, 38),
+        Interval::closed(50, 60),
+        Interval::closed(70, 75),
+    ];
+    let tree_u32 = FrozenIntervalTree::try_from_entries(
+        u32_spans
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(i, s)| (s, i))
+            .collect(),
+    )
+    .unwrap();
+    for p in [0_u32, 10, 15, 22, 37, 55, 72, 100, 120] {
+        let expected: Vec<usize> = u32_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.contains(&p).then_some(i))
+            .collect();
+        assert_eq!(values(tree_u32.stab(&p)), expected, "u32 stab {p}");
+    }
+    for (lo, hi) in [
+        (1_u32, 5),
+        (10, 14),
+        (11, 22),
+        (14, 17),
+        (15, 24),
+        (15, 39),
+        (25, 36),
+        (34, 42),
+        (45, 76),
+        (80, 110),
+        (110, 120),
+    ] {
+        let q = Interval::closed(lo, hi);
+        let exp_overlap: Vec<usize> = u32_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.intersects(&q).then_some(i))
+            .collect();
+        let exp_inside: Vec<usize> = u32_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| (s.lo() >= q.lo() && s.hi() <= q.hi()).then_some(i))
+            .collect();
+        let exp_cover: Vec<usize> = u32_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| (s.lo() <= q.lo() && s.hi() >= q.hi()).then_some(i))
+            .collect();
+        assert_eq!(values(tree_u32.overlapping(&q)), exp_overlap);
+        assert_eq!(values(tree_u32.contained_in(&q)), exp_inside);
+        assert_eq!(values(tree_u32.containing(&q)), exp_cover);
+    }
+
+    // Indexed layout (needs_drop String domain) AND large !needs_drop u128 domain.
+    let owned_spans: Vec<Interval<OwnedKey>> = [
+        ("a", "z"),
+        ("a", "d"),
+        ("b", "x"),
+        ("c", "w"),
+        ("d", "g"),
+        ("e", "f"),
+        ("m", "p"),
+        ("t", "u"),
+    ]
+    .into_iter()
+    .map(|(lo, hi)| Interval::closed(OwnedKey(lo.to_owned()), OwnedKey(hi.to_owned())))
+    .collect();
+    let tree_owned = FrozenIntervalTree::try_from_entries(
+        owned_spans
+            .iter()
+            .cloned()
+            .enumerate()
+            .map(|(i, s)| (s, i))
+            .collect(),
+    )
+    .unwrap();
+    for p in ["0", "a", "c", "e", "k", "n", "t", "z", "~"] {
+        let key = OwnedKey(p.to_owned());
+        let expected: Vec<usize> = owned_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.contains(&key).then_some(i))
+            .collect();
+        assert_eq!(values(tree_owned.stab(&key)), expected, "owned stab {p}");
+    }
+    for (lo, hi) in [
+        ("0", "1"),
+        ("a", "b"),
+        ("b", "h"),
+        ("c", "e"),
+        ("d", "r"),
+        ("n", "o"),
+        ("y", "~"),
+    ] {
+        let q = Interval::closed(OwnedKey(lo.to_owned()), OwnedKey(hi.to_owned()));
+        let exp_overlap: Vec<usize> = owned_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.intersects(&q).then_some(i))
+            .collect();
+        let exp_inside: Vec<usize> = owned_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| (s.lo() >= q.lo() && s.hi() <= q.hi()).then_some(i))
+            .collect();
+        let exp_cover: Vec<usize> = owned_spans
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| (s.lo() <= q.lo() && s.hi() >= q.hi()).then_some(i))
+            .collect();
+        assert_eq!(values(tree_owned.overlapping(&q)), exp_overlap);
+        assert_eq!(values(tree_owned.contained_in(&q)), exp_inside);
+        assert_eq!(values(tree_owned.containing(&q)), exp_cover);
+    }
+    assert_eq!(
+        values(tree_owned.containing(&Interval::empty())),
+        (0..owned_spans.len()).collect::<Vec<_>>()
+    );
+    assert_eq!(tree_owned.overlapping(&Interval::empty()).count(), 0);
+    assert_eq!(tree_owned.contained_in(&Interval::empty()).count(), 0);
+
+    let empty_owned = FrozenIntervalTree::<OwnedKey, usize>::try_from_entries(Vec::new()).unwrap();
+    assert_eq!(empty_owned.stab(&OwnedKey("a".to_owned())).count(), 0);
+    assert_eq!(
+        empty_owned
+            .containing(&Interval::closed(
+                OwnedKey("a".to_owned()),
+                OwnedKey("b".to_owned())
+            ))
+            .count(),
+        0
+    );
+
+    // Wide u128 (Indexed layout via size_of::<Cut<u128>>() > 16).
+    let tree_u128 = FrozenIntervalTree::try_from_entries(
+        u32_spans
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let (lo, hi) = match (*s.lo(), *s.hi()) {
+                    (frost_interval::Cut::Below(a), frost_interval::Cut::Below(b)) => {
+                        (u128::from(a), u128::from(b))
+                    }
+                    _ => unreachable!(),
+                };
+                (Interval::closed_open(lo, hi), i)
+            })
+            .collect(),
+    )
+    .unwrap();
+    assert_eq!(values(tree_u128.stab(&15_u128)), [0, 1, 2, 3]);
+    assert_eq!(
+        values(tree_u128.containing(&Interval::closed(15_u128, 20))),
+        [0, 1, 2, 3]
+    );
+    assert_eq!(
+        values(tree_u128.contained_in(&Interval::closed(30_u128, 40))),
+        [7]
+    );
+
+    // Verify single-path `containing` meets the logarithmic comparison ceiling
+    // on the `!needs_drop` inline `MeasuredKey` layout.
+    let measured = measured_tree(1_000);
+    let log = 1_000_u32.ilog2() + 1;
+    let budget = 4 * log as usize + 8;
+    for (lo, hi) in [(0, 2), (20, 24), (2000, 2002), (4000, 4050)] {
+        let q = Interval::closed_open(MeasuredKey(lo), MeasuredKey(hi));
+        let (matches, used) = comparisons(|| measured.containing(&q).count());
+        let (oracle, _) = comparisons(|| {
+            measured
+                .entries()
+                .filter(|entry| entry.interval.lo() <= q.lo() && entry.interval.hi() >= q.hi())
+                .count()
+        });
+        assert_eq!(matches, oracle);
+        assert!(
+            used <= budget + matches,
+            "containing used {used} with {matches} matches at {lo}..{hi}"
+        );
+    }
+}
+
+thread_local! {
+    static CLONE_COUNT: Cell<usize> = const { Cell::new(0) };
+    static CLONE_PANIC_AT: Cell<usize> = const { Cell::new(0) };
+}
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct PanicCloneKey(u32);
+
+impl Clone for PanicCloneKey {
+    fn clone(&self) -> Self {
+        let next = CLONE_COUNT.with(|c| {
+            let v = c.get() + 1;
+            c.set(v);
+            v
+        });
+        assert_ne!(
+            CLONE_PANIC_AT.with(Cell::get),
+            next,
+            "injected inline pivot clone panic"
+        );
+        Self(self.0)
+    }
+}
+
+impl Domain for PanicCloneKey {}
+impl WordCodec for PanicCloneKey {
+    identity_encoding!();
+}
+impl OrderedDomain for PanicCloneKey {
+    type Density = Dense;
+    type Lower = NoLeast;
+    type Upper = NoGreatest;
+}
+impl DenseDomain for PanicCloneKey {}
+
+#[test]
+fn inline_pivot_clone_panic_unwinds_cleanly_without_leaking_payloads() {
+    assert!(!core::mem::needs_drop::<PanicCloneKey>());
+    assert!(core::mem::size_of::<frost_interval::Cut<PanicCloneKey>>() <= 16);
+
+    let make_spans = || {
+        (0..16_u32)
+            .map(|i| Interval::closed_open(PanicCloneKey(i * 4), PanicCloneKey(i * 4 + 6)))
+            .collect::<Vec<_>>()
+    };
+
+    CLONE_COUNT.with(|c| c.set(0));
+    CLONE_PANIC_AT.with(|p| p.set(0));
+    let baseline_entries: Vec<_> = make_spans().into_iter().map(|s| (s, ())).collect();
+    let built = FrozenIntervalTree::try_from_entries(baseline_entries).unwrap();
+    let total_clones = CLONE_COUNT.with(Cell::get);
+    assert!(total_clones > 0, "inline pivot path must clone pivots");
+    drop(built);
+
+    for fail_at in 1..=total_clones {
+        let drops = Rc::new(Cell::new(0));
+        let entries: Vec<_> = make_spans()
+            .into_iter()
+            .map(|s| (s, DropProbe(Rc::clone(&drops))))
+            .collect();
+        CLONE_COUNT.with(|c| c.set(0));
+        CLONE_PANIC_AT.with(|p| p.set(fail_at));
+        let res = catch_unwind(AssertUnwindSafe(|| {
+            FrozenIntervalTree::try_from_entries(entries)
+        }));
+        CLONE_PANIC_AT.with(|p| p.set(0));
+        assert!(res.is_err(), "try_from_entries clone {fail_at} must panic");
+        assert_eq!(drops.get(), 16, "all payloads dropped on unwind");
+    }
+
+    for fail_at in 1..=total_clones {
+        let drops = Rc::new(Cell::new(0));
+        let mut mutable = IntervalTree::new();
+        for s in make_spans() {
+            mutable.try_insert(s, DropProbe(Rc::clone(&drops))).unwrap();
+        }
+        CLONE_COUNT.with(|c| c.set(0));
+        CLONE_PANIC_AT.with(|p| p.set(fail_at));
+        let res = catch_unwind(AssertUnwindSafe(|| mutable.freeze()));
+        CLONE_PANIC_AT.with(|p| p.set(0));
+        assert!(res.is_err(), "freeze clone {fail_at} must panic");
+        assert_eq!(drops.get(), 16, "all mutable payloads dropped on unwind");
+    }
+}

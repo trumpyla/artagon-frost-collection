@@ -40,6 +40,29 @@ to the Frost workspace and follows the workspace version in the root `Cargo.toml
 - Fixed-size operands and stack result buffers in the ordered set algebra
   Kani harness (`frost-k4n`).
 
+### Changed
+
+- Packed inline 8-byte `(start, len)` spans, 4-allocation cycle-swap bulk
+  building, guarded `shrink_to_fit`, and inline `SmallFiber` storage in
+  `FrozenHashMultimap`, `FrozenHashSetMultimap`, `MutableHashMultimap`, and
+  `MutableHashSetMultimap`, cutting `FromIterator` allocations and bytes while
+  speeding up builds, iteration, lookups, and thaws.
+- Added pure-safe branchless slice-narrowing search with upper-level cache-set
+  skew (`family::ordered_search`) for `FrozenOrderedMap`, `FrozenOrderedSet`,
+  `FrozenOrderedBag`, `FrozenOrderedMultimap`, and `FrozenOrderedSetMultimap`.
+- Switched `MutableOrderedBimap` and `MutableHashBimap` to structure-of-arrays
+  key storage for O(1) zero-allocation `freeze`/`thaw`, added compact `u32`
+  rank tables with monotonic identity tracking in `OrderedBimapSide`, and
+  removed tie-breaker sort overhead in `plan()`.
+- Pre-sized hash and ordered bag algebra (`sum`, `intersection`, `difference`,
+  `max_union`, `absolute_difference`), skipped zero-count scans when absent,
+  iterated the smaller operand on `FrozenHashBag::intersection` while keeping
+  left representatives, and pre-counted distinct keys in `group_sorted` and
+  `compose_groups`.
+- Streamed `Csr::into_fiber_iter()` and shared `SmallFiber` storage in
+  `MutableOrderedMultimap` and `MutableOrderedSetMultimap` (retaining eager
+  `BTreeMap` backing) plus `OrderedFibers::fold`.
+
 ### Earlier changes in this release
 
 - Created by splitting `frost-collections-core` into `frost-core`, `frost-stored`,
