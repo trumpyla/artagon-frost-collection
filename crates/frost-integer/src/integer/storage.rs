@@ -812,8 +812,11 @@ impl<W: Word> Storage<W> {
         self: &Arc<Self>,
         policy: IntSetPolicy,
     ) -> Result<Arc<Self>, IntSetError> {
-        if policy.backend != IntSetBackend::Auto && self.accepts(policy) {
-            return Ok(Arc::clone(self));
+        if policy.backend != IntSetBackend::Auto {
+            if self.accepts(policy) {
+                return Ok(Arc::clone(self));
+            }
+            return self.convert_to(policy.backend, policy).map(Arc::new);
         }
         self.as_ref().clone().finish(policy).map(Arc::new)
     }
@@ -1018,13 +1021,7 @@ impl<W: Word> Storage<W> {
             policy.backend
         };
         match backend {
-            IntSetBackend::Sorted => {
-                if matches!(self.repr, Repr::Sorted(_)) {
-                    Ok(self)
-                } else {
-                    Ok(Self::sorted(self.iter().collect()))
-                }
-            }
+            IntSetBackend::Sorted if matches!(self.repr, Repr::Sorted(_)) => return Ok(self),
             IntSetBackend::Dense => {
                 if required_dense > dense_limit as u128 {
                     return Err(IntSetError::DenseBudgetExceeded {
@@ -1036,6 +1033,41 @@ impl<W: Word> Storage<W> {
                     && core::mem::size_of_val(dense.words.as_ref()) <= dense_limit
                 {
                     return Ok(self);
+                }
+            }
+            IntSetBackend::Roaring if matches!(self.repr, Repr::Roaring(_)) => {
+                let partitions = self.partitions();
+                if partitions > policy.max_roaring_partitions as u64 {
+                    return Err(IntSetError::RoaringPartitionLimit {
+                        partitions,
+                        max_partitions: policy.max_roaring_partitions,
+                    });
+                }
+                return Ok(self);
+            }
+            IntSetBackend::Chunked if matches!(self.repr, Repr::Chunked(_)) => return Ok(self),
+            _ => {}
+        }
+        self.convert_to(backend, policy)
+    }
+
+    fn convert_to(
+        &self,
+        backend: IntSetBackend,
+        policy: IntSetPolicy,
+    ) -> Result<Self, IntSetError> {
+        let required_dense = self
+            .bounds
+            .map_or(0, |(low, high)| dense_bytes(low.to_u64(), high.to_u64()));
+        let dense_limit = policy.max_dense_bytes.min(isize::MAX as usize);
+        match backend {
+            IntSetBackend::Sorted => Ok(Self::sorted(self.iter().collect())),
+            IntSetBackend::Dense => {
+                if required_dense > dense_limit as u128 {
+                    return Err(IntSetError::DenseBudgetExceeded {
+                        required_bytes: required_dense,
+                        max_bytes: dense_limit,
+                    });
                 }
                 let mut dense = Dense::from_bounds(self.bounds);
                 self.visit_runs(|start, end| dense.insert_run(start, end));
@@ -1053,14 +1085,10 @@ impl<W: Word> Storage<W> {
                         max_partitions: policy.max_roaring_partitions,
                     });
                 }
-                if matches!(self.repr, Repr::Roaring(_)) {
-                    Ok(self)
-                } else {
-                    Ok(Self::roaring(self.as_roaring().into_owned()))
-                }
+                Ok(Self::roaring(self.as_roaring().into_owned()))
             }
             IntSetBackend::Chunked => match &self.repr {
-                Repr::Chunked(_) => Ok(self),
+                Repr::Sorted(words) => Ok(Self::chunked(Chunked::from_sorted(words))),
                 Repr::Dense(dense) => {
                     Ok(Self::chunked(Chunked::from_dense(dense.base, &dense.words)))
                 }

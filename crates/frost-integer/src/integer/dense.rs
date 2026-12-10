@@ -348,11 +348,84 @@ impl<W: Word> Dense<W> {
             return None;
         }
         let count = usize::try_from(end - start).expect("bounded output window");
-        let mut words = vec![0_u64; count];
-        let left = self.region(start, end);
+        match op {
+            Operation::Intersection => Some(self.intersect_trimmed(other, start)),
+            Operation::Difference => Some(self.difference_trimmed(other, start, end, count)),
+            Operation::Union | Operation::SymmetricDifference => {
+                let mut words = vec![0_u64; count];
+                let left = self.region(start, end);
+                let right = other.region(start, end);
+                combine_additive(
+                    &mut words,
+                    left,
+                    right,
+                    matches!(op, Operation::SymmetricDifference),
+                );
+                Some(Self::from_words(start * 64, words))
+            }
+        }
+    }
+
+    fn intersect_trimmed(&self, other: &Self, start: u64) -> Self {
+        let (left, right) = self.overlap(other);
+        let Some(first) = left.iter().zip(right).position(|(&a, &b)| (a & b) != 0) else {
+            return Self::empty();
+        };
+        let last = first
+            + left[first..]
+                .iter()
+                .zip(&right[first..])
+                .rposition(|(&a, &b)| (a & b) != 0)
+                .expect("first word was nonzero");
+        let end_idx = last + 1;
+        let mut words = Vec::with_capacity(end_idx - first);
+        words.extend_from_slice(&left[first..end_idx]);
+        for (dst, &rhs) in words.iter_mut().zip(&right[first..end_idx]) {
+            *dst &= rhs;
+        }
+        Self {
+            base: (start + first as u64) * 64,
+            words: words.into_boxed_slice(),
+            word: PhantomData,
+        }
+    }
+
+    fn difference_trimmed(&self, other: &Self, start: u64, end: u64, count: usize) -> Self {
         let right = other.region(start, end);
-        kernel(&mut words, left, right, op);
-        Some(Self::from_words(start * 64, words))
+        let ov_start = right.offset;
+        let ov_end = ov_start + right.words.len();
+        let diff_word = |idx: usize| -> u64 {
+            let w = self.words[idx];
+            if idx >= ov_start && idx < ov_end {
+                w & !right.words[idx - ov_start]
+            } else {
+                w
+            }
+        };
+        let Some(first) = (0..count).find(|&idx| diff_word(idx) != 0) else {
+            return Self::empty();
+        };
+        let last = (first..count)
+            .rfind(|&idx| diff_word(idx) != 0)
+            .expect("first word was nonzero");
+        let end_idx = last + 1;
+        let mut words = Vec::with_capacity(end_idx - first);
+        words.extend_from_slice(&self.words[first..end_idx]);
+        let clear_from = first.max(ov_start);
+        let clear_to = end_idx.min(ov_end);
+        if clear_from < clear_to {
+            for (dst, &rhs) in words[clear_from - first..clear_to - first]
+                .iter_mut()
+                .zip(&right.words[clear_from - ov_start..clear_to - ov_start])
+            {
+                *dst &= !rhs;
+            }
+        }
+        Self {
+            base: (start + first as u64) * 64,
+            words: words.into_boxed_slice(),
+            word: PhantomData,
+        }
     }
 
     /// Where this window's words land inside a result window over `[start, end)`.
@@ -440,49 +513,22 @@ struct Region<'a> {
     words: &'a [u64],
 }
 
-/// Three-region kernel writing `op(left, right)` into `out`, which starts zeroed.
-fn kernel(out: &mut [u64], left: Region<'_>, right: Region<'_>, op: Operation) {
-    match op {
-        Operation::Intersection => {
-            // Both regions share the overlap coordinates by construction.
-            let start = left.offset.max(right.offset);
-            let end = (left.offset + left.words.len()).min(right.offset + right.words.len());
-            if start < end {
-                let a = &left.words[start - left.offset..end - left.offset];
-                let b = &right.words[start - right.offset..end - right.offset];
-                for ((o, x), y) in out[start..end].iter_mut().zip(a).zip(b) {
-                    *o = x & y;
-                }
-            }
+/// Additive three-region kernel (`Union` or `SymmetricDifference`) into zeroed `out`.
+fn combine_additive(out: &mut [u64], left: Region<'_>, right: Region<'_>, xor: bool) {
+    out[left.offset..left.offset + left.words.len()].copy_from_slice(left.words);
+    if xor {
+        for (o, y) in out[right.offset..right.offset + right.words.len()]
+            .iter_mut()
+            .zip(right.words)
+        {
+            *o ^= y;
         }
-        Operation::Difference => {
-            out[left.offset..left.offset + left.words.len()].copy_from_slice(left.words);
-            let start = left.offset.max(right.offset);
-            let end = (left.offset + left.words.len()).min(right.offset + right.words.len());
-            if start < end {
-                let b = &right.words[start - right.offset..end - right.offset];
-                for (o, y) in out[start..end].iter_mut().zip(b) {
-                    *o &= !y;
-                }
-            }
-        }
-        Operation::Union => {
-            out[left.offset..left.offset + left.words.len()].copy_from_slice(left.words);
-            for (o, y) in out[right.offset..right.offset + right.words.len()]
-                .iter_mut()
-                .zip(right.words)
-            {
-                *o |= y;
-            }
-        }
-        Operation::SymmetricDifference => {
-            out[left.offset..left.offset + left.words.len()].copy_from_slice(left.words);
-            for (o, y) in out[right.offset..right.offset + right.words.len()]
-                .iter_mut()
-                .zip(right.words)
-            {
-                *o ^= y;
-            }
+    } else {
+        for (o, y) in out[right.offset..right.offset + right.words.len()]
+            .iter_mut()
+            .zip(right.words)
+        {
+            *o |= y;
         }
     }
 }

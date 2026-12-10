@@ -279,3 +279,79 @@ fn blocked_bloom_20k_unattainable_target_stops_at_block_saturation() {
     assert_eq!(rejected.input[0], 0);
     assert_eq!(rejected.input[19_999], 19_999);
 }
+
+#[test]
+fn blocked_bloom_multi_seed_calibration_and_pipelined_batch_tails() {
+    let corpus = filter_random_u64_100k_q100k();
+    let seeds = [
+        0_u64,
+        1,
+        7,
+        13,
+        42,
+        99,
+        0x5eed_cafe_1234_5678,
+        0xcafe_babe_dead_beef,
+    ];
+    for seed in seeds {
+        let policy = FilterPolicy::new().with_seed(seed);
+        let filter =
+            FrozenBlockedBloom::try_from_keys_with_policy(corpus.keys.clone(), budget(10), policy)
+                .unwrap();
+        let mut present_out = vec![false; corpus.keys.len()];
+        filter.may_contain_batch(&corpus.keys, &mut present_out);
+        let missed = present_out.iter().filter(|&&hit| !hit).count();
+
+        let mut absent_out = vec![false; corpus.absent_queries.len()];
+        filter.may_contain_batch(&corpus.absent_queries, &mut absent_out);
+        let false_positives = absent_out.iter().filter(|&&hit| hit).count();
+
+        BLOCKED_BLOOM_10_BOUNDS.assert_valid(missed, false_positives, filter.bits_per_key());
+        BLOCKED_BLOOM_10_BOUNDS
+            .check_within_upper_cap(missed, false_positives, filter.bits_per_key())
+            .unwrap();
+    }
+
+    // Empty-filter batch must clear pre-populated `true` sentinels and preserve sentinels on mismatch.
+    let empty = FrozenBlockedBloom::<u64>::try_from_keys(Vec::new(), budget(10)).unwrap();
+    let mut empty_out = [true; 7];
+    let q7 = [1_u64, 2, 3, 4, 5, 6, 7];
+    let q7_refs: [&u64; 7] = [&1, &2, &3, &4, &5, &6, &7];
+    empty.may_contain_batch(&q7, &mut empty_out);
+    assert_eq!(empty_out, [false; 7]);
+    let mut empty_ref_out = [true; 7];
+    empty.may_contain_ref_batch(&q7_refs, &mut empty_ref_out);
+    assert_eq!(empty_ref_out, [false; 7]);
+
+    // Exercise 4-way batch chunks and all 0..=3 tail remainders across SWAR (10 b/k, k=7)
+    // and bitmap fallback (20 b/k, k=14) probe regimes.
+    let sample_keys: Vec<u64> = (0_u64..128).map(|i| i * 3).collect();
+    for bits in [1, 2, 10, 12, 20] {
+        let filter = FrozenBlockedBloom::try_from_keys(sample_keys.clone(), budget(bits)).unwrap();
+        let queries: Vec<u64> = (0_u64..25).collect();
+        let query_refs: Vec<&u64> = queries.iter().collect();
+        for batch_len in 0..=13 {
+            let expected: Vec<bool> = queries[..batch_len]
+                .iter()
+                .map(|q| filter.may_contain(q))
+                .collect();
+
+            let mut out_val = vec![!expected.first().copied().unwrap_or(false); batch_len];
+            filter.may_contain_batch(&queries[..batch_len], &mut out_val);
+            assert_eq!(out_val, expected);
+
+            let mut out_ref = vec![!expected.first().copied().unwrap_or(false); batch_len];
+            filter.may_contain_ref_batch(&query_refs[..batch_len], &mut out_ref);
+            assert_eq!(out_ref, expected);
+        }
+
+        let mut untouched = [true; 5];
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                filter.may_contain_batch(&queries[..4], &mut untouched);
+            }))
+            .is_err()
+        );
+        assert_eq!(untouched, [true; 5]);
+    }
+}

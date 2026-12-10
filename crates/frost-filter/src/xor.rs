@@ -15,20 +15,13 @@ use core::hash::Hash;
 use core::mem::size_of;
 use core::ops::BitXor;
 
-use crate::hash::{attempt_seed, hash_key_64, mix64};
-use crate::policy::{FilterError, FilterPolicy};
+use frost_core::read::check_batch_len;
 
-/// Domain-separation salt for slot positions (`"FLTLAYOT"`).
-const LAYOUT_SALT: u64 = 0x464c_544c_4159_4f54;
+use crate::hash::{SipKey, attempt_seed, hash_key_64_with_key, mix64};
+use crate::policy::{FilterError, FilterPolicy};
 
 /// Domain-separation salt for fingerprints (`"FLTFNGPR"`).
 const FINGERPRINT_SALT: u64 = 0x464c_5446_4e47_5052;
-
-/// Hash word from which a layout derives the three slot positions of a digest.
-#[inline]
-pub(crate) const fn layout_hash(digest: u64) -> u64 {
-    mix64(digest ^ LAYOUT_SALT)
-}
 
 /// Maps `hash` uniformly onto `0..range` with a 128-bit multiply-high.
 #[inline]
@@ -79,7 +72,7 @@ pub(crate) trait Layout: Copy + fmt::Debug {
     fn array_len(&self) -> usize;
 
     /// Three distinct slot positions below [`array_len`](Self::array_len) for a
-    /// [`layout_hash`] word.
+    /// 64-bit SipHash-1-3 `digest`.
     fn positions(&self, hash: u64) -> [usize; 3];
 }
 
@@ -120,8 +113,8 @@ impl Layout for XorLayout {
 pub(crate) struct Core<F, L> {
     /// `None` for an empty filter, which stores no table.
     layout: Option<L>,
-    /// Seed of the successful construction attempt.
-    seed: u64,
+    /// Precomputed SipHash-1-3 key of the successful construction attempt.
+    sip_key: SipKey,
     table: Box<[F]>,
     exact_len: usize,
 }
@@ -131,7 +124,7 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
     pub(crate) fn empty(policy: FilterPolicy) -> Self {
         Self {
             layout: None,
-            seed: policy.seed(),
+            sip_key: SipKey::new(policy.seed()),
             table: Box::default(),
             exact_len: 0,
         }
@@ -146,19 +139,25 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
         if keys.is_empty() {
             return Ok(Self::empty(policy));
         }
-        let exact_len = count_distinct_keys(keys, policy.seed())?;
-        let mut digests = try_with_capacity::<u64>(keys.len())?;
+        let base_sip_key = SipKey::new(policy.seed());
+        let (mut digests, exact_len) = initial_distinct_digests(keys, &base_sip_key)?;
+        let mut scratch = PeelScratch::empty();
         for attempt in 0..=policy.max_retries() {
-            let seed = attempt_seed(policy.seed(), attempt);
-            digests.clear();
-            digests.extend(keys.iter().map(|key| hash_key_64(seed, key)));
-            digests.sort_unstable();
-            digests.dedup();
+            let sip_key = if attempt == 0 {
+                base_sip_key
+            } else {
+                let sk = SipKey::new(attempt_seed(policy.seed(), attempt));
+                digests.clear();
+                digests.extend(keys.iter().map(|key| hash_key_64_with_key(&sk, key)));
+                digests.sort_unstable();
+                digests.dedup();
+                sk
+            };
             let layout = L::plan(digests.len()).ok_or(FilterError::CapacityExceeded)?;
-            if let Some(table) = peel::<F, L>(&digests, &layout)? {
+            if let Some(table) = peel::<F, L>(&digests, &layout, &mut scratch)? {
                 return Ok(Self {
                     layout: Some(layout),
-                    seed,
+                    sip_key,
                     table,
                     exact_len,
                 });
@@ -175,9 +174,94 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
         let Some(layout) = &self.layout else {
             return false;
         };
-        let digest = hash_key_64(self.seed, query);
-        let [a, b, c] = layout.positions(layout_hash(digest));
-        F::of_digest(digest) == self.table[a] ^ self.table[b] ^ self.table[c]
+        let digest = hash_key_64_with_key(&self.sip_key, query);
+        let [a, b, c] = layout.positions(digest);
+        let table = &*self.table;
+        F::of_digest(digest) == table[a] ^ table[b] ^ table[c]
+    }
+
+    #[track_caller]
+    pub(crate) fn contains_ref_batch<Q: Hash + ?Sized>(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("may_contain_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let Some(layout) = &self.layout else {
+            out.fill(false);
+            return;
+        };
+        let sip_key = &self.sip_key;
+        let table = &*self.table;
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for (&[q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let d0 = hash_key_64_with_key(sip_key, q0);
+            let d1 = hash_key_64_with_key(sip_key, q1);
+            let d2 = hash_key_64_with_key(sip_key, q2);
+            let d3 = hash_key_64_with_key(sip_key, q3);
+
+            let [a0, b0, c0] = layout.positions(d0);
+            let [a1, b1, c1] = layout.positions(d1);
+            let [a2, b2, c2] = layout.positions(d2);
+            let [a3, b3, c3] = layout.positions(d3);
+
+            let x0 = table[a0] ^ table[b0] ^ table[c0];
+            let x1 = table[a1] ^ table[b1] ^ table[c1];
+            let x2 = table[a2] ^ table[b2] ^ table[c2];
+            let x3 = table[a3] ^ table[b3] ^ table[c3];
+
+            out_chunk[0] = F::of_digest(d0) == x0;
+            out_chunk[1] = F::of_digest(d1) == x1;
+            out_chunk[2] = F::of_digest(d2) == x2;
+            out_chunk[3] = F::of_digest(d3) == x3;
+        }
+        for (slot, &q) in o_rem.iter_mut().zip(q_rem) {
+            let d = hash_key_64_with_key(sip_key, q);
+            let [a, b, c] = layout.positions(d);
+            *slot = F::of_digest(d) == table[a] ^ table[b] ^ table[c];
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn contains_batch<Q: Hash>(&self, queries: &[Q], out: &mut [bool]) {
+        check_batch_len("may_contain_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let Some(layout) = &self.layout else {
+            out.fill(false);
+            return;
+        };
+        let sip_key = &self.sip_key;
+        let table = &*self.table;
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for ([q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let d0 = hash_key_64_with_key(sip_key, q0);
+            let d1 = hash_key_64_with_key(sip_key, q1);
+            let d2 = hash_key_64_with_key(sip_key, q2);
+            let d3 = hash_key_64_with_key(sip_key, q3);
+
+            let [a0, b0, c0] = layout.positions(d0);
+            let [a1, b1, c1] = layout.positions(d1);
+            let [a2, b2, c2] = layout.positions(d2);
+            let [a3, b3, c3] = layout.positions(d3);
+
+            let x0 = table[a0] ^ table[b0] ^ table[c0];
+            let x1 = table[a1] ^ table[b1] ^ table[c1];
+            let x2 = table[a2] ^ table[b2] ^ table[c2];
+            let x3 = table[a3] ^ table[b3] ^ table[c3];
+
+            out_chunk[0] = F::of_digest(d0) == x0;
+            out_chunk[1] = F::of_digest(d1) == x1;
+            out_chunk[2] = F::of_digest(d2) == x2;
+            out_chunk[3] = F::of_digest(d3) == x3;
+        }
+        for (slot, q) in o_rem.iter_mut().zip(q_rem) {
+            let d = hash_key_64_with_key(sip_key, q);
+            let [a, b, c] = layout.positions(d);
+            *slot = F::of_digest(d) == table[a] ^ table[b] ^ table[c];
+        }
     }
 
     /// Number of distinct build keys by `Eq`, counted before digest dedup.
@@ -223,24 +307,30 @@ impl<F: Clone, L: Clone> Clone for Core<F, L> {
     fn clone(&self) -> Self {
         Self {
             layout: self.layout.clone(),
-            seed: self.seed,
+            sip_key: self.sip_key,
             table: self.table.clone(),
             exact_len: self.exact_len,
         }
     }
 }
 
-/// Counts distinct keys by `Eq`. Equal keys have equal digests, so the
-/// equality search only runs within groups of equal digests. Unequal keys with
-/// colliding digests count separately.
-fn count_distinct_keys<K: Eq + Hash>(keys: &[K], seed: u64) -> Result<usize, FilterError> {
+/// Computes the attempt-0 sorted distinct digests AND the exact distinct key
+/// count by `Eq` in a single hash + sort pass. Equal keys have equal digests,
+/// so `Eq` runs only within equal-digest groups; unequal keys with colliding
+/// 64-bit digests increment `distinct` separately while emitting one digest.
+fn initial_distinct_digests<K: Eq + Hash>(
+    keys: &[K],
+    sip_key: &SipKey,
+) -> Result<(Vec<u64>, usize), FilterError> {
     let mut order = try_with_capacity::<(u64, usize)>(keys.len())?;
     order.extend(
         keys.iter()
             .enumerate()
-            .map(|(index, key)| (hash_key_64(seed, key), index)),
+            .map(|(index, key)| (hash_key_64_with_key(sip_key, key), index)),
     );
-    order.sort_unstable();
+    order.sort_unstable_by_key(|&(digest, _)| digest);
+
+    let mut digests = try_with_capacity::<u64>(keys.len())?;
     let mut distinct = 0_usize;
     for group in order.chunk_by(|left, right| left.0 == right.0) {
         for (position, &(_, index)) in group.iter().enumerate() {
@@ -252,64 +342,130 @@ fn count_distinct_keys<K: Eq + Hash>(keys: &[K], seed: u64) -> Result<usize, Fil
                 distinct += 1;
             }
         }
+        digests.push(group[0].0);
     }
-    Ok(distinct)
+    Ok((digests, distinct))
+}
+
+/// Reusable flat `u32` / `u64` peeling workspace hoisted across seed retries.
+struct PeelScratch {
+    /// `[0 .. len]`: `degree`, `[len .. 2*len]`: `queue`, `[2*len .. 2*len + m]`: `stack_slots`.
+    u32_buf: Vec<u32>,
+    /// `[0 .. len]`: `xor_digest`, `[len .. len + m]`: `stack_digests`.
+    u64_buf: Vec<u64>,
+}
+
+impl PeelScratch {
+    const fn empty() -> Self {
+        Self {
+            u32_buf: Vec::new(),
+            u64_buf: Vec::new(),
+        }
+    }
+
+    fn prepare(&mut self, len: usize, digest_count: usize) -> Result<(), FilterError> {
+        let u32_needed = len
+            .checked_mul(2)
+            .and_then(|v| v.checked_add(digest_count))
+            .ok_or(FilterError::CapacityExceeded)?;
+        if self.u32_buf.len() < u32_needed {
+            let add = u32_needed - self.u32_buf.len();
+            self.u32_buf
+                .try_reserve_exact(add)
+                .map_err(|_| FilterError::CapacityExceeded)?;
+            self.u32_buf.resize(u32_needed, 0_u32);
+        } else {
+            self.u32_buf[..len].fill(0_u32);
+        }
+
+        let u64_needed = len
+            .checked_add(digest_count)
+            .ok_or(FilterError::CapacityExceeded)?;
+        if self.u64_buf.len() < u64_needed {
+            let add = u64_needed - self.u64_buf.len();
+            self.u64_buf
+                .try_reserve_exact(add)
+                .map_err(|_| FilterError::CapacityExceeded)?;
+            self.u64_buf.resize(u64_needed, 0_u64);
+        } else {
+            self.u64_buf[..len].fill(0_u64);
+        }
+        Ok(())
+    }
 }
 
 /// Peels the hypergraph of `digests` (sorted, distinct, nonempty) and assigns
 /// the fingerprint table. Returns `Ok(None)` when the hypergraph has a 2-core,
-/// so the caller retries with the next seed.
+/// so the caller retries with the next seed reusing `scratch`.
 fn peel<F: Fingerprint, L: Layout>(
     digests: &[u64],
     layout: &L,
+    scratch: &mut PeelScratch,
 ) -> Result<Option<Box<[F]>>, FilterError> {
-    // Slot degrees are bounded by the number of distinct digests.
-    if u32::try_from(digests.len()).is_err() {
+    let m = digests.len();
+    let len = layout.array_len();
+    // Both digest degrees and slot indices fit in `u32`.
+    if u32::try_from(m).is_err() || u32::try_from(len).is_err() {
         return Err(FilterError::CapacityExceeded);
     }
-    let len = layout.array_len();
-    let mut degree = try_filled(len, 0_u32)?;
-    let mut xor_digest = try_filled(len, 0_u64)?;
+
+    scratch.prepare(len, m)?;
+    scratch.u32_buf[..len].fill(0_u32);
+    scratch.u64_buf[..len].fill(0_u64);
+
+    let (degree, rest_u32) = scratch.u32_buf.split_at_mut(len);
+    let (queue, stack_slots) = rest_u32.split_at_mut(len);
+    let stack_slots = &mut stack_slots[..m];
+    let (xor_digest, stack_digests) = scratch.u64_buf.split_at_mut(len);
+    let stack_digests = &mut stack_digests[..m];
+
     for &digest in digests {
-        for slot in layout.positions(layout_hash(digest)) {
+        for slot in layout.positions(digest) {
             degree[slot] += 1;
             xor_digest[slot] ^= digest;
         }
     }
 
-    // Each slot enters the queue at most once: when its degree first equals 1.
-    let mut queue = try_with_capacity::<usize>(len)?;
-    queue.extend(
-        degree
-            .iter()
-            .enumerate()
-            .filter_map(|(slot, &count)| (count == 1).then_some(slot)),
-    );
-    let mut stack = try_with_capacity::<(u64, usize)>(digests.len())?;
-    while let Some(slot) = queue.pop() {
+    // Each slot enters `queue` at most once: when its degree first equals 1.
+    let mut q_len = 0_usize;
+    for (slot, &count) in degree.iter().enumerate() {
+        if count == 1 {
+            queue[q_len] = u32::try_from(slot).expect("checked len fits u32");
+            q_len += 1;
+        }
+    }
+
+    let mut stack_len = 0_usize;
+    while q_len > 0 {
+        q_len -= 1;
+        let slot_u32 = queue[q_len];
+        let slot = usize::try_from(slot_u32).expect("slot fits usize");
         if degree[slot] != 1 {
             continue;
         }
         let digest = xor_digest[slot];
-        stack.push((digest, slot));
-        for other in layout.positions(layout_hash(digest)) {
+        stack_digests[stack_len] = digest;
+        stack_slots[stack_len] = slot_u32;
+        stack_len += 1;
+        for other in layout.positions(digest) {
             degree[other] -= 1;
             xor_digest[other] ^= digest;
             if degree[other] == 1 {
-                queue.push(other);
+                queue[q_len] = u32::try_from(other).expect("checked len fits u32");
+                q_len += 1;
             }
         }
     }
-    drop(queue);
-    drop(xor_digest);
-    drop(degree);
-    if stack.len() != digests.len() {
+
+    if stack_len != m {
         return Ok(None);
     }
 
     let mut table = try_filled(len, F::default())?;
-    for &(digest, slot) in stack.iter().rev() {
-        let [a, b, c] = layout.positions(layout_hash(digest));
+    for idx in (0..stack_len).rev() {
+        let digest = stack_digests[idx];
+        let slot = usize::try_from(stack_slots[idx]).expect("slot fits usize");
+        let [a, b, c] = layout.positions(digest);
         // `table[slot]` is still zero and is one of `a`, `b` and `c`.
         table[slot] = F::of_digest(digest) ^ table[a] ^ table[b] ^ table[c];
     }
@@ -515,6 +671,19 @@ macro_rules! peeling_filter {
             #[inline]
             fn may_contain(&self, query: &Q) -> bool {
                 self.core.contains(query)
+            }
+
+            #[track_caller]
+            fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+                self.core.contains_ref_batch(queries, out);
+            }
+
+            #[track_caller]
+            fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+            where
+                Q: Sized,
+            {
+                self.core.contains_batch(queries, out);
             }
 
             #[inline]

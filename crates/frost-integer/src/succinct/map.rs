@@ -145,12 +145,14 @@ impl<K: WordCodec<Word: MachineWord> + Copy, V> FrozenEliasFanoMap<K, V> {
     }
 
     /// The value of `key`, or `None`.
+    #[inline]
     #[must_use]
     pub fn get(&self, key: &K) -> Option<&V> {
         self.keys.position(key).map(|index| &self.values[index])
     }
 
     /// `true` if `key` has a value.
+    #[inline]
     #[must_use]
     pub fn contains_key(&self, key: &K) -> bool {
         self.keys.contains(key)
@@ -158,6 +160,7 @@ impl<K: WordCodec<Word: MachineWord> + Copy, V> FrozenEliasFanoMap<K, V> {
 
     /// The entry at zero-based `index` in ascending key order, or `None` when
     /// `index >= len()`.
+    #[inline]
     #[must_use]
     pub fn get_index(&self, index: usize) -> Option<(K, &V)> {
         Some((self.keys.select(index)?, &self.values[index]))

@@ -677,58 +677,58 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_exotic_query_batch_zero,
     },
-    // Iter-0: (14, 9, 283_142)
+    // Iter-0: (14, 9, 283_142) -> H-C6a: (10, 1, 250_462)
     CaseSpec {
         name: "exotic.build.mphf_set_single_attempt",
-        budget: budget(18, 12, 328_000),
+        budget: budget(11, 2, 260_000),
         run: case_build_mphf_set_single_attempt,
     },
-    // Iter-0: (15, 10, 348_678)
+    // Iter-0: (15, 10, 348_678) -> H-C6a: (12, 1, 315_998)
     CaseSpec {
         name: "exotic.build.mphf_map_single_attempt",
-        budget: budget(19, 13, 400_000),
+        budget: budget(13, 2, 326_000),
         run: case_build_mphf_map_single_attempt,
     },
-    // Iter-0: (13, 9, 283_038)
+    // Iter-0: (13, 9, 283_038) -> H-C6a: (10, 1, 283_086)
     CaseSpec {
         name: "exotic.build.static_func_single_attempt",
-        budget: budget(17, 12, 328_000),
+        budget: budget(11, 2, 292_000),
         run: case_build_static_func_single_attempt,
     },
-    // Iter-0: (82, 21, 177_585)
+    // Iter-0: (82, 21, 177_585) -> H-C6a: (10, 0, 62_857)
     CaseSpec {
         name: "exotic.build.mphf_multi_retry",
-        budget: budget(96, 26, 210_000),
+        budget: budget(11, 0, 68_000),
         run: case_build_mphf_multi_retry,
     },
-    // Iter-0: (12, 2, 12_032)
+    // Iter-0: (12, 2, 12_032) -> H-C6a: (7, 0, 12_416)
     CaseSpec {
         name: "exotic.build.mphf_rejection_nodrop",
-        budget: budget(16, 4, 20_000),
+        budget: budget(8, 0, 14_000),
         run: case_build_mphf_rejection_nodrop,
     },
-    // Iter-0: (7, 0, 282_112)
+    // Iter-0: (7, 0, 282_112) -> H-C6b: (5, 0, 243_200)
     CaseSpec {
         name: "exotic.build.binary_fuse8",
-        budget: budget(10, 2, 328_000),
+        budget: budget(5, 0, 250_000),
         run: case_build_binary_fuse8,
     },
-    // Iter-0: (7, 0, 287_744)
+    // Iter-0: (7, 0, 287_744) -> H-C6b: (5, 0, 248_832)
     CaseSpec {
         name: "exotic.build.binary_fuse16",
-        budget: budget(10, 2, 332_000),
+        budget: budget(5, 0, 256_000),
         run: case_build_binary_fuse16,
     },
-    // Iter-0: (7, 0, 270_310)
+    // Iter-0: (7, 0, 270_310) -> H-C6b: (5, 0, 233_646)
     CaseSpec {
         name: "exotic.build.xor8",
-        budget: budget(10, 2, 312_000),
+        budget: budget(5, 0, 240_000),
         run: case_build_xor8,
     },
-    // Iter-0: (7, 0, 275_380)
+    // Iter-0: (7, 0, 275_380) -> H-C6b: (5, 0, 238_716)
     CaseSpec {
         name: "exotic.build.xor16",
-        budget: budget(10, 2, 320_000),
+        budget: budget(5, 0, 246_000),
         run: case_build_xor16,
     },
     // Iter-0: (3, 0, 103_424)
@@ -737,58 +737,58 @@ const CASES: &[CaseSpec] = &[
         budget: budget(5, 0, 124_000),
         run: case_build_blocked_bloom,
     },
-    // Iter-0: (8, 0, 314_880)
+    // Iter-0: (8, 0, 314_880) -> H-C6b: (6, 0, 275_968)
     CaseSpec {
         name: "exotic.build.prefiltered_set",
-        budget: budget(11, 2, 364_000),
+        budget: budget(6, 0, 284_000),
         run: case_build_prefiltered_set,
     },
-    // Iter-0: (6, 0, 26_128)
+    // Iter-0: (6, 0, 26_128) -> H-C5: (4, 0, 17_936)
     CaseSpec {
         name: "exotic.build.rank_select",
-        budget: budget(9, 0, 36_000),
+        budget: budget(4, 0, 18_432),
         run: case_build_rank_select,
     },
-    // Iter-0: (8, 0, 14_816)
+    // Iter-0: (8, 0, 14_816) -> H-C5: (6, 0, 6_888)
     CaseSpec {
         name: "exotic.build.elias_fano_set",
-        budget: budget(11, 0, 24_000),
+        budget: budget(6, 0, 7_424),
         run: case_build_elias_fano_set,
     },
-    // Iter-0: (36, 110, 25_560)
+    // Iter-0: (36, 110, 25_560) -> H-C7: (36, 0, 25_560)
     CaseSpec {
         name: "exotic.int.chunked_from_sorted",
-        budget: budget(42, 124, 34_000),
+        budget: budget(36, 0, 26_624),
         run: case_int_chunked_from_sorted,
     },
-    // Iter-0: (16, 0, 62_776)
+    // Iter-0: (16, 0, 62_776) -> H-C7: (11, 0, 4_408)
     CaseSpec {
         name: "exotic.int.chunked_from_dense",
-        budget: budget(20, 2, 76_000),
+        budget: budget(11, 0, 4_864),
         run: case_int_chunked_from_dense,
     },
-    // Iter-0: (3, 0, 344)
+    // Iter-0: (3, 0, 344) -> H-C7: (1, 0, 88)
     CaseSpec {
         name: "exotic.int.chunked_array_intersection_disjoint",
-        budget: budget(5, 0, 4_096),
+        budget: budget(1, 0, 128),
         run: case_int_chunked_array_intersection_disjoint,
     },
-    // Iter-0: (35, 80, 5_080)
+    // Iter-0: (35, 80, 5_080) -> H-C7: (35, 0, 5_080)
     CaseSpec {
         name: "exotic.int.chunked_array_intersection_overlap",
-        budget: budget(40, 92, 12_288),
+        budget: budget(35, 0, 5_632),
         run: case_int_chunked_array_intersection_overlap,
     },
-    // Iter-0: (2, 0, 600)
+    // Iter-0: (2, 0, 600) -> H-C7: (1, 0, 88)
     CaseSpec {
         name: "exotic.int.dense_intersection_disjoint",
-        budget: budget(4, 0, 4_096),
+        budget: budget(1, 0, 128),
         run: case_int_dense_intersection_disjoint,
     },
-    // Iter-0: (2, 1, 616)
+    // Iter-0: (2, 1, 616) -> H-C7: (2, 0, 128)
     CaseSpec {
         name: "exotic.int.dense_intersection_trimmed",
-        budget: budget(4, 2, 4_096),
+        budget: budget(2, 0, 256),
         run: case_int_dense_intersection_trimmed,
     },
 ];

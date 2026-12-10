@@ -8,10 +8,12 @@ use core::fmt;
 use core::hash::Hash;
 
 use frost_core::__private::{rejected, sealed};
-use frost_core::read::{BatchValueRef, Entries, Len, LookupRef, MapTypes, ValueRef};
+use frost_core::read::{
+    BatchValueRef, Entries, Len, LookupRef, MapTypes, ValueRef, check_batch_len,
+};
 use frost_core::{Rejected, SnapshotValue};
 
-use crate::index::MphfIndex;
+use crate::index::{IndexScalars, MphfIndex};
 use crate::policy::{MphfError, MphfPolicy};
 use crate::set::FrozenMphfSet;
 use crate::table::{MphfKeyTable, Shared};
@@ -30,6 +32,7 @@ use crate::table::{MphfKeyTable, Shared};
 /// `Vec<(K, V)>` intact via [`Rejected`] with zero entries dropped, including
 /// when neither `K` nor `V` implements `Clone`.
 pub struct FrozenMphfMap<K, V> {
+    scalars: IndexScalars,
     table: Shared<MphfKeyTable<K>>,
     values: Box<[V]>,
 }
@@ -39,6 +42,7 @@ impl<K, V> FrozenMphfMap<K, V> {
     #[must_use]
     pub fn new() -> Self {
         Self {
+            scalars: IndexScalars::EMPTY,
             table: Shared::new(MphfKeyTable::empty()),
             values: Box::default(),
         }
@@ -75,10 +79,14 @@ impl<K, V> FrozenMphfMap<K, V> {
         K: Eq + Hash,
     {
         match MphfKeyTable::try_from_entries(entries, policy) {
-            Ok((table, values)) => Ok(Self {
-                table: Shared::new(table),
-                values,
-            }),
+            Ok((table, values)) => {
+                let scalars = table.index().scalars();
+                Ok(Self {
+                    scalars,
+                    table: Shared::new(table),
+                    values,
+                })
+            }
             Err((input, error)) => Err(rejected(input, error)),
         }
     }
@@ -86,15 +94,15 @@ impl<K, V> FrozenMphfMap<K, V> {
     /// Number of stored entries.
     #[inline]
     #[must_use]
-    pub fn len(&self) -> usize {
-        self.values.len()
+    pub const fn len(&self) -> usize {
+        self.scalars.len
     }
 
     /// `true` when the map holds no entry.
     #[inline]
     #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.values.is_empty()
+    pub const fn is_empty(&self) -> bool {
+        self.scalars.len == 0
     }
 
     /// `true` if a stored entry has a key equivalent to `query`.
@@ -105,7 +113,7 @@ impl<K, V> FrozenMphfMap<K, V> {
         K: Borrow<Q>,
         Q: Eq + Hash + ?Sized,
     {
-        self.table.find(query).is_some()
+        self.table.find_with_scalars(&self.scalars, query).is_some()
     }
 
     /// Borrows the value associated with `query`, or `None` when absent.
@@ -116,7 +124,16 @@ impl<K, V> FrozenMphfMap<K, V> {
         K: Borrow<Q>,
         Q: Eq + Hash + ?Sized,
     {
-        self.table.find(query).map(|(slot, _)| &self.values[slot])
+        if self.scalars.len <= 1 {
+            if self.scalars.len == 0 {
+                return None;
+            }
+            return (self.table.keys()[0].borrow() == query).then(|| &self.values[0]);
+        }
+        let (bucket, h2) = self.scalars.hash_and_bucket(query);
+        let table = &*self.table;
+        let slot = table.index().slot_from_bucket_h2(&self.scalars, bucket, h2);
+        (table.keys()[slot].borrow() == query).then(|| &self.values[slot])
     }
 
     /// Borrows the stored key representative and value for `query`, or `None`
@@ -129,7 +146,7 @@ impl<K, V> FrozenMphfMap<K, V> {
         Q: Eq + Hash + ?Sized,
     {
         self.table
-            .find(query)
+            .find_with_scalars(&self.scalars, query)
             .map(|(slot, key)| (key, &self.values[slot]))
     }
 
@@ -138,7 +155,7 @@ impl<K, V> FrozenMphfMap<K, V> {
     #[inline]
     #[must_use]
     pub fn keys_set(&self) -> FrozenMphfSet<K> {
-        FrozenMphfSet::from_shared(Shared::clone(&self.table))
+        FrozenMphfSet::from_shared(self.scalars, Shared::clone(&self.table))
     }
 
     /// Iterates stored keys in MPHF slot order.
@@ -165,6 +182,7 @@ impl<K, V> FrozenMphfMap<K, V> {
     pub fn map_values<V2>(&self, mut f: impl FnMut(&K, &V) -> V2) -> FrozenMphfMap<K, V2> {
         let values: Box<[V2]> = self.iter().map(|(k, v)| f(k, v)).collect();
         FrozenMphfMap {
+            scalars: self.scalars,
             table: Shared::clone(&self.table),
             values,
         }
@@ -196,6 +214,7 @@ impl<K, V> FrozenMphfMap<K, V> {
 impl<K, V: Clone> Clone for FrozenMphfMap<K, V> {
     fn clone(&self) -> Self {
         Self {
+            scalars: self.scalars,
             table: Shared::clone(&self.table),
             values: self.values.clone(),
         }
@@ -270,7 +289,98 @@ impl<K: Borrow<Q>, V, Q: Eq + Hash + ?Sized> LookupRef<Q> for FrozenMphfMap<K, V
     }
 }
 
-impl<K: Borrow<Q>, V, Q: Eq + Hash + ?Sized> BatchValueRef<Q> for FrozenMphfMap<K, V> {}
+impl<K: Borrow<Q>, V, Q: Eq + Hash + ?Sized> BatchValueRef<Q> for FrozenMphfMap<K, V> {
+    #[track_caller]
+    fn get_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [Option<&'a Self::Value>]) {
+        check_batch_len("get_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let scalars = self.scalars;
+        if scalars.len == 0 {
+            out.fill(None);
+            return;
+        }
+        let table = &*self.table;
+        let keys = table.keys();
+        let values = &*self.values;
+        if scalars.len == 1 {
+            let k0 = &keys[0];
+            let v0 = &values[0];
+            for (slot, &q) in out.iter_mut().zip(queries) {
+                *slot = (k0.borrow() == q).then_some(v0);
+            }
+            return;
+        }
+
+        let index = table.index();
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for (&[q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let [s0, s1, s2, s3] = index.slots_4(&scalars, q0, q1, q2, q3);
+            let m0 = keys[s0].borrow() == q0;
+            let m1 = keys[s1].borrow() == q1;
+            let m2 = keys[s2].borrow() == q2;
+            let m3 = keys[s3].borrow() == q3;
+            out_chunk[0] = if m0 { Some(&values[s0]) } else { None };
+            out_chunk[1] = if m1 { Some(&values[s1]) } else { None };
+            out_chunk[2] = if m2 { Some(&values[s2]) } else { None };
+            out_chunk[3] = if m3 { Some(&values[s3]) } else { None };
+        }
+        for (slot, &q) in o_rem.iter_mut().zip(q_rem) {
+            let (bucket, h2) = scalars.hash_and_bucket(q);
+            let s = index.slot_from_bucket_h2(&scalars, bucket, h2);
+            *slot = (keys[s].borrow() == q).then(|| &values[s]);
+        }
+    }
+
+    #[track_caller]
+    fn get_batch<'a>(&'a self, queries: &[Q], out: &mut [Option<&'a Self::Value>])
+    where
+        Q: Sized,
+    {
+        check_batch_len("get_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let scalars = self.scalars;
+        if scalars.len == 0 {
+            out.fill(None);
+            return;
+        }
+        let table = &*self.table;
+        let keys = table.keys();
+        let values = &*self.values;
+        if scalars.len == 1 {
+            let k0 = &keys[0];
+            let v0 = &values[0];
+            for (slot, q) in out.iter_mut().zip(queries) {
+                *slot = (k0.borrow() == q).then_some(v0);
+            }
+            return;
+        }
+
+        let index = table.index();
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for ([q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let [s0, s1, s2, s3] = index.slots_4(&scalars, q0, q1, q2, q3);
+            let m0 = keys[s0].borrow() == q0;
+            let m1 = keys[s1].borrow() == q1;
+            let m2 = keys[s2].borrow() == q2;
+            let m3 = keys[s3].borrow() == q3;
+            out_chunk[0] = if m0 { Some(&values[s0]) } else { None };
+            out_chunk[1] = if m1 { Some(&values[s1]) } else { None };
+            out_chunk[2] = if m2 { Some(&values[s2]) } else { None };
+            out_chunk[3] = if m3 { Some(&values[s3]) } else { None };
+        }
+        for (slot, q) in o_rem.iter_mut().zip(q_rem) {
+            let (bucket, h2) = scalars.hash_and_bucket(q);
+            let s = index.slot_from_bucket_h2(&scalars, bucket, h2);
+            *slot = (keys[s].borrow() == q).then(|| &values[s]);
+        }
+    }
+}
 
 impl<K, V> Entries for FrozenMphfMap<K, V> {
     type Iter<'a>

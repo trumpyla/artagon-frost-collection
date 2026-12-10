@@ -262,6 +262,85 @@ fn ef_select_holds_for_every_machine_word_width() {
     check_set(&traces, &trace_queries);
 }
 
+#[test]
+fn ef_cursor_scan_k8_fallbacks_and_all_integer_widths() {
+    // 1. Exercise every signed and unsigned 8..=128-bit WordCodec integer type.
+    let u8_keys: Vec<u8> = (0..=255_u8).step_by(3).collect();
+    let u8_q: Vec<u8> = (0..=255_u8).collect();
+    check_set(&u8_keys, &u8_q);
+
+    let i8_keys: Vec<i8> = (-128..=127_i8).step_by(5).collect();
+    let i8_q: Vec<i8> = (-128..=127_i8).collect();
+    check_set(&i8_keys, &i8_q);
+
+    let u16_keys: Vec<u16> = [0_u16, 1, 255, 256, 4095, 32_768, 65_534, u16::MAX].to_vec();
+    check_set(&u16_keys, &[0, 2, 254, 257, 4096, 50_000, u16::MAX]);
+
+    let i16_keys: Vec<i16> = [i16::MIN, -4096, -1, 0, 1, 4096, i16::MAX].to_vec();
+    check_set(&i16_keys, &[i16::MIN, -5000, -2, 0, 2, 5000, i16::MAX]);
+
+    let i32_keys: Vec<i32> = [i32::MIN, -1_000_000, -1, 0, 1, 1_000_000, i32::MAX].to_vec();
+    check_set(
+        &i32_keys,
+        &[i32::MIN, i32::MIN + 1, -2, 0, 2, i32::MAX - 1, i32::MAX],
+    );
+
+    let u64_keys: Vec<u64> = [0_u64, 1, (1 << 32) - 1, 1 << 32, u64::MAX - 1, u64::MAX].to_vec();
+    check_set(&u64_keys, &[0, 2, 1 << 31, (1 << 32) + 1, u64::MAX]);
+
+    let i128_keys: Vec<i128> =
+        [i128::MIN, i128::MIN / 2, -1, 0, 1, i128::MAX / 2, i128::MAX].to_vec();
+    check_set(
+        &i128_keys,
+        &[i128::MIN, i128::MIN + 1, -2, 0, 2, i128::MAX - 1, i128::MAX],
+    );
+
+    let usize_keys: Vec<usize> = [0_usize, 1, 63, 64, 511, 512, 65_535, usize::MAX].to_vec();
+    check_set(
+        &usize_keys,
+        &[0, 2, 62, 65, 513, usize::MAX - 1, usize::MAX],
+    );
+
+    let isize_keys: Vec<isize> = [isize::MIN, -513, -1, 0, 1, 513, isize::MAX].to_vec();
+    check_set(
+        &isize_keys,
+        &[
+            isize::MIN,
+            isize::MIN + 1,
+            -2,
+            0,
+            2,
+            isize::MAX - 1,
+            isize::MAX,
+        ],
+    );
+
+    // 2. Force K=8 (> 512-bit) fallback seams in `next_zero_from`, `next_one_from`, and
+    // `prev_one_before`: 640 keys in bucket 0 (`0..640`) plus one far key `1 << 30`
+    // (`low_width = 20`, so bucket 0 holds 640 consecutive `1` bits > 512 bits, followed
+    // by 1,023 consecutive empty buckets = 1,023 `0` bits > 512 bits).
+    let mut heavy_cluster: Vec<u64> = (0..640_u64).collect();
+    heavy_cluster.push(1_u64 << 30);
+    let mut heavy_queries = vec![
+        0_u64,
+        1,
+        319,
+        639,
+        640,
+        1_048_575,
+        1_048_576,
+        (1 << 29),
+        (1 << 30) - 1,
+        1 << 30,
+        (1 << 30) + 1,
+    ];
+    for b in [1_u64, 2, 7, 8, 9, 16, 500, 1022, 1023] {
+        heavy_queries.push(b << 20);
+        heavy_queries.push((b << 20) + 17);
+    }
+    check_set(&heavy_cluster, &heavy_queries);
+}
+
 fn assert_bits_per_key(corpus: &EliasFanoCorpus, hundredths: usize) -> usize {
     let set = FrozenEliasFanoSet::try_from_sorted_unique(corpus.keys.clone()).unwrap();
     assert_eq!(set.len(), EF_CALIBRATED_LEN);
@@ -296,6 +375,24 @@ fn calibrated_corpora_stay_within_their_bits_per_key_limits() {
     // The size is not trivially small: the low and high bits alone are 4 bits
     // per key.
     assert!(bits >= 4 * seam.keys.len());
+
+    // Clustered 8,192-key corpus with multi-billion-bit empty jumps between
+    // tight 64-key bursts: verify index overhead stays within 3.85 + l bits/key
+    // with zero sparse-table blowup.
+    let mut clustered_keys = Vec::with_capacity(EF_CALIBRATED_LEN);
+    for cluster in 0..128_u64 {
+        let origin = cluster * (1_u64 << 32);
+        for offset in 0..64_u64 {
+            clustered_keys.push(origin + offset * 3);
+        }
+    }
+    let clustered_set = FrozenEliasFanoSet::try_from_sorted_unique(clustered_keys).unwrap();
+    let clustered_cap = 385 + (clustered_set.low_bits() as usize) * 100;
+    assert!(
+        clustered_set.heap_bytes() * 8 * 100 <= clustered_cap * clustered_set.len(),
+        "clustered {} bits exceeds {clustered_cap}/100 bpk",
+        clustered_set.heap_bytes() * 8
+    );
 }
 
 #[test]

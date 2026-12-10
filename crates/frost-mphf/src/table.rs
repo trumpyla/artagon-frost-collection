@@ -11,7 +11,7 @@ pub(crate) use alloc::rc::Rc as Shared;
 #[cfg(target_has_atomic = "ptr")]
 pub(crate) use alloc::sync::Arc as Shared;
 
-use crate::index::MphfIndex;
+use crate::index::{IndexScalars, MphfIndex, permute_in_place};
 use crate::policy::{MphfError, MphfPolicy};
 
 /// Shared exact key table indexed directly by [`MphfIndex`] slot order.
@@ -38,9 +38,9 @@ impl<K> MphfKeyTable<K> {
     }
 
     /// Builds an exact key table from `keys`, returning `Err((keys, err))` with
-    /// zero dropped keys if construction fails.
+    /// zero dropped keys and unmodified input order if construction fails.
     pub(crate) fn try_from_keys(
-        keys: Vec<K>,
+        mut keys: Vec<K>,
         policy: MphfPolicy,
     ) -> Result<Self, (Vec<K>, MphfError)>
     where
@@ -51,41 +51,24 @@ impl<K> MphfKeyTable<K> {
             return Ok(Self::empty());
         }
 
-        let index = match MphfIndex::try_build(&keys, |k| k, policy) {
-            Ok(index) => index,
+        let (index, slots) = match MphfIndex::try_build_with_slots(&keys, |k| k, policy) {
+            Ok(built) => built,
             Err(err) => return Err((keys, err)),
         };
 
-        let mut staged: Vec<Option<K>> = Vec::new();
-        if staged.try_reserve_exact(n).is_err() {
-            return Err((keys, MphfError::CapacityExceeded));
-        }
-        staged.resize_with(n, || None);
-
-        for key in keys {
-            let slot = index
-                .lookup(&key)
-                .expect("non-empty MphfIndex returns a slot for every build key");
-            debug_assert!(staged[slot].is_none(), "MphfIndex must be bijective");
-            staged[slot] = Some(key);
-        }
-
-        let ordered: Box<[K]> = staged
-            .into_iter()
-            .map(|slot| slot.expect("every slot in 0..n is populated"))
-            .collect();
+        permute_in_place(&mut keys, slots);
 
         Ok(Self {
             index,
-            keys: ordered,
+            keys: keys.into_boxed_slice(),
         })
     }
 
     /// Builds an exact key table and parallel slot-ordered value slice from
     /// `entries`, returning `Err((entries, err))` with zero dropped keys or
-    /// values if construction fails.
+    /// values and unmodified input order if construction fails.
     pub(crate) fn try_from_entries<V>(
-        entries: Vec<(K, V)>,
+        mut entries: Vec<(K, V)>,
         policy: MphfPolicy,
     ) -> EntriesBuildResult<K, V>
     where
@@ -96,61 +79,39 @@ impl<K> MphfKeyTable<K> {
             return Ok((Self::empty(), Box::default()));
         }
 
-        let index = match MphfIndex::try_build(&entries, |(k, _)| k, policy) {
-            Ok(index) => index,
+        let (index, slots) = match MphfIndex::try_build_with_slots(&entries, |(k, _)| k, policy) {
+            Ok(built) => built,
             Err(err) => return Err((entries, err)),
         };
 
-        let mut staged_keys: Vec<Option<K>> = Vec::new();
-        if staged_keys.try_reserve_exact(n).is_err() {
+        // Complete all fallible reservations BEFORE the first in-place swap so
+        // any allocation failure returns `entries` in its original order.
+        let mut out_keys: Vec<K> = Vec::new();
+        if out_keys.try_reserve_exact(n).is_err() {
             return Err((entries, MphfError::CapacityExceeded));
         }
-        let mut staged_vals: Vec<Option<V>> = Vec::new();
-        if staged_vals.try_reserve_exact(n).is_err() {
+        let mut out_vals: Vec<V> = Vec::new();
+        if out_vals.try_reserve_exact(n).is_err() {
             return Err((entries, MphfError::CapacityExceeded));
         }
-        staged_keys.resize_with(n, || None);
-        staged_vals.resize_with(n, || None);
 
+        permute_in_place(&mut entries, slots);
         for (key, value) in entries {
-            let slot = index
-                .lookup(&key)
-                .expect("non-empty MphfIndex returns a slot for every build key");
-            debug_assert!(staged_keys[slot].is_none(), "MphfIndex must be bijective");
-            staged_keys[slot] = Some(key);
-            staged_vals[slot] = Some(value);
+            out_keys.push(key);
+            out_vals.push(value);
         }
-
-        let ordered_keys: Box<[K]> = staged_keys
-            .into_iter()
-            .map(|slot| slot.expect("every key slot in 0..n is populated"))
-            .collect();
-        let ordered_vals: Box<[V]> = staged_vals
-            .into_iter()
-            .map(|slot| slot.expect("every value slot in 0..n is populated"))
-            .collect();
 
         Ok((
             Self {
                 index,
-                keys: ordered_keys,
+                keys: out_keys.into_boxed_slice(),
             },
-            ordered_vals,
+            out_vals.into_boxed_slice(),
         ))
     }
 
     #[inline]
-    pub(crate) fn len(&self) -> usize {
-        self.keys.len()
-    }
-
-    #[inline]
-    pub(crate) fn is_empty(&self) -> bool {
-        self.keys.is_empty()
-    }
-
-    #[inline]
-    pub(crate) fn index(&self) -> &MphfIndex {
+    pub(crate) const fn index(&self) -> &MphfIndex {
         &self.index
     }
 
@@ -159,15 +120,27 @@ impl<K> MphfKeyTable<K> {
         &self.keys
     }
 
-    /// Verifies exact stored-key equivalence at the candidate MPHF slot,
-    /// returning `Some((slot, stored_key))` with zero false positives.
+    /// Verifies exact stored-key equivalence using preloaded `scalars` so
+    /// hashing and bucket computation begin before dereferencing `Shared`.
     #[inline]
-    pub(crate) fn find<Q>(&self, query: &Q) -> Option<(usize, &K)>
+    pub(crate) fn find_with_scalars<Q>(
+        &self,
+        scalars: &IndexScalars,
+        query: &Q,
+    ) -> Option<(usize, &K)>
     where
         K: Borrow<Q>,
         Q: Eq + Hash + ?Sized,
     {
-        let slot = self.index.lookup(query)?;
+        if scalars.len <= 1 {
+            if scalars.len == 0 {
+                return None;
+            }
+            let stored = &self.keys[0];
+            return (stored.borrow() == query).then_some((0, stored));
+        }
+        let (bucket, h2) = scalars.hash_and_bucket(query);
+        let slot = self.index.slot_from_bucket_h2(scalars, bucket, h2);
         let stored = &self.keys[slot];
         (stored.borrow() == query).then_some((slot, stored))
     }

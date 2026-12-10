@@ -367,6 +367,55 @@
       "cost": "fast"
     },
     {
+      "id": "T-MPHF_CONFORMANCE-012",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:pipelined_batch_tails_mismatch_canaries_and_overflow_pilots",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/index.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "HashMap/HashSet exact batch parity across N in {0, 1, 3, 37} and batch lengths 0..=11, untouched sentinel canaries on pre-write mismatch panics, and 4-lane overflow-pilot lookup parity",
+      "scenario": "Verify 4-way software-pipelined contains_batch/contains_ref_batch/get_batch/get_ref_batch/eval_unchecked_member_ref_batch tail remainders, length-mismatch canaries, and overflow-pilot lanes",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-013",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:hasher_word_fast_paths_match_byte_stream_across_all_widths_and_borrow",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/hash.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "1-byte-at-a-time Hasher::write reference byte stream and String/&str Borrow slot equivalence across seeds",
+      "scenario": "Verify SipHasher13 write_u64/i64/u128/i128 fast paths and buffered sub-word writes produce byte-identical MphfIndex slots across u8..=u128, i8..=i128, usize/isize, unaligned tuples, and String/&str Borrow",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-STATIC_FUNC-001",
       "file": "tests/static_func.rs",
       "selector": "test:empty_static_func_eval_and_batch_contracts",
@@ -764,6 +813,32 @@
       "scenario": "Verify MphfBimapSide<u64> pair-set bijection, inverse involution, try_from_pairs_with policy wiring, and RightConflict error witness",
       "seed": "fixed",
       "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-014",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:reusable_scratch_zero_rehash_and_inplace_permutation_recovery",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/mphf_conformance.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact 1-hash-per-key single-attempt count, DropTracker zero-drop unmodified-order recovery on retry exhaustion, and in-place cycle-leader permutation bijection across sizes 1..=512",
+      "scenario": "Verify reusable PlacementScratch multi-retry placement, O(B) counting sort, zero post-build key re-hashing, and zero-Option in-place permutation across Set, Map, and StaticFunc",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
       "cfg": "none",
       "cost": "fast"
     }

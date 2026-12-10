@@ -166,10 +166,13 @@ fn plan<I, K: Eq + Hash>(
     key: impl Fn(&I) -> &K,
 ) -> Result<MphfPlan, SidePlanError> {
     let n = items.len();
-    let index = MphfIndex::try_build(items, &key, policy).map_err(|err| match err {
-        MphfError::DuplicateKey { first, second } => SidePlanError::Duplicate { first, second },
-        MphfError::RetryExhausted { .. } | MphfError::CapacityExceeded => SidePlanError::Capacity,
-    })?;
+    let (index, input_to_slot) =
+        MphfIndex::try_build_with_slots(items, &key, policy).map_err(|err| match err {
+            MphfError::DuplicateKey { first, second } => SidePlanError::Duplicate { first, second },
+            MphfError::RetryExhausted { .. } | MphfError::CapacityExceeded => {
+                SidePlanError::Capacity
+            }
+        })?;
 
     let mut slot_to_pair = Vec::new();
     slot_to_pair
@@ -177,10 +180,8 @@ fn plan<I, K: Eq + Hash>(
         .map_err(|_| SidePlanError::Capacity)?;
     slot_to_pair.resize(n, 0_u32);
 
-    for (pair, item) in items.iter().enumerate() {
-        let slot = index
-            .lookup(key(item))
-            .expect("non-empty MphfIndex maps every planned key");
+    for (pair, &slot_u32) in input_to_slot.iter().enumerate() {
+        let slot = usize::try_from(slot_u32).expect("slot fits usize");
         slot_to_pair[slot] = u32::try_from(pair).map_err(|_| SidePlanError::Capacity)?;
     }
 
