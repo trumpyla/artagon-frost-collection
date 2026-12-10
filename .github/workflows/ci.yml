@@ -131,8 +131,9 @@ jobs:
           tar -xzf "$work/bash-3.2.57.tar.gz" -C "$work"
           (
             cd "$work/bash-3.2.57"
-            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-strict-prototypes -fcommon" ./configure --prefix="$work/stage-bash" --without-bash-malloc
-            make
+            bash_cflags="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-mismatch -Wno-strict-prototypes -fcommon"
+            CFLAGS="$bash_cflags" CFLAGS_FOR_BUILD="$bash_cflags" ./configure --prefix="$work/stage-bash" --without-bash-malloc
+            make CFLAGS_FOR_BUILD="$bash_cflags"
             cp bash "$prefix/bin/bash-3.2"
           )
 
