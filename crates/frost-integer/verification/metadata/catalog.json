@@ -2344,6 +2344,32 @@
       "cost": "fast"
     },
     {
+      "id": "T-INTEGER_SETS-039",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:chunked_and_dense_exact_allocation_boundaries_and_container_promotions",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact membership, payload_bytes, chunk count, and shared_chunks assertions across boundary cardinalities 0, 1, 4095, 4096, 4097, 65535, and 65536",
+      "scenario": "Verify Chunked::from_sorted, Chunked::from_dense, two-pass Array x Array / Array x Bitmap container algebra and Bitmap promotion, and pre-trimmed Dense Intersection/Difference across all container thresholds",
+      "seed": "none",
+      "target": "tests/integer_sets.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-RANKED_STORAGE-001",
       "file": "tests/ranked_storage.rs",
       "selector": "test:auto_follows_the_eligibility_first_precedence",

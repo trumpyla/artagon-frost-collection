@@ -132,8 +132,13 @@ impl<K: IntKey> FrozenIntSet<K> {
         input: I,
         policy: IntSetPolicy,
     ) -> Result<Self, IntSetError> {
+        let iter = input.into_iter();
+        let (low, high) = iter.size_hint();
         let mut words = Vec::new();
-        for (index, key) in input.into_iter().enumerate() {
+        if Some(low) == high && low <= 1_048_576 {
+            let _ = words.try_reserve_exact(low);
+        }
+        for (index, key) in iter.enumerate() {
             let word = key.encode();
             let decoded = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if decoded != key || decoded.cmp(&key) != Ordering::Equal {
@@ -161,8 +166,13 @@ impl<K: IntKey> FrozenIntSet<K> {
         input: I,
         policy: IntSetPolicy,
     ) -> Result<Self, IntSetError> {
+        let iter = input.into_iter();
+        let (low, high) = iter.size_hint();
         let mut words = Vec::new();
-        for (index, word) in input.into_iter().enumerate() {
+        if Some(low) == high && low <= 1_048_576 {
+            let _ = words.try_reserve_exact(low);
+        }
+        for (index, word) in iter.enumerate() {
             let key = K::decode(&word).ok_or(IntSetError::InvalidCode { index })?;
             if key.encode() != word {
                 return Err(IntSetError::NonCanonicalCode { index });

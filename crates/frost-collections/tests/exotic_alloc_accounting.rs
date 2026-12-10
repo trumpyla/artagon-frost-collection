@@ -755,40 +755,40 @@ const CASES: &[CaseSpec] = &[
         budget: budget(6, 0, 7_424),
         run: case_build_elias_fano_set,
     },
-    // Iter-0: (36, 110, 25_560)
+    // Iter-0: (36, 110, 25_560) -> H-C7: (36, 0, 25_560)
     CaseSpec {
         name: "exotic.int.chunked_from_sorted",
-        budget: budget(42, 124, 34_000),
+        budget: budget(36, 0, 26_624),
         run: case_int_chunked_from_sorted,
     },
-    // Iter-0: (16, 0, 62_776)
+    // Iter-0: (16, 0, 62_776) -> H-C7: (11, 0, 4_408)
     CaseSpec {
         name: "exotic.int.chunked_from_dense",
-        budget: budget(20, 2, 76_000),
+        budget: budget(11, 0, 4_864),
         run: case_int_chunked_from_dense,
     },
-    // Iter-0: (3, 0, 344)
+    // Iter-0: (3, 0, 344) -> H-C7: (1, 0, 88)
     CaseSpec {
         name: "exotic.int.chunked_array_intersection_disjoint",
-        budget: budget(5, 0, 4_096),
+        budget: budget(1, 0, 128),
         run: case_int_chunked_array_intersection_disjoint,
     },
-    // Iter-0: (35, 80, 5_080)
+    // Iter-0: (35, 80, 5_080) -> H-C7: (35, 0, 5_080)
     CaseSpec {
         name: "exotic.int.chunked_array_intersection_overlap",
-        budget: budget(40, 92, 12_288),
+        budget: budget(35, 0, 5_632),
         run: case_int_chunked_array_intersection_overlap,
     },
-    // Iter-0: (2, 0, 600)
+    // Iter-0: (2, 0, 600) -> H-C7: (1, 0, 88)
     CaseSpec {
         name: "exotic.int.dense_intersection_disjoint",
-        budget: budget(4, 0, 4_096),
+        budget: budget(1, 0, 128),
         run: case_int_dense_intersection_disjoint,
     },
-    // Iter-0: (2, 1, 616)
+    // Iter-0: (2, 1, 616) -> H-C7: (2, 0, 128)
     CaseSpec {
         name: "exotic.int.dense_intersection_trimmed",
-        budget: budget(4, 2, 4_096),
+        budget: budget(2, 0, 256),
         run: case_int_dense_intersection_trimmed,
     },
 ];
