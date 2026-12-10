@@ -146,7 +146,7 @@ impl<'a, V: OrderedDomain, F: Fn(usize) -> &'a Interval<V>> Builder<'a, V, F> {
             }
         }
         let left = &mut candidates[..left_len];
-        debug_assert_ne!(scratch.as_slice(), []);
+        debug_assert_ne!(scratch.as_slice(), [0_u32; 0]);
 
         let bucket_start = narrow(self.lower.len());
         self.lower.extend_from_slice(scratch);
