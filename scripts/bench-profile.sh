@@ -76,6 +76,7 @@ write_observation() {
   local archive_bytes=${11}
   local archive_sha_json=${12}
   local perf_smoke_json=${13}
+  local effective_mode=${14}
 
   # Never emit usernames, hostnames, absolute checkout paths, or raw command lines.
   # shellcheck disable=SC2016
@@ -84,6 +85,7 @@ write_observation() {
     --arg kind "$kind" \
     --arg status "$status" \
     --argjson reason "$reason_json" \
+    --arg effective_mode "$effective_mode" \
     --arg rev "$source_revision" \
     --argjson dirty "$source_dirty" \
     --arg observed_at "$observed_at" \
@@ -106,6 +108,7 @@ write_observation() {
       kind: $kind,
       status: $status,
       reason: $reason,
+      effective_mode: $effective_mode,
       source_revision: $rev,
       source_dirty: $dirty,
       observed_at: $observed_at,
@@ -203,7 +206,7 @@ if [[ $mode == smoke ]]; then
   fi
   if ((smoke_rc != 0)); then
     write_observation "$report/observation.json" "permission_smoke" "failed" '"samply_permission_or_exec_failed"' \
-      "smoke" "samply record --save-only -- <smoke-workload>" "[]" "$smoke_rc" 0 0 0 "null" "$perf_smoke_json"
+      "smoke" "samply record --save-only -- <smoke-workload>" "[]" "$smoke_rc" 0 0 0 "null" "$perf_smoke_json" "smoke"
     printf 'samply smoke failed with exit %s; receipt written to %s/observation.json\n' "$smoke_rc" "$report" >&2
     exit "$smoke_rc"
   fi
@@ -217,7 +220,7 @@ if [[ $mode == smoke ]]; then
     fi
     reason_json=$(printf '%s' "$counts" | "$jq_bin" -R .)
     write_observation "$report/observation.json" "permission_smoke" "invalid" "$reason_json" \
-      "smoke" "samply record --save-only -- <smoke-workload>" "[]" 0 0 0 "$archive_bytes" "$archive_sha_json" "$perf_smoke_json"
+      "smoke" "samply record --save-only -- <smoke-workload>" "[]" 0 0 0 "$archive_bytes" "$archive_sha_json" "$perf_smoke_json" "smoke"
     printf 'samply smoke archive invalid (%s)\n' "$counts" >&2
     exit 1
   fi
@@ -227,7 +230,7 @@ if [[ $mode == smoke ]]; then
   sha=$(sha256_file "$report/smoke.json.gz")
   archive_sha_json=$(printf '%s' "$sha" | "$jq_bin" -R .)
   write_observation "$report/observation.json" "permission_smoke" "measured" "null" \
-    "smoke" "samply record --save-only -- <smoke-workload>" "[]" 0 "$thread_count" "$sample_total" "$archive_bytes" "$archive_sha_json" "$perf_smoke_json"
+    "smoke" "samply record --save-only -- <smoke-workload>" "[]" 0 "$thread_count" "$sample_total" "$archive_bytes" "$archive_sha_json" "$perf_smoke_json" "smoke"
   printf 'Smoke receipt written to %s/observation.json\n' "$report"
   exit 0
 fi
@@ -251,7 +254,8 @@ binary=$("$jq_bin" -ser --arg bench "$bench" '
     (.target.kind | index("bench")) and .executable != null) | .executable] | unique |
   if length == 1 then .[0] else error("expected one benchmark executable") end
 ' "$report/artifacts.jsonl")
-unset FROST_BENCH_LIST
+unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
+effective_mode="full"
 symbolic_cmd="make bench-profile BENCH=$bench FROST_KACHE=0"
 
 sampler_rc=0
@@ -263,27 +267,67 @@ fi
 
 if ((sampler_rc != 0)); then
   write_observation "$report/observation.json" "bench_profile" "failed" '"samply_record_failed"' \
-    "$bench" "$symbolic_cmd" "[]" "$sampler_rc" 0 0 0 "null" "null"
+    "$bench" "$symbolic_cmd" "[]" "$sampler_rc" 0 0 0 "null" "null" "$effective_mode"
   printf 'samply exited with status %s\n' "$sampler_rc" >&2
   exit "$sampler_rc"
 fi
 
 if [[ ! -s $report/bench.csv ]]; then
   write_observation "$report/observation.json" "bench_profile" "invalid" '"empty_bench_csv"' \
-    "$bench" "$symbolic_cmd" "[]" 0 0 0 0 "null" "null"
+    "$bench" "$symbolic_cmd" "[]" 0 0 0 0 "null" "null" "$effective_mode"
   echo 'Benchmark produced empty CSV output.' >&2
   exit 1
 fi
 
-case_names_json=$("$jq_bin" -Rs '
-  [ split("\n")[]
-    | gsub("\r$"; "")
-    | select(length > 0)
-    | split(",")
-    | select(length >= 2 and (.[0] != "case") and (.[0] != "name"))
-    | .[0]
-  ] | unique
-' "$report/bench.csv")
+csv_check=""
+# shellcheck disable=SC2016
+if ! csv_check=$("$jq_bin" -Rs '
+  (split("\n") | map(gsub("\r$"; "")) | map(select(length > 0))) as $lines |
+  if ($lines | length) == 0 then
+    {ok: false, reason: "empty_bench_csv", cases: []}
+  elif any($lines[]; startswith("#")) then
+    {ok: false, reason: "unexpected_comment_or_quick_marker_in_profile_csv", cases: []}
+  elif any($lines[]; startswith("case\t")) then
+    {ok: false, reason: "inventory_output_in_profile_csv", cases: []}
+  else
+    ($lines | map(split(","))) as $rows |
+    ($rows[0]) as $first |
+    (if (($first | length) >= 2 and ($first[0] == "case" or $first[0] == "name")) then $rows[1:] else $rows end) as $data |
+    if ($data | length) == 0 then
+      {ok: false, reason: "zero_timed_csv_rows", cases: []}
+    elif any($data[];
+      (length < 2)
+      or ((.[0] | length) == 0)
+      or (any(.[1:][]; (test("^[0-9]+(\\.[0-9]+)?$") | not)))
+    ) then
+      {ok: false, reason: "malformed_bench_csv", cases: []}
+    else
+      {ok: true, reason: null, cases: ($data | map(.[0]) | unique)}
+    end
+  end
+' "$report/bench.csv"); then
+  write_observation "$report/observation.json" "bench_profile" "invalid" '"malformed_bench_csv"' \
+    "$bench" "$symbolic_cmd" "[]" 0 0 0 0 "null" "null" "$effective_mode"
+  echo 'Benchmark CSV validation failed.' >&2
+  exit 1
+fi
+
+csv_ok=$(printf '%s\n' "$csv_check" | "$jq_bin" -r '.ok')
+if [[ $csv_ok != true ]]; then
+  csv_reason=$(printf '%s\n' "$csv_check" | "$jq_bin" -r '.reason')
+  reason_json=$(printf '%s' "$csv_reason" | "$jq_bin" -R .)
+  archive_bytes=$(file_bytes "$report/profile.json.gz")
+  archive_sha_json="null"
+  if [[ -f $report/profile.json.gz ]]; then
+    sha=$(sha256_file "$report/profile.json.gz")
+    archive_sha_json=$(printf '%s' "$sha" | "$jq_bin" -R .)
+  fi
+  write_observation "$report/observation.json" "bench_profile" "invalid" "$reason_json" \
+    "$bench" "$symbolic_cmd" "[]" 0 0 0 "$archive_bytes" "$archive_sha_json" "null" "$effective_mode"
+  printf 'Benchmark CSV invalid (%s): no timed rows recorded.\n' "$csv_reason" >&2
+  exit 1
+fi
+case_names_json=$(printf '%s\n' "$csv_check" | "$jq_bin" -c '.cases')
 
 counts=""
 if ! counts=$(validate_profile_archive "$report/profile.json.gz"); then
@@ -295,7 +339,7 @@ if ! counts=$(validate_profile_archive "$report/profile.json.gz"); then
   fi
   reason_json=$(printf '%s' "$counts" | "$jq_bin" -R .)
   write_observation "$report/observation.json" "bench_profile" "invalid" "$reason_json" \
-    "$bench" "$symbolic_cmd" "$case_names_json" 0 0 0 "$archive_bytes" "$archive_sha_json" "null"
+    "$bench" "$symbolic_cmd" "$case_names_json" 0 0 0 "$archive_bytes" "$archive_sha_json" "null" "$effective_mode"
   printf 'samply profile archive validation failed: %s\n' "$counts" >&2
   exit 1
 fi
@@ -306,6 +350,6 @@ archive_bytes=$(file_bytes "$report/profile.json.gz")
 sha=$(sha256_file "$report/profile.json.gz")
 archive_sha_json=$(printf '%s' "$sha" | "$jq_bin" -R .)
 write_observation "$report/observation.json" "bench_profile" "measured" "null" \
-  "$bench" "$symbolic_cmd" "$case_names_json" 0 "$thread_count" "$sample_total" "$archive_bytes" "$archive_sha_json" "null"
+  "$bench" "$symbolic_cmd" "$case_names_json" 0 "$thread_count" "$sample_total" "$archive_bytes" "$archive_sha_json" "null" "$effective_mode"
 printf 'Sanitized receipt: %s/observation.json\n' "$report"
 printf 'Open with: samply load "%s/profile.json.gz"\n' "$report"

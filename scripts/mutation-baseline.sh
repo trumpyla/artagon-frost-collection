@@ -233,8 +233,8 @@ cmd_normalize_shard() {
           KACHE_DISABLED: "1"
         },
         argv: $argv,
-        timeout_policy: "max(30s, 3 * baseline_test_time)",
-        baseline: {status: "unknown", duration_secs: null, effective_timeout_secs: null},
+        timeout_policy: "max(30s, ceil(3 * baseline_test_time))",
+        baseline: {status: "unknown", duration_secs: null, test_duration_secs: null, total_duration_secs: null, effective_timeout_secs: null},
         raw_exit_code: $raw_exit,
         raw_outcomes: {path: $outcomes_path, sha256: $raw_sha},
         counts: {caught: 0, missed: 0, timeout: 0, unviable: 0, total_mutants: 0},
@@ -268,6 +268,13 @@ cmd_normalize_shard() {
       if ($phases | type) == "array" then
         ([$phases[] | (.duration // 0)] | add // 0)
       else 0 end;
+    def test_phase_secs($phases):
+      if ($phases | type) == "array" then
+        ([$phases[] | select(.phase == "Test")]) as $tests |
+        if ($tests | length) > 0 then
+          ([$tests[] | (.duration // 0)] | add // 0)
+        else null end
+      else null end;
     if ((.outcomes | type) != "array") then
       error("missing .outcomes array in outcomes.json")
     else
@@ -277,50 +284,70 @@ cmd_normalize_shard() {
       else
         ($baselines[0]) as $base |
         ($base.summary == "Success") as $base_ok |
-        (total_secs($base.phase_results)) as $base_secs |
-        (if ($base_secs * 3) > 30 then ($base_secs * 3) else 30 end) as $eff_timeout |
-        ([.outcomes[] | select(is_mutant) |
-          (.scenario.Mutant) as $m |
-          ($m.file // $default_file) as $mfile |
-          ($m.span.start.line // $m.line // 0) as $mline |
-          ($m.span.start.column // $m.column // 0) as $mcol |
-          ($m.function.function_name // $m.symbol // "unknown") as $msym |
-          ($m.replacement // "") as $mrep |
-          ($m.id // ($shard + ":" + $mfile + ":" + ($mline | tostring) + ":" + ($mcol | tostring) + ":" + $msym + ":" + $mrep)) as $mid |
-          {
-            mutant_id: $mid,
-            file: $mfile,
-            symbol: $msym,
-            line: $mline,
-            column: $mcol,
-            replacement: $mrep,
-            outcome: norm_outcome(.summary),
-            phase: ((.phase_results // []) | last | .process_status // .phase // null),
-            argv: ((.phase_results // []) | map(.argv // []) | last // [])
-          }
-        ]) as $mutants |
-        ([ $mutants[] | select(.outcome == "caught") ] | length) as $caught |
-        ([ $mutants[] | select(.outcome == "missed") ] | length) as $missed |
-        ([ $mutants[] | select(.outcome == "timeout") ] | length) as $timeout |
-        ([ $mutants[] | select(.outcome == "unviable") ] | length) as $unviable |
-        ($mutants | length) as $total |
-        (($mutants | map(.mutant_id) | unique | length) == $total) as $ids_unique |
-        if ($ids_unique | not) then
-          error("duplicate mutant_id detected within shard " + $shard)
+        (total_secs($base.phase_results)) as $base_total_secs |
+        (test_phase_secs($base.phase_results)) as $base_test_secs |
+        if ($base_ok and ($base_test_secs == null)) then
+          error("passing Baseline outcome is missing a Test phase in phase_results")
         else
-          {
-            baseline_ok: $base_ok,
-            baseline_secs: $base_secs,
-            effective_timeout_secs: $eff_timeout,
-            counts: {
-              caught: $caught,
-              missed: $missed,
-              timeout: $timeout,
-              unviable: $unviable,
-              total_mutants: $total
-            },
-            mutants: $mutants
-          }
+          (
+            if $base_test_secs != null then
+              ((($base_test_secs * 3) | ceil) as $scaled | if $scaled > 30 then $scaled else 30 end)
+            else null end
+          ) as $eff_timeout |
+          ([.outcomes[] | select(is_mutant) |
+            (.scenario.Mutant) as $m |
+            ($m.file // $default_file) as $mfile |
+            ($m.span.start.line // $m.line // 0) as $mline |
+            ($m.span.start.column // $m.column // 0) as $mcol |
+            ($m.span.end.line // null) as $mend_line |
+            ($m.span.end.column // null) as $mend_col |
+            ($m.function.function_name // $m.symbol // "unknown") as $msym |
+            ($m.replacement // "") as $mrep |
+            ($m.source_anchor // (
+              $mfile + ":" + ($mline | tostring) + ":" + ($mcol | tostring)
+              + (if ($mend_line != null and $mend_col != null) then (".." + ($mend_line | tostring) + ":" + ($mend_col | tostring)) else "" end)
+              + ":" + $msym + ":" + $mrep
+            )) as $manchor |
+            ($m.id // ($shard + ":" + $mfile + ":" + ($mline | tostring) + ":" + ($mcol | tostring) + ":" + $msym + ":" + $mrep)) as $mid |
+            ((.phase_results // []) | last // {}) as $last_phase |
+            {
+              mutant_id: $mid,
+              source_anchor: $manchor,
+              file: $mfile,
+              symbol: $msym,
+              line: $mline,
+              column: $mcol,
+              replacement: $mrep,
+              outcome: norm_outcome(.summary),
+              phase: ($last_phase.phase // null),
+              process_status: ($last_phase.process_status // null),
+              argv: ((.phase_results // []) | map(.argv // []) | last // [])
+            }
+          ]) as $mutants |
+          ([ $mutants[] | select(.outcome == "caught") ] | length) as $caught |
+          ([ $mutants[] | select(.outcome == "missed") ] | length) as $missed |
+          ([ $mutants[] | select(.outcome == "timeout") ] | length) as $timeout |
+          ([ $mutants[] | select(.outcome == "unviable") ] | length) as $unviable |
+          ($mutants | length) as $total |
+          (($mutants | map(.mutant_id) | unique | length) == $total) as $ids_unique |
+          if ($ids_unique | not) then
+            error("duplicate mutant_id detected within shard " + $shard)
+          else
+            {
+              baseline_ok: $base_ok,
+              baseline_test_secs: $base_test_secs,
+              baseline_total_secs: $base_total_secs,
+              effective_timeout_secs: $eff_timeout,
+              counts: {
+                caught: $caught,
+                missed: $missed,
+                timeout: $timeout,
+                unviable: $unviable,
+                total_mutants: $total
+              },
+              mutants: $mutants
+            }
+          end
         end
       end
     end
@@ -383,10 +410,12 @@ cmd_normalize_shard() {
         KACHE_DISABLED: "1"
       },
       argv: $argv,
-      timeout_policy: "max(30s, 3 * baseline_test_time)",
+      timeout_policy: "max(30s, ceil(3 * baseline_test_time))",
       baseline: {
         status: (if .baseline_ok then "passed" else "failed" end),
-        duration_secs: .baseline_secs,
+        duration_secs: .baseline_test_secs,
+        test_duration_secs: .baseline_test_secs,
+        total_duration_secs: .baseline_total_secs,
         effective_timeout_secs: .effective_timeout_secs
       },
       raw_exit_code: $raw_exit,
@@ -490,45 +519,96 @@ validate_triage_json() {
   local as_of=$2
   # shellcheck disable=SC2016
   "$jq_bin" -e --arg as_of "$as_of" '
+    def is_leap_year($y):
+      (($y % 4) == 0) and ((($y % 100) != 0) or (($y % 400) == 0));
+    def days_in_month($y; $m):
+      if ($m == 1 or $m == 3 or $m == 5 or $m == 7 or $m == 8 or $m == 10 or $m == 12) then 31
+      elif ($m == 4 or $m == 6 or $m == 9 or $m == 11) then 30
+      elif $m == 2 then (if is_leap_year($y) then 29 else 28 end)
+      else 0 end;
     def is_iso_date($d):
-      (($d | type) == "string") and ($d | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"));
+      (($d | type) == "string")
+      and ($d | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+      and (
+        ($d | split("-") | map(tonumber)) as $p |
+        ($p[0] >= 1) and ($p[1] >= 1) and ($p[1] <= 12)
+        and ($p[2] >= 1) and ($p[2] <= days_in_month($p[0]; $p[1]))
+      );
     def non_empty_str($v):
       (($v | type) == "string") and (($v | length) > 0);
+    def valid_phases:
+      ["Check", "Build", "Test"];
     def waiver_disps:
       ["equivalent-mutant", "performance-fast-path", "defensive-overflow-guard", "diagnostic-only", "timeout-slow-test"];
-    def allowed_disps:
-      ["test-gap", "equivalent-mutant", "performance-fast-path", "defensive-overflow-guard", "diagnostic-only", "timeout-progress-defect", "timeout-slow-test", "timeout-infrastructure"];
+    def survivor_disps:
+      ["test-gap", "equivalent-mutant", "performance-fast-path", "defensive-overflow-guard", "diagnostic-only"];
+    def timeout_disps:
+      ["timeout-progress-defect", "timeout-slow-test", "timeout-infrastructure"];
     def validate_entry($e; $kind):
       if ($e | type) != "object" then ["non-object entry in " + $kind]
       elif (non_empty_str($e.mutant_id) | not) then ["missing mutant_id in " + $kind]
-      elif (allowed_disps | index($e.disposition)) == null then ["invalid disposition " + ($e.disposition | tostring) + " for " + $e.mutant_id]
+      elif (non_empty_str($e.source_revision) | not) then ["missing source_revision for " + $e.mutant_id + " in " + $kind]
+      elif (non_empty_str($e.source_anchor) | not) then ["missing source_anchor for " + $e.mutant_id + " in " + $kind]
+      elif ($kind == "triaged_survivors") and ((survivor_disps | index($e.disposition)) == null) then
+        ["invalid survivor disposition " + ($e.disposition | tostring) + " for " + $e.mutant_id]
+      elif ($kind == "triaged_timeouts") and ((timeout_disps | index($e.disposition)) == null) then
+        ["invalid timeout disposition " + ($e.disposition | tostring) + " for " + $e.mutant_id]
       else
         (
-          if (waiver_disps | index($e.disposition)) != null then
-            [
-              (if (non_empty_str($e.scope) | not) then "waiver " + $e.mutant_id + " missing scope" else empty end),
-              (if (non_empty_str($e.rationale) | not) then "waiver " + $e.mutant_id + " missing rationale" else empty end),
-              (if (non_empty_str($e.owner) | not) then "waiver " + $e.mutant_id + " missing owner" else empty end),
-              (if (non_empty_str($e.tracker) | not) then "waiver " + $e.mutant_id + " missing tracker" else empty end),
-              (if (is_iso_date($e.review_date) | not) then "waiver " + $e.mutant_id + " missing valid YYYY-MM-DD review_date" else empty end),
-              (if (is_iso_date($e.expiry_date) | not) then "waiver " + $e.mutant_id + " missing valid YYYY-MM-DD expiry_date" else empty end),
-              (if (is_iso_date($e.review_date) and is_iso_date($e.expiry_date) and ($e.expiry_date < $e.review_date)) then "waiver " + $e.mutant_id + " expiry_date precedes review_date" else empty end)
-            ]
-          elif $e.disposition == "test-gap" and ($e.status == "resolved") then
-            [
-              (if (($e.obligation_ids | type) != "array" or ($e.obligation_ids | length) == 0) then "resolved test-gap " + $e.mutant_id + " missing obligation_ids" else empty end),
-              (if (non_empty_str($e.evidence) | not) then "resolved test-gap " + $e.mutant_id + " missing kill evidence" else empty end)
-            ]
-          else [] end
+          (if $kind == "triaged_timeouts" then
+             [
+               (if ((valid_phases | index($e.phase)) == null) then
+                  "timeout entry " + $e.mutant_id + " missing valid phase (Check|Build|Test)"
+                else empty end),
+               (if ($e.disposition == "timeout-slow-test" and $e.phase != "Test") then
+                  "timeout-slow-test entry " + $e.mutant_id + " must have phase == Test"
+                else empty end),
+               (if ($e.disposition == "timeout-progress-defect" and $e.status == "resolved") then
+                  (if (($e.obligation_ids | type) != "array" or ($e.obligation_ids | length) == 0) then
+                     "resolved timeout-progress-defect " + $e.mutant_id + " missing obligation_ids"
+                   else empty end),
+                  (if (non_empty_str($e.evidence) | not) then
+                     "resolved timeout-progress-defect " + $e.mutant_id + " missing evidence"
+                   else empty end)
+                else empty end)
+             ]
+           else [] end)
+          +
+          (if (waiver_disps | index($e.disposition)) != null then
+             [
+               (if (non_empty_str($e.scope) | not) then "waiver " + $e.mutant_id + " missing scope" else empty end),
+               (if (non_empty_str($e.rationale) | not) then "waiver " + $e.mutant_id + " missing rationale" else empty end),
+               (if (non_empty_str($e.owner) | not) then "waiver " + $e.mutant_id + " missing owner" else empty end),
+               (if (non_empty_str($e.tracker) | not) then "waiver " + $e.mutant_id + " missing tracker" else empty end),
+               (if (non_empty_str($e.recheck_trigger) | not) then "waiver " + $e.mutant_id + " missing recheck_trigger" else empty end),
+               (if (is_iso_date($e.review_date) | not) then "waiver " + $e.mutant_id + " missing valid calendar YYYY-MM-DD review_date" else empty end),
+               (if (is_iso_date($e.expiry_date) | not) then "waiver " + $e.mutant_id + " missing valid calendar YYYY-MM-DD expiry_date" else empty end),
+               (if (is_iso_date($e.review_date) and is_iso_date($e.expiry_date) and ($e.expiry_date < $e.review_date)) then "waiver " + $e.mutant_id + " expiry_date precedes review_date" else empty end)
+             ]
+           elif $e.disposition == "test-gap" and ($e.status == "resolved") then
+             [
+               (if (($e.obligation_ids | type) != "array" or ($e.obligation_ids | length) == 0) then "resolved test-gap " + $e.mutant_id + " missing obligation_ids" else empty end),
+               (if (non_empty_str($e.evidence) | not) then "resolved test-gap " + $e.mutant_id + " missing kill evidence" else empty end)
+             ]
+           else [] end)
         )
       end;
-    if .schema != "frost-mutation-triage/v2" then
+    if (is_iso_date($as_of) | not) then
+      error("invalid --as-of calendar date: " + $as_of)
+    elif .schema != "frost-mutation-triage/v2" then
       error("expected schema frost-mutation-triage/v2")
     elif ((.triaged_survivors | type) != "array") or ((.triaged_timeouts | type) != "array") then
       error("triaged_survivors and triaged_timeouts must be arrays")
     else
       ((.triaged_survivors | map(validate_entry(.; "triaged_survivors")) | flatten)
-       + (.triaged_timeouts | map(validate_entry(.; "triaged_timeouts")) | flatten)) as $errs |
+       + (.triaged_timeouts | map(validate_entry(.; "triaged_timeouts")) | flatten)
+       + (if ((.triaged_timeouts | map([.source_revision, .mutant_id, .source_anchor]) | unique | length) != (.triaged_timeouts | length)) then
+            ["duplicate (source_revision, mutant_id, source_anchor) in triaged_timeouts"]
+          else [] end)
+       + (if ((.triaged_survivors | map([.source_revision, .mutant_id, .source_anchor]) | unique | length) != (.triaged_survivors | length)) then
+            ["duplicate (source_revision, mutant_id, source_anchor) in triaged_survivors"]
+          else [] end)
+      ) as $errs |
       if ($errs | length) > 0 then
         error($errs | join("; "))
       else
@@ -546,7 +626,23 @@ validate_triage_json() {
           expired_waivers: $expired,
           open_progress_defects: $open_progress,
           infrastructure_timeouts: $infra_timeouts,
-          classified_timeouts: $classified_timeouts
+          classified_timeouts: $classified_timeouts,
+          waivers: ($waivers | map({
+            source_revision: .source_revision,
+            mutant_id: .mutant_id,
+            source_anchor: .source_anchor,
+            disposition: .disposition,
+            expiry_date: .expiry_date
+          })),
+          timeout_entries: (.triaged_timeouts | map({
+            source_revision: .source_revision,
+            mutant_id: .mutant_id,
+            source_anchor: .source_anchor,
+            phase: .phase,
+            disposition: .disposition,
+            status: (.status // ""),
+            expiry_date: (.expiry_date // null)
+          }))
         }
       end
     end
@@ -659,13 +755,31 @@ cmd_aggregate() {
     exit 2
   fi
 
-  local triage_summary='{"valid":true,"as_of":"","active_waivers":[],"expired_waivers":[],"open_progress_defects":[],"infrastructure_timeouts":[],"classified_timeouts":[]}'
+  local triage_summary='{"valid":true,"as_of":"","active_waivers":[],"expired_waivers":[],"open_progress_defects":[],"infrastructure_timeouts":[],"classified_timeouts":[],"waivers":[],"timeout_entries":[]}'
   if [[ -n $triage_path ]]; then
     if [[ ! -f $triage_path ]]; then
       printf 'error: triage file not found: %s\n' "$triage_path" >&2
       exit 2
     fi
     if ! triage_summary=$(validate_triage_json "$triage_path" "$as_of"); then
+      exit 2
+    fi
+  else
+    # Still validate --as-of calendar date even without --triage.
+    # shellcheck disable=SC2016
+    if ! "$jq_bin" -n -e --arg as_of "$as_of" '
+      def is_leap_year($y): (($y % 4) == 0) and ((($y % 100) != 0) or (($y % 400) == 0));
+      def days_in_month($y; $m):
+        if ($m == 1 or $m == 3 or $m == 5 or $m == 7 or $m == 8 or $m == 10 or $m == 12) then 31
+        elif ($m == 4 or $m == 6 or $m == 9 or $m == 11) then 30
+        elif $m == 2 then (if is_leap_year($y) then 29 else 28 end)
+        else 0 end;
+      ($as_of | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+      and (($as_of | split("-") | map(tonumber)) as $p |
+           ($p[0] >= 1) and ($p[1] >= 1) and ($p[1] <= 12)
+           and ($p[2] >= 1) and ($p[2] <= days_in_month($p[0]; $p[1])))
+    ' >/dev/null; then
+      printf 'error: invalid --as-of calendar date: %s\n' "$as_of" >&2
       exit 2
     fi
   fi
@@ -688,9 +802,14 @@ cmd_aggregate() {
   if ! agg=$("$jq_bin" -s -e \
     --argjson expected_shards "$expected_shards_json" \
     --argjson triage "$triage_summary" \
+    --arg as_of "$as_of" \
     --arg now_utc "$now_utc" '
     def is_nonneg_int($v):
       (($v | type) == "number") and (($v | floor) == $v) and ($v >= 0);
+    def non_empty_str($v):
+      (($v | type) == "string") and (($v | length) > 0);
+    def valid_phases:
+      ["Check", "Build", "Test"];
     def valid_counts($c):
       (($c | type) == "object")
       and is_nonneg_int($c.caught)
@@ -699,10 +818,24 @@ cmd_aggregate() {
       and is_nonneg_int($c.unviable)
       and is_nonneg_int($c.total_mutants)
       and (($c.caught + $c.missed + $c.timeout + $c.unviable) == $c.total_mutants);
+    def mutants_match_counts($s):
+      (($s.mutants | type) == "array")
+      and (($s.mutants | length) == $s.counts.total_mutants)
+      and (([ $s.mutants[] | select(.outcome == "caught") ] | length) == $s.counts.caught)
+      and (([ $s.mutants[] | select(.outcome == "missed") ] | length) == $s.counts.missed)
+      and (([ $s.mutants[] | select(.outcome == "timeout") ] | length) == $s.counts.timeout)
+      and (([ $s.mutants[] | select(.outcome == "unviable") ] | length) == $s.counts.unviable);
+    def valid_timeout_row($m):
+      non_empty_str($m.mutant_id)
+      and non_empty_str($m.source_anchor)
+      and ((valid_phases | index($m.phase)) != null)
+      and ($m.process_status == "Timeout");
     if any(.[]; .schema != "frost-mutation-shard/v1") then
       error("all inputs must use schema frost-mutation-shard/v1")
     elif any(.[]; (valid_counts(.counts) | not)) then
       error("malformed or inconsistent raw counts in shard observation")
+    elif any(.[]; (mutants_match_counts(.) | not)) then
+      error("shard mutant outcome rows disagree with recorded counts")
     elif any(.[]; .status != "valid" or .baseline.status != "passed") then
       error("one or more shards have invalid status or failed baseline")
     else
@@ -720,84 +853,114 @@ cmd_aggregate() {
         ([ .[].mutants[] ]) as $all_mutants |
         if ($all_mutants | map(.mutant_id) | unique | length) != ($all_mutants | length) then
           error("duplicate mutant_id across shards")
+        elif any($all_mutants[] | select(.outcome == "timeout"); (valid_timeout_row(.) | not)) then
+          error("timeout mutant row missing valid mutant_id, source_anchor, phase, or process_status == Timeout")
         else
+          (.[0].source_revision) as $run_rev |
           ([ .[].counts.caught ] | add // 0) as $caught |
           ([ .[].counts.missed ] | add // 0) as $missed |
           ([ .[].counts.timeout ] | add // 0) as $timeout |
           ([ .[].counts.unviable ] | add // 0) as $unviable |
           ([ .[].counts.total_mutants ] | add // 0) as $total |
           ($caught + $missed) as $denom |
-          ([ $all_mutants[] | select(.outcome == "timeout") | .mutant_id ]) as $timeout_ids |
-          (
-            if ($timeout_ids | length) > 0 then
-              [ $timeout_ids[] | select(. as $id | ($triage.classified_timeouts | index($id)) == null) ] | length
-            else
-              ($timeout - ($triage.classified_timeouts | length)) | if . < 0 then 0 else . end
-            end
-          ) as $unclassified_timeouts |
-          ($triage.open_progress_defects | length) as $open_progress |
-          ($triage.infrastructure_timeouts | length) as $infra_timeouts |
-          ($triage.expired_waivers | length) as $expired_waivers |
-          (
-            (if $unclassified_timeouts > 0 then ["unclassified_timeouts_present"] else [] end)
-            + (if $open_progress > 0 then ["unresolved_timeout_progress_defects"] else [] end)
-            + (if $infra_timeouts > 0 then ["infrastructure_timeouts_present"] else [] end)
-            + (if $denom == 0 then ["zero_score_denominator"] else [] end)
-            + (if $expired_waivers > 0 then ["expired_waivers_present"] else [] end)
-          ) as $reasons |
-          (
-            if $infra_timeouts > 0 then "invalid_infrastructure_timeout"
-            elif ($unclassified_timeouts > 0) or ($open_progress > 0) or ($denom == 0) then "inconclusive"
-            elif $expired_waivers > 0 then "blocked_expired_waivers"
-            else "ready_for_review" end
-          ) as $promo_status |
-          (.[0]) as $first |
-          {
-            schema: "frost-mutation-observation/v1",
-            observed_at: $now_utc,
-            source_revision: $first.source_revision,
-            source_dirty: (any(.[]; .source_dirty == true)),
-            target: $first.target,
-            rustc_version: $first.rustc_version,
-            cargo_version: $first.cargo_version,
-            cargo_mutants_version: $first.cargo_mutants_version,
-            lockfile_sha256: $first.lockfile_sha256,
-            config_sha256: $first.config_sha256,
-            test_env: $first.test_env,
-            score_gating_enabled: false,
-            counts: {
-              caught: $caught,
-              missed: $missed,
-              timeout: $timeout,
-              unviable: $unviable,
-              total_mutants: $total
-            },
-            score: {
-              formula: "caught / (caught + missed)",
-              numerator: $caught,
-              denominator: $denom,
-              ratio: (if $denom > 0 then ($caught / $denom) else null end),
-              percent: (if $denom > 0 then ($caught * 100 / $denom) else null end)
-            },
-            promotion: {
-              status: $promo_status,
-              reasons: $reasons,
-              unclassified_timeout_count: $unclassified_timeouts,
-              open_progress_defect_count: $open_progress,
-              expired_waiver_count: $expired_waivers
-            },
-            shards: (sort_by(.shard) | map({
-              shard: .shard,
-              package: .package,
-              selected_files: .selected_files,
-              argv: .argv,
-              timeout_policy: .timeout_policy,
-              baseline: .baseline,
-              raw_exit_code: .raw_exit_code,
-              raw_outcomes: .raw_outcomes,
-              counts: .counts
-            }))
-          }
+          ([ $all_mutants[] | select(.outcome == "timeout") ]) as $current_timeouts |
+          if ($current_timeouts | length) != $timeout then
+            error("current timeout mutant count disagrees with aggregate timeout count")
+          else
+            ($triage.timeout_entries // []) as $t_entries |
+            ([ $current_timeouts[] as $t |
+               ([ $t_entries[]
+                  | select(
+                      .source_revision == $run_rev
+                      and .mutant_id == $t.mutant_id
+                      and .source_anchor == $t.source_anchor
+                      and .phase == $t.phase
+                    )
+               ]) as $matches |
+               if ($matches | length) == 0 then
+                 {mutant_id: $t.mutant_id, kind: "unclassified"}
+               else
+                 ($matches[0]) as $m |
+                 if $m.disposition == "timeout-infrastructure" then
+                   {mutant_id: $t.mutant_id, kind: "infrastructure"}
+                 elif $m.disposition == "timeout-progress-defect" and $m.status != "resolved" then
+                   {mutant_id: $t.mutant_id, kind: "open_progress"}
+                 elif ($m.disposition == "timeout-slow-test" and $t.phase == "Test")
+                      or ($m.disposition == "timeout-progress-defect" and $m.status == "resolved") then
+                   {mutant_id: $t.mutant_id, kind: "classified"}
+                 else
+                   {mutant_id: $t.mutant_id, kind: "unclassified"}
+                 end
+               end
+            ]) as $timeout_classifications |
+            ([ $timeout_classifications[] | select(.kind == "unclassified") ] | length) as $unclassified_timeouts |
+            ([ $timeout_classifications[] | select(.kind == "open_progress") ] | length) as $open_progress |
+            ([ $timeout_classifications[] | select(.kind == "infrastructure") ] | length) as $infra_timeouts |
+            ([ ($triage.waivers // [])[]
+               | select(.source_revision == $run_rev and .expiry_date < $as_of)
+            ] | length) as $expired_waivers |
+            (
+              (if $unclassified_timeouts > 0 then ["unclassified_timeouts_present"] else [] end)
+              + (if $open_progress > 0 then ["unresolved_timeout_progress_defects"] else [] end)
+              + (if $infra_timeouts > 0 then ["infrastructure_timeouts_present"] else [] end)
+              + (if $denom == 0 then ["zero_score_denominator"] else [] end)
+              + (if $expired_waivers > 0 then ["expired_waivers_present"] else [] end)
+            ) as $reasons |
+            (
+              if $infra_timeouts > 0 then "invalid_infrastructure_timeout"
+              elif ($unclassified_timeouts > 0) or ($open_progress > 0) or ($denom == 0) then "inconclusive"
+              elif $expired_waivers > 0 then "blocked_expired_waivers"
+              else "ready_for_review" end
+            ) as $promo_status |
+            (.[0]) as $first |
+            {
+              schema: "frost-mutation-observation/v1",
+              observed_at: $now_utc,
+              source_revision: $first.source_revision,
+              source_dirty: (any(.[]; .source_dirty == true)),
+              target: $first.target,
+              rustc_version: $first.rustc_version,
+              cargo_version: $first.cargo_version,
+              cargo_mutants_version: $first.cargo_mutants_version,
+              lockfile_sha256: $first.lockfile_sha256,
+              config_sha256: $first.config_sha256,
+              test_env: $first.test_env,
+              score_gating_enabled: false,
+              counts: {
+                caught: $caught,
+                missed: $missed,
+                timeout: $timeout,
+                unviable: $unviable,
+                total_mutants: $total
+              },
+              score: {
+                formula: "caught / (caught + missed)",
+                numerator: $caught,
+                denominator: $denom,
+                ratio: (if $denom > 0 then ($caught / $denom) else null end),
+                percent: (if $denom > 0 then ($caught * 100 / $denom) else null end)
+              },
+              promotion: {
+                status: $promo_status,
+                reasons: $reasons,
+                unclassified_timeout_count: $unclassified_timeouts,
+                open_progress_defect_count: $open_progress,
+                infrastructure_timeout_count: $infra_timeouts,
+                expired_waiver_count: $expired_waivers
+              },
+              shards: (sort_by(.shard) | map({
+                shard: .shard,
+                package: .package,
+                selected_files: .selected_files,
+                argv: .argv,
+                timeout_policy: .timeout_policy,
+                baseline: .baseline,
+                raw_exit_code: .raw_exit_code,
+                raw_outcomes: .raw_outcomes,
+                counts: .counts
+              }))
+            }
+          end
         end
       end
     end

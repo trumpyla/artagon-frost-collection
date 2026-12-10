@@ -13,9 +13,10 @@ Decision date: 2026-12-09. Indexed in
 [decisions.md](../decisions.md#high-performance-external-crate-backends-policy-and-admission-matrix-2026-12-09).
 
 Establishes Frost's Two-Tier Opt-In External Backend Architecture (rules
-`A1`–`A10`), supply-chain/license/advisory gate (`deny.toml` + `make deny`),
-paired two-host A/B benchmark gate, and complete 89-crate ecosystem disposition
-matrix so Frost can integrate high-performance published Rust engines as
+`A1`–`A10`), offline supply-chain license/ban/source gate (`deny.toml` +
+`make deny`), explicit RustSec advisory gate (`make deny-advisories`, online or
+with a pre-provisioned advisory DB), paired two-host A/B benchmark gate, and
+complete 89-crate ecosystem disposition matrix so Frost can integrate high-performance published Rust engines as
 feature-gated wrappers without violating `#![forbid(unsafe_code)]`, `CR-DEP-1`,
 or `thumbv6m-none-eabi` portability. Workspace layout follows
 [CRATES.md](../../../CRATES.md),

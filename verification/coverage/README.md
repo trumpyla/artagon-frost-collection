@@ -103,9 +103,11 @@ through `scripts/coverage-observe.sh profiles` (or `profile <name>`):
 - Runs the row's named probe with `--exact` and requires at least one executed,
   passing test case (zero-test execution fails closed).
 - Normalizes mapped file paths to `crates/<allowed-pkg>/src/**/*.rs`, rejects
-  unexpected mapped files outside `report_packages`, and verifies mapped source
-  coverage exists for each `required_engine_packages` entry (facade-only
-  re-exports in `frost-collections` may yield zero executable lines).
+  unexpected mapped files outside `report_packages`, verifies mapped source
+  coverage (`lines.count > 0`) exists for each `required_engine_packages` entry,
+  and requires positive covered lines (`lines.covered > 0`) for each
+  `exercised_engine_packages` entry (facade-only re-exports in
+  `frost-collections` may yield zero executable lines).
 
 | Profile | Facade feature (`--no-default-features`) | Report packages (`frost-` prefix) | Forbidden Frost features | Probe function |
 | --- | --- | --- | --- | --- |
@@ -149,11 +151,14 @@ a baseline file:
   (clean-tree promotion only, requiring `branches.count > 0`).
 
 Comparing two `frost-coverage-observation/v2` records via
-`scripts/coverage-observe.sh compare` requires matching target, compiler, tool
-versions, ignore regex, features, test selector, and report packages (scope
+`scripts/coverage-observe.sh compare` requires matching kind, profile, target,
+compiler commit, tool and LLVM pair versions, ignore regex, features, test
+selector, report packages, and canonicalized `resolved_feature_graph` (scope
 mismatch exits `4`), checks the `denominator_fingerprint` (unexplained
-denominator drift exits `5`), and compares exact integer ratios
-`candidate.covered * baseline.count >= baseline.covered * candidate.count`.
+denominator drift exits `5`), compares exact integer ratios
+`candidate.covered * baseline.count >= baseline.covered * candidate.count`, and
+for `workspace` observations enforces `1000 * covered >= {905, 905, 855} * count`
+on newly added library files.
 
 ## Portable adoption floor versus scoped ratchet
 
@@ -169,11 +174,17 @@ when a gate fails:
    as a coarse cross-target adoption floor.
 2. **Scoped exact non-regression ratchet (`aarch64-apple-darwin`)**:
    When `make coverage-gate` runs with matching target (`aarch64-apple-darwin`),
-   compiler (`1.99.1`), tool (`cargo-llvm-cov 0.9.3`), empty `RUSTFLAGS`, and
-   matching ignore regex, it compares `target/coverage/source-summary.json`
-   against
+   compiler (`1.99.1` commit `58cf8f9c35b355199727627d07ae34a4e2846d67`), tool
+   (`cargo-llvm-cov 0.9.3`), external LLVM pair (`Homebrew LLVM version 23.1.7`),
+   empty `RUSTFLAGS`, and matching ignore regex, it invokes
+   `scripts/coverage-observe.sh check-ratchet` to compare
+   `target/coverage/source-summary.json` against
    [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-   and fails on any decrease below `97.659% / 98.333% / 97.368%`.
+   using exact integer cross-products (`c1 * n0 >= c0 * n1`), verify all
+   eligible `crates/*/src/**/*.rs` files appear in mapped coverage (unless
+   explicitly dispositioned in `coverage-policy.json`), and enforce
+   `1000 * covered >= {905, 905, 855} * count` on every newly added library
+   source file.
 
 | Metric | Historical Phase E6 baseline (`278c8413`, `0.9.3`) | Active Wave W1 baseline (`a228a200`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -191,7 +202,9 @@ when a gate fails:
 ```sh
 make coverage                                       # Emit target/coverage/source-summary.json + scope-metadata.json
 make coverage-gate                                  # Enforce portable floor (77/70/77) + scoped aarch64-apple-darwin ratchet
-scripts/coverage-observe.sh list-profiles           # List the 10 isolated facade coverage profiles
+scripts/coverage-observe.sh list-profiles           # List the 10 canonical isolated facade coverage profiles
+scripts/coverage-observe.sh check-ratchet ...       # Verify exact integer total ratchet + new-file 90.5/90.5/85.5 gate
+scripts/coverage-observe.sh validate-workspace ...  # Normalize workspace LLVM JSON into frost-coverage-observation/v2
 scripts/coverage-observe.sh branch                  # Nightly branch coverage with branches.count > 0 guard
 scripts/coverage-observe.sh profiles                # Run all 10 isolated facade profiles (or COVERAGE_PROFILE=<name>)
 scripts/coverage-observe.sh compare BASE CANDIDATE  # Compare two frost-coverage-observation/v2 records

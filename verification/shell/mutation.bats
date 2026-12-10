@@ -91,21 +91,62 @@ write_shard_obs() {
   local dest=$1 shard=$2 caught=$3 missed=$4 timeout=$5 unviable=$6 rev=${7:-deadbeef}
   local total=$((caught + missed + timeout + unviable))
   local mutants_json="[]"
-  if ((timeout > 0)); then
-    # shellcheck disable=SC2016
-    mutants_json=$(jq -n --arg shard "$shard" --argjson n "$timeout" '
-      [range(0; $n) | {
-        mutant_id: ($shard + ":timeout:" + tostring),
-        file: ("crates/" + $shard + "/src/lib.rs"),
-        symbol: "op",
-        line: 10,
-        column: 1,
-        replacement: "true",
-        outcome: "timeout",
-        phase: "test"
-      }]
-    ')
-  fi
+  # shellcheck disable=SC2016
+  mutants_json=$(jq -n \
+    --arg shard "$shard" \
+    --argjson caught "$caught" \
+    --argjson missed "$missed" \
+    --argjson timeout "$timeout" \
+    --argjson unviable "$unviable" '
+    [range(0; $caught) | {
+      mutant_id: ($shard + ":caught:" + tostring),
+      source_anchor: ("crates/frost-" + $shard + "/src/lib.rs:1:1:op:caught:" + tostring),
+      file: ("crates/frost-" + $shard + "/src/lib.rs"),
+      symbol: "op",
+      line: 1,
+      column: 1,
+      replacement: "false",
+      outcome: "caught",
+      phase: "Test",
+      process_status: "Failure"
+    }]
+    + [range(0; $missed) | {
+      mutant_id: ($shard + ":missed:" + tostring),
+      source_anchor: ("crates/frost-" + $shard + "/src/lib.rs:5:1:op:missed:" + tostring),
+      file: ("crates/frost-" + $shard + "/src/lib.rs"),
+      symbol: "op",
+      line: 5,
+      column: 1,
+      replacement: "true",
+      outcome: "missed",
+      phase: "Test",
+      process_status: "Success"
+    }]
+    + [range(0; $timeout) | {
+      mutant_id: ($shard + ":timeout:" + tostring),
+      source_anchor: ("crates/frost-" + $shard + "/src/lib.rs:10:1:op:timeout:" + tostring),
+      file: ("crates/frost-" + $shard + "/src/lib.rs"),
+      symbol: "op",
+      line: 10,
+      column: 1,
+      replacement: "true",
+      outcome: "timeout",
+      phase: "Test",
+      process_status: "Timeout"
+    }]
+    + [range(0; $unviable) | {
+      mutant_id: ($shard + ":unviable:" + tostring),
+      source_anchor: ("crates/frost-" + $shard + "/src/lib.rs:15:1:op:unviable:" + tostring),
+      file: ("crates/frost-" + $shard + "/src/lib.rs"),
+      symbol: "op",
+      line: 15,
+      column: 1,
+      replacement: "()",
+      outcome: "unviable",
+      phase: "Build",
+      process_status: "Failure"
+    }]
+  ')
   # shellcheck disable=SC2016
   jq -n \
     --arg shard "$shard" \
@@ -134,8 +175,8 @@ write_shard_obs() {
       config_sha256: "cfgsha",
       test_env: {RUST_TEST_THREADS: "1", PROPTEST_RNG_SEED: "279"},
       argv: ["cargo", "mutants"],
-      timeout_policy: "max(30s, 3 * baseline_test_time)",
-      baseline: {status: "passed", duration_secs: 12.0, effective_timeout_secs: 36.0},
+      timeout_policy: "max(30s, ceil(3 * baseline_test_time))",
+      baseline: {status: "passed", duration_secs: 12.0, test_duration_secs: 12.0, total_duration_secs: 20.0, effective_timeout_secs: 36},
       raw_exit_code: 0,
       raw_outcomes: {path: "outcomes.json", sha256: "outsha"},
       counts: {
@@ -157,21 +198,36 @@ write_shard_obs() {
   [ "$output" = "$expected" ]
 }
 
-@test "mutation-baseline run-shard enforces deterministic flags, accepts exit 2/3 with passing baseline, and rejects exit 4" {
+@test "mutation-baseline run-shard enforces deterministic flags, computes Test-phase timeout with ceiling, separates phase/process_status, and rejects exit 4" {
   local outcomes_ok
   outcomes_ok=$(
     cat <<'JSON'
 {
   "outcomes": [
-    {"scenario": "Baseline", "summary": "Success", "phase_results": [{"duration": 12.5}]},
-    {"scenario": {"Mutant": {"file": "crates/frost-buf/src/buf.rs", "span": {"start": {"line": 57, "column": 5}}, "function": {"function_name": "push"}, "replacement": "()"}}, "summary": "CaughtMutant", "phase_results": [{"duration": 4.0}]},
-    {"scenario": {"Mutant": {"file": "crates/frost-buf/src/buf.rs", "span": {"start": {"line": 80, "column": 5}}, "function": {"function_name": "pop"}, "replacement": "None"}}, "summary": "MissedMutant", "phase_results": [{"duration": 4.0}]}
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "phase_results": [
+        {"phase": "Build", "duration": 20.0, "process_status": "Success"},
+        {"phase": "Test", "duration": 12.5, "process_status": "Success"}
+      ]
+    },
+    {
+      "scenario": {"Mutant": {"file": "crates/frost-buf/src/buf.rs", "span": {"start": {"line": 57, "column": 5}}, "function": {"function_name": "push"}, "replacement": "()"}},
+      "summary": "CaughtMutant",
+      "phase_results": [{"phase": "Test", "duration": 4.0, "process_status": "Failure"}]
+    },
+    {
+      "scenario": {"Mutant": {"file": "crates/frost-buf/src/buf.rs", "span": {"start": {"line": 80, "column": 5}}, "function": {"function_name": "pop"}, "replacement": "None"}},
+      "summary": "Timeout",
+      "phase_results": [{"phase": "Test", "duration": 38.0, "process_status": "Timeout"}]
+    }
   ]
 }
 JSON
   )
 
-  STUB_OUTCOMES_JSON="$outcomes_ok" STUB_MUTANTS_EXIT=2 FROST_REPO_ROOT="$mut_root" \
+  STUB_OUTCOMES_JSON="$outcomes_ok" STUB_MUTANTS_EXIT=3 FROST_REPO_ROOT="$mut_root" \
     run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
     run-shard buf --output-dir "$mut_root/out"
   [ "$status" -eq 0 ]
@@ -180,12 +236,42 @@ JSON
     .shard == "buf" and
     .status == "valid" and
     .baseline.status == "passed" and
-    .baseline.effective_timeout_secs == 37.5 and
-    .raw_exit_code == 2 and
+    .baseline.test_duration_secs == 12.5 and
+    .baseline.total_duration_secs == 32.5 and
+    .baseline.effective_timeout_secs == 38 and
+    .raw_exit_code == 3 and
     .counts.caught == 1 and
-    .counts.missed == 1 and
-    .counts.total_mutants == 2
+    .counts.timeout == 1 and
+    .counts.total_mutants == 2 and
+    .mutants[1].phase == "Test" and
+    .mutants[1].process_status == "Timeout" and
+    (.mutants[1].source_anchor | length > 0)
   ' "$mut_root/out/buf/shard-observation.json"
+
+  # W1-M22: Build=20s + Test=5s must apply 30s floor to Test phase alone (30s, not 75s).
+  local outcomes_floor
+  outcomes_floor=$(
+    cat <<'JSON'
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "phase_results": [
+        {"phase": "Build", "duration": 20.0, "process_status": "Success"},
+        {"phase": "Test", "duration": 5.0, "process_status": "Success"}
+      ]
+    }
+  ]
+}
+JSON
+  )
+  STUB_OUTCOMES_JSON="$outcomes_floor" STUB_MUTANTS_EXIT=0 FROST_REPO_ROOT="$mut_root" \
+    run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    run-shard buf --output-dir "$mut_root/out-floor"
+  [ "$status" -eq 0 ]
+  jq -e '.baseline.test_duration_secs == 5 and .baseline.effective_timeout_secs == 30' \
+    "$mut_root/out-floor/buf/shard-observation.json"
 
   # Infrastructure exit 4 invalidates shard even if outcomes exist.
   STUB_OUTCOMES_JSON="$outcomes_ok" STUB_MUTANTS_EXIT=4 FROST_REPO_ROOT="$mut_root" \
@@ -273,11 +359,14 @@ JSON
   "triaged_survivors": [],
   "triaged_timeouts": [
     {
+      "source_revision": "deadbeef",
       "mutant_id": "buf:timeout:0",
+      "source_anchor": "crates/frost-buf/src/lib.rs:10:1:op:timeout:0",
+      "phase": "Test",
       "disposition": "timeout-slow-test",
       "scope": "crates/frost-buf/src/buf.rs::push",
       "rationale": "Exhaustive 32-bit model test exceeded 30s multiplier under mutation.",
-      "evidence": "Reproduced in phase=test at limit=36s; terminates cleanly at 42s.",
+      "evidence": "Reproduced in phase=Test at limit=36s; terminates cleanly at 42s.",
       "owner": "frost-maintainers",
       "tracker": "frost-wou.8",
       "review_date": "2026-12-09",
@@ -307,6 +396,57 @@ JSON
     "$dir/buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
   [ "$status" -eq 0 ]
   jq -e '.promotion.status == "blocked_expired_waivers" and .promotion.expired_waiver_count == 1' "$agg_out"
+
+  # W1-H5: Stale timeout classification from an older source_revision must NOT approve a new revision timeout.
+  local stale_rev_triage="$dir/triage-stale-rev.json"
+  jq '.triaged_timeouts[0].source_revision = "oldrev000"' "$triage" >"$stale_rev_triage"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$stale_rev_triage" --as-of 2026-12-10 \
+    "$dir/buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '.promotion.status == "inconclusive" and .promotion.unclassified_timeout_count == 1' "$agg_out"
+
+  # W1-H5: Mismatched source_anchor on same revision must NOT approve the timeout.
+  local stale_anchor_triage="$dir/triage-stale-anchor.json"
+  jq '.triaged_timeouts[0].source_anchor = "crates/frost-buf/src/lib.rs:99:1:different"' "$triage" >"$stale_anchor_triage"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$stale_anchor_triage" --as-of 2026-12-10 \
+    "$dir/buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '.promotion.status == "inconclusive" and .promotion.unclassified_timeout_count == 1' "$agg_out"
+
+  # W1-H5: Unrelated-revision timeout-infrastructure entry must NOT invalidate current aggregate.
+  local unrelated_infra_triage="$dir/triage-unrelated-infra.json"
+  jq '.triaged_timeouts += [{
+    source_revision: "unrelatedrev",
+    mutant_id: "plan:timeout:9",
+    source_anchor: "crates/frost-plan/src/lib.rs:9:1:op",
+    phase: "Build",
+    disposition: "timeout-infrastructure",
+    status: "invalidated"
+  }]' "$triage" >"$unrelated_infra_triage"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$unrelated_infra_triage" --as-of 2026-12-10 \
+    "$dir/buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '.promotion.status == "ready_for_review" and .promotion.infrastructure_timeout_count == 0' "$agg_out"
+
+  # W1-H5: Matching current-revision timeout-infrastructure DOES invalidate the aggregate.
+  local matched_infra_triage="$dir/triage-matched-infra.json"
+  jq '.triaged_timeouts[0].disposition = "timeout-infrastructure" | .triaged_timeouts[0].status = "invalidated"' \
+    "$triage" >"$matched_infra_triage"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$matched_infra_triage" --as-of 2026-12-10 \
+    "$dir/buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '.promotion.status == "invalid_infrastructure_timeout" and .promotion.infrastructure_timeout_count == 1' "$agg_out"
+
+  # W1-H5: Retire ID-count fallback: counts.timeout disagreeing with mutants[] fails closed with exit 4.
+  jq '.mutants = (.mutants | map(select(.outcome != "timeout")))' "$dir/buf.json" >"$dir/mismatch-buf.json"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$triage" --as-of 2026-12-10 \
+    "$dir/mismatch-buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 4 ]
 }
 
 @test "mutation-baseline aggregate handles zero denominator, malformed counts, duplicate shards, and incomplete shards" {
@@ -360,12 +500,15 @@ JSON
   "schema": "frost-mutation-triage/v2",
   "triaged_survivors": [
     {
+      "source_revision": "deadbeef",
       "mutant_id": "plan:1",
+      "source_anchor": "crates/frost-core/src/plan.rs:10:1:plan:true",
       "disposition": "equivalent-mutant",
       "scope": "crates/frost-core/src/plan.rs",
       "rationale": "Identical branch outcome.",
       "owner": "frost-maintainers",
       "tracker": "frost-wou.8",
+      "recheck_trigger": "Re-evaluate if plan.rs branching changes.",
       "review_date": "2026-12-09"
     }
   ],
@@ -383,4 +526,60 @@ JSON
   FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
     check-triage --as-of 2026-12-09 "$expired_waiver"
   [ "$status" -eq 3 ]
+
+  # W1-M27: Missing recheck_trigger on waiver fails with exit 2.
+  local no_trigger="$mut_root/no-trigger.json"
+  jq '.triaged_survivors[0].expiry_date = "2027-01-09" | del(.triaged_survivors[0].recheck_trigger)' \
+    "$bad_waiver" >"$no_trigger"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    check-triage --as-of 2026-12-09 "$no_trigger"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'missing recheck_trigger'* ]]
+
+  # W1-M27: Invalid calendar dates on review_date, expiry_date, and --as-of fail with exit 2.
+  local bad_date="$mut_root/bad-date.json"
+  jq '.triaged_survivors[0].review_date = "2026-02-29" | .triaged_survivors[0].expiry_date = "2027-01-09"' \
+    "$bad_waiver" >"$bad_date"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    check-triage --as-of 2026-12-09 "$bad_date"
+  [ "$status" -eq 2 ]
+
+  jq '.triaged_survivors[0].review_date = "2026-12-09" | .triaged_survivors[0].expiry_date = "2026-04-31"' \
+    "$bad_waiver" >"$bad_date"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    check-triage --as-of 2026-12-09 "$bad_date"
+  [ "$status" -eq 2 ]
+
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    check-triage --as-of 2026-02-30 "$mut_root/verification/mutation/survivor-triage.json"
+  [ "$status" -eq 2 ]
+
+  # W1-H5: timeout-slow-test on Build phase fails with exit 2.
+  local bad_phase="$mut_root/bad-phase.json"
+  cat >"$bad_phase" <<'JSON'
+{
+  "schema": "frost-mutation-triage/v2",
+  "triaged_survivors": [],
+  "triaged_timeouts": [
+    {
+      "source_revision": "deadbeef",
+      "mutant_id": "buf:timeout:0",
+      "source_anchor": "crates/frost-buf/src/lib.rs:10:1:op:timeout:0",
+      "phase": "Build",
+      "disposition": "timeout-slow-test",
+      "scope": "crates/frost-buf/src/buf.rs",
+      "rationale": "Attempted waiver of build timeout.",
+      "owner": "frost-maintainers",
+      "tracker": "frost-wou.8",
+      "recheck_trigger": "Next build.",
+      "review_date": "2026-12-09",
+      "expiry_date": "2027-03-09"
+    }
+  ]
+}
+JSON
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    check-triage --as-of 2026-12-09 "$bad_phase"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must have phase == Test'* ]]
 }

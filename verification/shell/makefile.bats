@@ -2321,8 +2321,9 @@ setup_bench_scripts_fixture() {
   [[ "$output" == *'make coverage-profiles '* ]]
   [[ "$output" == *'make mutants-priority '* ]]
   [[ "$output" == *'make deny '* ]]
+  [[ "$output" == *'make deny-advisories '* ]]
 
-  run_make -n bench bench-list bench-quick bench-criterion coverage-branch coverage-profiles mutants-priority deny
+  run_make -n bench bench-list bench-quick bench-criterion coverage-branch coverage-profiles mutants-priority deny deny-advisories
   [ "$status" -eq 0 ]
   [[ "$output" == *'scripts/bench-native.sh run'* ]]
   [[ "$output" == *'scripts/bench-native.sh list'* ]]
@@ -2332,6 +2333,7 @@ setup_bench_scripts_fixture() {
   [[ "$output" == *'scripts/coverage-observe.sh profiles'* ]]
   [[ "$output" == *'scripts/mutation-baseline.sh run-shard'* ]]
   [[ "$output" == *'deny --offline check licenses bans sources'* ]]
+  [[ "$output" == *'deny check advisories'* ]]
   [ ! -e "$FROST_TEST_LOG" ]
 }
 
@@ -2409,6 +2411,25 @@ setup_bench_scripts_fixture() {
   [ "$status" -eq 2 ]
   [[ "$output" != *'*** unexpected_expansion'* ]]
   [[ "$output" == *'unknown mutation shard'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  # W1-H1: CLI and environment FROST_BENCH_{LIST,FILTER,QUICK} and DENY_OFFLINE must never expand during Make parse-time $(shell ...).
+  local bench_flag
+  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK; do
+    run_make -n bench FROST_KACHE=on "KACHE=$kache_stub" "$bench_flag=$err_sel"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *'*** unexpected_expansion'* ]]
+    [ ! -e "$FROST_TEST_LOG" ]
+
+    env "$bench_flag=$err_sel" "$frost_make" --no-print-directory -C "$frost_fixture" \
+      "SHELL=$frost_bash" "CARGO=$frost_cargo" -n bench FROST_KACHE=on "KACHE=$kache_stub"
+    [ ! -e "$FROST_TEST_LOG" ]
+  done
+
+  run_make deny-advisories FROST_KACHE=on "KACHE=$kache_stub" "DENY_OFFLINE=$err_sel"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'DENY_OFFLINE must be'* ]]
   [ ! -e "$FROST_TEST_LOG" ]
 }
 
@@ -2504,6 +2525,34 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *'factory.uniform;n=64.lookup,10,12.5'* ]]
   [ "$(<"$FROST_TEST_LOG")" = 'CALL LIST=<unset> FILTER=factory.uniform;n=64 QUICK=<unset> <bench> <--locked> <--profile> <bench> <--all-features> <-p> <pkg-a> <--bench> <shared>' ]
+
+  # F6-L1: Full run mode rejects a quick-mode in-band marker emitted by a benchmark.
+  local quick_marker_cargo="$BATS_TEST_TMPDIR/quick marker cargo stub"
+  cat >"$quick_marker_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${1:-} == -V ]]; then
+  printf 'cargo 1.99.1\n'
+  exit 0
+fi
+if [[ ${1:-} == metadata ]]; then
+  printf '%s\n' "$FROST_BENCH_STUB_META"
+  exit 0
+fi
+printf '# frost-bench mode=quick publishable=false\n'
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'factory.uniform;n=64.lookup,10,12.5,11.0,14.0,11.0,12.0,12.5,12.5,13.0,13.5,14.0\n'
+STUB
+  chmod +x "$quick_marker_cargo"
+  CARGO="$quick_marker_cargo" BENCH_PKG=pkg-a BENCH=shared \
+    run "$frost_bash" "$frost_fixture/scripts/bench-native.sh" run
+  [ "$status" -eq 1 ]
+  [[ "$output" == *'emitted quick-mode marker during run run'* ]]
+
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$quick_marker_cargo" bench BENCH_PKG=pkg-a BENCH=shared
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'emitted quick-mode marker during run run'* ]]
 }
 
 @test "bench-list validates full inventory parity before display filtering and outputs TSV" {
@@ -2612,7 +2661,12 @@ for arg in "$@"; do
   fi
   prev=$arg
 done
+if [[ $no_run -eq 1 && ${FROST_QUICK_FAIL_COMPILE:-0} == 1 ]]; then
+  printf 'simulated compile error\n' >&2
+  exit 17
+fi
 if [[ $no_run -eq 0 ]]; then
+  printf '# frost-bench mode=quick publishable=false\n'
   printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
   printf '%s.sample,10,5.0,4.0,6.0,4.0,4.5,5.0,5.0,5.5,5.5,6.0\n' "$bench_name"
 fi
@@ -2622,12 +2676,28 @@ STUB
   run "$frost_make" --no-print-directory -C "$frost_fixture" \
     "SHELL=$frost_bash" "CARGO=$quick_cargo" bench-quick
   [ "$status" -eq 0 ]
+  [[ "${lines[0]}" == '# frost-bench mode=quick publishable=false' ]]
   # 7 --no-run compile calls + 7 FROST_BENCH_QUICK=1 run calls = 14 calls.
   [ "$(wc -l <"$FROST_TEST_LOG")" -eq 14 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL QUICK=1 <bench> <--locked> <--profile> <bench> <--all-features> <-p> <frost-stored> <--bench> <hashed_collections>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL QUICK=1 <bench> <--locked> <--profile> <bench> <--all-features> <-p> <frost-concurrent> <--bench> <snapshots>'* ]]
   local host_files=("$frost_fixture"/target/bench-runs/quick-*/host.json)
   jq -e '.mode == "quick" and .publishable == false' "${host_files[0]}"
+
+  # W1-H6: Quick-mode compile failure must preserve exact non-zero exit code (17) and skip timing runs.
+  : >"$FROST_TEST_LOG"
+  FROST_QUICK_FAIL_COMPILE=1 CARGO="$quick_cargo" \
+    run "$frost_bash" "$frost_fixture/scripts/bench-native.sh" quick
+  [ "$status" -eq 17 ]
+  [[ "$output" == *'quick compile failed'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  : >"$FROST_TEST_LOG"
+  FROST_QUICK_FAIL_COMPILE=1 run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$quick_cargo" bench-quick
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'quick compile failed'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
 }
 
 @test "bench-criterion rejects selectors and rounds below five before invoking Cargo" {
@@ -2673,6 +2743,52 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *'frost-test-support must have empty [dependencies] (found serde; CR-BOUND-1)'* ]]
   [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  # W1-H2: Reject inbound build-dependency on frost-test-support across all workspace packages.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-collections","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-collections/Cargo.toml",
+     "features":{},"targets":[{"name":"frost","kind":["lib"]}],
+     "dependencies":[{"name":"frost-test-support","kind":"build","optional":false}]},
+    {"name":"frost-test-support","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-test-support/Cargo.toml",
+     "features":{},"targets":[{"name":"frost_test_support","kind":["lib"]}],
+     "dependencies":[]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-collections has forbidden build dependency frost-test-support (CR-BOUND-1)'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  # W1-H2: Reject non-lib workspace package inbound build/normal dependency on frost-test-support.
+  : >"$FROST_TEST_LOG"
+  FROST_TEST_METADATA='{"packages":[
+    {"name":"frost-collections","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-collections/Cargo.toml",
+     "features":{},"targets":[{"name":"frost","kind":["lib"]}],
+     "dependencies":[]},
+    {"name":"frost-helper-bin","version":"0.4.0",
+     "manifest_path":"'"$frost_fixture"'/crates/frost-helper-bin/Cargo.toml",
+     "features":{},"targets":[{"name":"frost-helper","kind":["bin"]}],
+     "dependencies":[{"name":"frost-test-support","kind":"build","optional":false}]}]}' \
+    run_make feature-isolation
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'frost-helper-bin has forbidden build dependency frost-test-support (CR-BOUND-1)'* ]]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+
+  # W1-H2: Reject ANY outbound dependency on frost-test-support (including dev and build deps).
+  for kind in dev build; do
+    : >"$FROST_TEST_LOG"
+    FROST_TEST_METADATA='{"packages":[
+      {"name":"frost-test-support","version":"0.4.0",
+       "manifest_path":"'"$frost_fixture"'/crates/frost-test-support/Cargo.toml",
+       "features":{},"targets":[{"name":"frost_test_support","kind":["lib"]}],
+       "dependencies":[{"name":"proptest","kind":"'"$kind"'","optional":false}]}]}' \
+      run_make feature-isolation
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"frost-test-support must have zero dependencies of any kind (found $kind dependency proptest; CR-BOUND-1)"* ]]
+    [ "$(wc -l <"$FROST_TEST_LOG")" -eq 1 ]
+  done
 }
 
 @test "isolated-harnesses runs criterion-pilot structurally by default and full check when CHECK_CRITERION_PILOT=1" {
@@ -2772,4 +2888,21 @@ STUB
   run_make deny
   [ "$status" -eq 0 ]
   [ "$(<"$FROST_TEST_LOG")" = 'CALL <deny> <--offline> <check> <licenses> <bans> <sources>' ]
+
+  # W1-M24: Explicit advisory gate supports online default and DENY_OFFLINE=1 pre-provisioned DB mode.
+  : >"$FROST_TEST_LOG"
+  run_make deny-advisories
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = 'CALL <deny> <check> <advisories>' ]
+
+  : >"$FROST_TEST_LOG"
+  run_make deny-advisories DENY_OFFLINE=1
+  [ "$status" -eq 0 ]
+  [ "$(<"$FROST_TEST_LOG")" = 'CALL <deny> <--offline> <check> <advisories>' ]
+
+  # W1-M20: Default `make catalog` passes `--require-curated` so unreviewed scaffolds fail CI.
+  : >"$FROST_TEST_LOG"
+  run_make catalog
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <run> <--locked> <--manifest-path> <verification/catalog/Cargo.toml> <--target-dir> <target/catalog> <--> <check> <--root> <.> <--require-curated>'* ]]
 }

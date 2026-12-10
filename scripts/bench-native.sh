@@ -7,6 +7,7 @@ export LC_ALL=C
 readonly IDENT_RE='^[A-Za-z0-9_][A-Za-z0-9_-]*$'
 readonly FILTER_RE='^[A-Za-z0-9_][A-Za-z0-9_.:;=+-]*$'
 readonly CSV_HEADER='case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns'
+readonly QUICK_MARKER='# frost-bench mode=quick publishable=false'
 
 usage() {
   printf 'usage: %s {run|list|quick}\n' "$0" >&2
@@ -324,6 +325,17 @@ validate_csv_stream() {
     line=$(strip_cr "$line")
     line_no=$((line_no + 1))
     [[ -z $line ]] && continue
+    if [[ $line == "$QUICK_MARKER" ]]; then
+      if [[ $mode == quick ]]; then
+        continue
+      fi
+      printf 'error: %s:%d emitted quick-mode marker during %s run\n' "$csv_file" "$line_no" "$mode" >&2
+      return 1
+    fi
+    if [[ $line == '#'* ]]; then
+      printf 'error: %s:%d unexpected comment line in CSV output: %s\n' "$csv_file" "$line_no" "$line" >&2
+      return 1
+    fi
     if [[ $line == "$CSV_HEADER" ]]; then
       continue
     fi
@@ -488,6 +500,7 @@ run_full_mode() {
   mkdir -p "$runs_root"
   run_dir=$(mktemp -d "$runs_root/run-$(date -u '+%Y%m%dT%H%M%SZ').XXXXXXXX")
   write_host_json "$run_dir/host.json" 'full' 'true' 'null' 'null'
+  printf '%s\n' "$QUICK_MARKER"
   printf '%s\n' "$CSV_HEADER"
   run_start=$(now_secs)
 
@@ -643,21 +656,24 @@ run_quick_mode() {
     pkg=${q_pkgs[$i]}
     target=${q_targets[$i]}
     err_file="$run_dir/${pkg}.${target}.compile.stderr"
-    if ! (
+    if (
       unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features \
         -p "$pkg" --bench "$target" --no-run
     ) >/dev/null 2>"$err_file"; then
+      :
+    else
       rc=$?
       cat "$err_file" >&2
-      printf 'error: quick compile failed for %s/%s (artifacts preserved in %s)\n' \
-        "$pkg" "$target" "$run_dir" >&2
+      printf 'error: quick compile failed for %s/%s (exit %d; artifacts preserved in %s)\n' \
+        "$pkg" "$target" "$rc" "$run_dir" >&2
       exit "$rc"
     fi
   done
   compile_end=$(now_secs)
   compile_s=$(elapsed_secs "$compile_start" "$compile_end")
 
+  printf '%s\n' "$QUICK_MARKER"
   printf '%s\n' "$CSV_HEADER"
   run_start=$(now_secs)
   for ((i = 0; i < ${#q_pkgs[@]}; i++)); do

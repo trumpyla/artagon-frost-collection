@@ -12,7 +12,7 @@
     "jobserver_tasks": 2,
     "rust_test_threads": 1,
     "proptest_rng_seed": "279",
-    "timeout_policy": "max(30s, 3 * baseline_test_time)",
+    "timeout_policy": "max(30s, ceil(3 * baseline_test_time))",
     "score_formula": "caught / (caught + missed)",
     "promotion_inconclusive_on_unclassified_timeout": true
   },

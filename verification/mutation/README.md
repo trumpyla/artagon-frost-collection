@@ -21,9 +21,11 @@ For a mutated scope `S`, `cargo-mutants` classifies each generated mutant into:
 
 - **Killed (`caught`)**: at least one test failed when the mutation was applied.
 - **Survived (`missed`)**: all selected tests passed despite the mutation.
-- **Timeout (`timeout`)**: a test exceeded `max(30 s, 3 * baseline)` (reported
-  separately with timeout phase and effective limit; never merged silently into
-  either caught or missed).
+- **Timeout (`timeout`)**: a test exceeded `max(30 s, ceil(3 * baseline_test))`
+  (reported separately with `phase`, `process_status`, and effective limit;
+  never merged silently into either caught or missed; timeout classifications
+  must match the current `source_revision`, `mutant_id`, `source_anchor`, and
+  `phase`).
 - **Unviable (`unviable`)**: the mutant failed to compile (excluded from the
   denominator and reported separately alongside a passing unmutated baseline).
 

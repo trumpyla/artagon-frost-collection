@@ -113,6 +113,19 @@ jobs:
             --job-id "${RUN_ID}:${JOB_ID}:plain:r${ROUND}" \
             --output "target/kache-ci/round-${ROUND}-plain.json"
 
+      - name: Start cold cache miss-lookup timer
+        id: cold-miss-start
+        run: printf 'miss_lookup_start_ms=%s\n' "$(date +%s%3N)" >> "${GITHUB_OUTPUT}"
+
+      - name: Measure exact cache-miss lookup before cold fill (no fallback keys)
+        id: cold-miss-lookup
+        continue-on-error: true
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ steps.meta.outputs.store_dir }}
+          key: ${{ steps.meta.outputs.cache_key }}
+          fail-on-cache-miss: false
+
       - name: Run cold fill arm
         id: cold-arm
         env:
@@ -123,7 +136,20 @@ jobs:
           CACHE_KEY: ${{ steps.meta.outputs.cache_key }}
           STORE_DIR: ${{ steps.meta.outputs.store_dir }}
           SETUP_MS: ${{ steps.install-kache.outputs.setup_ms }}
+          MISS_LOOKUP_START_MS: ${{ steps.cold-miss-start.outputs.miss_lookup_start_ms }}
+          MISS_LOOKUP_OUTCOME: ${{ steps.cold-miss-lookup.outcome }}
+          MISS_LOOKUP_HIT: ${{ steps.cold-miss-lookup.outputs.cache-hit }}
         run: |
+          miss_lookup_end_ms=$(date +%s%3N)
+          miss_lookup_ms=$((miss_lookup_end_ms - MISS_LOOKUP_START_MS))
+          if ((miss_lookup_ms < 0)); then miss_lookup_ms=0; fi
+          if [[ "${MISS_LOOKUP_OUTCOME}" != "success" ]]; then
+            miss_lookup_status="failed"
+          elif [[ "${MISS_LOOKUP_HIT}" == "true" ]]; then
+            miss_lookup_status="unexpected_hit"
+          else
+            miss_lookup_status="measured"
+          fi
           bash scripts/kache-ci-experiment.sh run-arm \
             --arm cold \
             --round "${ROUND}" \
@@ -131,6 +157,8 @@ jobs:
             --store-dir "${STORE_DIR}" \
             --cache-key "${CACHE_KEY}" \
             --setup-ms "${SETUP_MS}" \
+            --miss-lookup-ms "${miss_lookup_ms}" \
+            --miss-lookup-status "${miss_lookup_status}" \
             --job-id "${RUN_ID}:${JOB_ID}:cold:r${ROUND}" \
             --output "target/kache-ci/round-${ROUND}-cold-pre-save.json"
           printf 'save_start_ms=%s\n' "$(date +%s%3N)" >> "${GITHUB_OUTPUT}"
@@ -152,17 +180,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          save_end_ms=$(date +%s%3N)
-          save_ms=$((save_end_ms - SAVE_START_MS))
-          service_bytes=$(gh api "repos/${REPO}/actions/caches" \
-            --jq "[.actions_caches[] | select(.key == \"${CACHE_KEY}\") | .size_in_bytes] | first // 0" \
-            2>/dev/null || printf '0')
+          if [[ ! -f "target/kache-ci/round-${ROUND}-cold-pre-save.json" ]]; then
+            printf 'warning: cold pre-save receipt missing for round %s\n' "${ROUND}" >&2
+            exit 0
+          fi
+          save_ms=0
+          if [[ "${SAVE_START_MS}" =~ ^[0-9]+$ ]]; then
+            save_end_ms=$(date +%s%3N)
+            save_ms=$((save_end_ms - SAVE_START_MS))
+            if ((save_ms < 0)); then save_ms=0; fi
+          fi
+          service_bytes="null"
+          service_bytes_status="unavailable"
+          if api_json=$(gh api "repos/${REPO}/actions/caches" -X GET -f "key=${CACHE_KEY}" 2>"target/kache-ci/round-${ROUND}-cache-api.stderr"); then
+            if matched_bytes=$(printf '%s\n' "${api_json}" | jq -er --arg key "${CACHE_KEY}" '
+              [.actions_caches[] | select(.key == $key) | .size_in_bytes | select(type == "number" and floor == . and . > 0)] | first
+            ' 2>/dev/null); then
+              service_bytes="${matched_bytes}"
+              service_bytes_status="measured"
+            fi
+          fi
           bash scripts/kache-ci-experiment.sh finalize-cold \
             --input "target/kache-ci/round-${ROUND}-cold-pre-save.json" \
             --output "target/kache-ci/round-${ROUND}-cold.json" \
             --save-ms "${save_ms}" \
             --save-status "${SAVE_OUTCOME}" \
-            --service-bytes "${service_bytes}"
+            --service-bytes "${service_bytes}" \
+            --service-bytes-status "${service_bytes_status}"
 
       - name: Run plain arm (even rounds after cold)
         if: matrix.round == 2 || matrix.round == 4

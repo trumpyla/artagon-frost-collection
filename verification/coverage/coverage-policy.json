@@ -10,7 +10,11 @@
   "baseline_scope": {
     "host_target": "aarch64-apple-darwin",
     "toolchain_version": "1.99.1",
+    "rustc_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
     "cargo_llvm_cov_version": "0.9.3",
+    "llvm_pair_scope": "external_llvm_pair",
+    "llvm_cov_version": "Homebrew LLVM version 23.1.7",
+    "llvm_profdata_version": "Homebrew LLVM version 23.1.7",
     "features": "all-features",
     "denominator_kind": "file_scoped_library_source_including_inline_cfg_test_modules",
     "doctests_instrumented": false,
@@ -152,10 +156,56 @@
     "scoped_exact_ratchet": {
       "matching_host_target": "aarch64-apple-darwin",
       "matching_toolchain": "1.99.1",
+      "matching_rustc_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
       "matching_tool": "cargo-llvm-cov 0.9.3",
+      "matching_llvm_pair_scope": "external_llvm_pair",
+      "matching_llvm_cov_version": "Homebrew LLVM version 23.1.7",
+      "matching_llvm_profdata_version": "Homebrew LLVM version 23.1.7",
       "matching_ignore_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/",
       "baseline_file": "verification/crate-standards-validation/baseline-coverage.json",
-      "comparison": "source-summary.json data[0].totals.{lines,functions,regions}.percent >= baseline totals.{lines,functions,regions}.percent",
+      "raw_export_immutable_path_template": "verification/archive/coverage/source-summary-<raw_summary_sha256>.json",
+      "comparison": "exact integer cross-product (candidate.covered * baseline.count >= baseline.covered * candidate.count) for lines, regions, and functions plus eligible new-file gate",
+      "driver": "scripts/coverage-observe.sh check-ratchet",
+      "new_file_gate": {
+        "min_lines_permille": 905,
+        "min_regions_permille": 905,
+        "min_functions_permille": 855,
+        "formula": "1000 * covered >= {905, 905, 855} * count",
+        "zero_denominator_policy": "explicit_disposition_required",
+        "excluded_source_packages": ["frost-test-support"],
+        "non_executable_file_dispositions": [
+          { "path": "crates/frost-buf/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-collections/src/lib.rs", "reason": "facade re-export file with zero executable items" },
+          { "path": "crates/frost-concurrent/src/concurrent/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-concurrent/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-core/src/adapters/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-core/src/backend.rs", "reason": "feature-gated framework re-export file with zero executable items" },
+          { "path": "crates/frost-core/src/backends/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-core/src/profile.rs", "reason": "sealed trait and type-projection declarations with zero executable items" },
+          { "path": "crates/frost-domain/src/backend.rs", "reason": "sealed trait declarations with zero executable items" },
+          { "path": "crates/frost-filter/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-integer/src/integer/key.rs", "reason": "sealed marker trait declarations with zero executable items" },
+          { "path": "crates/frost-integer/src/integer/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-integer/src/integer/profile.rs", "reason": "profile trait impl declarations with zero executable items" },
+          { "path": "crates/frost-integer/src/succinct/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-integer/src/succinct/profile.rs", "reason": "profile trait impl declarations with zero executable items" },
+          { "path": "crates/frost-interval/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-mphf/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/adapters/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/adaptive/hash_map/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/adaptive/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/adaptive/ordered_map/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/adaptive/seq/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/family/bimap/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/family/hash_map/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/family/ordered/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/family/vec/mod.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-stored/src/mutable.rs", "reason": "mutable family re-export file with zero executable items" },
+          { "path": "crates/frost-trie/src/lib.rs", "reason": "module re-export file with zero executable items" },
+          { "path": "crates/frost-trie/src/profile.rs", "reason": "profile trait impl declarations with zero executable items" }
+        ]
+      },
       "scope_metadata_output": "target/coverage/scope-metadata.json"
     }
   },
@@ -182,9 +232,13 @@
       "toolchain_version": "1.99.1",
       "cargo_llvm_cov_version": "0.9.3",
       "observation_schema": "frost-coverage-observation/v2",
+      "observation_kind": "workspace",
+      "producer": "scripts/coverage-observe.sh validate-workspace",
+      "artifact_path": "target/coverage/ci-baselines/x86_64-unknown-linux-gnu.json",
       "baseline_path": "verification/coverage/ci-baselines/x86_64-unknown-linux-gnu.json",
       "status": "unmeasured_pending_linux_ci_run",
       "separate_from_apple_baseline": true,
+      "non_substitutable_with": ["aarch64-apple-darwin", "profile", "branch"],
       "promotion_requires_clean_source": true
     }
   },
@@ -218,6 +272,7 @@
         "facade_feature": null,
         "report_packages": ["frost-collections", "frost-core"],
         "required_engine_packages": ["frost-core"],
+        "exercised_engine_packages": ["frost-core"],
         "forbid_frost_features": ["alloc", "std"],
         "probe_filter": "profile_core_only_probe",
         "description": "Core-only slice and array sealing with fixed length, lookup, batch, and ExactLen rejection oracles."
@@ -227,6 +282,7 @@
         "facade_feature": "alloc",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-stored", "frost-buf"],
         "required_engine_packages": ["frost-core", "frost-stored", "frost-buf"],
+        "exercised_engine_packages": ["frost-core", "frost-stored", "frost-buf"],
         "forbid_frost_features": ["std"],
         "probe_filter": "profile_alloc_probe",
         "description": "Ordered frozen collections, inline buffer paths in frost-buf, and domain cuts without std."
@@ -236,6 +292,7 @@
         "facade_feature": "int-set",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-integer"],
         "required_engine_packages": ["frost-core", "frost-integer"],
+        "exercised_engine_packages": ["frost-integer"],
         "forbid_frost_features": ["std"],
         "probe_filter": "profile_int_set_probe",
         "description": "Encoded integer membership and set algebra checked against a sorted oracle without frost-stored or std."
@@ -245,6 +302,7 @@
         "facade_feature": "succinct",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-integer"],
         "required_engine_packages": ["frost-core", "frost-integer"],
+        "exercised_engine_packages": ["frost-integer"],
         "forbid_frost_features": ["std", "int-set"],
         "probe_filter": "profile_succinct_probe",
         "description": "Independent Elias-Fano and rank/select bitset queries without int-set or std."
@@ -254,6 +312,7 @@
         "facade_feature": "interval",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
         "required_engine_packages": ["frost-core", "frost-interval"],
+        "exercised_engine_packages": ["frost-interval"],
         "forbid_frost_features": ["std", "lpm"],
         "probe_filter": "profile_interval_probe",
         "description": "Disjoint interval sets, maps, and overlap trees with half-open boundaries and gaps without lpm or std."
@@ -263,6 +322,7 @@
         "facade_feature": "lpm",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
         "required_engine_packages": ["frost-core", "frost-interval"],
+        "exercised_engine_packages": ["frost-interval"],
         "forbid_frost_features": ["std", "interval"],
         "probe_filter": "profile_lpm_probe",
         "description": "Independent longest-prefix-match IPv4 routing sets and maps without interval or std."
@@ -272,6 +332,7 @@
         "facade_feature": "prefix",
         "report_packages": ["frost-collections", "frost-core", "frost-trie"],
         "required_engine_packages": ["frost-core", "frost-trie"],
+        "exercised_engine_packages": ["frost-trie"],
         "forbid_frost_features": ["std"],
         "probe_filter": "profile_prefix_probe",
         "description": "Frozen prefix trie longest-prefix hits, misses, and prefix counts without std."
@@ -281,6 +342,7 @@
         "facade_feature": "mphf",
         "report_packages": ["frost-collections", "frost-core", "frost-mphf"],
         "required_engine_packages": ["frost-core", "frost-mphf"],
+        "exercised_engine_packages": ["frost-mphf"],
         "forbid_frost_features": ["std"],
         "probe_filter": "profile_mphf_probe",
         "description": "Exact MPHF set/map membership, nonmember rejection, and known-member static function evaluation without std."
@@ -290,6 +352,7 @@
         "facade_feature": "filter",
         "report_packages": ["frost-collections", "frost-core", "frost-filter"],
         "required_engine_packages": ["frost-core", "frost-filter"],
+        "exercised_engine_packages": ["frost-filter"],
         "forbid_frost_features": ["std"],
         "probe_filter": "profile_filter_probe",
         "description": "Approximate filters and Prefiltered exact verification with zero false negatives and batch/scalar agreement without Frost std."
@@ -299,6 +362,7 @@
         "facade_feature": "concurrent",
         "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-stored", "frost-buf", "frost-concurrent"],
         "required_engine_packages": ["frost-core", "frost-stored", "frost-concurrent"],
+        "exercised_engine_packages": ["frost-stored", "frost-concurrent"],
         "forbid_frost_features": [],
         "probe_filter": "profile_concurrent_probe",
         "description": "SnapshotStore publication, pre-publication guard retention, and live concurrent access."

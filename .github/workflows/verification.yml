@@ -146,9 +146,13 @@ jobs:
           test "${host_triple}" = "x86_64-unknown-linux-gnu"
       - name: Install cargo-llvm-cov
         run: cargo install cargo-llvm-cov --locked --version 0.9.3
-      - name: Measure Linux source coverage gate and 10-profile isolated baselines
+      - name: Measure Linux source coverage gate, normalized v2 workspace record, and 10-profile isolated baselines
         run: |
           make coverage-gate
+          bash scripts/coverage-observe.sh validate-workspace \
+            --raw target/coverage/source-summary.json \
+            --output target/coverage/ci-baselines/x86_64-unknown-linux-gnu.json \
+            --target x86_64-unknown-linux-gnu
           make coverage-profiles
       - name: Upload Linux coverage baselines
         if: always()
@@ -158,6 +162,7 @@ jobs:
           path: |
             target/coverage/source-summary.json
             target/coverage/scope-metadata.json
+            target/coverage/ci-baselines/x86_64-unknown-linux-gnu.json
             target/coverage-profiles/
           if-no-files-found: warn
 

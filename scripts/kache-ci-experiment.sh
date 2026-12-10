@@ -18,7 +18,7 @@ usage() {
 Usage:
   scripts/kache-ci-experiment.sh cache-key --workload <canary|host-ci> --round <n> --run-id <id> --attempt <n>
   scripts/kache-ci-experiment.sh run-arm --arm <plain|cold|warm> --round <n> --workload <canary|host-ci> --output <path> [options]
-  scripts/kache-ci-experiment.sh finalize-cold --input <path> --output <path> --save-ms <int> --save-status <str> --service-bytes <int>
+  scripts/kache-ci-experiment.sh finalize-cold --input <path> --output <path> --save-ms <int> --save-status <str> --service-bytes <int|null> [--service-bytes-status <measured|unavailable>]
   scripts/kache-ci-experiment.sh evaluate --output <path> [--assumed-hit-rate <float>] [--min-rounds <int>] <arm.json>...
 EOF
 }
@@ -179,7 +179,7 @@ cmd_run_arm() {
   require_tool "$jq_bin"
   require_tool "$cargo_bin"
   local arm="" round="" workload="" out_path="" store_dir="" cache_key=""
-  local cache_hit="" setup_ms=0 restore_ms=0 job_id="local"
+  local cache_hit="" setup_ms=0 restore_ms=0 miss_lookup_ms=0 miss_lookup_status="" job_id="local"
   while (($# > 0)); do
     case $1 in
       --arm)
@@ -254,6 +254,22 @@ cmd_run_arm() {
         restore_ms=$2
         shift 2
         ;;
+      --miss-lookup-ms)
+        (($# >= 2)) || {
+          printf 'error: --miss-lookup-ms requires a value\n' >&2
+          exit 2
+        }
+        miss_lookup_ms=$2
+        shift 2
+        ;;
+      --miss-lookup-status)
+        (($# >= 2)) || {
+          printf 'error: --miss-lookup-status requires a value\n' >&2
+          exit 2
+        }
+        miss_lookup_status=$2
+        shift 2
+        ;;
       --job-id)
         (($# >= 2)) || {
           printf 'error: --job-id requires a value\n' >&2
@@ -281,9 +297,16 @@ cmd_run_arm() {
     printf 'error: --round and --output are required\n' >&2
     exit 2
   fi
-  if [[ ! $setup_ms =~ ^[0-9]+$ || ! $restore_ms =~ ^[0-9]+$ ]]; then
+  if [[ ! $setup_ms =~ ^[0-9]+$ || ! $restore_ms =~ ^[0-9]+$ || ! $miss_lookup_ms =~ ^[0-9]+$ ]]; then
     printf 'error: timing overrides must be non-negative integers\n' >&2
     exit 2
+  fi
+  if [[ -n $miss_lookup_status && $miss_lookup_status != measured && $miss_lookup_status != failed && $miss_lookup_status != unexpected_hit && $miss_lookup_status != not_measured ]]; then
+    printf 'error: invalid --miss-lookup-status: %s\n' "$miss_lookup_status" >&2
+    exit 2
+  fi
+  if [[ $arm == cold && -z $miss_lookup_status ]]; then
+    miss_lookup_status="not_measured"
   fi
   if [[ $arm != plain && -z $store_dir ]]; then
     printf 'error: --store-dir is required for cold and warm arms\n' >&2
@@ -323,16 +346,24 @@ cmd_run_arm() {
     symbolic_argv='["make","check","&&","make","profiles","&&","make","examples"]'
   fi
 
-  local build_rc=0 build_ms=0 flush_ms=0 misses=0 local_hits=0 total_events=0
+  local build_rc=0 flush_rc=0 build_ms=0 flush_ms=0 misses=0 local_hits=0 total_events=0
   if [[ $arm == warm && $cache_hit != true ]]; then
     status="invalid"
     reason_json='"cache_restore_miss"'
+    build_rc=4
+  elif [[ $arm == cold && $miss_lookup_status == unexpected_hit ]]; then
+    status="invalid"
+    reason_json='"unexpected_cold_cache_hit"'
+    build_rc=4
+  elif [[ $arm == cold && $miss_lookup_status == failed ]]; then
+    status="invalid"
+    reason_json='"cold_miss_lookup_failed"'
     build_rc=4
   else
     local start_ms=0 end_ms=0
     start_ms=$(now_ms)
     if (
-      cd "$root"
+      cd "$root" || exit 1
       export CARGO_INCREMENTAL=0
       export CARGO_TARGET_DIR="$target_dir"
       export CARGO_BUILD_BUILD_DIR="$target_dir"
@@ -356,9 +387,9 @@ cmd_run_arm() {
       if [[ $workload == canary ]]; then
         "$cargo_bin" build --offline --locked --lib -p frost-collections --features int-set
       else
-        "$make_bin" check
-        "$make_bin" profiles
-        "$make_bin" examples
+        "$make_bin" check \
+          && "$make_bin" profiles \
+          && "$make_bin" examples
       fi
     ); then
       build_rc=0
@@ -372,9 +403,13 @@ cmd_run_arm() {
     if [[ $arm != plain ]]; then
       local f_start=0 f_end=0
       f_start=$(now_ms)
-      KACHE_CONFIG="$root/.config/kache.toml" KACHE_HOST_CONFIG="" KACHE_LOCAL_ONLY=1 \
+      if KACHE_CONFIG="$root/.config/kache.toml" KACHE_HOST_CONFIG="" KACHE_LOCAL_ONLY=1 \
         KACHE_CACHE_DIR="$store_dir" KACHE_RUNTIME_DIR="$runtime_dir" \
-        "$kache_bin" daemon stop >/dev/null 2>&1 || true
+        "$kache_bin" daemon stop >/dev/null 2>"$runtime_dir/daemon-stop.stderr"; then
+        flush_rc=0
+      else
+        flush_rc=$?
+      fi
       f_end=$(now_ms)
       flush_ms=$((f_end - f_start))
       if ((flush_ms < 0)); then flush_ms=0; fi
@@ -383,6 +418,9 @@ cmd_run_arm() {
     if ((build_rc != 0)); then
       status="invalid"
       reason_json='"workload_command_failed"'
+    elif [[ $arm != plain ]] && ((flush_rc != 0)); then
+      status="invalid"
+      reason_json='"daemon_flush_failed"'
     elif [[ $arm != plain ]]; then
       local events_file="$runtime_dir/events.jsonl"
       if [[ ! -s $events_file ]]; then
@@ -429,6 +467,19 @@ cmd_run_arm() {
     fi
   fi
 
+  local miss_lookup_status_json="null"
+  if [[ $arm == cold ]]; then
+    miss_lookup_status_json=$(printf '%s' "$miss_lookup_status" | "$jq_bin" -R .)
+  fi
+  local flush_status_json="null"
+  if [[ $arm != plain ]]; then
+    if ((flush_rc == 0)); then
+      flush_status_json='"success"'
+    else
+      flush_status_json='"failed"'
+    fi
+  fi
+
   mkdir -p "$(dirname "$out_path")"
   # shellcheck disable=SC2016
   "$jq_bin" -n \
@@ -450,12 +501,16 @@ cmd_run_arm() {
     --argjson argv "$symbolic_argv" \
     --arg cache_key "$cache_key" \
     --argjson cache_hit "$cache_hit_json" \
+    --argjson miss_lookup_status "$miss_lookup_status_json" \
+    --argjson flush_status "$flush_status_json" \
     --arg job_id "$job_id" \
     --argjson setup_ms "$setup_ms" \
     --argjson restore_ms "$restore_ms" \
+    --argjson miss_lookup_ms "$miss_lookup_ms" \
     --argjson build_ms "$build_ms" \
     --argjson flush_ms "$flush_ms" \
     --argjson build_rc "$build_rc" \
+    --argjson flush_rc "$flush_rc" \
     --argjson misses "$misses" \
     --argjson local_hits "$local_hits" \
     --argjson total_events "$total_events" \
@@ -479,12 +534,16 @@ cmd_run_arm() {
       sanitized_argv: $argv,
       cache_key: (if $cache_key == "" then null else $cache_key end),
       restored_key_exact_hit: $cache_hit,
+      miss_lookup_status: $miss_lookup_status,
+      flush_status: $flush_status,
+      flush_exit_code: (if $arm == "plain" then null else $flush_rc end),
       save_status: (if $arm == "cold" then "pending" else null end),
       job_id: $job_id,
       timing_resolution: "milliseconds",
       durations_ms: {
         setup: $setup_ms,
         restore: $restore_ms,
+        miss_lookup: $miss_lookup_ms,
         build: $build_ms,
         flush: $flush_ms,
         save: 0
@@ -496,7 +555,8 @@ cmd_run_arm() {
         warm_local_hits: $local_hits
       },
       store_bytes: $store_bytes,
-      service_bytes: null
+      service_bytes: null,
+      service_bytes_status: (if $arm == "cold" then "pending" else null end)
     }' >"$out_path"
 
   if [[ $status != valid ]]; then
@@ -508,7 +568,7 @@ cmd_run_arm() {
 
 cmd_finalize_cold() {
   require_tool "$jq_bin"
-  local in_path="" out_path="" save_ms=0 save_status="" service_bytes=0
+  local in_path="" out_path="" save_ms=0 save_status="" service_bytes="null" service_bytes_status=""
   while (($# > 0)); do
     case $1 in
       --input)
@@ -551,6 +611,14 @@ cmd_finalize_cold() {
         service_bytes=$2
         shift 2
         ;;
+      --service-bytes-status)
+        (($# >= 2)) || {
+          printf 'error: --service-bytes-status requires a value\n' >&2
+          exit 2
+        }
+        service_bytes_status=$2
+        shift 2
+        ;;
       *)
         printf 'error: unknown finalize-cold option: %s\n' "$1" >&2
         exit 2
@@ -561,8 +629,32 @@ cmd_finalize_cold() {
     printf 'error: finalize-cold requires existing --input and --output\n' >&2
     exit 2
   fi
-  if [[ ! $save_ms =~ ^[0-9]+$ || ! $service_bytes =~ ^[0-9]+$ ]]; then
-    printf 'error: --save-ms and --service-bytes must be non-negative integers\n' >&2
+  if [[ ! $save_ms =~ ^[0-9]+$ ]]; then
+    printf 'error: --save-ms must be a non-negative integer\n' >&2
+    exit 2
+  fi
+  if [[ -z $service_bytes_status ]]; then
+    if [[ $service_bytes == null ]]; then
+      service_bytes_status="unavailable"
+    elif [[ $service_bytes =~ ^[1-9][0-9]*$ ]]; then
+      service_bytes_status="measured"
+    else
+      printf 'error: --service-bytes must be a positive integer or null (got: %s)\n' "$service_bytes" >&2
+      exit 2
+    fi
+  fi
+  if [[ $service_bytes_status == unavailable ]]; then
+    if [[ $service_bytes != null ]]; then
+      printf 'error: --service-bytes-status=unavailable requires --service-bytes null\n' >&2
+      exit 2
+    fi
+  elif [[ $service_bytes_status == measured ]]; then
+    if [[ ! $service_bytes =~ ^[1-9][0-9]*$ ]]; then
+      printf 'error: --service-bytes-status=measured requires a positive integer --service-bytes\n' >&2
+      exit 2
+    fi
+  else
+    printf 'error: --service-bytes-status must be measured or unavailable (got: %s)\n' "$service_bytes_status" >&2
     exit 2
   fi
   mkdir -p "$(dirname "$out_path")"
@@ -570,10 +662,18 @@ cmd_finalize_cold() {
   "$jq_bin" \
     --argjson save_ms "$save_ms" \
     --arg save_status "$save_status" \
-    --argjson service_bytes "$service_bytes" '
+    --argjson service_bytes "$service_bytes" \
+    --arg service_bytes_status "$service_bytes_status" '
     .durations_ms.save = $save_ms
     | .save_status = $save_status
     | .service_bytes = $service_bytes
+    | .service_bytes_status = $service_bytes_status
+    | .cache_event_status = {
+        miss_lookup: (.miss_lookup_status // "not_measured"),
+        flush: (.flush_status // "unknown"),
+        save: $save_status,
+        service_lookup: $service_bytes_status
+      }
     | if ($save_status != "success") and (.status == "valid") then
         .status = "invalid" | .reason = "cache_save_failed"
       else . end
@@ -671,6 +771,8 @@ cmd_evaluate() {
           error("round " + (.[0].round | tostring) + " is missing plain, cold, or warm arm")
         elif ($c[0].save_status != "success") then
           error("round " + (.[0].round | tostring) + " cold cache save did not succeed")
+        elif ($c[0].flush_status == "failed") or ($w[0].flush_status == "failed") then
+          error("round " + (.[0].round | tostring) + " daemon flush failed")
         elif ($w[0].restored_key_exact_hit != true) then
           error("round " + (.[0].round | tostring) + " warm arm lacked exact restored key hit")
         elif ($c[0].cache_key != $w[0].cache_key) then
@@ -678,13 +780,18 @@ cmd_evaluate() {
         else
           ($p[0].durations_ms.build / 1000) as $P |
           (($w[0].durations_ms.setup + $w[0].durations_ms.restore + $w[0].durations_ms.build + $w[0].durations_ms.flush) / 1000) as $W |
-          (($c[0].durations_ms.setup + $c[0].durations_ms.build + $c[0].durations_ms.flush + $c[0].durations_ms.save) / 1000) as $M |
+          (($c[0].durations_ms.miss_lookup // 0) / 1000) as $miss_lookup_s |
+          (($c[0].durations_ms.setup + ($c[0].durations_ms.miss_lookup // 0) + $c[0].durations_ms.build + $c[0].durations_ms.flush + $c[0].durations_ms.save) / 1000) as $M |
           ($h * $W + (1 - $h) * $M) as $E |
+          ($c[0].service_bytes_status // "unavailable") as $sb_status |
+          ($c[0].miss_lookup_status // "not_measured") as $ml_status |
           {
             round: .[0].round,
             cache_key: $c[0].cache_key,
             plain_secs: $P,
             warm_total_secs: $W,
+            miss_lookup_secs: $miss_lookup_s,
+            miss_lookup_status: $ml_status,
             miss_total_secs: $M,
             expected_cached_secs: $E,
             net_savings_secs: ($P - $E),
@@ -692,6 +799,7 @@ cmd_evaluate() {
             warm_local_hits: $w[0].kache_events.warm_local_hits,
             store_bytes: $c[0].store_bytes,
             service_bytes: $c[0].service_bytes,
+            service_bytes_status: $sb_status,
             job_ids: {
               plain: $p[0].job_id,
               cold: $c[0].job_id,
@@ -709,11 +817,21 @@ cmd_evaluate() {
         ($pairs | map(.expected_cached_secs) | median) as $med_e |
         ($pairs | map(.net_savings_secs) | median) as $med_s |
         ($pairs | map(.net_savings_secs) | min) as $min_s |
+        ($pairs | all(.service_bytes_status == "measured" and (.service_bytes | type) == "number" and .service_bytes > 0)) as $sb_ok |
+        ($pairs | all(.miss_lookup_status == "measured")) as $ml_ok |
+        ($sb_ok and $ml_ok) as $transfer_ok |
         (if ($med_p * 0.05) > 2.0 then ($med_p * 0.05) else 2.0 end) as $threshold_s |
         (if $med_w >= $med_p then null
          elif $med_m == $med_w then 0.0
          else (($med_m - $med_p) / ($med_m - $med_w)) end) as $breakeven_h |
-        (($med_e < $med_p) and ($med_s >= $threshold_s) and ($min_s > 0)) as $passes |
+        (
+          (if ($sb_ok | not) then ["unavailable_service_bytes"] else [] end)
+          + (if ($ml_ok | not) then ["unmeasured_miss_lookup"] else [] end)
+          + (if ($med_e >= $med_p) then ["expected_time_not_faster"] else [] end)
+          + (if ($med_s < $threshold_s) then ["savings_below_threshold"] else [] end)
+          + (if ($min_s <= 0) then ["non_positive_min_savings"] else [] end)
+        ) as $blockers |
+        (($med_e < $med_p) and ($med_s >= $threshold_s) and ($min_s > 0) and $transfer_ok) as $passes |
         (.[0]) as $first |
         {
           schema: "frost-kache-ci-observation/v1",
@@ -742,6 +860,8 @@ cmd_evaluate() {
             median_expected_cached_secs: $med_e,
             median_net_savings_secs: $med_s,
             min_paired_net_savings_secs: $min_s,
+            transfer_evidence_complete: $transfer_ok,
+            promotion_blockers: $blockers,
             meets_rollout_threshold: $passes,
             recommendation: (if $passes then "eligible_for_ci_review" else "do_not_enable_ci" end)
           },

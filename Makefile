@@ -102,7 +102,11 @@ override BENCH_RUNS_DIR := $(value BENCH_RUNS_DIR)
 override CRITERION_RUNS_DIR := $(value CRITERION_RUNS_DIR)
 override CRITERION_ROUNDS := $(value CRITERION_ROUNDS)
 override CRITERION_OFFLINE := $(value CRITERION_OFFLINE)
-export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_OFFLINE
+override FROST_BENCH_LIST := $(value FROST_BENCH_LIST)
+override FROST_BENCH_FILTER := $(value FROST_BENCH_FILTER)
+override FROST_BENCH_QUICK := $(value FROST_BENCH_QUICK)
+override DENY_OFFLINE := $(value DENY_OFFLINE)
+export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_OFFLINE FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK DENY_OFFLINE
 
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
@@ -150,7 +154,7 @@ endif
 .PHONY: all build help check verify fmt fmt-check doc-links doc-check receipt receipt-check clippy docs test \
 	test-examples zero-alloc compile-fail-check temporal profiles dep-isolation feature-isolation feature-forwarding isolated-harnesses features integers examples package embedded miri \
 	doctest-codes \
-	bounded loom kani verus nextest coverage coverage-gate coverage-branch coverage-profiles mutants mutants-priority deny \
+	bounded loom kani verus nextest coverage coverage-gate coverage-branch coverage-profiles mutants mutants-priority deny deny-advisories \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
 	build-cached bench-build-cache test-group-list test-group bench bench-list bench-quick bench-criterion bench-profile bench-footprint bench-sota perf-ab bench-callgrind
@@ -235,7 +239,8 @@ help:
 	  'make coverage-profiles [COVERAGE_PROFILE=<name>]  Measure isolated facade profile coverage' \
 	  'make mutants      Run cargo-mutants with .config/mutants.toml' \
 	  'make mutants-priority MUTATION_SHARD=<shard>  Run one deterministic priority mutation shard' \
-	  'make deny         Audit licenses, crate bans, and sources offline via deny.toml' \
+	  'make deny         Audit licenses, crate bans, and sources offline via deny.toml (excludes advisories)' \
+	  'make deny-advisories  Audit RustSec advisories via deny.toml (online or pre-provisioned DB with DENY_OFFLINE=1)' \
 	  'make fuzz-check   Run deterministic fuzz-oracle regressions on stable' \
 	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN (FUZZ_DIR, FUZZ_TARGET)' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
@@ -396,17 +401,25 @@ feature-isolation:
 	   [.packages[] | select(any(.targets // [] | .[]; .kind | index("lib")))] as $$libs | \
 	   if ($$libs | length) == 0 then error("no library packages found") else \
 	     ([.packages[] | .name]) as $$ws_names | \
-	     ([$$libs[] | . as $$pkg | ($$pkg.dependencies // [])[] | . as $$dep | \
-	       if (($$dep.kind // null) == null) and ((forbidden_normal | index($$dep.name)) != null) then \
-	         "\($$pkg.name) has forbidden normal dependency \($$dep.name)" \
-	       elif (($$dep.kind // null) != null) and ((forbidden_isolated | index($$dep.name)) != null) then \
-	         "\($$pkg.name) has forbidden \($$dep.kind) dependency \($$dep.name) (CR-DEP-3)" \
-	       elif $$pkg.name != "frost-test-support" and (($$dep.kind // null) == null) and ((($$ws_names | index($$dep.name)) == null) or ($$dep.name | startswith("frost-") | not)) and (($$dep.optional // false) | not) then \
-	         "\($$pkg.name) has ungated normal third-party dependency \($$dep.name) (CR-DEP-1)" \
-	       elif $$pkg.name == "frost-test-support" and (($$ws_names | index($$dep.name)) != null) then \
+	     ([.packages[] | . as $$pkg | ($$pkg.dependencies // [])[] | . as $$dep | \
+	       if $$pkg.name == "frost-test-support" and (($$ws_names | index($$dep.name)) != null) then \
 	         "frost-test-support must not depend on workspace package \($$dep.name) (CR-BOUND-1)" \
 	       elif $$pkg.name == "frost-test-support" and (($$dep.kind // null) == null) then \
 	         "frost-test-support must have empty [dependencies] (found \($$dep.name); CR-BOUND-1)" \
+	       elif $$pkg.name == "frost-test-support" then \
+	         "frost-test-support must have zero dependencies of any kind (found \($$dep.kind) dependency \($$dep.name); CR-BOUND-1)" \
+	       elif ($$dep.name == "frost-test-support" or $$dep.name == "frost-collections-test-support") and (($$dep.kind // null) != "dev") then \
+	         if ($$dep.kind // null) == null then \
+	           "\($$pkg.name) has forbidden normal dependency \($$dep.name)" \
+	         else \
+	           "\($$pkg.name) has forbidden \($$dep.kind) dependency \($$dep.name) (CR-BOUND-1)" \
+	         end \
+	       elif (($$dep.kind // null) == null) and ((forbidden_normal | index($$dep.name)) != null) then \
+	         "\($$pkg.name) has forbidden normal dependency \($$dep.name)" \
+	       elif (($$dep.kind // null) != null) and ((forbidden_isolated | index($$dep.name)) != null) then \
+	         "\($$pkg.name) has forbidden \($$dep.kind) dependency \($$dep.name) (CR-DEP-3)" \
+	       elif (($$dep.kind // null) == null) and (any($$pkg.targets // [] | .[]; .kind | index("lib"))) and ((($$ws_names | index($$dep.name)) == null) or ($$dep.name | startswith("frost-") | not)) and (($$dep.optional // false) | not) then \
+	         "\($$pkg.name) has ungated normal third-party dependency \($$dep.name) (CR-DEP-1)" \
 	       else empty end] \
 	      + [$$libs[] | select(.name != "frost-test-support") | . as $$pkg | \
 	         baseline_features[] | . as $$feat | \
@@ -1081,9 +1094,31 @@ coverage:
 	"$(CARGO)" llvm-cov --version
 	mkdir -p "$(COVERAGE_OUTPUT_DIR)"
 	set -euo pipefail; \
+	cov_set=0; prof_set=0; \
+	if [[ -n $${LLVM_COV:-} ]]; then cov_set=1; fi; \
+	if [[ -n $${LLVM_PROFDATA:-} ]]; then prof_set=1; fi; \
+	if ((cov_set != prof_set)); then \
+	  printf 'error: LLVM_COV and LLVM_PROFDATA must both be set when overriding LLVM tools\n' >&2; \
+	  exit 2; \
+	fi; \
+	if ((cov_set == 1)); then \
+	  if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
+	    printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
+	    exit 2; \
+	  fi; \
+	  llvm_pair_scope="external_llvm_pair"; \
+	  llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	  llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	else \
+	  llvm_pair_scope="bundled_llvm_tools"; \
+	  llvm_cov_version="bundled"; \
+	  llvm_profdata_version="bundled"; \
+	fi; \
 	rustc_info=$$("$${RUSTC:-rustc}" -vV); \
-	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")'); \
-	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")'); \
+	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
+	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
+	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
+	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
 	  rustc_env="$${RUSTC:-}"; \
 	  rustup_tc="$${RUSTUP_TOOLCHAIN:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
@@ -1091,11 +1126,15 @@ coverage:
 	  "$(JQ)" -n \
 	    --arg host "$$effective_target" \
 	    --arg toolchain "$$toolchain_ver" \
+	    --arg rustc_commit "$$rustc_commit" \
 	    --arg rustc_override "$$rustc_env" \
 	    --arg rustup_toolchain "$$rustup_tc" \
 	    --arg llvm_cov "$$llvm_ver" \
+	    --arg llvm_pair_scope "$$llvm_pair_scope" \
+	    --arg llvm_cov_version "$$llvm_cov_version" \
+	    --arg llvm_profdata_version "$$llvm_profdata_version" \
 	    --arg ignore "$(COVERAGE_IGNORE_REGEX)" \
-	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,features:"all-features",ignore_filename_regex:$$ignore,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
+	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,features:"all-features",ignore_filename_regex:$$ignore,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
 	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"
 	$(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
 	  "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
@@ -1106,15 +1145,37 @@ coverage-gate:
 	"$(CARGO)" llvm-cov --version
 	mkdir -p "$(COVERAGE_OUTPUT_DIR)"
 	set -euo pipefail; \
+	cov_set=0; prof_set=0; \
+	if [[ -n $${LLVM_COV:-} ]]; then cov_set=1; fi; \
+	if [[ -n $${LLVM_PROFDATA:-} ]]; then prof_set=1; fi; \
+	if ((cov_set != prof_set)); then \
+	  printf 'error: LLVM_COV and LLVM_PROFDATA must both be set when overriding LLVM tools\n' >&2; \
+	  exit 2; \
+	fi; \
+	if ((cov_set == 1)); then \
+	  if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
+	    printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
+	    exit 2; \
+	  fi; \
+	  llvm_pair_scope="external_llvm_pair"; \
+	  llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	  llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	else \
+	  llvm_pair_scope="bundled_llvm_tools"; \
+	  llvm_cov_version="bundled"; \
+	  llvm_profdata_version="bundled"; \
+	fi; \
 	rustc_info=$$("$${RUSTC:-rustc}" -vV); \
-	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")'); \
-	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")'); \
+	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
+	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
+	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
+	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
 	  rustc_env="$${RUSTC:-}"; \
 	  rustup_tc="$${RUSTUP_TOOLCHAIN:-}"; \
 	  rustflags_env="$${RUSTFLAGS:-}$${CARGO_ENCODED_RUSTFLAGS:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
-	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
+	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && $$rustc_commit == 58cf8f9c35b355199727627d07ae34a4e2846d67 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && $$llvm_pair_scope == external_llvm_pair && $$llvm_cov_version == "Homebrew LLVM version 23.1.7" && $$llvm_profdata_version == "Homebrew LLVM version 23.1.7" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \
 	  else \
 	    ratchet_mode="portable_adoption_floor_only_cross_target"; \
@@ -1122,12 +1183,16 @@ coverage-gate:
 	  "$(JQ)" -n \
 	    --arg host "$$effective_target" \
 	    --arg toolchain "$$toolchain_ver" \
+	    --arg rustc_commit "$$rustc_commit" \
 	    --arg rustc_override "$$rustc_env" \
 	    --arg rustup_toolchain "$$rustup_tc" \
 	    --arg llvm_cov "$$llvm_ver" \
+	    --arg llvm_pair_scope "$$llvm_pair_scope" \
+	    --arg llvm_cov_version "$$llvm_cov_version" \
+	    --arg llvm_profdata_version "$$llvm_profdata_version" \
 	    --arg ignore "$(COVERAGE_IGNORE_REGEX)" \
 	    --arg mode "$$ratchet_mode" \
-	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,features:"all-features",ignore_filename_regex:$$ignore,portable_floor:{lines:$(COVERAGE_MIN_LINES),functions:$(COVERAGE_MIN_FUNCTIONS),regions:$(COVERAGE_MIN_REGIONS)},ratchet_mode:$$mode,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
+	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,features:"all-features",ignore_filename_regex:$$ignore,portable_floor:{lines:$(COVERAGE_MIN_LINES),functions:$(COVERAGE_MIN_FUNCTIONS),regions:$(COVERAGE_MIN_REGIONS)},ratchet_mode:$$mode,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
 	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"; \
 	  $(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
 	    "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
@@ -1137,9 +1202,10 @@ coverage-gate:
 	      --fail-under-regions "$(COVERAGE_MIN_REGIONS)" \
 	      --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"; \
 	  if [[ $$ratchet_mode == scoped_exact_ratchet_enforced ]]; then \
-	    "$(JQ)" -e --slurpfile base verification/crate-standards-validation/baseline-coverage.json \
-	      '($$base[0].totals.lines.percent | type == "number") and ($$base[0].totals.functions.percent | type == "number") and ($$base[0].totals.regions.percent | type == "number") and (.data[0].totals.lines.percent | type == "number") and (.data[0].totals.functions.percent | type == "number") and (.data[0].totals.regions.percent | type == "number") and (.data[0].totals.lines.percent >= $$base[0].totals.lines.percent) and (.data[0].totals.functions.percent >= $$base[0].totals.functions.percent) and (.data[0].totals.regions.percent >= $$base[0].totals.regions.percent)' \
-	      "$(COVERAGE_OUTPUT_DIR)/source-summary.json" >/dev/null; \
+	    JQ="$(JQ)" "$(SHELL)" scripts/coverage-observe.sh check-ratchet \
+	      --baseline verification/crate-standards-validation/baseline-coverage.json \
+	      --raw "$(COVERAGE_OUTPUT_DIR)/source-summary.json" \
+	      --policy verification/coverage/coverage-policy.json; \
 	  fi
 
 coverage-branch:
@@ -1172,6 +1238,18 @@ mutants-priority:
 deny:
 	"$(CARGO)" deny --offline check licenses bans sources
 
+deny-advisories:
+	@set -euo pipefail; \
+	case "$${DENY_OFFLINE:-0}" in \
+	  0|off|false|'') \
+	    "$(CARGO)" deny check advisories ;; \
+	  1|on|true) \
+	    "$(CARGO)" deny --offline check advisories ;; \
+	  *) \
+	    printf 'error: DENY_OFFLINE must be 0/off/false or 1/on/true (got: %q)\n' "$${DENY_OFFLINE}" >&2; \
+	    exit 2 ;; \
+	esac
+
 fuzz-check:
 	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
 	  --target-dir "$(FUZZ_TARGET_DIR)" --lib --locked
@@ -1197,7 +1275,7 @@ catalog:
 	"$(CARGO)" test --locked --manifest-path verification/catalog/Cargo.toml \
 	  --target-dir "$(CATALOG_TARGET_DIR)"
 	"$(CARGO)" run --locked --manifest-path verification/catalog/Cargo.toml \
-	  --target-dir "$(CATALOG_TARGET_DIR)" -- check --root .
+	  --target-dir "$(CATALOG_TARGET_DIR)" -- check --root . --require-curated
 
 # Each package with benchmark targets keeps its inventory under its own
 # verification/metadata, with target names relative to the package.
@@ -1251,8 +1329,6 @@ fi
 endef
 
 bench-sota perf-ab: export AB_ROUNDS := $(AB_ROUNDS)
-bench-sota perf-ab: export FROST_BENCH_LIST := $(FROST_BENCH_LIST)
-bench-sota perf-ab: export FROST_BENCH_FILTER := $(FROST_BENCH_FILTER)
 bench-sota:
 	@set -eu; \
 	$(check-ab-rounds); \

@@ -10,15 +10,32 @@ setup() {
   frost_cargo="$BATS_TEST_TMPDIR/cargo stub"
   export RUSTC="$BATS_TEST_TMPDIR/default rustc stub"
   frost_baseline="$frost_fixture/verification/crate-standards-validation/baseline-coverage.json"
-  mkdir -p "${frost_baseline%/*}"
+  mkdir -p "${frost_baseline%/*}" "$frost_fixture/scripts" "$frost_fixture/verification/coverage"
   cp "$BATS_TEST_DIRNAME/../../Makefile" "$frost_fixture/Makefile"
+  cp "$BATS_TEST_DIRNAME/../../scripts/coverage-observe.sh" "$frost_fixture/scripts/coverage-observe.sh"
+  cp "$BATS_TEST_DIRNAME/../coverage/coverage-policy.json" "$frost_fixture/verification/coverage/coverage-policy.json"
+  chmod +x "$frost_fixture/scripts/coverage-observe.sh"
   cp "$BATS_TEST_DIRNAME/../crate-standards-validation/baseline-coverage.json" "$frost_baseline"
   export FROST_COVERAGE_HOST=aarch64-apple-darwin
+  export FROST_COVERAGE_COMMIT=58cf8f9c35b355199727627d07ae34a4e2846d67
   export FROST_COVERAGE_TOOL_VERSION=0.9.3
+  export FROST_LLVM_COV_VERSION='Homebrew LLVM version 23.1.7'
+  export FROST_LLVM_PROFDATA_VERSION='Homebrew LLVM version 23.1.7'
   export FROST_COVERAGE_EXIT=0
   export FROST_COVERAGE_JSON
-  FROST_COVERAGE_JSON=$(jq '{data:[{totals:.totals}]}' "$frost_baseline")
+  FROST_COVERAGE_JSON=$(jq '{data:[{totals:.totals, files:(.files | map({filename:.path, summary:.summary}))}]}' "$frost_baseline")
   unset CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+  export LLVM_COV="$BATS_TEST_TMPDIR/llvm-cov stub"
+  export LLVM_PROFDATA="$BATS_TEST_TMPDIR/llvm-profdata stub"
+  cat >"$LLVM_COV" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$FROST_LLVM_COV_VERSION"
+STUB
+  cat >"$LLVM_PROFDATA" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$FROST_LLVM_PROFDATA_VERSION"
+STUB
+  chmod +x "$LLVM_COV" "$LLVM_PROFDATA"
   cat >"$frost_cargo" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -47,7 +64,7 @@ STUB
   chmod +x "$frost_cargo"
   cat >"$RUSTC" <<'STUB'
 #!/usr/bin/env bash
-printf 'rustc 1.99.1\nrelease: 1.99.1\nhost: %s\n' "$FROST_COVERAGE_HOST"
+printf 'rustc 1.99.1\nrelease: 1.99.1\ncommit-hash: %s\nhost: %s\n' "$FROST_COVERAGE_COMMIT" "$FROST_COVERAGE_HOST"
 STUB
   chmod +x "$RUSTC"
 }
@@ -61,8 +78,109 @@ run_coverage_gate() {
   run_coverage_gate
   [ "$status" -eq 0 ]
   jq -e '.host_target == "aarch64-apple-darwin" and
+    .rustc_commit == "58cf8f9c35b355199727627d07ae34a4e2846d67" and
+    .llvm_pair_scope == "external_llvm_pair" and
+    .llvm_cov_version == "Homebrew LLVM version 23.1.7" and
+    .llvm_profdata_version == "Homebrew LLVM version 23.1.7" and
     .ratchet_mode == "scoped_exact_ratchet_enforced"' \
     "$frost_fixture/target/coverage/scope-metadata.json"
+}
+
+@test "W1-M21: mismatched rustc commit or LLVM tool versions cannot claim exact Apple ratchet scope" {
+  FROST_COVERAGE_COMMIT=0000000000000000000000000000000000000000 run_coverage_gate
+  [ "$status" -eq 0 ]
+  jq -e '.ratchet_mode != "scoped_exact_ratchet_enforced"' \
+    "$frost_fixture/target/coverage/scope-metadata.json"
+
+  FROST_LLVM_COV_VERSION='Homebrew LLVM version 22.1.0' run_coverage_gate
+  [ "$status" -eq 0 ]
+  jq -e '.ratchet_mode != "scoped_exact_ratchet_enforced"' \
+    "$frost_fixture/target/coverage/scope-metadata.json"
+
+  FROST_LLVM_PROFDATA_VERSION='Homebrew LLVM version 22.1.0' run_coverage_gate
+  [ "$status" -eq 0 ]
+  jq -e '.ratchet_mode != "scoped_exact_ratchet_enforced"' \
+    "$frost_fixture/target/coverage/scope-metadata.json"
+
+  LLVM_COV="" LLVM_PROFDATA="" run_coverage_gate
+  [ "$status" -eq 0 ]
+  jq -e '.llvm_pair_scope == "bundled_llvm_tools" and .ratchet_mode != "scoped_exact_ratchet_enforced"' \
+    "$frost_fixture/target/coverage/scope-metadata.json"
+
+  LLVM_PROFDATA="" run_coverage_gate
+  [ "$status" -eq 2 ]
+}
+
+@test "W1-H11: coverage ratchet rejects offsetting 0/1 new file, zero-denominator new file, and missing eligible source file" {
+  local base_json
+  base_json=$(jq '{data:[{totals:.totals, files:(.files | map({filename:.path, summary:.summary}))}]}' "$frost_baseline")
+
+  # Add a 0/1 uncovered new library file while bumping aggregate covered counts by +2 so aggregate totals increase.
+  local offsetting_json
+  offsetting_json=$(printf '%s\n' "$base_json" | jq '
+    .data[0].totals.lines.covered += 2 |
+    .data[0].totals.lines.count += 1 |
+    .data[0].totals.regions.covered += 2 |
+    .data[0].totals.regions.count += 1 |
+    .data[0].totals.functions.covered += 2 |
+    .data[0].totals.functions.count += 1 |
+    .data[0].files += [{
+      filename: "crates/frost-core/src/new_uncovered.rs",
+      summary: {
+        lines: {count: 1, covered: 0},
+        regions: {count: 1, covered: 0},
+        functions: {count: 1, covered: 0}
+      }
+    }]
+  ')
+  FROST_COVERAGE_JSON="$offsetting_json" run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'new_uncovered.rs below lines threshold'* ]]
+
+  # Borderline new file at 904/1000 lines fails exact 1000*c >= 905*n check; 905/905/855 passes.
+  local borderline_fail borderline_pass
+  borderline_fail=$(printf '%s\n' "$base_json" | jq '
+    .data[0].files += [{
+      filename: "crates/frost-core/src/new_borderline.rs",
+      summary: {
+        lines: {count: 1000, covered: 904},
+        regions: {count: 1000, covered: 905},
+        functions: {count: 1000, covered: 855}
+      }
+    }]
+  ')
+  FROST_COVERAGE_JSON="$borderline_fail" run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'new_borderline.rs below lines threshold'* ]]
+
+  borderline_pass=$(printf '%s\n' "$borderline_fail" | jq '
+    .data[0].files[-1].summary.lines.covered = 905
+  ')
+  FROST_COVERAGE_JSON="$borderline_pass" run_coverage_gate
+  [ "$status" -eq 0 ]
+
+  # Zero-denominator new file without explicit disposition fails closed.
+  local zero_denom_json
+  zero_denom_json=$(printf '%s\n' "$base_json" | jq '
+    .data[0].files += [{
+      filename: "crates/frost-core/src/new_zero_denom.rs",
+      summary: {
+        lines: {count: 0, covered: 0},
+        regions: {count: 0, covered: 0},
+        functions: {count: 0, covered: 0}
+      }
+    }]
+  ')
+  FROST_COVERAGE_JSON="$zero_denom_json" run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'zero lines denominator without explicit disposition'* ]]
+
+  # Eligible newly added library source file present on disk but absent from source-summary.json fails closed.
+  mkdir -p "$frost_fixture/crates/frost-core/src"
+  printf 'pub fn unmeasured() -> u32 { 1 }\n' >"$frost_fixture/crates/frost-core/src/unmapped_new.rs"
+  FROST_COVERAGE_JSON="$base_json" run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'missing mapped coverage for eligible library source file: crates/frost-core/src/unmapped_new.rs'* ]]
 }
 
 @test "coverage ratchet rejects a decrease still above the portable floor" {
@@ -175,6 +293,53 @@ make_observe_fixture() {
   local expected
   expected=$(printf '%s\n' core-only alloc int-set succinct interval lpm prefix mphf filter concurrent)
   [ "$output" = "$expected" ]
+}
+
+@test "W1-H4: coverage-observe profiles fails closed on missing, /dev/null, malformed, empty, truncated, or duplicate policy" {
+  make_observe_fixture
+  local out_dir="$observe_root/prof-bad-out"
+
+  # /dev/null policy (non-regular file) must exit 2 and emit zero artifacts on both Bash 3.2 and 5.x.
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY=/dev/null CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
+
+  # Missing policy file.
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY="$observe_root/missing.json" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
+
+  # Malformed JSON policy.
+  printf '{not json\n' >"$observe_root/malformed.json"
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY="$observe_root/malformed.json" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
+
+  # Empty profiles array.
+  jq '.isolated_profiles.profiles = []' "$observe_root/verification/coverage/coverage-policy.json" >"$observe_root/empty.json"
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY="$observe_root/empty.json" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
+
+  # Truncated subset (2 profiles).
+  jq '.isolated_profiles.profiles = .isolated_profiles.profiles[0:2]' \
+    "$observe_root/verification/coverage/coverage-policy.json" >"$observe_root/truncated.json"
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY="$observe_root/truncated.json" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
+
+  # Duplicate profile entry.
+  jq '.isolated_profiles.profiles[9].name = .isolated_profiles.profiles[0].name' \
+    "$observe_root/verification/coverage/coverage-policy.json" >"$observe_root/dup.json"
+  FROST_REPO_ROOT="$observe_root" FROST_COVERAGE_POLICY="$observe_root/dup.json" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" profiles --output-dir "$out_dir"
+  [ "$status" -eq 2 ]
+  [ ! -e "$out_dir" ]
 }
 
 @test "coverage-observe branch accepts positive branch denominator and writes v2 observation" {
@@ -492,9 +657,126 @@ JSON
     run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
     profile succinct --output-dir "$observe_root/p-leak" --target-dir "$observe_root/p-tgt"
   [ "$status" -eq 6 ]
+
+  # W1-M19: Pure malformed cargo tree output fails closed with exit 4 (never [] -> exit 0).
+  STUB_TREE_OUTPUT='not a valid tree line' STUB_COV_JSON="$ok_json" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    profile succinct --output-dir "$observe_root/p-malformed-pure" --target-dir "$observe_root/p-tgt"
+  [ "$status" -eq 4 ]
+
+  # W1-M19: Mixed valid + suffixed/malformed cargo tree line fails closed with exit 4.
+  local mixed_bad_tree
+  mixed_bad_tree=$(printf '%s\n%s\n' "$ok_tree" 'frost-stored v0.4.0 [std] unexpected-suffix')
+  STUB_TREE_OUTPUT="$mixed_bad_tree" STUB_COV_JSON="$ok_json" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    profile succinct --output-dir "$observe_root/p-malformed-mixed" --target-dir "$observe_root/p-tgt"
+  [ "$status" -eq 4 ]
+
+  # W1-M19: Exercised engine mapped with count > 0 but 0 covered lines fails closed with exit 6.
+  local zero_cov_engine_json
+  zero_cov_engine_json=$(printf '%s\n' "$ok_json" | jq '
+    .data[0].files[1].summary.lines.covered = 0
+  ')
+  STUB_TREE_OUTPUT="$ok_tree" STUB_COV_JSON="$zero_cov_engine_json" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    profile succinct --output-dir "$observe_root/p-zero-cov" --target-dir "$observe_root/p-tgt"
+  [ "$status" -eq 6 ]
 }
 
-@test "coverage-observe compare enforces matched scope, denominator fingerprint, and exact ratio ratchet" {
+@test "W1-M18: validate-workspace produces v2 Linux workspace observation non-substitutable with Apple or profiles" {
+  make_observe_fixture
+  local raw="$observe_root/linux-summary.json"
+  local tree="$observe_root/linux-tree.txt"
+  local linux_ws="$observe_root/linux-ws.json"
+  local apple_ws="$observe_root/apple-ws.json"
+  local linux_prof="$observe_root/linux-prof.json"
+  cat >"$raw" <<'JSON'
+{
+  "data": [
+    {
+      "totals": {
+        "lines": {"count": 1000, "covered": 960},
+        "functions": {"count": 200, "covered": 190},
+        "regions": {"count": 1500, "covered": 1440},
+        "branches": {"count": 0, "covered": 0}
+      },
+      "files": [
+        {
+          "filename": "crates/frost-core/src/read.rs",
+          "summary": {
+            "lines": {"count": 1000, "covered": 960},
+            "functions": {"count": 200, "covered": 190},
+            "regions": {"count": 1500, "covered": 1440}
+          }
+        }
+      ]
+    }
+  ]
+}
+JSON
+  printf '%s\n' \
+    'frost-collections v0.4.0 [default,std]' \
+    'frost-core v0.4.0 [alloc,domain,std]' >"$tree"
+
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --output "$linux_ws" \
+    --target x86_64-unknown-linux-gnu --tree-file "$tree"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .schema == "frost-coverage-observation/v2" and
+    .kind == "workspace" and
+    .profile == "workspace-all-features" and
+    .status == "measured" and
+    .target == "x86_64-unknown-linux-gnu" and
+    (.resolved_feature_graph | length == 2) and
+    (.raw_artifact.sha256 | length == 64) and
+    (.raw_artifact.immutable_archive_name == ("source-summary-" + .raw_artifact.sha256 + ".json"))
+  ' "$linux_ws"
+
+  # Linux workspace cannot substitute for Apple workspace (target mismatch -> exit 4).
+  jq '.target = "aarch64-apple-darwin"' "$linux_ws" >"$apple_ws"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$apple_ws"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # Linux workspace cannot substitute for isolated profile (kind mismatch -> exit 4).
+  jq '.kind = "profile"' "$linux_ws" >"$linux_prof"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$linux_prof"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # Apple v1 baseline cannot substitute for v2 Linux workspace (schema mismatch -> exit 2).
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$frost_baseline" "$linux_ws"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'"status": "invalid_schema"'* ]]
+
+  # Workspace compare with --allow-denominator-delta still rejects an offsetting 0/1 new library file.
+  local bad_new_ws="$observe_root/linux-ws-new-bad.json"
+  jq '
+    .denominator_fingerprint = "fp-new" |
+    .totals.lines.covered = 962 | .totals.lines.count = 1001 |
+    .totals.regions.covered = 1442 | .totals.regions.count = 1501 |
+    .totals.functions.covered = 192 | .totals.functions.count = 201 |
+    .files += [{
+      path: "crates/frost-core/src/new_uncovered.rs",
+      summary: {
+        lines: {count: 1, covered: 0, percent: 0, status: "measured"},
+        regions: {count: 1, covered: 0, percent: 0, status: "measured"},
+        functions: {count: 1, covered: 0, percent: 0, status: "measured"},
+        branches: {count: 0, covered: 0, percent: null, status: "unmeasured"}
+      }
+    }]
+  ' "$linux_ws" >"$bad_new_ws"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare --allow-denominator-delta "$linux_ws" "$bad_new_ws"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *'"status": "new_file_below_threshold"'* ]]
+}
+
+@test "coverage-observe compare enforces matched scope, canonical resolved graph, denominator fingerprint, and exact ratio ratchet" {
   make_observe_fixture
   local base="$observe_root/base.json"
   local cand="$observe_root/cand.json"
@@ -514,6 +796,11 @@ JSON
   "effective_features": ["frost-collections/lpm"],
   "executed_test_selector": "profile_lpm_probe",
   "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
+  "resolved_feature_graph": [
+    {"pkg": "frost-collections", "version": "v0.4.0", "features": ["lpm"]},
+    {"pkg": "frost-core", "version": "v0.4.0", "features": ["alloc", "domain"]},
+    {"pkg": "frost-interval", "version": "v0.4.0", "features": ["alloc", "lpm"]}
+  ],
   "denominator_fingerprint": "fp-equal",
   "totals": {
     "lines": {"covered": 90, "count": 100},
@@ -528,8 +815,36 @@ JSON
   [ "$status" -eq 0 ]
   [[ "$output" == *'"status": "passed"'* ]]
 
+  # W1-M25: Reordered resolved_feature_graph nodes and feature lists canonicalize equal -> pass.
+  jq '.resolved_feature_graph = [
+    {"pkg": "frost-interval", "version": "v0.4.0", "features": ["lpm", "alloc"]},
+    {"pkg": "frost-core", "version": "v0.4.0", "features": ["domain", "alloc"]},
+    {"pkg": "frost-collections", "version": "v0.4.0", "features": ["lpm"]}
+  ]' "$base" >"$cand"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"status": "passed"'* ]]
+
+  # W1-M25: Resolved dependency version drift (e.g. frost-core v0.4.1) -> exit 4 (scope_mismatch).
+  jq '.resolved_feature_graph[1].version = "v0.4.1"' "$base" >"$cand"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # W1-M25: Resolved feature drift -> exit 4 (scope_mismatch).
+  jq '.resolved_feature_graph[1].features += ["std"]' "$base" >"$cand"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
   # Mismatched target -> exit 4 (scope_mismatch)
   jq '.target = "aarch64-apple-darwin"' "$base" >"$cand"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # Mismatched LLVM tool version -> exit 4 (scope_mismatch)
+  jq '.llvm_cov_version = "Homebrew LLVM version 23.1.7"' "$base" >"$cand"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
   [ "$status" -eq 4 ]
   [[ "$output" == *'"status": "scope_mismatch"'* ]]
