@@ -281,6 +281,25 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
                 ExitCode::from(1)
             }
         }
+        "tags-sync" => {
+            if !extra.is_empty() {
+                let _ = writeln!(stderr, "usage: frost-catalog tags-sync [--root DIR]");
+                return ExitCode::from(2);
+            }
+            match sync_workspace_tags(&root) {
+                Ok((files, total)) => {
+                    let _ = writeln!(
+                        stdout,
+                        "synced {total} tagged benchmark cases across {files} package bench-tags.json file(s)"
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(message) => {
+                    let _ = writeln!(stderr, "{message}");
+                    ExitCode::from(1)
+                }
+            }
+        }
         "scaffold" => match scaffold(&root) {
             Ok(added) => {
                 let _ = writeln!(stdout, "scaffolded {added} new entries into {CATALOG_PATH}");
@@ -294,7 +313,7 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
         _ => {
             let _ = writeln!(
                 stderr,
-                "usage: frost-catalog <check [--require-curated] [--require-obligations]|scaffold|inventory <target> <file>|inventory-scaffold <target> <file>> [--root DIR]"
+                "usage: frost-catalog <check [--require-curated] [--require-obligations]|scaffold|inventory <target> <file>|inventory-scaffold <target> <file>|tags-sync> [--root DIR]"
             );
             ExitCode::from(2)
         }
@@ -336,11 +355,39 @@ fn read_listing(file: &Path) -> Result<Vec<bench::Executed>, String> {
     bench::parse_listing(&text, &TIMINGS).map_err(|errors| errors.join("\n"))
 }
 
-/// Exact comparison of one executed listing with the bench inventory sidecar.
+/// Exact comparison of one executed listing with the bench inventory sidecar
+/// (and companion `bench-tags.json` when present).
 fn inventory(root: &Path, target: &str, file: &Path) -> Result<Vec<String>, String> {
     let executed = read_listing(file)?;
     let sidecar = bench::load_sidecar(root)?;
-    Ok(bench::compare(&sidecar, target, &executed))
+    let mut errors = bench::compare(&sidecar, target, &executed);
+    if root.join(bench::TAGS_SIDECAR_PATH).exists() {
+        let tags_sidecar = bench::load_tags_sidecar(root)?;
+        errors.extend(bench::compare_tags(&tags_sidecar, target, &executed));
+    }
+    Ok(errors)
+}
+
+/// Regenerate `crates/*/verification/metadata/bench-tags.json` for every
+/// workspace package under `crates/` that owns a `bench-inventory.json`.
+fn sync_workspace_tags(root: &Path) -> Result<(usize, usize), String> {
+    let mut bases = discovery::member_dirs(root)?;
+    bases.sort();
+    let mut files = 0usize;
+    let mut total = 0usize;
+    for base in &bases {
+        if !base.starts_with("crates/") {
+            continue;
+        }
+        let pkg_dir = root.join(base);
+        if !pkg_dir.join(bench::SIDECAR_PATH).is_file() {
+            continue;
+        }
+        let package = base.rsplit('/').next().unwrap_or(base.as_str());
+        total += bench::sync_tags_sidecar(&pkg_dir, package)?;
+        files += 1;
+    }
+    Ok((files, total))
 }
 
 fn write_report(report: &Report, out: &mut dyn Write) {
@@ -693,6 +740,22 @@ fn check_with_options(root: &Path, require_obligations: bool) -> Report {
             &STATUSES,
             &TAGS,
         ));
+        let tags_path = root.join(join_base(base, bench::TAGS_SIDECAR_PATH));
+        if base.starts_with("crates/") || tags_path.exists() {
+            let package = base.rsplit('/').next().unwrap_or("workspace");
+            match bench::load_tags_sidecar(&root.join(base)) {
+                Ok(tags_sidecar) => {
+                    report.errors.extend(bench::validate_tags_sidecar(
+                        &tags_sidecar,
+                        &sidecar,
+                        package,
+                    ));
+                }
+                Err(message) => {
+                    report.errors.push(join_base(base, &message));
+                }
+            }
+        }
         for discovery in &benches {
             let target = strip_base(base, &discovery.target);
             for entry in sidecar

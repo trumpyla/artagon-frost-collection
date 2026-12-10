@@ -1,0 +1,2322 @@
+{
+  "schema": "frost-bench-tags/1",
+  "package": "frost-collections",
+  "targets": {
+    "benches/set_operations.rs": [
+      {
+        "name": "ordered.128.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.128.std_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 128,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.4096.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.4096.std_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.65536.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.65536.std_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "hash.skew_65536_64.frost_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "hash.skew_65536_64.std_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "roaring.frost_count",
+        "family": "roaring",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "roaring"
+        ]
+      },
+      {
+        "name": "roaring.native_count",
+        "family": "roaring",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "roaring"
+        ]
+      },
+      {
+        "name": "dense.frost_count",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.native_count",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      }
+    ],
+    "benches/performance_review.rs": [
+      {
+        "name": "ordered.balanced_128.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": 128,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_128.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_4096.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.balanced_65536.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_1.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_head_64.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_tail_64.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.skew_spread_64.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_8.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_16.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.ratio_32.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.disjoint.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_reverse_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "reverse_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_iter",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_next",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "next",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.std_btree_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "btree_count",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.probe_small_count",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "probe_small_count",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "ordered.interleaved_miss.frost_subset",
+        "family": "ordered",
+        "crate": "frost-collections",
+        "op": "subset",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "ordered"
+        ]
+      },
+      {
+        "name": "hash.128.frost_iter_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "iter_count",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash"
+        ]
+      },
+      {
+        "name": "hash.128.std_iter_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "iter_count",
+        "size": 128,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash"
+        ]
+      },
+      {
+        "name": "hash.128.frost_intersection",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 128,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash"
+        ]
+      },
+      {
+        "name": "hash.128.std_intersection",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 128,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash"
+        ]
+      },
+      {
+        "name": "hash.65536.frost_iter_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "iter_count",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "hash.65536.std_iter_count",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "iter_count",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "hash.65536.frost_intersection",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "hash.65536.std_intersection",
+        "family": "hash",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.64_64.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.64_64.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.64_64.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.64_64.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.64_64.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.64_64.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_65.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_65.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.65_65.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_65.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_65.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_65.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.4096_4096.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262144_262144.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_262147.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_262147.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_262147.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.65_262147.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_262147.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_262147.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.65_262147.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_65.frost_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_65.native_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "dense"
+        ]
+      },
+      {
+        "name": "dense.262147_65.frost_union",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "union",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_65.frost_difference",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "difference",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_65.frost_symmetric",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "symmetric",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "dense.262147_65.frost_materialize_intersection",
+        "family": "dense",
+        "crate": "frost-collections",
+        "op": "materialize_intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "dense",
+          "frost"
+        ]
+      },
+      {
+        "name": "adaptive.hash.8.entry_hit",
+        "family": "adaptive",
+        "crate": "frost-collections",
+        "op": "entry_hit",
+        "size": 8,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "adaptive",
+          "default",
+          "frost"
+        ]
+      },
+      {
+        "name": "adaptive.ordered.8.entry_hit",
+        "family": "adaptive",
+        "crate": "frost-collections",
+        "op": "entry_hit",
+        "size": 8,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "adaptive",
+          "default",
+          "frost"
+        ]
+      },
+      {
+        "name": "adaptive.hash.64.entry_hit",
+        "family": "adaptive",
+        "crate": "frost-collections",
+        "op": "entry_hit",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "adaptive",
+          "default",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "adaptive.ordered.64.entry_hit",
+        "family": "adaptive",
+        "crate": "frost-collections",
+        "op": "entry_hit",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "adaptive",
+          "default",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "roaring.frost_intersection",
+        "family": "roaring",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "roaring"
+        ]
+      },
+      {
+        "name": "roaring.native_intersection",
+        "family": "roaring",
+        "crate": "frost-collections",
+        "op": "intersection",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "roaring"
+        ]
+      }
+    ]
+  }
+}

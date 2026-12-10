@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" role="img" aria-label="Optimization Before-vs-After Deltas">
+  <title>Optimization Before-vs-After Deltas</title>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 16px; font-weight: 700; }
+    .subtitle { font-size: 11px; fill: #475569; }
+    .panel-title { font-size: 13px; font-weight: 600; fill: #1e293b; }
+    .axis-label { font-size: 11px; fill: #334155; font-weight: 600; }
+    .tick { font-size: 10px; fill: #475569; }
+    .legend { font-size: 10.5px; fill: #1e293b; }
+    .val { font-size: 10px; font-weight: 600; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .axis { stroke: #64748b; stroke-width: 1.2; }
+  </style>
+  <rect x="0" y="0" width="980" height="500" fill="#ffffff" rx="6" />
+  <rect x="0.5" y="0.5" width="979" height="499" fill="none" stroke="#cbd5e1" rx="6" />
+  <text x="24" y="30" class="title">Optimization Deltas (Before / After Ratio)</text>
+  <text x="24" y="48" class="subtitle">Wave W1 Baseline — Pending Phase 2 Candidate Runs (current std/frost &lt; 1.0x optimization targets).</text>
+  <rect x="306" y="80" width="240.0" height="362" fill="#fff7ed" />
+  <rect x="546.0" y="80" width="240.0" height="362" fill="#f0fdfa" />
+  <line x1="306.0" y1="80" x2="306.0" y2="442" class="grid" />
+  <text x="306.0" y="74" text-anchor="middle" class="tick">1/16x</text>
+  <text x="306.0" y="458" text-anchor="middle" class="tick">1/16x</text>
+  <line x1="366.0" y1="80" x2="366.0" y2="442" class="grid" />
+  <text x="366.0" y="74" text-anchor="middle" class="tick">1/8x</text>
+  <text x="366.0" y="458" text-anchor="middle" class="tick">1/8x</text>
+  <line x1="426.0" y1="80" x2="426.0" y2="442" class="grid" />
+  <text x="426.0" y="74" text-anchor="middle" class="tick">1/4x</text>
+  <text x="426.0" y="458" text-anchor="middle" class="tick">1/4x</text>
+  <line x1="486.0" y1="80" x2="486.0" y2="442" class="grid" />
+  <text x="486.0" y="74" text-anchor="middle" class="tick">1/2x</text>
+  <text x="486.0" y="458" text-anchor="middle" class="tick">1/2x</text>
+  <line x1="546.0" y1="80" x2="546.0" y2="442" class="axis" />
+  <text x="546.0" y="74" text-anchor="middle" class="tick">1.0x</text>
+  <text x="546.0" y="458" text-anchor="middle" class="tick">1.0x</text>
+  <line x1="606.0" y1="80" x2="606.0" y2="442" class="grid" />
+  <text x="606.0" y="74" text-anchor="middle" class="tick">2x</text>
+  <text x="606.0" y="458" text-anchor="middle" class="tick">2x</text>
+  <line x1="666.0" y1="80" x2="666.0" y2="442" class="grid" />
+  <text x="666.0" y="74" text-anchor="middle" class="tick">4x</text>
+  <text x="666.0" y="458" text-anchor="middle" class="tick">4x</text>
+  <line x1="726.0" y1="80" x2="726.0" y2="442" class="grid" />
+  <text x="726.0" y="74" text-anchor="middle" class="tick">8x</text>
+  <text x="726.0" y="458" text-anchor="middle" class="tick">8x</text>
+  <line x1="786.0" y1="80" x2="786.0" y2="442" class="grid" />
+  <text x="786.0" y="74" text-anchor="middle" class="tick">16x</text>
+  <text x="786.0" y="458" text-anchor="middle" class="tick">16x</text>
+  <text x="290" y="102.0" text-anchor="end" class="tick">EliasFano gap16 contains</text>
+  <rect x="362.3" y="92.5" width="183.7" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="102.0" class="val" style="fill:#b45309">0.12x [BASELINE]</text>
+  <text x="290" y="127.0" text-anchor="end" class="tick">OrderedBag n65536 lookup</text>
+  <rect x="419.1" y="117.5" width="126.9" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="127.0" class="val" style="fill:#b45309">0.23x [BASELINE]</text>
+  <text x="290" y="152.0" text-anchor="end" class="tick">Bimap n65536 lookup</text>
+  <rect x="420.3" y="142.5" width="125.7" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="152.0" class="val" style="fill:#b45309">0.23x [BASELINE]</text>
+  <text x="290" y="177.0" text-anchor="end" class="tick">OrderedMap n65536 lookup</text>
+  <rect x="426.5" y="167.5" width="119.5" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="177.0" class="val" style="fill:#b45309">0.25x [BASELINE]</text>
+  <text x="290" y="202.0" text-anchor="end" class="tick">BlockedBloom n262k hit_0</text>
+  <rect x="441.9" y="192.5" width="104.1" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="202.0" class="val" style="fill:#b45309">0.30x [BASELINE]</text>
+  <text x="290" y="227.0" text-anchor="end" class="tick">MPHF map n16k hit_100</text>
+  <rect x="452.9" y="217.5" width="93.1" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="227.0" class="val" style="fill:#b45309">0.34x [BASELINE]</text>
+  <text x="290" y="252.0" text-anchor="end" class="tick">OrderedMultimap n65536 lookup</text>
+  <rect x="486.9" y="242.5" width="59.1" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="252.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
+  <text x="290" y="277.0" text-anchor="end" class="tick">HashMultimap n65536 build</text>
+  <rect x="487.9" y="267.5" width="58.1" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="277.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
+  <text x="290" y="302.0" text-anchor="end" class="tick">BinaryFuse8 n262k hit_0</text>
+  <rect x="488.2" y="292.5" width="57.8" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="302.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
+  <text x="290" y="327.0" text-anchor="end" class="tick">IntervalTree n16k stab</text>
+  <rect x="494.8" y="317.5" width="51.2" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="327.0" class="val" style="fill:#b45309">0.55x [BASELINE]</text>
+  <text x="290" y="352.0" text-anchor="end" class="tick">OrderedMap n4096 lookup</text>
+  <rect x="505.5" y="342.5" width="40.5" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="352.0" class="val" style="fill:#b45309">0.63x [BASELINE]</text>
+  <text x="290" y="377.0" text-anchor="end" class="tick">HashSet n4096 iter</text>
+  <rect x="535.7" y="367.5" width="10.3" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="377.0" class="val" style="fill:#b45309">0.89x [BASELINE]</text>
+  <text x="290" y="402.0" text-anchor="end" class="tick">HashMultimap n65536 lookup</text>
+  <rect x="537.7" y="392.5" width="8.3" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="402.0" class="val" style="fill:#b45309">0.91x [BASELINE]</text>
+  <text x="290" y="427.0" text-anchor="end" class="tick">Roaring intersect</text>
+  <rect x="543.0" y="417.5" width="3.0" height="12" fill="#f59e0b" rx="2" />
+  <text x="800" y="427.0" class="val" style="fill:#b45309">0.97x [BASELINE]</text>
+  <text x="314" y="478" class="subtitle">&lt;&#x2014; Slower / Regression</text>
+  <text x="778" y="478" text-anchor="end" class="subtitle">Faster / Speedup &#x2014;&gt;</text>
+</svg>

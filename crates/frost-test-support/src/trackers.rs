@@ -1,5 +1,6 @@
 //! Deterministic ownership, panic, and work counters for conformance tests.
 
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -433,5 +434,120 @@ impl<T: Hash> Hash for CountedKey<T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.counters.hash.add(1);
         self.value.hash(state);
+    }
+}
+
+thread_local! {
+    static COPY_COMPARISONS: Cell<usize> = const { Cell::new(0) };
+    static COPY_EQ_CALLS: Cell<usize> = const { Cell::new(0) };
+}
+
+/// A `Copy`, `!needs_drop`, zero-overhead-size comparison-counting key backed
+/// by a thread-local counter.
+///
+/// Unlike [`MeasuredKey`], which holds an `Arc<AtomicUsize>` and therefore has
+/// `core::mem::needs_drop::<MeasuredKey<T>>() == true`, `CopyMeasuredKey<T>`
+/// has the exact size and drop glue of `T`. This lets comparison-count tests
+/// exercise `!needs_drop` and small-key size-gated fast paths (such as 4-ary
+/// ordered search and inline interval-tree cuts) without cross-thread test
+/// interference.
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CopyMeasuredKey<T>(T);
+
+const _: () = {
+    assert!(!core::mem::needs_drop::<CopyMeasuredKey<u32>>());
+    assert!(!core::mem::needs_drop::<CopyMeasuredKey<u64>>());
+    assert!(core::mem::size_of::<CopyMeasuredKey<u32>>() == core::mem::size_of::<u32>());
+    assert!(core::mem::size_of::<CopyMeasuredKey<u64>>() == core::mem::size_of::<u64>());
+};
+
+impl<T> CopyMeasuredKey<T> {
+    /// Wrap `value` without modifying any counter.
+    #[inline]
+    pub const fn new(value: T) -> Self {
+        Self(value)
+    }
+
+    /// Borrow the underlying value without recording a comparison.
+    #[inline]
+    pub const fn value(&self) -> &T {
+        &self.0
+    }
+
+    /// Unwrap the underlying value without recording a comparison.
+    #[inline]
+    pub fn into_inner(self) -> T {
+        self.0
+    }
+
+    /// Read the current thread-local ordering comparison count.
+    #[inline]
+    pub fn comparisons() -> usize {
+        COPY_COMPARISONS.with(Cell::get)
+    }
+
+    /// Reset the current thread-local ordering comparison count to zero.
+    #[inline]
+    pub fn reset_comparisons() {
+        COPY_COMPARISONS.with(|c| c.set(0));
+    }
+
+    /// Read the current thread-local equality call count.
+    #[inline]
+    pub fn eq_calls() -> usize {
+        COPY_EQ_CALLS.with(Cell::get)
+    }
+
+    /// Reset both thread-local comparison and equality counters to zero.
+    #[inline]
+    pub fn reset_all() {
+        COPY_COMPARISONS.with(|c| c.set(0));
+        COPY_EQ_CALLS.with(|c| c.set(0));
+    }
+
+    /// Execute `f` and return `(result, comparisons_performed_on_this_thread)`.
+    ///
+    /// Safe under nesting and unwinding because it computes a delta from the
+    /// thread-local counter before and after `f`.
+    #[inline]
+    pub fn count_comparisons<R>(f: impl FnOnce() -> R) -> (R, usize) {
+        let before = Self::comparisons();
+        let out = f();
+        let after = Self::comparisons();
+        (out, after.saturating_sub(before))
+    }
+}
+
+impl<T: PartialEq> PartialEq for CopyMeasuredKey<T> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        COPY_EQ_CALLS.with(|c| c.set(c.get().saturating_add(1)));
+        self.0 == other.0
+    }
+}
+
+impl<T: Eq> Eq for CopyMeasuredKey<T> {}
+
+impl<T: PartialOrd> PartialOrd for CopyMeasuredKey<T> {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        COPY_COMPARISONS.with(|c| c.set(c.get().saturating_add(1)));
+        self.0.partial_cmp(&other.0)
+    }
+}
+
+impl<T: Ord> Ord for CopyMeasuredKey<T> {
+    #[inline]
+    fn cmp(&self, other: &Self) -> Ordering {
+        COPY_COMPARISONS.with(|c| c.set(c.get().saturating_add(1)));
+        self.0.cmp(&other.0)
+    }
+}
+
+impl<T: Hash> Hash for CopyMeasuredKey<T> {
+    #[inline]
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.0.hash(state);
     }
 }

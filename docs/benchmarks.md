@@ -29,8 +29,21 @@ measurement contract and reproduction rules.
 | Profile / flags | Cargo `--profile bench` (`release` for `bench-sota`), `RUSTFLAGS=""`, unpinned |
 | Root `Cargo.lock` SHA-256 | `701801cd29c76a7e998b91aab6a8181051597a32145ed5a3d997940f0003dde5` |
 | Criterion pilot `Cargo.lock` SHA-256 | `c0dc87f69447fc3a86f8a39825a593f03b95d1ab0b83e1566af76286d5153d19` |
-| Workspace benchmark inventory | `21` workspace targets / `5,435` cases (+ `1` isolated Criterion pilot target / `1` case = `22` / `5,436`) |
+| Workspace benchmark inventory | `21` workspace targets / `5,815` cases (`5,435` Wave W1 baseline + `380` opt-in scaling & guardrail cases) + `1` isolated Criterion pilot target / `1` case = `22` / `5,816` |
 | Archived raw receipts | [`verification/benchmarks/w1-baseline/manifest.json`](../verification/benchmarks/w1-baseline/manifest.json) (`13` native CSVs + `host.json` = `1,874` timed rows, `sota-comparisons.csv`, Criterion `comparison-report.json` + `samples.csv`) |
+
+## Charts (Deterministic Offline SVGs)
+
+Generated offline from the archived raw CSVs using `make bench-viz` (`python3 -I scripts/bench-visualize.py`, standard library only, zero network assets, byte-identical across runs). Interactive filtering by crate, family, operation, size, role, and tag is emitted locally to `target/bench-viz/index.html`.
+
+- **Multi-size 50%-hit lookup scaling (`ns/op`, log-X `N`, within-run min–max, `n=7`):**
+  ![Multi-size lookup scaling curves](benchmark-assets/scaling-curves.svg)
+- **Symmetric log-ratio speedups (`Control / Frost`, centered at `1.0x`, showing wins and losses):**
+  ![Symmetric log-ratio speedups](benchmark-assets/speedup-ratios.svg)
+- **Optimization deltas and Wave W1 headroom targets:**
+  ![Optimization deltas](benchmark-assets/opt-deltas.svg)
+- **Allocation accounting (`stats_alloc` counts and bytes; populated when `BENCH_VIZ_ALLOC` is supplied):**
+  ![Allocation scaling](benchmark-assets/alloc-scaling.svg)
 
 ## 1. Normal Collection Families vs `std::collections`
 
@@ -272,10 +285,13 @@ in [`manifest.json`](../verification/benchmarks/w1-baseline/manifest.json).
 ## 9. Reproduction and Measurement Limits
 
 ```sh
-make bench-list                                      # Verify 21/21 workspace targets & list 5,435 cases
-make bench BENCH=hashed_collections                  # Run full normal hash/ordered map suite
-make bench BENCH=bags_multimaps_bimaps               # Run full bag/multimap/bimap suite
+make bench-list                                      # Verify 21/21 workspace targets & list 5,815 cases
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections                  # Run full normal hash/ordered map suite
+make bench BENCH_PKG=frost-stored BENCH=bags_multimaps_bimaps               # Run full bag/multimap/bimap suite
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections BENCH_TAGS='family=ordered_map;role=frost'
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections BENCH_SCALING=1  # Include opt-in multi-size scaling sweep
 make bench-quick                                     # Non-publishable 7-target smoke roster (~10s)
+make bench-viz                                       # Regenerate deterministic SVGs and offline HTML dashboard
 make bench-sota AB_ROUNDS=3                          # Paired standard-library SOTA comparisons
 make bench-criterion                                 # Isolated Criterion 0.5.1 vs native 3-build / 5-paired pilot
 make bench-footprint                                 # Deterministic debug + release memory-bound checks

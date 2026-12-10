@@ -10,6 +10,18 @@
   cd "$fixture" || return 1
   cat >cargo-stub <<'STUB'
 #!/usr/bin/env bash
+set -eu
+if [[ ${1:-} == metadata ]]; then
+  printf '{"workspace_members":["pkg-s"],"packages":[{"id":"pkg-s","name":"frost-stored","targets":[{"name":"sets","kind":["bench"]}]}]}\n'
+  exit 0
+fi
+for arg in "$@"; do
+  if [[ $arg == --workspace ]]; then
+    printf 'error: bench-profile must not build --workspace\n' >&2
+    exit 99
+  fi
+done
+[[ $* == *'-p frost-stored --bench sets'* ]]
 printf '%s\n' \
   '{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"sets"},"executable":null}' \
   '{"reason":"compiler-artifact","target":{"kind":["bench"],"name":"sets"},"executable":"/some place/sets"}'
@@ -28,32 +40,45 @@ fi
 [[ $# == 6 && $1 == record && $2 == --save-only && $3 == -o && $5 == -- && $6 == "/some place/sets" ]]
 [[ -z ${FROST_BENCH_LIST+x} ]]
 [[ -z ${FROST_BENCH_QUICK+x} ]]
-[[ -z ${FROST_BENCH_FILTER+x} ]]
-printf '{"threads":[{"name":"main","samples":{"length":12,"time":[1,2,3]}}]}\n' | gzip -c >"$4"
+[[ ${FROST_BENCH_PKG:-} == frost-stored ]]
+[[ ${FROST_BENCH_FILTER:-} == only_one ]]
+[[ ${FROST_BENCH_TAGS:-} == 'family=ordered;role=frost' ]]
+printf '{"threads":[{"name":"main","stringArray":["frost::lookup","/Users/alice/secret/hot_fn"],"funcTable":{"name":[0,1]},"frameTable":{"func":[0,1]},"stackTable":{"frame":[0,1]},"samples":{"length":12,"stack":[0,0,0,1],"time":[1,2,3]}}]}\n' | gzip -c >"$4"
 printf 'case,median_ns\nordered.balanced_65536.frost_count,12345\n'
 STUB
   chmod +x ./cargo-stub ./rustc-stub ./samply-stub
-  BENCH=sets SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
-    FROST_BENCH_LIST=1 FROST_BENCH_QUICK=1 FROST_BENCH_FILTER=only_one \
+  BENCH=sets BENCH_FILTER=only_one FROST_BENCH_TAGS='family=ordered;role=frost' \
+    SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_BENCH_LIST=1 FROST_BENCH_QUICK=1 \
     FROST_REPO_ROOT="$fixture" \
     run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
   [ "$status" -eq 0 ]
   local files=(target/bench-profiles/sets.*/bench.csv)
   local obs_files=(target/bench-profiles/sets.*/observation.json)
+  local sym_files=(target/bench-profiles/sets.*/top-symbols.tsv)
   grep -q 'ordered.balanced_65536.frost_count,12345' "${files[0]}"
   jq -e '
     .schema == "frost-bench-profile-observation/v1" and
     .kind == "bench_profile" and
     .status == "measured" and
-    .effective_mode == "full" and
+    .effective_mode == "filtered" and
+    .bench_pkg == "frost-stored" and
     .bench_target == "sets" and
+    .selectors.BENCH_FILTER == "only_one" and
+    .selectors.FROST_BENCH_TAGS == "family=ordered;role=frost" and
     .thread_count == 1 and
     .sample_total == 12 and
     (.archive_bytes > 0) and
     (.archive_sha256 | length == 64) and
     .case_names == ["ordered.balanced_65536.frost_count"] and
+    (.top_symbols | length == 2) and
+    (.top_symbols[0].symbol == "frost::lookup") and
+    (.top_symbols[1].symbol == "<user_path>/secret/hot_fn") and
     .raw_profile_policy == "private_scratch_do_not_publish"
   ' "${obs_files[0]}"
+  grep -Fq 'frost::lookup' "${sym_files[0]}"
+  run grep -Fq '/Users/alice' "${sym_files[0]}"
+  [ "$status" -ne 0 ]
   # Verify sanitized receipt omits absolute fixture path, HOME, and USER.
   run grep -Fq "$fixture" "${obs_files[0]}"
   [ "$status" -ne 0 ]
@@ -61,6 +86,21 @@ STUB
     run grep -Fq "$HOME" "${obs_files[0]}"
     [ "$status" -ne 0 ]
   fi
+
+  # Mismatched selectors and invalid tag syntax fail closed with exit 2 before Cargo.
+  BENCH=sets BENCH_PKG=frost-stored BENCH_FILTER=a FROST_BENCH_FILTER=b \
+    SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" \
+    run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'disagrees with FROST_BENCH_FILTER'* ]]
+
+  BENCH=sets BENCH_PKG=frost-stored FROST_BENCH_TAGS='unknown_key=foo' \
+    SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" \
+    run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'unknown tag key'* ]]
 }
 
 @test "profiler rejects corrupt gzip archive, zero thread samples, and empty benchmark CSV" {
@@ -70,6 +110,10 @@ STUB
   cd "$fixture" || return 1
   cat >cargo-stub <<'STUB'
 #!/usr/bin/env bash
+if [[ ${1:-} == metadata ]]; then
+  printf '{"workspace_members":["pkg-s"],"packages":[{"id":"pkg-s","name":"frost-stored","targets":[{"name":"sets","kind":["bench"]}]}]}\n'
+  exit 0
+fi
 printf '%s\n' '{"reason":"compiler-artifact","target":{"kind":["bench"],"name":"sets"},"executable":"/some/sets"}'
 STUB
   cat >rustc-stub <<'STUB'

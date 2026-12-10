@@ -40,6 +40,8 @@ use std::hint::black_box;
 const SEED_BASE: u64 = 0x4652_4f53_5457_3131;
 const ALL_SIZES: [usize; 3] = [64, 4_096, 65_536];
 const QUICK_SIZES: [usize; 1] = [64];
+const SCALING_POW2_GAP_SIZES: [usize; 3] = [256, 1_024, 16_384];
+const SCALING_NON_POW2_SIZES: [usize; 5] = [1_000, 4_095, 4_097, 10_000, 50_000];
 const HIT_RATES: [usize; 3] = [0, 50, 100];
 const QUERY_BATCH_LEN: usize = 256;
 
@@ -1151,6 +1153,393 @@ fn bench_bimap(n: usize) {
     );
 }
 
+fn scaling_prefix_selected(prefix: &str, suffixes: &[&str]) -> bool {
+    if support::listing() {
+        return true;
+    }
+    suffixes
+        .iter()
+        .any(|suffix| support::matches_filter(&format!("{prefix}.{suffix}")))
+}
+
+fn bench_scaling_ordered_bag(n: usize, with_build: bool) {
+    let prefix = format!("scaling.ordered_bag.n{n}");
+    let suffixes: &[&str] = if with_build {
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ]
+    } else {
+        &["frost.lookup.hit_50", "std.lookup.hit_50"]
+    };
+    if !scaling_prefix_selected(&prefix, suffixes) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA2_0001 ^ support::as_u64(n);
+    let fx = build_bag_fixture(seed, n);
+    let frozen = FrozenOrderedBag::try_from_counts(fx.contributions.clone())
+        .expect("scaling ordered bag fits u64");
+    let mut std_bag = BTreeMap::new();
+    for &(k, c) in &fx.contributions {
+        if c > 0 {
+            *std_bag.entry(k).or_insert(0_u64) += c;
+        }
+    }
+    if with_build {
+        support::measure_with_setup_output(
+            &format!("{prefix}.frost.build"),
+            fx.total_count,
+            || fx.contributions.clone(),
+            |owned| FrozenOrderedBag::try_from_counts(owned).expect("scaling ordered bag fits u64"),
+            |built| built.iter().map(|(_, c)| c).sum(),
+        );
+        support::measure_with_setup_output(
+            &format!("{prefix}.std.build"),
+            fx.total_count,
+            || fx.contributions.clone(),
+            |owned| {
+                let mut map = BTreeMap::new();
+                for (k, c) in owned {
+                    if c > 0 {
+                        *map.entry(k).or_insert(0_u64) += c;
+                    }
+                }
+                map
+            },
+            |built| built.values().copied().sum(),
+        );
+    }
+    let batch = try_build_query_batch(seed ^ 0x4150, &fx.sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling ordered_bag query batch");
+    let expected: u64 = batch
+        .queries
+        .iter()
+        .map(|q| fx.oracle.get(q).copied().unwrap_or(0))
+        .fold(0_u64, u64::wrapping_add);
+    support::measure(&format!("{prefix}.frost.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            acc = acc.wrapping_add(black_box(black_box(&frozen).count(&q)));
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            let count = black_box(&std_bag).get(&q).copied().unwrap_or(0);
+            acc = acc.wrapping_add(black_box(count));
+        }
+        acc
+    });
+}
+
+fn bench_scaling_hash_bag(n: usize) {
+    let prefix = format!("scaling.hash_bag.n{n}");
+    if !scaling_prefix_selected(
+        &prefix,
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ],
+    ) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA2_0002 ^ support::as_u64(n);
+    let fx = build_bag_fixture(seed, n);
+    let hasher = RandomState::new();
+    let frozen =
+        FrozenHashBag::try_from_counts_with_hasher(fx.contributions.clone(), hasher.clone())
+            .expect("scaling hash bag fits u64");
+    let mut std_bag = HashMap::with_capacity_and_hasher(n, hasher.clone());
+    for &(k, c) in &fx.contributions {
+        if c > 0 {
+            *std_bag.entry(k).or_insert(0_u64) += c;
+        }
+    }
+    support::measure_with_setup_output(
+        &format!("{prefix}.frost.build"),
+        fx.total_count,
+        || fx.contributions.clone(),
+        |owned| {
+            FrozenHashBag::try_from_counts_with_hasher(owned, hasher.clone())
+                .expect("scaling hash bag fits u64")
+        },
+        |built| built.iter().map(|(_, c)| c).sum(),
+    );
+    support::measure_with_setup_output(
+        &format!("{prefix}.std.build"),
+        fx.total_count,
+        || fx.contributions.clone(),
+        |owned| {
+            let mut map = HashMap::with_capacity_and_hasher(n, hasher.clone());
+            for (k, c) in owned {
+                if c > 0 {
+                    *map.entry(k).or_insert(0_u64) += c;
+                }
+            }
+            map
+        },
+        |built| built.values().copied().sum(),
+    );
+    let batch = try_build_query_batch(seed ^ 0x4250, &fx.sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling hash_bag query batch");
+    let expected: u64 = batch
+        .queries
+        .iter()
+        .map(|q| fx.oracle.get(q).copied().unwrap_or(0))
+        .fold(0_u64, u64::wrapping_add);
+    support::measure(&format!("{prefix}.frost.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            acc = acc.wrapping_add(black_box(black_box(&frozen).count(&q)));
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            let count = black_box(&std_bag).get(&q).copied().unwrap_or(0);
+            acc = acc.wrapping_add(black_box(count));
+        }
+        acc
+    });
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "paired ordered/hash multimap scaling cases share one fixture and query batch"
+)]
+fn bench_scaling_multimaps(n: usize) {
+    let ord_prefix = format!("scaling.ordered_multimap.n{n}");
+    let hash_prefix = format!("scaling.hash_multimap.n{n}");
+    let suffixes = [
+        "frost.build",
+        "std.build",
+        "frost.lookup.hit_50",
+        "std.lookup.hit_50",
+    ];
+    let want_ord = scaling_prefix_selected(&ord_prefix, &suffixes);
+    let want_hash = scaling_prefix_selected(&hash_prefix, &suffixes);
+    if !want_ord && !want_hash {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA2_0003 ^ support::as_u64(n);
+    let fx = build_multimap_fixture(seed, n);
+    let batch = try_build_query_batch(seed ^ 0x5150, &fx.sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling multimap query batch");
+    let expected: u64 = batch
+        .queries
+        .iter()
+        .map(|q| fiber_checksum(fx.oracle.get(q).map_or(&[][..], Vec::as_slice)))
+        .fold(0_u64, u64::wrapping_add);
+
+    if want_ord {
+        let frozen: FrozenOrderedMultimap<u64, u64> = fx.entries.iter().copied().collect();
+        let mut std_mm: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+        for &(k, v) in &fx.entries {
+            std_mm.entry(k).or_default().push(v);
+        }
+        support::measure_with_setup_output(
+            &format!("{ord_prefix}.frost.build"),
+            fx.total_values,
+            || fx.entries.clone(),
+            |owned| {
+                owned
+                    .into_iter()
+                    .collect::<FrozenOrderedMultimap<u64, u64>>()
+            },
+            |built| support::as_u64(built.total_values_len()),
+        );
+        support::measure_with_setup_output(
+            &format!("{ord_prefix}.std.build"),
+            fx.total_values,
+            || fx.entries.clone(),
+            |owned| {
+                let mut map: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+                for (k, v) in owned {
+                    map.entry(k).or_default().push(v);
+                }
+                map
+            },
+            |built| support::as_u64(built.values().map(Vec::len).sum()),
+        );
+        support::measure(
+            &format!("{ord_prefix}.frost.lookup.hit_50"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    let fiber = black_box(black_box(&frozen).get_values(&q));
+                    acc = acc.wrapping_add(fiber_checksum(fiber));
+                }
+                acc
+            },
+        );
+        support::measure(&format!("{ord_prefix}.std.lookup.hit_50"), expected, || {
+            let mut acc = 0_u64;
+            for &q in black_box(&batch.queries) {
+                let fiber = black_box(black_box(&std_mm).get(&q).map_or(&[][..], Vec::as_slice));
+                acc = acc.wrapping_add(fiber_checksum(fiber));
+            }
+            acc
+        });
+    }
+
+    if want_hash {
+        let hasher = RandomState::new();
+        let frozen =
+            FrozenHashMultimap::from_iter_with_hasher(fx.entries.iter().copied(), hasher.clone());
+        let mut std_mm: HashMap<u64, Vec<u64>, RandomState> =
+            HashMap::with_capacity_and_hasher(n, hasher.clone());
+        for &(k, v) in &fx.entries {
+            std_mm.entry(k).or_default().push(v);
+        }
+        support::measure_with_setup_output(
+            &format!("{hash_prefix}.frost.build"),
+            fx.total_values,
+            || fx.entries.clone(),
+            |owned| FrozenHashMultimap::from_iter_with_hasher(owned, hasher.clone()),
+            |built| support::as_u64(built.total_values_len()),
+        );
+        support::measure_with_setup_output(
+            &format!("{hash_prefix}.std.build"),
+            fx.total_values,
+            || fx.entries.clone(),
+            |owned| {
+                let mut map: HashMap<u64, Vec<u64>, RandomState> =
+                    HashMap::with_capacity_and_hasher(n, hasher.clone());
+                for (k, v) in owned {
+                    map.entry(k).or_default().push(v);
+                }
+                map
+            },
+            |built| support::as_u64(built.values().map(Vec::len).sum()),
+        );
+        support::measure(
+            &format!("{hash_prefix}.frost.lookup.hit_50"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    let fiber = black_box(black_box(&frozen).get_values(&q));
+                    acc = acc.wrapping_add(fiber_checksum(fiber));
+                }
+                acc
+            },
+        );
+        support::measure(
+            &format!("{hash_prefix}.std.lookup.hit_50"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    let fiber =
+                        black_box(black_box(&std_mm).get(&q).map_or(&[][..], Vec::as_slice));
+                    acc = acc.wrapping_add(fiber_checksum(fiber));
+                }
+                acc
+            },
+        );
+    }
+}
+
+fn bench_scaling_bimap(n: usize, with_build: bool) {
+    let prefix = format!("scaling.bimap.n{n}");
+    let suffixes: &[&str] = if with_build {
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ]
+    } else {
+        &["frost.lookup.hit_50", "std.lookup.hit_50"]
+    };
+    if !scaling_prefix_selected(&prefix, suffixes) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA2_0004 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed ^ 0x03);
+    let pairs: Vec<(u64, u64)> = corpus.keys.iter().map(|&l| (l, right_of(l))).collect();
+    let sorted_left = corpus.sorted_keys;
+    let mut sorted_right: Vec<u64> = pairs.iter().map(|&(_, r)| r).collect();
+    sorted_right.sort_unstable();
+    let expected_len = support::as_u64(n);
+    let frozen: FrozenBimap<u64, u64> =
+        FrozenBimap::<u64, u64>::try_from_pairs(pairs.clone()).expect("bijective pairs");
+    let std_left: BTreeMap<u64, u64> = pairs.iter().copied().collect();
+    let std_right: BTreeMap<u64, u64> = pairs.iter().map(|&(l, r)| (r, l)).collect();
+
+    if with_build {
+        support::measure_with_setup_output(
+            &format!("{prefix}.frost.build"),
+            expected_len,
+            || pairs.clone(),
+            |owned| FrozenBimap::<u64, u64>::try_from_pairs(owned).expect("bijective pairs"),
+            |built| support::as_u64(built.len()),
+        );
+        support::measure_with_setup_output(
+            &format!("{prefix}.std.build"),
+            expected_len,
+            || pairs.clone(),
+            |owned| {
+                let left: BTreeMap<u64, u64> = owned.iter().copied().collect();
+                let right: BTreeMap<u64, u64> = owned.into_iter().map(|(l, r)| (r, l)).collect();
+                (left, right)
+            },
+            |(left, _)| support::as_u64(left.len()),
+        );
+    }
+
+    let left_batch = try_build_query_batch(seed ^ 0x6150, &sorted_left, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling bimap left batch");
+    let right_batch = try_build_query_batch(seed ^ 0x6250, &sorted_right, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling bimap right batch");
+    let mut expected = 0_u64;
+    for &q in &left_batch.queries {
+        if let Some(&r) = std_left.get(&q) {
+            expected = expected.wrapping_add(r);
+        }
+    }
+    for &q in &right_batch.queries {
+        if let Some(&l) = std_right.get(&q) {
+            expected = expected.wrapping_add(l);
+        }
+    }
+    support::measure(&format!("{prefix}.frost.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&left_batch.queries) {
+            if let Some(&r) = black_box(black_box(&frozen).get_by_left(&q)) {
+                acc = acc.wrapping_add(r);
+            }
+        }
+        for &q in black_box(&right_batch.queries) {
+            if let Some(&l) = black_box(black_box(&frozen).get_by_right(&q)) {
+                acc = acc.wrapping_add(l);
+            }
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&left_batch.queries) {
+            if let Some(&r) = black_box(black_box(&std_left).get(&q)) {
+                acc = acc.wrapping_add(r);
+            }
+        }
+        for &q in black_box(&right_batch.queries) {
+            if let Some(&l) = black_box(black_box(&std_right).get(&q)) {
+                acc = acc.wrapping_add(l);
+            }
+        }
+        acc
+    });
+}
+
 fn main() {
     support::header();
     let sizes: &[usize] = if support::quick_mode() {
@@ -1164,6 +1553,18 @@ fn main() {
         bench_ordered_multimap(n);
         bench_hash_multimap(n);
         bench_bimap(n);
+    }
+    if support::scaling_mode() {
+        for &n in &SCALING_POW2_GAP_SIZES {
+            bench_scaling_ordered_bag(n, true);
+            bench_scaling_hash_bag(n);
+            bench_scaling_multimaps(n);
+            bench_scaling_bimap(n, true);
+        }
+        for &n in &SCALING_NON_POW2_SIZES {
+            bench_scaling_ordered_bag(n, false);
+            bench_scaling_bimap(n, false);
+        }
     }
     support::finish();
 }

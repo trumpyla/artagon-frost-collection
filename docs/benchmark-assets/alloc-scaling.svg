@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="240" viewBox="0 0 980 240" role="img" aria-label="Allocation Count and Bytes Allocated (stats_alloc)">
+  <title>Allocation Count and Bytes Allocated (stats_alloc)</title>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 16px; font-weight: 700; }
+    .subtitle { font-size: 11px; fill: #475569; }
+    .panel-title { font-size: 13px; font-weight: 600; fill: #1e293b; }
+    .axis-label { font-size: 11px; fill: #334155; font-weight: 600; }
+    .tick { font-size: 10px; fill: #475569; }
+    .legend { font-size: 10.5px; fill: #1e293b; }
+    .val { font-size: 10px; font-weight: 600; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .axis { stroke: #64748b; stroke-width: 1.2; }
+  </style>
+  <rect x="0" y="0" width="980" height="240" fill="#ffffff" rx="6" />
+  <rect x="0.5" y="0.5" width="979" height="239" fill="none" stroke="#cbd5e1" rx="6" />
+  <text x="24" y="32" class="title">Allocation Count &amp; Bytes Allocated (stats_alloc)</text>
+  <text x="24" y="52" class="subtitle">Deterministic heap accounting from allocation_accounting and exotic_alloc_accounting harnesses.</text>
+  <rect x="24" y="76" width="932" height="128" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4,3" rx="6" />
+  <text x="490" y="128" text-anchor="middle" class="panel-title">No allocation baseline input supplied (--alloc-input omitted)</text>
+  <text x="490" y="152" text-anchor="middle" class="subtitle">Generate with: make bench-viz BENCH_VIZ_ALLOC=path/to/alloc-baseline.json</text>
+  <text x="490" y="172" text-anchor="middle" class="subtitle">Accepts CSV or JSON output emitted by allocation_accounting --json and exotic_alloc_accounting --json.</text>
+</svg>

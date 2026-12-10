@@ -1,0 +1,248 @@
+{
+  "schema": "frost-bench-tags/1",
+  "package": "frost-concurrent",
+  "targets": {
+    "benches/snapshots.rs": [
+      {
+        "name": "snapshot.owned_load.1_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.guard_load.1_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.peek.1_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.owned_load.2_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.guard_load.2_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.peek.2_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.raw_arc_swap_guard.2_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.owned_load.3_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.guard_load.3_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.peek.3_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.raw_arc_swap_guard.3_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.owned_load.4_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.guard_load.4_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.peek.4_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "snapshot"
+        ]
+      },
+      {
+        "name": "snapshot.raw_arc_swap_guard.4_readers.aggregate_ns_per_read",
+        "family": "snapshot",
+        "crate": "frost-concurrent",
+        "op": "aggregate_ns_per_read",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "snapshot"
+        ]
+      }
+    ]
+  }
+}

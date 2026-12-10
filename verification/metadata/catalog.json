@@ -150,6 +150,30 @@
       "cost": "fast"
     },
     {
+      "id": "T-MAIN-019",
+      "file": "verification/catalog/src/bench.rs",
+      "selector": "test:bench::tests::bench_tags_sidecar_validates_schema_and_exact_inventory_parity",
+      "status": "curated",
+      "tags": [
+        "catalog",
+        "benchmark",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Companion bench-tags.json sidecar validates schema frost-bench-tags/1 and rejects any case or target drift against bench-inventory.json",
+      "scenario": "Build a companion bench-tags.json sidecar from a benchmark inventory, verify valid parity passes, and verify missing or stale tag records fail closed",
+      "seed": "none",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
       "id": "T-MAIN-005",
       "file": "verification/catalog/src/json.rs",
       "selector": "test:json::tests::round_trips_and_rejects_non_canonical_input",

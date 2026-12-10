@@ -36,6 +36,9 @@ use std::hint::black_box;
 const SEED_BASE: u64 = 0x4652_4f53_5457_3131;
 const ALL_SIZES: [usize; 3] = [64, 4_096, 65_536];
 const QUICK_SIZES: [usize; 1] = [64];
+const SCALING_POW2_GAP_SIZES: [usize; 3] = [256, 1_024, 16_384];
+const SCALING_NON_POW2_SIZES: [usize; 5] = [1_000, 4_095, 4_097, 10_000, 50_000];
+const SCALING_STRING_SIZES: [usize; 3] = [1_000, 4_096, 16_384];
 const HIT_RATES: [usize; 3] = [0, 50, 100];
 const QUERY_BATCH_LEN: usize = 256;
 
@@ -626,6 +629,321 @@ fn bench_ordered_map(n: usize) {
     );
 }
 
+fn scaling_prefix_selected(prefix: &str, suffixes: &[&str]) -> bool {
+    if support::listing() {
+        return true;
+    }
+    suffixes
+        .iter()
+        .any(|suffix| support::matches_filter(&format!("{prefix}.{suffix}")))
+}
+
+fn bench_scaling_hash_set(n: usize) {
+    let prefix = format!("scaling.hash_set.n{n}");
+    if !scaling_prefix_selected(
+        &prefix,
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ],
+    ) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA1_0001 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let keys = &corpus.keys;
+    let sorted_keys = &corpus.sorted_keys;
+    let expected_len = support::as_u64(n);
+    let hasher = RandomState::new();
+    let frozen = FrozenHashSet::from_iter_with_hasher(keys.iter().copied(), hasher.clone());
+    let mut std_set = HashSet::with_capacity_and_hasher(keys.len(), hasher.clone());
+    std_set.extend(keys.iter().copied());
+
+    support::measure_with_setup_output(
+        &format!("{prefix}.frost.build"),
+        expected_len,
+        || keys.clone(),
+        |owned| FrozenHashSet::from_iter_with_hasher(owned, hasher.clone()),
+        |built| support::as_u64(built.len()),
+    );
+    support::measure_with_setup_output(
+        &format!("{prefix}.std.build"),
+        expected_len,
+        || keys.clone(),
+        |owned| {
+            let mut set = HashSet::with_capacity_and_hasher(owned.len(), hasher.clone());
+            set.extend(owned);
+            set
+        },
+        |built| support::as_u64(built.len()),
+    );
+
+    let batch = try_build_query_batch(seed ^ 0x1050, sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling hash_set query batch");
+    let expected_hits = support::as_u64(batch.expected_hits);
+    support::measure(
+        &format!("{prefix}.frost.lookup.hit_50"),
+        expected_hits,
+        || {
+            let mut hits = 0_u64;
+            for &q in black_box(&batch.queries) {
+                hits += u64::from(black_box(black_box(&frozen).contains(&q)));
+            }
+            hits
+        },
+    );
+    support::measure(
+        &format!("{prefix}.std.lookup.hit_50"),
+        expected_hits,
+        || {
+            let mut hits = 0_u64;
+            for &q in black_box(&batch.queries) {
+                hits += u64::from(black_box(black_box(&std_set).contains(&q)));
+            }
+            hits
+        },
+    );
+}
+
+fn bench_scaling_hash_map(n: usize) {
+    let prefix = format!("scaling.hash_map.n{n}");
+    if !scaling_prefix_selected(
+        &prefix,
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ],
+    ) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA1_0002 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let entries: Vec<(u64, u64)> = corpus.keys.iter().map(|&k| (k, map_value(k))).collect();
+    let sorted_keys = &corpus.sorted_keys;
+    let expected_len = support::as_u64(n);
+    let hasher = RandomState::new();
+    let frozen = FrozenHashMap::from_iter_with_hasher(entries.iter().copied(), hasher.clone());
+    let mut std_map = HashMap::with_capacity_and_hasher(entries.len(), hasher.clone());
+    std_map.extend(entries.iter().copied());
+
+    support::measure_with_setup_output(
+        &format!("{prefix}.frost.build"),
+        expected_len,
+        || entries.clone(),
+        |owned| FrozenHashMap::from_iter_with_hasher(owned, hasher.clone()),
+        |built| support::as_u64(built.len()),
+    );
+    support::measure_with_setup_output(
+        &format!("{prefix}.std.build"),
+        expected_len,
+        || entries.clone(),
+        |owned| {
+            let mut map = HashMap::with_capacity_and_hasher(owned.len(), hasher.clone());
+            map.extend(owned);
+            map
+        },
+        |built| support::as_u64(built.len()),
+    );
+
+    let batch = try_build_query_batch(seed ^ 0x2050, sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid scaling hash_map query batch");
+    let expected: u64 = batch
+        .queries
+        .iter()
+        .filter_map(|q| std_map.get(q).copied())
+        .fold(0_u64, u64::wrapping_add);
+    support::measure(&format!("{prefix}.frost.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            if let Some(&v) = black_box(black_box(&frozen).get(&q)) {
+                acc = acc.wrapping_add(v);
+            }
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for &q in black_box(&batch.queries) {
+            if let Some(&v) = black_box(black_box(&std_map).get(&q)) {
+                acc = acc.wrapping_add(v);
+            }
+        }
+        acc
+    });
+}
+
+fn bench_scaling_ordered_map(n: usize, all_hits: bool, with_build: bool) {
+    let prefix = format!("scaling.ordered_map.n{n}");
+    let suffixes: &[&str] = if all_hits {
+        &[
+            "frost.lookup.hit_0",
+            "std.lookup.hit_0",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+            "frost.lookup.hit_100",
+            "std.lookup.hit_100",
+        ]
+    } else {
+        &[
+            "frost.build",
+            "std.build",
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+        ]
+    };
+    if !scaling_prefix_selected(&prefix, suffixes) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA1_0003 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let entries: Vec<(u64, u64)> = corpus.keys.iter().map(|&k| (k, map_value(k))).collect();
+    let sorted_keys = &corpus.sorted_keys;
+    let expected_len = support::as_u64(n);
+    let frozen: FrozenOrderedMap<u64, u64> = entries.iter().copied().collect();
+    let std_map: BTreeMap<u64, u64> = entries.iter().copied().collect();
+
+    if with_build {
+        support::measure_with_setup_output(
+            &format!("{prefix}.frost.build"),
+            expected_len,
+            || entries.clone(),
+            |owned| owned.into_iter().collect::<FrozenOrderedMap<u64, u64>>(),
+            |built| support::as_u64(built.len()),
+        );
+        support::measure_with_setup_output(
+            &format!("{prefix}.std.build"),
+            expected_len,
+            || entries.clone(),
+            |owned| owned.into_iter().collect::<BTreeMap<u64, u64>>(),
+            |built| support::as_u64(built.len()),
+        );
+    }
+
+    let rates: &[usize] = if all_hits { &HIT_RATES } else { &[50] };
+    for &hit_pct in rates {
+        let batch = try_build_query_batch(
+            seed ^ 0x3050 ^ support::as_u64(hit_pct),
+            sorted_keys,
+            QUERY_BATCH_LEN,
+            hit_pct,
+        )
+        .expect("valid scaling ordered_map query batch");
+        let expected: u64 = batch
+            .queries
+            .iter()
+            .filter_map(|q| std_map.get(q).copied())
+            .fold(0_u64, u64::wrapping_add);
+        for &q in &batch.queries {
+            assert_eq!(frozen.get(&q), std_map.get(&q));
+        }
+        support::measure(
+            &format!("{prefix}.frost.lookup.hit_{hit_pct}"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(&v) = black_box(black_box(&frozen).get(&q)) {
+                        acc = acc.wrapping_add(v);
+                    }
+                }
+                acc
+            },
+        );
+        support::measure(
+            &format!("{prefix}.std.lookup.hit_{hit_pct}"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(&v) = black_box(black_box(&std_map).get(&q)) {
+                        acc = acc.wrapping_add(v);
+                    }
+                }
+                acc
+            },
+        );
+    }
+}
+
+fn bench_scaling_ordered_map_str(n: usize) {
+    let prefix = format!("scaling.ordered_map_str.n{n}");
+    if !scaling_prefix_selected(
+        &prefix,
+        &[
+            "frost.lookup.hit_50",
+            "std.lookup.hit_50",
+            "frost.iter",
+            "std.iter",
+        ],
+    ) {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA1_5752 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let entries: Vec<(String, u64)> = corpus
+        .keys
+        .iter()
+        .map(|&k| (format!("frost-key-{k:016x}"), map_value(k)))
+        .collect();
+    let frozen: FrozenOrderedMap<String, u64> = entries.iter().cloned().collect();
+    let std_map: BTreeMap<String, u64> = entries.iter().cloned().collect();
+
+    let batch = try_build_query_batch(seed ^ 0x3150, &corpus.sorted_keys, QUERY_BATCH_LEN, 50)
+        .expect("valid string ordered_map query batch");
+    let query_strings: Vec<String> = batch
+        .queries
+        .iter()
+        .map(|&k| format!("frost-key-{k:016x}"))
+        .collect();
+    let expected: u64 = query_strings
+        .iter()
+        .filter_map(|q| std_map.get(q.as_str()).copied())
+        .fold(0_u64, u64::wrapping_add);
+    for q in &query_strings {
+        assert_eq!(frozen.get(q.as_str()), std_map.get(q.as_str()));
+    }
+    support::measure(&format!("{prefix}.frost.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for q in black_box(&query_strings) {
+            if let Some(&v) = black_box(black_box(&frozen).get(q.as_str())) {
+                acc = acc.wrapping_add(v);
+            }
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.lookup.hit_50"), expected, || {
+        let mut acc = 0_u64;
+        for q in black_box(&query_strings) {
+            if let Some(&v) = black_box(black_box(&std_map).get(q.as_str())) {
+                acc = acc.wrapping_add(v);
+            }
+        }
+        acc
+    });
+
+    let expected_iter: u64 = std_map.iter().fold(0_u64, |acc, (k, &v)| {
+        acc.wrapping_add(support::as_u64(k.len()) ^ v)
+    });
+    support::measure(&format!("{prefix}.frost.iter"), expected_iter, || {
+        let mut acc = 0_u64;
+        for (k, &v) in black_box(&frozen) {
+            acc = acc.wrapping_add(black_box(support::as_u64(k.len()) ^ v));
+        }
+        acc
+    });
+    support::measure(&format!("{prefix}.std.iter"), expected_iter, || {
+        let mut acc = 0_u64;
+        for (k, &v) in black_box(&std_map) {
+            acc = acc.wrapping_add(black_box(support::as_u64(k.len()) ^ v));
+        }
+        acc
+    });
+}
+
 fn main() {
     support::header();
     let sizes: &[usize] = if support::quick_mode() {
@@ -637,6 +955,19 @@ fn main() {
         bench_hash_set(n);
         bench_hash_map(n);
         bench_ordered_map(n);
+    }
+    if support::scaling_mode() {
+        for &n in &SCALING_POW2_GAP_SIZES {
+            bench_scaling_hash_set(n);
+            bench_scaling_hash_map(n);
+            bench_scaling_ordered_map(n, false, true);
+        }
+        for &n in &SCALING_NON_POW2_SIZES {
+            bench_scaling_ordered_map(n, true, false);
+        }
+        for &n in &SCALING_STRING_SIZES {
+            bench_scaling_ordered_map_str(n);
+        }
     }
     support::finish();
 }

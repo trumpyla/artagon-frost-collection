@@ -4185,6 +4185,636 @@
         "contracts": [
           "C-STATIC-FUNC-DOMAIN"
         ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n256.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n256.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n256.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n1000.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n1000.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n4096.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n4096.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n10000.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n10000.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n50000.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n50000.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.hit_50.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_50.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.hit_50.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.hit_100.std_hash_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_100.mphf_map.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.hit_100.mphf_map; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.std_hash_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.mphf_map.n65536.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset mphf_map.n65536.mphf_map; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "mphf",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ]
   }

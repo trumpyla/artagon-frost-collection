@@ -40,6 +40,7 @@ const DISJOINT_SIZES: [usize; 6] = [0, 64, 1024, 16_384, 262_144, 1_048_576];
 const BUILD_SIZES: [usize; 5] = [0, 64, 1024, 16_384, 262_144];
 const PAYLOAD_SIZES: [usize; 4] = [0, 1024, 16_384, 262_144];
 const TREE_SIZES: [usize; 5] = [0, 64, 1024, 16_384, 262_144];
+const TREE_SCALING_SIZES: [usize; 5] = [256, 1_000, 4_096, 10_000, 65_536];
 const COLD_SIZES: [usize; 4] = [1024, 16_384, 262_144, 1_048_576];
 const TREE_COLD_SIZES: [usize; 3] = [1024, 16_384, 262_144];
 const ALL_HITS: [usize; 5] = [0, 10, 50, 90, 100];
@@ -223,6 +224,29 @@ impl<V: BenchPayload> SortedSpanControl<V> {
         let end = self.by_lo.partition_point(|&(lo, _, _, _)| lo <= q_hi);
         for &(lo, hi, rec, ref val) in &self.by_lo[start..end] {
             if lo <= q_hi && q_lo <= hi {
+                visit(rec, val);
+            }
+        }
+    }
+
+    #[inline]
+    fn contained_in_visit(&self, q_lo: u64, q_hi: u64, mut visit: impl FnMut(usize, &V)) {
+        let start = self.by_lo.partition_point(|&(lo, _, _, _)| lo < q_lo);
+        let end = self.by_lo.partition_point(|&(lo, _, _, _)| lo <= q_hi);
+        for &(lo, hi, rec, ref val) in &self.by_lo[start..end] {
+            if q_lo <= lo && hi <= q_hi {
+                visit(rec, val);
+            }
+        }
+    }
+
+    #[inline]
+    fn containing_visit(&self, q_lo: u64, q_hi: u64, mut visit: impl FnMut(usize, &V)) {
+        let min_lo = q_hi.saturating_sub(self.max_width);
+        let start = self.by_lo.partition_point(|&(lo, _, _, _)| lo < min_lo);
+        let end = self.by_lo.partition_point(|&(lo, _, _, _)| lo <= q_lo);
+        for &(lo, hi, rec, ref val) in &self.by_lo[start..end] {
+            if lo <= q_lo && q_hi <= hi {
                 visit(rec, val);
             }
         }
@@ -628,7 +652,8 @@ fn run_overlap_tree_sweep(ctx: &mut BenchCtx) {
 
 #[expect(
     clippy::too_many_arguments,
-    reason = "benchmark helper borrows prebuilt interval tree fixtures"
+    clippy::too_many_lines,
+    reason = "benchmark helper borrows prebuilt interval tree fixtures across overlapping, contained_in, containing, and build"
 )]
 fn run_tree_overlap_and_build(
     ctx: &BenchCtx,
@@ -671,6 +696,117 @@ fn run_tree_overlap_and_build(
             let mut acc = 0_u64;
             for q_iv in &query_intervals {
                 for entry in tree.overlapping(black_box(q_iv)) {
+                    acc = acc.wrapping_add(entry.value.checksum());
+                }
+            }
+            acc
+        },
+    );
+
+    // Council P1-20 guardrails: contained_in (Inside) and containing (Cover) exercise cold extrema.
+    let contained_windows: Vec<(u64, u64)> = fx
+        .window_queries
+        .iter()
+        .map(|&(q_lo, q_hi, _)| (q_lo.saturating_sub(16), q_hi.saturating_add(16)))
+        .collect();
+    let contained_intervals: Vec<Interval<u64>> = contained_windows
+        .iter()
+        .map(|&(lo, hi)| Interval::closed(lo, hi))
+        .collect();
+    let mut expected_contained = 0_u64;
+    for (slot, (&(q_lo, q_hi), q_iv)) in contained_windows
+        .iter()
+        .zip(&contained_intervals)
+        .enumerate()
+    {
+        let mut ctrl_recs = Vec::new();
+        ctrl.contained_in_visit(q_lo, q_hi, |rec, _| ctrl_recs.push(rec));
+        ctrl_recs.sort_unstable();
+        let mut tree_recs: Vec<usize> = tree
+            .contained_in(q_iv)
+            .map(|entry| usize::try_from(entry.id.get() - 1).expect("id fits usize"))
+            .collect();
+        tree_recs.sort_unstable();
+        assert_eq!(tree_recs, ctrl_recs, "contained_in parity slot {slot}");
+        for rec in ctrl_recs {
+            expected_contained = expected_contained.wrapping_add(u32::from_rank(rec).checksum());
+        }
+    }
+    ctx.run_op(
+        &format!("{prefix}.sorted_spans_control.contained_in"),
+        expected_contained,
+        || {
+            let mut acc = 0_u64;
+            for &(q_lo, q_hi) in &contained_windows {
+                ctrl.contained_in_visit(black_box(q_lo), black_box(q_hi), |_, v| {
+                    acc = acc.wrapping_add(v.checksum());
+                });
+            }
+            acc
+        },
+    );
+    ctx.run_op(
+        &format!("{prefix}.interval_tree.contained_in"),
+        expected_contained,
+        || {
+            let mut acc = 0_u64;
+            for q_iv in &contained_intervals {
+                for entry in tree.contained_in(black_box(q_iv)) {
+                    acc = acc.wrapping_add(entry.value.checksum());
+                }
+            }
+            acc
+        },
+    );
+
+    let containing_windows: Vec<(u64, u64)> = fx
+        .window_queries
+        .iter()
+        .map(|&(q_lo, _, _)| (q_lo.saturating_add(4), q_lo.saturating_add(6)))
+        .collect();
+    let containing_intervals: Vec<Interval<u64>> = containing_windows
+        .iter()
+        .map(|&(lo, hi)| Interval::closed(lo, hi))
+        .collect();
+    let mut expected_containing = 0_u64;
+    for (slot, (&(q_lo, q_hi), q_iv)) in containing_windows
+        .iter()
+        .zip(&containing_intervals)
+        .enumerate()
+    {
+        let mut ctrl_recs = Vec::new();
+        ctrl.containing_visit(q_lo, q_hi, |rec, _| ctrl_recs.push(rec));
+        ctrl_recs.sort_unstable();
+        let mut tree_recs: Vec<usize> = tree
+            .containing(q_iv)
+            .map(|entry| usize::try_from(entry.id.get() - 1).expect("id fits usize"))
+            .collect();
+        tree_recs.sort_unstable();
+        assert_eq!(tree_recs, ctrl_recs, "containing parity slot {slot}");
+        for rec in ctrl_recs {
+            expected_containing = expected_containing.wrapping_add(u32::from_rank(rec).checksum());
+        }
+    }
+    ctx.run_op(
+        &format!("{prefix}.sorted_spans_control.containing"),
+        expected_containing,
+        || {
+            let mut acc = 0_u64;
+            for &(q_lo, q_hi) in &containing_windows {
+                ctrl.containing_visit(black_box(q_lo), black_box(q_hi), |_, v| {
+                    acc = acc.wrapping_add(v.checksum());
+                });
+            }
+            acc
+        },
+    );
+    ctx.run_op(
+        &format!("{prefix}.interval_tree.containing"),
+        expected_containing,
+        || {
+            let mut acc = 0_u64;
+            for q_iv in &containing_intervals {
+                for entry in tree.containing(black_box(q_iv)) {
                     acc = acc.wrapping_add(entry.value.checksum());
                 }
             }
@@ -871,6 +1007,122 @@ fn run_interval_cold_sweeps(ctx: &mut BenchCtx) {
     }
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "scaling sweep shares one tree fixture across stab, overlapping, and build cases"
+)]
+fn run_tree_scaling_sweep(ctx: &BenchCtx) {
+    for &n in &TREE_SCALING_SIZES {
+        let prefix = format!("scaling.interval_tree.n{n}");
+        let any_selected = support::listing()
+            || [
+                "hit_50.sorted_spans_control.stab",
+                "hit_50.interval_tree.stab",
+                "sorted_spans_control.overlapping",
+                "interval_tree.overlapping",
+                "sorted_spans_control.build",
+                "interval_tree.build",
+            ]
+            .iter()
+            .any(|s| ctx.filter.matches(&format!("{prefix}.{s}")));
+        if !any_selected {
+            continue;
+        }
+        let seed = SEED_BASE ^ 0x5CA4_0000 ^ support::as_u64(n);
+        let fx = build_overlap_tree_fixture(seed, n, 4);
+        let ctrl = SortedSpanControl::<u32>::from_spans(&fx.spans);
+        let entries: Vec<(Interval<u64>, u32)> = fx
+            .spans
+            .iter()
+            .map(|&(lo, hi, rec)| (Interval::closed(lo, hi), u32::from_rank(rec)))
+            .collect();
+        let tree =
+            FrozenIntervalTree::try_from_entries(entries.clone()).expect("scaling interval tree");
+        let stab_batch = fx
+            .try_stab_queries(seed ^ 0x1550, BATCH_LEN, 50)
+            .expect("scaling stab batch");
+        let (expected_stab, expected_overlap) = verify_overlap_tree(&fx, &ctrl, &tree, &stab_batch);
+        let query_intervals: Vec<Interval<u64>> = fx
+            .window_queries
+            .iter()
+            .map(|&(q_lo, q_hi, _)| Interval::closed(q_lo, q_hi))
+            .collect();
+
+        ctx.run_op(
+            &format!("{prefix}.hit_50.sorted_spans_control.stab"),
+            expected_stab,
+            || {
+                let mut acc = 0_u64;
+                for &p in &stab_batch.points {
+                    ctrl.stab_visit(black_box(p), |_, v| {
+                        acc = acc.wrapping_add(v.checksum());
+                    });
+                }
+                acc
+            },
+        );
+        ctx.run_op(
+            &format!("{prefix}.hit_50.interval_tree.stab"),
+            expected_stab,
+            || {
+                let mut acc = 0_u64;
+                for p in &stab_batch.points {
+                    for entry in tree.stab(black_box(p)) {
+                        acc = acc.wrapping_add(entry.value.checksum());
+                    }
+                }
+                acc
+            },
+        );
+        ctx.run_op(
+            &format!("{prefix}.sorted_spans_control.overlapping"),
+            expected_overlap,
+            || {
+                let mut acc = 0_u64;
+                for &(q_lo, q_hi, _) in &fx.window_queries {
+                    ctrl.overlap_visit(black_box(q_lo), black_box(q_hi), |_, v| {
+                        acc = acc.wrapping_add(v.checksum());
+                    });
+                }
+                acc
+            },
+        );
+        ctx.run_op(
+            &format!("{prefix}.interval_tree.overlapping"),
+            expected_overlap,
+            || {
+                let mut acc = 0_u64;
+                for q_iv in &query_intervals {
+                    for entry in tree.overlapping(black_box(q_iv)) {
+                        acc = acc.wrapping_add(entry.value.checksum());
+                    }
+                }
+                acc
+            },
+        );
+        let expected_len = support::as_u64(n);
+        ctx.run_setup(
+            &format!("{prefix}.sorted_spans_control.build"),
+            expected_len,
+            || fx.spans.clone(),
+            |staged| {
+                let built = SortedSpanControl::<u32>::from_spans(&core::mem::take(staged));
+                support::as_u64(black_box(built).by_lo.len())
+            },
+        );
+        ctx.run_setup(
+            &format!("{prefix}.interval_tree.build"),
+            expected_len,
+            || entries.clone(),
+            |staged| {
+                let built = FrozenIntervalTree::try_from_entries(core::mem::take(staged))
+                    .expect("scaling build");
+                support::as_u64(black_box(built).len())
+            },
+        );
+    }
+}
+
 fn main() {
     preflight_self_checks();
     let mut ctx = BenchCtx::from_env();
@@ -880,5 +1132,8 @@ fn main() {
     run_disjoint_primary_sweep(&mut ctx);
     run_overlap_tree_sweep(&mut ctx);
     run_cyclic_and_cold_sweeps(&mut ctx);
+    if support::scaling_mode() {
+        run_tree_scaling_sweep(&ctx);
+    }
     support::finish();
 }

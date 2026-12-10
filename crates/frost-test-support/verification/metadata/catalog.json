@@ -12,6 +12,7 @@
         "PanicSentinel",
         "Counter",
         "MeasuredKey",
+        "CopyMeasuredKey",
         "QueryCounters",
         "CountedKey",
         "WorkCounters"

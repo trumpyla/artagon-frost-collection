@@ -20,7 +20,15 @@ setup() {
   unset BENCH
   unset BENCH_PKG
   unset BENCH_FILTER
+  unset BENCH_TAGS
+  unset BENCH_SCALING
   unset BENCH_PROFILE
+  unset BENCH_VIZ_INPUT
+  unset BENCH_VIZ_CANDIDATE
+  unset BENCH_VIZ_ALLOC
+  unset BENCH_VIZ_RESULTS
+  unset BENCH_VIZ_SVG_DIR
+  unset BENCH_VIZ_HTML_DIR
   unset CALLGRIND_BENCH
   unset CHECK_CRITERION_PILOT
   unset COVERAGE_PROFILE
@@ -31,6 +39,8 @@ setup() {
   unset CRITERION_OFFLINE
   unset FROST_BENCH_LIST
   unset FROST_BENCH_FILTER
+  unset FROST_BENCH_TAGS
+  unset FROST_BENCH_SCALING
   unset FROST_BENCH_QUICK
   unset RUSTC_WRAPPER
   unset KACHE_DISABLED
@@ -1430,11 +1440,15 @@ RUST
 @test "zero-alloc runs facade, interval, and trie zero-alloc targets in debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 14 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,interval> <--test> <allocation_accounting> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,interval> <--test> <allocation_accounting> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,mphf,filter,succinct,int-set> <--test> <exotic_alloc_accounting> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,mphf,filter,succinct,int-set> <--test> <exotic_alloc_accounting> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--locked>'* ]]
@@ -2415,7 +2429,10 @@ setup_bench_scripts_fixture() {
 
   # CLI and environment benchmark/criterion/deny selectors must never expand during Make parse-time $(shell ...).
   local bench_flag
-  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK CRITERION_ROUNDS CRITERION_COLD_ROUNDS; do
+  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK \
+    BENCH_TAGS FROST_BENCH_TAGS BENCH_SCALING FROST_BENCH_SCALING \
+    BENCH_VIZ_INPUT BENCH_VIZ_CANDIDATE BENCH_VIZ_ALLOC BENCH_VIZ_RESULTS \
+    BENCH_VIZ_SVG_DIR BENCH_VIZ_HTML_DIR CRITERION_ROUNDS CRITERION_COLD_ROUNDS; do
     run_make -n bench FROST_KACHE=on "KACHE=$kache_stub" "$bench_flag=$err_sel"
     [ "$status" -eq 0 ]
     [[ "$output" != *'*** unexpected_expansion'* ]]
@@ -2425,6 +2442,19 @@ setup_bench_scripts_fixture() {
       "SHELL=$frost_bash" "CARGO=$frost_cargo" -n bench FROST_KACHE=on "KACHE=$kache_stub"
     [ ! -e "$FROST_TEST_LOG" ]
   done
+
+  # CLI and env FROST_BENCH_TAGS / BENCH_TAGS reject $(error ...) safely in bench-native.sh with exit 2.
+  run_make bench FROST_KACHE=on "KACHE=$kache_stub" "FROST_BENCH_TAGS=$err_sel"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'invalid BENCH_TAGS / FROST_BENCH_TAGS'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  FROST_BENCH_TAGS="$err_sel" run_make bench FROST_KACHE=on "KACHE=$kache_stub"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'invalid BENCH_TAGS / FROST_BENCH_TAGS'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
 
   run_make bench-criterion FROST_KACHE=on "KACHE=$kache_stub" "CRITERION_COLD_ROUNDS=$err_sel"
   [ "$status" -eq 2 ]
@@ -2919,4 +2949,210 @@ STUB
   run_make catalog
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <run> <--locked> <--manifest-path> <verification/catalog/Cargo.toml> <--target-dir> <target/catalog> <--> <check> <--root> <.> <--require-curated> <--require-obligations>'* ]]
+}
+
+@test "bench and bench-list enforce BENCH_TAGS, FROST_BENCH_TAGS, BENCH_SCALING, raw FROST_BENCH_FILTER rejection, and bench-viz help" {
+  bats_require_minimum_version 1.5.0
+  setup_bench_scripts_fixture
+  mkdir -p "$frost_fixture/crates/pkg-a/verification/metadata"
+  cat >"$frost_fixture/crates/pkg-a/verification/metadata/bench-inventory.json" <<'JSON'
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/hashed.rs": [
+      {"name": "normal.ordered_map.n64.frost.lookup.hit_50", "timing": "operation"},
+      {"name": "normal.ordered_map.n64.std.lookup.hit_50", "timing": "operation"},
+      {"name": "scaling.ordered_map.n1000.frost.lookup.hit_50", "timing": "operation"}
+    ]
+  }
+}
+JSON
+  cat >"$frost_fixture/crates/pkg-a/verification/metadata/bench-tags.json" <<'JSON'
+{
+  "schema": "frost-bench-tags/1",
+  "package": "pkg-a",
+  "targets": {
+    "benches/hashed.rs": [
+      {"name":"normal.ordered_map.n64.frost.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":64,"role":"frost","hit_rate":50,"tier":"default","tags":["default","frost","ordered_map"]},
+      {"name":"normal.ordered_map.n64.std.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":64,"role":"control","hit_rate":50,"tier":"default","tags":["control","default","ordered_map"]},
+      {"name":"scaling.ordered_map.n1000.frost.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":1000,"role":"frost","hit_rate":50,"tier":"scaling","tags":["frost","ordered_map","scaling"]}
+    ]
+  }
+}
+JSON
+  local tag_cargo="$BATS_TEST_TMPDIR/tag cargo stub"
+  export FROST_TAG_STUB_META='{"workspace_members":["pkg-a-id"],"packages":[
+    {"id":"pkg-a-id","name":"pkg-a","manifest_path":"'"$frost_fixture"'/crates/pkg-a/Cargo.toml",
+     "targets":[{"name":"hashed","kind":["bench"],"src_path":"'"$frost_fixture"'/crates/pkg-a/benches/hashed.rs"}]}
+  ]}'
+  cat >"$tag_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${1:-} == -V ]]; then
+  printf 'cargo 1.99.1\n'
+  exit 0
+fi
+if [[ ${1:-} == metadata ]]; then
+  printf '%s\n' "$FROST_TAG_STUB_META"
+  exit 0
+fi
+printf 'CALL TAGS=%s SCALING=%s PKG=%s\n' \
+  "${FROST_BENCH_TAGS-<unset>}" "${FROST_BENCH_SCALING-<unset>}" "${FROST_BENCH_PKG-<unset>}" >>"$FROST_TEST_LOG"
+if [[ ${1:-} == bench ]]; then
+  if [[ ${FROST_BENCH_LIST:-} == 1 ]]; then
+    printf 'case\tnormal.ordered_map.n64.frost.lookup.hit_50\toperation\n'
+    printf 'case\tnormal.ordered_map.n64.std.lookup.hit_50\toperation\n'
+    printf 'case\tscaling.ordered_map.n1000.frost.lookup.hit_50\toperation\n'
+  else
+    printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+    printf 'normal.ordered_map.n64.frost.lookup.hit_50,10,12.5,11.0,14.0,11.0,12.0,12.5,12.5,13.0,13.5,14.0\n'
+  fi
+fi
+STUB
+  chmod +x "$tag_cargo"
+
+  # Raw FROST_BENCH_FILTER without BENCH_FILTER exits 2.
+  FROST_BENCH_FILTER=ordered_map run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'raw FROST_BENCH_FILTER is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  # Disagreement between BENCH_TAGS and FROST_BENCH_TAGS exits 2.
+  FROST_BENCH_TAGS='role=control' run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'disagrees with FROST_BENCH_TAGS'* ]]
+
+  # Unknown tag key exits 2.
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=bogus=1'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'unknown tag key'* ]]
+
+  # Zero-match tag query exits 2 before Cargo bench.
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=family=hash_set'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'matched zero registered cases'* ]]
+
+  # Valid tag query forwards FROST_BENCH_TAGS and FROST_BENCH_SCALING cleanly.
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed \
+    'BENCH_TAGS=family=ordered_map;no:role=control' BENCH_SCALING=1
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL TAGS=family=ordered_map;no:role=control SCALING=1 PKG=pkg-a'* ]]
+
+  # bench-list filters displayed rows by BENCH_TAGS.
+  : >"$FROST_TEST_LOG"
+  run --separate-stderr "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list 'BENCH_TAGS=role=control'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'normal.ordered_map.n64.std.lookup.hit_50'* ]]
+  [[ "$output" != *'normal.ordered_map.n64.frost.lookup.hit_50'* ]]
+
+  # bench-quick rejects BENCH_TAGS and BENCH_SCALING=1.
+  run_make bench-quick 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  run_make bench-quick BENCH_SCALING=1
+  [ "$status" -eq 2 ]
+
+  # help lists bench-viz and dry-run invokes no Cargo.
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make bench-viz'* ]]
+  run_make -n bench-viz
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'scripts/bench-visualize.py'* ]]
+}
+
+@test "bench-lock enforces mutual exclusion, reclaims stale dead-PID locks, and preserves exit codes" {
+  local lock_script="$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh"
+  local lock_dir="$BATS_TEST_TMPDIR/quiet.lock"
+
+  # Preserves exact non-zero exit code of wrapped command and cleans up lock.
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" -- "$frost_bash" -c 'exit 17'
+  [ "$status" -eq 17 ]
+  [ ! -d "$lock_dir" ]
+
+  # Reclaims stale lock owned by a dead PID.
+  mkdir -p "$lock_dir"
+  printf 'pid=999999\nstarted_epoch=1\n' >"$lock_dir/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 5 -- "$frost_bash" -c 'printf ok'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ok'* ]]
+  [ ! -d "$lock_dir" ]
+
+  # Live holder blocks second caller until timeout (exit 3).
+  "$frost_bash" "$lock_script" --lock-dir "$lock_dir" -- "$frost_bash" -c 'sleep 2' &
+  local holder_pid=$!
+  local waited=0
+  while [[ ! -d $lock_dir && $waited -lt 20 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -d "$lock_dir" ]
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  wait "$holder_pid" || true
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'timed out'* ]]
+  [ ! -d "$lock_dir" ]
+}
+
+@test "bench-baab interleaves BAAB rounds, checks control stability, and writes unified TSV ledger" {
+  local baab_script="$BATS_TEST_DIRNAME/../../scripts/bench-baab.sh"
+  local work="$BATS_TEST_TMPDIR/baab"
+  mkdir -p "$work"
+  local lock_dir="$work/baab.lock"
+  local seq_log="$work/seq.log"
+
+  cat >"$work/before_bin" <<'STUB'
+#!/usr/bin/env bash
+printf 'before\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,500.0,495.0,505.0,495,498,500,500,502,504,505\n'
+STUB
+  cat >"$work/after_fast" <<'STUB'
+#!/usr/bin/env bash
+printf 'after\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,502.0,498.0,506.0,498,500,502,502,504,505,506\n'
+STUB
+  cat >"$work/after_drift" <<'STUB'
+#!/usr/bin/env bash
+printf 'after_drift\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,650.0,645.0,655.0,645,648,650,650,652,654,655\n'
+STUB
+  chmod +x "$work/before_bin" "$work/after_fast" "$work/after_drift"
+
+  # KEEP case with strict BAAB order (before -> after -> after -> before) and unified TSV row.
+  FROST_BENCH_LOCK_DIR="$lock_dir" BAAB_SEQ_LOG="$seq_log" run "$frost_bash" "$baab_script" \
+    --before-bin "$work/before_bin" --after-bin "$work/after_fast" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 \
+    --out-dir "$work/out-keep" --tsv "$work/results.tsv" \
+    --iter 1 --hyp-id H-N3a --bead-id frost-9fn.2 --base-sha aaa111 --cand-sha bbb222 \
+    --bench-target hashed_collections --notes 'branchless lower bound'
+  [ "$status" -eq 0 ]
+  [ "$(<"$seq_log")" = $'before\nafter\nafter\nbefore' ]
+  jq -e '.decision == "KEEP" and .speedup_ratio > 1.4 and .all_pairs_exceed_noise == true' "$work/out-keep/baab-summary.json"
+  [ "$(wc -l <"$work/results.tsv")" -eq 2 ]
+  grep -Fq $'iter\thyp_id\tbead_id\tbase_sha\tcand_sha\tdecision\tbench_target\tprimary_case\trounds\taa_noise_pct\tbefore_ns\tafter_ns\tspeedup_ratio\tallocs_before_after\tbytes_before_after\tworst_guardrail_and_delta\tnotes' "$work/results.tsv"
+
+  # Control drift > aa_noise_pct blocks the run (exit 4, decision BLOCKED).
+  FROST_BENCH_LOCK_DIR="$lock_dir" BAAB_SEQ_LOG="$seq_log" run "$frost_bash" "$baab_script" \
+    --before-bin "$work/before_bin" --after-bin "$work/after_drift" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 \
+    --out-dir "$work/out-drift" --tsv "$work/results.tsv" \
+    --iter 2 --hyp-id H-N3b --bead-id frost-9fn.2
+  [ "$status" -eq 4 ]
+  jq -e '.decision == "BLOCKED"' "$work/out-drift/baab-summary.json"
+  [ "$(wc -l <"$work/results.tsv")" -eq 3 ]
 }

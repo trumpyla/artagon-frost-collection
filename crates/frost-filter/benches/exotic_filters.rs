@@ -40,6 +40,7 @@ use frost_test_support::exotic_workloads::random_u64_keys;
 const SEED_BASE: u64 = 0x4649_4c54_4245_4e43;
 const BATCH_LEN: usize = 1_000;
 const SIZES: [usize; 4] = [0, 1_024, 16_384, 262_144];
+const SCALING_SIZES: [usize; 7] = [64, 256, 1_000, 4_096, 10_000, 50_000, 65_536];
 const ALL_HITS: [usize; 5] = [0, 10, 50, 90, 100];
 const ZERO_HITS: [usize; 1] = [0];
 const BLOOM_BITS: u32 = 10;
@@ -400,6 +401,95 @@ fn bench_builds(filter_env: &BenchFilter, n: usize, keys: &[u64]) {
     );
 }
 
+fn bench_scaling_filter(filter_env: &BenchFilter, n: usize) {
+    let prefix = format!("scaling.filter.n{n}");
+    let any_selected = support::listing()
+        || [
+            "hit_50.std_hash_set.contains",
+            "hit_50.fuse8.may_contain",
+            "hit_50.xor8.may_contain",
+            "hit_50.blocked_bloom_b10.may_contain",
+            "std_hash_set.build",
+            "fuse8.build",
+            "xor8.build",
+            "blocked_bloom_b10.build",
+        ]
+        .iter()
+        .any(|s| filter_env.matches(&format!("{prefix}.{s}")));
+    if !any_selected {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA6_0000 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let members: HashSet<u64> = corpus.keys.iter().copied().collect();
+    let fuse8 = FrozenBinaryFuse8::try_from_keys(corpus.keys.clone()).expect("scaling fuse8");
+    let xor8 = FrozenXor8::try_from_keys(corpus.keys.clone()).expect("scaling xor8");
+    let bloom = FrozenBlockedBloom::try_from_keys(corpus.keys.clone(), bloom_config())
+        .expect("scaling bloom");
+    let batch = try_build_query_batch(seed ^ 0x0050, &corpus.sorted_keys, BATCH_LEN, 50)
+        .expect("valid scaling filter batch");
+    let hit_prefix = format!("{prefix}.hit_50");
+    bench_set_contains(
+        filter_env,
+        &format!("{hit_prefix}.std_hash_set.contains"),
+        &members,
+        &batch,
+    );
+    bench_filter_lookup(filter_env, &hit_prefix, "fuse8", &fuse8, &batch, &members);
+    bench_filter_lookup(filter_env, &hit_prefix, "xor8", &xor8, &batch, &members);
+    bench_filter_lookup(
+        filter_env,
+        &hit_prefix,
+        "blocked_bloom_b10",
+        &bloom,
+        &batch,
+        &members,
+    );
+
+    let expected = support::as_u64(n);
+    run_build(
+        filter_env,
+        &format!("{prefix}.std_hash_set.build"),
+        expected,
+        || corpus.keys.clone(),
+        |owned| {
+            let set: HashSet<u64> = core::mem::take(owned).into_iter().collect();
+            support::as_u64(black_box(set).len())
+        },
+    );
+    run_build(
+        filter_env,
+        &format!("{prefix}.fuse8.build"),
+        expected,
+        || corpus.keys.clone(),
+        |owned| {
+            let filter = FrozenBinaryFuse8::try_from_keys(core::mem::take(owned)).expect("fuse8");
+            support::as_u64(black_box(filter).exact_len())
+        },
+    );
+    run_build(
+        filter_env,
+        &format!("{prefix}.xor8.build"),
+        expected,
+        || corpus.keys.clone(),
+        |owned| {
+            let filter = FrozenXor8::try_from_keys(core::mem::take(owned)).expect("xor8");
+            support::as_u64(black_box(filter).exact_len())
+        },
+    );
+    run_build(
+        filter_env,
+        &format!("{prefix}.blocked_bloom_b10.build"),
+        expected,
+        || corpus.keys.clone(),
+        |owned| {
+            let filter = FrozenBlockedBloom::try_from_keys(core::mem::take(owned), bloom_config())
+                .expect("blocked bloom");
+            support::as_u64(black_box(filter).exact_len())
+        },
+    );
+}
+
 fn main() {
     if !support::listing() {
         support::header();
@@ -420,6 +510,11 @@ fn main() {
         bench_lookups(&filter_env, n, seed, &corpus.sorted_keys, &corpus.keys);
         bench_builds(&filter_env, n, &corpus.keys);
         bench_prefiltered_maps(&filter_env, n, seed, &corpus.sorted_keys, &corpus.keys);
+    }
+    if support::scaling_mode() {
+        for n in SCALING_SIZES {
+            bench_scaling_filter(&filter_env, n);
+        }
     }
     support::finish();
 }

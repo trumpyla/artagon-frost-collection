@@ -182,8 +182,14 @@ the normal Cargo test gate.
 Each package with benchmark targets (`frost-stored`, `frost-collections`,
 `frost-integer`, `frost-interval`, `frost-concurrent`, `frost-trie`,
 `frost-mphf`, and `frost-filter`) keeps its own
-`<package>/verification/metadata/bench-inventory.json`, mapping each benchmark
-target to exact named cases. Each record has `name`, `timing`, `status`, `tags`,
+`<package>/verification/metadata/bench-inventory.json` and versioned companion
+`<package>/verification/metadata/bench-tags.json` (`frost-bench-tags/1`),
+mapping each benchmark target to exact named cases and structured tag metadata
+(`family`, `crate`, `op`, `size`, `role`, `hit_rate`, `tier`, `tags[]`). Run
+`cargo run --locked --manifest-path verification/catalog/Cargo.toml -- tags-sync --root .`
+after updating benchmark inventories; `check` and `inventory` validate exact
+two-way parity between `bench-inventory.json` and `bench-tags.json`. Each
+inventory record has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost`, and
 `contracts`. Target scope is the enclosing target key; feature inheritance refers
 to that target's catalog record. Factory benchmark names carry their full

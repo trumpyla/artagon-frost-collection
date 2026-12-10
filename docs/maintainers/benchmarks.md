@@ -16,22 +16,25 @@ the stated inputs on the measured host, not pass/fail correctness gates. See
 
 ```sh
 make bench-list
-make bench BENCH=hashed_collections
-make bench BENCH=bags_multimaps_bimaps
-make bench BENCH=ordered_sets
-make bench BENCH=adaptive_maps
-make bench BENCH=snapshots
-make bench BENCH=set_operations
-make bench BENCH=performance_review
-make bench BENCH=integer_sets
-make bench BENCH=integer_output
-make bench BENCH=exotic_prefix
-make bench BENCH=exotic_mphf
-make bench BENCH=exotic_elias_fano
-make bench BENCH=exotic_lpm
-make bench BENCH=exotic_filters
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections
+make bench BENCH_PKG=frost-stored BENCH=bags_multimaps_bimaps
+make bench BENCH_PKG=frost-stored BENCH=ordered_sets
+make bench BENCH_PKG=frost-stored BENCH=adaptive_maps
+make bench BENCH_PKG=frost-concurrent BENCH=snapshots
+make bench BENCH_PKG=frost-collections BENCH=set_operations
+make bench BENCH_PKG=frost-collections BENCH=performance_review
+make bench BENCH_PKG=frost-integer BENCH=integer_sets
+make bench BENCH_PKG=frost-integer BENCH=integer_output
+make bench BENCH_PKG=frost-trie BENCH=exotic_prefix
+make bench BENCH_PKG=frost-mphf BENCH=exotic_mphf
+make bench BENCH_PKG=frost-integer BENCH=exotic_elias_fano
+make bench BENCH_PKG=frost-interval BENCH=exotic_lpm
+make bench BENCH_PKG=frost-filter BENCH=exotic_filters
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections BENCH_TAGS='family=ordered_map;role=frost'
+make bench BENCH_PKG=frost-stored BENCH=hashed_collections BENCH_SCALING=1
 make bench-quick
 make bench-criterion
+make bench-viz
 ```
 
 `ordered_sets` covers ratio boundaries, balanced input, prefix/tail clusters,
@@ -55,17 +58,17 @@ identical-harness reproduction script, comparing baseline
 x86-64 and x86-64-v3 separately; changing the target CPU is not a source-level
 speedup and must not be hidden in the aggregate.
 
-At Wave W1 (`a228a200`), `make catalog-inventory` and `make bench-list` match **21/21 workspace targets and 5,435 cases** across all eight package inventories (plus `1` isolated Criterion pilot target / `1` case in root [`verification/metadata/bench-inventory.json`](../../verification/metadata/bench-inventory.json) = **22 targets / 5,436 cases**, up from **19/19 targets and 5,025 cases** at E6 and **18/18 targets and 4,885 cases** at E5). [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
+`make catalog-inventory` and `make bench-list` match **21/21 workspace targets and 5,815 cases** across all eight package inventories and companion `bench-tags.json` files (plus `1` isolated Criterion pilot target / `1` case in root [`verification/metadata/bench-inventory.json`](../../verification/metadata/bench-inventory.json) = **22 targets / 5,816 cases**, up from **21 targets / 5,435 cases** at Wave W1, **19 targets / 5,025 cases** at E6, and **18 targets / 4,885 cases** at E5). [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
 
 | Package | Targets / cases | Cases by executable |
 | --- | ---: | --- |
 | `frost-collections` | 2 / 152 | `performance_review` 140, `set_operations` 12 |
 | `frost-concurrent` | 1 / 16 | `snapshots` 16 |
-| `frost-filter` | 1 / 196 | `exotic_filters` 196 |
-| `frost-integer` | 8 / 3,109 | `exotic_elias_fano` 75, `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
-| `frost-interval` | 3 / 1,266 | `exotic_lpm` 267, `interval_indexes` 248, `packed_calibration` 751 |
-| `frost-mphf` | 1 / 205 | `exotic_mphf` 205 |
-| `frost-stored` | 4 / 425 | `adaptive_maps` 8, `bags_multimaps_bimaps` 180, `hashed_collections` 108, `ordered_sets` 129 |
+| `frost-filter` | 1 / 252 | `exotic_filters` 252 |
+| `frost-integer` | 8 / 3,189 | `exotic_elias_fano` 155, `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
+| `frost-interval` | 3 / 1,316 | `exotic_lpm` 267, `interval_indexes` 298, `packed_calibration` 751 |
+| `frost-mphf` | 1 / 241 | `exotic_mphf` 241 |
+| `frost-stored` | 4 / 583 | `adaptive_maps` 8, `bags_multimaps_bimaps` 260, `hashed_collections` 186, `ordered_sets` 129 |
 | `frost-trie` | 1 / 66 | `exotic_prefix` 66 |
 | Root (isolated pilot) | 1 / 1 | `verification/criterion-pilot/benches/ordered_set.rs` 1 |
 
@@ -88,10 +91,30 @@ ranked and prefilter crossover measurements remain open. [Dated waiver](../desig
 
 ## Measurement contract
 
-Use `make bench-profile BENCH=ordered_sets` to record an optimized benchmark
-with line tables. This optional target requires samply and jq. It obtains the
-executable from Cargo, starts the profiler after compilation, and saves the
-profile and benchmark output in a new directory under `target/bench-profiles/`.
+Use `make bench-profile BENCH_PKG=frost-stored BENCH=ordered_sets [BENCH_FILTER=...] [BENCH_TAGS=...]`
+to record an optimized single-target benchmark with line tables. This optional
+target requires samply and jq. It builds only the selected package and benchmark
+target (not `--workspace`), forwards `BENCH_FILTER`, `BENCH_TAGS`, and
+`BENCH_SCALING`, starts the profiler after compilation, validates the CSV header,
+and saves the profile, benchmark output, and a sanitized `top-symbols.tsv`
+hotspot summary (stripped of host paths and usernames) in a new directory under
+`target/bench-profiles/`.
+
+Structured benchmark tags (`BENCH_TAGS` / `FROST_BENCH_TAGS`) use an ASCII
+selector grammar (`;` AND, `+` OR within a key, `no:` negation, repeated `tag=`
+clauses ANDed, ANDed with `BENCH_FILTER`) over keys `family`, `crate`, `op`,
+`size`, `role`, `hit_rate`, `tier`, and `tag`. Invalid syntax, unknown keys,
+unmatched selectors, or raw `FROST_BENCH_FILTER`/`FROST_BENCH_TAGS` mismatches
+exit with status `2`. Opt-in multi-size scaling sweeps (`tier=scaling`) are
+enabled with `BENCH_SCALING=1` (or `FROST_BENCH_SCALING=1`) so default
+`make bench` and `make bench-quick` runtimes remain stable.
+
+For paired revision-to-revision timing on a shared host, serialize runs through
+`scripts/bench-lock.sh` (atomic `mkdir` lock) and interleave pinned native
+executables in `before -> after -> after -> before` (`BAAB`) order via
+`scripts/bench-baab.sh`. Generate deterministic offline SVGs under
+`docs/benchmark-assets/` and an interactive offline HTML explorer under
+`target/bench-viz/index.html` with `make bench-viz`.
 
 Run `make bench-sota` for standard-library comparisons and `make perf-ab`
 for paired same-executable calibration. Supply at least three `AB_ROUNDS`.

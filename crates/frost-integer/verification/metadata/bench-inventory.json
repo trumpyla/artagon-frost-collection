@@ -62821,6 +62821,1395 @@
         "seed": "fixed",
         "cost": "timed",
         "contracts": []
+      },
+      {
+        "name": "ef.clustered.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.clustered.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset clustered; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.clustered.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset clustered; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation rank",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.clustered.rank",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset clustered; operation rank",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "sorted_vec.clustered.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family sorted_vec; dataset clustered; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation next_geq",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.clustered.next_geq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset clustered; operation next_geq",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation prev_leq",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.clustered.prev_leq",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset clustered; operation prev_leq",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.clustered.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset clustered; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef.clustered.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef; dataset clustered; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree.clustered.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree; dataset clustered; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "ef_map.clustered.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family ef_map; dataset clustered; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "btree_map.clustered.get",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family btree_map; dataset clustered; operation get",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n64.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n64.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n256.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n256.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1000.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1000.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n1024.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n1024.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n4096.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n4096.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n10000.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n10000.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n16384.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n16384.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n50000.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n50000.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.ef.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.ef; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.sorted_vec.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.sorted_vec; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.btree.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.btree; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.ef.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.ef; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.sorted_vec.select",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.sorted_vec; operation select",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.ef.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.ef; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ef.n65536.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ef.n65536.btree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "integer",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ]
   }

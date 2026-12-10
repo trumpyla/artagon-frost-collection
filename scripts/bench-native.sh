@@ -110,6 +110,8 @@ write_host_json() {
     --arg bench_pkg "$bench_pkg" \
     --arg bench_target "$bench_target" \
     --arg bench_filter "$bench_filter" \
+    --arg bench_tags "$bench_tags" \
+    --arg bench_scaling "$bench_scaling" \
     --argjson sample_count 7 \
     --argjson min_batch_ms "$(if [[ $mode == quick ]]; then printf '1'; else printf '4'; fi)" \
     --argjson compile_seconds "$compile_s" \
@@ -132,13 +134,115 @@ write_host_json() {
       selectors: {
         BENCH_PKG: $bench_pkg,
         BENCH: $bench_target,
-        BENCH_FILTER: $bench_filter
+        BENCH_FILTER: $bench_filter,
+        BENCH_TAGS: $bench_tags,
+        BENCH_SCALING: $bench_scaling
       },
       sample_count: $sample_count,
       min_batch_ms: $min_batch_ms,
       compile_seconds: $compile_seconds,
       run_seconds: $run_seconds
     }' >"$out_path"
+}
+
+validate_tag_expr() {
+  local expr=$1
+  local rest=$expr
+  local clause=''
+  local body=''
+  local key=''
+  local raw_rhs=''
+  local rhs=''
+  local prefix_neg=0
+  local alt_rest=''
+  local alt=''
+  local digits=''
+
+  if [[ ! $expr =~ $FILTER_RE ]]; then
+    printf 'error: invalid BENCH_TAGS / FROST_BENCH_TAGS: %q\n' "$expr" >&2
+    exit 2
+  fi
+  while true; do
+    if [[ $rest == *';'* ]]; then
+      clause=${rest%%;*}
+      rest=${rest#*;}
+    else
+      clause=$rest
+      rest=''
+    fi
+    if [[ -z $clause ]]; then
+      printf 'error: empty clause in BENCH_TAGS / FROST_BENCH_TAGS: %q\n' "$expr" >&2
+      exit 2
+    fi
+    prefix_neg=0
+    body=$clause
+    if [[ $body == no:* ]]; then
+      prefix_neg=1
+      body=${body#no:}
+    fi
+    if [[ $body != *'='* ]]; then
+      printf 'error: tag clause missing "=" in %q\n' "$clause" >&2
+      exit 2
+    fi
+    key=${body%%=*}
+    raw_rhs=${body#*=}
+    if [[ $raw_rhs == *'='* ]]; then
+      printf 'error: tag clause contains multiple "=" in %q\n' "$clause" >&2
+      exit 2
+    fi
+    case $key in
+      family | crate | op | size | role | hit_rate | tier | tag) ;;
+      *)
+        printf 'error: unknown tag key %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$key" >&2
+        exit 2
+        ;;
+    esac
+    rhs=$raw_rhs
+    if [[ $rhs == no:* ]]; then
+      if ((prefix_neg == 1)); then
+        printf 'error: double negation in tag clause %q\n' "$clause" >&2
+        exit 2
+      fi
+      rhs=${rhs#no:}
+    fi
+    if [[ -z $rhs ]]; then
+      printf 'error: missing value in tag clause %q\n' "$clause" >&2
+      exit 2
+    fi
+    alt_rest=$rhs
+    while true; do
+      if [[ $alt_rest == *'+'* ]]; then
+        alt=${alt_rest%%+*}
+        alt_rest=${alt_rest#*+}
+      else
+        alt=$alt_rest
+        alt_rest=''
+      fi
+      if [[ -z $alt || $alt == no:* ]]; then
+        printf 'error: invalid value alternative %q in tag clause %q\n' "$alt" "$clause" >&2
+        exit 2
+      fi
+      if [[ $key == size && $alt != none ]]; then
+        digits=${alt#n}
+        if [[ ! $digits =~ ^[0-9]+$ ]]; then
+          printf 'error: invalid size value %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$alt" >&2
+          exit 2
+        fi
+      elif [[ $key == hit_rate && $alt != none ]]; then
+        digits=${alt#hit_}
+        if [[ ! $digits =~ ^[0-9]+$ ]] || ((10#$digits > 100)); then
+          printf 'error: invalid hit_rate value %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$alt" >&2
+          exit 2
+        fi
+      fi
+      [[ -z $alt_rest ]] && break
+    done
+    [[ -z $rest ]] && break
+  done
+  if [[ $expr == *';' || $expr == *'+' ]]; then
+    printf 'error: trailing operator in BENCH_TAGS / FROST_BENCH_TAGS: %q\n' "$expr" >&2
+    exit 2
+  fi
 }
 
 validate_selectors() {
@@ -154,6 +258,44 @@ validate_selectors() {
     printf 'error: invalid BENCH_FILTER: %q\n' "$bench_filter" >&2
     exit 2
   fi
+  if [[ -n $raw_frost_filter ]]; then
+    if [[ $mode == quick ]]; then
+      printf 'error: bench-quick rejects BENCH_PKG, BENCH, and BENCH_FILTER selectors (raw FROST_BENCH_FILTER set)\n' >&2
+      exit 2
+    fi
+    if [[ -z $bench_filter ]]; then
+      printf 'error: raw FROST_BENCH_FILTER is rejected on make bench/bench-list; pass BENCH_FILTER=...\n' >&2
+      exit 2
+    fi
+    if [[ $raw_frost_filter != "$bench_filter" ]]; then
+      printf 'error: raw FROST_BENCH_FILTER (%q) disagrees with BENCH_FILTER (%q)\n' \
+        "$raw_frost_filter" "$bench_filter" >&2
+      exit 2
+    fi
+  fi
+  if [[ -n $raw_bench_tags && -n $raw_frost_tags && $raw_bench_tags != "$raw_frost_tags" ]]; then
+    printf 'error: BENCH_TAGS (%q) disagrees with FROST_BENCH_TAGS (%q)\n' \
+      "$raw_bench_tags" "$raw_frost_tags" >&2
+    exit 2
+  fi
+  bench_tags=${raw_bench_tags:-$raw_frost_tags}
+  if [[ -n $bench_tags ]]; then
+    validate_tag_expr "$bench_tags"
+  fi
+  if [[ -n $raw_bench_scaling && $raw_bench_scaling != 0 && $raw_bench_scaling != 1 ]]; then
+    printf 'error: BENCH_SCALING must be empty, 0, or 1: %q\n' "$raw_bench_scaling" >&2
+    exit 2
+  fi
+  if [[ -n $raw_frost_scaling && $raw_frost_scaling != 0 && $raw_frost_scaling != 1 ]]; then
+    printf 'error: FROST_BENCH_SCALING must be empty, 0, or 1: %q\n' "$raw_frost_scaling" >&2
+    exit 2
+  fi
+  if [[ -n $raw_bench_scaling && -n $raw_frost_scaling && $raw_bench_scaling != "$raw_frost_scaling" ]]; then
+    printf 'error: BENCH_SCALING (%q) disagrees with FROST_BENCH_SCALING (%q)\n' \
+      "$raw_bench_scaling" "$raw_frost_scaling" >&2
+    exit 2
+  fi
+  bench_scaling=${raw_bench_scaling:-$raw_frost_scaling}
   case $bench_profile in
     bench | release) ;;
     *)
@@ -162,7 +304,7 @@ validate_selectors() {
       ;;
   esac
   if [[ $mode == quick ]]; then
-    if [[ -n $bench_pkg || -n $bench_target || -n $bench_filter ]]; then
+    if [[ -n $bench_pkg || -n $bench_target || -n $bench_filter || -n $bench_tags || $bench_scaling == 1 ]]; then
       printf 'error: bench-quick rejects BENCH_PKG, BENCH, and BENCH_FILTER selectors\n' >&2
       exit 2
     fi
@@ -274,24 +416,131 @@ discover_targets() {
   fi
 }
 
-# Check whether a package bench-inventory sidecar contains any literal match for bench_filter.
-# Returns 0 if matched or if no sidecar exists; returns 1 if sidecar exists and has 0 matches.
+# Check whether package bench-inventory.json + bench-tags.json contain any match for
+# bench_filter AND bench_tags (respecting opt-in scaling tier gating).
+# Returns 0 if matched or if no sidecar exists; returns 1 if sidecars exist and have 0 matches.
 sidecar_matches_filter() {
   local pkg_dir=$1
   local rel_src=$2
   local needle=$3
-  local sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
+  local tags_expr=$4
+  local scaling_flag=$5
+  local inv_sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
+  local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
   local count=''
 
-  if [[ -z $needle || ! -f $sidecar ]]; then
+  if [[ -z $needle && -z $tags_expr ]]; then
+    return 0
+  fi
+  if [[ -n $tags_expr && -f $tags_sidecar ]]; then
+    # shellcheck disable=SC2016 # jq variables are intentional.
+    count=$("$jq_bin" -er \
+      --arg target "$rel_src" \
+      --arg needle "$needle" \
+      --arg tags_expr "$tags_expr" \
+      --arg scaling_flag "$scaling_flag" '
+      def norm_val($k; $v):
+        if $k == "size" and $v != "none" then ($v | ltrimstr("n") | tonumber | tostring)
+        elif $k == "hit_rate" and $v != "none" then ($v | ltrimstr("hit_") | tonumber | tostring)
+        else $v end;
+      def parse_clauses:
+        if $tags_expr == "" then [] else
+          ($tags_expr | split(";") | map(
+            (startswith("no:")) as $pn |
+            (if $pn then ltrimstr("no:") else . end) as $body |
+            ($body | split("=")) as $kv |
+            ($kv[0]) as $k |
+            ($kv[1] | startswith("no:")) as $rn |
+            (if $rn then ($kv[1] | ltrimstr("no:")) else $kv[1] end) as $rhs |
+            {key: $k, neg: ($pn or $rn), vals: ($rhs | split("+") | map(norm_val($k; .)))}
+          ))
+        end;
+      def selects_scaling($clauses):
+        ($scaling_flag == "1")
+        or ($needle != "" and ($needle | contains("scaling")))
+        or (any($clauses[]; (.neg | not) and (
+            (.key == "tier" and (.vals | index("scaling") != null))
+            or (.key == "tag" and any(.vals[]; . == "scaling" or . == "non_pow2" or . == "string_key"))
+            or (.key == "size" and any(.vals[]; . == "256" or . == "1000" or . == "4095" or . == "4097" or . == "10000" or . == "50000"))
+            or (.key == "family" and any(.vals[]; endswith("_str")))
+          )));
+      def match_clause($e; $c):
+        (if $c.key == "family" then [($e.family // "")]
+         elif $c.key == "crate" then [($e.crate // "")]
+         elif $c.key == "op" then [($e.op // "")]
+         elif $c.key == "size" then [(if $e.size == null then "none" else ($e.size | tostring) end)]
+         elif $c.key == "role" then [($e.role // "")]
+         elif $c.key == "hit_rate" then [(if $e.hit_rate == null then "none" else ($e.hit_rate | tostring) end)]
+         elif $c.key == "tier" then [($e.tier // "")]
+         elif $c.key == "tag" then ($e.tags // [])
+         else [] end) as $hay |
+        (any($c.vals[]; . as $v | any($hay[]; . == $v))) as $hit |
+        if $c.neg then ($hit | not) else $hit end;
+      (parse_clauses) as $clauses |
+      (selects_scaling($clauses)) as $allow_scaling |
+      (.targets[$target] // []) |
+      map(
+        select($needle == "" or (.name | contains($needle))) |
+        select(.tier != "scaling" or $allow_scaling) |
+        select(. as $e | all($clauses[]; match_clause($e; .)))
+      ) | length
+    ' "$tags_sidecar")
+    count=$(strip_cr "$count")
+    [[ $count -gt 0 ]]
+    return $?
+  fi
+  if [[ -z $needle || ! -f $inv_sidecar ]]; then
     return 0
   fi
   # shellcheck disable=SC2016 # jq variables are intentional.
   count=$("$jq_bin" -er --arg target "$rel_src" --arg needle "$needle" '
     (.targets[$target] // []) | map(select(.name | contains($needle))) | length
-  ' "$sidecar")
+  ' "$inv_sidecar")
   count=$(strip_cr "$count")
   [[ $count -gt 0 ]]
+}
+
+# Print exact matching case names from bench-tags.json for bench-list display filtering.
+tag_matched_names_for_target() {
+  local pkg_dir=$1
+  local rel_src=$2
+  local tags_expr=$3
+  local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
+
+  if [[ -z $tags_expr || ! -f $tags_sidecar ]]; then
+    return 0
+  fi
+  # shellcheck disable=SC2016 # jq variables are intentional.
+  "$jq_bin" -r --arg target "$rel_src" --arg tags_expr "$tags_expr" '
+    def norm_val($k; $v):
+      if $k == "size" and $v != "none" then ($v | ltrimstr("n") | tonumber | tostring)
+      elif $k == "hit_rate" and $v != "none" then ($v | ltrimstr("hit_") | tonumber | tostring)
+      else $v end;
+    ($tags_expr | split(";") | map(
+      (startswith("no:")) as $pn |
+      (if $pn then ltrimstr("no:") else . end) as $body |
+      ($body | split("=")) as $kv |
+      ($kv[0]) as $k |
+      ($kv[1] | startswith("no:")) as $rn |
+      (if $rn then ($kv[1] | ltrimstr("no:")) else $kv[1] end) as $rhs |
+      {key: $k, neg: ($pn or $rn), vals: ($rhs | split("+") | map(norm_val($k; .)))}
+    )) as $clauses |
+    def match_clause($e; $c):
+      (if $c.key == "family" then [($e.family // "")]
+       elif $c.key == "crate" then [($e.crate // "")]
+       elif $c.key == "op" then [($e.op // "")]
+       elif $c.key == "size" then [(if $e.size == null then "none" else ($e.size | tostring) end)]
+       elif $c.key == "role" then [($e.role // "")]
+       elif $c.key == "hit_rate" then [(if $e.hit_rate == null then "none" else ($e.hit_rate | tostring) end)]
+       elif $c.key == "tier" then [($e.tier // "")]
+       elif $c.key == "tag" then ($e.tags // [])
+       else [] end) as $hay |
+      (any($c.vals[]; . as $v | any($hay[]; . == $v))) as $hit |
+      if $c.neg then ($hit | not) else $hit end;
+    (.targets[$target] // [])[] |
+    select(. as $e | all($clauses[]; match_clause($e; .))) |
+    .name
+  ' "$tags_sidecar"
 }
 
 # Validate captured timed CSV rows against formatting, duplicates, and optional sidecar roster.
@@ -411,8 +660,9 @@ run_list_mode() {
     inv_log="$run_dir/${pkg}.${target}.inventory.log"
 
     if ! (
-      unset FROST_BENCH_FILTER FROST_BENCH_QUICK
+      unset FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK
       export FROST_BENCH_LIST=1
+      export FROST_BENCH_PKG="$pkg"
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
     ) >"$raw_file" 2>"$err_file"; then
       cat "$err_file" >&2
@@ -428,6 +678,13 @@ run_list_mode() {
       exit 1
     fi
 
+    local tag_allowed=''
+    local has_tag_filter=0
+    if [[ -n $bench_tags && -f "$pkg_dir/verification/metadata/bench-tags.json" ]]; then
+      has_tag_filter=1
+      tag_allowed=$(tag_matched_names_for_target "$pkg_dir" "$rel_src" "$bench_tags")
+    fi
+
     matched_lines=()
     while IFS= read -r line || [[ -n $line ]]; do
       line=$(strip_cr "$line")
@@ -436,16 +693,22 @@ run_list_mode() {
           rest=${line#case$'\t'}
           case_name=${rest%%$'\t'*}
           case_timing=${rest#*$'\t'}
-          if [[ -z $bench_filter || $case_name == *"$bench_filter"* ]]; then
-            matched_lines+=("case"$'\t'"${case_name}"$'\t'"${case_timing}")
+          if [[ -n $bench_filter && $case_name != *"$bench_filter"* ]]; then
+            continue
           fi
+          if ((has_tag_filter == 1)); then
+            if [[ -z $tag_allowed ]] || ! grep -F -x -q -- "$case_name" <<<"$tag_allowed"; then
+              continue
+            fi
+          fi
+          matched_lines+=("case"$'\t'"${case_name}"$'\t'"${case_timing}")
           ;;
         *) ;;
       esac
     done <"$raw_file"
 
     matched_count=${#matched_lines[@]}
-    if [[ -n $bench_filter && $matched_count -eq 0 ]]; then
+    if [[ (-n $bench_filter || -n $bench_tags) && $matched_count -eq 0 ]]; then
       continue
     fi
     printf 'target\t%s\t%s\t%d\n' "$pkg" "$target" "$matched_count"
@@ -457,7 +720,8 @@ run_list_mode() {
   done
 
   if [[ $total_cases -eq 0 ]]; then
-    printf 'error: bench-list matched zero cases (BENCH_FILTER=%q)\n' "$bench_filter" >&2
+    printf 'error: bench-list matched zero cases (BENCH_FILTER=%q BENCH_TAGS=%q)\n' \
+      "$bench_filter" "$bench_tags" >&2
     exit 2
   fi
   printf 'summary\t%d\t%d\n' "$total_targets" "$total_cases"
@@ -484,7 +748,7 @@ run_full_mode() {
   local -a run_sources=()
 
   for ((i = 0; i < ${#sel_pkgs[@]}; i++)); do
-    if sidecar_matches_filter "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter"; then
+    if sidecar_matches_filter "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter" "$bench_tags" "$bench_scaling"; then
       run_pkgs+=("${sel_pkgs[$i]}")
       run_targets+=("${sel_targets[$i]}")
       run_dirs+=("${sel_dirs[$i]}")
@@ -493,7 +757,8 @@ run_full_mode() {
   done
 
   if [[ ${#run_pkgs[@]} -eq 0 ]]; then
-    printf 'error: BENCH_FILTER=%q matched zero registered cases across selected targets\n' "$bench_filter" >&2
+    printf 'error: BENCH_FILTER=%q BENCH_TAGS=%q matched zero registered cases across selected targets\n' \
+      "$bench_filter" "$bench_tags" >&2
     exit 2
   fi
 
@@ -512,9 +777,16 @@ run_full_mode() {
     err_file="$run_dir/${pkg}.${target}.stderr"
 
     if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
+      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK
+      export FROST_BENCH_PKG="$pkg"
       if [[ -n $bench_filter ]]; then
         export FROST_BENCH_FILTER="$bench_filter"
+      fi
+      if [[ -n $bench_tags ]]; then
+        export FROST_BENCH_TAGS="$bench_tags"
+      fi
+      if [[ $bench_scaling == 1 ]]; then
+        export FROST_BENCH_SCALING=1
       fi
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
     ) >"$raw_csv" 2>"$err_file"; then
@@ -561,7 +833,7 @@ expected_quick_cases() {
   # shellcheck disable=SC2016 # $target is a jq bound variable.
   case $target in
     hashed_collections | bags_multimaps_bimaps)
-      expr='(.targets[$target] // [])[] | .name | select(contains(".n64."))'
+      expr='(.targets[$target] // [])[] | .name | select(startswith("normal.") and contains(".n64."))'
       ;;
     ordered_sets)
       expr='(.targets[$target] // [])[] | .name | select(startswith("ordered.balanced_interleaved_miss."))'
@@ -656,7 +928,7 @@ run_quick_mode() {
     target=${q_targets[$i]}
     err_file="$run_dir/${pkg}.${target}.compile.stderr"
     if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
+      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features \
         -p "$pkg" --bench "$target" --no-run
     ) >/dev/null 2>"$err_file"; then
@@ -684,8 +956,9 @@ run_quick_mode() {
     err_file="$run_dir/${pkg}.${target}.stderr"
 
     if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER
+      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING
       export FROST_BENCH_QUICK=1
+      export FROST_BENCH_PKG="$pkg"
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
     ) >"$raw_csv" 2>"$err_file"; then
       :
@@ -754,6 +1027,13 @@ main() {
   bench_pkg=${BENCH_PKG:-}
   bench_target=${BENCH:-}
   bench_filter=${BENCH_FILTER:-}
+  raw_frost_filter=${FROST_BENCH_FILTER:-}
+  raw_bench_tags=${BENCH_TAGS:-}
+  raw_frost_tags=${FROST_BENCH_TAGS:-}
+  bench_tags=''
+  raw_bench_scaling=${BENCH_SCALING:-}
+  raw_frost_scaling=${FROST_BENCH_SCALING:-}
+  bench_scaling=''
   bench_profile=${BENCH_PROFILE:-bench}
 
   validate_selectors

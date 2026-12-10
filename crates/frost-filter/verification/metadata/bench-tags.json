@@ -1,0 +1,4214 @@
+{
+  "schema": "frost-bench-tags/1",
+  "package": "frost-filter",
+  "targets": {
+    "benches/exotic_filters.rs": [
+      {
+        "name": "filter.random_u64.n0.hit_0.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.hit_0.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.fuse16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.xor16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n0.prefiltered_fuse8_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.hit_0.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.std_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.prefiltered_fuse8_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_0.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_10.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_50.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_90.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.hit_100.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.fuse16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.xor16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n1024.prefiltered_fuse8_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_0.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_10.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_50.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_90.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_100.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.std_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.prefiltered_fuse8_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_0.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_10.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_50.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_90.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.hit_100.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.fuse16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.xor16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n16384.prefiltered_fuse8_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_0.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_10.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_50.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_90.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_100.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.std_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.prefiltered_fuse8_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_0.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_10.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_50.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_90.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.fuse16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.xor16.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.frozen_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.hit_100.prefiltered_fuse8_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.fuse16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.xor16.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.n262144.prefiltered_fuse8_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_0.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_10.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_50.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_90.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_100.prefiltered_fuse8_hash_map.get",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.std_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "filter"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.prefiltered_fuse8_hash_map.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "filter",
+          "frost"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n64.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 256,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 256,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n256.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 1000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n1000.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n4096.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 10000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 10000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n10000.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 50000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 50000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n50000.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.std_hash_set.contains",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "contains",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.fuse8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.xor8.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.blocked_bloom_b10.may_contain",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "may_contain",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.std_hash_set.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "filter",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.fuse8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.xor8.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.filter.n65536.blocked_bloom_b10.build",
+        "family": "filter",
+        "crate": "frost-filter",
+        "op": "build",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "filter",
+          "frost",
+          "pow2_scaling",
+          "scaling"
+        ]
+      }
+    ]
+  }
+}
