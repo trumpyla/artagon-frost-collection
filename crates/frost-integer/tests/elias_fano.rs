@@ -375,6 +375,24 @@ fn calibrated_corpora_stay_within_their_bits_per_key_limits() {
     // The size is not trivially small: the low and high bits alone are 4 bits
     // per key.
     assert!(bits >= 4 * seam.keys.len());
+
+    // Clustered 8,192-key corpus with multi-billion-bit empty jumps between
+    // tight 64-key bursts: verify index overhead stays within 3.85 + l bits/key
+    // with zero sparse-table blowup.
+    let mut clustered_keys = Vec::with_capacity(EF_CALIBRATED_LEN);
+    for cluster in 0..128_u64 {
+        let origin = cluster * (1_u64 << 32);
+        for offset in 0..64_u64 {
+            clustered_keys.push(origin + offset * 3);
+        }
+    }
+    let clustered_set = FrozenEliasFanoSet::try_from_sorted_unique(clustered_keys).unwrap();
+    let clustered_cap = 385 + (clustered_set.low_bits() as usize) * 100;
+    assert!(
+        clustered_set.heap_bytes() * 8 * 100 <= clustered_cap * clustered_set.len(),
+        "clustered {} bits exceeds {clustered_cap}/100 bpk",
+        clustered_set.heap_bytes() * 8
+    );
 }
 
 #[test]

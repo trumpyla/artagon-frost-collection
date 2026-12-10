@@ -743,16 +743,16 @@ const CASES: &[CaseSpec] = &[
         budget: budget(11, 2, 364_000),
         run: case_build_prefiltered_set,
     },
-    // Iter-0: (6, 0, 26_128)
+    // Iter-0: (6, 0, 26_128) -> H-C5: (4, 0, 17_936)
     CaseSpec {
         name: "exotic.build.rank_select",
-        budget: budget(9, 0, 36_000),
+        budget: budget(4, 0, 18_432),
         run: case_build_rank_select,
     },
-    // Iter-0: (8, 0, 14_816)
+    // Iter-0: (8, 0, 14_816) -> H-C5: (6, 0, 6_888)
     CaseSpec {
         name: "exotic.build.elias_fano_set",
-        budget: budget(11, 0, 24_000),
+        budget: budget(6, 0, 7_424),
         run: case_build_elias_fano_set,
     },
     // Iter-0: (36, 110, 25_560)

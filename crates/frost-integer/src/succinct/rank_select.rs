@@ -363,24 +363,28 @@ impl FrozenRankSelectBitSet {
     }
 
     /// Number of addressable bit positions.
+    #[inline]
     #[must_use]
     pub fn universe_len(&self) -> usize {
         widen(self.universe_len)
     }
 
     /// Number of `1` bits.
+    #[inline]
     #[must_use]
     pub fn cardinality(&self) -> usize {
         widen(self.ones)
     }
 
     /// Number of `0` bits inside the universe.
+    #[inline]
     #[must_use]
     pub fn count_zeros(&self) -> usize {
         widen(self.universe_len - self.ones)
     }
 
     /// `true` if bit `pos` is inside the universe and is `1`.
+    #[inline]
     #[must_use]
     pub fn contains(&self, pos: usize) -> bool {
         pos < self.universe_len()
@@ -391,6 +395,7 @@ impl FrozenRankSelectBitSet {
     ///
     /// A `pos` at or after [`universe_len`](Self::universe_len) gives
     /// [`cardinality`](Self::cardinality).
+    #[inline]
     #[must_use]
     pub fn rank1(&self, pos: usize) -> usize {
         self.rank1_with(pos, &mut Uncounted)
@@ -400,6 +405,7 @@ impl FrozenRankSelectBitSet {
     ///
     /// A `pos` at or after [`universe_len`](Self::universe_len) gives
     /// [`count_zeros`](Self::count_zeros).
+    #[inline]
     #[must_use]
     pub fn rank0(&self, pos: usize) -> usize {
         self.rank0_with(pos, &mut Uncounted)
@@ -407,6 +413,7 @@ impl FrozenRankSelectBitSet {
 
     /// Position of `1` bit number `index`, counted from zero, or `None` when
     /// `index >= cardinality()`.
+    #[inline]
     #[must_use]
     pub fn select1(&self, index: usize) -> Option<usize> {
         self.select_with(true, index, &mut Uncounted)
@@ -414,6 +421,7 @@ impl FrozenRankSelectBitSet {
 
     /// Position of `0` bit number `index`, counted from zero, or `None` when
     /// `index >= count_zeros()`.
+    #[inline]
     #[must_use]
     pub fn select0(&self, index: usize) -> Option<usize> {
         self.select_with(false, index, &mut Uncounted)
@@ -564,10 +572,26 @@ impl FrozenRankSelectBitSet {
         // Dense block: the answer is in one of at most 1,024 superblocks. Find
         // the last of them with at most `index` matching bits before it. The
         // first one qualifies without a read, because the block starts in it.
+        // Because at most 512 matching bits fit in one superblock, bit `index`
+        // lies at position `>= start + within` (overflow-safe `min_sb`). When
+        // `[min_sb..=high]` has at most 512 superblocks, seeding `low = min_sb`
+        // with one counted probe leaves at most 9 binary-search probes (`<= 10`
+        // superblock probes total, preserving the 20-probe contract).
         let first = start / SUPERBLOCK_BITS;
-        let mut low = first;
-        let mut low_before = None;
         let mut high = (first + DENSE_SUPERBLOCKS - 1).min(self.rank_superblocks.len() - 1);
+        let min_sb = first + (start % SUPERBLOCK_BITS + within) / SUPERBLOCK_BITS;
+        let (mut low, mut low_before) = if min_sb > first && high - min_sb < 512 {
+            let ones_before = self.ones_before(min_sb, probe);
+            let before = if ones {
+                ones_before
+            } else {
+                min_sb * SUPERBLOCK_BITS - ones_before
+            };
+            debug_assert!(before <= index);
+            (min_sb, Some(before))
+        } else {
+            (first, None)
+        };
         while low < high {
             let mid = low + (high - low).div_ceil(2);
             let ones_before = self.ones_before(mid, probe);
@@ -617,71 +641,196 @@ fn checked_universe(universe_len: usize) -> Result<u32, CapacityExceeded> {
 
 /// Position of set bit number `rank` of `word`, counted from zero.
 ///
-/// `rank` must be less than `word.count_ones()`. Six halving steps, each one
-/// population count.
-fn select_in_word(word: u64, rank: usize) -> usize {
-    let mut rank = rank;
+/// `rank` must be less than `word.count_ones()`. Six unrolled branchless
+/// population-count halving steps (`32 -> 16 -> 8 -> 4 -> 2 -> 1`).
+#[inline]
+pub(super) fn select_in_word(word: u64, mut rank: usize) -> usize {
     let mut pos = 0_usize;
-    let mut width = 32_usize;
-    while width != 0 {
-        let below = (word >> pos) & ((1_u64 << width) - 1);
-        let count = widen(below.count_ones());
-        if rank >= count {
-            rank -= count;
-            pos += width;
-        }
-        width /= 2;
+
+    let c32 = widen((word & 0xffff_ffff).count_ones());
+    if rank >= c32 {
+        rank -= c32;
+        pos += 32;
+    }
+    let w32 = word >> pos;
+
+    let c16 = widen((w32 & 0xffff).count_ones());
+    if rank >= c16 {
+        rank -= c16;
+        pos += 16;
+    }
+    let w16 = word >> pos;
+
+    let c8 = widen((w16 & 0xff).count_ones());
+    if rank >= c8 {
+        rank -= c8;
+        pos += 8;
+    }
+    let w8 = word >> pos;
+
+    let c4 = widen((w8 & 0xf).count_ones());
+    if rank >= c4 {
+        rank -= c4;
+        pos += 4;
+    }
+    let w4 = word >> pos;
+
+    let c2 = widen((w4 & 0x3).count_ones());
+    if rank >= c2 {
+        rank -= c2;
+        pos += 2;
+    }
+    let w2 = word >> pos;
+
+    let c1 = usize::try_from(w2 & 0x1).unwrap_or(0);
+    if rank >= c1 {
+        pos += 1;
     }
     pos
 }
 
+#[inline]
+fn polarity_word(words: &[u64], word_index: usize, universe: usize, ones: bool) -> u64 {
+    let stored_word = words[word_index];
+    if ones {
+        stored_word
+    } else {
+        let mut word = !stored_word;
+        let tail = universe % WORD_BITS;
+        if tail != 0 && word_index + 1 == words.len() {
+            word &= (1_u64 << tail) - 1;
+        }
+        word
+    }
+}
+
 /// Block starts and sparse positions for one bit value.
+///
+/// Dense blocks (spanning `<= 1,024` superblocks) are indexed in a single
+/// register popcount pass with zero temporary heap allocations; only blocks
+/// exceeding `DENSE_SUPERBLOCKS` materialize their positions on a localized
+/// second pass over `[block_first_word..=end_word]`.
 fn select_directory(
     words: &[u64],
     universe: usize,
     ones: bool,
     count: usize,
 ) -> (Box<[u32]>, Box<[u32]>) {
+    if count == 0 {
+        return (Box::default(), Box::default());
+    }
     let mut blocks = Vec::with_capacity(count.div_ceil(SELECT_BLOCK));
     let mut sparse = Vec::new();
-    let mut block = Vec::with_capacity(count.min(SELECT_BLOCK));
-    let tail = universe % WORD_BITS;
-    for (word_index, &stored_word) in words.iter().enumerate() {
-        let mut word = if ones { stored_word } else { !stored_word };
-        if !ones && tail != 0 && word_index + 1 == words.len() {
-            word &= (1_u64 << tail) - 1;
+    let mut in_block = 0_usize;
+    let mut block_first_pos = 0_u32;
+    let mut block_first_word = 0_usize;
+    let mut last_pos = 0_usize;
+    let mut last_word_idx = 0_usize;
+
+    for word_index in 0..words.len() {
+        let word = polarity_word(words, word_index, universe, ones);
+        if word == 0 {
+            continue;
         }
-        while word != 0 {
-            block.push(stored(
-                word_index * WORD_BITS + widen(word.trailing_zeros()),
-            ));
-            if block.len() == SELECT_BLOCK {
-                close_block(&mut block, &mut blocks, &mut sparse);
+        let w_count = widen(word.count_ones());
+        last_pos = word_index * WORD_BITS + (WORD_BITS - 1 - widen(word.leading_zeros()));
+        last_word_idx = word_index;
+
+        if in_block == 0 {
+            block_first_pos = stored(word_index * WORD_BITS + widen(word.trailing_zeros()));
+            block_first_word = word_index;
+            blocks.push(block_first_pos);
+        }
+
+        if in_block + w_count < SELECT_BLOCK {
+            in_block += w_count;
+        } else {
+            let need_rank = SELECT_BLOCK - 1 - in_block;
+            let end_bit_in_word = select_in_word(word, need_rank);
+            let block_last_pos = word_index * WORD_BITS + end_bit_in_word;
+            let superblocks =
+                block_last_pos / SUPERBLOCK_BITS - widen(block_first_pos) / SUPERBLOCK_BITS + 1;
+            if superblocks > DENSE_SUPERBLOCKS {
+                fill_sparse_slot(
+                    words,
+                    universe,
+                    ones,
+                    block_first_pos,
+                    block_first_word,
+                    word_index,
+                    SELECT_BLOCK,
+                    &mut sparse,
+                );
             }
-            word &= word - 1;
+            let rem_word = if end_bit_in_word + 1 == WORD_BITS {
+                0
+            } else {
+                word & (u64::MAX << (end_bit_in_word + 1))
+            };
+            if rem_word != 0 {
+                block_first_pos = stored(word_index * WORD_BITS + widen(rem_word.trailing_zeros()));
+                block_first_word = word_index;
+                blocks.push(block_first_pos);
+                in_block = widen(rem_word.count_ones());
+            } else {
+                in_block = 0;
+            }
         }
     }
-    if !block.is_empty() {
-        close_block(&mut block, &mut blocks, &mut sparse);
+
+    if in_block > 0 {
+        let superblocks = last_pos / SUPERBLOCK_BITS - widen(block_first_pos) / SUPERBLOCK_BITS + 1;
+        if superblocks > DENSE_SUPERBLOCKS {
+            fill_sparse_slot(
+                words,
+                universe,
+                ones,
+                block_first_pos,
+                block_first_word,
+                last_word_idx,
+                in_block,
+                &mut sparse,
+            );
+        }
     }
+
     (blocks.into_boxed_slice(), sparse.into_boxed_slice())
 }
 
-/// Records one finished block and empties it. A block that touches more than
-/// 1,024 aligned superblocks also writes its positions to its sparse slot.
-fn close_block(block: &mut Vec<u32>, blocks: &mut Vec<u32>, sparse: &mut Vec<u32>) {
-    let first = block[0];
-    let last = block[block.len() - 1];
-    blocks.push(first);
-    let superblocks = widen(last) / SUPERBLOCK_BITS - widen(first) / SUPERBLOCK_BITS + 1;
-    if superblocks > DENSE_SUPERBLOCKS {
-        let slot = (widen(first) >> SPARSE_SLOT_SHIFT) * SELECT_BLOCK;
-        if sparse.len() < slot + SELECT_BLOCK {
-            sparse.resize(slot + SELECT_BLOCK, UNOWNED);
-        }
-        sparse[slot..slot + block.len()].copy_from_slice(block);
+#[cold]
+#[allow(clippy::too_many_arguments)]
+fn fill_sparse_slot(
+    words: &[u64],
+    universe: usize,
+    ones: bool,
+    block_first_pos: u32,
+    first_word: usize,
+    end_word: usize,
+    block_len: usize,
+    sparse: &mut Vec<u32>,
+) {
+    let first = widen(block_first_pos);
+    let slot = (first >> SPARSE_SLOT_SHIFT) * SELECT_BLOCK;
+    if sparse.len() < slot + SELECT_BLOCK {
+        sparse.resize(slot + SELECT_BLOCK, UNOWNED);
     }
-    block.clear();
+    let dst = &mut sparse[slot..slot + block_len];
+    let mut written = 0_usize;
+    for word_index in first_word..=end_word {
+        let mut word = polarity_word(words, word_index, universe, ones);
+        if word_index == first_word {
+            word &= u64::MAX << (first % WORD_BITS);
+        }
+        while word != 0 && written < block_len {
+            dst[written] = stored(word_index * WORD_BITS + widen(word.trailing_zeros()));
+            written += 1;
+            word &= word - 1;
+        }
+        if written == block_len {
+            break;
+        }
+    }
+    debug_assert_eq!(written, block_len);
 }
 
 impl Default for FrozenRankSelectBitSet {
@@ -758,6 +907,19 @@ pub struct Values<'a> {
     current: u64,
     base: usize,
     remaining: usize,
+}
+
+impl<'a> Values<'a> {
+    #[inline]
+    pub(super) const fn from_words(words: &'a [u64], remaining: usize) -> Self {
+        Self {
+            words,
+            next_word: 0,
+            current: 0,
+            base: 0,
+            remaining,
+        }
+    }
 }
 
 impl fmt::Debug for Values<'_> {

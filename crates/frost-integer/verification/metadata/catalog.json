@@ -6104,6 +6104,30 @@
       "target": "tests/elias_fano.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-INTEGER_SUCCINCT_LIB-001",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::ef_high_bits_wide_quantum_superblock_fallback_and_sample_boundaries",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact bit-by-bit select1 and select0 position parity across >64-word wide quanta, <=16-word direct scans, and Q=256 sample boundaries",
+      "scenario": "Verify private Q=256 EfHighBits direct word scan and 512-bit superblock binary-search fallback on 16,389-bit non-aligned clustered bitsets",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "fast"
     }
   ]
 }

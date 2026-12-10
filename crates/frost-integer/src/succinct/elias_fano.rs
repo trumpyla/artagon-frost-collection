@@ -30,13 +30,251 @@ use frost_core::__private::{rejected, sealed};
 use frost_core::read::{BatchContains, ElementType, Len, RankSelect, SetContains, ValueElements};
 use frost_domain::{MachineWord, WordCodec};
 
-use super::rank_select::{CapacityExceeded, FrozenRankSelectBitSet, Values};
+use super::rank_select::{CapacityExceeded, FrozenRankSelectBitSet, Values, select_in_word};
 use crate::{Rejected, SnapshotValue};
 
 const WORD_BITS: usize = 64;
 /// Maximum number of 64-bit `high_bits` words scanned linearly before falling
 /// back to the `O(1)` `select0`/`select1` directory.
 const MAX_SCAN_WORDS: usize = 8;
+/// Select sample quantum for Elias-Fano `high_bits` (`Q = 256` bits).
+const EF_SELECT_QUANTUM: usize = 256;
+/// Maximum word span (`16` words = `1,024` bits) scanned directly from a
+/// `Q = 256` sample before falling back to `512`-bit superblock binary search.
+const EF_DIRECT_SCAN_WORDS: usize = 16;
+const EF_SUPERBLOCK_WORDS: usize = 8;
+const EF_SUPERBLOCK_BITS: usize = WORD_BITS * EF_SUPERBLOCK_WORDS;
+
+/// Private `Q = 256`-sampled `high_bits` select index tailored to Elias-Fano.
+///
+/// Typical Elias-Fano `256`-bit quanta span `4..12` words (`<= 16` words), so
+/// `select1` and `select0` jump directly from `samples[q]` and scan `<= 16`
+/// words in L1 cache without any superblock binary search. Pathological
+/// clustered quanta spanning `> 16` words binary-search `rank_superblocks`
+/// over the tight bracket `[samples[q]/512 ..= (samples[q+1]-1)/512]` with
+/// zero sparse-table blowup.
+struct EfHighBits {
+    universe_len: u32,
+    ones: u32,
+    words: Box<[u64]>,
+    rank_superblocks: Box<[u32]>,
+    select1_samples: Box<[u32]>,
+    select0_samples: Box<[u32]>,
+}
+
+impl PartialEq for EfHighBits {
+    fn eq(&self, other: &Self) -> bool {
+        self.universe_len == other.universe_len && self.words == other.words
+    }
+}
+
+impl Eq for EfHighBits {}
+
+impl Hash for EfHighBits {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.universe_len.hash(state);
+        self.words.hash(state);
+    }
+}
+
+impl EfHighBits {
+    fn empty() -> Self {
+        Self {
+            universe_len: 0,
+            ones: 0,
+            words: Box::default(),
+            rank_superblocks: Box::default(),
+            select1_samples: Box::default(),
+            select0_samples: Box::default(),
+        }
+    }
+
+    /// Builds the `Q = 256` select index over `words` (`universe <= u32::MAX`,
+    /// bits `>= universe` already zeroed).
+    fn from_words(universe: usize, words: Vec<u64>) -> Self {
+        if universe == 0 {
+            return Self::empty();
+        }
+        let universe_u32 = u32::try_from(universe).expect("checked universe <= u32::MAX");
+        let mut rank_superblocks = Vec::with_capacity(words.len().div_ceil(EF_SUPERBLOCK_WORDS));
+        let mut ones = 0_usize;
+        for sb in words.chunks(EF_SUPERBLOCK_WORDS) {
+            rank_superblocks.push(u32::try_from(ones).expect("ones <= u32::MAX"));
+            ones += sb.iter().map(|w| w.count_ones() as usize).sum::<usize>();
+        }
+        let select1_samples = build_ef_samples(&words, universe, true, ones);
+        let select0_samples = build_ef_samples(&words, universe, false, universe - ones);
+        Self {
+            universe_len: universe_u32,
+            ones: u32::try_from(ones).expect("ones <= u32::MAX"),
+            words: words.into_boxed_slice(),
+            rank_superblocks: rank_superblocks.into_boxed_slice(),
+            select1_samples,
+            select0_samples,
+        }
+    }
+
+    #[inline]
+    const fn universe_len(&self) -> usize {
+        self.universe_len as usize
+    }
+
+    #[inline]
+    fn as_words(&self) -> &[u64] {
+        &self.words
+    }
+
+    #[inline]
+    fn values(&self) -> Values<'_> {
+        Values::from_words(&self.words, self.ones as usize)
+    }
+
+    #[inline]
+    fn heap_bytes(&self) -> usize {
+        size_of_val::<[u64]>(&self.words)
+            + (self.rank_superblocks.len()
+                + self.select1_samples.len()
+                + self.select0_samples.len())
+                * size_of::<u32>()
+    }
+
+    #[inline]
+    fn select1(&self, index: usize) -> Option<usize> {
+        if index >= self.ones as usize {
+            return None;
+        }
+        let q = index / EF_SELECT_QUANTUM;
+        let rem = index % EF_SELECT_QUANTUM;
+        let start = self.select1_samples[q] as usize;
+        if rem == 0 {
+            return Some(start);
+        }
+        let end_bound = self.select1_samples[q + 1] as usize;
+        if (end_bound >> 6) - (start >> 6) <= EF_DIRECT_SCAN_WORDS {
+            let mut w_idx = start >> 6;
+            let mut word = self.words[w_idx] & (u64::MAX << (start & 63));
+            let mut left = rem;
+            loop {
+                let matching = word.count_ones() as usize;
+                if left < matching {
+                    return Some(w_idx * WORD_BITS + select_in_word(word, left));
+                }
+                left -= matching;
+                w_idx += 1;
+                word = self.words[w_idx];
+            }
+        }
+        Some(self.select_wide_quantum(true, index, rem, start, end_bound))
+    }
+
+    #[inline]
+    fn select0(&self, index: usize) -> Option<usize> {
+        let zeros = (self.universe_len - self.ones) as usize;
+        if index >= zeros {
+            return None;
+        }
+        let q = index / EF_SELECT_QUANTUM;
+        let rem = index % EF_SELECT_QUANTUM;
+        let start = self.select0_samples[q] as usize;
+        if rem == 0 {
+            return Some(start);
+        }
+        let end_bound = self.select0_samples[q + 1] as usize;
+        if (end_bound >> 6) - (start >> 6) <= EF_DIRECT_SCAN_WORDS {
+            let mut w_idx = start >> 6;
+            let mut word = (!self.words[w_idx]) & (u64::MAX << (start & 63));
+            let mut left = rem;
+            loop {
+                let matching = word.count_ones() as usize;
+                if left < matching {
+                    return Some(w_idx * WORD_BITS + select_in_word(word, left));
+                }
+                left -= matching;
+                w_idx += 1;
+                word = !self.words[w_idx];
+            }
+        }
+        Some(self.select_wide_quantum(false, index, rem, start, end_bound))
+    }
+
+    #[cold]
+    fn select_wide_quantum(
+        &self,
+        ones: bool,
+        index: usize,
+        within: usize,
+        start: usize,
+        end_bound: usize,
+    ) -> usize {
+        let first_sb = start / EF_SUPERBLOCK_BITS;
+        let mut low = first_sb;
+        let mut low_before = None;
+        let mut high = ((end_bound - 1) / EF_SUPERBLOCK_BITS).min(self.rank_superblocks.len() - 1);
+        while low < high {
+            let mid = low + (high - low).div_ceil(2);
+            let ones_before = self.rank_superblocks[mid] as usize;
+            let before = if ones {
+                ones_before
+            } else {
+                mid * EF_SUPERBLOCK_BITS - ones_before
+            };
+            if before <= index {
+                low = mid;
+                low_before = Some(before);
+            } else {
+                high = mid - 1;
+            }
+        }
+        let (mut remaining, first_word, first_mask) = match low_before {
+            Some(before) => (index - before, low * EF_SUPERBLOCK_WORDS, u64::MAX),
+            None => (within, start / WORD_BITS, u64::MAX << (start % WORD_BITS)),
+        };
+        let end_word = ((low + 1) * EF_SUPERBLOCK_WORDS).min(self.words.len());
+        for word_index in first_word..end_word {
+            let mut word = if ones {
+                self.words[word_index]
+            } else {
+                !self.words[word_index]
+            };
+            if word_index == first_word {
+                word &= first_mask;
+            }
+            let matching = word.count_ones() as usize;
+            if remaining < matching {
+                return word_index * WORD_BITS + select_in_word(word, remaining);
+            }
+            remaining -= matching;
+        }
+        unreachable!("wide quantum superblock search locates every sampled bit")
+    }
+}
+
+fn build_ef_samples(words: &[u64], universe: usize, ones: bool, count: usize) -> Box<[u32]> {
+    if count == 0 {
+        return Box::default();
+    }
+    let num_samples = count.div_ceil(EF_SELECT_QUANTUM);
+    let mut samples = Vec::with_capacity(num_samples + 1);
+    let tail = universe % WORD_BITS;
+    let mut seen = 0_usize;
+    let mut next_target = 0_usize;
+    for (word_index, &stored) in words.iter().enumerate() {
+        let mut word = if ones { stored } else { !stored };
+        if !ones && tail != 0 && word_index + 1 == words.len() {
+            word &= (1_u64 << tail) - 1;
+        }
+        let w_count = word.count_ones() as usize;
+        while seen + w_count > next_target {
+            let pos = word_index * WORD_BITS + select_in_word(word, next_target - seen);
+            samples.push(u32::try_from(pos).expect("pos <= u32::MAX"));
+            next_target += EF_SELECT_QUANTUM;
+        }
+        seen += w_count;
+    }
+    debug_assert_eq!(samples.len(), num_samples);
+    samples.push(u32::try_from(universe).expect("universe <= u32::MAX"));
+    samples.into_boxed_slice()
+}
 
 struct BucketCursor {
     rank: usize,
@@ -164,7 +402,7 @@ pub(super) struct Storage {
     /// Number of low bits of each offset, `0..=127`.
     low_width: u32,
     low_bits: Box<[u64]>,
-    high_bits: FrozenRankSelectBitSet,
+    high_bits: EfHighBits,
 }
 
 impl Storage {
@@ -175,7 +413,7 @@ impl Storage {
             span: 0,
             low_width: 0,
             low_bits: Box::default(),
-            high_bits: FrozenRankSelectBitSet::new(),
+            high_bits: EfHighBits::empty(),
         }
     }
 
@@ -219,10 +457,7 @@ impl Storage {
             written += 1;
         }
         debug_assert_eq!(written, len);
-        let high_bits = match FrozenRankSelectBitSet::try_from_words(universe, high) {
-            Ok(bits) => bits,
-            Err(rejection) => return Err(rejection.error),
-        };
+        let high_bits = EfHighBits::from_words(universe, high);
         Ok(Self {
             len,
             base: first,
@@ -980,7 +1215,7 @@ mod tests {
                 span: 0,
                 low_width: u32::try_from(width).unwrap(),
                 low_bits: low_bits.into_boxed_slice(),
-                high_bits: FrozenRankSelectBitSet::new(),
+                high_bits: EfHighBits::empty(),
             };
             for (index, &value) in values.iter().enumerate() {
                 assert_eq!(
@@ -990,6 +1225,56 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn ef_high_bits_wide_quantum_superblock_fallback_and_sample_boundaries() {
+        // Construct a universe of 16,389 bits (257 words > 64 words, non-multiple of 64)
+        // where BOTH a 256-one quantum AND a 256-zero quantum span > 80 words (> 16 words),
+        // deterministically exercising `select_wide_quantum` (`low == first_sb` and `low > first_sb`)
+        // as well as direct `<= 16`-word scans and exact `rem == 0` sample boundaries.
+        let universe = 16_389_usize;
+        let mut words = alloc::vec![0_u64; universe.div_ceil(WORD_BITS)];
+        let mut expected_ones = Vec::new();
+        // 100 ones in words 0..2, then 80 words of zeros (5,120 zeros), then 200 ones
+        // spaced across words 82..180 (so quantum 0 of `1`s spans > 100 words!).
+        for pos in (0..200).step_by(2) {
+            words[pos / WORD_BITS] |= 1_u64 << (pos % WORD_BITS);
+            expected_ones.push(pos);
+        }
+        for i in 0..200 {
+            let pos = 82 * WORD_BITS + i * 25;
+            words[pos / WORD_BITS] |= 1_u64 << (pos % WORD_BITS);
+            expected_ones.push(pos);
+        }
+        // Now fill words 185..255 entirely with `1`s except 10 scattered `0`s so that
+        // a 256-zero quantum spans across the 70 all-one words (> 64 words) into word 256!
+        let mut expected_zeros = Vec::new();
+        for pos in 0..universe {
+            if (185 * WORD_BITS..255 * WORD_BITS).contains(&pos) && pos % 700 != 0 {
+                words[pos / WORD_BITS] |= 1_u64 << (pos % WORD_BITS);
+            }
+        }
+        expected_ones.clear();
+        for pos in 0..universe {
+            if (words[pos / WORD_BITS] >> (pos % WORD_BITS)) & 1 == 1 {
+                expected_ones.push(pos);
+            } else {
+                expected_zeros.push(pos);
+            }
+        }
+
+        let hb = EfHighBits::from_words(universe, words);
+        assert_eq!(hb.universe_len(), universe);
+        for (idx, &pos) in expected_ones.iter().enumerate() {
+            assert_eq!(hb.select1(idx), Some(pos), "select1({idx})");
+        }
+        assert_eq!(hb.select1(expected_ones.len()), None);
+
+        for (idx, &pos) in expected_zeros.iter().enumerate() {
+            assert_eq!(hb.select0(idx), Some(pos), "select0({idx})");
+        }
+        assert_eq!(hb.select0(expected_zeros.len()), None);
     }
 
     #[test]
