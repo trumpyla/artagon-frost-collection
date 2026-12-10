@@ -341,23 +341,24 @@ summary_json="$out_dir/baab-summary.json"
   def is_control_name:
     (. | test("(^|\\.)(std|btree|sorted_spans_control|sorted_vec|sorted_positions|std_hash_|native_|raw_)"));
 
-  ([.[] | select(.case_name == $primary and .arm == "before") | .median_ns]) as $prim_b |
-  ([.[] | select(.case_name == $primary and .arm == "after") | .median_ns]) as $prim_a |
+  . as $rows |
+  ([$rows[] | select(.case_name == $primary and .arm == "before") | .median_ns]) as $prim_b |
+  ([$rows[] | select(.case_name == $primary and .arm == "after") | .median_ns]) as $prim_a |
   if ($prim_b | length) == 0 or ($prim_a | length) == 0 then
     error("primary case \($primary) missing from BAAB output")
   else
     ($prim_b | median) as $before_med |
     ($prim_a | median) as $after_med |
     ($before_med / $after_med) as $ratio |
-    ([.[] | .pair] | unique) as $pairs |
+    ([$rows[] | .pair] | unique) as $pairs |
     ([ $pairs[] as $p |
-       ([.[] | select(.case_name == $primary and .pair == $p and .arm == "before") | .median_ns][0]) as $pb |
-       ([.[] | select(.case_name == $primary and .pair == $p and .arm == "after") | .median_ns][0]) as $pa |
+       ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "before") | .median_ns][0]) as $pb |
+       ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "after") | .median_ns][0]) as $pa |
        (($pb / $pa) >= 1.0 + ($aa_noise / 100.0))
      ] | all) as $all_pairs_faster |
     (if $control != "" then
-      ([.[] | select(.case_name == $control and .arm == "before") | .median_ns] | median) as $cb |
-      ([.[] | select(.case_name == $control and .arm == "after") | .median_ns] | median) as $ca |
+      ([$rows[] | select(.case_name == $control and .arm == "before") | .median_ns] | median) as $cb |
+      ([$rows[] | select(.case_name == $control and .arm == "after") | .median_ns] | median) as $ca |
       if $cb == null or $ca == null or $cb <= 0 then
         {checked: true, ok: false, drift_pct: 999.0, reason: "missing_control_case"}
       else
@@ -374,16 +375,16 @@ summary_json="$out_dir/baab-summary.json"
       {checked: false, ok: true, drift_pct: 0.0}
     end) as $ctrl |
     (if $aa_noise > 3.0 then $aa_noise else 3.0 end) as $guard_limit |
-    ([ ([.[] | .case_name] | unique)[] |
+    ([ ([$rows[] | .case_name] | unique)[] |
        select(. != $primary and . != $control and (is_control_name | not)) |
        . as $cname |
-       ([.[] | select(.case_name == $cname and .arm == "before") | .median_ns] | median) as $gb |
-       ([.[] | select(.case_name == $cname and .arm == "after") | .median_ns] | median) as $ga |
+       ([$rows[] | select(.case_name == $cname and .arm == "before") | .median_ns] | median) as $gb |
+       ([$rows[] | select(.case_name == $cname and .arm == "after") | .median_ns] | median) as $ga |
        select($gb != null and $ga != null and $gb > 0) |
        ((($ga - $gb) / $gb) * 100.0) as $delta_pct |
        ([ $pairs[] as $p |
-          ([.[] | select(.case_name == $cname and .pair == $p and .arm == "before") | .median_ns][0]) as $gpb |
-          ([.[] | select(.case_name == $cname and .pair == $p and .arm == "after") | .median_ns][0]) as $gpa |
+          ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "before") | .median_ns][0]) as $gpb |
+          ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "after") | .median_ns][0]) as $gpa |
           ($gpb != null and $gpa != null and (((($gpa - $gpb) / $gpb) * 100.0) > $guard_limit))
         ] | all) as $regressed_all_pairs |
        {case_name: $cname, delta_pct: (($delta_pct * 100 | round) / 100), regressed_all_pairs: $regressed_all_pairs}

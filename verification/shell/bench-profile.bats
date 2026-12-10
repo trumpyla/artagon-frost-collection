@@ -461,3 +461,70 @@ STUB
     "$eval_dir/round-1-plain.json" "$eval_dir/round-1-cold.json" "$eval_dir/round-1-warm.json"
   [ "$status" -eq 4 ]
 }
+
+@test "bench-baab evaluates multi-case guardrail rows without jq string iteration errors and reverts on guardrail breach" {
+  local baab_script="$BATS_TEST_DIRNAME/../../scripts/bench-baab.sh"
+  local work="$BATS_TEST_TMPDIR/baab-guardrails"
+  mkdir -p "$work"
+  local lock_dir="$work/baab.lock"
+
+  cat >"$work/before_multi" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,500.0,495.0,505.0,495,498,500,500,502,504,505\n'
+printf 'normal.ordered_map.n4096.frost.iter,100,2000.0,1990.0,2010.0,1990,1995,2000,2000,2005,2008,2010\n'
+printf 'normal.ordered_map.n4096.frost.build,100,4000.0,3990.0,4010.0,3990,3995,4000,4000,4005,4008,4010\n'
+STUB
+
+  cat >"$work/after_guard_ok" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,501.0,498.0,504.0,498,499,501,501,502,503,504\n'
+printf 'normal.ordered_map.n4096.frost.iter,100,2020.0,2010.0,2030.0,2010,2015,2020,2020,2025,2028,2030\n'
+printf 'normal.ordered_map.n4096.frost.build,100,3960.0,3950.0,3970.0,3950,3955,3960,3960,3965,3968,3970\n'
+STUB
+
+  cat >"$work/after_guard_breach" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,501.0,498.0,504.0,498,499,501,501,502,503,504\n'
+printf 'normal.ordered_map.n4096.frost.iter,100,2160.0,2150.0,2170.0,2150,2155,2160,2160,2165,2168,2170\n'
+printf 'normal.ordered_map.n4096.frost.build,100,3980.0,3970.0,3990.0,3970,3975,3980,3980,3985,3988,3990\n'
+STUB
+  chmod +x "$work/before_multi" "$work/after_guard_ok" "$work/after_guard_breach"
+
+  # Multi-case run with guardrails within tolerance (+1.0% <= 3.0%) -> KEEP and reports worst guardrail.
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-ok" --tsv "$work/multi.tsv" \
+    --iter 1 --hyp-id H-N3a --bead-id frost-9fn.2
+  [ "$status" -eq 0 ]
+  jq -e '
+    .decision == "KEEP" and
+    .guardrail_breach == false and
+    .worst_guardrail.case_name == "normal.ordered_map.n4096.frost.iter" and
+    .worst_guardrail.delta_pct == 1.0
+  ' "$work/out-ok/baab-summary.json"
+  grep -Fq 'normal.ordered_map.n4096.frost.iter:+1%' "$work/multi.tsv"
+
+  # Multi-case run where guardrail regresses (+8.0% > 3.0% in both pairs) -> REVERT.
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_breach" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-breach" --tsv "$work/multi.tsv" \
+    --iter 2 --hyp-id H-N3b --bead-id frost-9fn.2
+  [ "$status" -eq 0 ]
+  jq -e '
+    .decision == "REVERT" and
+    .guardrail_breach == true and
+    .worst_guardrail.case_name == "normal.ordered_map.n4096.frost.iter" and
+    .worst_guardrail.delta_pct == 8.0
+  ' "$work/out-breach/baab-summary.json"
+  grep -Fq 'normal.ordered_map.n4096.frost.iter:+8%' "$work/multi.tsv"
+}
