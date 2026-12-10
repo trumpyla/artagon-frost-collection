@@ -273,41 +273,51 @@ impl<K: Ord> FrozenOrderedBag<K> {
         }
     }
 
-    fn search<Q>(&self, key: &Q) -> Result<usize, usize>
-    where
-        K: Borrow<Q>,
-        Q: Ord + ?Sized,
-    {
-        self.counts.binary_search_by(|(k, _)| k.borrow().cmp(key))
-    }
-
     /// Multiplicity of `key`; zero when absent. O(log n).
+    #[inline]
     pub fn count<Q>(&self, key: &Q) -> u64
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(key).map_or(0, |index| self.counts[index].1)
+        let Some((k, c)) = crate::family::ordered_search::candidate_ref(&self.counts, |(k, _)| {
+            k.borrow().cmp(key)
+        }) else {
+            return 0;
+        };
+        core::hint::select_unpredictable(k.borrow().cmp(key) == Ordering::Equal, *c, 0)
     }
 
     /// `true` if `key` has a nonzero multiplicity.
+    #[inline]
     pub fn contains<Q>(&self, key: &Q) -> bool
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(key).is_ok()
+        let Some((k, _)) = crate::family::ordered_search::candidate_ref(&self.counts, |(k, _)| {
+            k.borrow().cmp(key)
+        }) else {
+            return false;
+        };
+        k.borrow().cmp(key) == Ordering::Equal
     }
 
     /// Stored key representative and its multiplicity.
+    #[inline]
     pub fn get<Q>(&self, key: &Q) -> Option<(&K, u64)>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(key)
-            .ok()
-            .map(|index| slice_count(&self.counts[index]))
+        let pair = crate::family::ordered_search::candidate_ref(&self.counts, |(k, _)| {
+            k.borrow().cmp(key)
+        })?;
+        core::hint::select_unpredictable(
+            pair.0.borrow().cmp(key) == Ordering::Equal,
+            Some(slice_count(pair)),
+            None,
+        )
     }
 
     /// Back to the paired mutable family. O(n) bulk build.

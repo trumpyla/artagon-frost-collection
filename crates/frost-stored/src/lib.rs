@@ -27,6 +27,7 @@ pub mod profile;
 pub mod __private {
     #[cfg(feature = "std")]
     pub use crate::family::multimap::exercise_hash_multimap_seams;
+    pub use crate::family::ordered_search::exercise_ordered_search_seams;
 }
 
 pub use frost_core::{

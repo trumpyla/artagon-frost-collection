@@ -99,6 +99,7 @@ impl<V> Csr<V> {
     ///
     /// # Panics
     /// If `group >= self.groups()`.
+    #[inline]
     pub(crate) fn fiber(&self, group: usize) -> &[V] {
         &self.values[self.offsets[group]..self.offsets[group + 1]]
     }

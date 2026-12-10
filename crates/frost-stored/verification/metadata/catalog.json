@@ -3688,6 +3688,29 @@
       "cost": "fast"
     },
     {
+      "id": "T-ORDERED_PERFORMANCE-007",
+      "file": "tests/ordered_performance.rs",
+      "selector": "test:branchless_ordered_search_matches_binary_search_and_copy_key_comparison_bounds",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/ordered_performance.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exhaustive CopyMeasuredKey comparison ceiling (<= 16 at N=4096) with zero PartialEq::eq calls, binary_search parity across non-power-of-two checkpoints and String keys",
+      "scenario": "Verify pure-safe branchless ordered_search matches binary_search across empty, singleton, boundary, non-power-of-two, and String tables while staying within <= 16 Ord-only comparisons at N=4096",
+      "seed": "none",
+      "target": "tests/ordered_performance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-ORDERED_SET_OPS-001",
       "file": "tests/ordered_set_ops.rs",
       "selector": "test:algebra_matches_btree_sets_for_random_inputs",

@@ -118,14 +118,23 @@ impl<K, V> FrozenCore<K, V> {
         }
     }
 
+    #[inline]
     fn get_values<Q>(&self, key: &Q) -> &[V]
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        match self.keys.binary_search_by(|k| k.borrow().cmp(key)) {
-            Ok(group) => self.csr.fiber(group),
-            Err(_) => &[],
+        let Some((cand, group)) =
+            crate::family::ordered_search::candidate_ref_and_index(&self.keys, |k| {
+                k.borrow().cmp(key)
+            })
+        else {
+            return &[];
+        };
+        if cand.borrow().cmp(key) == core::cmp::Ordering::Equal {
+            self.csr.fiber(group)
+        } else {
+            &[]
         }
     }
 
@@ -292,6 +301,7 @@ macro_rules! frozen_common {
         impl<K: Ord, V> $name<K, V> {
             /// The fiber of `key`; empty when `key` is absent. O(log n), no
             /// allocation.
+            #[inline]
             pub fn get_values<Q>(&self, key: &Q) -> &[V]
             where
                 K: Borrow<Q>,
@@ -301,6 +311,7 @@ macro_rules! frozen_common {
             }
 
             /// `true` if `key` has a fiber.
+            #[inline]
             pub fn contains_key<Q>(&self, key: &Q) -> bool
             where
                 K: Borrow<Q>,
@@ -316,6 +327,7 @@ macro_rules! frozen_common {
             Q: Ord + ?Sized,
         {
             type Value = V;
+            #[inline]
             fn get_values(&self, query: &Q) -> &[V] {
                 self.0.get_values(query)
             }

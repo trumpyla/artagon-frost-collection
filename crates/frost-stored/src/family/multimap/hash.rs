@@ -1432,7 +1432,7 @@ fn exercise_wide_span_fallback() {
     assert_eq!(seq.get_values(&2), &[20, 20]);
     assert_eq!(seq.get_values(&3), &[10, 5]);
     assert_eq!(seq.get_values(&4), &[99]);
-    assert_eq!(seq.get_values(&999), &[]);
+    assert_eq!(seq.get_values(&999), &[0_i32; 0]);
 
     let mut via_next: Vec<(u32, Vec<i32>)> = seq.iter().map(|(&k, f)| (k, f.to_vec())).collect();
     via_next.sort_unstable();
@@ -1489,7 +1489,7 @@ fn exercise_wide_span_fallback() {
 
 fn exercise_small_fiber_transitions() {
     let mut f = SmallFiber::<i32>::Empty;
-    assert_eq!(f.as_slice(), &[]);
+    assert_eq!(f.as_slice(), &[0_i32; 0]);
     assert_eq!(f.len(), 0);
     assert!(f.insert_sorted(20));
     assert!(!f.insert_sorted(20));
