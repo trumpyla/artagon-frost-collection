@@ -14,7 +14,7 @@ use frost_core::plan::Rejected;
 
 use crate::{Interval, IntervalKey};
 
-use index::{Cursor, Index, Query};
+use index::{Cursor, Index, WalkQuery};
 pub use mutable::IntervalTree;
 
 /// Identity of an entry within an interval tree and its freeze/thaw lineage.
@@ -199,7 +199,7 @@ pub struct TreeEntryRef<'a, V, T> {
 /// ```
 #[derive(Debug)]
 pub struct FrozenIntervalTree<V: IntervalKey, T> {
-    index: Index,
+    index: Index<V>,
     spans: Vec<Interval<V>>,
     ids: Vec<EntryId>,
     values: Vec<T>,
@@ -211,7 +211,7 @@ impl<V: IntervalKey, T> sealed::SnapshotValue for FrozenIntervalTree<V, T> {}
 impl<V: IntervalKey, T> SnapshotValue for FrozenIntervalTree<V, T> {}
 
 struct FrozenPlan<V, T> {
-    index: Index,
+    index: Index<V>,
     spans: Vec<Interval<V>>,
     ids: Vec<EntryId>,
     values: Vec<T>,
@@ -233,7 +233,37 @@ impl<V: IntervalKey, T> FrozenPlan<V, T> {
         }
         let mut input = reserve(count)?;
         input.extend(spans);
-        let index = Index::build(&input, limits)?;
+        let index = Index::build_with(count, |idx| input[idx], limits)?;
+        Ok(Self {
+            index,
+            spans: reserve(count)?,
+            ids: reserve(count)?,
+            values: reserve(count)?,
+        })
+    }
+
+    // Builds directly over the input slice when all entries are nonempty,
+    // avoiding a temporary pointer vector (`Vec<&Interval<V>>`).
+    fn from_entries(
+        entries: &[Input<V, T>],
+        count: usize,
+        limits: TreeLimits,
+    ) -> Result<Self, TreeError> {
+        if count > limits.records() {
+            return Err(TreeError::RecordLimit);
+        }
+        let index = if count == entries.len() {
+            Index::build_with(count, |idx| &entries[idx].0, limits)?
+        } else {
+            let mut input = reserve(count)?;
+            input.extend(
+                entries
+                    .iter()
+                    .map(|(span, _)| span)
+                    .filter(|span| !span.is_empty()),
+            );
+            Index::build_with(count, |idx| input[idx], limits)?
+        };
         Ok(Self {
             index,
             spans: reserve(count)?,
@@ -284,15 +314,11 @@ impl<V: IntervalKey, T> FrozenIntervalTree<V, T> {
         entries: Vec<Input<V, T>>,
         limits: TreeLimits,
     ) -> Result<Self, TreeRejection<Vec<Input<V, T>>>> {
-        let spans = entries
-            .iter()
-            .map(|(span, _)| span)
-            .filter(|span| !span.is_empty());
-        let count = spans.clone().count();
+        let count = entries.iter().filter(|(span, _)| !span.is_empty()).count();
         if u64::try_from(count).map_or(true, |count| count > limits.max_id.get()) {
             return Err(rejected(entries, TreeError::IdExhausted));
         }
-        let mut plan = match FrozenPlan::new(spans, count, limits) {
+        let mut plan = match FrozenPlan::from_entries(&entries, count, limits) {
             Ok(plan) => plan,
             Err(error) => return Err(rejected(entries, error)),
         };
@@ -329,6 +355,7 @@ impl<V: IntervalKey, T> FrozenIntervalTree<V, T> {
         (0..self.len()).map(|slot| self.entry(slot))
     }
 
+    #[inline]
     fn entry(&self, slot: usize) -> TreeEntryRef<'_, V, T> {
         TreeEntryRef {
             id: self.ids[slot],
@@ -337,43 +364,46 @@ impl<V: IntervalKey, T> FrozenIntervalTree<V, T> {
         }
     }
 
-    fn query<'a>(&'a self, query: Query<'a, V>) -> TreeMatches<'a, V, T> {
+    /// Borrows the entries containing a point.
+    #[inline]
+    pub fn stab<'a>(&'a self, point: &'a V) -> TreeMatches<'a, V, T> {
         TreeMatches {
             tree: self,
-            cursor: self.index.query(&self.spans, query),
+            cursor: self.index.stab(&self.spans, point),
         }
     }
 
-    /// Borrows the entries containing a point.
-    pub fn stab<'a>(&'a self, point: &'a V) -> TreeMatches<'a, V, T> {
-        self.query(Query::Point(point))
-    }
-
     /// Borrows the entries overlapping a query. An empty query matches nothing.
+    #[inline]
     pub fn overlapping<'a>(&'a self, query: &'a Interval<V>) -> TreeMatches<'a, V, T> {
-        self.query(if query.is_empty() {
-            Query::Empty
+        let cursor = if query.is_empty() {
+            self.index.empty(&self.spans)
         } else {
-            Query::Overlap(query)
-        })
+            self.index.walk(&self.spans, WalkQuery::Overlap(query))
+        };
+        TreeMatches { tree: self, cursor }
     }
 
     /// Borrows the entries contained in a query. An empty query matches nothing.
+    #[inline]
     pub fn contained_in<'a>(&'a self, query: &'a Interval<V>) -> TreeMatches<'a, V, T> {
-        self.query(if query.is_empty() {
-            Query::Empty
+        let cursor = if query.is_empty() {
+            self.index.empty(&self.spans)
         } else {
-            Query::Inside(query)
-        })
+            self.index.walk(&self.spans, WalkQuery::Inside(query))
+        };
+        TreeMatches { tree: self, cursor }
     }
 
     /// Borrows the entries containing a query. An empty query matches every entry.
+    #[inline]
     pub fn containing<'a>(&'a self, query: &'a Interval<V>) -> TreeMatches<'a, V, T> {
-        self.query(if query.is_empty() {
-            Query::All
+        let cursor = if query.is_empty() {
+            self.index.all(&self.spans)
         } else {
-            Query::Cover(query)
-        })
+            self.index.cover(&self.spans, query)
+        };
+        TreeMatches { tree: self, cursor }
     }
 
     /// Materializes maximal runs with constant positive coverage depth.
@@ -387,15 +417,37 @@ impl<V: IntervalKey, T> FrozenIntervalTree<V, T> {
         reason = "event counts are bounded by the validated record count"
     )]
     pub fn depth(&self) -> Vec<(Interval<V>, u32)> {
-        let mut events = Vec::new();
+        if self.spans.is_empty() {
+            return Vec::new();
+        }
+        let mut events = Vec::with_capacity(self.spans.len().saturating_mul(2));
         for span in &self.spans {
             events.push((span.lo(), true));
             events.push((span.hi(), false));
         }
         events.sort_unstable_by(|a, b| a.0.cmp(b.0));
-        let mut runs = Vec::new();
+        let mut run_count = 0_usize;
+        let mut count = 0_u32;
+        let mut open = false;
+        for group in events.chunk_by(|a, b| a.0 == b.0) {
+            let opens = u32::try_from(group.iter().filter(|event| event.1).count())
+                .expect("opens bounded by record count");
+            let closes = u32::try_from(group.len()).expect("one event per record at a cut") - opens;
+            let new_count = count
+                .checked_sub(closes)
+                .and_then(|count| count.checked_add(opens))
+                .expect("event totals follow from nonempty spans");
+            if new_count != count {
+                if open {
+                    run_count += 1;
+                }
+                open = new_count != 0;
+                count = new_count;
+            }
+        }
+        let mut runs = Vec::with_capacity(run_count);
         let mut start = None;
-        let mut count = 0u32;
+        let mut count = 0_u32;
         for group in events.chunk_by(|a, b| a.0 == b.0) {
             let boundary = group[0].0;
             let opens = u32::try_from(group.iter().filter(|event| event.1).count())
@@ -427,6 +479,7 @@ pub struct TreeMatches<'a, V: IntervalKey, T> {
 impl<'a, V: IntervalKey, T> Iterator for TreeMatches<'a, V, T> {
     type Item = TreeEntryRef<'a, V, T>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.cursor.next().map(|slot| self.tree.entry(slot))
     }

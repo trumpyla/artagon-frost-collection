@@ -5,7 +5,7 @@ use std::hash::{BuildHasher, RandomState};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use frost_test_support::trackers::{
-    Counter, DropTracker, MeasuredKey, Operation, PanicProbe, WorkCounters,
+    CopyMeasuredKey, Counter, DropTracker, MeasuredKey, Operation, PanicProbe, WorkCounters,
 };
 
 #[test]
@@ -71,4 +71,45 @@ fn comparison_allocation_and_copy_counts_are_independent() {
     assert_eq!(work.bytes_allocated.get(), 24);
     assert_eq!(work.elements_copied.get(), 3);
     assert_eq!(comparisons.get(), 0);
+
+    // CopyMeasuredKey: Copy, !needs_drop, exact size parity, thread-local isolation.
+    const {
+        assert!(!core::mem::needs_drop::<CopyMeasuredKey<u32>>());
+        assert!(!core::mem::needs_drop::<CopyMeasuredKey<u64>>());
+        assert!(core::mem::size_of::<CopyMeasuredKey<u64>>() == core::mem::size_of::<u64>());
+    }
+    CopyMeasuredKey::<u64>::reset_all();
+    let a = CopyMeasuredKey::new(10_u64);
+    let b = CopyMeasuredKey::new(20_u64);
+    let a_copy = a; // proves Copy
+    assert_eq!(a_copy.value(), &10);
+    assert_eq!(a_copy.into_inner(), 10);
+    let (ord, delta) = CopyMeasuredKey::<u64>::count_comparisons(|| {
+        let r1 = a.cmp(&b);
+        let (r2, inner_delta) = CopyMeasuredKey::<u64>::count_comparisons(|| a.partial_cmp(&b));
+        assert_eq!(r2, Some(Ordering::Less));
+        assert_eq!(inner_delta, 1);
+        r1
+    });
+    assert_eq!(ord, Ordering::Less);
+    assert_eq!(delta, 2);
+    assert_eq!(CopyMeasuredKey::<u64>::comparisons(), 2);
+    assert_ne!(a, b);
+    assert_eq!(CopyMeasuredKey::<u64>::eq_calls(), 1);
+    assert_eq!(CopyMeasuredKey::<u64>::comparisons(), 2);
+    let hasher = RandomState::new();
+    assert_eq!(hasher.hash_one(a), hasher.hash_one(10_u64));
+
+    // Separate OS thread has an independent thread-local counter.
+    let child_count = std::thread::spawn(|| {
+        CopyMeasuredKey::<u64>::reset_all();
+        let x = CopyMeasuredKey::new(1_u64);
+        let y = CopyMeasuredKey::new(2_u64);
+        let _ = x.cmp(&y);
+        CopyMeasuredKey::<u64>::comparisons()
+    })
+    .join()
+    .expect("child thread completes");
+    assert_eq!(child_count, 1);
+    assert_eq!(CopyMeasuredKey::<u64>::comparisons(), 2);
 }

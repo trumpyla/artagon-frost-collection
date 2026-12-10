@@ -1,0 +1,4028 @@
+{
+  "schema": "frost-bench-tags/1",
+  "package": "frost-mphf",
+  "targets": {
+    "benches/exotic_mphf.rs": [
+      {
+        "name": "mphf.random_u64.n0.hit_0.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.hit_0.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.std_hash_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 0,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n0.mphf_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_0.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_0.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_10.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_10.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_50.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_50.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_90.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_90.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_100.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.hit_100.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.std_hash_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n64.mphf_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_0.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_0.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_10.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_10.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_50.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_50.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_90.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_90.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_100.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.hit_100.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.std_hash_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n1024.mphf_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_0.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_0.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_10.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_10.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_50.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_50.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_90.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_90.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_100.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.hit_100.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.std_hash_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n16384.mphf_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_0.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_0.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_10.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_10.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_50.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_50.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_90.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_90.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_100.std_hash_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.hit_100.mphf_set.contains",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "contains",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.std_hash_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.n262144.mphf_set.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n0.hit_0.static_func.eval_if_nonempty",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_if_nonempty",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.hit_0.static_func.eval_if_nonempty",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_if_nonempty",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.std_hash_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 0,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.mphf_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.static_func.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.static_func.eval_if_nonempty",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_if_nonempty",
+        "size": 0,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_0.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_50.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.std_hash_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.mphf_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.static_func.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_0.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_50.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.std_hash_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.mphf_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.static_func.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 16384,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_0.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.std_hash_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "control",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_50.mphf_map.cold_get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "cold_get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "cold",
+        "tags": [
+          "cold",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.std_hash_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.mphf_map.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.static_func.build",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_0.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_0.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_10.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_10.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 10,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_50.mphf_map.get_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_90.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_90.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 90,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.std_hash_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "exotic",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.mphf_map.get",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.static_func.eval",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.static_func.eval_batch",
+        "family": "mphf",
+        "crate": "frost-mphf",
+        "op": "eval_batch",
+        "size": 262144,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "exotic",
+          "frost",
+          "mphf"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 256,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 256,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 256,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n256.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 256,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1000,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n1000.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 1000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n4096.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 10000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 10000,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 10000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n10000.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 10000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 50000,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 50000,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 50000,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n50000.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 50000,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "non_pow2",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_50.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_50.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_100.std_hash_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.hit_100.mphf_map.get",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "get",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.std_hash_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "control",
+          "exotic",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      },
+      {
+        "name": "scaling.mphf_map.n65536.mphf_map.build",
+        "family": "mphf_map",
+        "crate": "frost-mphf",
+        "op": "build",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "scaling",
+        "tags": [
+          "exotic",
+          "frost",
+          "mphf_map",
+          "pow2_scaling",
+          "scaling"
+        ]
+      }
+    ]
+  }
+}

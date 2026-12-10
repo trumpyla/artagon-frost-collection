@@ -185,6 +185,16 @@
         "BatchValueRef",
         "BatchMultimapSliceRef"
       ]
+    },
+    {
+      "id": "C-ORDERED-SEARCH-PARITY",
+      "title": "Ordered rank and insertion-position search matches slice::binary_search across empty, singleton, sampled sizes, skew transitions, and ZST elements",
+      "source": "docs/maintainers/implementation-contracts.md 'Contracts that must survive optimization'; src/family/ordered_search.rs",
+      "obligations": [
+        "ordered_search::candidate_ref",
+        "ordered_search::candidate_ref_and_index",
+        "ordered_search::rank_by"
+      ]
     }
   ],
   "targets": [
@@ -3688,6 +3698,34 @@
       "cost": "fast"
     },
     {
+      "id": "T-ORDERED_PERFORMANCE-007",
+      "file": "tests/ordered_performance.rs",
+      "selector": "test:branchless_ordered_search_matches_binary_search_and_copy_key_comparison_bounds",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/ordered_performance.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ITERATOR-PROPERTIES",
+        "C-STORED-BAG-ALGEBRA",
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Exhaustive CopyMeasuredKey comparison ceiling (<= 16 at N=4096) with zero PartialEq::eq calls, slice::binary_search rank parity up to 50,000, and String-key lookup parity",
+      "scenario": "Verify pure-safe branchless ordered_search matches slice::binary_search across empty, singleton, boundary, non-power-of-two (up to 50,000), and String tables while staying within <= 16 Ord-only comparisons at N=4096",
+      "seed": "none",
+      "target": "tests/ordered_performance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-ORDERED_SET_OPS-001",
       "file": "tests/ordered_set_ops.rs",
       "selector": "test:algebra_matches_btree_sets_for_random_inputs",
@@ -4556,29 +4594,25 @@
     },
     {
       "id": "T-LIB-060",
-      "file": "src/lib.rs",
-      "selector": "target",
+      "file": "src/family/bimap/mutable.rs",
+      "selector": "test:family::bimap::mutable::tests::bimap_identity_u32_and_usize_rank_seams",
       "status": "curated",
       "tags": [
         "ordered",
-        "hash",
-        "vec",
-        "adaptive",
-        "integration"
+        "bimap-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "crates/frost-stored/src/lib.rs",
+      "provenance": "crates/frost-stored/src/family/bimap/mutable.rs",
       "kind": "contract",
       "contracts": [
-        "C-FREEZE-THAW-PARTNERS",
-        "C-STORED-ADAPTIVE-PROFILES"
+        "C-STORED-BIMAP"
       ],
-      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-      "scenario": "frost-stored crate root exports and rustdoc examples across stored families, adaptive profiles, and freeze plans",
+      "oracle": "Exact round-trip bijection and ascending rank parity across identity u32/usize paths and skewed/non-identity permutation freeze paths",
+      "scenario": "Verify private bimap identity-order fast path and dense u32/usize index seams without exposing release test drivers",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     },
     {
@@ -6151,6 +6185,31 @@
       "cost": "fast"
     },
     {
+      "id": "T-BIMAP_CONFORMANCE-011",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:ordered_bimap_rank_seams_ord_only_and_multi_duplicate_witnesses",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "bimap-algebra",
+        "ordered",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/tests/bimap_conformance.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Identity/U32/Usize rank index seams, Ord-only panic-on-PartialEq guard, and exact earliest-second duplicate witnesses with zero-drop non-Clone recovery",
+      "scenario": "Exercise Identity, U32, and 64-bit Usize bimap rank indexes, verify Ord-only planning and lookup never invoke PartialEq::eq, and verify shuffled >=3-element duplicate runs recover original MoveOnly inputs with exact witnesses.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-BAG_OPS-023",
       "file": "tests/bag_ops.rs",
       "selector": "test:mutable_hash_bag_removal_survives_a_panicking_hash_or_equality",
@@ -6369,6 +6428,56 @@
       ],
       "oracle": "Independent fiber-map, relational join, or unwind-safety assertions verifying ordered multimap removal survives a panicking key drop",
       "scenario": "Multimap verification: confirm ordered multimap removal survives a panicking key drop",
+      "seed": "none",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-025",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:hash_multimap_bulk_builder_preserves_move_only_reps_cycles_and_fiber_boundaries",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "multimap-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/multimap_ops.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Move-only key/value representative checks across cycle-swap permutation lengths >= 3, bounded cross-fiber deduplication, remove_key on inline fibers, and compose-then-thaw fallback",
+      "scenario": "Verify FrozenHashMultimap and FrozenHashSetMultimap direct bulk builders preserve move-only first representatives, cycle-swap order, fiber isolation, and thaw round trips",
+      "seed": "none",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MULTIMAP_OPS-026",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:ordered_multimap_streaming_thaw_and_small_fiber_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "multimap-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/multimap_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Exact fiber content, PartialEq/Hash representation independence, remove_key on inline and heap fibers, normalize, and insert_sorted parity across streaming CSR thaw and OrderedFibers::fold",
+      "scenario": "Verify FrozenOrderedMultimap and MutableOrderedSetMultimap streaming CSR thaw, inline SmallFiber PartialEq/Hash parity, remove_key, normalize, and OrderedFibers::fold",
       "seed": "none",
       "target": "tests/multimap_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -7675,6 +7784,52 @@
       "seed": "none",
       "target": "tests/contracts_stored_frameworks.rs",
       "cfg": "cfg (feature = \"serde-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-148",
+      "file": "src/family/multimap/hash.rs",
+      "selector": "test:family::multimap::hash::tests::hash_multimap_wide_span_and_small_fiber_seams",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "multimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/src/family/multimap/hash.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Exact key-value fiber parity across SmallFiber One/Two/Many transitions, wide u32/usize span offsets, and freeze/thaw round-trips",
+      "scenario": "Verify private hash multimap SmallFiber state transitions and wide-span offset encoding without exposing release test drivers",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"std\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-149",
+      "file": "src/family/ordered_search.rs",
+      "selector": "test:family::ordered_search::tests::ordered_search_seams_and_zst_rank_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/src/family/ordered_search.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ORDERED-SEARCH-PARITY"
+      ],
+      "oracle": "Exact parity with slice::binary_search across sampled sizes [0, 1, 7, 255, 256, 257, 4095, 4096, 4097, 5000, 10000], skew-threshold transitions, and zero-sized-type rank computation",
+      "scenario": "Verify private ordered_search branchless/standard rank and insertion-position seams and ZST index fallback across sampled table sizes and boundary probes without exposing release test drivers",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ],

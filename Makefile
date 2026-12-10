@@ -8,6 +8,7 @@ SHELL := bash
 CARGO ?= cargo
 GIT ?= git
 JQ ?= jq
+PYTHON ?= python3
 BATS ?= bats
 SHELL_TEST_BASH ?= $(SHELL)
 SHELLCHECK ?= shellcheck
@@ -85,6 +86,8 @@ ROUND ?=
 FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
+# Verifies allocation-accounting roster completeness, ceilings, and CLI flags.
+CHECK_ALLOC_ROSTER := "$(SHELL)" scripts/check-alloc-roster.sh
 
 # Preserve user-supplied selectors literally before any $(shell ...) evaluates
 # exported command-line or environment variables (GNU Make 4.4+ exports them
@@ -93,21 +96,31 @@ override KANI_CRATE := $(value KANI_CRATE)
 override BENCH := $(value BENCH)
 override BENCH_PKG := $(value BENCH_PKG)
 override BENCH_FILTER := $(value BENCH_FILTER)
+override BENCH_TAGS := $(value BENCH_TAGS)
+override BENCH_SCALING := $(value BENCH_SCALING)
 override BENCH_PROFILE := $(if $(filter undefined,$(origin BENCH_PROFILE)),bench,$(value BENCH_PROFILE))
 override CALLGRIND_BENCH := $(if $(filter undefined,$(origin CALLGRIND_BENCH)),$(if $(value BENCH),$(value BENCH),ordered_sets),$(value CALLGRIND_BENCH))
 override CHECK_CRITERION_PILOT := $(value CHECK_CRITERION_PILOT)
 override COVERAGE_PROFILE := $(value COVERAGE_PROFILE)
 override MUTATION_SHARD := $(value MUTATION_SHARD)
 override BENCH_RUNS_DIR := $(value BENCH_RUNS_DIR)
+override BENCH_VIZ_INPUT := $(value BENCH_VIZ_INPUT)
+override BENCH_VIZ_CANDIDATE := $(value BENCH_VIZ_CANDIDATE)
+override BENCH_VIZ_ALLOC := $(value BENCH_VIZ_ALLOC)
+override BENCH_VIZ_RESULTS := $(value BENCH_VIZ_RESULTS)
+override BENCH_VIZ_SVG_DIR := $(value BENCH_VIZ_SVG_DIR)
+override BENCH_VIZ_HTML_DIR := $(value BENCH_VIZ_HTML_DIR)
 override CRITERION_RUNS_DIR := $(value CRITERION_RUNS_DIR)
 override CRITERION_ROUNDS := $(value CRITERION_ROUNDS)
 override CRITERION_COLD_ROUNDS := $(value CRITERION_COLD_ROUNDS)
 override CRITERION_OFFLINE := $(value CRITERION_OFFLINE)
 override FROST_BENCH_LIST := $(value FROST_BENCH_LIST)
 override FROST_BENCH_FILTER := $(value FROST_BENCH_FILTER)
+override FROST_BENCH_TAGS := $(value FROST_BENCH_TAGS)
+override FROST_BENCH_SCALING := $(value FROST_BENCH_SCALING)
 override FROST_BENCH_QUICK := $(value FROST_BENCH_QUICK)
 override DENY_OFFLINE := $(value DENY_OFFLINE)
-export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_COLD_ROUNDS CRITERION_OFFLINE FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK DENY_OFFLINE
+export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_TAGS BENCH_SCALING BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR BENCH_VIZ_INPUT BENCH_VIZ_CANDIDATE BENCH_VIZ_ALLOC BENCH_VIZ_RESULTS BENCH_VIZ_SVG_DIR BENCH_VIZ_HTML_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_COLD_ROUNDS CRITERION_OFFLINE FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK DENY_OFFLINE
 
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
@@ -156,9 +169,9 @@ endif
 	test-examples zero-alloc compile-fail-check temporal profiles dep-isolation feature-isolation feature-forwarding isolated-harnesses features integers examples package embedded miri \
 	doctest-codes \
 	bounded loom kani verus nextest coverage coverage-gate coverage-branch coverage-profiles mutants mutants-priority deny deny-advisories \
-	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
+	fuzz-check fuzz-smoke catalog catalog-inventory shell-lint shell-check shell-test shell-portability \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
-	build-cached bench-build-cache test-group-list test-group bench bench-list bench-quick bench-criterion bench-profile bench-footprint bench-sota perf-ab bench-callgrind
+	build-cached bench-build-cache test-group-list test-group bench bench-list bench-quick bench-criterion bench-profile bench-viz bench-footprint bench-sota perf-ab bench-callgrind
 
 all: build
 
@@ -193,17 +206,34 @@ bench-criterion:
 bench-profile:
 	"$(SHELL)" scripts/bench-profile.sh
 
+bench-viz:
+	@set -euo pipefail; \
+	cand="$${BENCH_VIZ_CANDIDATE:-}"; \
+	alloc="$${BENCH_VIZ_ALLOC:-}"; \
+	results="$${BENCH_VIZ_RESULTS:-}"; \
+	if [[ -z $$cand && -d verification/benchmarks/perf-wave/native ]]; then cand="verification/benchmarks/perf-wave"; fi; \
+	if [[ -z $$alloc && -d verification/benchmarks/perf-wave/alloc ]]; then alloc="verification/benchmarks/perf-wave/alloc"; fi; \
+	if [[ -z $$results && -f verification/benchmarks/perf-wave/results-ledger.tsv ]]; then results="verification/benchmarks/perf-wave/results-ledger.tsv"; fi; \
+	args=(--baseline "$${BENCH_VIZ_INPUT:-verification/benchmarks/w1-baseline}" \
+	      --svg-dir "$${BENCH_VIZ_SVG_DIR:-docs/benchmark-assets}" \
+	      --html-dir "$${BENCH_VIZ_HTML_DIR:-target/bench-viz}"); \
+	if [[ -n $$cand ]]; then args+=(--candidate "$$cand"); fi; \
+	if [[ -n $$alloc ]]; then args+=(--alloc-input "$$alloc"); fi; \
+	if [[ -n $$results ]]; then args+=(--results-tsv "$$results"); fi; \
+	"$(PYTHON)" -I scripts/bench-visualize.py "$${args[@]}"
+
 help:
 	@printf '%s\n' \
 	  'make [all|build]  Build the facade library with its default features' \
 	  '  FROST_KACHE=auto|1|0  Auto-use kache when installed (default), require, or disable' \
 	  'make build-cached  Build the facade (int-set) or catalog via shared host kache' \
 	  'make bench-build-cache Measure fresh builds and cache restores with Hyperfine' \
-	  'make bench [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...]  Run native workspace benchmarks' \
-	  'make bench-list [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...]  Verify and list native benchmark cases' \
+	  'make bench [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...] [BENCH_TAGS=...] [BENCH_SCALING=1]  Run native workspace benchmarks' \
+	  'make bench-list [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...] [BENCH_TAGS=...]  Verify and list native benchmark cases' \
 	  'make bench-quick  Run the fixed 7-target non-publishable benchmark smoke roster' \
 	  'make bench-criterion  Run the isolated Criterion 0.5.1 paired pilot comparison' \
-	  'make bench-profile BENCH=ordered_sets   Record a benchmark with samply' \
+	  'make bench-profile [BENCH_PKG=...] BENCH=ordered_sets [BENCH_FILTER=...] [BENCH_TAGS=...]  Record a benchmark with samply' \
+	  'make bench-viz [BENCH_VIZ_INPUT=...] [BENCH_VIZ_CANDIDATE=...]  Generate offline SVGs and HTML benchmark dashboard' \
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
 	  '  TEST_FEATURES=default or pkg/feature  Limit Cargo features for a group run' \
@@ -251,6 +281,7 @@ help:
 	  'make receipt      Write append-only frost-receipt/v1 JSON (PHASE=E<n> ROUND=R<n> RECEIPT_GATES_JSON=...)' \
 	  'make receipt-check Validate committed frost-receipt/v1 receipts and git ancestry (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
+	  'make shell-portability  Run 4-combo GNU Make (4.4.1/3.81) x Bash (5.x/3.2) shell gate' \
 	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd/kache status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
 	  'make search-index Refresh the local tgrep index' \
@@ -299,6 +330,10 @@ zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --release --locked
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --locked
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
+	$(CHECK_ALLOC_ROSTER) --check-cli allocation_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --locked
+	$(CHECK_ALLOC_ROSTER) allocation_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --release --locked
+	$(CHECK_ALLOC_ROSTER) --check-cli exotic_alloc_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --locked
+	$(CHECK_ALLOC_ROSTER) exotic_alloc_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --release --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
 	"$(CARGO)" test -p "$(TRIE)" --test zero_alloc --all-features --locked
@@ -1366,21 +1401,28 @@ catalog-inventory:
 	while IFS=$$'\t' read -r package manifest bench source; do \
 	  source=$${source%$$'\r'}; \
 	  list_file="$(CATALOG_INVENTORY_DIR)/$$bench.list"; \
-	  FROST_BENCH_LIST=1 "$(CARGO)" bench -p "$$package" --locked --all-features --bench "$$bench" >"$$list_file"; \
+	  FROST_BENCH_LIST=1 FROST_BENCH_LIST_META=1 FROST_BENCH_PKG="$$package" "$(CARGO)" bench -p "$$package" --locked --all-features --bench "$$bench" >"$$list_file"; \
 	  "$(CARGO)" run --locked --manifest-path verification/catalog/Cargo.toml \
 	    --target-dir "$(CATALOG_TARGET_DIR)" -- inventory "$$source" "$$list_file" \
-	    --root "$$(dirname "$$manifest")"; \
+	    --root "$$(dirname "$$manifest")" --require-runtime-tags; \
 	done <<< "$$benches"
 
 SHELL_SCRIPTS := scripts/*.sh "$(AB_HARNESS_DIR)/prepare-baseline.sh"
-shell-check:
+SHELL_TEST_FILES ?= verification/shell
+shell-lint:
 	"$(SHELLCHECK)" --shell=bash --severity=info $(SHELL_SCRIPTS) verification/shell/*.bats
 	"$(SHFMT)" -ln bash -d -i 2 -ci -bn $(SHELL_SCRIPTS)
 	"$(SHFMT)" -ln bats -d -i 2 -ci -bn verification/shell/*.bats
+
+shell-check: shell-lint
 	+$(MAKE) shell-test
 
 shell-test:
-	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" verification/shell
+	FROST_TEST_BASH="$(SHELL_TEST_BASH)" FROST_TEST_MAKE="$(MAKE)" FROST_TEST_BATS="$(BATS)" "$(BATS)" $(SHELL_TEST_FILES)
+
+shell-portability:
+	JQ="$(JQ)" SHELLCHECK="$(SHELLCHECK)" SHFMT="$(SHFMT)" BATS="$(BATS)" \
+	  "$(SHELL)" scripts/shell-portability.sh
 
 # Same-executable timing comparison; see verification/integer-optimizations.
 # Run it alone on a quiet host. The output is CSV on stdout.

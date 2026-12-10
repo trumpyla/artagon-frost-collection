@@ -49,7 +49,7 @@ jobs:
 
   shell-tooling:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +58,94 @@ jobs:
       - name: Install shell validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y bats jq shellcheck shfmt
+          sudo apt-get install --no-install-recommends -y bats bison build-essential bzip2 curl jq libncurses-dev shellcheck shfmt
+      - name: Cache pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57
+        id: portability-tools-cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.local/frost-portability
+          key: frost-shell-portability-v3-${{ runner.os }}-${{ runner.arch }}-make4.4.1-make3.81-bash3.2.57
+      - name: Build pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57 when cache misses
+        if: steps.portability-tools-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          prefix="$HOME/.local/frost-portability"
+          mkdir -p "$prefix/bin"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+
+          fetch_verified() {
+            local rel=$1
+            local expected_sha=$2
+            local out=$3
+            local url=''
+            for url in "https://ftp.gnu.org/gnu/$rel" "https://ftpmirror.gnu.org/gnu/$rel"; do
+              if curl -fsSL --retry 3 --connect-timeout 20 "$url" -o "$out"; then
+                if printf '%s  %s\n' "$expected_sha" "$out" | sha256sum -c -; then
+                  return 0
+                fi
+                rm -f "$out"
+              fi
+            done
+            printf 'error: failed to fetch and verify %s\n' "$rel" >&2
+            return 1
+          }
+
+          fetch_verified "make/make-4.4.1.tar.gz" \
+            "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3" \
+            "$work/make-4.4.1.tar.gz"
+          tar -xzf "$work/make-4.4.1.tar.gz" -C "$work"
+          (
+            cd "$work/make-4.4.1"
+            ./configure --prefix="$work/stage-make-4.4.1" --without-guile
+            make -j"$(nproc)"
+            cp make "$prefix/bin/make-4.4.1"
+          )
+
+          fetch_verified "make/make-3.81.tar.bz2" \
+            "f3e69023771e23908f5d5592954d8271d3d6af09693cecfd29cee6fde8550dc8" \
+            "$work/make-3.81.tar.bz2"
+          tar -xjf "$work/make-3.81.tar.bz2" -C "$work"
+          python3 -I - "$work/make-3.81/glob/glob.c" "$work/make-3.81/job.c" <<'PY'
+          import pathlib, sys
+          glob_p = pathlib.Path(sys.argv[1])
+          glob_src = glob_p.read_text(encoding="latin1")
+          old_alloca = "#if !defined __alloca && !defined __GNU_LIBRARY__"
+          old_stat = "#ifndef __GNU_LIBRARY__\n# define __stat stat"
+          assert old_alloca in glob_src, "expected __alloca guard in make-3.81/glob/glob.c"
+          assert old_stat in glob_src, "expected __stat guard in make-3.81/glob/glob.c"
+          glob_src = glob_src.replace(old_alloca, "#if !defined __alloca", 1)
+          glob_src = glob_src.replace(old_stat, "#if !defined _LIBC\n# define __stat stat", 1)
+          glob_p.write_text(glob_src, encoding="latin1")
+          job_p = pathlib.Path(sys.argv[2])
+          job_src = job_p.read_text(encoding="latin1")
+          old_strcpy = "      if (out != in)\n\tstrcpy (out, in);"
+          assert old_strcpy in job_src, "expected overlapping strcpy in make-3.81/job.c"
+          job_src = job_src.replace(old_strcpy, "      if (out != in)\n\tmemmove (out, in, strlen (in) + 1);", 1)
+          job_p.write_text(job_src, encoding="latin1")
+          PY
+          (
+            cd "$work/make-3.81"
+            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-int-conversion -Wno-incompatible-pointer-types" ./configure --prefix="$work/stage-make"
+            make -j"$(nproc)"
+            cp make "$prefix/bin/make-3.81"
+          )
+
+          fetch_verified "bash/bash-3.2.57.tar.gz" \
+            "3fa9daf85ebf35068f090ce51283ddeeb3c75eb5bc70b1a4a7cb05868bfe06a4" \
+            "$work/bash-3.2.57.tar.gz"
+          tar -xzf "$work/bash-3.2.57.tar.gz" -C "$work"
+          (
+            cd "$work/bash-3.2.57"
+            bash_cflags="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-mismatch -Wno-strict-prototypes -fcommon"
+            CFLAGS="$bash_cflags" CFLAGS_FOR_BUILD="$bash_cflags" ./configure --prefix="$work/stage-bash" --without-bash-malloc
+            make CFLAGS_FOR_BUILD="$bash_cflags"
+            cp bash "$prefix/bin/bash-3.2"
+          )
+
+          "$prefix/bin/make-4.4.1" --version
+          "$prefix/bin/make-3.81" --version
+          "$prefix/bin/bash-3.2" --version
       - name: Check documentation authority metadata
         run: make doc-check
       - name: Check committed phase receipts and git ancestry
@@ -74,8 +161,21 @@ jobs:
             base_ref=$PUSH_BEFORE_SHA
           fi
           FROST_RECEIPT_BASE_REF="$base_ref" make receipt-check
-      - name: Shell static analysis and behavior tests
-        run: make shell-check
+      - name: Shell static analysis and 4-combination Make x Bash portability matrix
+        run: |
+          "$HOME/.local/frost-portability/bin/make-4.4.1" shell-portability \
+            SHELL_PORTABILITY_MAKE_MODERN="$HOME/.local/frost-portability/bin/make-4.4.1" \
+            SHELL_PORTABILITY_MAKE_LEGACY="$HOME/.local/frost-portability/bin/make-3.81" \
+            SHELL_PORTABILITY_BASH_MODERN=/usr/bin/bash \
+            SHELL_PORTABILITY_BASH_LEGACY="$HOME/.local/frost-portability/bin/bash-3.2" \
+            SHELL_PORTABILITY_RECEIPT=target/shell-portability/versions.json
+      - name: Upload shell portability tool-versions receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: shell-portability-versions
+          path: target/shell-portability/versions.json
+          if-no-files-found: warn
 
   feature-matrix:
     runs-on: ubuntu-latest

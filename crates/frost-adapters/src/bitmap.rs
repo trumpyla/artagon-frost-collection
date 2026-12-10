@@ -77,12 +77,14 @@ mod compressed {
         fn is_disjoint(&self, other: &Self) -> bool;
     }
 
+    #[inline]
     pub(super) fn union_cardinality(left: u64, right: u64, overlap: u64) -> u64 {
         (left - overlap)
             .checked_add(right)
             .expect("set cardinality exceeds u64::MAX")
     }
 
+    #[inline]
     pub(super) fn symmetric_difference_cardinality(left: u64, right: u64, overlap: u64) -> u64 {
         (left - overlap)
             .checked_add(right - overlap)
@@ -97,18 +99,21 @@ mod compressed {
             impl FreezeWith<Retain> for Adapter<roaring::$bitmap> {
                 type Output = Frozen<Self>;
 
+                #[inline]
                 fn freeze_with(self, _: Retain) -> Self::Output {
                     frozen_new(self)
                 }
             }
 
             impl Cardinality for Adapter<roaring::$bitmap> {
+                #[inline]
                 fn cardinality(&self) -> u64 {
                     self.0.len()
                 }
             }
 
             impl Cardinality for AdapterRef<'_, roaring::$bitmap> {
+                #[inline]
                 fn cardinality(&self) -> u64 {
                     self.0.len()
                 }
@@ -125,6 +130,7 @@ mod compressed {
             impl ValueElements for Adapter<roaring::$bitmap> {
                 type Values<'a> = $iter;
 
+                #[inline]
                 fn values(&self) -> Self::Values<'_> {
                     self.0.iter()
                 }
@@ -136,60 +142,70 @@ mod compressed {
                 where
                     Self: 'a;
 
+                #[inline]
                 fn values(&self) -> Self::Values<'_> {
                     self.0.iter()
                 }
             }
 
             impl SetContains<$element> for Adapter<roaring::$bitmap> {
+                #[inline]
                 fn contains(&self, value: &$element) -> bool {
                     roaring::$bitmap::contains(&self.0, *value)
                 }
             }
 
             impl SetContains<$element> for AdapterRef<'_, roaring::$bitmap> {
+                #[inline]
                 fn contains(&self, value: &$element) -> bool {
                     roaring::$bitmap::contains(self.0, *value)
                 }
             }
 
             impl SetInsert for Adapter<roaring::$bitmap> {
+                #[inline]
                 fn insert(&mut self, value: $element) -> bool {
                     roaring::$bitmap::insert(&mut self.0, value)
                 }
             }
 
             impl SetRemove<$element> for Adapter<roaring::$bitmap> {
+                #[inline]
                 fn remove(&mut self, value: &$element) -> bool {
                     roaring::$bitmap::remove(&mut self.0, *value)
                 }
             }
 
             impl RoaringSetOps for Frozen<Adapter<roaring::$bitmap>> {
+                #[inline]
                 fn union(&self, other: &Self) -> Self {
                     frozen_new(Adapter::new(
                         frozen_backend(self).inner() | frozen_backend(other).inner(),
                     ))
                 }
 
+                #[inline]
                 fn intersection(&self, other: &Self) -> Self {
                     frozen_new(Adapter::new(
                         frozen_backend(self).inner() & frozen_backend(other).inner(),
                     ))
                 }
 
+                #[inline]
                 fn difference(&self, other: &Self) -> Self {
                     frozen_new(Adapter::new(
                         frozen_backend(self).inner() - frozen_backend(other).inner(),
                     ))
                 }
 
+                #[inline]
                 fn symmetric_difference(&self, other: &Self) -> Self {
                     frozen_new(Adapter::new(
                         frozen_backend(self).inner() ^ frozen_backend(other).inner(),
                     ))
                 }
 
+                #[inline]
                 fn union_len(&self, other: &Self) -> u64 {
                     union_cardinality(
                         self.cardinality(),
@@ -198,18 +214,21 @@ mod compressed {
                     )
                 }
 
+                #[inline]
                 fn intersection_len(&self, other: &Self) -> u64 {
                     frozen_backend(self)
                         .inner()
                         .intersection_len(frozen_backend(other).inner())
                 }
 
+                #[inline]
                 fn difference_len(&self, other: &Self) -> u64 {
                     frozen_backend(self)
                         .inner()
                         .difference_len(frozen_backend(other).inner())
                 }
 
+                #[inline]
                 fn symmetric_difference_len(&self, other: &Self) -> u64 {
                     symmetric_difference_cardinality(
                         self.cardinality(),
@@ -218,18 +237,21 @@ mod compressed {
                     )
                 }
 
+                #[inline]
                 fn is_subset(&self, other: &Self) -> bool {
                     frozen_backend(self)
                         .inner()
                         .is_subset(frozen_backend(other).inner())
                 }
 
+                #[inline]
                 fn is_superset(&self, other: &Self) -> bool {
                     frozen_backend(self)
                         .inner()
                         .is_superset(frozen_backend(other).inner())
                 }
 
+                #[inline]
                 fn is_disjoint(&self, other: &Self) -> bool {
                     frozen_backend(self)
                         .inner()
@@ -282,6 +304,7 @@ mod dense {
     /// words need padding masks; between them only one source can have members.
     /// Splitting these spans removes per-word zero-extension state from the hot
     /// loop and lets iterator `fold` specialize to independent slice loops.
+    #[inline]
     fn combined_words<'a, F>(
         left: &'a FixedBitSet,
         right: &'a FixedBitSet,
@@ -336,6 +359,7 @@ mod dense {
         shared.chain(boundary).chain(suffix).chain(tail)
     }
 
+    #[inline]
     fn count_words(words: impl Iterator<Item = usize>) -> usize {
         // Every input word represents disjoint positions within a logical
         // universe whose length is a usize. Consequently the sum is at most
@@ -346,6 +370,7 @@ mod dense {
 
     /// One or two words need no span-iterator setup. The bulk reduction retains
     /// its straight slice loops for larger logical universes.
+    #[inline]
     fn combined_count<F>(
         left: &FixedBitSet,
         right: &FixedBitSet,
@@ -371,6 +396,7 @@ mod dense {
         count_words(combined_words(left, right, universe_len, combine))
     }
 
+    #[inline]
     fn materialize_combined<F>(
         left: &FixedBitSet,
         right: &FixedBitSet,
@@ -397,6 +423,7 @@ mod dense {
         )
     }
 
+    #[inline]
     fn combined_is_empty<F>(
         left: &FixedBitSet,
         right: &FixedBitSet,
@@ -438,18 +465,21 @@ mod dense {
     impl Iterator for FixedBitSetValues<'_> {
         type Item = usize;
 
+        #[inline]
         fn next(&mut self) -> Option<usize> {
             // Native iteration is ascending, so all remaining values are also
             // out of bounds after the first padding index is encountered.
             self.inner.next().filter(|&index| index < self.universe_len)
         }
 
+        #[inline]
         fn size_hint(&self) -> (usize, Option<usize>) {
             (0, self.inner.size_hint().1)
         }
     }
 
     impl DoubleEndedIterator for FixedBitSetValues<'_> {
+        #[inline]
         fn next_back(&mut self) -> Option<usize> {
             self.inner
                 .by_ref()
@@ -466,18 +496,21 @@ mod dense {
     impl FreezeWith<Retain> for FixedBitSetAdapter {
         type Output = Frozen<Self>;
 
+        #[inline]
         fn freeze_with(self, _: Retain) -> Self::Output {
             frozen_new(self)
         }
     }
 
     impl Cardinality for FixedBitSetAdapter {
+        #[inline]
         fn cardinality(&self) -> u64 {
             self.0.count_ones(..) as u64
         }
     }
 
     impl Cardinality for AdapterRef<'_, FixedBitSet> {
+        #[inline]
         fn cardinality(&self) -> u64 {
             self.0.count_ones(..) as u64
         }
@@ -494,6 +527,7 @@ mod dense {
     impl ValueElements for FixedBitSetAdapter {
         type Values<'a> = FixedBitSetValues<'a>;
 
+        #[inline]
         fn values(&self) -> Self::Values<'_> {
             FixedBitSetValues {
                 inner: self.0.ones(),
@@ -508,6 +542,7 @@ mod dense {
         where
             Self: 'a;
 
+        #[inline]
         fn values(&self) -> Self::Values<'_> {
             FixedBitSetValues {
                 inner: self.0.ones(),
@@ -517,12 +552,14 @@ mod dense {
     }
 
     impl SetContains<usize> for FixedBitSetAdapter {
+        #[inline]
         fn contains(&self, value: &usize) -> bool {
             FixedBitSet::contains(&self.0, *value)
         }
     }
 
     impl SetContains<usize> for AdapterRef<'_, FixedBitSet> {
+        #[inline]
         fn contains(&self, value: &usize) -> bool {
             FixedBitSet::contains(self.0, *value)
         }
@@ -584,14 +621,17 @@ mod dense {
     }
 
     impl FixedBitSetOps for Frozen<FixedBitSetAdapter> {
+        #[inline]
         fn universe_len(&self) -> usize {
             frozen_backend(self).inner().len()
         }
 
+        #[inline]
         fn ones(&self) -> FixedBitSetValues<'_> {
             ValueElements::values(frozen_backend(self))
         }
 
+        #[inline]
         fn union(&self, other: &Self) -> Self {
             let universe_len = self.universe_len().max(other.universe_len());
             frozen_new(Adapter::new(materialize_combined(
@@ -602,6 +642,7 @@ mod dense {
             )))
         }
 
+        #[inline]
         fn intersection(&self, other: &Self) -> Self {
             let universe_len = self.universe_len().min(other.universe_len());
             frozen_new(Adapter::new(materialize_combined(
@@ -612,6 +653,7 @@ mod dense {
             )))
         }
 
+        #[inline]
         fn difference(&self, other: &Self) -> Self {
             let universe_len = self.universe_len();
             frozen_new(Adapter::new(materialize_combined(
@@ -622,6 +664,7 @@ mod dense {
             )))
         }
 
+        #[inline]
         fn symmetric_difference(&self, other: &Self) -> Self {
             let universe_len = self.universe_len().max(other.universe_len());
             frozen_new(Adapter::new(materialize_combined(
@@ -632,6 +675,7 @@ mod dense {
             )))
         }
 
+        #[inline]
         fn union_len(&self, other: &Self) -> usize {
             combined_count(
                 frozen_backend(self).inner(),
@@ -641,6 +685,7 @@ mod dense {
             )
         }
 
+        #[inline]
         fn intersection_len(&self, other: &Self) -> usize {
             combined_count(
                 frozen_backend(self).inner(),
@@ -650,6 +695,7 @@ mod dense {
             )
         }
 
+        #[inline]
         fn difference_len(&self, other: &Self) -> usize {
             combined_count(
                 frozen_backend(self).inner(),
@@ -659,6 +705,7 @@ mod dense {
             )
         }
 
+        #[inline]
         fn symmetric_difference_len(&self, other: &Self) -> usize {
             combined_count(
                 frozen_backend(self).inner(),
@@ -668,6 +715,7 @@ mod dense {
             )
         }
 
+        #[inline]
         fn is_subset(&self, other: &Self) -> bool {
             combined_is_empty(
                 frozen_backend(self).inner(),
@@ -677,10 +725,12 @@ mod dense {
             )
         }
 
+        #[inline]
         fn is_superset(&self, other: &Self) -> bool {
             other.is_subset(self)
         }
 
+        #[inline]
         fn is_disjoint(&self, other: &Self) -> bool {
             combined_is_empty(
                 frozen_backend(self).inner(),

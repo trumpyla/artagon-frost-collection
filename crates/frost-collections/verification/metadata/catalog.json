@@ -218,6 +218,25 @@
       ]
     },
     {
+      "path": "tests/allocation_accounting.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/exotic_alloc_accounting.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "mphf",
+        "filter",
+        "succinct",
+        "int-set"
+      ]
+    },
+    {
       "path": "tests/stored_e2_contracts.rs",
       "kind": "test",
       "features": []
@@ -3403,6 +3422,71 @@
       "seed": "none",
       "target": "tests/contracts_facade.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"prefix\" , feature = \"mphf\" , feature = \"succinct\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALLOCATION_ACCOUNTING-001",
+      "file": "tests/allocation_accounting.rs",
+      "selector": "target",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "hash",
+        "interval",
+        "freeze-thaw",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-STORED-BIMAP",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Positive fresh-alloc, realloc, and budget-breach controls followed by bounded allocation, reallocation, and byte budgets across build, freeze, thaw, and materializing algebra",
+      "scenario": "Measure deterministic single-threaded stats_alloc budgets with a fixed BuildHasher across normal stored and interval collections in debug and release",
+      "seed": "fixed",
+      "target": "tests/allocation_accounting.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"interval\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EXOTIC_ALLOC_ACCOUNTING-001",
+      "file": "tests/exotic_alloc_accounting.rs",
+      "selector": "target",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "mphf",
+        "static-func",
+        "filter",
+        "succinct",
+        "integer",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FACADE-FILTER-STATIC-FUNC",
+        "C-MPHF-EXACT",
+        "C-FILTER-AMQ",
+        "C-SUCCINCT-ELIAS-FANO",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Positive controls followed by strict 0/0/0 scalar+batch exotic queries and bounded build/set-op allocations, reallocations, and bytes including zero-drop MPHF rejection recovery",
+      "scenario": "Measure deterministic single-threaded stats_alloc budgets across exotic query batches, MPHF, peeling and Bloom filters, succinct bitsets, and chunked/dense integer sets in debug and release",
+      "seed": "fixed",
+      "target": "tests/exotic_alloc_accounting.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"mphf\" , feature = \"filter\" , feature = \"succinct\" , feature = \"int-set\"))",
       "cost": "fast"
     }
   ],

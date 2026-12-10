@@ -17,10 +17,10 @@ use core::hash::Hash;
 use core::marker::PhantomData;
 
 use frost_core::__private::{rejected, sealed};
-use frost_core::read::{Len, StaticFunction};
+use frost_core::read::{Len, StaticFunction, check_batch_len};
 use frost_core::{Rejected, SnapshotValue};
 
-use crate::index::MphfIndex;
+use crate::index::{MphfIndex, permute_in_place};
 use crate::policy::{MphfError, MphfPolicy};
 
 /// Keyless static function mapping each build-set key `K` to its associated
@@ -159,7 +159,7 @@ impl<K, V> FrozenStaticFunc<K, V> {
     /// (it gives different results for the same key during the build), which
     /// breaks the bijection that the [`MphfIndex`] guarantees for build keys.
     pub fn try_from_entries_with_policy(
-        entries: Vec<(K, V)>,
+        mut entries: Vec<(K, V)>,
         policy: MphfPolicy,
     ) -> Result<Self, Rejected<Vec<(K, V)>, MphfError>>
     where
@@ -170,34 +170,26 @@ impl<K, V> FrozenStaticFunc<K, V> {
             return Ok(Self::empty());
         }
 
-        let index = match MphfIndex::try_build(&entries, |(k, _)| k, policy) {
-            Ok(index) => index,
+        let (index, slots) = match MphfIndex::try_build_with_slots(&entries, |(k, _)| k, policy) {
+            Ok(built) => built,
             Err(err) => return Err(rejected(entries, err)),
         };
 
-        let mut staged: Vec<Option<V>> = Vec::new();
-        if staged.try_reserve_exact(n).is_err() {
+        // Reserve output value storage BEFORE permuting `entries` so any
+        // reservation failure returns `entries` in its original input order.
+        let mut out_vals: Vec<V> = Vec::new();
+        if out_vals.try_reserve_exact(n).is_err() {
             return Err(rejected(entries, MphfError::CapacityExceeded));
         }
-        staged.resize_with(n, || None);
 
-        // Keys drop here, one by one, after their value moves to its slot.
-        for (key, value) in entries {
-            let slot = index
-                .lookup(&key)
-                .expect("non-empty MphfIndex returns a slot for every build key");
-            debug_assert!(staged[slot].is_none(), "MphfIndex must be bijective");
-            staged[slot] = Some(value);
+        permute_in_place(&mut entries, slots);
+        for (_key, value) in entries {
+            out_vals.push(value);
         }
-
-        let values: Box<[V]> = staged
-            .into_iter()
-            .map(|slot| slot.expect("every value slot in 0..n is populated"))
-            .collect();
 
         Ok(Self {
             index,
-            values,
+            values: out_vals.into_boxed_slice(),
             _key: PhantomData,
         })
     }
@@ -344,5 +336,38 @@ impl<K: Borrow<Q>, V, Q: Hash + ?Sized> StaticFunction<Q> for FrozenStaticFunc<K
     #[inline]
     fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value> {
         Self::eval_if_nonempty(self, query)
+    }
+
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        check_batch_len("eval_unchecked_member_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let values = &*self.values;
+        assert!(
+            !values.is_empty(),
+            "cannot evaluate an empty static function"
+        );
+        if values.len() == 1 {
+            out.fill(&values[0]);
+            return;
+        }
+
+        let scalars = self.index.scalars();
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for (&[q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let [s0, s1, s2, s3] = self.index.slots_4(&scalars, q0, q1, q2, q3);
+            out_chunk[0] = &values[s0];
+            out_chunk[1] = &values[s1];
+            out_chunk[2] = &values[s2];
+            out_chunk[3] = &values[s3];
+        }
+        for (slot, &q) in o_rem.iter_mut().zip(q_rem) {
+            let (bucket, h2) = scalars.hash_and_bucket(q);
+            let s = self.index.slot_from_bucket_h2(&scalars, bucket, h2);
+            *slot = &values[s];
+        }
     }
 }

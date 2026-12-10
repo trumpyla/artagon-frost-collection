@@ -71,13 +71,21 @@ pub(crate) fn add_total(total: u64, count: u64) -> Result<u64, BagCountOverflow>
     total.checked_add(count).ok_or(BagCountOverflow)
 }
 
-/// Sum of every count of a construction input.
+/// Sum of every count of a construction input, plus whether any input count
+/// was zero.
 ///
 /// The total of a bag is the sum of its input counts, and each multiplicity
 /// is at most that total. This one checked pass therefore finds every
-/// per-key and aggregate overflow before any entry moves or drops.
-pub(crate) fn checked_total<K>(input: &[(K, u64)]) -> Result<u64, BagCountOverflow> {
-    input
-        .iter()
-        .try_fold(0_u64, |total, (_, count)| add_total(total, *count))
+/// per-key and aggregate overflow before any entry moves or drops, and lets
+/// callers skip a zero-pruning pass when every input count is nonzero.
+pub(crate) fn checked_total_and_zeros<K>(
+    input: &[(K, u64)],
+) -> Result<(u64, bool), BagCountOverflow> {
+    let mut total = 0_u64;
+    let mut has_zero = false;
+    for &(_, count) in input {
+        has_zero |= count == 0;
+        total = add_total(total, count)?;
+    }
+    Ok((total, has_zero))
 }

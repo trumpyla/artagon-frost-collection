@@ -20,6 +20,9 @@ fn run_probe(mode: &str, envs: &[(&str, &str)]) -> std::process::Output {
         .env_remove("FROST_BENCH_LIST")
         .env_remove("FROST_BENCH_QUICK")
         .env_remove("FROST_BENCH_FILTER")
+        .env_remove("FROST_BENCH_TAGS")
+        .env_remove("FROST_BENCH_SCALING")
+        .env_remove("FROST_BENCH_PKG")
         .env("FROST_BENCH_SUBPROCESS_PROBE", mode);
     for &(k, v) in envs {
         cmd.env(k, v);
@@ -27,6 +30,10 @@ fn run_probe(mode: &str, envs: &[(&str, &str)]) -> std::process::Output {
     cmd.output().expect("spawn subprocess probe")
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "single subprocess harness probe dispatches parent assertions and child modes"
+)]
 #[test]
 fn bench_harness_env_contract_subprocess_probe() {
     let Ok(mode) = std::env::var("FROST_BENCH_SUBPROCESS_PROBE") else {
@@ -98,6 +105,92 @@ fn bench_harness_env_contract_subprocess_probe() {
             "matched filter finish() must exit 0: stderr={}",
             String::from_utf8_lossy(&out.stderr)
         );
+
+        // Structured FROST_BENCH_TAGS grammar: AND (;), OR (+), negation (no:), repeated tag=, ANDed with filter.
+        let out = run_probe(
+            "check_tags_match",
+            &[(
+                "FROST_BENCH_TAGS",
+                "family=ordered_map+hash_map;op=lookup;size=4096+65536;role=no:control;tag=ordered;tag=normal",
+            )],
+        );
+        assert!(
+            out.status.success(),
+            "structured FROST_BENCH_TAGS match probe failed: stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+
+        // ANDed with FROST_BENCH_FILTER: mismatch yields exit 2.
+        let out = run_probe(
+            "check_tags_and_filter_zero_match",
+            &[
+                ("FROST_BENCH_FILTER", "hash_map"),
+                ("FROST_BENCH_TAGS", "family=ordered_map;role=frost"),
+            ],
+        );
+        assert_eq!(out.status.code(), Some(2));
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("matched zero benchmark cases"),
+            "stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+
+        // Invalid syntax and unknown tag keys must exit 2.
+        for bad_tags in [
+            "unknown_key=foo",
+            "family=",
+            "=foo",
+            "family=ordered_map;;op=lookup",
+            "family=ordered_map;",
+            "no:role=no:control",
+            "family=a+no:b",
+            "size=not_a_number",
+            "hit_rate=101",
+            "family=foo bar",
+        ] {
+            let out = run_probe("check_tags_invalid", &[("FROST_BENCH_TAGS", bad_tags)]);
+            assert_eq!(
+                out.status.code(),
+                Some(2),
+                "invalid FROST_BENCH_TAGS={bad_tags:?} must exit 2; got {:?}, stderr={}",
+                out.status,
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+
+        // Opt-in scaling tier: skipped by default, runs with FROST_BENCH_SCALING=1 or tier=scaling, always listed.
+        let out = run_probe("check_scaling_default_skipped", &[]);
+        assert!(
+            out.status.success(),
+            "scaling default skip failed: stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let out = run_probe("check_scaling_opted_in", &[("FROST_BENCH_SCALING", "1")]);
+        assert!(
+            out.status.success(),
+            "scaling opt-in failed: stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let out = run_probe(
+            "check_scaling_via_tag",
+            &[("FROST_BENCH_TAGS", "tier=scaling;tag=non_pow2")],
+        );
+        assert!(
+            out.status.success(),
+            "scaling via tag failed: stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let out = run_probe("check_scaling_listed", &[("FROST_BENCH_LIST", "1")]);
+        assert!(
+            out.status.success(),
+            "scaling list failed: stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            stdout.contains("case\tscaling.ordered_map.n1000.frost.lookup.hit_50\toperation"),
+            "scaling case must appear in FROST_BENCH_LIST=1 output:\n{stdout}"
+        );
         return;
     };
 
@@ -124,6 +217,49 @@ fn bench_harness_env_contract_subprocess_probe() {
         "check_matched_finish_ok" => {
             bench::measure("probe.case.alpha", 1, || 1);
             assert_eq!(bench::executed_cases(), 1);
+            bench::finish();
+        }
+        "check_tags_match" => {
+            bench::measure("normal.ordered_map.n4096.frost.lookup.hit_50", 1, || 1);
+            bench::measure("normal.ordered_map.n4096.std.lookup.hit_50", 1, || 1);
+            bench::measure("normal.hash_map.n4096.frost.lookup.hit_50", 1, || 1);
+            assert_eq!(bench::executed_cases(), 1);
+            bench::finish();
+        }
+        "check_tags_and_filter_zero_match" => {
+            bench::measure("normal.ordered_map.n4096.frost.lookup.hit_50", 1, || 1);
+            bench::measure("normal.hash_map.n4096.frost.lookup.hit_50", 1, || 1);
+            bench::finish();
+        }
+        "check_tags_invalid" => {
+            bench::header();
+            bench::measure("normal.ordered_map.n4096.frost.lookup.hit_50", 1, || 1);
+            bench::finish();
+        }
+        "check_scaling_default_skipped" => {
+            assert!(!bench::scaling_mode());
+            bench::measure("normal.ordered_map.n64.frost.lookup.hit_50", 1, || 1);
+            bench::measure("scaling.ordered_map.n1000.frost.lookup.hit_50", 1, || 1);
+            assert_eq!(bench::executed_cases(), 1);
+            bench::finish();
+        }
+        "check_scaling_opted_in" => {
+            assert!(bench::scaling_mode());
+            bench::measure("scaling.ordered_map.n1000.frost.lookup.hit_50", 1, || 1);
+            assert_eq!(bench::executed_cases(), 1);
+            bench::finish();
+        }
+        "check_scaling_via_tag" => {
+            assert!(bench::scaling_mode());
+            bench::measure("normal.ordered_map.n64.frost.lookup.hit_50", 1, || 1);
+            bench::measure("scaling.ordered_map.n1000.frost.lookup.hit_50", 1, || 1);
+            assert_eq!(bench::executed_cases(), 1);
+            bench::finish();
+        }
+        "check_scaling_listed" => {
+            assert!(bench::listing());
+            assert!(bench::scaling_mode());
+            bench::measure("scaling.ordered_map.n1000.frost.lookup.hit_50", 1, || 1);
             bench::finish();
         }
         other => panic!("unknown subprocess probe mode: {other}"),
@@ -177,4 +313,26 @@ fn every_workspace_bench_target_using_shared_harness_calls_finish() {
         missing.is_empty(),
         "shared-harness benchmark targets missing finish() / exit(2) guard: {missing:?}"
     );
+}
+
+#[test]
+fn paired_adaptive_extend_interleaved_selector_matches_both_frost_and_control() {
+    let filter = bench::BenchTagFilter::parse("family=adaptive;size=4096;op=extend_interleaved")
+        .expect("valid selector");
+    let frost_meta = bench::derive_case_meta(
+        Some("frost-stored"),
+        "adaptive.sorted_threshold_8192.extend_interleaved_4096",
+    );
+    let ctrl_meta = bench::derive_case_meta(Some("frost-stored"), "btree.4096.extend_interleaved");
+    assert_eq!(frost_meta.op, "extend_interleaved");
+    assert_eq!(ctrl_meta.op, "extend_interleaved");
+    assert_eq!(frost_meta.size, Some(4_096));
+    assert_eq!(ctrl_meta.size, Some(4_096));
+    assert!(filter.matches(&frost_meta));
+    assert!(filter.matches(&ctrl_meta));
+
+    let json = bench::format_case_meta_json(&frost_meta);
+    assert!(json.contains("\"op\":\"extend_interleaved\""));
+    assert!(json.contains("\"size\":4096"));
+    assert!(json.contains("\"role\":\"frost\""));
 }

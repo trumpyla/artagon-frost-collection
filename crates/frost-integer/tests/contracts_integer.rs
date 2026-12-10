@@ -178,6 +178,8 @@ fn int_set_read_iter_value_set_laws_and_extremes() {
         );
         assert_eq!(set.iter().clone().count(), sample.len());
         assert_eq!(set.encoded_values().clone().count(), sample.len());
+        assert_eq!(set.clone(), set);
+        assert_eq!((&set).into_iter().count(), sample.len());
         assert!(format!("{:?}", set.iter()).contains("IntSetIter"));
         assert!(format!("{:?}", set.encoded_values()).contains("EncodedValues"));
         let runs = frost_integer::__private::word_runs(&set);
@@ -885,6 +887,13 @@ fn int_map_bag_multimap_and_bimap_contracts() {
         vec![10, 20, 30]
     );
     assert_eq!(m_sorted.keys().collect::<Vec<_>>(), vec![1, 2, 3]);
+    let mut map_iter = m_sorted.iter();
+    assert_eq!(map_iter.next(), Some((1, &10)));
+    assert_eq!(
+        map_iter.clone().collect::<Vec<_>>(),
+        vec![(2, &20), (3, &30)]
+    );
+    assert_eq!(map_iter.collect::<Vec<_>>(), vec![(2, &20), (3, &30)]);
     assert!(m_sorted.contains_key(&2) && !m_sorted.contains_key(&9));
     assert_eq!(m_sorted.ranked_keys().len(), 3);
     assert_eq!(m_sorted.limits(), IntRankedPolicy::sorted().limits());
@@ -988,6 +997,8 @@ fn int_map_bag_multimap_and_bimap_contracts() {
     assert_eq!(bag_u16.difference(&bag_u8).unwrap().count(&1), 295);
     assert_ne!(format!("{bag_u8:?}"), "");
     assert_eq!(bag_u8.clone(), bag_u8);
+    assert_eq!(bag_u8.iter().clone().count(), 2);
+    assert!(format!("{:?}", bag_u8.iter()).contains("IntBagIter"));
 
     let bag_cases = vec![
         ("disjoint", vec![(1_u32, 2_u64)], vec![(2_u32, 3_u64)]),
@@ -1087,6 +1098,8 @@ fn int_map_bag_multimap_and_bimap_contracts() {
     assert!(smm.contains_entry(&2, &15) && !smm.contains_entry(&2, &99));
     assert_eq!(smm.offsets(), &[0, 1, 3]);
     assert_eq!(smm.values(), &[10, 15, 20]);
+    assert_eq!(mm.iter().clone().count(), 2);
+    assert!(format!("{:?}", mm.iter()).contains("IntFibers"));
     assert!(mm.contains_key(&2) && !mm.contains_key(&99));
     assert_eq!(mm.keys().collect::<Vec<_>>(), vec![1, 2]);
     assert!(mm.shares_storage_with(&mm.keys_set()));

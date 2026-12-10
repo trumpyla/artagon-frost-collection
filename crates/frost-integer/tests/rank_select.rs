@@ -175,6 +175,14 @@ fn bits_at_or_after_the_universe_are_not_members() {
     assert_eq!(from_words.select1(70), None);
     assert_eq!(from_words.select0(0), None);
     assert!(!from_words.contains(70));
+    let mut vals = from_words.values();
+    assert_eq!(vals.next(), Some(0));
+    assert_eq!(vals.next(), Some(1));
+    assert_eq!(
+        vals.clone().collect::<Vec<_>>(),
+        (2..70_usize).collect::<Vec<_>>()
+    );
+    assert_eq!(vals.collect::<Vec<_>>(), (2..70_usize).collect::<Vec<_>>());
 
     // Missing words are zero, and positions repeat or lie outside.
     let short = FrozenRankSelectBitSet::try_from_words(200, vec![0b101]).unwrap();

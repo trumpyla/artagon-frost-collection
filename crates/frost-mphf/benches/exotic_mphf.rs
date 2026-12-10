@@ -28,6 +28,7 @@ use std::hint::black_box;
 const SEED_BASE: u64 = 0x4d50_4846_4245_4e43;
 const BATCH_LEN: usize = 1_000;
 const SIZES: [usize; 5] = [0, 64, 1_024, 16_384, 262_144];
+const SCALING_SIZES: [usize; 6] = [256, 1_000, 4_096, 10_000, 50_000, 65_536];
 const PAYLOAD_SIZES: [usize; 4] = [0, 1_024, 16_384, 262_144];
 const COLD_SIZES: [usize; 3] = [1_024, 16_384, 262_144];
 const ALL_HITS: [usize; 5] = [0, 10, 50, 90, 100];
@@ -411,6 +412,106 @@ fn bench_map_cold<V: BenchPayload>(
     });
 }
 
+fn bench_scaling_mphf_map(ctx: &BenchCtx, n: usize) {
+    let prefix = format!("scaling.mphf_map.n{n}");
+    let any_selected = support::listing()
+        || [
+            "hit_50.std_hash_map.get",
+            "hit_50.mphf_map.get",
+            "hit_100.std_hash_map.get",
+            "hit_100.mphf_map.get",
+            "std_hash_map.build",
+            "mphf_map.build",
+        ]
+        .iter()
+        .any(|s| ctx.filter.matches(&format!("{prefix}.{s}")));
+    if !any_selected {
+        return;
+    }
+    let seed = SEED_BASE ^ 0x5CA5_0000 ^ support::as_u64(n);
+    let corpus = random_u64_keys(n, 0, seed);
+    let sorted = &corpus.sorted_keys;
+    let entries: Vec<(u64, u32)> = corpus
+        .keys
+        .iter()
+        .enumerate()
+        .map(|(i, &k)| (k, u32::from_rank(i)))
+        .collect();
+    let std_map: HashMap<u64, u32> = entries.iter().copied().collect();
+    let mphf_map =
+        FrozenMphfMap::try_from_unique_entries(entries.clone()).expect("scaling mphf_map");
+
+    for hit_pct in [50_usize, 100] {
+        let batch = try_build_query_batch(
+            seed ^ 0x3355 ^ support::as_u64(hit_pct),
+            sorted,
+            BATCH_LEN,
+            hit_pct,
+        )
+        .expect("valid scaling mphf query batch");
+        let expected: u64 = batch
+            .queries
+            .iter()
+            .filter_map(|q| std_map.get(q))
+            .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
+        let check: u64 = batch
+            .queries
+            .iter()
+            .filter_map(|q| mphf_map.get(q))
+            .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
+        assert_eq!(check, expected);
+
+        ctx.run_op(
+            &format!("{prefix}.hit_{hit_pct}.std_hash_map.get"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(v) = black_box(&std_map).get(&q) {
+                        acc = acc.wrapping_add(v.checksum());
+                    }
+                }
+                acc
+            },
+        );
+        ctx.run_op(
+            &format!("{prefix}.hit_{hit_pct}.mphf_map.get"),
+            expected,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(v) = black_box(&mphf_map).get(&q) {
+                        acc = acc.wrapping_add(v.checksum());
+                    }
+                }
+                acc
+            },
+        );
+    }
+
+    let expected_len = support::as_u64(n);
+    let ctrl_build = format!("{prefix}.std_hash_map.build");
+    if ctx.filter.matches(&ctrl_build) {
+        support::measure_with_setup_output(
+            &ctrl_build,
+            expected_len,
+            || entries.clone(),
+            |owned| owned.into_iter().collect::<HashMap<u64, u32>>(),
+            |built| support::as_u64(built.len()),
+        );
+    }
+    let cand_build = format!("{prefix}.mphf_map.build");
+    if ctx.filter.matches(&cand_build) {
+        support::measure_with_setup_output(
+            &cand_build,
+            expected_len,
+            || entries.clone(),
+            |owned| FrozenMphfMap::try_from_unique_entries(owned).expect("scaling mphf build"),
+            |built| support::as_u64(built.len()),
+        );
+    }
+}
+
 fn main() {
     if !support::listing() {
         support::header();
@@ -425,6 +526,11 @@ fn main() {
         bench_map_payload::<()>(&mut ctx, n);
         bench_map_payload::<u32>(&mut ctx, n);
         bench_map_payload::<Payload64B>(&mut ctx, n);
+    }
+    if support::scaling_mode() {
+        for &n in &SCALING_SIZES {
+            bench_scaling_mphf_map(&ctx, n);
+        }
     }
     support::finish();
 }

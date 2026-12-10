@@ -14,6 +14,27 @@ usage() {
   exit 2
 }
 
+has_cr_or_nl() {
+  [[ $1 == *$'\r'* || $1 == *$'\n'* ]]
+}
+
+is_valid_u64() {
+  local raw=$1
+  local trimmed=''
+  if [[ ! $raw =~ ^[0-9]+$ ]]; then
+    return 1
+  fi
+  trimmed=${raw#"${raw%%[!0]*}"}
+  [[ -n $trimmed ]] || trimmed='0'
+  if ((${#trimmed} < 20)); then
+    return 0
+  fi
+  if ((${#trimmed} > 20)); then
+    return 1
+  fi
+  [[ ! "s$trimmed" > "s18446744073709551615" ]]
+}
+
 now_secs() {
   if command -v perl >/dev/null 2>&1; then
     perl -MTime::HiRes=time -e 'printf "%.6f\n", time'
@@ -51,6 +72,106 @@ strip_cr() {
   printf '%s' "${1%$'\r'}"
 }
 
+sanitize_allowlisted() {
+  local val=$1
+  local re=$2
+  local fallback=$3
+  val=$(strip_cr "$val")
+  if [[ -n $val && ! $val == *$'\n'* && $val =~ $re ]]; then
+    printf '%s' "$val"
+  else
+    printf '%s' "$fallback"
+  fi
+}
+
+collect_env_metadata() {
+  meta_git_sha='unknown'
+  meta_git_dirty='unknown'
+  meta_git_dirty_bool='true'
+  meta_rustc_verbose='unknown'
+  meta_rustc_short='rustc unknown'
+  meta_target_triple='unknown'
+  meta_cargo_ver='unknown'
+  meta_os_full='unknown'
+  meta_os_short='unknown'
+  meta_cpu_model='unknown'
+  meta_lock_sha=''
+
+  local raw_rev=''
+  local raw_rustc_line=''
+  local raw_target=''
+  local raw_os_short=''
+  local raw_cpu=''
+
+  if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    raw_rev=$(git rev-parse HEAD 2>/dev/null || printf 'unknown')
+    meta_git_sha=$(sanitize_allowlisted "$raw_rev" '^[0-9a-f]{40}$' 'unknown')
+    if [[ -n $(git status --porcelain=v1 2>/dev/null || true) ]]; then
+      meta_git_dirty='true'
+      meta_git_dirty_bool='true'
+    else
+      meta_git_dirty='false'
+      meta_git_dirty_bool='false'
+    fi
+  fi
+  if command -v "${RUSTC:-rustc}" >/dev/null 2>&1; then
+    meta_rustc_verbose=$("${RUSTC:-rustc}" -vV 2>/dev/null || printf 'unknown')
+    raw_rustc_line=$(printf '%s\n' "$meta_rustc_verbose" | sed -n '1p')
+    raw_rustc_line=$(strip_cr "$raw_rustc_line")
+    if [[ $raw_rustc_line =~ ^(rustc\ [0-9]+\.[0-9]+\.[0-9]+([A-Za-z0-9._+-]*)?) ]]; then
+      meta_rustc_short="${BASH_REMATCH[1]}"
+    fi
+    raw_target=$(printf '%s\n' "$meta_rustc_verbose" | "$jq_bin" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p')
+    meta_target_triple=$(sanitize_allowlisted "$raw_target" '^[A-Za-z0-9_.-]{1,64}$' 'unknown')
+  fi
+  meta_cargo_ver=$("$cargo_bin" -V 2>/dev/null || printf 'unknown')
+  meta_os_full=$(uname -srm 2>/dev/null || printf 'unknown')
+  raw_os_short=$(uname -sm 2>/dev/null || printf 'unknown')
+  meta_os_short=$(sanitize_allowlisted "$raw_os_short" '^[A-Za-z0-9_ .-]{1,48}$' 'unknown')
+  case $(uname -s 2>/dev/null || printf 'unknown') in
+    Darwin)
+      raw_cpu=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || printf 'unknown')
+      ;;
+    Linux)
+      raw_cpu=$(awk -F: '/^model name|^Hardware/{gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null || printf 'unknown')
+      ;;
+    *)
+      raw_cpu='unknown'
+      ;;
+  esac
+  meta_cpu_model=$(sanitize_allowlisted "$raw_cpu" '^[A-Za-z0-9_()@., +-]{1,96}$' 'unknown')
+  meta_lock_sha=$(sha256_file "$root/Cargo.lock")
+}
+
+write_provenance_json() {
+  local out_path=$1
+  # Allowlisted publishable provenance sidecar: zero timestamps, zero raw RUSTFLAGS, zero host paths.
+  # shellcheck disable=SC2016 # jq variables are intentional.
+  "$jq_bin" -n \
+    --arg schema 'frost-bench-provenance/v1' \
+    --arg source_revision "$meta_git_sha" \
+    --argjson source_dirty "$meta_git_dirty_bool" \
+    --arg rustc "$meta_rustc_short" \
+    --arg target "$meta_target_triple" \
+    --arg os "$meta_os_short" \
+    --arg cpu_model "$meta_cpu_model" \
+    --arg profile "$bench_profile" \
+    --arg bench_pkg "$bench_pkg" \
+    --arg bench_target "$bench_target" \
+    '{
+      schema: $schema,
+      source_revision: $source_revision,
+      source_dirty: $source_dirty,
+      rustc: $rustc,
+      target: $target,
+      os: $os,
+      cpu_model: $cpu_model,
+      profile: $profile,
+      bench_pkg: $bench_pkg,
+      bench_target: $bench_target
+    }' >"$out_path"
+}
+
 write_host_json() {
   local out_path=$1
   local mode=$2
@@ -58,38 +179,9 @@ write_host_json() {
   local compile_s=${4:-null}
   local run_s=${5:-null}
   local utc_now=''
-  local git_sha='unknown'
-  local git_dirty='unknown'
-  local rustc_ver='unknown'
-  local cargo_ver='unknown'
-  local cpu_model='unknown'
-  local os_info='unknown'
-  local lock_sha=''
 
   utc_now=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-  if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git_sha=$(git rev-parse HEAD 2>/dev/null || printf 'unknown')
-    if [[ -n $(git status --porcelain=v1 2>/dev/null || true) ]]; then
-      git_dirty='true'
-    else
-      git_dirty='false'
-    fi
-  fi
-  if command -v "${RUSTC:-rustc}" >/dev/null 2>&1; then
-    rustc_ver=$("${RUSTC:-rustc}" -vV 2>/dev/null || printf 'unknown')
-  fi
-  cargo_ver=$("$cargo_bin" -V 2>/dev/null || printf 'unknown')
-  os_info=$(uname -srm 2>/dev/null || printf 'unknown')
-  case $(uname -s 2>/dev/null || printf 'unknown') in
-    Darwin)
-      cpu_model=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || printf 'unknown')
-      ;;
-    Linux)
-      cpu_model=$(awk -F: '/^model name|^Hardware/{gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null || printf 'unknown')
-      ;;
-    *) ;;
-  esac
-  lock_sha=$(sha256_file "$root/Cargo.lock")
+  collect_env_metadata
 
   # shellcheck disable=SC2016 # jq variables are intentional.
   "$jq_bin" -n \
@@ -97,19 +189,21 @@ write_host_json() {
     --arg mode "$mode" \
     --argjson publishable "$publishable" \
     --arg observed_at "$utc_now" \
-    --arg git_sha "$git_sha" \
-    --arg git_dirty "$git_dirty" \
-    --arg rustc_verbose "$rustc_ver" \
-    --arg cargo_version "$cargo_ver" \
-    --arg os "$os_info" \
-    --arg cpu_model "$cpu_model" \
+    --arg git_sha "$meta_git_sha" \
+    --arg git_dirty "$meta_git_dirty" \
+    --arg rustc_verbose "$meta_rustc_verbose" \
+    --arg cargo_version "$meta_cargo_ver" \
+    --arg os "$meta_os_full" \
+    --arg cpu_model "$meta_cpu_model" \
     --arg cargo_profile "$bench_profile" \
     --arg rustflags "${RUSTFLAGS:-}" \
     --arg encoded_rustflags "${CARGO_ENCODED_RUSTFLAGS:-}" \
-    --arg lock_sha256 "$lock_sha" \
+    --arg lock_sha256 "$meta_lock_sha" \
     --arg bench_pkg "$bench_pkg" \
     --arg bench_target "$bench_target" \
     --arg bench_filter "$bench_filter" \
+    --arg bench_tags "$bench_tags" \
+    --arg bench_scaling "$bench_scaling" \
     --argjson sample_count 7 \
     --argjson min_batch_ms "$(if [[ $mode == quick ]]; then printf '1'; else printf '4'; fi)" \
     --argjson compile_seconds "$compile_s" \
@@ -132,7 +226,9 @@ write_host_json() {
       selectors: {
         BENCH_PKG: $bench_pkg,
         BENCH: $bench_target,
-        BENCH_FILTER: $bench_filter
+        BENCH_FILTER: $bench_filter,
+        BENCH_TAGS: $bench_tags,
+        BENCH_SCALING: $bench_scaling
       },
       sample_count: $sample_count,
       min_batch_ms: $min_batch_ms,
@@ -141,19 +237,180 @@ write_host_json() {
     }' >"$out_path"
 }
 
+validate_tag_expr() {
+  local expr=$1
+  local rest=$expr
+  local clause=''
+  local has_more_clauses=0
+  local body=''
+  local key=''
+  local raw_rhs=''
+  local rhs=''
+  local prefix_neg=0
+  local alt_rest=''
+  local alt=''
+  local has_more_alts=0
+  local digits=''
+  local trimmed=''
+
+  if has_cr_or_nl "$expr" || [[ ! $expr =~ $FILTER_RE ]]; then
+    printf 'error: invalid BENCH_TAGS / FROST_BENCH_TAGS: %q\n' "$expr" >&2
+    exit 2
+  fi
+  while true; do
+    if [[ $rest == *';'* ]]; then
+      clause=${rest%%;*}
+      rest=${rest#*;}
+      has_more_clauses=1
+    else
+      clause=$rest
+      rest=''
+      has_more_clauses=0
+    fi
+    if [[ -z $clause ]]; then
+      printf 'error: empty clause in BENCH_TAGS / FROST_BENCH_TAGS: %q\n' "$expr" >&2
+      exit 2
+    fi
+    prefix_neg=0
+    body=$clause
+    if [[ $body == no:* ]]; then
+      prefix_neg=1
+      body=${body#no:}
+    fi
+    if [[ $body != *'='* ]]; then
+      printf 'error: tag clause missing "=" in %q\n' "$clause" >&2
+      exit 2
+    fi
+    key=${body%%=*}
+    raw_rhs=${body#*=}
+    if [[ $raw_rhs == *'='* ]]; then
+      printf 'error: tag clause contains multiple "=" in %q\n' "$clause" >&2
+      exit 2
+    fi
+    case $key in
+      family | crate | op | size | role | hit_rate | tier | tag) ;;
+      *)
+        printf 'error: unknown tag key %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$key" >&2
+        exit 2
+        ;;
+    esac
+    rhs=$raw_rhs
+    if [[ $rhs == no:* ]]; then
+      if ((prefix_neg == 1)); then
+        printf 'error: double negation in tag clause %q\n' "$clause" >&2
+        exit 2
+      fi
+      rhs=${rhs#no:}
+    fi
+    if [[ -z $rhs ]]; then
+      printf 'error: missing value in tag clause %q\n' "$clause" >&2
+      exit 2
+    fi
+    alt_rest=$rhs
+    while true; do
+      if [[ $alt_rest == *'+'* ]]; then
+        alt=${alt_rest%%+*}
+        alt_rest=${alt_rest#*+}
+        has_more_alts=1
+      else
+        alt=$alt_rest
+        alt_rest=''
+        has_more_alts=0
+      fi
+      if [[ -z $alt || $alt == no:* ]]; then
+        printf 'error: invalid value alternative %q in tag clause %q\n' "$alt" "$clause" >&2
+        exit 2
+      fi
+      if [[ ! $alt =~ ^[A-Za-z0-9_.:-]+$ ]]; then
+        printf 'error: invalid value token %q in tag clause %q\n' "$alt" "$clause" >&2
+        exit 2
+      fi
+      if [[ $key == size && $alt != none ]]; then
+        digits=${alt#n}
+        if ! is_valid_u64 "$digits"; then
+          printf 'error: invalid size value %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$alt" >&2
+          exit 2
+        fi
+      elif [[ $key == hit_rate && $alt != none ]]; then
+        digits=${alt#hit_}
+        if [[ ! $digits =~ ^[0-9]+$ ]]; then
+          printf 'error: invalid hit_rate value %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$alt" >&2
+          exit 2
+        fi
+        trimmed=${digits#"${digits%%[!0]*}"}
+        [[ -n $trimmed ]] || trimmed='0'
+        if ((${#trimmed} > 3)) || ((10#$trimmed > 100)); then
+          printf 'error: invalid hit_rate value %q in BENCH_TAGS / FROST_BENCH_TAGS\n' "$alt" >&2
+          exit 2
+        fi
+      fi
+      ((has_more_alts == 0)) && break
+    done
+    ((has_more_clauses == 0)) && break
+  done
+}
+
 validate_selectors() {
-  if [[ -n $bench_pkg && ! $bench_pkg =~ $IDENT_RE ]]; then
+  if [[ -n $bench_pkg ]] && { has_cr_or_nl "$bench_pkg" || [[ ! $bench_pkg =~ $IDENT_RE ]]; }; then
     printf 'error: invalid BENCH_PKG: %q\n' "$bench_pkg" >&2
     exit 2
   fi
-  if [[ -n $bench_target && ! $bench_target =~ $IDENT_RE ]]; then
+  if [[ -n $bench_target ]] && { has_cr_or_nl "$bench_target" || [[ ! $bench_target =~ $IDENT_RE ]]; }; then
     printf 'error: invalid BENCH: %q\n' "$bench_target" >&2
     exit 2
   fi
-  if [[ -n $bench_filter && ! $bench_filter =~ $FILTER_RE ]]; then
+  if [[ -n $bench_filter ]] && { has_cr_or_nl "$bench_filter" || [[ ! $bench_filter =~ $FILTER_RE ]]; }; then
     printf 'error: invalid BENCH_FILTER: %q\n' "$bench_filter" >&2
     exit 2
   fi
+  if [[ -n $raw_frost_filter ]]; then
+    if [[ $mode == quick ]]; then
+      printf 'error: bench-quick rejects BENCH_PKG, BENCH, and BENCH_FILTER selectors (raw FROST_BENCH_FILTER set)\n' >&2
+      exit 2
+    fi
+    if [[ -z $bench_filter ]]; then
+      printf 'error: raw FROST_BENCH_FILTER is rejected on make bench/bench-list; pass BENCH_FILTER=...\n' >&2
+      exit 2
+    fi
+    if [[ $raw_frost_filter != "$bench_filter" ]]; then
+      printf 'error: raw FROST_BENCH_FILTER (%q) disagrees with BENCH_FILTER (%q)\n' \
+        "$raw_frost_filter" "$bench_filter" >&2
+      exit 2
+    fi
+  fi
+  if [[ -n $raw_frost_tags ]]; then
+    if [[ $mode == quick ]]; then
+      printf 'error: bench-quick rejects BENCH_PKG, BENCH, and BENCH_FILTER selectors (raw FROST_BENCH_TAGS set)\n' >&2
+      exit 2
+    fi
+    if [[ -z $raw_bench_tags ]]; then
+      printf 'error: raw FROST_BENCH_TAGS is rejected on make bench/bench-list; pass BENCH_TAGS=...\n' >&2
+      exit 2
+    fi
+    if [[ $raw_frost_tags != "$raw_bench_tags" ]]; then
+      printf 'error: BENCH_TAGS (%q) disagrees with FROST_BENCH_TAGS (%q)\n' \
+        "$raw_bench_tags" "$raw_frost_tags" >&2
+      exit 2
+    fi
+  fi
+  bench_tags=$raw_bench_tags
+  if [[ -n $bench_tags ]]; then
+    validate_tag_expr "$bench_tags"
+  fi
+  if [[ -n $raw_bench_scaling && $raw_bench_scaling != 0 && $raw_bench_scaling != 1 ]]; then
+    printf 'error: BENCH_SCALING must be empty, 0, or 1: %q\n' "$raw_bench_scaling" >&2
+    exit 2
+  fi
+  if [[ -n $raw_frost_scaling && $raw_frost_scaling != 0 && $raw_frost_scaling != 1 ]]; then
+    printf 'error: FROST_BENCH_SCALING must be empty, 0, or 1: %q\n' "$raw_frost_scaling" >&2
+    exit 2
+  fi
+  if [[ -n $raw_bench_scaling && -n $raw_frost_scaling && $raw_bench_scaling != "$raw_frost_scaling" ]]; then
+    printf 'error: BENCH_SCALING (%q) disagrees with FROST_BENCH_SCALING (%q)\n' \
+      "$raw_bench_scaling" "$raw_frost_scaling" >&2
+    exit 2
+  fi
+  bench_scaling=${raw_bench_scaling:-$raw_frost_scaling}
   case $bench_profile in
     bench | release) ;;
     *)
@@ -162,7 +419,7 @@ validate_selectors() {
       ;;
   esac
   if [[ $mode == quick ]]; then
-    if [[ -n $bench_pkg || -n $bench_target || -n $bench_filter ]]; then
+    if [[ -n $bench_pkg || -n $bench_target || -n $bench_filter || -n $bench_tags || $bench_scaling == 1 ]]; then
       printf 'error: bench-quick rejects BENCH_PKG, BENCH, and BENCH_FILTER selectors\n' >&2
       exit 2
     fi
@@ -172,7 +429,6 @@ validate_selectors() {
 discover_targets() {
   local metadata=''
   local rows=''
-  local line=''
   local pkg=''
   local target=''
   local pkg_dir=''
@@ -274,24 +530,64 @@ discover_targets() {
   fi
 }
 
-# Check whether a package bench-inventory sidecar contains any literal match for bench_filter.
-# Returns 0 if matched or if no sidecar exists; returns 1 if sidecar exists and has 0 matches.
-sidecar_matches_filter() {
+# Require bench-tags.json sidecars for all selected targets whenever a tag filter is active.
+require_tag_sidecars_if_needed() {
+  local i=0
+  local tags_sidecar=''
+  if [[ -z $bench_tags ]]; then
+    return 0
+  fi
+  for ((i = 0; i < ${#sel_dirs[@]}; i++)); do
+    tags_sidecar="${sel_dirs[$i]}/verification/metadata/bench-tags.json"
+    if [[ ! -f $tags_sidecar ]]; then
+      printf 'error: BENCH_TAGS requires missing bench-tags.json sidecar for %s/%s: %s\n' \
+        "${sel_pkgs[$i]}" "${sel_targets[$i]}" "$tags_sidecar" >&2
+      exit 2
+    fi
+  done
+}
+
+# Shared name + tag + scaling-tier + LLC cold-cache selector delegated to
+# scripts/bench-selector.sh so bench-native, bench-profile, and bench-baab use
+# one selector matching Rust ColdCacheGate and raw.trim().parse::<usize>().
+# Prints a validated JSON container `{"status":"ok","cases":[...]}` and returns:
+#   0 when a sidecar was evaluated
+#   2 when explicit cold selection lacks valid FROST_BENCH_LLC_BYTES or tags sidecar is missing
+#   3 when no sidecar exists (only possible when tags_expr is empty)
+#   1 when sidecar evaluation fails (empty/whitespace-only/malformed JSON)
+select_sidecar_cases_json() {
   local pkg_dir=$1
   local rel_src=$2
   local needle=$3
-  local sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
-  local count=''
-
-  if [[ -z $needle || ! -f $sidecar ]]; then
-    return 0
+  local tags_expr=$4
+  local scaling_flag=$5
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    return 2
   fi
-  # shellcheck disable=SC2016 # jq variables are intentional.
-  count=$("$jq_bin" -er --arg target "$rel_src" --arg needle "$needle" '
-    (.targets[$target] // []) | map(select(.name | contains($needle))) | length
-  ' "$sidecar")
-  count=$(strip_cr "$count")
-  [[ $count -gt 0 ]]
+  JQ="$jq_bin" "$bash_bin" "$selector_script" select-sidecar \
+    --pkg-dir "$pkg_dir" \
+    --target "$rel_src" \
+    --filter "$needle" \
+    --tags "$tags_expr" \
+    --scaling "$scaling_flag" \
+    --allow-missing-sidecar
+}
+
+select_listing_cases_json() {
+  local list_file=$1
+  local needle=$2
+  local tags_expr=$3
+  local scaling_flag=$4
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    return 2
+  fi
+  JQ="$jq_bin" "$bash_bin" "$selector_script" select-listing \
+    --file "$list_file" \
+    --filter "$needle" \
+    --tags "$tags_expr" \
+    --scaling "$scaling_flag"
 }
 
 # Validate captured timed CSV rows against formatting, duplicates, and optional sidecar roster.
@@ -316,9 +612,19 @@ validate_csv_stream() {
   if [[ -f $sidecar ]]; then
     has_sidecar=1
     # shellcheck disable=SC2016 # jq variable is intentional.
-    registered=$("$jq_bin" -r --arg target "$rel_src" '
-      (.targets[$target] // [])[] | .name
-    ' "$sidecar")
+    if ! registered=$("$jq_bin" -sr --arg target "$rel_src" '
+      if length != 1 then error("empty or multi-document bench-inventory.json")
+      else .[0] |
+        if (type != "object") or ((.targets | type) != "object") or ((.targets | has($target)) | not) or ((.targets[$target] | type) != "array") then
+          error("malformed bench-inventory.json")
+        else
+          .targets[$target][] | .name
+        end
+      end
+    ' "$sidecar"); then
+      printf 'error: failed to read bench-inventory sidecar %s\n' "$sidecar" >&2
+      return 1
+    fi
   fi
 
   while IFS= read -r line || [[ -n $line ]]; do
@@ -396,7 +702,17 @@ run_list_mode() {
   local matched_count=0
   local total_targets=0
   local total_cases=0
+  local is_filtered=0
+  local select_json=''
+  local selected_names=''
+  local select_rc=0
   local -a matched_lines=()
+
+  require_tag_sidecars_if_needed
+
+  if [[ -n $bench_filter || -n $bench_tags || $bench_scaling == 1 ]]; then
+    is_filtered=1
+  fi
 
   mkdir -p "$runs_root"
   run_dir=$(mktemp -d "$runs_root/list-$(date -u '+%Y%m%dT%H%M%SZ').XXXXXXXX")
@@ -410,11 +726,11 @@ run_list_mode() {
     err_file="$run_dir/${pkg}.${target}.stderr"
     inv_log="$run_dir/${pkg}.${target}.inventory.log"
 
-    if ! (
-      unset FROST_BENCH_FILTER FROST_BENCH_QUICK
-      export FROST_BENCH_LIST=1
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_file" 2>"$err_file"; then
+    if ! env \
+      -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING -u FROST_BENCH_QUICK -u FROST_BENCH_LIST_META \
+      FROST_BENCH_LIST=1 "FROST_BENCH_PKG=$pkg" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_file" 2>"$err_file"; then
       cat "$err_file" >&2
       printf 'error: bench-list failed for %s/%s (artifacts preserved in %s)\n' "$pkg" "$target" "$run_dir" >&2
       exit 1
@@ -428,6 +744,35 @@ run_list_mode() {
       exit 1
     fi
 
+    select_json=''
+    selected_names=''
+    select_rc=3
+    if ((is_filtered == 1)); then
+      if select_json=$(select_sidecar_cases_json "$pkg_dir" "$rel_src" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+        select_rc=0
+      else
+        select_rc=$?
+        if ((select_rc == 3)); then
+          if select_json=$(select_listing_cases_json "$raw_file" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+            select_rc=0
+          else
+            select_rc=$?
+            exit "$select_rc"
+          fi
+        else
+          exit "$select_rc"
+        fi
+      fi
+      if ! selected_names=$(printf '%s\n' "$select_json" | "$jq_bin" -er 'if .status == "ok" and (.cases | type) == "array" then .cases[] else error("invalid selector result") end'); then
+        # jq -e exits 4 on empty output stream; check explicit container status.
+        if ! printf '%s\n' "$select_json" | "$jq_bin" -e '.status == "ok" and (.cases | type) == "array"' >/dev/null; then
+          printf 'error: invalid selector container for %s/%s\n' "$pkg" "$target" >&2
+          exit 1
+        fi
+        selected_names=''
+      fi
+    fi
+
     matched_lines=()
     while IFS= read -r line || [[ -n $line ]]; do
       line=$(strip_cr "$line")
@@ -436,16 +781,19 @@ run_list_mode() {
           rest=${line#case$'\t'}
           case_name=${rest%%$'\t'*}
           case_timing=${rest#*$'\t'}
-          if [[ -z $bench_filter || $case_name == *"$bench_filter"* ]]; then
-            matched_lines+=("case"$'\t'"${case_name}"$'\t'"${case_timing}")
+          if ((is_filtered == 1)); then
+            if [[ -z $selected_names ]] || ! grep -F -x -q -- "$case_name" <<<"$selected_names"; then
+              continue
+            fi
           fi
+          matched_lines+=("case"$'\t'"${case_name}"$'\t'"${case_timing}")
           ;;
         *) ;;
       esac
     done <"$raw_file"
 
     matched_count=${#matched_lines[@]}
-    if [[ -n $bench_filter && $matched_count -eq 0 ]]; then
+    if ((is_filtered == 1 && matched_count == 0)); then
       continue
     fi
     printf 'target\t%s\t%s\t%d\n' "$pkg" "$target" "$matched_count"
@@ -457,7 +805,8 @@ run_list_mode() {
   done
 
   if [[ $total_cases -eq 0 ]]; then
-    printf 'error: bench-list matched zero cases (BENCH_FILTER=%q)\n' "$bench_filter" >&2
+    printf 'error: bench-list matched zero cases (BENCH_FILTER=%q BENCH_TAGS=%q)\n' \
+      "$bench_filter" "$bench_tags" >&2
     exit 2
   fi
   printf 'summary\t%d\t%d\n' "$total_targets" "$total_cases"
@@ -478,28 +827,62 @@ run_full_mode() {
   local run_start=''
   local run_end=''
   local run_elapsed=''
+  local select_json=''
+  local select_count=0
+  local select_rc=0
   local -a run_pkgs=()
   local -a run_targets=()
   local -a run_dirs=()
   local -a run_sources=()
+  local -a env_args=()
+
+  require_tag_sidecars_if_needed
 
   for ((i = 0; i < ${#sel_pkgs[@]}; i++)); do
-    if sidecar_matches_filter "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter"; then
+    if [[ -z $bench_filter && -z $bench_tags ]]; then
       run_pkgs+=("${sel_pkgs[$i]}")
       run_targets+=("${sel_targets[$i]}")
       run_dirs+=("${sel_dirs[$i]}")
       run_sources+=("${sel_sources[$i]}")
+    else
+      select_json=''
+      if select_json=$(select_sidecar_cases_json "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+        select_rc=0
+      else
+        select_rc=$?
+      fi
+      if ((select_rc == 3)); then
+        run_pkgs+=("${sel_pkgs[$i]}")
+        run_targets+=("${sel_targets[$i]}")
+        run_dirs+=("${sel_dirs[$i]}")
+        run_sources+=("${sel_sources[$i]}")
+      elif ((select_rc == 0)); then
+        if ! select_count=$(printf '%s\n' "$select_json" | "$jq_bin" -er 'if .status == "ok" and (.cases | type) == "array" then (.cases | length) else error("invalid selector result") end'); then
+          printf 'error: invalid selector container for %s/%s\n' "${sel_pkgs[$i]}" "${sel_targets[$i]}" >&2
+          exit 1
+        fi
+        if ((select_count > 0)); then
+          run_pkgs+=("${sel_pkgs[$i]}")
+          run_targets+=("${sel_targets[$i]}")
+          run_dirs+=("${sel_dirs[$i]}")
+          run_sources+=("${sel_sources[$i]}")
+        fi
+      else
+        exit "$select_rc"
+      fi
     fi
   done
 
   if [[ ${#run_pkgs[@]} -eq 0 ]]; then
-    printf 'error: BENCH_FILTER=%q matched zero registered cases across selected targets\n' "$bench_filter" >&2
+    printf 'error: BENCH_FILTER=%q BENCH_TAGS=%q matched zero registered cases across selected targets\n' \
+      "$bench_filter" "$bench_tags" >&2
     exit 2
   fi
 
   mkdir -p "$runs_root"
   run_dir=$(mktemp -d "$runs_root/run-$(date -u '+%Y%m%dT%H%M%SZ').XXXXXXXX")
   write_host_json "$run_dir/host.json" 'full' 'true' 'null' 'null'
+  write_provenance_json "$run_dir/provenance.json"
   printf '%s\n' "$CSV_HEADER"
   run_start=$(now_secs)
 
@@ -511,13 +894,22 @@ run_full_mode() {
     raw_csv="$run_dir/${pkg}.${target}.csv"
     err_file="$run_dir/${pkg}.${target}.stderr"
 
-    if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
-      if [[ -n $bench_filter ]]; then
-        export FROST_BENCH_FILTER="$bench_filter"
-      fi
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_csv" 2>"$err_file"; then
+    env_args=(
+      -u FROST_BENCH_LIST -u FROST_BENCH_LIST_META -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING -u FROST_BENCH_QUICK
+      "FROST_BENCH_PKG=$pkg"
+    )
+    if [[ -n $bench_filter ]]; then
+      env_args+=("FROST_BENCH_FILTER=$bench_filter")
+    fi
+    if [[ -n $bench_tags ]]; then
+      env_args+=("FROST_BENCH_TAGS=$bench_tags")
+    fi
+    if [[ $bench_scaling == 1 ]]; then
+      env_args+=("FROST_BENCH_SCALING=1")
+    fi
+    if env "${env_args[@]}" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_csv" 2>"$err_file"; then
       :
     else
       rc=$?
@@ -538,6 +930,7 @@ run_full_mode() {
   run_end=$(now_secs)
   run_elapsed=$(elapsed_secs "$run_start" "$run_end")
   write_host_json "$run_dir/host.json" 'full' 'true' 'null' "$run_elapsed"
+  write_provenance_json "$run_dir/provenance.json"
 
   if [[ $total_rows -eq 0 ]]; then
     printf 'error: timed benchmark run produced zero CSV rows (BENCH_FILTER=%q; artifacts: %s)\n' \
@@ -561,7 +954,7 @@ expected_quick_cases() {
   # shellcheck disable=SC2016 # $target is a jq bound variable.
   case $target in
     hashed_collections | bags_multimaps_bimaps)
-      expr='(.targets[$target] // [])[] | .name | select(contains(".n64."))'
+      expr='(.targets[$target] // [])[] | .name | select(startswith("normal.") and contains(".n64."))'
       ;;
     ordered_sets)
       expr='(.targets[$target] // [])[] | .name | select(startswith("ordered.balanced_interleaved_miss."))'
@@ -656,7 +1049,7 @@ run_quick_mode() {
     target=${q_targets[$i]}
     err_file="$run_dir/${pkg}.${target}.compile.stderr"
     if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
+      unset FROST_BENCH_LIST FROST_BENCH_LIST_META FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK
       "$cargo_bin" bench --locked --profile "$bench_profile" --all-features \
         -p "$pkg" --bench "$target" --no-run
     ) >/dev/null 2>"$err_file"; then
@@ -683,11 +1076,11 @@ run_quick_mode() {
     raw_csv="$run_dir/${pkg}.${target}.csv"
     err_file="$run_dir/${pkg}.${target}.stderr"
 
-    if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER
-      export FROST_BENCH_QUICK=1
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_csv" 2>"$err_file"; then
+    if env \
+      -u FROST_BENCH_LIST -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING \
+      FROST_BENCH_QUICK=1 "FROST_BENCH_PKG=$pkg" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_csv" 2>"$err_file"; then
       :
     else
       rc=$?
@@ -743,20 +1136,46 @@ main() {
   esac
 
   local script_dir=''
+  local lock_script=''
+  local selector_script=''
+  local bash_bin=''
   script_dir=$(cd "$(dirname "$0")" && pwd -P)
   root=$(cd "$script_dir/.." && pwd -P)
   cd "$root"
 
   cargo_bin=${CARGO:-cargo}
   jq_bin=${JQ:-jq}
+  bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
+  lock_script="$script_dir/bench-lock.sh"
+  selector_script="$script_dir/bench-selector.sh"
   catalog_target_dir=${CATALOG_TARGET_DIR:-target/catalog}
   runs_root=${BENCH_RUNS_DIR:-target/bench-runs}
   bench_pkg=${BENCH_PKG:-}
   bench_target=${BENCH:-}
   bench_filter=${BENCH_FILTER:-}
+  raw_frost_filter=${FROST_BENCH_FILTER:-}
+  raw_bench_tags=${BENCH_TAGS:-}
+  raw_frost_tags=${FROST_BENCH_TAGS:-}
+  bench_tags=''
+  raw_bench_scaling=${BENCH_SCALING:-}
+  raw_frost_scaling=${FROST_BENCH_SCALING:-}
+  bench_scaling=''
   bench_profile=${BENCH_PROFILE:-bench}
 
   validate_selectors
+
+  # Participate in the shared host lock for all build-capable modes (run, quick, and list),
+  # validating canonical path + live owner token + live kernel flock on reentrancy.
+  if [[ ${FROST_BENCH_LOCK_BYPASS:-0} != 1 ]]; then
+    if [[ ! -f $lock_script ]]; then
+      printf 'error: missing shared benchmark lock helper: %s\n' "$lock_script" >&2
+      exit 2
+    fi
+    if ! "$bash_bin" "$lock_script" --check-held; then
+      exec "$bash_bin" "$lock_script" -- "$bash_bin" "$0" "$mode"
+    fi
+  fi
+
   discover_targets
 
   case $mode in

@@ -9,7 +9,7 @@ use core::fmt;
 use core::iter::FusedIterator;
 use core::ops::Range;
 
-use super::{Csr, compose_groups, group_sorted, keep_sequence, sort_dedup_tail};
+use super::{Csr, SmallFiber, compose_groups, group_sorted, keep_sequence, sort_dedup_tail};
 use crate::SnapshotValue;
 use crate::iter::wrap_iter;
 use crate::read::{BatchMultimapSliceRef, MultimapSliceRef};
@@ -27,6 +27,7 @@ pub struct OrderedFibers<'a, K, V> {
 }
 
 impl<'a, K, V> OrderedFibers<'a, K, V> {
+    #[inline]
     fn at(&self, group: usize) -> (&'a K, &'a [V]) {
         (&self.keys[group], self.csr.fiber(group))
     }
@@ -34,15 +35,29 @@ impl<'a, K, V> OrderedFibers<'a, K, V> {
 
 impl<'a, K, V> Iterator for OrderedFibers<'a, K, V> {
     type Item = (&'a K, &'a [V]);
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.groups.next().map(|group| self.at(group))
     }
+    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.groups.size_hint()
+    }
+    #[inline]
+    fn fold<B, F>(self, mut init: B, mut f: F) -> B
+    where
+        Self: Sized,
+        F: FnMut(B, Self::Item) -> B,
+    {
+        for group in self.groups {
+            init = f(init, (&self.keys[group], self.csr.fiber(group)));
+        }
+        init
     }
 }
 
 impl<K, V> DoubleEndedIterator for OrderedFibers<'_, K, V> {
+    #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         self.groups.next_back().map(|group| self.at(group))
     }
@@ -67,11 +82,12 @@ impl<K, V> fmt::Debug for OrderedFibers<'_, K, V> {
     }
 }
 
-type TreeFiber<'a, K, V> = fn((&'a K, &'a Vec<V>)) -> (&'a K, &'a [V]);
-type TreeFibers<'a, K, V> = core::iter::Map<btree_map::Iter<'a, K, Vec<V>>, TreeFiber<'a, K, V>>;
+type TreeFiber<'a, K, V> = fn((&'a K, &'a SmallFiber<V>)) -> (&'a K, &'a [V]);
+type TreeFibers<'a, K, V> =
+    core::iter::Map<btree_map::Iter<'a, K, SmallFiber<V>>, TreeFiber<'a, K, V>>;
 
-fn tree_fiber<'a, K, V>((key, fiber): (&'a K, &'a Vec<V>)) -> (&'a K, &'a [V]) {
-    (key, fiber)
+fn tree_fiber<'a, K, V>((key, fiber): (&'a K, &'a SmallFiber<V>)) -> (&'a K, &'a [V]) {
+    (key, fiber.as_slice())
 }
 
 wrap_iter! {
@@ -118,14 +134,23 @@ impl<K, V> FrozenCore<K, V> {
         }
     }
 
+    #[inline]
     fn get_values<Q>(&self, key: &Q) -> &[V]
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        match self.keys.binary_search_by(|k| k.borrow().cmp(key)) {
-            Ok(group) => self.csr.fiber(group),
-            Err(_) => &[],
+        let Some((cand, group)) =
+            crate::family::ordered_search::candidate_ref_and_index(&self.keys, |k| {
+                k.borrow().cmp(key)
+            })
+        else {
+            return &[];
+        };
+        if cand.borrow().cmp(key) == core::cmp::Ordering::Equal {
+            self.csr.fiber(group)
+        } else {
+            &[]
         }
     }
 
@@ -138,7 +163,7 @@ impl<K, V> FrozenCore<K, V> {
             .keys
             .into_vec()
             .into_iter()
-            .zip(self.csr.into_fibers())
+            .zip(self.csr.into_fiber_iter())
             .collect();
         MutableCore { fibers, total }
     }
@@ -147,7 +172,7 @@ impl<K, V> FrozenCore<K, V> {
 #[derive(Clone, PartialEq, Eq, Hash)]
 struct MutableCore<K, V> {
     // Invariants: no fiber is empty; `total` is the sum of the fiber lengths.
-    fibers: BTreeMap<K, Vec<V>>,
+    fibers: BTreeMap<K, SmallFiber<V>>,
     total: usize,
 }
 
@@ -181,7 +206,7 @@ impl<K: Ord, V> MutableCore<K, V> {
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.fibers.get(key).map_or(&[][..], Vec::as_slice)
+        self.fibers.get(key).map_or(&[][..], SmallFiber::as_slice)
     }
 
     /// Append `value` to the fiber of `key`.
@@ -196,15 +221,11 @@ impl<K: Ord, V> MutableCore<K, V> {
     where
         V: Ord,
     {
-        let fiber = self.fibers.entry(key).or_default();
-        match fiber.binary_search(&value) {
-            Ok(_) => false,
-            Err(position) => {
-                fiber.insert(position, value);
-                self.total += 1;
-                true
-            }
+        let inserted = self.fibers.entry(key).or_default().insert_sorted(value);
+        if inserted {
+            self.total += 1;
         }
+        inserted
     }
 
     /// Sort every fiber and keep the first representative of each value.
@@ -214,7 +235,7 @@ impl<K: Ord, V> MutableCore<K, V> {
     {
         self.total = 0;
         for fiber in self.fibers.values_mut() {
-            sort_dedup_tail(fiber, 0);
+            fiber.normalize();
             self.total += fiber.len();
         }
     }
@@ -228,7 +249,7 @@ impl<K: Ord, V> MutableCore<K, V> {
         self.total -= fiber.len();
         // The key's `Drop` runs last, after the total is exact again.
         drop(detached);
-        Some(fiber)
+        Some(fiber.into_vec())
     }
 
     /// Remove the value at the index `position` selects in the fiber of
@@ -242,18 +263,18 @@ impl<K: Ord, V> MutableCore<K, V> {
         Q: Ord + ?Sized,
     {
         let fiber = self.fibers.get_mut(key)?;
-        let at = position(fiber)?;
+        let at = position(fiber.as_slice())?;
         if fiber.len() > 1 {
-            let value = fiber.remove(at);
+            let value = fiber.remove_from_multi(at);
             self.total -= 1;
             return Some(value);
         }
         // The last value of the key. Detach the key and its whole fiber in
         // one step, so a comparison that panics in this second search cannot
         // leave an empty fiber for `freeze` to publish.
-        let (detached, mut fiber) = self.fibers.remove_entry(key)?;
+        let (detached, fiber) = self.fibers.remove_entry(key)?;
         self.total -= fiber.len();
-        let value = fiber.pop();
+        let value = fiber.pop_single();
         // The key's `Drop` runs last, after the total is exact again.
         drop(detached);
         value
@@ -292,6 +313,7 @@ macro_rules! frozen_common {
         impl<K: Ord, V> $name<K, V> {
             /// The fiber of `key`; empty when `key` is absent. O(log n), no
             /// allocation.
+            #[inline]
             pub fn get_values<Q>(&self, key: &Q) -> &[V]
             where
                 K: Borrow<Q>,
@@ -301,6 +323,7 @@ macro_rules! frozen_common {
             }
 
             /// `true` if `key` has a fiber.
+            #[inline]
             pub fn contains_key<Q>(&self, key: &Q) -> bool
             where
                 K: Borrow<Q>,
@@ -316,6 +339,7 @@ macro_rules! frozen_common {
             Q: Ord + ?Sized,
         {
             type Value = V;
+            #[inline]
             fn get_values(&self, query: &Q) -> &[V] {
                 self.0.get_values(query)
             }
@@ -407,6 +431,9 @@ macro_rules! mutable_common {
             }
 
             /// Remove `key` and return its fiber.
+            ///
+            /// Fibers stored inline (1 or 2 values) allocate a `Vec<V>` when
+            /// returned.
             pub fn remove_key<Q>(&mut self, key: &Q) -> Option<Vec<V>>
             where
                 K: Borrow<Q>,

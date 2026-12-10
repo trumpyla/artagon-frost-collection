@@ -1666,13 +1666,12 @@ fn run_occupancy_regime_sweep<P: CalPayload>(
 }
 
 fn enforce_explicit_cold_filter_guard(evictor: &ColdEvictor, filter: Option<&str>) {
-    if !support::listing()
-        && !evictor.is_admitted()
-        && let Some(pat) = filter
-        && pat.contains("cold")
-    {
+    let explicit_cold =
+        filter.is_some_and(|pat| pat.contains("cold")) || support::tags_select_cold();
+    if !support::listing() && !evictor.is_admitted() && explicit_cold {
         eprintln!(
-            "error: explicit cold_get benchmark filter {pat:?} requires valid FROST_BENCH_LLC_BYTES >= {MIN_COLD_LLC_BYTES} ({})",
+            "error: explicit cold_get benchmark selection ({:?}) requires valid FROST_BENCH_LLC_BYTES >= {MIN_COLD_LLC_BYTES} ({})",
+            filter.unwrap_or("FROST_BENCH_TAGS"),
             evictor.rejection_reason()
         );
         std::process::exit(2);

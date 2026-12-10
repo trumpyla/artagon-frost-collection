@@ -74,25 +74,24 @@
   "cases": [
     {
       "id": "T-MPHF_LIB-001",
-      "file": "src/lib.rs",
-      "selector": "target",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::pre_wave_golden_128_bit_digests_across_widths_and_borrow",
       "status": "curated",
       "tags": [
-        "mphf",
-        "integration"
+        "mphf"
       ],
       "features": "inherit",
       "area": "mphf",
-      "provenance": "crates/frost-mphf/src/lib.rs",
-      "kind": "contract",
+      "provenance": "crates/frost-mphf/src/hash.rs",
+      "kind": "regression",
       "contracts": [
         "C-MPHF-EXACT"
       ],
-      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-      "scenario": "frost-mphf crate root exports and rustdoc examples for Mphf, MphfIndex, MphfPolicy, FrozenMphfSet, FrozenMphfMap, and MphfBimapSide",
-      "seed": "none",
+      "oracle": "Exact 128-bit (h1, h2) equality against hardcoded pre-wave SipHash-1-3 golden vectors across integer widths, slices, strings, and Borrow<str>",
+      "scenario": "Pin mphf_hash128 bit-for-bit against pre-wave SipHash-1-3 reference outputs to detect silent hash-stream drift",
+      "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     },
     {
@@ -362,6 +361,55 @@
       "oracle": "std::collections::HashMap exact membership and lookup parity over arbitrary generated u64 key sets and probes",
       "scenario": "Property-test FrozenMphfMap and projected FrozenMphfSet against HashMap across arbitrary deduplicated u64 inputs and probes",
       "seed": "proptest",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-012",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:pipelined_batch_tails_mismatch_canaries_and_overflow_pilots",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "zero-alloc",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/index.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "HashMap/HashSet exact batch parity across N in {0, 1, 3, 37} and batch lengths 0..=11, untouched sentinel canaries on pre-write mismatch panics, and 4-lane overflow-pilot lookup parity",
+      "scenario": "Verify 4-way software-pipelined contains_batch/contains_ref_batch/get_batch/get_ref_batch/eval_unchecked_member_ref_batch tail remainders, length-mismatch canaries, and overflow-pilot lanes",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-013",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:hasher_word_fast_paths_match_byte_stream_across_all_widths_and_borrow",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "src/hash.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "1-byte-at-a-time Hasher::write reference byte stream and String/&str Borrow slot equivalence across seeds",
+      "scenario": "Verify SipHasher13 write_u64/i64/u128/i128 fast paths and buffered sub-word writes produce byte-identical MphfIndex slots across u8..=u128, i8..=i128, usize/isize, unaligned tuples, and String/&str Borrow",
+      "seed": "fixed",
       "target": "tests/mphf_conformance.rs",
       "cfg": "none",
       "cost": "fast"
@@ -765,6 +813,54 @@
       "seed": "fixed",
       "target": "tests/contracts_mphf.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-014",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:reusable_scratch_zero_rehash_and_inplace_permutation_recovery",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/mphf_conformance.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact 1-hash-per-key single-attempt count, DropTracker zero-drop unmodified-order recovery on retry exhaustion, and in-place cycle-leader permutation bijection across sizes 1..=512",
+      "scenario": "Verify reusable PlacementScratch multi-retry placement, O(B) counting sort, zero post-build key re-hashing, and zero-Option in-place permutation across Set, Map, and StaticFunc",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-146",
+      "file": "src/index.rs",
+      "selector": "test:index::tests::placement_scratch_reuses_buffers_across_retries_and_grows_on_large_degree_or_overflow",
+      "status": "curated",
+      "tags": [
+        "mphf"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "crates/frost-mphf/src/index.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact heap pointer stability across retry resets and overflow fallback growth for larger bucket degrees",
+      "scenario": "Verify PlacementScratch reuses bucket/order/occupied buffers across multi-retry builds and cleanly grows on overflow buckets",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ]

@@ -113,16 +113,26 @@ macro_rules! filter_suite {
 
             #[test]
             fn batch_queries_match_scalar_queries() {
+                let empty = $filter::<u64>::try_from_keys(Vec::new()).expect("empty build");
+                let mut empty_out = [true; 7];
+                empty.may_contain_batch(&[1_u64, 2, 3, 4, 5, 6, 7], &mut empty_out);
+                assert_eq!(empty_out, [false; 7]);
+                let mut empty_ref_out = [true; 7];
+                empty.may_contain_ref_batch(&[&1, &2, &3, &4, &5, &6, &7], &mut empty_ref_out);
+                assert_eq!(empty_ref_out, [false; 7]);
+
                 let filter = build((0..1_000).collect(), 9);
-                let queries: Vec<u64> = (0..4_000).collect();
-                let mut out = vec![false; queries.len()];
-                filter.may_contain_batch(&queries, &mut out);
+                let queries: Vec<u64> = (0..4_003).collect();
                 let refs: Vec<&u64> = queries.iter().collect();
-                let mut ref_out = vec![false; queries.len()];
-                filter.may_contain_ref_batch(&refs, &mut ref_out);
-                for (index, query) in queries.iter().enumerate() {
-                    assert_eq!(out[index], filter.may_contain(query));
-                    assert_eq!(ref_out[index], out[index]);
+                for len in [0_usize, 1, 2, 3, 4, 5, 6, 7, 13, queries.len()] {
+                    let mut out = vec![true; len];
+                    filter.may_contain_batch(&queries[..len], &mut out);
+                    let mut ref_out = vec![true; len];
+                    filter.may_contain_ref_batch(&refs[..len], &mut ref_out);
+                    for (index, query) in queries[..len].iter().enumerate() {
+                        assert_eq!(out[index], filter.may_contain(query));
+                        assert_eq!(ref_out[index], out[index]);
+                    }
                 }
             }
 

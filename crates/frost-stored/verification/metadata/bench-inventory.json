@@ -4820,6 +4820,1371 @@
           "C-MAP-ENTRY-REPRESENTATIVES",
           "C-FREEZE-THAW-PARTNERS"
         ]
+      },
+      {
+        "name": "scaling.hash_set.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_set.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_set.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_map.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_map.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.frost.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.std.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.frost.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n1000.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n1000.std.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.frost.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.std.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.frost.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4095.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4095.std.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.frost.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.std.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.frost.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n4097.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n4097.std.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.frost.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.std.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.frost.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n10000.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n10000.std.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.frost.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.std.lookup; operation hit_0",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.frost.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map.n50000.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map.n50000.std.lookup; operation hit_100",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n1000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n1000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n1000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n1000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n1000.frost.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n1000.frost; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n1000.std.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n1000.std; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n4096.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n4096.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n4096.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n4096.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n4096.frost.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n4096.frost; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n4096.std.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n4096.std; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n16384.frost.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n16384.frost; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_map_str.n16384.std.iter",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_map_str.n16384.std; operation iter",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ],
     "benches/bags_multimaps_bimaps.rs": [
@@ -8593,6 +9958,1406 @@
           "C-STORED-BIMAP",
           "C-FREEZE-THAW-PARTNERS"
         ]
+      },
+      {
+        "name": "scaling.ordered_bag.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n256.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n256.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n256.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n256.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n256.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n256.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1024.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1024.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1024.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1024.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_bag.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_bag.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_multimap.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_multimap.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.hash_multimap.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset hash_multimap.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n16384.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n16384.frost; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n16384.std.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n16384.std; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n16384.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n16384.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n16384.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n16384.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n1000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n1000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n1000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n1000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n4095.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n4095.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n4095.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n4095.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n4095.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n4095.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n4095.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n4095.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n4097.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n4097.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n4097.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n4097.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n4097.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n4097.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n4097.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n4097.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n10000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n10000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n10000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n10000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n10000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n10000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n10000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n10000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n50000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n50000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.ordered_bag.n50000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset ordered_bag.n50000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n50000.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n50000.frost.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.bimap.n50000.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset bimap.n50000.std.lookup; operation hit_50",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "family",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ]
   }

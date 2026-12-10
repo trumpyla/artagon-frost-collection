@@ -23,13 +23,14 @@ use frost_test_support::bench as support;
 use frost_test_support::bench_workloads::BenchFilter;
 use frost_test_support::exotic_workloads::{
     BITSET_UNIVERSE_1M, BITSET_UNIVERSE_256K, EliasFanoCorpus, RankSelectBitSetCorpus,
-    dense_long_one_runs_bitset, elias_fano_seam_8k_span_32767, monotone_gap16, monotone_gap256,
-    sparse_long_zero_runs_bitset,
+    dense_long_one_runs_bitset, elias_fano_seam_8k_span_32767, monotone_gap16, monotone_gap16_n,
+    monotone_gap256, sparse_long_zero_runs_bitset,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::hint::black_box;
 
 const BATCH_LEN: usize = 1_024;
+const SCALING_SIZES: [usize; 9] = [64, 256, 1_000, 1_024, 4_096, 10_000, 16_384, 50_000, 65_536];
 
 struct Ctx {
     filter: BenchFilter,
@@ -344,6 +345,133 @@ fn bench_bits(ctx: &Ctx, name: &str, corpus: &RankSelectBitSetCorpus, seed: u64)
     );
 }
 
+fn build_clustered_corpus(n: usize, seed: u64) -> EliasFanoCorpus {
+    let mut rng = Rng(seed);
+    let mut keys = Vec::with_capacity(n);
+    let mut cur = 1_024_u64;
+    let mut in_cluster = 0_usize;
+    for _ in 0..n {
+        keys.push(cur);
+        in_cluster += 1;
+        if in_cluster >= 64 {
+            in_cluster = 0;
+            cur += 2_048 + rng.next() % 2_048;
+        } else {
+            cur += 1 + (rng.next() % 3);
+        }
+    }
+    let min_key = keys[0];
+    let max_key = *keys.last().expect("nonempty clustered corpus");
+    let span = max_key - min_key;
+    let mut absent_queries = Vec::with_capacity(BATCH_LEN);
+    let mut probe = min_key.saturating_sub(1);
+    absent_queries.push(probe);
+    for w in keys.windows(2) {
+        if absent_queries.len() >= BATCH_LEN {
+            break;
+        }
+        if w[1] - w[0] > 1 {
+            absent_queries.push(w[0] + 1);
+        }
+    }
+    probe = max_key + 1;
+    while absent_queries.len() < BATCH_LEN {
+        absent_queries.push(probe);
+        probe += 1;
+    }
+    let avg_gap = span / support::as_u64(n);
+    let suggested_low_bits = if avg_gap == 0 { 0 } else { avg_gap.ilog2() };
+    EliasFanoCorpus {
+        keys,
+        min_key,
+        max_key,
+        span,
+        universe_len: span + 1,
+        suggested_low_bits,
+        absent_queries,
+    }
+}
+
+fn bench_scaling_ef(ctx: &Ctx, n: usize) {
+    let prefix = format!("scaling.ef.n{n}");
+    let any_selected = support::listing()
+        || [
+            "ef.contains",
+            "sorted_vec.contains",
+            "btree.contains",
+            "ef.select",
+            "sorted_vec.select",
+            "ef.build",
+            "btree.build",
+        ]
+        .iter()
+        .any(|s| ctx.filter.matches(&format!("{prefix}.{s}")));
+    if !any_selected {
+        return;
+    }
+    let seed = 0x5CA7_0000 ^ support::as_u64(n);
+    let corpus = monotone_gap16_n(n, seed);
+    let keys = &corpus.keys;
+    let oracle: BTreeSet<u64> = keys.iter().copied().collect();
+    let set = FrozenEliasFanoSet::try_from_sorted_unique(keys.clone())
+        .expect("scaling ef corpus ascends strictly");
+    let queries = mixed_queries(&corpus, seed ^ 0x1111);
+    let mut rng = Rng(seed ^ 0xA5A5);
+    let indexes: Vec<usize> = (0..BATCH_LEN).map(|_| rng.below(keys.len())).collect();
+
+    let hits = digest_counts(queries.iter().map(|q| usize::from(oracle.contains(q))));
+    ctx.run(&format!("{prefix}.ef.contains"), hits, || {
+        digest_counts(
+            queries
+                .iter()
+                .map(|q| usize::from(set.contains(black_box(q)))),
+        )
+    });
+    ctx.run(&format!("{prefix}.sorted_vec.contains"), hits, || {
+        digest_counts(
+            queries
+                .iter()
+                .map(|q| usize::from(keys.binary_search(black_box(q)).is_ok())),
+        )
+    });
+    ctx.run(&format!("{prefix}.btree.contains"), hits, || {
+        digest_counts(
+            queries
+                .iter()
+                .map(|q| usize::from(oracle.contains(black_box(q)))),
+        )
+    });
+
+    let selected = digest_keys(indexes.iter().map(|&i| oracle.iter().nth(i).copied()));
+    ctx.run(&format!("{prefix}.ef.select"), selected, || {
+        digest_keys(indexes.iter().map(|&i| set.select(black_box(i))))
+    });
+    ctx.run(&format!("{prefix}.sorted_vec.select"), selected, || {
+        digest_keys(indexes.iter().map(|&i| keys.get(black_box(i)).copied()))
+    });
+
+    let len = support::as_u64(keys.len());
+    ctx.run_build(
+        &format!("{prefix}.ef.build"),
+        len,
+        || keys.clone(),
+        |input| {
+            let built = FrozenEliasFanoSet::try_from_sorted_unique(std::mem::take(input))
+                .expect("scaling ef corpus ascends strictly");
+            support::as_u64(built.len())
+        },
+    );
+    ctx.run_build(
+        &format!("{prefix}.btree.build"),
+        len,
+        || keys.clone(),
+        |input| {
+            let built: BTreeSet<u64> = std::mem::take(input).into_iter().collect();
+            support::as_u64(built.len())
+        },
+    );
+}
+
 fn main() {
     let ctx = Ctx {
         filter: BenchFilter::from_env(),
@@ -354,6 +482,12 @@ fn main() {
     bench_profile(&ctx, "gap16", &monotone_gap16(), 0xEF16);
     bench_profile(&ctx, "gap256", &monotone_gap256(), 0xEF25);
     bench_profile(&ctx, "seam", &elias_fano_seam_8k_span_32767(), 0xEF5E);
+    bench_profile(
+        &ctx,
+        "clustered",
+        &build_clustered_corpus(8_192, 0xEFC1),
+        0xEFC1,
+    );
     for (label, universe) in [("256k", BITSET_UNIVERSE_256K), ("1m", BITSET_UNIVERSE_1M)] {
         bench_bits(
             &ctx,
@@ -367,6 +501,11 @@ fn main() {
             &dense_long_one_runs_bitset(universe),
             0xB17D,
         );
+    }
+    if support::scaling_mode() {
+        for &n in &SCALING_SIZES {
+            bench_scaling_ef(&ctx, n);
+        }
     }
     support::finish();
 }

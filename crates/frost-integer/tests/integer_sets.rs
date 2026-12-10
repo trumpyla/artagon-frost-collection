@@ -1523,3 +1523,248 @@ fn word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants() {
         );
     }
 }
+
+#[test]
+#[allow(clippy::too_many_lines)]
+fn chunked_and_dense_exact_allocation_boundaries_and_container_promotions() {
+    for count in [0_u32, 1, 4_095, 4_096, 4_097, 65_535, 65_536] {
+        let vals: Vec<u32> = (0..count).collect();
+        let chunked = checked(&vals, IntSetPolicy::chunked());
+        let dense = checked(&vals, IntSetPolicy::dense());
+        let promoted = dense.with_policy(IntSetPolicy::chunked()).unwrap();
+        let sorted_promoted = checked(&vals, IntSetPolicy::sorted())
+            .with_policy(IntSetPolicy::chunked())
+            .unwrap();
+        assert_eq!(chunked.cardinality(), u64::from(count));
+        assert_eq!(promoted, chunked);
+        assert_eq!(sorted_promoted, chunked);
+        assert_members(&promoted, &vals);
+
+        let expected_payload = match count {
+            0 => 0,
+            65_536 => 16,
+            c if c <= 4_096 => 16 + 2 * u64::from(c),
+            _ => 16 + 8 * 1_024,
+        };
+        assert_eq!(chunked.payload_bytes(), expected_payload, "count={count}");
+        assert_eq!(promoted.payload_bytes(), expected_payload, "count={count}");
+
+        // Dense pre-trimmed Intersection and Difference across all 7 boundary counts.
+        let superset = checked(&(0..70_000_u32).collect::<Vec<_>>(), IntSetPolicy::dense());
+        let inter = superset
+            .intersection_with_policy(&dense, IntSetPolicy::dense())
+            .unwrap();
+        assert_members(&inter, &vals);
+        let diff_empty = dense
+            .difference_with_policy(&superset, IntSetPolicy::dense())
+            .unwrap();
+        assert!(diff_empty.is_empty());
+    }
+
+    // Multi-chunk Dense -> Chunked with an empty interior chunk (keys 0 and 2, key 1 empty).
+    let gapped_vals = [5_u32, (2 << 16) + 19];
+    let gapped_dense = checked(&gapped_vals, IntSetPolicy::dense());
+    let gapped_chunked = gapped_dense.with_policy(IntSetPolicy::chunked()).unwrap();
+    assert_eq!(gapped_chunked.shared_chunks(&gapped_chunked), 2);
+    assert_eq!(gapped_chunked.payload_bytes(), 36);
+    assert_members(&gapped_chunked, &gapped_vals);
+
+    // Array x Array exact-count algebra across 0, 1, 4095, 4096, and 4097 (Bitmap promotion).
+    let arr_4096 = checked(&(0..4_096_u32).collect::<Vec<_>>(), IntSetPolicy::chunked());
+    let arr_shift1 = checked(&(1..4_097_u32).collect::<Vec<_>>(), IntSetPolicy::chunked());
+    let union_4097 = arr_4096
+        .union_with_policy(&arr_shift1, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(union_4097.cardinality(), 4_097);
+    assert_eq!(union_4097.payload_bytes(), 16 + 8 * 1_024);
+    assert_eq!(
+        union_4097.iter().collect::<Vec<_>>(),
+        (0..4_097_u32).collect::<Vec<_>>()
+    );
+    assert!(union_4097.contains(&0) && union_4097.contains(&4_096) && !union_4097.contains(&4_097));
+
+    let inter_4095 = arr_4096
+        .intersection_with_policy(&arr_shift1, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(inter_4095.cardinality(), 4_095);
+    assert_eq!(inter_4095.payload_bytes(), 16 + 2 * 4_095);
+    assert_eq!(
+        inter_4095.iter().collect::<Vec<_>>(),
+        (1..4_096_u32).collect::<Vec<_>>()
+    );
+    assert!(
+        !inter_4095.contains(&0)
+            && inter_4095.contains(&1)
+            && inter_4095.contains(&4_095)
+            && !inter_4095.contains(&4_096)
+    );
+
+    let diff_1 = arr_4096
+        .difference_with_policy(&arr_shift1, IntSetPolicy::chunked())
+        .unwrap();
+    assert_members(&diff_1, &[0]);
+
+    let sym_2 = arr_4096
+        .symmetric_difference_with_policy(&arr_shift1, IntSetPolicy::chunked())
+        .unwrap();
+    assert_members(&sym_2, &[0, 4_096]);
+
+    // Array x Array SymmetricDifference promoting directly to Bitmap (2049 + 2048 disjoint = 4097).
+    let left_half = checked(&(0..2_049_u32).collect::<Vec<_>>(), IntSetPolicy::chunked());
+    let right_half = checked(
+        &(2_049..4_097_u32).collect::<Vec<_>>(),
+        IntSetPolicy::chunked(),
+    );
+    let sym_4097 = left_half
+        .symmetric_difference_with_policy(&right_half, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(sym_4097.cardinality(), 4_097);
+    assert_eq!(sym_4097.payload_bytes(), 16 + 8 * 1_024);
+    assert_eq!(
+        sym_4097.iter().collect::<Vec<_>>(),
+        (0..4_097_u32).collect::<Vec<_>>()
+    );
+
+    // Non-contiguous overlapping Array x Array merges exercising:
+    // (a) Scratch -> Bitmap promotion inside `push` (interleaved evens/odds = 4100),
+    // (b) Scratch -> Bitmap promotion inside `extend` (overlapping + suffix = 4100),
+    // (c) medium (256 < len <= 4096) scratch-backed merges & Array x Bitmap filter.
+    let evens_2050: Vec<u32> = (0..2_050_u32).map(|i| i * 2).collect();
+    let odds_2050: Vec<u32> = (0..2_050_u32).map(|i| i * 2 + 1).collect();
+    let set_evens = checked(&evens_2050, IntSetPolicy::chunked());
+    let set_odds = checked(&odds_2050, IntSetPolicy::chunked());
+    let push_promote = set_evens
+        .union_with_policy(&set_odds, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(push_promote.cardinality(), 4_100);
+    assert_eq!(push_promote.payload_bytes(), 16 + 8 * 1_024);
+    assert_eq!(
+        push_promote.iter().collect::<Vec<_>>(),
+        (0..4_100_u32).collect::<Vec<_>>()
+    );
+    let push_sym = set_evens
+        .symmetric_difference_with_policy(&set_odds, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(push_sym, push_promote);
+
+    // Overlapping non-contiguous arrays whose suffix spills past ARRAY_MAX in `extend`.
+    let left_step2: Vec<u32> = (0..3_000_u32).map(|i| i * 2).collect();
+    let right_step2: Vec<u32> = (1_900..4_900_u32).map(|i| i * 2).collect();
+    let set_lstep = checked(&left_step2, IntSetPolicy::chunked());
+    let set_rstep = checked(&right_step2, IntSetPolicy::chunked());
+    let extend_promote = set_lstep
+        .union_with_policy(&set_rstep, IntSetPolicy::chunked())
+        .unwrap();
+    let expected_step2: Vec<u32> = (0..4_900_u32).map(|i| i * 2).collect();
+    assert_eq!(extend_promote.payload_bytes(), 16 + 8 * 1_024);
+    assert_eq!(extend_promote.iter().collect::<Vec<_>>(), expected_step2);
+    // Medium (> 256, <= 4096) Array x Array and Array x Bitmap filter paths.
+    let med_a: Vec<u32> = (0..400_u32).map(|i| i * 2).collect();
+    let med_b: Vec<u32> = (100..500_u32).map(|i| i * 2 + 1).collect();
+    let set_ma = checked(&med_a, IntSetPolicy::chunked());
+    let set_mb = checked(&med_b, IntSetPolicy::chunked());
+    let med_u = set_ma
+        .union_with_policy(&set_mb, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(med_u.cardinality(), 800);
+    assert!(
+        set_ma
+            .intersection_with_policy(&set_mb, IntSetPolicy::chunked())
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        set_ma
+            .difference_with_policy(&set_mb, IntSetPolicy::chunked())
+            .unwrap(),
+        set_ma
+    );
+    assert_eq!(
+        set_ma
+            .symmetric_difference_with_policy(&set_mb, IntSetPolicy::chunked())
+            .unwrap(),
+        med_u
+    );
+    let filt = set_ma
+        .intersection_with_policy(&extend_promote, IntSetPolicy::chunked())
+        .unwrap();
+    assert_eq!(filt, set_ma);
+    let filt_partial = set_mb
+        .difference_with_policy(&push_promote, IntSetPolicy::chunked())
+        .unwrap();
+    assert!(filt_partial.is_empty());
+    assert!(sym_4097.contains(&0) && sym_4097.contains(&4_096) && !sym_4097.contains(&4_097));
+
+    // Disjoint Array x Array -> 0 allocations of chunk directory.
+    let disjoint_inter = left_half
+        .intersection_with_policy(&right_half, IntSetPolicy::chunked())
+        .unwrap();
+    assert!(disjoint_inter.is_empty());
+
+    // Array x Bitmap filter_array sharing & partial filtering (left and right).
+    let subset_arr = checked(&[10_u32, 2_000, 4_096], IntSetPolicy::chunked());
+    let partial_arr = checked(&[10_u32, 50_000], IntSetPolicy::chunked());
+    let outside_arr = checked(&[50_000_u32, 60_000], IntSetPolicy::chunked());
+    assert_eq!(
+        subset_arr
+            .intersection_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap()
+            .shared_chunks(&subset_arr),
+        1
+    );
+    assert_eq!(
+        union_4097
+            .intersection_with_policy(&subset_arr, IntSetPolicy::chunked())
+            .unwrap()
+            .shared_chunks(&subset_arr),
+        1
+    );
+    assert_members(
+        &partial_arr
+            .intersection_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap(),
+        &[10],
+    );
+    assert_members(
+        &union_4097
+            .intersection_with_policy(&partial_arr, IntSetPolicy::chunked())
+            .unwrap(),
+        &[10],
+    );
+    assert!(
+        outside_arr
+            .intersection_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        outside_arr
+            .difference_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap()
+            .shared_chunks(&outside_arr),
+        1
+    );
+    assert_members(
+        &partial_arr
+            .difference_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap(),
+        &[50_000],
+    );
+    assert!(
+        subset_arr
+            .difference_with_policy(&union_4097, IntSetPolicy::chunked())
+            .unwrap()
+            .is_empty()
+    );
+
+    // Dense interior trim on Difference (both prefix and suffix cleared).
+    let dense_wide = checked(&(0..1_024_u32).collect::<Vec<_>>(), IntSetPolicy::dense());
+    let dense_mask = checked(
+        &(0..300_u32).chain(400..1_024).collect::<Vec<_>>(),
+        IntSetPolicy::dense(),
+    );
+    let dense_trimmed_diff = dense_wide
+        .difference_with_policy(&dense_mask, IntSetPolicy::dense())
+        .unwrap();
+    assert_members(&dense_trimmed_diff, &(300..400_u32).collect::<Vec<_>>());
+}

@@ -1341,6 +1341,7 @@ pub fn build_overlap_tree_fixture(seed: u64, n: usize, target_depth: usize) -> O
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BenchFilter {
     needle: Option<String>,
+    use_env_tags: bool,
 }
 
 impl BenchFilter {
@@ -1350,13 +1351,19 @@ impl BenchFilter {
     /// catalog discovery always enumerates every registered case.
     pub fn from_env() -> Self {
         if listing() {
-            return Self { needle: None };
+            return Self {
+                needle: None,
+                use_env_tags: false,
+            };
         }
         let needle = std::env::var("FROST_BENCH_FILTER")
             .ok()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty());
-        Self { needle }
+        Self {
+            needle,
+            use_env_tags: true,
+        }
     }
 
     /// Construct a filter directly from an optional literal substring.
@@ -1366,6 +1373,7 @@ impl BenchFilter {
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .map(str::to_string),
+            use_env_tags: false,
         }
     }
 
@@ -1381,12 +1389,25 @@ impl BenchFilter {
         self.needle.as_deref()
     }
 
-    /// Return `true` when `case_name` matches the active filter (or when no filter is set).
+    /// Return `true` when `case_name` matches only the literal substring pattern.
     #[inline]
-    pub fn matches(&self, case_name: &str) -> bool {
+    pub fn matches_name_only(&self, case_name: &str) -> bool {
         self.needle
             .as_deref()
             .is_none_or(|sub| case_name.contains(sub))
+    }
+
+    /// Return `true` when `case_name` matches the active filter (and active
+    /// `FROST_BENCH_TAGS` / tier gate when constructed via `from_env`).
+    #[inline]
+    pub fn matches(&self, case_name: &str) -> bool {
+        if !self.matches_name_only(case_name) {
+            return false;
+        }
+        if self.use_env_tags && !listing() {
+            return crate::bench::matches_tags_and_tier(case_name);
+        }
+        true
     }
 
     /// Return `true` when the active filter equals `case_name` exactly.
@@ -1395,12 +1416,18 @@ impl BenchFilter {
         self.needle.as_deref().is_some_and(|sub| case_name == sub)
     }
 
-    /// Return `true` when the caller explicitly requested cold-cache cases via `FROST_BENCH_FILTER`.
+    /// Return `true` when the caller explicitly requested cold-cache cases via
+    /// `FROST_BENCH_FILTER` or `FROST_BENCH_TAGS`.
     #[inline]
     pub fn explicitly_selects_cold(&self) -> bool {
-        self.needle
+        let by_name = self
+            .needle
             .as_deref()
-            .is_some_and(|sub| sub.contains("cold"))
+            .is_some_and(|sub| sub.contains("cold"));
+        if by_name {
+            return true;
+        }
+        self.use_env_tags && !listing() && crate::bench::tags_select_cold()
     }
 }
 

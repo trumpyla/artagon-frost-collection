@@ -2690,6 +2690,30 @@
       "cost": "fast"
     },
     {
+      "id": "T-DISJOINT-012",
+      "file": "tests/disjoint.rs",
+      "selector": "test:try_from_disjoint_covers_empty_coalesced_fragmented_and_overlap_recovery",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exact point lookups, coalesced entry counts, and untouched input recovery across empty, sorted, shuffled inline u64, and indexed u128 disjoint inputs",
+      "scenario": "FrozenIntervalMap::try_from_disjoint handles empty, coalesced, fragmented, and overlapping inputs across sorted, inline u64, and indexed u128 paths",
+      "seed": "none",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-REGION_OPS-015",
       "file": "tests/region_ops.rs",
       "selector": "test:product_recognizes_full_coverage_across_distinct_fiber_tags",
@@ -3045,6 +3069,54 @@
       "oracle": "BTreeMap keyed by EntryId and independent linear overlap",
       "scenario": "Generate updates, stale removals, and freeze/thaw and verify identities and live contents after every operation",
       "seed": "proptest",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-013",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:inline_and_indexed_layouts_cover_all_queries_and_cold_extrema",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Linear span filter oracle across inline u32, indexed drop-bearing String, and indexed u128 trees plus logarithmic comparison ceiling on MeasuredKey",
+      "scenario": "Exercise all four query kinds, empty trees/queries, cold min_hi extrema pruning, and single-path covering across both inline and indexed pivot layouts",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-014",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:inline_pivot_clone_panic_unwinds_cleanly_without_leaking_payloads",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "DropProbe payload drop counts match input length across every injected Clone panic",
+      "scenario": "Inject panics at every pivot clone during try_from_entries and freeze on a non-Copy !needs_drop domain and verify clean unwind with zero leaks",
+      "seed": "none",
       "target": "tests/overlap_tree.rs",
       "cfg": "none",
       "cost": "fast"

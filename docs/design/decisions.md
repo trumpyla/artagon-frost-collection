@@ -430,3 +430,55 @@ five `CR-DEP-1` structural laws (`R1`–`R5`), core-only `crates/frost-core/src/
 additive exotic and external feature gating, and deterministic adaptive
 policy-based builders with zero-allocation `plan()`/`explain()` receipts and
 lossless `Rejected<I, E>` input recovery.
+
+## Ordered slice-narrowing skew threshold, 2026-12-10
+
+Decision date: 2026-12-10 (`frost-9fn.2`). Inside
+`crates/frost-stored/src/family/ordered_search.rs`, pure-safe branchless
+slice-narrowing (`candidate_ref` and `candidate_ref_and_index`) uses exact
+halving (`len >> 1`) for `len <= 4,096` and multiply-free skewed splitting
+(`(len >> 1) - (len >> 7)`, ~49.2%) strictly above `SKEW_THRESHOLD = 4_096` to
+avoid power-of-two L1D cache-set-0 thrashing on large ordered tables without
+affecting `range_indices` comparison budgets or `N <= 4,096` exact comparison
+ceilings.
+
+- **Combined branchless + skew measurement (`aarch64-apple-darwin`, `Apple M2 Pro`):**
+  Paired frozen-binary `BAAB` runs (`H-N3a+N3b`) verified `1.093x`–`4.872x`
+  gains across `N = 65,536` ordered lookups (`FrozenOrderedMultimap` `hit_50`
+  `1.093x`, `FrozenOrderedBag` `hit_0` `1.591x` / `hit_50` `3.858x` / `hit_100`
+  `4.872x`, `FrozenOrderedMap` `hit_0` `1.615x` / `hit_100` `1.771x` / `hit_50`
+  `2.191x`), alongside `1.036x`–`1.300x` gains on non-power-of-two sizes
+  (`1,000`, `4,097`, `10,000`, `50,000`) and `String` keys.
+- **Standalone `H-N3b` skew-threshold ablation (`SKEW_THRESHOLD = usize::MAX` vs `4_096`):**
+  Paired 3-round `BAAB` ablations comparing a locally patched base build
+  (`SKEW_THRESHOLD = usize::MAX` on top of `fcf9e6e0`) against the unpatched
+  clean `fcf9e6e0` candidate build (`SKEW_THRESHOLD = 4_096`, archived under
+  [`baab-hn3b-ablation-bag.json`](../../verification/benchmarks/perf-wave/baab/baab-hn3b-ablation-bag.json)
+  and
+  [`baab-hn3b-ablation-map.json`](../../verification/benchmarks/perf-wave/baab/baab-hn3b-ablation-map.json))
+  isolated the skew contribution alone:
+  - `FrozenOrderedBag` `n=65,536` `hit_50`: **`4.529x`** (`19,410 -> 4,286 ns`,
+    per-pair control drifts `1.01%`–`5.31%`, worst guardrail `+1.26%`, distinct
+    arm binary SHA-256s archived in receipt).
+  - `FrozenOrderedMap` `n=65,536` `hit_50`: **`2.251x`** (`16,824 -> 7,474 ns`,
+    per-pair control drifts `0.30%`–`3.85%`, worst guardrail `+2.42%`, distinct
+    arm binary SHA-256s archived in receipt).
+- **Residual small-table trade-offs (`N <= 4,096`):** Switching
+  `candidate_ref_and_index` to strict-provenance `.addr()` rank recovery
+  (`H-N3c-multimap-addr`, `1.309x` paired `BAAB` recovery in
+  [`baab-multimap-addr.json`](../../verification/benchmarks/perf-wave/baab/baab-multimap-addr.json))
+  removed most of the initial `FrozenOrderedMultimap` slowdown; residual
+  small-table trade-offs (`FrozenOrderedMultimap` `n=64`/`4,096` `hit_0`/`hit_50`
+  `1.05x`–`1.14x` slower than W1, and `FrozenOrderedMap` `n=64` `hit_0` `1.05x`
+  / `+0.19 ns/op`) remain disclosed in [docs/benchmarks.md](../benchmarks.md).
+- **Dated cross-host waiver (`x86_64-unknown-linux-gnu`):**
+  - **Owner:** workspace maintainer (`trumpyla`)
+  - **Tracking ID:** `frost-9fn.2`
+  - **Expiry date:** `2027-03-31` (or first paired `x86_64-unknown-linux-gnu`
+    `BAAB` run, whichever occurs first)
+  - **Condition:** Because `SKEW_THRESHOLD = 4_096` has been measured only on
+    `aarch64-apple-darwin` (`Apple M2 Pro`), cross-architecture confirmation on
+    `x86_64-unknown-linux-gnu` is waived until expiry. If an `x86_64` host shows
+    `> 3%` persistent regression on skewed splits, `SKEW_THRESHOLD` will be
+    adjusted per target architecture without changing any public API,
+    comparison-count bound, or semantic contract.

@@ -149,6 +149,16 @@ name = "interval_zero_alloc"
 harness = false
 required-features = ["interval"]
 
+[[test]]
+name = "allocation_accounting"
+harness = false
+required-features = ["std", "interval"]
+
+[[test]]
+name = "exotic_alloc_accounting"
+harness = false
+required-features = ["std", "mphf", "filter", "succinct", "int-set"]
+
 [[bench]]
 name = "set_operations"
 required-features = ["std", "roaring-0_12", "fixedbitset-0_5"]

@@ -2344,6 +2344,32 @@
       "cost": "fast"
     },
     {
+      "id": "T-INTEGER_SETS-039",
+      "file": "tests/integer_sets.rs",
+      "selector": "test:chunked_and_dense_exact_allocation_boundaries_and_container_promotions",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact membership, payload_bytes, chunk count, and shared_chunks assertions across boundary cardinalities 0, 1, 4095, 4096, 4097, 65535, and 65536",
+      "scenario": "Verify Chunked::from_sorted, Chunked::from_dense, two-pass Array x Array / Array x Bitmap container algebra and Bitmap promotion, and pre-trimmed Dense Intersection/Difference across all container thresholds",
+      "seed": "none",
+      "target": "tests/integer_sets.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-RANKED_STORAGE-001",
       "file": "tests/ranked_storage.rs",
       "selector": "test:auto_follows_the_eligibility_first_precedence",
@@ -6078,6 +6104,79 @@
       "seed": "none",
       "target": "tests/contracts_succinct.rs",
       "cfg": "cfg (feature = \"succinct\"); cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ELIAS_FANO-017",
+      "file": "tests/elias_fano.rs",
+      "selector": "test:ef_cursor_scan_k8_fallbacks_and_all_integer_widths",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet differential parity across all signed/unsigned 8..=128-bit integer widths and >512-bit K=8 high_bits word-scan directory fallbacks",
+      "scenario": "Verify Elias-Fano single-select0 cursor scan, next_geq/prev_leq K=8 fallbacks on 640-key dense clusters and 1023-bucket gaps, and 0..=127-bit low_bits codecs",
+      "seed": "none",
+      "target": "tests/elias_fano.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-INTEGER_SUCCINCT_LIB-001",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::ef_high_bits_wide_quantum_superblock_fallback_and_sample_boundaries",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact bit-by-bit select1 and select0 position parity across >64-word wide quanta, <=16-word direct scans, and Q=256 sample boundaries",
+      "scenario": "Verify private Q=256 EfHighBits direct word scan and 512-bit superblock binary-search fallback on 16,389-bit non-aligned clustered bitsets",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-144",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::ef_high_bits_scan_cap_enforces_eight_word_limit_and_select_fallback",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact 8-word scan cap enforcement with fallback probe assertion at 9-word gaps and exact parity against select0/select1 across K=8 boundaries",
+      "scenario": "Verify private EfHighBits K=8 word-scan cap probes stay within 8 words and invoke select0/select1 fallback on 9-word dense and sparse gaps",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
       "cost": "fast"
     }
   ]

@@ -1,5 +1,88 @@
 # Changelog
 
+## Unreleased — Performance optimization wave (`frost-9fn`)
+
+- **Benchmark tagging, scaling sweeps, profiler filtering, BAAB lock, and offline visualization (`frost-9fn.9`):**
+  Added zero-dependency structured tag metadata (`BENCH_TAGS`, `BenchTagFilter`,
+  per-package `bench-tags.json` validated for exact two-way name and typed-value
+  parity in `verification/catalog`, and `override ... := $(value ...)` Make
+  parse-time guards), opt-in multi-size scaling sweeps (`N = 64..65,536`,
+  non-power-of-two sizes, `String`-key ordered cases, `contained_in`/`containing`
+  interval-tree guardrails, and `clustered` Elias-Fano cases bringing the
+  workspace inventory to `5,815` cases across `21` targets), `!needs_drop`
+  `CopyMeasuredKey<T>` in `frost-test-support`, single-target selector-forwarding
+  `scripts/bench-profile.sh` with strict CSV case-set verification and sanitized
+  `top-symbols.tsv`, serialized compare-and-reclaim shared host lock
+  (`scripts/bench-lock.sh`) covering `make bench`/`bench-quick`/`bench-profile`
+  and paired frozen-binary `BAAB` (`scripts/bench-baab.sh` with required
+  per-pair control drift and complete guardrail roster gates), allowlisted
+  `*.provenance.json` sidecars (`frost-bench-provenance/v1`), and pure-stdlib
+  offline `scripts/bench-visualize.py` (`make bench-viz`) generating atomic,
+  byte-identical SVGs with provenance footers under `docs/benchmark-assets/` and
+  a union-case HTML explorer with control-shift flagging.
+- **Deterministic `stats_alloc` accounting harnesses (`frost-9fn.8`):** Added
+  `harness = false` single-threaded `allocation_accounting` (`43` cases,
+  including `SmallFiber` removal rows) and `exotic_alloc_accounting` (`20` cases,
+  including `max_retries=0` single-attempt rows and a pinned 8-retry scratch
+  reuse check) integration targets verified via `scripts/check-alloc-roster.sh`
+  against `allocation-rosters.json` inside `make zero-alloc` (debug and
+  `--release`) with strict exit-2 CLI validation.
+- **Stored & interval pure-safe optimizations (`frost-9fn.1`–`.4`, `.8`; paired `BAAB` ledger gains):**
+  - `FrozenHashMultimap` / `FrozenHashSetMultimap`: packed 8-byte `FiberSpan`,
+    direct 4-allocation cycle-swap builder (`1,037 -> 4` allocs, `-99.6%`,
+    paired `BAAB` `1.473x` faster at `N = 65,536`), and `SmallFiber::{One,Two}`
+    eager thaw (`1,025 -> 513` allocs).
+  - `FrozenOrdered{Map,Bag,Multimap}`: shared pure-safe zero-bounds-check
+    branchless slice narrowing (`ordered_search.rs`, skewed above `4,096`, with
+    strict-provenance `.addr()` rank recovery; see dated waiver and standalone
+    `H-N3b` ablation in
+    [docs/design/decisions.md](docs/design/decisions.md#ordered-slice-narrowing-skew-threshold-2026-12-10)),
+    improving `n = 65,536` `hit_50` lookup by paired `BAAB` `3.858x`
+    (`FrozenOrderedBag`, standalone skew ablation `4.529x`) and `2.191x`
+    (`FrozenOrderedMap`, standalone skew ablation `2.251x`), plus eager
+    streaming `Csr::into_fiber_iter()` thaw (`1.290x`, `-45.7%` allocs, `-22.4%`
+    bytes) and `1.309x` `ordered_multimap` `n = 4,096` lookup recovery.
+  - `FrozenBimap` / `Mutable{Ordered,Hash}Bimap`: SoA mutable storage (`O(1)`
+    zero-alloc `freeze`/`thaw`, paired `BAAB` `1,053x`/`1,185x`), compact `u32`
+    `SortedIds`, and tie-breaker-free `plan()` (`1.287x` build, `1.254x` `n = 65,536`
+    `hit_50` lookup).
+  - `FrozenHashBag` / `FrozenOrderedBag` / `FrozenOrderedMultimap`: bounded
+    algebra pre-sizing and exact distinct counting (`-88%` to `-100%` reallocs;
+    `1.168x` `hash_bag` build).
+  - `FrozenIntervalTree` & `FrozenIntervalMap`: zero-stack `Stab`/`Cover`
+    cursors, pivot-inline `NodeView` with cold `min_hi` extrema, strictly
+    stable single-pass partition, exact `depth()` presizing (`18 -> 0` reallocs),
+    and sorted zero-temp-alloc `try_from_disjoint_by` (paired `BAAB` `2.097x`
+    `n=16,384` stab, `2.12x` tree build, `1.537x` disjoint map build).
+- **Exotic & adapter pure-safe optimizations (`frost-9fn.5`–`.8`; paired `BAAB` ledger gains):**
+  - `frost-mphf`: precomputed `SipKey`, fast 64/128-bit `Hasher` absorption,
+    branchless `bucket_of`, 4-way pipelined batch reads, reusable
+    `PlacementScratch`, `O(B)` degree counting sort, and release-validated
+    zero-`Option` in-place cycle-leader permutation (`1.499x` `mphf_map.get`,
+    `2.385x` `get_batch`, `1.154x` build, `82 -> 10` multi-retry allocs).
+  - `frost-filter`: precomputed `SipKey`, `[u32; 513]` dual-32-bit Lemire draws
+    + 2-register `u64` SWAR `FrozenBlockedBloom` (`2.172x` `hit_0`, `1.766x`
+    `hit_100`), direct peeling `positions(digest)` + 4-way batching (`1.749x`
+    `fuse8` / `1.874x` `xor8`), and merged attempt-0 digest extraction with
+    reusable `u32` `PeelScratch` (`1.520x` `fuse8` build, `7 -> 5` allocs).
+  - `frost-integer`: single-`select0` bounded-scan `locate`, zero-search
+    `next_geq`/`prev_leq`, private `Q=256` `EfHighBits` select index (compounded
+    paired `BAAB` `2.642x` `contains`, `2.139x` `select`, `3.290x` `next_geq`,
+    `3.973x` `prev_leq`, `-53.5%` build bytes), branchless `select_in_word` +
+    zero-temp-alloc dense `select_directory`, and `Chunked`/`Dense` exact-capacity
+    builders, heap `boxed_words` initialization, and single-pass
+    `LowSink`/`ScratchOrBitmap` merges (`19.91x`/`44.62x` `u32.runs` intersect,
+    `1.974x` `u32.factory_chunks` recovery, `-93.0%` `chunked_from_dense` bytes,
+    `110 -> 0` reallocs).
+  - `frost-adapters`: cross-crate `#[inline]` parity on `RoaringSetOps` and
+    `FixedBitSetOps` (`roaring.frost_count` `1.0005x`, within `0.995x` native parity).
+- **Clean-tree receipts & honest refreshed report:** Archived clean-tree
+  (`source_dirty: false`) measurements, allowlisted `*.provenance.json` sidecars,
+  source-bound Iteration-0 and post-wave allocation JSONs, SOTA samples, A/A and
+  paired `BAAB` receipts, and a normalized `44`-row ledger under
+  `verification/benchmarks/perf-wave/`; refreshed [docs/benchmarks.md](docs/benchmarks.md)
+  with paired `BAAB` headlines and explicit regression/trade-off disclosures.
+
 ## Unreleased — Wave W1 benchmarks, contract conformance, coverage, and verification standards
 
 - **Architecture records (`ADR-0021`–`ADR-0034`):** Recorded

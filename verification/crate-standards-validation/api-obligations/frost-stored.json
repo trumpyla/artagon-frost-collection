@@ -1216,20 +1216,6 @@
           ],
           "cfg": "cfg (feature = \"std\")",
           "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
-        },
-        {
-          "case_id": "T-LIB-060",
-          "package": "frost-stored",
-          "target": "src/lib.rs",
-          "selector": "target",
-          "evidence_type": "compile-pass",
-          "assertion_location": "crates/frost-stored/src/lib.rs",
-          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "features": [
-            "alloc"
-          ],
-          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-          "run_receipt": "cataloged crate root rustdoc target"
         }
       ],
       "gap": null,

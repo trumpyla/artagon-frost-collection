@@ -12,6 +12,7 @@
         "PanicSentinel",
         "Counter",
         "MeasuredKey",
+        "CopyMeasuredKey",
         "QueryCounters",
         "CountedKey",
         "WorkCounters"
@@ -792,6 +793,30 @@
       ],
       "oracle": "Workspace scan across all 21 crates/*/benches/*.rs files using frost_test_support verifies every target invokes finish() or process::exit(2)",
       "scenario": "Prevent any shared-harness benchmark target from silently exiting 0 on a zero-match FROST_BENCH_FILTER.",
+      "seed": "none",
+      "target": "tests/bench_harness.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BENCH_HARNESS-003",
+      "file": "tests/bench_harness.rs",
+      "selector": "test:paired_adaptive_extend_interleaved_selector_matches_both_frost_and_control",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "factory",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/bench.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Runtime op=extend_interleaved classification matches bench-tags.json sidecar and pairs both Frost and std control cases",
+      "scenario": "Verify extend_interleaved_<N> benchmark cases classify consistently as op=extend_interleaved across runtime metadata and sidecars",
       "seed": "none",
       "target": "tests/bench_harness.rs",
       "cfg": "none",

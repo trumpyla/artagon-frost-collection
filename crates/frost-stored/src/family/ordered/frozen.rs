@@ -187,48 +187,61 @@ impl<K: Ord, V> FrozenOrderedMap<K, V> {
         self.into_btree_map()
     }
 
+    #[inline]
     fn search<Q>(&self, key: &Q) -> Result<usize, usize>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.entries.binary_search_by(|(k, _)| k.borrow().cmp(key))
+        crate::family::ordered_search::rank_by(&self.entries, |(k, _)| k.borrow().cmp(key))
     }
 
     /// Value for `key`. O(log n).
+    #[inline]
     pub fn get<Q>(&self, key: &Q) -> Option<&V>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.get_key_value(key).map(|(_, v)| v)
+        let (k, v) = crate::family::ordered_search::candidate_ref(&self.entries, |(k, _)| {
+            k.borrow().cmp(key)
+        })?;
+        core::hint::select_unpredictable(k.borrow().cmp(key) == Ordering::Equal, Some(v), None)
     }
 
     /// Stored key representative and value.
+    #[inline]
     pub fn get_key_value<Q>(&self, key: &Q) -> Option<(&K, &V)>
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(key).ok().map(|i| {
-            let (k, v) = &self.entries[i];
-            (k, v)
-        })
+        let (k, v) = crate::family::ordered_search::candidate_ref(&self.entries, |(k, _)| {
+            k.borrow().cmp(key)
+        })?;
+        core::hint::select_unpredictable(k.borrow().cmp(key) == Ordering::Equal, Some((k, v)), None)
     }
 
     /// `true` if present.
+    #[inline]
     pub fn contains_key<Q>(&self, key: &Q) -> bool
     where
         K: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(key).is_ok()
+        let Some((k, _)) = crate::family::ordered_search::candidate_ref(&self.entries, |(k, _)| {
+            k.borrow().cmp(key)
+        }) else {
+            return false;
+        };
+        k.borrow().cmp(key) == Ordering::Equal
     }
 
     /// Ascending rank, `binary_search`-style.
     ///
     /// # Errors
     /// `Err(i)` when absent; `i` is where the key would be inserted.
+    #[inline]
     pub fn rank<Q>(&self, key: &Q) -> Result<usize, usize>
     where
         K: Borrow<Q>,
@@ -678,30 +691,35 @@ impl<T: Ord> FrozenOrderedSet<T> {
         }
     }
 
-    fn search<Q>(&self, value: &Q) -> Result<usize, usize>
-    where
-        T: Borrow<Q>,
-        Q: Ord + ?Sized,
-    {
-        self.items.binary_search_by(|x| x.borrow().cmp(value))
-    }
-
     /// Membership. O(log n).
+    #[inline]
     pub fn contains<Q>(&self, value: &Q) -> bool
     where
         T: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(value).is_ok()
+        let Some(item) =
+            crate::family::ordered_search::candidate_ref(&self.items, |x| x.borrow().cmp(value))
+        else {
+            return false;
+        };
+        item.borrow().cmp(value) == Ordering::Equal
     }
 
     /// Stored representative.
+    #[inline]
     pub fn get<Q>(&self, value: &Q) -> Option<&T>
     where
         T: Borrow<Q>,
         Q: Ord + ?Sized,
     {
-        self.search(value).ok().map(|i| &self.items[i])
+        let item =
+            crate::family::ordered_search::candidate_ref(&self.items, |x| x.borrow().cmp(value))?;
+        core::hint::select_unpredictable(
+            item.borrow().cmp(value) == Ordering::Equal,
+            Some(item),
+            None,
+        )
     }
 
     /// Elements in `range`, ascending. O(log n) to locate: at most

@@ -9,6 +9,28 @@ setup() {
   cp "$BATS_TEST_DIRNAME/../../Makefile" "$frost_fixture/Makefile"
   mkdir -p "$frost_fixture/scripts"
   cp "$BATS_TEST_DIRNAME/../../scripts/require-tests.sh" "$frost_fixture/scripts/"
+  cat >"$frost_fixture/scripts/check-alloc-roster.sh" <<'ROSTER_STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+meta=()
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--" ]; then
+    shift
+    break
+  fi
+  meta+=("$1")
+  shift
+done
+printf 'ROSTER' >>"$FROST_TEST_LOG"
+if [ "${#meta[@]}" -gt 0 ]; then
+  for arg in "${meta[@]}"; do
+    printf ' <%s>' "$arg" >>"$FROST_TEST_LOG"
+  done
+fi
+printf '\n' >>"$FROST_TEST_LOG"
+"$@"
+ROSTER_STUB
+  chmod +x "$frost_fixture/scripts/check-alloc-roster.sh"
   export FROST_TEST_RESULT='test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out'
   export FROST_TEST_LOG="$BATS_TEST_TMPDIR/calls"
   export FROST_TEST_FAIL_COMMAND=
@@ -20,7 +42,15 @@ setup() {
   unset BENCH
   unset BENCH_PKG
   unset BENCH_FILTER
+  unset BENCH_TAGS
+  unset BENCH_SCALING
   unset BENCH_PROFILE
+  unset BENCH_VIZ_INPUT
+  unset BENCH_VIZ_CANDIDATE
+  unset BENCH_VIZ_ALLOC
+  unset BENCH_VIZ_RESULTS
+  unset BENCH_VIZ_SVG_DIR
+  unset BENCH_VIZ_HTML_DIR
   unset CALLGRIND_BENCH
   unset CHECK_CRITERION_PILOT
   unset COVERAGE_PROFILE
@@ -31,7 +61,14 @@ setup() {
   unset CRITERION_OFFLINE
   unset FROST_BENCH_LIST
   unset FROST_BENCH_FILTER
+  unset FROST_BENCH_TAGS
+  unset FROST_BENCH_SCALING
   unset FROST_BENCH_QUICK
+  unset FROST_BENCH_LOCK_DIR
+  unset FROST_BENCH_LOCK_HELD
+  unset FROST_BENCH_LOCK_HELD_DIR
+  unset FROST_BENCH_LOCK_BYPASS
+  export FROST_BENCH_LOCK_PATH="$BATS_TEST_TMPDIR/host.lock.d"
   unset RUSTC_WRAPPER
   unset KACHE_DISABLED
   unset FROST_KACHE
@@ -440,6 +477,8 @@ for argument in "$@"; do
 done
 STUB
   chmod +x "$frost_cargo"
+  frost_bg_pids=()
+  frost_bg_pgids=()
 }
 
 run_make() {
@@ -460,6 +499,28 @@ while IFS= read -r line; do
 done <<< "$lines"
 STUB
   chmod +x "$frost_jq"
+}
+
+teardown() {
+  local bg_pgid=''
+  local bg_pid=''
+  if ((${#frost_bg_pgids[@]} > 0)); then
+    for bg_pgid in "${frost_bg_pgids[@]}"; do
+      if [[ -n $bg_pgid ]]; then
+        kill -KILL -- "-$bg_pgid" 2>/dev/null || true
+      fi
+    done
+  fi
+  if ((${#frost_bg_pids[@]} > 0)); then
+    for bg_pid in "${frost_bg_pids[@]}"; do
+      if [[ -n $bg_pid ]]; then
+        kill -KILL "$bg_pid" 2>/dev/null || true
+        wait "$bg_pid" 2>/dev/null || true
+      fi
+    done
+  fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
 }
 
 @test "help and dry runs do not execute Cargo or parse metadata" {
@@ -1430,11 +1491,19 @@ RUST
 @test "zero-alloc runs facade, interval, and trie zero-alloc targets in debug and release modes" {
   run_make zero-alloc
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 10 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 18 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <zero_alloc_queries> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--test> <interval_zero_alloc> <--all-features> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'ROSTER <--check-cli> <allocation_accounting> <--cargo-build>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'ROSTER <allocation_accounting> <--cargo-build>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'ROSTER <--check-cli> <exotic_alloc_accounting> <--cargo-build>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'ROSTER <exotic_alloc_accounting> <--cargo-build>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,interval> <--test> <allocation_accounting> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,interval> <--test> <allocation_accounting> <--release> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,mphf,filter,succinct,int-set> <--test> <exotic_alloc_accounting> <--locked>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-collections> <--no-default-features> <--features> <std,mphf,filter,succinct,int-set> <--test> <exotic_alloc_accounting> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-interval> <--test> <int_bridge> <--all-features> <--release> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <test> <-p> <frost-trie> <--test> <zero_alloc> <--all-features> <--locked>'* ]]
@@ -2308,7 +2377,9 @@ STUB
 setup_bench_scripts_fixture() {
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-native.sh" "$frost_fixture/scripts/bench-native.sh"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-criterion.sh" "$frost_fixture/scripts/bench-criterion.sh"
-  chmod +x "$frost_fixture/scripts/bench-native.sh" "$frost_fixture/scripts/bench-criterion.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$frost_fixture/scripts/bench-lock.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-selector.sh" "$frost_fixture/scripts/bench-selector.sh"
+  chmod +x "$frost_fixture/scripts/bench-native.sh" "$frost_fixture/scripts/bench-criterion.sh" "$frost_fixture/scripts/bench-lock.sh" "$frost_fixture/scripts/bench-selector.sh"
 }
 
 @test "W1-A bench, coverage, mutation, and deny targets appear in help and dry runs invoke no Cargo" {
@@ -2415,7 +2486,10 @@ setup_bench_scripts_fixture() {
 
   # CLI and environment benchmark/criterion/deny selectors must never expand during Make parse-time $(shell ...).
   local bench_flag
-  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK CRITERION_ROUNDS CRITERION_COLD_ROUNDS; do
+  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK \
+    BENCH_TAGS FROST_BENCH_TAGS BENCH_SCALING FROST_BENCH_SCALING \
+    BENCH_VIZ_INPUT BENCH_VIZ_CANDIDATE BENCH_VIZ_ALLOC BENCH_VIZ_RESULTS \
+    BENCH_VIZ_SVG_DIR BENCH_VIZ_HTML_DIR CRITERION_ROUNDS CRITERION_COLD_ROUNDS; do
     run_make -n bench FROST_KACHE=on "KACHE=$kache_stub" "$bench_flag=$err_sel"
     [ "$status" -eq 0 ]
     [[ "$output" != *'*** unexpected_expansion'* ]]
@@ -2425,6 +2499,31 @@ setup_bench_scripts_fixture() {
       "SHELL=$frost_bash" "CARGO=$frost_cargo" -n bench FROST_KACHE=on "KACHE=$kache_stub"
     [ ! -e "$FROST_TEST_LOG" ]
   done
+
+  # CLI and env BENCH_TAGS / raw FROST_BENCH_TAGS reject $(error ...) safely in bench-native.sh with exit 2.
+  run_make bench FROST_KACHE=on "KACHE=$kache_stub" "BENCH_TAGS=$err_sel"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'invalid BENCH_TAGS / FROST_BENCH_TAGS'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  BENCH_TAGS="$err_sel" run_make bench FROST_KACHE=on "KACHE=$kache_stub"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'invalid BENCH_TAGS / FROST_BENCH_TAGS'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  run_make bench FROST_KACHE=on "KACHE=$kache_stub" "FROST_BENCH_TAGS=$err_sel"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'raw FROST_BENCH_TAGS is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  FROST_BENCH_TAGS="$err_sel" run_make bench FROST_KACHE=on "KACHE=$kache_stub"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'raw FROST_BENCH_TAGS is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
 
   run_make bench-criterion FROST_KACHE=on "KACHE=$kache_stub" "CRITERION_COLD_ROUNDS=$err_sel"
   [ "$status" -eq 2 ]
@@ -2919,4 +3018,1059 @@ STUB
   run_make catalog
   [ "$status" -eq 0 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <run> <--locked> <--manifest-path> <verification/catalog/Cargo.toml> <--target-dir> <target/catalog> <--> <check> <--root> <.> <--require-curated> <--require-obligations>'* ]]
+}
+
+@test "bench and bench-list enforce BENCH_TAGS, FROST_BENCH_TAGS, BENCH_SCALING, raw FROST_BENCH_FILTER rejection, and bench-viz help" {
+  bats_require_minimum_version 1.5.0
+  setup_bench_scripts_fixture
+  mkdir -p "$frost_fixture/crates/pkg-a/verification/metadata"
+  cat >"$frost_fixture/crates/pkg-a/verification/metadata/bench-inventory.json" <<'JSON'
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/hashed.rs": [
+      {"name": "normal.ordered_map.n64.frost.lookup.hit_50", "timing": "operation"},
+      {"name": "normal.ordered_map.n64.std.lookup.hit_50", "timing": "operation"},
+      {"name": "scaling.ordered_map.n1000.frost.lookup.hit_50", "timing": "operation"}
+    ]
+  }
+}
+JSON
+  cat >"$frost_fixture/crates/pkg-a/verification/metadata/bench-tags.json" <<'JSON'
+{
+  "schema": "frost-bench-tags/1",
+  "package": "pkg-a",
+  "targets": {
+    "benches/hashed.rs": [
+      {"name":"normal.ordered_map.n64.frost.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":64,"role":"frost","hit_rate":50,"tier":"default","tags":["default","frost","ordered_map"]},
+      {"name":"normal.ordered_map.n64.std.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":64,"role":"control","hit_rate":50,"tier":"default","tags":["control","default","ordered_map"]},
+      {"name":"scaling.ordered_map.n1000.frost.lookup.hit_50","family":"ordered_map","crate":"pkg-a","op":"lookup","size":1000,"role":"frost","hit_rate":50,"tier":"scaling","tags":["frost","ordered_map","scaling"]}
+    ]
+  }
+}
+JSON
+  local tag_cargo="$BATS_TEST_TMPDIR/tag cargo stub"
+  export FROST_TAG_STUB_META='{"workspace_members":["pkg-a-id"],"packages":[
+    {"id":"pkg-a-id","name":"pkg-a","manifest_path":"'"$frost_fixture"'/crates/pkg-a/Cargo.toml",
+     "targets":[{"name":"hashed","kind":["bench"],"src_path":"'"$frost_fixture"'/crates/pkg-a/benches/hashed.rs"}]}
+  ]}'
+  cat >"$tag_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${1:-} == -V ]]; then
+  printf 'cargo 1.99.1\n'
+  exit 0
+fi
+if [[ ${1:-} == metadata ]]; then
+  printf '%s\n' "$FROST_TAG_STUB_META"
+  exit 0
+fi
+printf 'CALL TAGS=%s SCALING=%s PKG=%s\n' \
+  "${FROST_BENCH_TAGS-<unset>}" "${FROST_BENCH_SCALING-<unset>}" "${FROST_BENCH_PKG-<unset>}" >>"$FROST_TEST_LOG"
+if [[ ${1:-} == bench ]]; then
+  if [[ ${FROST_BENCH_LIST:-} == 1 ]]; then
+    printf 'case\tnormal.ordered_map.n64.frost.lookup.hit_50\toperation\n'
+    printf 'case\tnormal.ordered_map.n64.std.lookup.hit_50\toperation\n'
+    printf 'case\tscaling.ordered_map.n1000.frost.lookup.hit_50\toperation\n'
+  else
+    printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+    printf 'normal.ordered_map.n64.frost.lookup.hit_50,10,12.5,11.0,14.0,11.0,12.0,12.5,12.5,13.0,13.5,14.0\n'
+  fi
+fi
+STUB
+  chmod +x "$tag_cargo"
+
+  # Raw FROST_BENCH_FILTER without BENCH_FILTER exits 2.
+  FROST_BENCH_FILTER=ordered_map run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'raw FROST_BENCH_FILTER is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  # Raw valid FROST_BENCH_TAGS without BENCH_TAGS exits 2 before Cargo on bench and bench-list.
+  FROST_BENCH_TAGS='role=frost' run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'raw FROST_BENCH_TAGS is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  FROST_BENCH_TAGS='role=frost' run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list BENCH_PKG=pkg-a BENCH=hashed
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'raw FROST_BENCH_TAGS is rejected'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  # Disagreement between BENCH_TAGS and FROST_BENCH_TAGS exits 2.
+  FROST_BENCH_TAGS='role=control' run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'disagrees with FROST_BENCH_TAGS'* ]]
+
+  # Unknown tag key, interior empty '+' alternative, CRLF, and oversized u64 size exit 2 before Cargo.
+  local bad_tag
+  for bad_tag in 'bogus=1' 'role=frost+;family=ordered_map' 'role=frost++control' 'size=18446744073709551616' 'size=99999999999999999999999' $'role=frost\r'; do
+    run "$frost_make" --no-print-directory -C "$frost_fixture" \
+      "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed "BENCH_TAGS=$bad_tag"
+    [ "$status" -eq 2 ]
+    [ ! -e "$FROST_TEST_LOG" ]
+  done
+
+  # Zero-match tag query exits 2 before Cargo bench.
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=family=hash_set'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'matched zero registered cases'* ]]
+
+  # Valid tag query forwards FROST_BENCH_TAGS and FROST_BENCH_SCALING cleanly and emits allowlisted provenance.json.
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed \
+    'BENCH_TAGS=family=ordered_map;no:role=control' BENCH_SCALING=1
+  [ "$status" -eq 0 ]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL TAGS=family=ordered_map;no:role=control SCALING=1 PKG=pkg-a'* ]]
+  local prov_files=("$frost_fixture"/target/bench-runs/run-*/provenance.json)
+  [ -f "${prov_files[0]}" ]
+  jq -e '
+    .schema == "frost-bench-provenance/v1" and
+    (.source_dirty | type == "boolean") and
+    .profile == "bench" and
+    .bench_pkg == "pkg-a" and
+    .bench_target == "hashed" and
+    (has("observed_at") | not) and
+    (has("rustflags") | not) and
+    (has("cargo_encoded_rustflags") | not)
+  ' "${prov_files[0]}"
+
+  # Unfiltered bench-list preserves full inventory (including scaling cases).
+  : >"$FROST_TEST_LOG"
+  run --separate-stderr "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'normal.ordered_map.n64.frost.lookup.hit_50'* ]]
+  [[ "$output" == *'normal.ordered_map.n64.std.lookup.hit_50'* ]]
+  [[ "$output" == *'scaling.ordered_map.n1000.frost.lookup.hit_50'* ]]
+
+  # Filtered bench-list applies the same scaling admission as timed bench (omits scaling without opt-in).
+  : >"$FROST_TEST_LOG"
+  run --separate-stderr "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list 'BENCH_TAGS=family=ordered_map;role=frost'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'normal.ordered_map.n64.frost.lookup.hit_50'* ]]
+  [[ "$output" != *'scaling.ordered_map.n1000.frost.lookup.hit_50'* ]]
+
+  # Filtered bench-list includes scaling cases once BENCH_SCALING=1 opts in.
+  : >"$FROST_TEST_LOG"
+  run --separate-stderr "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list 'BENCH_TAGS=family=ordered_map;role=frost' BENCH_SCALING=1
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'normal.ordered_map.n64.frost.lookup.hit_50'* ]]
+  [[ "$output" == *'scaling.ordered_map.n1000.frost.lookup.hit_50'* ]]
+
+  # bench-list filters displayed rows by BENCH_TAGS.
+  : >"$FROST_TEST_LOG"
+  run --separate-stderr "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list 'BENCH_TAGS=role=control'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'normal.ordered_map.n64.std.lookup.hit_50'* ]]
+  [[ "$output" != *'normal.ordered_map.n64.frost.lookup.hit_50'* ]]
+
+  # Active BENCH_TAGS with missing bench-tags.json sidecar fails exit 2 before Cargo on BOTH bench and bench-list.
+  mv "$frost_fixture/crates/pkg-a/verification/metadata/bench-tags.json" "$frost_fixture/bench-tags.bak"
+  rm -f "$FROST_TEST_LOG"
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'missing bench-tags.json sidecar'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$tag_cargo" bench-list BENCH_PKG=pkg-a BENCH=hashed 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'missing bench-tags.json sidecar'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+  mv "$frost_fixture/bench-tags.bak" "$frost_fixture/crates/pkg-a/verification/metadata/bench-tags.json"
+
+  # Shared host lock: timed bench waits/times out (exit 3) while lock is held, whereas bench-list proceeds.
+  local held_lock="$BATS_TEST_TMPDIR/native-held.lock.d"
+  "$frost_bash" "$frost_fixture/scripts/bench-lock.sh" --lock-dir "$held_lock" -- "$frost_bash" -c 'sleep 2' &
+  local holder_pid=$!
+  local waited=0
+  while [[ ! -f $held_lock/owner && $waited -lt 20 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -f "$held_lock/owner" ]
+  FROST_BENCH_LOCK_PATH="$held_lock" FROST_BENCH_LOCK_TIMEOUT=1 \
+    CARGO="$tag_cargo" BENCH_PKG=pkg-a BENCH=hashed \
+    run "$frost_bash" "$frost_fixture/scripts/bench-native.sh" run
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'timed out'* ]]
+  FROST_BENCH_LOCK_PATH="$held_lock" FROST_BENCH_LOCK_TIMEOUT=1 \
+    CARGO="$tag_cargo" BENCH_PKG=pkg-a BENCH=hashed \
+    run "$frost_bash" "$frost_fixture/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  wait "$holder_pid" || true
+
+  # bench-quick rejects BENCH_TAGS and BENCH_SCALING=1.
+  run_make bench-quick 'BENCH_TAGS=role=frost'
+  [ "$status" -eq 2 ]
+  run_make bench-quick BENCH_SCALING=1
+  [ "$status" -eq 2 ]
+
+  # help lists bench-viz and dry-run invokes no Cargo.
+  run_make help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'make bench-viz'* ]]
+  run_make -n bench-viz
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'scripts/bench-visualize.py'* ]]
+}
+
+@test "bench-lock enforces mutual exclusion, race-free concurrent stale reclaim, init-grace recovery, signal exits, and reentrancy" {
+  local lock_script="$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh"
+  local lock_dir="$BATS_TEST_TMPDIR/quiet.lock"
+
+  # Preserves exact non-zero exit code of wrapped command and cleans up lock.
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" -- "$frost_bash" -c 'exit 17'
+  [ "$status" -eq 17 ]
+  [ ! -d "$lock_dir" ]
+
+  # Reclaims stale lock owned by a dead PID.
+  mkdir -p "$lock_dir"
+  printf 'pid=999999\nstarted_epoch=1\n' >"$lock_dir/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 5 -- "$frost_bash" -c 'printf ok'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ok'* ]]
+  [ ! -d "$lock_dir" ]
+
+  # Concurrent waiters reclaiming ONE dead-PID stale lock must NEVER overlap or delete winner's lock.
+  local race_lock="$BATS_TEST_TMPDIR/race.lock.d"
+  local active_flag="$BATS_TEST_TMPDIR/race.active"
+  local overlap_log="$BATS_TEST_TMPDIR/race.overlap"
+  local events_log="$BATS_TEST_TMPDIR/race.events"
+  mkdir -p "$race_lock"
+  printf 'pid=999999\ntoken=dead-token\nstarted_epoch=1\n' >"$race_lock/owner"
+
+  local worker_script="$BATS_TEST_TMPDIR/race-worker.sh"
+  cat >"$worker_script" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+id=$1
+active_flag=$2
+overlap_log=$3
+events_log=$4
+if ! mkdir "$active_flag" 2>/dev/null; then
+  printf 'OVERLAP:%s\n' "$id" >>"$overlap_log"
+  exit 99
+fi
+printf 'ENTER:%s\n' "$id" >>"$events_log"
+sleep 0.4
+printf 'EXIT:%s\n' "$id" >>"$events_log"
+rmdir "$active_flag"
+STUB
+  chmod +x "$worker_script"
+
+  "$frost_bash" "$lock_script" --lock-dir "$race_lock" --timeout 10 -- "$frost_bash" "$worker_script" w1 "$active_flag" "$overlap_log" "$events_log" &
+  local p1=$!
+  "$frost_bash" "$lock_script" --lock-dir "$race_lock" --timeout 10 -- "$frost_bash" "$worker_script" w2 "$active_flag" "$overlap_log" "$events_log" &
+  local p2=$!
+  "$frost_bash" "$lock_script" --lock-dir "$race_lock" --timeout 10 -- "$frost_bash" "$worker_script" w3 "$active_flag" "$overlap_log" "$events_log" &
+  local p3=$!
+  wait "$p1"
+  local rc1=$?
+  wait "$p2"
+  local rc2=$?
+  wait "$p3"
+  local rc3=$?
+  [ "$rc1" -eq 0 ]
+  [ "$rc2" -eq 0 ]
+  [ "$rc3" -eq 0 ]
+  [ ! -e "$overlap_log" ]
+  [ "$(wc -l <"$events_log")" -eq 6 ]
+  [ ! -d "$race_lock" ]
+
+  # Interrupted initialization (lock dir with missing owner file) is reclaimed after init grace window.
+  local orphan_lock="$BATS_TEST_TMPDIR/orphan.lock.d"
+  mkdir -p "$orphan_lock"
+  FROST_BENCH_LOCK_INIT_GRACE_SECS=1 run "$frost_bash" "$lock_script" --lock-dir "$orphan_lock" --timeout 5 -- "$frost_bash" -c 'printf recovered'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'recovered'* ]]
+  [ ! -d "$orphan_lock" ]
+
+  # Reentrant FROST_BENCH_LOCK_HELD passes through without deadlocking and keeps outer lock intact.
+  local reent_lock="$BATS_TEST_TMPDIR/reent.lock.d"
+  # shellcheck disable=SC2016 # Expansion intentionally runs inside child bash -c.
+  run "$frost_bash" "$lock_script" --lock-dir "$reent_lock" -- \
+    "$frost_bash" "$lock_script" --lock-dir "$reent_lock" --timeout 1 -- \
+    "$frost_bash" -c 'test -n "$FROST_BENCH_LOCK_HELD" && test -d "$1" && printf nested_ok' _ "$reent_lock"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'nested_ok'* ]]
+  [ ! -d "$reent_lock" ]
+
+  # Forged/stale FROST_BENCH_LOCK_HELD or mismatched FROST_BENCH_LOCK_HELD_DIR MUST NOT bypass lock acquisition.
+  local forged_lock="$BATS_TEST_TMPDIR/forged.lock.d"
+  "$frost_bash" "$lock_script" --lock-dir "$forged_lock" -- "$frost_bash" -c 'sleep 3' &
+  local forged_holder=$!
+  local fwait=0
+  while [[ ! -f $forged_lock/owner && $fwait -lt 30 ]]; do
+    sleep 0.1
+    fwait=$((fwait + 1))
+  done
+  [ -f "$forged_lock/owner" ]
+  FROST_BENCH_LOCK_HELD="forged-token" FROST_BENCH_LOCK_HELD_DIR="$forged_lock" \
+    run "$frost_bash" "$lock_script" --lock-dir "$forged_lock" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  [ "$status" -eq 3 ]
+  FROST_BENCH_LOCK_HELD="forged-token" FROST_BENCH_LOCK_HELD_DIR="$BATS_TEST_TMPDIR/other.lock.d" \
+    run "$frost_bash" "$lock_script" --lock-dir "$forged_lock" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  [ "$status" -eq 3 ]
+  wait "$forged_holder" || true
+  [ ! -d "$forged_lock" ]
+
+  # Live holder blocks second caller until timeout (exit 3), and TERM/INT during wait exit 143/130 promptly.
+  "$frost_bash" "$lock_script" --lock-dir "$lock_dir" -- "$frost_bash" -c 'sleep 4' &
+  local holder_pid=$!
+  local waited=0
+  while [[ ! -f $lock_dir/owner && $waited -lt 20 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -f "$lock_dir/owner" ]
+
+  run "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 1 -- "$frost_bash" -c 'printf nope'
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'timed out'* ]]
+
+  # TERM during lock wait exits 143 promptly without waiting for timeout.
+  "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 60 -- "$frost_bash" -c 'printf nope' >/dev/null 2>&1 &
+  local term_pid=$!
+  sleep 0.3
+  kill -TERM "$term_pid"
+  local term_rc=0
+  if wait "$term_pid"; then term_rc=0; else term_rc=$?; fi
+  [ "$term_rc" -eq 143 ]
+
+  # INT during lock wait exits 130 promptly (restore SIGINT from non-interactive '&' SIG_IGN via python3).
+  "${PYTHON:-python3}" -I -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' \
+    "$frost_bash" "$lock_script" --lock-dir "$lock_dir" --timeout 60 -- "$frost_bash" -c 'printf nope' >/dev/null 2>&1 &
+  local int_pid=$!
+  sleep 0.4
+  kill -INT "$int_pid"
+  local int_rc=0
+  if wait "$int_pid"; then int_rc=0; else int_rc=$?; fi
+  [ "$int_rc" -eq 130 ]
+
+  # Waiter signals must never remove live holder's lock.
+  [ -f "$lock_dir/owner" ]
+  wait "$holder_pid" || true
+  [ ! -d "$lock_dir" ]
+
+  # TERM delivered while holding the lock forwards TERM, waits for child exit before releasing lock, and exits 143.
+  local hold_term_lock="$BATS_TEST_TMPDIR/hold-term.lock.d"
+  local child_log="$BATS_TEST_TMPDIR/hold-term.log"
+  local child_script="$BATS_TEST_TMPDIR/hold-term-child.sh"
+  cat >"$child_script" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+lock_dir=$1
+log_file=$2
+# shellcheck disable=SC2329 # Invoked via TERM trap.
+on_term() {
+  sleep 0.2
+  if [[ -d $lock_dir ]]; then
+    printf 'lock_held_until_child_exit\n' >"$log_file"
+  else
+    printf 'lock_released_early\n' >"$log_file"
+  fi
+  exit 0
+}
+trap on_term TERM
+printf 'ready\n' >"${log_file}.ready"
+while true; do
+  sleep 0.1
+done
+STUB
+  chmod +x "$child_script"
+  "$frost_bash" "$lock_script" --lock-dir "$hold_term_lock" -- "$frost_bash" "$child_script" "$hold_term_lock" "$child_log" >/dev/null 2>&1 &
+  local hold_term_pid=$!
+  waited=0
+  while [[ ! -f "${child_log}.ready" && $waited -lt 30 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -f "${child_log}.ready" ]
+  kill -TERM "$hold_term_pid"
+  local hold_term_rc=0
+  if wait "$hold_term_pid"; then hold_term_rc=0; else hold_term_rc=$?; fi
+  [ "$hold_term_rc" -eq 143 ]
+  [ "$(<"$child_log")" = 'lock_held_until_child_exit' ]
+  [ ! -d "$hold_term_lock" ]
+
+  # INT delivered while holding the lock terminates the child promptly, releases the lock, and exits 130.
+  local hold_int_lock="$BATS_TEST_TMPDIR/hold-int.lock.d"
+  local int_child_pidfile="$BATS_TEST_TMPDIR/hold-int.child.pid"
+  local int_child_script="$BATS_TEST_TMPDIR/hold-int-child.sh"
+  cat >"$int_child_script" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$$" >"$1"
+exec sleep 30
+STUB
+  chmod +x "$int_child_script"
+  "${PYTHON:-python3}" -I -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' \
+    "$frost_bash" "$lock_script" --lock-dir "$hold_int_lock" -- "$frost_bash" "$int_child_script" "$int_child_pidfile" >/dev/null 2>&1 &
+  local hold_int_pid=$!
+  waited=0
+  while [[ ! -s $int_child_pidfile && $waited -lt 30 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$int_child_pidfile" ]
+  local inner_pid=''
+  inner_pid=$(<"$int_child_pidfile")
+  kill -INT "$hold_int_pid"
+  local hold_int_rc=0
+  if wait "$hold_int_pid"; then hold_int_rc=0; else hold_int_rc=$?; fi
+  [ "$hold_int_rc" -eq 130 ]
+  [ ! -d "$hold_int_lock" ]
+  run kill -0 "$inner_pid"
+  [ "$status" -ne 0 ]
+
+  # Non-exec shell with a live foreground grandchild: TERM kills the entire
+  # process group and waits until the grandchild is dead BEFORE a waiting
+  # second caller enters or lock_dir is removed.
+  local gc_lock="$BATS_TEST_TMPDIR/grandchild-term.lock.d"
+  local gc_pidfile="$BATS_TEST_TMPDIR/grandchild-term.pid"
+  local gc_waiter_out="$BATS_TEST_TMPDIR/grandchild-term.waiter"
+  local gc_script="$BATS_TEST_TMPDIR/grandchild-term.sh"
+  cat >"$gc_script" <<'STUB'
+#!/usr/bin/env bash
+"${PYTHON:-python3}" -I -c 'import os, sys, time; open(sys.argv[1], "w").write(str(os.getpid()) + "\n"); time.sleep(30)' "$1"
+:
+STUB
+  chmod +x "$gc_script"
+  "$frost_bash" "$lock_script" --lock-dir "$gc_lock" -- "$frost_bash" "$gc_script" "$gc_pidfile" >/dev/null 2>&1 &
+  local gc_sup_pid=$!
+  waited=0
+  while [[ ! -s $gc_pidfile && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$gc_pidfile" ]
+  local gc_pid=''
+  gc_pid=$(<"$gc_pidfile")
+  run kill -0 "$gc_pid"
+  [ "$status" -eq 0 ]
+  # Start a waiting second caller that asserts grandchild is already dead on entry.
+  # shellcheck disable=SC2016
+  "$frost_bash" "$lock_script" --lock-dir "$gc_lock" --timeout 10 -- \
+    "$frost_bash" -c 'if kill -0 "$1" 2>/dev/null; then printf alive >"$2"; else printf dead_before_entry >"$2"; fi' \
+    _ "$gc_pid" "$gc_waiter_out" >/dev/null 2>&1 &
+  local gc_waiter_pid=$!
+  sleep 0.2
+  kill -TERM "$gc_sup_pid"
+  local gc_sup_rc=0
+  if wait "$gc_sup_pid"; then gc_sup_rc=0; else gc_sup_rc=$?; fi
+  [ "$gc_sup_rc" -eq 143 ]
+  wait "$gc_waiter_pid"
+  [ "$(<"$gc_waiter_out")" = 'dead_before_entry' ]
+  [ ! -d "$gc_lock" ]
+
+  # Supervisor SIGKILL crash protection: inherited flock_fd keeps the kernel
+  # lock held until the surviving grandchild finishes, blocking a second caller.
+  local kill_lock="$BATS_TEST_TMPDIR/grandchild-sigkill.lock.d"
+  local kill_ready="$BATS_TEST_TMPDIR/grandchild-sigkill.ready"
+  local kill_done="$BATS_TEST_TMPDIR/grandchild-sigkill.done"
+  local kill_waiter_out="$BATS_TEST_TMPDIR/grandchild-sigkill.waiter"
+  local kill_script="$BATS_TEST_TMPDIR/grandchild-sigkill.sh"
+  cat >"$kill_script" <<'STUB'
+#!/usr/bin/env bash
+"${PYTHON:-python3}" -I -c 'import sys, time; open(sys.argv[1], "w").write("ready\n"); time.sleep(1.2); open(sys.argv[2], "w").write("done\n")' "$1" "$2"
+:
+STUB
+  chmod +x "$kill_script"
+  "$frost_bash" "$lock_script" --lock-dir "$kill_lock" -- "$frost_bash" "$kill_script" "$kill_ready" "$kill_done" >/dev/null 2>&1 &
+  local kill_sup_pid=$!
+  waited=0
+  while [[ ! -s $kill_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$kill_ready" ]
+  # Start a waiting second caller, then SIGKILL the supervisor while grandchild sleeps.
+  # shellcheck disable=SC2016
+  "$frost_bash" "$lock_script" --lock-dir "$kill_lock" --timeout 10 -- \
+    "$frost_bash" -c 'if [[ -s $1 ]]; then printf entered_after_grandchild >"$2"; else printf overlap_while_grandchild_alive >"$2"; fi' \
+    _ "$kill_done" "$kill_waiter_out" >/dev/null 2>&1 &
+  local kill_waiter_pid=$!
+  sleep 0.2
+  kill -KILL "$kill_sup_pid"
+  wait "$kill_sup_pid" || true
+  wait "$kill_waiter_pid"
+  [ "$(<"$kill_waiter_out")" = 'entered_after_grandchild' ]
+  [ ! -d "$kill_lock" ]
+
+  # Reused live PID in an orphaned flock-v1 owner file under an unheld flock is reclaimed immediately.
+  local reused_lock="$BATS_TEST_TMPDIR/reused-pid.lock.d"
+  mkdir -p "$reused_lock"
+  printf 'pid=%s\ntoken=reused-token\nstarted_epoch=%s\nprotocol=flock-v1\n' "$$" "$(date -u '+%s')" >"$reused_lock/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$reused_lock" --timeout 3 -- "$frost_bash" -c 'printf reclaimed_reused'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'reclaimed_reused'* ]]
+  [ ! -d "$reused_lock" ]
+
+  # Fresh AND aged live-PID owner files WITHOUT protocol=flock-v1 (legacy mkdir holder)
+  # are NEVER reclaimed regardless of age (both time out with exit 3 and leave owner intact).
+  local legacy_lock="$BATS_TEST_TMPDIR/legacy-pid.lock.d"
+  mkdir -p "$legacy_lock"
+  printf 'pid=%s\ntoken=legacy-token\nstarted_epoch=%s\n' "$$" "$(date -u '+%s')" >"$legacy_lock/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$legacy_lock" --timeout 1 -- "$frost_bash" -c 'printf must_not_run'
+  [ "$status" -eq 3 ]
+  [[ "$output" != *'must_not_run'* ]]
+  [ -f "$legacy_lock/owner" ]
+  rm -rf "$legacy_lock"
+
+  local aged_legacy_lock="$BATS_TEST_TMPDIR/aged-legacy-pid.lock.d"
+  mkdir -p "$aged_legacy_lock"
+  printf 'pid=%s\ntoken=aged-legacy-token\nstarted_epoch=1\n' "$$" >"$aged_legacy_lock/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$aged_legacy_lock" --stale-seconds 1 --timeout 1 -- "$frost_bash" -c 'printf must_not_run'
+  [ "$status" -eq 3 ]
+  [[ "$output" != *'must_not_run'* ]]
+  [ -f "$aged_legacy_lock/owner" ]
+  grep -Fq 'token=aged-legacy-token' "$aged_legacy_lock/owner"
+  rm -rf "$aged_legacy_lock"
+
+  # Single incoming SIGTERM is forwarded to the child process group exactly once (no duplicate delivery).
+  local one_lock="$BATS_TEST_TMPDIR/one-term.lock.d"
+  local one_ready="$BATS_TEST_TMPDIR/one-term.ready"
+  local one_count="$BATS_TEST_TMPDIR/one-term.count"
+  local one_script="$BATS_TEST_TMPDIR/one-term.sh"
+  cat >"$one_script" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+count=0
+on_term() {
+  count=$((count + 1))
+  printf '%s\n' "$count" >"$count_file"
+}
+trap on_term TERM
+sleep 120 &
+sp=$!
+printf '%s %s\n' "$$" "$sp" >"$ready_file"
+while [[ $count -eq 0 ]]; do
+  wait "$sp" 2>/dev/null || true
+done
+sleep 0.25 &
+sp2=$!
+wait "$sp2" 2>/dev/null || true
+kill -KILL "$sp" 2>/dev/null || true
+wait "$sp" 2>/dev/null || true
+STUB
+  chmod +x "$one_script"
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=10 "$frost_bash" "$lock_script" --lock-dir "$one_lock" -- "$frost_bash" "$one_script" "$one_ready" "$one_count" >/dev/null 2>&1 &
+  local one_sup_pid=$!
+  frost_bg_pids+=("$one_sup_pid")
+  waited=0
+  while [[ ! -s $one_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$one_ready" ]
+  local one_pgid=''
+  local one_gc_pid=''
+  read -r one_pgid one_gc_pid <"$one_ready"
+  frost_bg_pgids+=("$one_pgid")
+  kill -TERM "$one_sup_pid"
+  waited=0
+  while kill -0 "$one_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL -- "-$one_pgid" 2>/dev/null || true
+    kill -KILL "$one_sup_pid" 2>/dev/null || true
+    wait "$one_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
+    false
+  fi
+  local one_rc=0
+  if wait "$one_sup_pid"; then one_rc=0; else one_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
+  [ "$one_rc" -eq 143 ]
+  [ ! -d "$one_lock" ]
+  run kill -0 "$one_gc_pid"
+  [ "$status" -ne 0 ]
+  [ "$(<"$one_count")" = '1' ]
+
+  # Descendant signal delivery: when the wrapped leader exits immediately on SIGTERM while a
+  # descendant handles cleanup, post-reap drain MUST NOT send a duplicate SIGTERM (count == 1).
+  local desc_lock="$BATS_TEST_TMPDIR/desc-term.lock.d"
+  local desc_ready="$BATS_TEST_TMPDIR/desc-term.ready"
+  local desc_count="$BATS_TEST_TMPDIR/desc-term.count"
+  local desc_leader="$BATS_TEST_TMPDIR/desc-leader.sh"
+  local desc_child="$BATS_TEST_TMPDIR/desc-child.sh"
+  cat >"$desc_child" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+leader_pgid=$3
+count=0
+on_term() {
+  count=$((count + 1))
+  printf '%s\n' "$count" >"$count_file"
+}
+trap on_term TERM
+sleep 120 &
+sp=$!
+printf '%s %s\n' "$leader_pgid" "$sp" >"$ready_file"
+while [[ $count -eq 0 ]]; do
+  wait "$sp" 2>/dev/null || true
+done
+sleep 0.35 &
+sp2=$!
+wait "$sp2" 2>/dev/null || true
+kill -KILL "$sp" 2>/dev/null || true
+wait "$sp" 2>/dev/null || true
+STUB
+  cat >"$desc_leader" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+child_script=$3
+trap 'exit 0' TERM
+"$FROST_DESC_BASH" "$child_script" "$ready_file" "$count_file" "$$" &
+sleep 120 &
+sp=$!
+wait "$sp" 2>/dev/null || true
+STUB
+  chmod +x "$desc_child" "$desc_leader"
+  FROST_DESC_BASH="$frost_bash" FROST_BENCH_LOCK_TERM_GRACE_SECS=10 \
+    "$frost_bash" "$lock_script" --lock-dir "$desc_lock" -- "$frost_bash" "$desc_leader" "$desc_ready" "$desc_count" "$desc_child" >/dev/null 2>&1 &
+  local desc_sup_pid=$!
+  frost_bg_pids+=("$desc_sup_pid")
+  waited=0
+  while [[ ! -s $desc_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$desc_ready" ]
+  local desc_pgid=''
+  local desc_gc_pid=''
+  read -r desc_pgid desc_gc_pid <"$desc_ready"
+  frost_bg_pgids+=("$desc_pgid")
+  kill -TERM "$desc_sup_pid"
+  waited=0
+  while kill -0 "$desc_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL -- "-$desc_pgid" 2>/dev/null || true
+    kill -KILL "$desc_sup_pid" 2>/dev/null || true
+    wait "$desc_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
+    false
+  fi
+  local desc_rc=0
+  if wait "$desc_sup_pid"; then desc_rc=0; else desc_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
+  [ "$desc_rc" -eq 143 ]
+  [ ! -d "$desc_lock" ]
+  run kill -0 "$desc_gc_pid"
+  [ "$status" -ne 0 ]
+  [ "$(<"$desc_count")" = '1' ]
+
+  # Escalation: a process group ignoring TERM is killed with SIGKILL after the grace window,
+  # leaving no surviving grandchild and zero Python tracebacks (bounded watchdog < 8s vs 120s child sleep).
+  local esc_lock="$BATS_TEST_TMPDIR/esc.lock.d"
+  local esc_ready="$BATS_TEST_TMPDIR/esc.ready"
+  local esc_err="$BATS_TEST_TMPDIR/esc.stderr"
+  local esc_script="$BATS_TEST_TMPDIR/esc-ignore.sh"
+  cat >"$esc_script" <<'STUB'
+#!/usr/bin/env bash
+trap '' TERM
+sleep 120 &
+printf '%s %s\n' "$$" "$!" >"$1"
+wait
+STUB
+  chmod +x "$esc_script"
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=1 "$frost_bash" "$lock_script" --lock-dir "$esc_lock" -- "$frost_bash" "$esc_script" "$esc_ready" >/dev/null 2>"$esc_err" &
+  local esc_sup_pid=$!
+  frost_bg_pids+=("$esc_sup_pid")
+  waited=0
+  while [[ ! -s $esc_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$esc_ready" ]
+  local esc_pgid=''
+  local esc_gc_pid=''
+  read -r esc_pgid esc_gc_pid <"$esc_ready"
+  frost_bg_pgids+=("$esc_pgid")
+  kill -TERM "$esc_sup_pid"
+  waited=0
+  while kill -0 "$esc_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL -- "-$esc_pgid" 2>/dev/null || true
+    kill -KILL "$esc_sup_pid" 2>/dev/null || true
+    wait "$esc_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
+    false
+  fi
+  local esc_rc=0
+  if wait "$esc_sup_pid"; then esc_rc=0; else esc_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
+  [ "$esc_rc" -eq 143 ]
+  [ ! -d "$esc_lock" ]
+  run kill -0 "$esc_gc_pid"
+  [ "$status" -ne 0 ]
+  run grep -Fq 'Traceback' "$esc_err"
+  [ "$status" -ne 0 ]
+
+  # Rapid double SIGTERM escalates immediately to SIGKILL well before the 30s grace window.
+  local dbl_lock="$BATS_TEST_TMPDIR/dbl-term.lock.d"
+  local dbl_ready="$BATS_TEST_TMPDIR/dbl-term.ready"
+  local dbl_err="$BATS_TEST_TMPDIR/dbl-term.stderr"
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=30 "$frost_bash" "$lock_script" --lock-dir "$dbl_lock" -- "$frost_bash" "$esc_script" "$dbl_ready" >/dev/null 2>"$dbl_err" &
+  local dbl_sup_pid=$!
+  frost_bg_pids+=("$dbl_sup_pid")
+  waited=0
+  while [[ ! -s $dbl_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$dbl_ready" ]
+  local dbl_pgid=''
+  local dbl_gc_pid=''
+  read -r dbl_pgid dbl_gc_pid <"$dbl_ready"
+  frost_bg_pgids+=("$dbl_pgid")
+  kill -TERM "$dbl_sup_pid"
+  sleep 0.05
+  kill -TERM "$dbl_sup_pid" 2>/dev/null || true
+  waited=0
+  while kill -0 "$dbl_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL -- "-$dbl_pgid" 2>/dev/null || true
+    kill -KILL "$dbl_sup_pid" 2>/dev/null || true
+    wait "$dbl_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
+    false
+  fi
+  local dbl_rc=0
+  if wait "$dbl_sup_pid"; then dbl_rc=0; else dbl_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
+  [ "$dbl_rc" -eq 143 ]
+  [ ! -d "$dbl_lock" ]
+  run kill -0 "$dbl_gc_pid"
+  [ "$status" -ne 0 ]
+  run grep -Fq 'Traceback' "$dbl_err"
+  [ "$status" -ne 0 ]
+
+  # Default lock path is stable across differing TMPDIR values (never process-varying TMPDIR).
+  local host_uid=''
+  host_uid=$(id -u)
+  local default_expected="/tmp/frost-bench-host-${host_uid}.lock.d"
+  if [[ ! -d $default_expected ]]; then
+    (
+      unset FROST_BENCH_LOCK_DIR FROST_BENCH_LOCK_PATH FROST_BENCH_LOCK_HELD FROST_BENCH_LOCK_HELD_DIR
+      TMPDIR="$BATS_TEST_TMPDIR/tmpA" "$frost_bash" "$lock_script" -- "$frost_bash" -c 'sleep 2'
+    ) &
+    local def_holder=$!
+    waited=0
+    while [[ ! -f $default_expected/owner && $waited -lt 20 ]]; do
+      sleep 0.1
+      waited=$((waited + 1))
+    done
+    [ -f "$default_expected/owner" ]
+    run env -u FROST_BENCH_LOCK_DIR -u FROST_BENCH_LOCK_PATH -u FROST_BENCH_LOCK_HELD -u FROST_BENCH_LOCK_HELD_DIR \
+      TMPDIR="$BATS_TEST_TMPDIR/tmpB" "$frost_bash" "$lock_script" --timeout 1 -- "$frost_bash" -c 'printf nope'
+    wait "$def_holder" || true
+    [ "$status" -eq 3 ]
+    [[ "$output" == *"$default_expected"* ]]
+  fi
+}
+
+@test "bench-baab interleaves BAAB rounds, propagates selected bash, checks control stability, and writes unified TSV ledger" {
+  local baab_script="$BATS_TEST_DIRNAME/../../scripts/bench-baab.sh"
+  local work="$BATS_TEST_TMPDIR/baab"
+  mkdir -p "$work"
+  local lock_dir="$work/baab.lock"
+  local seq_log="$work/seq.log"
+  local sha_a='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  local sha_b='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+
+  cat >"$work/before_bin" <<'STUB'
+#!/usr/bin/env bash
+printf 'before\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,500.0,495.0,505.0,495,498,500,500,502,504,505\n'
+STUB
+  cat >"$work/after_fast" <<'STUB'
+#!/usr/bin/env bash
+printf 'after\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,502.0,498.0,506.0,498,500,502,502,504,505,506\n'
+STUB
+  cat >"$work/after_drift" <<'STUB'
+#!/usr/bin/env bash
+printf 'after_drift\n' >>"$BAAB_SEQ_LOG"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,650.0,645.0,655.0,645,648,650,650,652,654,655\n'
+STUB
+  chmod +x "$work/before_bin" "$work/after_fast" "$work/after_drift"
+
+  # KEEP case with strict BAAB order (before -> after -> after -> before) and unified TSV row.
+  FROST_TEST_BASH="$frost_bash" FROST_BENCH_LOCK_DIR="$lock_dir" BAAB_SEQ_LOG="$seq_log" run "$frost_bash" "$baab_script" \
+    --before-bin "$work/before_bin" --after-bin "$work/after_fast" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --no-guardrails \
+    --rounds 1 --aa-noise-pct 2.0 \
+    --out-dir "$work/out-keep" --tsv "$work/results.tsv" \
+    --iter 1 --hyp-id H-N3a --bead-id frost-9fn.2 --base-sha "$sha_a" --cand-sha "$sha_b" \
+    --bench-target hashed_collections --notes 'branchless lower bound'
+  [ "$status" -eq 0 ]
+  [ "$(<"$seq_log")" = $'before\nafter\nafter\nbefore' ]
+  jq -e '.decision == "KEEP" and .speedup_ratio > 1.4 and .all_pairs_exceed_noise == true and (.primary_pairs | length == 2) and (.before_bin_sha256 | length == 64)' "$work/out-keep/baab-summary.json"
+  [ "$(wc -l <"$work/results.tsv")" -eq 2 ]
+  grep -Fq $'iter\thyp_id\tbead_id\tbase_sha\tcand_sha\tdecision\tbench_target\tprimary_case\trounds\taa_noise_pct\tbefore_ns\tafter_ns\tspeedup_ratio\tallocs_before_after\tbytes_before_after\tworst_guardrail_and_delta\tnotes' "$work/results.tsv"
+
+  # Control drift > aa_noise_pct blocks the run (exit 4, decision BLOCKED).
+  FROST_TEST_BASH="$frost_bash" FROST_BENCH_LOCK_DIR="$lock_dir" BAAB_SEQ_LOG="$seq_log" run "$frost_bash" "$baab_script" \
+    --before-bin "$work/before_bin" --after-bin "$work/after_drift" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --no-guardrails \
+    --rounds 1 --aa-noise-pct 2.0 \
+    --out-dir "$work/out-drift" --tsv "$work/results.tsv" \
+    --iter 2 --hyp-id H-N3b --bead-id frost-9fn.2 --base-sha "$sha_b"
+  [ "$status" -eq 4 ]
+  jq -e '.decision == "BLOCKED"' "$work/out-drift/baab-summary.json"
+  [ "$(wc -l <"$work/results.tsv")" -eq 3 ]
+}
+
+@test "bench-native unifies cold-cache LLC admission across list/run, locks build-capable list, and fails closed on malformed sidecars" {
+  local work="$BATS_TEST_TMPDIR/native-cold-sidecar"
+  mkdir -p "$work/scripts" "$work/crates/frost-int/verification/metadata" "$work/crates/frost-bad/verification/metadata"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-native.sh" "$work/scripts/bench-native.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$work/scripts/bench-lock.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-selector.sh" "$work/scripts/bench-selector.sh"
+  chmod +x "$work/scripts/bench-native.sh" "$work/scripts/bench-lock.sh" "$work/scripts/bench-selector.sh"
+
+  cat >"$work/crates/frost-int/verification/metadata/bench-inventory.json" <<'JSON'
+{"schema":"frost-bench-inventory/1","targets":{"benches/ranked.rs":[
+  {"name":"ranked.warm_get","timing":"operation"},
+  {"name":"ranked.cold_get","timing":"operation"}
+]}}
+JSON
+  cat >"$work/crates/frost-int/verification/metadata/bench-tags.json" <<'JSON'
+{"schema":"frost-bench-tags/1","package":"frost-int","targets":{"benches/ranked.rs":[
+  {"name":"ranked.warm_get","family":"ranked","crate":"frost-int","op":"get","size":null,"role":"frost","hit_rate":null,"tier":"default","tags":["default","frost","ranked"]},
+  {"name":"ranked.cold_get","family":"ranked","crate":"frost-int","op":"get","size":null,"role":"frost","hit_rate":null,"tier":"cold","tags":["cold","frost","ranked"]}
+]}}
+JSON
+  # Second package has intentionally malformed bench-tags.json.
+  printf '{not valid json\n' >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
+
+  cat >"$work/cargo-stub" <<STUB
+#!/usr/bin/env bash
+set -euo pipefail
+case "\${1:-}" in
+  metadata)
+    printf '{"packages":[{"name":"frost-int","manifest_path":"%s/crates/frost-int/Cargo.toml","targets":[{"name":"ranked","kind":["bench"],"src_path":"%s/crates/frost-int/benches/ranked.rs"}]},{"name":"frost-bad","manifest_path":"%s/crates/frost-bad/Cargo.toml","targets":[{"name":"bad","kind":["bench"],"src_path":"%s/crates/frost-bad/benches/bad.rs"}]}]}\n' "$work" "$work" "$work" "$work"
+    ;;
+  bench)
+    if [[ \${FROST_BENCH_LIST:-0} == 1 ]]; then
+      printf 'case\tranked.warm_get\toperation\n'
+      printf 'case\tranked.cold_get\toperation\n'
+      exit 0
+    fi
+    printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+    if [[ \${FROST_BENCH_TAGS:-} == *tier=cold* ]]; then
+      printf 'ranked.cold_get,10,50.0,49.0,51.0,49,50,50,50,50,51,51\n'
+    else
+      printf 'ranked.warm_get,10,10.0,9.0,11.0,9,10,10,10,10,11,11\n'
+      if [[ -n \${FROST_BENCH_LLC_BYTES:-} ]]; then
+        printf 'ranked.cold_get,10,50.0,49.0,51.0,49,50,50,50,50,51,51\n'
+      fi
+    fi
+    ;;
+  run)
+    exit 0
+    ;;
+esac
+STUB
+  chmod +x "$work/cargo-stub"
+
+  local lock_dir="$work/shared.lock.d"
+
+  # Filtered list with tier=cold and unset FROST_BENCH_LLC_BYTES MUST NOT advertise cold cases (exits 2).
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 2 ]
+
+  # Filtered list with whitespace-padded and signed FROST_BENCH_LLC_BYTES ("+65536", "\t +00065536 \r\n")
+  # admits cold_get (matching Rust raw.trim().parse::<usize>()).
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES="  65536  " \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.cold_get'* ]]
+  [[ "$output" != *'ranked.warm_get'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES="+65536" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.cold_get'* ]]
+  [[ "$output" != *'ranked.warm_get'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=cold" FROST_BENCH_LLC_BYTES=$'\t\v\f+00065536\r\n' \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.cold_get,10,'* ]]
+
+  # Explicit warm-or-cold tag selection (tier=default+cold) without valid LLC exits 2
+  # in BOTH filtered bench-list and timed bench preflight (matching Rust ColdCacheGate).
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=default+cold" FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'FROST_BENCH_LLC_BYTES >= 65536'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=default+cold" FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'FROST_BENCH_LLC_BYTES >= 65536'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_TAGS="tier=default+cold" FROST_BENCH_LLC_BYTES="+65536" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" == *'ranked.cold_get'* ]]
+
+  # Warm + cold filter with unset LLC emits only warm_get; with padded LLC emits both warm_get and cold_get.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_FILTER="ranked." FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" != *'ranked.cold_get'* ]]
+
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    BENCH_FILTER="ranked." FROST_BENCH_LLC_BYTES="  65536  " \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" == *'ranked.cold_get'* ]]
+
+  # Unfiltered full inventory listing stays independent of LLC admission and lists both warm and cold cases.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_PKG="frost-int" BENCH="ranked" \
+    FROST_BENCH_LLC_BYTES="" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'ranked.warm_get'* ]]
+  [[ "$output" == *'ranked.cold_get'* ]]
+
+  # Multi-target timed run where one package has a malformed, zero-byte, or whitespace-only
+  # bench-tags.json MUST fail closed BEFORE CSV publication with a non-zero jq exit diagnostic.
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_FILTER="ranked.warm_get" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
+  [[ "$output" != *'ranked.warm_get,10,'* ]]
+
+  : >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_FILTER="ranked.warm_get" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
+  [[ "$output" != *'ranked.warm_get,10,'* ]]
+
+  printf '   \n\t\n' >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_FILTER="ranked.warm_get" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
+  [[ "$output" != *'ranked.warm_get,10,'* ]]
+
+  # Build-capable bench-list participates in the shared host lock (times out with exit 3 while lock is held).
+  "$frost_bash" "$work/scripts/bench-lock.sh" --lock-dir "$lock_dir" -- "$frost_bash" -c 'sleep 3' &
+  local holder=$!
+  local w=0
+  while [[ ! -f $lock_dir/owner && $w -lt 30 ]]; do
+    sleep 0.1
+    w=$((w + 1))
+  done
+  [ -f "$lock_dir/owner" ]
+  FROST_BENCH_LOCK_DIR="$lock_dir" FROST_BENCH_LOCK_TIMEOUT=1 CARGO="$work/cargo-stub" \
+    BENCH_PKG="frost-int" BENCH="ranked" \
+    run "$frost_bash" "$work/scripts/bench-native.sh" list
+  [ "$status" -eq 3 ]
+  wait "$holder" || true
+  [ ! -d "$lock_dir" ]
+}
+
+@test "shell-portability requires exact pinned make and bash versions" {
+  local port_script="$BATS_TEST_DIRNAME/../../scripts/shell-portability.sh"
+  local stubs="$BATS_TEST_TMPDIR/port-stubs"
+  mkdir -p "$stubs"
+
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 4.4.1\\n"\n' >"$stubs/make-4.4.1"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 4.4.10\\n"\n' >"$stubs/make-4.4.10"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 3.81\\n"\n' >"$stubs/make-3.81"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 3.810\\n"\n' >"$stubs/make-3.810"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 5.3.20(1)-release (test)\\n"\n' >"$stubs/bash-5.3"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 3.2.57(1)-release (test)\\n"\n' >"$stubs/bash-3.2.57"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 3.2.48(1)-release (test)\\n"\n' >"$stubs/bash-3.2.48"
+  chmod +x "$stubs"/*
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.10" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.81" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.57" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Make 4.4.1'* ]]
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.1" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.810" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.57" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Make 3.81'* ]]
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.1" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.81" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.48" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Bash 3.2.57'* ]]
 }

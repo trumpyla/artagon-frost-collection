@@ -335,12 +335,77 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
         format!("{ordered_set:?}"),
         r#"{"fig": [9], "pear": [1, 2]}"#
     );
+    assert_eq!(
+        hashed
+            .iter()
+            .fold(0_usize, |acc, (_, vals)| acc + vals.len()),
+        3
+    );
+    let expected_hashed = |first: (&String, &[u8])| -> Vec<(String, Vec<u8>)> {
+        let mut expected = vec![
+            (String::from("fig"), vec![9_u8]),
+            (String::from("pear"), vec![2_u8, 1_u8]),
+        ];
+        let first_owned = (first.0.clone(), first.1.to_vec());
+        let pos = expected
+            .iter()
+            .position(|entry| entry == &first_owned)
+            .expect("first yielded pair must match independent fixture");
+        expected.remove(pos);
+        expected.sort();
+        expected
+    };
+    let mut hashed_iter = hashed.iter();
+    let first_pair = hashed_iter.next().expect("nonempty hashed multimap");
+    let expected_rem = expected_hashed(first_pair);
+    let mut cloned_rem: Vec<(String, Vec<u8>)> = hashed_iter
+        .clone()
+        .map(|(k, v)| (k.clone(), v.to_vec()))
+        .collect();
+    cloned_rem.sort();
+    let mut orig_rem: Vec<(String, Vec<u8>)> =
+        hashed_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
+    orig_rem.sort();
+    assert_eq!(cloned_rem, expected_rem);
+    assert_eq!(orig_rem, expected_rem);
+    let mut ord_iter = ordered.iter();
+    assert_eq!(
+        ord_iter.next().map(|(k, v)| (k.as_str(), v)),
+        Some(("fig", &[9][..]))
+    );
+    let ord_rem: Vec<(&str, &[u8])> = ord_iter.clone().map(|(k, v)| (k.as_str(), v)).collect();
+    assert_eq!(ord_rem, vec![("pear", &[2, 1][..])]);
+    assert_eq!(
+        ord_iter.next_back().map(|(k, v)| (k.as_str(), v)),
+        Some(("pear", &[2, 1][..]))
+    );
+    assert_eq!(ord_iter.next(), None);
+    let mut_ordered_set_dbg = ordered_set.clone().thaw();
+    assert_eq!(
+        format!("{mut_ordered_set_dbg:?}"),
+        r#"{"fig": [9], "pear": [1, 2]}"#
+    );
+    let mut_hashed_set_dbg = hashed_set.clone().thaw();
+    assert!(format!("{mut_hashed_set_dbg:?}").contains("pear"));
 
     let mut mutable = ordered_set.thaw();
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert_eq!(mutable.remove_key("pear"), Some(vec![1]));
     assert_eq!(mutable.remove_key("pear"), None);
     let mut mutable = hashed.thaw();
+    let mut mut_iter = mutable.iter();
+    let mut_first = mut_iter.next().expect("nonempty mutable hashed multimap");
+    let expected_mut_rem = expected_hashed(mut_first);
+    let mut mut_cloned: Vec<(String, Vec<u8>)> = mut_iter
+        .clone()
+        .map(|(k, v)| (k.clone(), v.to_vec()))
+        .collect();
+    mut_cloned.sort();
+    let mut mut_orig: Vec<(String, Vec<u8>)> =
+        mut_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
+    mut_orig.sort();
+    assert_eq!(mut_cloned, expected_mut_rem);
+    assert_eq!(mut_orig, expected_mut_rem);
     assert_eq!(mutable.pop_value("pear"), Some(1));
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert!(!mutable.contains_key("pear"));
@@ -1269,4 +1334,219 @@ fn multimap_clear_survives_a_panicking_drop() {
     volatile_hash_sequence::a_panicking_drop_in_clear_leaves_an_empty_map();
     volatile_ordered_set::a_panicking_drop_in_clear_leaves_an_empty_map();
     volatile_hash_set::a_panicking_drop_in_clear_leaves_an_empty_map();
+}
+
+#[derive(Debug)]
+struct MoveOnlyRep {
+    key: u8,
+    tag: u16,
+}
+
+impl PartialEq for MoveOnlyRep {
+    fn eq(&self, other: &Self) -> bool {
+        self.key == other.key
+    }
+}
+impl Eq for MoveOnlyRep {}
+impl PartialOrd for MoveOnlyRep {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for MoveOnlyRep {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.key.cmp(&other.key)
+    }
+}
+impl Hash for MoveOnlyRep {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.key.hash(state);
+    }
+}
+
+fn move_only_cycle_entries() -> impl Iterator<Item = (MoveOnlyRep, MoveOnlyRep)> {
+    const RAW: &[(u8, u16, u8, u16)] = &[
+        (0, 100, 3, 1),
+        (1, 101, 2, 2),
+        (2, 102, 5, 3),
+        (3, 103, 1, 4),
+        (4, 104, 7, 5),
+        (5, 105, 4, 6),
+        (6, 106, 8, 7),
+        (0, 200, 1, 8),
+        (1, 201, 2, 9),
+        (2, 202, 5, 10),
+        (0, 300, 3, 11),
+        (3, 203, 9, 12),
+        (5, 205, 4, 13),
+        (5, 305, 2, 14),
+        (6, 206, 8, 15),
+        (6, 306, 8, 16),
+    ];
+    RAW.iter().map(|&(k, kt, v, vt)| {
+        (
+            MoveOnlyRep { key: k, tag: kt },
+            MoveOnlyRep { key: v, tag: vt },
+        )
+    })
+}
+
+fn collect_rep_fiber(slice: &[MoveOnlyRep]) -> Vec<(u8, u16)> {
+    slice.iter().map(|v| (v.key, v.tag)).collect()
+}
+
+#[test]
+fn hash_multimap_bulk_builder_preserves_move_only_reps_cycles_and_fiber_boundaries() {
+    let probe = |k: u8| MoveOnlyRep { key: k, tag: 999 };
+
+    let seq =
+        FrozenHashMultimap::from_iter_with_hasher(move_only_cycle_entries(), FixedState::default());
+    assert_eq!((seq.distinct_keys_len(), seq.total_values_len()), (7, 16));
+    for (k, _) in &seq {
+        assert_eq!(k.tag, 100 + u16::from(k.key));
+    }
+    let expected_seq: &[(u8, &[(u8, u16)])] = &[
+        (0, &[(3, 1), (1, 8), (3, 11)]),
+        (1, &[(2, 2), (2, 9)]),
+        (2, &[(5, 3), (5, 10)]),
+        (3, &[(1, 4), (9, 12)]),
+        (4, &[(7, 5)]),
+        (5, &[(4, 6), (4, 13), (2, 14)]),
+        (6, &[(8, 7), (8, 15), (8, 16)]),
+    ];
+    for &(k, want) in expected_seq {
+        assert_eq!(collect_rep_fiber(seq.get_values(&probe(k))), want);
+    }
+
+    let deduped = FrozenHashSetMultimap::from_iter_with_hasher(
+        move_only_cycle_entries(),
+        FixedState::default(),
+    );
+    assert_eq!(
+        (deduped.distinct_keys_len(), deduped.total_values_len()),
+        (7, 10)
+    );
+    for (k, _) in &deduped {
+        assert_eq!(k.tag, 100 + u16::from(k.key));
+    }
+    let expected_deduped: &[(u8, &[(u8, u16)])] = &[
+        (0, &[(1, 8), (3, 1)]),
+        (1, &[(2, 2)]),
+        (2, &[(5, 3)]),
+        (3, &[(1, 4), (9, 12)]),
+        (4, &[(7, 5)]),
+        (5, &[(2, 14), (4, 6)]),
+        (6, &[(8, 7)]),
+    ];
+    for &(k, want) in expected_deduped {
+        assert_eq!(collect_rep_fiber(deduped.get_values(&probe(k))), want);
+    }
+
+    let mut thawed = seq.thaw();
+    for &(k, want) in &[
+        (4, &[(7, 5)][..]),
+        (1, &[(2, 2), (2, 9)]),
+        (0, &[(3, 1), (1, 8), (3, 11)]),
+    ] {
+        assert_eq!(
+            collect_rep_fiber(&thawed.remove_key(&probe(k)).unwrap()),
+            want
+        );
+    }
+    assert_eq!(thawed.distinct_keys_len(), 4);
+
+    let left = FrozenHashSetMultimap::from_iter_with_hasher(
+        [(1_u32, 10_u32), (2, 20), (3, 30), (4, 10), (4, 20)],
+        FixedState::default(),
+    );
+    let right = FrozenHashSetMultimap::from_iter_with_hasher(
+        [(10_u32, 100_u32), (20, 200), (20, 201), (30, 300)],
+        FixedState::default(),
+    );
+    let mut joined_mut = left.compose(&right).thaw();
+    assert_eq!(joined_mut.get_values(&1), &[100]);
+    assert_eq!(joined_mut.get_values(&2), &[200, 201]);
+    assert_eq!(joined_mut.get_values(&3), &[300]);
+    assert_eq!(joined_mut.get_values(&4), &[100, 200, 201]);
+    assert_eq!(joined_mut.remove_key(&1), Some(vec![100]));
+    assert_eq!(joined_mut.remove_key(&2), Some(vec![200, 201]));
+    assert_eq!(joined_mut.distinct_keys_len(), 2);
+}
+
+#[test]
+fn ordered_multimap_streaming_thaw_and_small_fiber_parity() {
+    use core::hash::{Hash, Hasher};
+
+    fn hash_of<T: Hash>(value: &T) -> u64 {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        value.hash(&mut h);
+        h.finish()
+    }
+
+    // Empty thaw and fold.
+    let empty: FrozenOrderedMultimap<u32, u32> = FrozenOrderedMultimap::default();
+    assert_eq!(empty.iter().fold(0_usize, |acc, (_, f)| acc + f.len()), 0);
+    assert!(empty.thaw().is_empty());
+
+    // Streaming thaw across lengths 1, 2, 3, and 4 + remove_key on inline and heap fibers.
+    let frozen: FrozenOrderedMultimap<u32, u32> = [
+        (1, 10),
+        (2, 20),
+        (2, 21),
+        (3, 30),
+        (3, 31),
+        (3, 32),
+        (4, 40),
+        (4, 41),
+        (4, 42),
+        (4, 43),
+    ]
+    .into_iter()
+    .collect();
+    let folded: usize = frozen.iter().fold(0, |acc, (_, fiber)| acc + fiber.len());
+    assert_eq!(folded, 10);
+
+    let mut thawed = frozen.clone().thaw();
+    assert_eq!(thawed.remove_key(&1), Some(vec![10]));
+    assert_eq!(thawed.remove_key(&2), Some(vec![20, 21]));
+    assert_eq!(thawed.remove_key(&3), Some(vec![30, 31, 32]));
+    assert_eq!(thawed.total_values_len(), 4);
+
+    // PartialEq and Hash parity between Many shrunk to len 1/2 and inline One/Two.
+    let mut shrunk = MutableOrderedMultimap::new();
+    shrunk.insert(7_u32, 1_u32);
+    shrunk.insert(7, 2);
+    shrunk.insert(7, 3);
+    assert_eq!(shrunk.remove_value(&7, &2), Some(2));
+    assert_eq!(shrunk.remove_value(&7, &3), Some(3));
+    let mut inline = MutableOrderedMultimap::new();
+    inline.insert(7_u32, 1_u32);
+    assert_eq!(shrunk, inline);
+    assert_eq!(hash_of(&shrunk), hash_of(&inline));
+    assert_eq!(shrunk.freeze(), inline.freeze());
+
+    // Set multimap normalize + insert_sorted across 1, 2, and 3+ values.
+    let mut set_mm: MutableOrderedSetMultimap<u32, u32> = [
+        (1, 5),
+        (1, 5),
+        (2, 9),
+        (2, 3),
+        (3, 7),
+        (3, 2),
+        (3, 7),
+        (3, 5),
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(set_mm.get_values(&1), &[5]);
+    assert_eq!(set_mm.get_values(&2), &[3, 9]);
+    assert_eq!(set_mm.get_values(&3), &[2, 5, 7]);
+    assert!(!set_mm.insert(1, 5));
+    assert!(set_mm.insert(1, 2));
+    assert_eq!(set_mm.get_values(&1), &[2, 5]);
+    assert!(set_mm.insert(1, 4));
+    assert_eq!(set_mm.get_values(&1), &[2, 4, 5]);
+    let refrozen = set_mm.freeze();
+    assert_eq!(refrozen.get_values(&1), &[2, 4, 5]);
+    assert_eq!(refrozen.thaw().remove_key(&2), Some(vec![3, 9]));
 }

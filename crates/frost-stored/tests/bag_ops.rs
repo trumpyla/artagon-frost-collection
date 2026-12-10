@@ -462,7 +462,45 @@ fn check_overflow_scenarios<B: Bag>() {
 
 #[test]
 fn overflow_is_refused_per_key_and_in_aggregate() {
+    use core::hash::{BuildHasher, Hasher};
+
+    #[derive(Clone, Copy)]
+    struct SeededState(u64);
+    struct SeededHasher(u64);
+    impl Hasher for SeededHasher {
+        fn finish(&self) -> u64 {
+            self.0
+        }
+        fn write(&mut self, bytes: &[u8]) {
+            for &b in bytes {
+                self.0 = self.0.wrapping_mul(131).wrapping_add(u64::from(b));
+            }
+        }
+    }
+    impl BuildHasher for SeededState {
+        type Hasher = SeededHasher;
+        fn build_hasher(&self) -> Self::Hasher {
+            SeededHasher(self.0)
+        }
+    }
+
     for_each_bag!(check_overflow_scenarios());
+
+    let mut_ord = MutableOrderedBag::try_from_counts(vec![(1_i8, 2_u64), (3, 1)]).unwrap();
+    assert_eq!(format!("{mut_ord:?}"), "{1: 2, 3: 1}");
+    assert_eq!((&mut_ord).into_iter().count(), 2);
+    let frozen_ord = frost::FreezeWith::freeze_with(mut_ord.clone(), frost::Compact);
+    assert_eq!(frozen_ord.count(&1), 2);
+
+    let seed = SeededState(0x5EED_CAFE);
+    let mut_hash =
+        MutableHashBag::try_from_counts_with_hasher(vec![(1_i8, 2_u64), (3, 1)], seed).unwrap();
+    assert!(format!("{mut_hash:?}").contains("1: 2"));
+    assert_eq!((&mut_hash).into_iter().count(), 2);
+    assert_eq!(mut_hash.hasher().hash_one(42_u64), seed.hash_one(42_u64));
+    let frozen_hash = frost::FreezeWith::freeze_with(mut_hash.clone(), frost::Compact);
+    assert_eq!(frozen_hash.hasher().hash_one(42_u64), seed.hash_one(42_u64));
+    assert_eq!(frozen_hash.count(&3), 1);
 }
 
 #[test]
@@ -701,6 +739,13 @@ macro_rules! representatives_are_kept {
             assert_eq!(
                 [held(&intersection, 1), held(&intersection, 2), held(&intersection, 3)],
                 [Some(('L', 1)), None, None]
+            );
+            // Smaller right operand still preserves the left representative.
+            let small_right = build(vec![(tagged(2, 'r'), 3)]);
+            let asym_inter = left.intersection(&small_right).expect("fits");
+            assert_eq!(
+                [held(&asym_inter, 1), held(&asym_inter, 2)],
+                [None, Some(('L', 1))]
             );
             let difference = left.difference(&right).expect("fits");
             assert_eq!(

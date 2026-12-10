@@ -3921,6 +3921,972 @@
         "contracts": [
           "C-FILTER-AMQ"
         ]
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n64.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n64.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n256.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n256.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n1000.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n1000.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n4096.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n4096.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n10000.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n10000.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n50000.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n50000.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.std_hash_set.contains",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.hit_50.std_hash_set; operation contains",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.fuse8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.hit_50.fuse8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.xor8.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.hit_50.xor8; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.hit_50.blocked_bloom_b10.may_contain",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.hit_50.blocked_bloom_b10; operation may_contain",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.std_hash_set.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.std_hash_set; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.fuse8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.fuse8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.xor8.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.xor8; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.filter.n65536.blocked_bloom_b10.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset filter.n65536.blocked_bloom_b10; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "filter",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ]
   }

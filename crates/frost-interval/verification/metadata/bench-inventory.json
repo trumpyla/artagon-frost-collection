@@ -20492,6 +20492,856 @@
         "contracts": [
           "C-OVERLAPPING-INTERVAL-TREE"
         ]
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.sorted_spans_control.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.sorted_spans_control; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.interval_tree.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.interval_tree; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.sorted_spans_control.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.sorted_spans_control; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n0.interval_tree.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n0.interval_tree; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.sorted_spans_control.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.sorted_spans_control; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.interval_tree.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.interval_tree; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.sorted_spans_control.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.sorted_spans_control; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n64.interval_tree.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n64.interval_tree; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.sorted_spans_control.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.sorted_spans_control; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.interval_tree.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.interval_tree; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.sorted_spans_control.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.sorted_spans_control; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n1024.interval_tree.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n1024.interval_tree; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.sorted_spans_control.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.sorted_spans_control; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.interval_tree.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.interval_tree; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.sorted_spans_control.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.sorted_spans_control; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n16384.interval_tree.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n16384.interval_tree; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.sorted_spans_control.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.sorted_spans_control; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.interval_tree.contained_in",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.interval_tree; operation contained_in",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.sorted_spans_control.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.sorted_spans_control; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "interval_idx.tree.4b.n262144.interval_tree.containing",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family interval_idx; dataset tree.4b.n262144.interval_tree; operation containing",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.hit_50.sorted_spans_control; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.hit_50.interval_tree; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.sorted_spans_control; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.interval_tree; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.sorted_spans_control; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n256.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n256.interval_tree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.hit_50.sorted_spans_control; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.hit_50.interval_tree; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.sorted_spans_control; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.interval_tree; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.sorted_spans_control; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n1000.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n1000.interval_tree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.hit_50.sorted_spans_control; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.hit_50.interval_tree; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.sorted_spans_control; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.interval_tree; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.sorted_spans_control; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n4096.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n4096.interval_tree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.hit_50.sorted_spans_control; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.hit_50.interval_tree; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.sorted_spans_control; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.interval_tree; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.sorted_spans_control; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n10000.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n10000.interval_tree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.hit_50.sorted_spans_control.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.hit_50.sorted_spans_control; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.hit_50.interval_tree.stab",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.hit_50.interval_tree; operation stab",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.sorted_spans_control.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.sorted_spans_control; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.interval_tree.overlapping",
+        "timing": "operation",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.interval_tree; operation overlapping",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.sorted_spans_control.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.sorted_spans_control; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
+      },
+      {
+        "name": "scaling.interval_tree.n65536.interval_tree.build",
+        "timing": "destructive-with-setup",
+        "status": "unreviewed",
+        "tags": [
+          "benchmark",
+          "unreviewed"
+        ],
+        "features": "inherit",
+        "scenario": "family scaling; dataset interval_tree.n65536.interval_tree; operation build",
+        "control": "unreviewed: no equivalent native control established",
+        "area": "interval",
+        "provenance": "discovery:bench-list",
+        "seed": "unreviewed",
+        "cost": "timed",
+        "contracts": []
       }
     ],
     "benches/exotic_lpm.rs": [

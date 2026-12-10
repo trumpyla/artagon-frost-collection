@@ -15,6 +15,13 @@ use std::path::Path;
 
 pub(crate) const SIDECAR_PATH: &str = "verification/metadata/bench-inventory.json";
 pub(crate) const SIDECAR_SCHEMA: &str = "frost-bench-inventory/1";
+pub(crate) const TAGS_SIDECAR_PATH: &str = "verification/metadata/bench-tags.json";
+pub(crate) const TAGS_SIDECAR_SCHEMA: &str = "frost-bench-tags/1";
+const TAG_ENTRY_FIELDS: [&str; 9] = [
+    "name", "family", "crate", "op", "size", "role", "hit_rate", "tier", "tags",
+];
+const TAG_ROLES: [&str; 2] = ["frost", "control"];
+const TAG_TIERS: [&str; 4] = ["default", "scaling", "cold", "guardrail"];
 const ENTRY_FIELDS: [&str; 12] = [
     "name",
     "timing",
@@ -31,16 +38,18 @@ const ENTRY_FIELDS: [&str; 12] = [
 ];
 const CONTROL_MARKERS: [&str; 4] = ["std", "native", "btree", "raw"];
 
-/// One executed case from a listing: exact name and timing kind.
+/// One executed case from a listing: exact name, timing kind, and optional
+/// runtime typed metadata emitted under `FROST_BENCH_LIST_META=1`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Executed {
     pub(crate) name: String,
     pub(crate) timing: String,
+    pub(crate) meta: Option<Json>,
 }
 
 /// Parse `FROST_BENCH_LIST=1` output. Non-case lines (the CSV header and
 /// diagnostics) are ignored; a malformed case line, an unknown timing, a
-/// duplicate name, or an empty inventory is an error.
+/// duplicate name, malformed optional metadata JSON, or an empty inventory is an error.
 pub(crate) fn parse_listing(text: &str, timings: &[&str]) -> Result<Vec<Executed>, Vec<String>> {
     let mut errors = Vec::new();
     let mut seen = BTreeSet::new();
@@ -50,12 +59,16 @@ pub(crate) fn parse_listing(text: &str, timings: &[&str]) -> Result<Vec<Executed
             continue;
         };
         let fields: Vec<&str> = rest.split('\t').collect();
-        let [name, timing] = fields.as_slice() else {
-            errors.push(format!(
-                "listing line {}: expected case<TAB>name<TAB>timing",
-                index + 1
-            ));
-            continue;
+        let (name, timing, raw_meta) = match fields.as_slice() {
+            [name, timing] => (*name, *timing, None),
+            [name, timing, meta_json] => (*name, *timing, Some(*meta_json)),
+            _ => {
+                errors.push(format!(
+                    "listing line {}: expected case<TAB>name<TAB>timing[<TAB>meta_json]",
+                    index + 1
+                ));
+                continue;
+            }
         };
         if name.is_empty() || name.contains(',') || name.contains(char::is_whitespace) {
             errors.push(format!(
@@ -64,14 +77,35 @@ pub(crate) fn parse_listing(text: &str, timings: &[&str]) -> Result<Vec<Executed
             ));
             continue;
         }
-        if !timings.contains(timing) {
+        if !timings.contains(&timing) {
             errors.push(format!(
                 "listing line {}: timing {timing:?} not in {timings:?}",
                 index + 1
             ));
             continue;
         }
-        if !seen.insert((*name).to_string()) {
+        let meta = if let Some(raw) = raw_meta {
+            match Json::parse(raw) {
+                Ok(parsed) if parsed.as_object().is_some() => Some(parsed),
+                Ok(_) => {
+                    errors.push(format!(
+                        "listing line {}: metadata column must be a JSON object",
+                        index + 1
+                    ));
+                    continue;
+                }
+                Err(err) => {
+                    errors.push(format!(
+                        "listing line {}: invalid metadata JSON: {err}",
+                        index + 1
+                    ));
+                    continue;
+                }
+            }
+        } else {
+            None
+        };
+        if !seen.insert(name.to_string()) {
             errors.push(format!(
                 "listing line {}: duplicate executed case {name}",
                 index + 1
@@ -79,8 +113,9 @@ pub(crate) fn parse_listing(text: &str, timings: &[&str]) -> Result<Vec<Executed
             continue;
         }
         executed.push(Executed {
-            name: (*name).to_string(),
-            timing: (*timing).to_string(),
+            name: name.to_string(),
+            timing: timing.to_string(),
+            meta,
         });
     }
     if executed.is_empty() && errors.is_empty() {
@@ -377,8 +412,16 @@ pub(crate) fn derive_entry(name: &str, timing: &str, target: &str, all_names: &[
         (
             "area".to_string(),
             Json::Str(
-                if target.contains("integer") {
+                if target.contains("integer") || target.contains("elias_fano") {
                     "integer"
+                } else if target.contains("interval") || target.contains("lpm") {
+                    "interval"
+                } else if target.contains("mphf") {
+                    "mphf"
+                } else if target.contains("filter") {
+                    "filter"
+                } else if target.contains("prefix") {
+                    "trie"
                 } else if target.contains("snapshot") {
                     "concurrent"
                 } else if target.contains("adaptive") {
@@ -498,6 +541,645 @@ pub(crate) fn scaffold(root: &Path, target: &str, executed: &[Executed]) -> Resu
     }
     fs::write(&path, sidecar.to_pretty()).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(added)
+}
+
+pub(crate) fn load_tags_sidecar(root: &Path) -> Result<Json, String> {
+    let path = root.join(TAGS_SIDECAR_PATH);
+    let text = fs::read_to_string(&path).map_err(|e| format!("{TAGS_SIDECAR_PATH}: {e}"))?;
+    Json::parse(&text)
+}
+
+fn parse_size_from_segments(segs: &[&str]) -> Option<usize> {
+    for &seg in segs {
+        if let Some(rest) = seg.strip_prefix('n')
+            && !rest.is_empty()
+            && rest.bytes().all(|b| b.is_ascii_digit())
+            && let Ok(val) = rest.parse::<usize>()
+        {
+            return Some(val);
+        }
+        if let Some(pos) = seg.find(";n=") {
+            let after = &seg[pos + 3..];
+            let digits: String = after.chars().take_while(char::is_ascii_digit).collect();
+            if !digits.is_empty()
+                && let Ok(val) = digits.parse::<usize>()
+            {
+                return Some(val);
+            }
+        }
+        if !seg.is_empty()
+            && seg.bytes().all(|b| b.is_ascii_digit())
+            && let Ok(val) = seg.parse::<usize>()
+        {
+            return Some(val);
+        }
+    }
+    for &seg in segs {
+        if seg == "urn8k"
+            || seg == "gap16"
+            || seg == "gap256"
+            || seg == "seam"
+            || seg == "clustered"
+        {
+            return Some(8_192);
+        }
+        if seg == "cyclic_n64" {
+            return Some(64);
+        }
+        if seg.ends_with("_256k") {
+            return Some(262_144);
+        }
+        if seg.ends_with("_1m") {
+            return Some(1_048_576);
+        }
+        for known in [1_048_576, 262_144, 65_536, 16_384, 4_096, 1_024, 128] {
+            if seg.contains(&known.to_string()) {
+                return Some(known);
+            }
+        }
+    }
+    None
+}
+
+fn is_control_segment(seg: &str) -> bool {
+    matches!(
+        seg,
+        "std"
+            | "btree"
+            | "btree_set"
+            | "btree_map"
+            | "btree_bag"
+            | "btree_bimap"
+            | "btree_multimap"
+            | "btree_interval_set"
+            | "btree_interval_map"
+            | "btree_cyclic_control"
+            | "sorted_spans_control"
+            | "sorted_vec"
+            | "sorted_positions"
+            | "std_hash_set"
+            | "std_hash_map"
+            | "std_hash_by_len"
+            | "native_sorted"
+            | "native_frozen_map"
+            | "native_roaring"
+            | "raw_arc_swap_guard"
+            | "raw_arc_swap_owned"
+    ) || seg.starts_with("std_")
+        || seg.starts_with("native_")
+        || seg.starts_with("raw_")
+}
+
+/// Deterministically derive a `frost-bench-tags/1` entry for one case name.
+/// Mirrors `frost_test_support::bench::derive_case_meta` identically.
+pub(crate) fn derive_tag_entry(package: &str, name: &str) -> Json {
+    let segs: Vec<&str> = name.split('.').collect();
+    let first = segs.first().copied().unwrap_or("");
+    let second = segs.get(1).copied().unwrap_or("");
+
+    let family = match first {
+        "normal" | "scaling" if !second.is_empty() => second.to_string(),
+        "interval_idx" if !second.is_empty() => second.to_string(),
+        "integer" if second == "ranked" => "ranked".to_string(),
+        "interval" if second == "packed" => "packed_interval".to_string(),
+        "btree" | "btree_map" | "sorted_vec" | "sorted_positions" => {
+            if second.starts_with("gap")
+                || second.starts_with("seam")
+                || second.starts_with("clustered")
+            {
+                if first == "btree_map" {
+                    "ef_map".to_string()
+                } else {
+                    "ef".to_string()
+                }
+            } else if first == "sorted_positions" {
+                "rank_select".to_string()
+            } else if package == "frost-stored"
+                && segs
+                    .get(2)
+                    .is_some_and(|s| *s == "pop_first_drain" || s.starts_with("extend_interleaved"))
+            {
+                "adaptive".to_string()
+            } else {
+                "ordered".to_string()
+            }
+        }
+        "u32" | "u64" | "i64" | "user_id" | "million_even" | "small_run32" => {
+            "integer_set".to_string()
+        }
+        other => other.to_string(),
+    };
+
+    let op = if segs.len() >= 2
+        && segs[segs.len() - 2] == "lookup"
+        && segs[segs.len() - 1].starts_with("hit_")
+    {
+        "lookup".to_string()
+    } else {
+        let last = segs.last().copied().unwrap_or("op");
+        let stripped = last
+            .strip_prefix("frost_")
+            .or_else(|| last.strip_prefix("std_"))
+            .or_else(|| last.strip_prefix("native_"))
+            .or_else(|| last.strip_prefix("raw_"))
+            .filter(|s| !s.is_empty())
+            .unwrap_or(last);
+        let normalized = stripped
+            .strip_prefix("extend_interleaved_")
+            .filter(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+            .map_or(stripped, |_| "extend_interleaved");
+        normalized.to_string()
+    };
+
+    let size = parse_size_from_segments(&segs);
+    let hit_rate = segs.iter().find_map(|seg| {
+        seg.strip_prefix("hit_")
+            .filter(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|rest| rest.parse::<usize>().ok())
+    });
+
+    let role = if segs.iter().any(|s| is_control_segment(s)) {
+        "control"
+    } else {
+        "frost"
+    };
+
+    let tier = if first == "scaling" {
+        "scaling"
+    } else if op == "cold_get" {
+        "cold"
+    } else if op == "contained_in" || op == "containing" {
+        "guardrail"
+    } else {
+        "default"
+    };
+
+    let mut tag_set = BTreeSet::new();
+    tag_set.insert(tier.to_string());
+    tag_set.insert(role.to_string());
+    if !family.is_empty() {
+        tag_set.insert(family.clone());
+    }
+    if first == "normal" {
+        tag_set.insert("normal".to_string());
+    }
+    if first == "scaling" {
+        tag_set.insert("scaling".to_string());
+    }
+    if op == "cold_get" {
+        tag_set.insert("cold".to_string());
+    }
+    if op == "contained_in" || op == "containing" {
+        tag_set.insert("guardrail".to_string());
+    }
+    if matches!(size, Some(64 | 256 | 1_024 | 4_096 | 16_384 | 65_536)) {
+        tag_set.insert("pow2_scaling".to_string());
+    }
+    if matches!(size, Some(1_000 | 4_095 | 4_097 | 10_000 | 50_000)) {
+        tag_set.insert("non_pow2".to_string());
+    }
+    if family.ends_with("_str") || name.contains(".str.") {
+        tag_set.insert("string_key".to_string());
+    }
+    if matches!(package, "frost-mphf" | "frost-filter" | "frost-trie")
+        || matches!(family.as_str(), "ef" | "ef_map" | "rank_select" | "lpm")
+    {
+        tag_set.insert("exotic".to_string());
+    }
+    if family.contains("ordered") || family.contains("bimap") {
+        tag_set.insert("ordered".to_string());
+    }
+    if family.contains("hash") {
+        tag_set.insert("hash".to_string());
+    }
+    if package == "frost-interval" {
+        tag_set.insert("interval".to_string());
+    }
+    if package == "frost-integer" {
+        tag_set.insert("integer".to_string());
+    }
+
+    Json::Object(vec![
+        ("name".to_string(), Json::Str(name.to_string())),
+        ("family".to_string(), Json::Str(family)),
+        ("crate".to_string(), Json::Str(package.to_string())),
+        ("op".to_string(), Json::Str(op)),
+        (
+            "size".to_string(),
+            size.map_or(Json::Null, |n| Json::Int(i64::try_from(n).unwrap_or(0))),
+        ),
+        ("role".to_string(), Json::Str(role.to_string())),
+        (
+            "hit_rate".to_string(),
+            hit_rate.map_or(Json::Null, |h| Json::Int(i64::try_from(h).unwrap_or(0))),
+        ),
+        ("tier".to_string(), Json::Str(tier.to_string())),
+        (
+            "tags".to_string(),
+            Json::Array(tag_set.into_iter().map(Json::Str).collect()),
+        ),
+    ])
+}
+
+/// Generate a complete `frost-bench-tags/1` companion file from an existing
+/// package `bench-inventory.json`.
+pub(crate) fn build_tags_sidecar(package: &str, inventory_sidecar: &Json) -> Result<Json, String> {
+    let Some(targets) = inventory_sidecar.get("targets").and_then(Json::as_object) else {
+        return Err(format!("{SIDECAR_PATH}: targets must be an object"));
+    };
+    let mut out_targets = Vec::with_capacity(targets.len());
+    for (target, list) in targets {
+        let Some(arr) = list.as_array() else {
+            return Err(format!("{SIDECAR_PATH}: target {target} must be an array"));
+        };
+        let mut tag_entries = Vec::with_capacity(arr.len());
+        for entry in arr {
+            let Some(name) = entry.get("name").and_then(Json::as_str) else {
+                return Err(format!(
+                    "{SIDECAR_PATH}: target {target} entry missing name"
+                ));
+            };
+            tag_entries.push(derive_tag_entry(package, name));
+        }
+        out_targets.push((target.clone(), Json::Array(tag_entries)));
+    }
+    Ok(Json::Object(vec![
+        (
+            "schema".to_string(),
+            Json::Str(TAGS_SIDECAR_SCHEMA.to_string()),
+        ),
+        ("package".to_string(), Json::Str(package.to_string())),
+        ("targets".to_string(), Json::Object(out_targets)),
+    ]))
+}
+
+/// Write `<root>/verification/metadata/bench-tags.json` derived from
+/// `<root>/verification/metadata/bench-inventory.json`.
+pub(crate) fn sync_tags_sidecar(root: &Path, package: &str) -> Result<usize, String> {
+    let inventory_sidecar = load_sidecar(root)?;
+    let tags_sidecar = build_tags_sidecar(package, &inventory_sidecar)?;
+    let total = tags_sidecar
+        .get("targets")
+        .and_then(Json::as_object)
+        .map_or(0, |targets| {
+            targets
+                .iter()
+                .map(|(_, v)| v.as_array().map_or(0, <[Json]>::len))
+                .sum()
+        });
+    let path = root.join(TAGS_SIDECAR_PATH);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&path, tags_sidecar.to_pretty()).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(total)
+}
+
+fn is_valid_tag_token(tag: &str) -> bool {
+    !tag.is_empty()
+        && tag
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+}
+
+/// Validate `bench-tags.json` structure and exact two-way parity against
+/// `bench-inventory.json` for `package`.
+pub(crate) fn validate_tags_sidecar(
+    tags_sidecar: &Json,
+    inventory_sidecar: &Json,
+    package: &str,
+) -> Vec<String> {
+    let mut errors = Vec::new();
+    if tags_sidecar.get("schema").and_then(Json::as_str) != Some(TAGS_SIDECAR_SCHEMA) {
+        errors.push(format!("bench tags schema must be {TAGS_SIDECAR_SCHEMA:?}"));
+    }
+    if tags_sidecar.get("package").and_then(Json::as_str) != Some(package) {
+        errors.push(format!("bench tags package must be {package:?}"));
+    }
+    if tags_sidecar.as_object().is_none_or(|fields| {
+        fields
+            .iter()
+            .any(|(key, _)| !["schema", "package", "targets"].contains(&key.as_str()))
+    }) {
+        errors.push("bench tags: invalid root object".to_string());
+    }
+    let Some(tag_targets) = tags_sidecar.get("targets").and_then(Json::as_object) else {
+        errors.push("bench tags: targets must be an object".to_string());
+        return errors;
+    };
+    let inv_targets = inventory_sidecar
+        .get("targets")
+        .and_then(Json::as_object)
+        .unwrap_or_default();
+
+    let inv_target_names: BTreeSet<&str> = inv_targets.iter().map(|(k, _)| k.as_str()).collect();
+    let tag_target_names: BTreeSet<&str> = tag_targets.iter().map(|(k, _)| k.as_str()).collect();
+    for target in &inv_target_names {
+        if !tag_target_names.contains(target) {
+            errors.push(format!(
+                "bench tags: missing target {target} registered in {SIDECAR_PATH}"
+            ));
+        }
+    }
+    for target in &tag_target_names {
+        if !inv_target_names.contains(target) {
+            errors.push(format!(
+                "bench tags: extra target {target} not registered in {SIDECAR_PATH}"
+            ));
+        }
+    }
+
+    for (target, inv_list) in inv_targets {
+        let expected_names: BTreeSet<&str> = inv_list
+            .as_array()
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|e| e.get("name").and_then(Json::as_str))
+            .collect();
+        let Some(raw_target) = tags_sidecar.get("targets").and_then(|t| t.get(target)) else {
+            continue;
+        };
+        let Some(tag_list) = raw_target.as_array() else {
+            errors.push(format!("bench tags {target}: target section must be an array"));
+            continue;
+        };
+        let mut seen = BTreeSet::new();
+        for entry in tag_list {
+            let name = entry
+                .get("name")
+                .and_then(Json::as_str)
+                .unwrap_or("<missing name>");
+            let label = format!("bench tags {target} {name}");
+            for (key, _) in entry.as_object().unwrap_or_default() {
+                if !TAG_ENTRY_FIELDS.contains(&key.as_str()) {
+                    errors.push(format!("{label}: unknown field {key:?}"));
+                }
+            }
+            for field in TAG_ENTRY_FIELDS {
+                if entry.get(field).is_none() {
+                    errors.push(format!("{label}: missing field {field:?}"));
+                }
+            }
+            if entry
+                .get("name")
+                .and_then(Json::as_str)
+                .is_none_or(|s| s.trim().is_empty())
+                || !seen.insert(name)
+            {
+                errors.push(format!("{label}: empty or duplicate name"));
+            }
+            if entry
+                .get("family")
+                .and_then(Json::as_str)
+                .is_none_or(|s| !is_valid_tag_token(s))
+            {
+                errors.push(format!("{label}: invalid family"));
+            }
+            if entry.get("crate").and_then(Json::as_str) != Some(package) {
+                errors.push(format!("{label}: crate must equal {package:?}"));
+            }
+            if entry
+                .get("op")
+                .and_then(Json::as_str)
+                .is_none_or(|s| !is_valid_tag_token(s))
+            {
+                errors.push(format!("{label}: invalid op"));
+            }
+            match entry.get("size") {
+                Some(Json::Null) => {}
+                Some(Json::Int(n)) if *n >= 0 => {}
+                _ => errors.push(format!(
+                    "{label}: size must be null or non-negative integer"
+                )),
+            }
+            if !entry
+                .get("role")
+                .and_then(Json::as_str)
+                .is_some_and(|r| TAG_ROLES.contains(&r))
+            {
+                errors.push(format!("{label}: role must be one of {TAG_ROLES:?}"));
+            }
+            match entry.get("hit_rate") {
+                Some(Json::Null) => {}
+                Some(Json::Int(h)) if (0..=100).contains(h) => {}
+                _ => errors.push(format!("{label}: hit_rate must be null or integer 0..=100")),
+            }
+            if !entry
+                .get("tier")
+                .and_then(Json::as_str)
+                .is_some_and(|t| TAG_TIERS.contains(&t))
+            {
+                errors.push(format!("{label}: tier must be one of {TAG_TIERS:?}"));
+            }
+            match entry.get("tags").and_then(Json::as_array) {
+                Some(list) if !list.is_empty() => {
+                    for tag in list {
+                        if !tag.as_str().is_some_and(is_valid_tag_token) {
+                            errors.push(format!("{label}: invalid tag token {tag:?}"));
+                        }
+                    }
+                }
+                _ => errors.push(format!("{label}: tags must be a non-empty array")),
+            }
+            if !expected_names.contains(name) {
+                errors.push(format!(
+                    "{label}: case is not registered in {SIDECAR_PATH} for {target}"
+                ));
+            }
+        }
+        for name in &expected_names {
+            if !seen.contains(name) {
+                errors.push(format!(
+                    "bench tags {target}: missing case {name} registered in {SIDECAR_PATH}"
+                ));
+            }
+        }
+    }
+    errors
+}
+
+/// Validate typed fields of a runtime metadata JSON object and extract its
+/// string tag set without silently discarding non-string tag elements.
+fn extract_strict_tags<'a>(
+    entry: &'a Json,
+    label: &str,
+    errors: &mut Vec<String>,
+) -> Option<BTreeSet<&'a str>> {
+    let Some(raw_tags) = entry.get("tags") else {
+        errors.push(format!("{label}: missing required field \"tags\""));
+        return None;
+    };
+    let Some(arr) = raw_tags.as_array() else {
+        errors.push(format!("{label}: field \"tags\" must be a JSON array"));
+        return None;
+    };
+    let mut out = BTreeSet::new();
+    let mut bad = false;
+    for (idx, item) in arr.iter().enumerate() {
+        match item.as_str() {
+            Some(s) if !s.is_empty() => {
+                out.insert(s);
+            }
+            _ => {
+                errors.push(format!(
+                    "{label}: field \"tags\"[{idx}] must be a non-empty string (got {item:?})"
+                ));
+                bad = true;
+            }
+        }
+    }
+    if bad { None } else { Some(out) }
+}
+
+/// Validate required field types on a runtime 4th-column metadata object.
+fn validate_runtime_meta(
+    meta: &Json,
+    target: &str,
+    case_name: &str,
+    errors: &mut Vec<String>,
+) -> bool {
+    let label = format!("bench runtime metadata {target} {case_name}");
+    let mut ok = true;
+    for field in ["family", "crate", "op", "role", "tier"] {
+        match meta.get(field).and_then(Json::as_str) {
+            Some(s) if !s.is_empty() => {}
+            other => {
+                errors.push(format!(
+                    "{label}: field {field:?} must be a non-empty string (got {other:?})"
+                ));
+                ok = false;
+            }
+        }
+    }
+    for field in ["size", "hit_rate"] {
+        match meta.get(field) {
+            Some(Json::Null | Json::Int(_)) => {}
+            other => {
+                errors.push(format!(
+                    "{label}: field {field:?} must be an integer or null (got {other:?})"
+                ));
+                ok = false;
+            }
+        }
+    }
+    ok
+}
+
+/// Check exact two-way name AND typed-value parity between an executed listing
+/// and `bench-tags.json` for `target`.
+#[cfg(test)]
+pub(crate) fn compare_tags(
+    tags_sidecar: &Json,
+    target: &str,
+    executed: &[Executed],
+) -> Vec<String> {
+    compare_tags_with_options(tags_sidecar, target, executed, false)
+}
+
+/// Check exact two-way name AND typed-value parity between an executed listing
+/// and `bench-tags.json` for `target`. When `require_runtime_meta` is `true`,
+/// every executed row MUST supply a valid typed 4th-column metadata JSON object
+/// (never falling back to name-derived defaults).
+pub(crate) fn compare_tags_with_options(
+    tags_sidecar: &Json,
+    target: &str,
+    executed: &[Executed],
+    require_runtime_meta: bool,
+) -> Vec<String> {
+    let mut errors = Vec::new();
+    let package = tags_sidecar.get("package").and_then(Json::as_str);
+    let Some(raw_target) = tags_sidecar.get("targets").and_then(|t| t.get(target)) else {
+        errors.push(format!(
+            "target {target} is not registered in {TAGS_SIDECAR_PATH}"
+        ));
+        return errors;
+    };
+    let Some(target_entries) = raw_target.as_array() else {
+        errors.push(format!(
+            "bench tags {target}: target section must be an array in {TAGS_SIDECAR_PATH}"
+        ));
+        return errors;
+    };
+    let mut registered: BTreeMap<&str, &Json> = BTreeMap::new();
+    for entry in target_entries {
+        if let Some(name) = entry.get("name").and_then(Json::as_str) {
+            registered.insert(name, entry);
+        }
+    }
+    let mut seen = BTreeSet::new();
+    for case in executed {
+        seen.insert(case.name.as_str());
+        let Some(&reg_entry) = registered.get(case.name.as_str()) else {
+            errors.push(format!(
+                "executed benchmark case {} is not registered in {TAGS_SIDECAR_PATH} for {target}",
+                case.name
+            ));
+            continue;
+        };
+        let derived;
+        let expected_meta: Option<&Json> = if let Some(ref runtime_meta) = case.meta {
+            let valid_fields = validate_runtime_meta(runtime_meta, target, &case.name, &mut errors);
+            let exp_tags = extract_strict_tags(
+                runtime_meta,
+                &format!("bench runtime metadata {target} {}", case.name),
+                &mut errors,
+            );
+            if valid_fields && exp_tags.is_some() {
+                Some(runtime_meta)
+            } else {
+                None
+            }
+        } else if require_runtime_meta {
+            errors.push(format!(
+                "bench tags {target} {}: missing required runtime 4th metadata column (--require-runtime-tags)",
+                case.name
+            ));
+            None
+        } else if let Some(pkg) = package {
+            derived = derive_tag_entry(pkg, &case.name);
+            Some(&derived)
+        } else {
+            None
+        };
+        if let Some(expected) = expected_meta {
+            for field in ["family", "crate", "op", "size", "role", "hit_rate", "tier"] {
+                let reg_val = reg_entry.get(field);
+                let exp_val = expected.get(field);
+                if reg_val != exp_val {
+                    errors.push(format!(
+                        "bench tags {target} {}: field {field:?} drifted (checked-in={reg_val:?}, expected={exp_val:?})",
+                        case.name
+                    ));
+                }
+            }
+            let reg_tags = extract_strict_tags(
+                reg_entry,
+                &format!("bench tags {target} {}", case.name),
+                &mut errors,
+            );
+            let exp_tags = extract_strict_tags(
+                expected,
+                &format!("bench expected tags {target} {}", case.name),
+                &mut errors,
+            );
+            if let (Some(reg_set), Some(exp_set)) = (reg_tags, exp_tags)
+                && reg_set != exp_set
+            {
+                errors.push(format!(
+                    "bench tags {target} {}: field \"tags\" drifted (checked-in={reg_set:?}, expected={exp_set:?})",
+                    case.name
+                ));
+            }
+        }
+    }
+    for name in registered.keys() {
+        if !seen.contains(name) {
+            errors.push(format!(
+                "registered benchmark tag entry {name} for {target} was not executed (stale entry)"
+            ));
+        }
+    }
+    errors
 }
 
 #[cfg(test)]
@@ -676,5 +1358,171 @@ mod tests {
             Vec::<String>::new()
         );
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn bench_tags_sidecar_validates_schema_and_exact_inventory_parity() {
+        let sidecar = sidecar_for(listing(), "benches/ordered_sets.rs");
+        let tags = build_tags_sidecar("frost-stored", &sidecar).unwrap();
+        assert_eq!(
+            validate_tags_sidecar(&tags, &sidecar, "frost-stored"),
+            Vec::<String>::new()
+        );
+        let executed = parse_listing(listing(), &TIMINGS).unwrap();
+        assert_eq!(
+            compare_tags(&tags, "benches/ordered_sets.rs", &executed),
+            Vec::<String>::new()
+        );
+
+        // Removing one entry from bench-tags.json fails parity validation.
+        let mut incomplete = tags.clone();
+        if let Json::Object(ref mut fields) = incomplete
+            && let Some((_, Json::Object(targets))) =
+                fields.iter_mut().find(|(k, _)| k == "targets")
+            && let Some((_, Json::Array(list))) = targets.first_mut()
+        {
+            list.pop();
+        }
+        let errs = validate_tags_sidecar(&incomplete, &sidecar, "frost-stored");
+        assert!(
+            errs.iter().any(|e| e.contains("missing case")),
+            "expected missing case parity error: {errs:?}"
+        );
+        let exec_errs = compare_tags(&incomplete, "benches/ordered_sets.rs", &executed);
+        assert!(
+            exec_errs
+                .iter()
+                .any(|e| e.contains("not registered in verification/metadata/bench-tags.json")),
+            "expected missing executed tag error: {exec_errs:?}"
+        );
+    }
+
+    #[test]
+    fn bench_tags_rejects_non_array_target_sections_and_typed_value_drift() {
+        let sidecar = sidecar_for(listing(), "benches/ordered_sets.rs");
+        let tags = build_tags_sidecar("frost-stored", &sidecar).unwrap();
+
+        // 1. Non-array target sections (null and object) MUST fail structural validation.
+        for bad_val in [Json::Null, Json::Object(Vec::new())] {
+            let mut malformed = tags.clone();
+            if let Json::Object(ref mut fields) = malformed
+                && let Some((_, Json::Object(targets))) =
+                    fields.iter_mut().find(|(k, _)| k == "targets")
+                && let Some((_, slot)) = targets.first_mut()
+            {
+                *slot = bad_val;
+            }
+            let errs = validate_tags_sidecar(&malformed, &sidecar, "frost-stored");
+            assert!(
+                errs.iter().any(|e| e.contains("must be an array")),
+                "expected non-array target section error: {errs:?}"
+            );
+        }
+
+        // 2. Valid-schema value drift (mutating role or size while keeping names intact) MUST fail compare_tags.
+        let mut drifted = tags.clone();
+        if let Json::Object(ref mut fields) = drifted
+            && let Some((_, Json::Object(targets))) =
+                fields.iter_mut().find(|(k, _)| k == "targets")
+            && let Some((_, Json::Array(list))) = targets.first_mut()
+            && let Some(Json::Object(entry)) = list.first_mut()
+        {
+            if let Some((_, val)) = entry.iter_mut().find(|(k, _)| k == "role") {
+                *val = Json::Str("control".to_string());
+            }
+            if let Some((_, val)) = entry.iter_mut().find(|(k, _)| k == "size") {
+                *val = Json::Int(64);
+            }
+        }
+        let executed = parse_listing(listing(), &TIMINGS).unwrap();
+        let drift_errs = compare_tags(&drifted, "benches/ordered_sets.rs", &executed);
+        assert!(
+            drift_errs.iter().any(|e| e.contains("field \"role\" drifted")),
+            "expected role drift error: {drift_errs:?}"
+        );
+        assert!(
+            drift_errs.iter().any(|e| e.contains("field \"size\" drifted")),
+            "expected size drift error: {drift_errs:?}"
+        );
+
+        // 3. Runtime 4th-column metadata override mismatch MUST fail compare_tags even
+        // when checked-in sidecar matches name-derived defaults.
+        let runtime_override = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"ordered\"]}\n\
+             case\tordered.balanced.std_count\toperation\n\
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\n";
+        let executed_meta = parse_listing(runtime_override, &TIMINGS).unwrap();
+        let meta_errs = compare_tags(&tags, "benches/ordered_sets.rs", &executed_meta);
+        assert!(
+            meta_errs.iter().any(|e| e.contains("field \"role\" drifted")),
+            "expected runtime metadata override drift error: {meta_errs:?}"
+        );
+
+        // 3b. Strict runtime-tags mode rejects a missing 4th column in a mixed listing,
+        // rejects non-string tag elements, and catches valid explicit overrides differing
+        // from the checked-in sidecar.
+        let strict_missing_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_meta,
+            true,
+        );
+        assert!(
+            strict_missing_errs
+                .iter()
+                .any(|e| e.contains("ordered.balanced.std_count")
+                    && e.contains("missing required runtime 4th metadata column")),
+            "expected missing 4th column error under strict mode: {strict_missing_errs:?}"
+        );
+
+        let bad_tag_elem = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",123,\"ordered\"]}\n\
+             case\tordered.balanced.std_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"ordered\"]}\n\
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"snapshot\"]}\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"snapshot\"]}\n";
+        let executed_bad_tag = parse_listing(bad_tag_elem, &TIMINGS).unwrap();
+        let bad_tag_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_bad_tag,
+            true,
+        );
+        assert!(
+            bad_tag_errs
+                .iter()
+                .any(|e| e.contains("field \"tags\"[1] must be a non-empty string")),
+            "expected non-string runtime tag error: {bad_tag_errs:?}"
+        );
+
+        let valid_override = "case\tordered.balanced.frost_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"custom_override_op\",\"size\":null,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"ordered\"]}\n\
+             case\tordered.balanced.std_count\toperation\t{\"family\":\"ordered\",\"crate\":\"frost-stored\",\"op\":\"count\",\"size\":null,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"ordered\"]}\n\
+             case\tsnapshot.owned_load.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"frost\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"default\",\"frost\",\"snapshot\"]}\n\
+             case\tsnapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read\taggregate-readers\t{\"family\":\"snapshot\",\"crate\":\"frost-stored\",\"op\":\"load\",\"size\":1,\"role\":\"control\",\"hit_rate\":null,\"tier\":\"default\",\"tags\":[\"control\",\"default\",\"snapshot\"]}\n";
+        let executed_override = parse_listing(valid_override, &TIMINGS).unwrap();
+        let override_errs = compare_tags_with_options(
+            &tags,
+            "benches/ordered_sets.rs",
+            &executed_override,
+            true,
+        );
+        assert!(
+            override_errs
+                .iter()
+                .any(|e| e.contains("field \"op\" drifted")),
+            "expected explicit runtime override drift error: {override_errs:?}"
+        );
+
+        // 4. Paired extend_interleaved workload derives identical op for Frost and control.
+        let frost_tag = derive_tag_entry(
+            "frost-stored",
+            "adaptive.sorted_threshold_8192.extend_interleaved_4096",
+        );
+        let ctrl_tag = derive_tag_entry("frost-stored", "btree.4096.extend_interleaved");
+        assert_eq!(frost_tag.get("family"), ctrl_tag.get("family"));
+        assert_eq!(frost_tag.get("op"), Some(&Json::Str("extend_interleaved".to_string())));
+        assert_eq!(ctrl_tag.get("op"), Some(&Json::Str("extend_interleaved".to_string())));
+        assert_eq!(frost_tag.get("size"), Some(&Json::Int(4096)));
+        assert_eq!(ctrl_tag.get("size"), Some(&Json::Int(4096)));
+        assert_eq!(frost_tag.get("role"), Some(&Json::Str("frost".to_string())));
+        assert_eq!(ctrl_tag.get("role"), Some(&Json::Str("control".to_string())));
     }
 }
