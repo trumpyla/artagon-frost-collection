@@ -110,9 +110,13 @@ jobs:
           import pathlib, sys
           p = pathlib.Path(sys.argv[1])
           src = p.read_text(encoding="latin1")
-          old = "#if !defined __alloca && !defined __GNU_LIBRARY__"
-          assert old in src, "expected __alloca guard in make-3.81/glob/glob.c"
-          p.write_text(src.replace(old, "#if !defined __alloca", 1), encoding="latin1")
+          old_alloca = "#if !defined __alloca && !defined __GNU_LIBRARY__"
+          old_stat = "#ifndef __GNU_LIBRARY__\n# define __stat stat"
+          assert old_alloca in src, "expected __alloca guard in make-3.81/glob/glob.c"
+          assert old_stat in src, "expected __stat guard in make-3.81/glob/glob.c"
+          src = src.replace(old_alloca, "#if !defined __alloca", 1)
+          src = src.replace(old_stat, "#if !defined _LIBC\n# define __stat stat", 1)
+          p.write_text(src, encoding="latin1")
           PY
           (
             cd "$work/make-3.81"
