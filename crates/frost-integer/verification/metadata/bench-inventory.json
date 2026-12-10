@@ -64211,6 +64211,1207 @@
         "cost": "timed",
         "contracts": []
       }
+    ],
+    "benches/persistent_int_set.rs": [
+      {
+        "name": "persistent_int_set.c64.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c64.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c64.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c64.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c64.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c64.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c64.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c64.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c64.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c256.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c256.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c256.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c256.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c256.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c256.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c256.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c256.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c1024.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c1024.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c1024.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c1024.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c1024.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c1024.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c1024.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c1024.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) lookup.hit_50",
+        "control": "persistent_int_set.c256.btree.lookup.hit_50",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) lookup.hit_50",
+        "control": "persistent_int_set.c256.btree.lookup.hit_50",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control lookup.hit_50",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) iter",
+        "control": "persistent_int_set.c256.btree.iter",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) iter",
+        "control": "persistent_int_set.c256.btree.iter",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control iter",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) union_disjoint",
+        "control": "persistent_int_set.c256.btree.union_disjoint",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) union_disjoint",
+        "control": "persistent_int_set.c256.btree.union_disjoint",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control union_disjoint",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) union_overlap",
+        "control": "persistent_int_set.c256.btree.union_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) union_overlap",
+        "control": "persistent_int_set.c256.btree.union_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control union_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) intersection_overlap",
+        "control": "persistent_int_set.c256.btree.intersection_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) intersection_overlap",
+        "control": "persistent_int_set.c256.btree.intersection_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control intersection_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) difference_overlap",
+        "control": "persistent_int_set.c256.btree.difference_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) difference_overlap",
+        "control": "persistent_int_set.c256.btree.difference_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control difference_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) build",
+        "control": "persistent_int_set.c256.btree.build",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) build",
+        "control": "persistent_int_set.c256.btree.build",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control build",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_from_frozen",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) convert_from_frozen",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_to_frozen",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) convert_to_frozen",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      }
     ]
   }
 }
