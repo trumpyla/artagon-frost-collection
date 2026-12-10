@@ -707,28 +707,28 @@ const CASES: &[CaseSpec] = &[
         budget: budget(8, 0, 14_000),
         run: case_build_mphf_rejection_nodrop,
     },
-    // Iter-0: (7, 0, 282_112)
+    // Iter-0: (7, 0, 282_112) -> H-C6b: (5, 0, 243_200)
     CaseSpec {
         name: "exotic.build.binary_fuse8",
-        budget: budget(10, 2, 328_000),
+        budget: budget(5, 0, 250_000),
         run: case_build_binary_fuse8,
     },
-    // Iter-0: (7, 0, 287_744)
+    // Iter-0: (7, 0, 287_744) -> H-C6b: (5, 0, 248_832)
     CaseSpec {
         name: "exotic.build.binary_fuse16",
-        budget: budget(10, 2, 332_000),
+        budget: budget(5, 0, 256_000),
         run: case_build_binary_fuse16,
     },
-    // Iter-0: (7, 0, 270_310)
+    // Iter-0: (7, 0, 270_310) -> H-C6b: (5, 0, 233_646)
     CaseSpec {
         name: "exotic.build.xor8",
-        budget: budget(10, 2, 312_000),
+        budget: budget(5, 0, 240_000),
         run: case_build_xor8,
     },
-    // Iter-0: (7, 0, 275_380)
+    // Iter-0: (7, 0, 275_380) -> H-C6b: (5, 0, 238_716)
     CaseSpec {
         name: "exotic.build.xor16",
-        budget: budget(10, 2, 320_000),
+        budget: budget(5, 0, 246_000),
         run: case_build_xor16,
     },
     // Iter-0: (3, 0, 103_424)
@@ -737,10 +737,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(5, 0, 124_000),
         run: case_build_blocked_bloom,
     },
-    // Iter-0: (8, 0, 314_880)
+    // Iter-0: (8, 0, 314_880) -> H-C6b: (6, 0, 275_968)
     CaseSpec {
         name: "exotic.build.prefiltered_set",
-        budget: budget(11, 2, 364_000),
+        budget: budget(6, 0, 284_000),
         run: case_build_prefiltered_set,
     },
     // Iter-0: (6, 0, 26_128) -> H-C5: (4, 0, 17_936)

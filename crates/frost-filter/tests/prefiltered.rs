@@ -330,7 +330,30 @@ fn sealed_standard_sets_and_maps_support_borrowed_lookups() {
     assert_eq!(pair.get("alias"), None);
 }
 
+struct FilteredExact(Vec<u64>);
+impl sealed::SnapshotValue for FilteredExact {}
+impl SnapshotValue for FilteredExact {}
+impl ElementType for FilteredExact {
+    type Item = u64;
+}
+impl Elements for FilteredExact {
+    type Iter<'a> = std::iter::Filter<std::slice::Iter<'a, u64>, fn(&&u64) -> bool>;
+    fn elements(&self) -> Self::Iter<'_> {
+        #[allow(clippy::trivially_copy_pass_by_ref)]
+        fn keep_even(x: &&u64) -> bool {
+            (**x).is_multiple_of(2)
+        }
+        self.0.iter().filter(keep_even)
+    }
+}
+impl SetContains<u64> for FilteredExact {
+    fn contains(&self, query: &u64) -> bool {
+        (*query).is_multiple_of(2) && self.0.contains(query)
+    }
+}
+
 #[test]
+#[allow(clippy::too_many_lines)]
 fn pipelined_batch_chunks_tails_sentinels_and_exact_probe_counts() {
     use frost_filter::{FrozenBinaryFuse8, FrozenXor8};
 
@@ -428,4 +451,13 @@ fn pipelined_batch_chunks_tails_sentinels_and_exact_probe_counts() {
     assert_eq!(fuse_out, xor_out);
     assert!(fuse_pair.inner().counts.reads.get() < queries.len());
     assert!(xor_pair.inner().counts.reads.get() < queries.len());
+
+    // Also exercise `Prefiltered::try_build_set` on a snapshot collection whose
+    // `Elements::Iter` has a non-exact `size_hint` (`(0, Some(n))`), covering
+    // incremental `try_reserve(1)` growth in `build_filter`.
+    let non_exact = FilteredExact((0..32_u64).collect());
+    let built_non_exact =
+        Prefiltered::try_build_set(non_exact, FrozenBinaryFuse8::try_from_keys).unwrap();
+    assert!(built_non_exact.contains(&14));
+    assert!(!built_non_exact.contains(&15));
 }

@@ -253,11 +253,16 @@ fn build_filter<'a, K: Clone + 'a, F>(
 ) -> Result<F, PrefilterError> {
     let mut owned = Vec::new();
     let capacity_error = |_| PrefilterError::FilterBuild(FilterError::CapacityExceeded);
-    owned
-        .try_reserve(keys.size_hint().0)
-        .map_err(capacity_error)?;
+    let (low, high) = keys.size_hint();
+    if high == Some(low) {
+        owned.try_reserve_exact(low).map_err(capacity_error)?;
+    } else {
+        owned.try_reserve(low).map_err(capacity_error)?;
+    }
     for key in keys {
-        owned.try_reserve(1).map_err(capacity_error)?;
+        if owned.len() == owned.capacity() {
+            owned.try_reserve(1).map_err(capacity_error)?;
+        }
         owned.push(key.clone());
     }
     build(owned).map_err(|failure| PrefilterError::FilterBuild(failure.error))
