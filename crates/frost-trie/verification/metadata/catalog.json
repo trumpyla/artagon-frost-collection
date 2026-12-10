@@ -85,6 +85,11 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_prefix.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -620,85 +625,95 @@
       "id": "T-PREFIX_TRIE-001",
       "file": "fuzz/fuzz_targets/prefix_trie.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/prefix_trie.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON",
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "BTreeSet and BTreeMap byte-ordered membership, prefix-range, and UTF-8 boundary oracles in fuzz/src/lib.rs",
+      "scenario": "libFuzzer entry point driving differential prefix-trie checks on arbitrary byte and UTF-8 key corpora",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/prefix_trie.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-128",
       "file": "fuzz/src/lib.rs",
       "selector": "test:prefix_trie::replay_prefix_trie_corpus",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: prefix trie::replay prefix trie corpus",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PREFIX-COMMON",
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "BTreeSet and BTreeMap byte-ordered membership, prefix scans, common-prefix, and longest-prefix oracles",
+      "scenario": "Deterministic stable replay of the prefix-trie fuzz seed corpus and synthetic binary/UTF-8 edge cases",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-129",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_binary_prefix_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "prefix",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native binary prefix controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Small-universe exhaustive binary key and prefix set agreement with BTreeSet reference",
+      "scenario": "Native control execution of Kani binary prefix-trie proof harness over bounded bitmasks",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-130",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_utf8_boundary_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "prefix",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native utf8 boundary controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "Valid UTF-8 character-boundary prefix invariants and longest-prefix exact match reference",
+      "scenario": "Native control execution of Kani UTF-8 multibyte character-boundary proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFIX-017",
@@ -720,6 +735,133 @@
       "scenario": "PrefixKey with deliberately non-UTF-8 PrefixBytes::prefix_bytes() builds and queries cleanly via its sealed Borrow<str> target without panicking",
       "seed": "none",
       "target": "tests/prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_PREFIX-001",
+      "file": "tests/contracts_prefix.rs",
+      "selector": "test:prefix_set_read_and_value_contracts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "tests/contracts_prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet byte-order model and frost_test_support read/value contract runners across sizes 0, 1, 2, 3, and 17",
+      "scenario": "Verify FrozenPrefixSet<Vec<u8>> and FrozenPrefixSet<String> read, inherent/trait UFCS parity, Eq/Ord/Hash/Debug/Clone value laws, and binary NUL/0xFF keys",
+      "seed": "fixed",
+      "target": "tests/contracts_prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_PREFIX-002",
+      "file": "tests/contracts_prefix.rs",
+      "selector": "test:prefix_set_iter_query_and_batch_contracts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "tests/contracts_prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet prefix, common_prefixes, longest_prefix, rank/select, exact-size/fused iterator, and BatchContains scalar oracles",
+      "scenario": "Verify FrozenPrefixSet iterator fusion, prefix query laws, UTF-8 multibyte boundaries, rank/select bijection, and BatchContains zero-write mismatch panic",
+      "seed": "fixed",
+      "target": "tests/contracts_prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_PREFIX-003",
+      "file": "tests/contracts_prefix.rs",
+      "selector": "test:prefix_map_read_iter_value_prefix_and_batch_contracts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "tests/contracts_prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-COMMON",
+        "C-PREFIX-OWNERSHIP-SPACE",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeMap last-value-wins model, keys_set shared-trie check, iterator fusion, and BatchValueRef scalar parity",
+      "scenario": "Verify FrozenPrefixMap read, value laws, zero-copy keys_set sharing, keys_with_prefix, entries_with_prefix, common_prefix_entries, longest_prefix_entry, and batch value lookup",
+      "seed": "fixed",
+      "target": "tests/contracts_prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_PREFIX-004",
+      "file": "tests/contracts_prefix.rs",
+      "selector": "test:prefix_rejected_recovery_and_error_contracts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "tests/contracts_prefix.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-PREFIX-OWNERSHIP-SPACE",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "DropTracker exact live/drop counts for !Clone values on CapacityExceeded rejection and error Display/Error contracts",
+      "scenario": "Verify PrefixBuildError::CapacityExceeded returns rejected !Clone key/entry inputs unchanged with zero premature drops and builds cleanly after raising limits",
+      "seed": "none",
+      "target": "tests/contracts_prefix.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_PREFIX-005",
+      "file": "tests/contracts_prefix.rs",
+      "selector": "test:prefix_bimap_side_contracts",
+      "status": "curated",
+      "tags": [
+        "prefix",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "tests/contracts_prefix.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-BIMAP-SIDE",
+        "C-PREFIX-OWNERSHIP-SPACE",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Bijection pair-set model across sizes 0, 1, 2, 3, and 17 plus earliest-duplicate witness checks",
+      "scenario": "Verify PrefixBimapSide<String> inverse involution, decode/contains parity, shared trie with left_set/right_set, and BimapError::LeftConflict reporting",
+      "seed": "none",
+      "target": "tests/contracts_prefix.rs",
       "cfg": "none",
       "cost": "fast"
     }

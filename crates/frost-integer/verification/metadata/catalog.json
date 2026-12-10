@@ -222,6 +222,20 @@
       "path": "fuzz/fuzz_targets/succinct_elias_fano.rs",
       "kind": "bin",
       "features": []
+    },
+    {
+      "path": "tests/contracts_integer.rs",
+      "kind": "test",
+      "features": [
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/contracts_succinct.rs",
+      "kind": "test",
+      "features": [
+        "succinct"
+      ]
     }
   ],
   "cases": [
@@ -229,400 +243,458 @@
       "id": "T-LIB-004",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::containers_normalize_at_both_thresholds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::containers normalize at both thresholds",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `containers_normalize_at_both_thresholds` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-005",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::dense_promotion_splits_windows_on_container_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::dense promotion splits windows on container boundaries",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `dense_promotion_splits_windows_on_container_boundaries` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-006",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::full_chunk_runs_and_early_break_are_bounded",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::full chunk runs and early break are bounded",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `full_chunk_runs_and_early_break_are_bounded` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-007",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::partial_fold_preserves_members_across_every_container_kind",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "iterator"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::partial fold preserves members across every container kind",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `partial_fold_preserves_members_across_every_container_kind` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-008",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::partial_fold_resumes_near_chunk_ends_without_repeating_next_chunk",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "iterator"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::partial fold resumes near chunk ends without repeating next chunk",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `partial_fold_resumes_near_chunk_ends_without_repeating_next_chunk` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-009",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::run_visitors_preserve_extreme_codes_and_stop_at_break",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "iterator"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::run visitors preserve extreme codes and stop at break",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `run_visitors_preserve_extreme_codes_and_stop_at_break` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-010",
       "file": "src/integer/chunked.rs",
       "selector": "test:integer::chunked::tests::unchanged_overlapping_containers_keep_their_allocations",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::chunked::tests::unchanged overlapping containers keep their allocations",
-      "seed": "unreviewed",
+      "provenance": "src/integer/chunked.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `unchanged_overlapping_containers_keep_their_allocations` in `src/integer/chunked.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-011",
       "file": "src/integer/dense.rs",
       "selector": "test:integer::dense::tests::deleting_from_an_empty_window_is_a_no_op",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::dense::tests::deleting from an empty window is a no op",
-      "seed": "unreviewed",
+      "provenance": "src/integer/dense.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `deleting_from_an_empty_window_is_a_no_op` in `src/integer/dense.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-012",
       "file": "src/integer/dense.rs",
       "selector": "test:integer::dense::tests::dense_runs_preserve_word_edges_and_the_maximum_code",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::dense::tests::dense runs preserve word edges and the maximum code",
-      "seed": "unreviewed",
+      "provenance": "src/integer/dense.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `dense_runs_preserve_word_edges_and_the_maximum_code` in `src/integer/dense.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-013",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::hash_scout_selects_content_format_at_both_thresholds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::hash scout selects content format at both thresholds",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `hash_scout_selects_content_format_at_both_thresholds` in `src/integer/storage.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-014",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::run_scout_break_propagates_before_the_seventeenth_run_tail",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::run scout break propagates before the seventeenth run tail",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `run_scout_break_propagates_before_the_seventeenth_run_tail` in `src/integer/storage.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-015",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::skewed_intersection_does_not_scan_the_large_operand",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::skewed intersection does not scan the large operand",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `skewed_intersection_does_not_scan_the_large_operand` in `src/integer/storage.rs`",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-016",
       "file": "src/integer/storage/word.rs",
       "selector": "test:integer::storage::word::tests::dense_byte_promotion_preserves_lsb_positions_and_width_ends",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::word::tests::dense byte promotion preserves lsb positions and width ends",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage/word.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `dense_byte_promotion_preserves_lsb_positions_and_width_ends` in `src/integer/storage/word.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-017",
       "file": "src/integer/storage/word.rs",
       "selector": "test:integer::storage::word::tests::dense_promotion_chunks_without_losing_partition_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::word::tests::dense promotion chunks without losing partition boundaries",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage/word.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `dense_promotion_chunks_without_losing_partition_boundaries` in `src/integer/storage/word.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-032",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::early_survey_exit_selects_the_same_backend_as_a_complete_survey",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::early survey exit selects the same backend as a complete survey",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `early_survey_exit_selects_the_same_backend_as_a_complete_survey` in `src/integer/storage.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-033",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::partition_span_bounds_the_occupied_partitions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::partition span bounds the occupied partitions",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `partition_span_bounds_the_occupied_partitions` in `src/integer/storage.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-034",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::sorted_kernel_matches_member_algebra_across_shapes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::sorted kernel matches member algebra across shapes",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `sorted_kernel_matches_member_algebra_across_shapes` in `src/integer/storage.rs`",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-035",
       "file": "src/integer/storage/word.rs",
       "selector": "test:integer::storage::word::tests::sorted_roaring_builder_is_independent_of_run_alignment",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::word::tests::sorted roaring builder is independent of run alignment",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage/word.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `sorted_roaring_builder_is_independent_of_run_alignment` in `src/integer/storage/word.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-036",
       "file": "src/integer/storage/word.rs",
       "selector": "test:integer::storage::word::tests::sorted_roaring_builder_matches_sorted_import_across_run_shapes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "roaring",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::word::tests::sorted roaring builder matches sorted import across run shapes",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage/word.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `sorted_roaring_builder_matches_sorted_import_across_run_shapes` in `src/integer/storage/word.rs`",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-038",
@@ -651,22 +723,24 @@
       "id": "T-LIB-037",
       "file": "src/integer/storage.rs",
       "selector": "test:integer::storage::tests::cached_native_statistics_match_a_fresh_summary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer::storage::tests::cached native statistics match a fresh summary",
-      "seed": "unreviewed",
+      "provenance": "src/integer/storage.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+      "scenario": "Verify internal integer-storage invariant `cached_native_statistics_match_a_fresh_summary` in `src/integer/storage.rs`",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-METADATA_AND_FACTORIES-009",
@@ -759,190 +833,232 @@
       "id": "B-INTEGER_OUTPUT-001",
       "file": "benches/integer_output.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "integer",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_output.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Full set-algebra answers verified against BTreeSet reference before timing",
+      "scenario": "Benchmark FrozenIntSet output allocation, wrapper cost, and policy-controlled representation transitions",
+      "seed": "fixed",
       "target": "benches/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "none"
     },
     {
       "id": "B-INTEGER_SETS-003",
       "file": "benches/integer_sets.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "factory",
+        "integer",
+        "roaring",
+        "set-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_sets.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "BTreeSet answers checked in compare and native32 before timing",
+      "scenario": "Full FrozenIntSet benchmark suite comparing Sorted, Dense, Roaring, and Chunked profiles against BTreeSet and native RoaringBitmap controls",
+      "seed": "factory",
       "target": "benches/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "btree.* and native_roaring.*"
     },
     {
       "id": "T-INTEGER_OUTPUT-001",
       "file": "tests/integer_output.rs",
       "selector": "test:both_limits_are_combined_independently",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: both limits are combined independently",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `both_limits_are_combined_independently` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-002",
       "file": "tests/integer_output.rs",
       "selector": "test:canonical_hash_events_match_across_representations_and_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "hash"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: canonical hash events match across representations and boundaries",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `canonical_hash_events_match_across_representations_and_boundaries` across FrozenIntSet storage backends",
+      "seed": "fixed",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-003",
       "file": "tests/integer_output.rs",
       "selector": "test:canonical_hash_scout_thresholds_are_representation_independent",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "hash"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: canonical hash scout thresholds are representation independent",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `canonical_hash_scout_thresholds_are_representation_independent` across FrozenIntSet storage backends",
+      "seed": "fixed",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-004",
       "file": "tests/integer_output.rs",
       "selector": "test:compact_native_intersection_survives_auto_but_respects_output_limits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: compact native intersection survives auto but respects output limits",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `compact_native_intersection_survives_auto_but_respects_output_limits` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-005",
       "file": "tests/integer_output.rs",
       "selector": "test:construction_limits_survive_default_algebra",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: construction limits survive default algebra",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `construction_limits_survive_default_algebra` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-006",
       "file": "tests/integer_output.rs",
       "selector": "test:contiguous_payload_diagnostics_report_actual_buffer_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: contiguous payload diagnostics report actual buffer bytes",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `contiguous_payload_diagnostics_report_actual_buffer_bytes` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-007",
       "file": "tests/integer_output.rs",
       "selector": "test:distant_dense_runs_promote_without_a_sorted_expansion",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: distant dense runs promote without a sorted expansion",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `distant_dense_runs_promote_without_a_sorted_expansion` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-008",
@@ -971,448 +1087,530 @@
       "id": "T-INTEGER_OUTPUT-009",
       "file": "tests/integer_output.rs",
       "selector": "test:equality_and_hash_ignore_dense_padding_and_construction_history",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap",
+        "hash"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equality and hash ignore dense padding and construction history",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `equality_and_hash_ignore_dense_padding_and_construction_history` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-010",
       "file": "tests/integer_output.rs",
       "selector": "test:equality_checks_members_even_when_metadata_matches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equality checks members even when metadata matches",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `equality_checks_members_even_when_metadata_matches` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-011",
       "file": "tests/integer_output.rs",
       "selector": "test:explicit_large_dense_budget_is_not_clamped_to_the_default",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: explicit large dense budget is not clamped to the default",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `explicit_large_dense_budget_is_not_clamped_to_the_default` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "cfg (not (miri))",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_OUTPUT-012",
       "file": "tests/integer_output.rs",
       "selector": "test:identity_sharing_obeys_forced_representations_and_inherited_limits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: identity sharing obeys forced representations and inherited limits",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `identity_sharing_obeys_forced_representations_and_inherited_limits` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-013",
       "file": "tests/integer_output.rs",
       "selector": "test:limits_are_excluded_from_logical_equality_and_hash",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "hash"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: limits are excluded from logical equality and hash",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `limits_are_excluded_from_logical_equality_and_hash` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-014",
       "file": "tests/integer_output.rs",
       "selector": "test:mixed_promotion_handles_word_partition_and_unsigned_end_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mixed promotion handles word partition and unsigned end boundaries",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `mixed_promotion_handles_word_partition_and_unsigned_end_boundaries` across FrozenIntSet storage backends",
+      "seed": "fixed",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-015",
       "file": "tests/integer_output.rs",
       "selector": "test:output_policy_overrides_are_checked_and_retained",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: output policy overrides are checked and retained",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `output_policy_overrides_are_checked_and_retained` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-017",
       "file": "tests/integer_output.rs",
       "selector": "test:roaring_partition_limits_apply_to_promoted_outputs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "roaring"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: roaring partition limits apply to promoted outputs",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `roaring_partition_limits_apply_to_promoted_outputs` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-018",
       "file": "tests/integer_output.rs",
       "selector": "test:signed_and_restricted_domains_survive_promoted_algebra",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: signed and restricted domains survive promoted algebra",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `signed_and_restricted_domains_survive_promoted_algebra` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-019",
       "file": "tests/integer_output.rs",
       "selector": "test:tiny_mixed_updates_preserve_a_dense_window",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tiny mixed updates preserve a dense window",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_output.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+      "scenario": "Verify integer output representation and policy rule `tiny_mixed_updates_preserve_a_dense_window` across FrozenIntSet storage backends",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-001",
       "file": "tests/integer_sets.rs",
       "selector": "test:a_decoder_that_changes_after_construction_causes_a_checked_panic",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: a decoder that changes after construction causes a checked panic",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `a_decoder_that_changes_after_construction_causes_a_checked_panic` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-002",
       "file": "tests/integer_sets.rs",
       "selector": "test:all_backend_pairs_align_distinct_dense_windows_and_signed_zero",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: all backend pairs align distinct dense windows and signed zero",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `all_backend_pairs_align_distinct_dense_windows_and_signed_zero` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-003",
       "file": "tests/integer_sets.rs",
       "selector": "test:arbitrary_u64_sorted_and_roaring_algebra_match_standard_sets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "roaring"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arbitrary u64 sorted and roaring algebra match standard sets",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
+      "scenario": "Verify FrozenIntSet contract `arbitrary_u64_sorted_and_roaring_algebra_match_standard_sets` across sorted, dense, roaring, and chunked representations",
+      "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-004",
       "file": "tests/integer_sets.rs",
       "selector": "test:auto_planner_respects_local_span_and_scattered_upper_prefixes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: auto planner respects local span and scattered upper prefixes",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `auto_planner_respects_local_span_and_scattered_upper_prefixes` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-005",
       "file": "tests/integer_sets.rs",
       "selector": "test:broken_codec_laws_are_checked_without_unsafe_value_construction",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: broken codec laws are checked without unsafe value construction",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `broken_codec_laws_are_checked_without_unsafe_value_construction` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-006",
       "file": "tests/integer_sets.rs",
       "selector": "test:budgets_are_inherited_by_results",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: budgets are inherited by results",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `budgets_are_inherited_by_results` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-007",
       "file": "tests/integer_sets.rs",
       "selector": "test:builtin_codecs_preserve_width_boundaries_order_and_round_trips",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: builtin codecs preserve width boundaries order and round trips",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `builtin_codecs_preserve_width_boundaries_order_and_round_trips` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-008",
       "file": "tests/integer_sets.rs",
       "selector": "test:bulk_algebra_and_replanning_do_not_reencode_or_decode_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bulk algebra and replanning do not reencode or decode keys",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `bulk_algebra_and_replanning_do_not_reencode_or_decode_keys` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-009",
       "file": "tests/integer_sets.rs",
       "selector": "test:capability_traits_expose_reconstructed_values_and_wide_cardinality",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: capability traits expose reconstructed values and wide cardinality",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `capability_traits_expose_reconstructed_values_and_wide_cardinality` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-010",
       "file": "tests/integer_sets.rs",
       "selector": "test:chunked_results_share_untouched_containers",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "roaring",
+        "ownership"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: chunked results share untouched containers",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `chunked_results_share_untouched_containers` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-011",
       "file": "tests/integer_sets.rs",
       "selector": "test:cloning_and_identity_results_share_storage",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cloning and identity results share storage",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `cloning_and_identity_results_share_storage` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-037",
       "file": "tests/integer_sets.rs",
       "selector": "test:mixed_counts_clip_dense_words_at_chunk_edges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "integer",
         "bitmap",
@@ -1437,547 +1635,641 @@
       "id": "T-INTEGER_SETS-013",
       "file": "tests/integer_sets.rs",
       "selector": "test:dense_full_u64_span_is_rejected_before_narrowing_or_allocating",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: dense full u64 span is rejected before narrowing or allocating",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `dense_full_u64_span_is_rejected_before_narrowing_or_allocating` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-014",
       "file": "tests/integer_sets.rs",
       "selector": "test:dense_windows_near_u64_max_align_without_overflow",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: dense windows near u64 max align without overflow",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `dense_windows_near_u64_max_align_without_overflow` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-015",
       "file": "tests/integer_sets.rs",
       "selector": "test:empty_and_duplicate_inputs_have_set_semantics_in_every_backend",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: empty and duplicate inputs have set semantics in every backend",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `empty_and_duplicate_inputs_have_set_semantics_in_every_backend` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-016",
       "file": "tests/integer_sets.rs",
       "selector": "test:explicit_budget_and_partition_limits_are_enforced",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: explicit budget and partition limits are enforced",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `explicit_budget_and_partition_limits_are_enforced` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-017",
       "file": "tests/integer_sets.rs",
       "selector": "test:far_apart_dense_operands_do_not_allocate_the_gap",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: far apart dense operands do not allocate the gap",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `far_apart_dense_operands_do_not_allocate_the_gap` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-018",
       "file": "tests/integer_sets.rs",
       "selector": "test:finite_five_member_domains_exhaust_all_representation_pairs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: finite five member domains exhaust all representation pairs",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `finite_five_member_domains_exhaust_all_representation_pairs` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-019",
       "file": "tests/integer_sets.rs",
       "selector": "test:forced_backends_and_iterators_preserve_typed_value_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "iterator"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: forced backends and iterators preserve typed value order",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `forced_backends_and_iterators_preserve_typed_value_order` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-020",
       "file": "tests/integer_sets.rs",
       "selector": "test:freeze_plan_preserves_failed_sources_and_ordinary_pairings",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: freeze plan preserves failed sources and ordinary pairings",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `freeze_plan_preserves_failed_sources_and_ordinary_pairings` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-021",
       "file": "tests/integer_sets.rs",
       "selector": "test:full_containers_take_part_in_every_representation_pair",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: full containers take part in every representation pair",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `full_containers_take_part_in_every_representation_pair` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-022",
       "file": "tests/integer_sets.rs",
       "selector": "test:logical_equality_order_and_hash_ignore_representation",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: logical equality order and hash ignore representation",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `logical_equality_order_and_hash_ignore_representation` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-023",
       "file": "tests/integer_sets.rs",
       "selector": "test:mixed_backend_dispatch_preserves_algebra_at_balanced_and_skewed_sizes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mixed backend dispatch preserves algebra at balanced and skewed sizes",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `mixed_backend_dispatch_preserves_algebra_at_balanced_and_skewed_sizes` across sorted, dense, roaring, and chunked representations",
+      "seed": "fixed",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-024",
       "file": "tests/integer_sets.rs",
       "selector": "test:mixed_results_keep_the_compact_operand_representation",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mixed results keep the compact operand representation",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `mixed_results_keep_the_compact_operand_representation` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-025",
       "file": "tests/integer_sets.rs",
       "selector": "test:narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: narrow and address sized keys round trip and reject foreign codes",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-026",
       "file": "tests/integer_sets.rs",
       "selector": "test:restricted_domains_reject_imported_gaps_and_algebra_only_selects_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: restricted domains reject imported gaps and algebra only selects members",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `restricted_domains_reject_imported_gaps_and_algebra_only_selects_members` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-027",
       "file": "tests/integer_sets.rs",
       "selector": "test:signed_encodings_preserve_generated_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: signed encodings preserve generated order",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
+      "scenario": "Verify FrozenIntSet contract `signed_encodings_preserve_generated_order` across sorted, dense, roaring, and chunked representations",
+      "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-029",
       "file": "tests/integer_sets.rs",
       "selector": "test:two_cluster_u64_algebra_matches_standard_sets_in_every_backend",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: two cluster u64 algebra matches standard sets in every backend",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
+      "scenario": "Verify FrozenIntSet contract `two_cluster_u64_algebra_matches_standard_sets_in_every_backend` across sorted, dense, roaring, and chunked representations",
+      "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-030",
       "file": "tests/integer_sets.rs",
       "selector": "test:windowed_u64_algebra_matches_standard_sets_in_every_backend",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: windowed u64 algebra matches standard sets in every backend",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
+      "scenario": "Verify FrozenIntSet contract `windowed_u64_algebra_matches_standard_sets_in_every_backend` across sorted, dense, roaring, and chunked representations",
+      "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-032",
       "file": "tests/integer_sets.rs",
       "selector": "test:public_iterator_folds_resume_after_partial_consumption",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "iterator"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: public iterator folds resume after partial consumption",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `public_iterator_folds_resume_after_partial_consumption` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-033",
       "file": "tests/integer_sets.rs",
       "selector": "test:construction_normalizes_every_arrival_order_identically",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: construction normalizes every arrival order identically",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `construction_normalizes_every_arrival_order_identically` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-034",
       "file": "tests/integer_sets.rs",
       "selector": "test:construction_reports_contract_errors_on_every_path",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: construction reports contract errors on every path",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `construction_reports_contract_errors_on_every_path` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-035",
       "file": "tests/integer_sets.rs",
       "selector": "test:empty_results_share_an_eligible_empty_operand",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: empty results share an eligible empty operand",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `empty_results_share_an_eligible_empty_operand` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-036",
       "file": "tests/integer_sets.rs",
       "selector": "test:scattered_sorted_results_share_an_equal_operand",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: scattered sorted results share an equal operand",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `scattered_sorted_results_share_an_equal_operand` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SET_ALGEBRA-001",
       "file": "fuzz/fuzz_targets/integer_set_algebra.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/integer_set_algebra.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet exact set-algebra and policy-limit rejection oracles in fuzz/src/lib.rs",
+      "scenario": "libFuzzer entry point driving differential FrozenIntSet algebra and policy-limit checks",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/integer_set_algebra.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-ORDERED_SET_ALGEBRA-001",
       "file": "fuzz/fuzz_targets/ordered_set_algebra.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "ordered",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/ordered_set_algebra.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet exact set-algebra and left-representative oracles in fuzz/src/lib.rs",
+      "scenario": "libFuzzer entry point driving differential ordered-set algebra checks",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/ordered_set_algebra.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-018",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::integer_set_algebra_seed_corpus_and_policy_combinations",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::integer set algebra seed corpus and policy combinations",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "BTreeSet reference oracle across seed corpus and productive policy triples",
+      "scenario": "Deterministic stable replay of integer-set algebra fuzz corpus across representation policy combinations",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-019",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::integer_set_ineligible_policy_limits_are_rejected_and_preserve_input",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::integer set ineligible policy limits are rejected and preserve input",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS"
+      ],
+      "oracle": "Ineligible policy limits return error while preserving exact input collections untouched",
+      "scenario": "Deterministic replay verifying ineligible integer-set policy limits reject cleanly and preserve input",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-049",
@@ -2006,43 +2298,50 @@
       "id": "T-LIB-020",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::ordered_set_algebra_seed_corpus_and_edge_cases",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "ordered",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::ordered set algebra seed corpus and edge cases",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet reference oracle over ordered-set fuzz seed corpus and edge cases",
+      "scenario": "Deterministic stable replay of ordered-set algebra fuzz corpus and representative edge cases",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-038",
       "file": "tests/integer_sets.rs",
       "selector": "test:word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "integer",
+        "set-algebra",
+        "integration",
+        "bitmap"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: word runs u64 max singleton and trailing bitmap runs across all variants",
-      "seed": "unreviewed",
+      "provenance": "tests/integer_sets.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+      "scenario": "Verify FrozenIntSet contract `word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants` across sorted, dense, roaring, and chunked representations",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-RANKED_STORAGE-001",
@@ -4490,85 +4789,109 @@
       "id": "B-INTEGER_BAGS-001",
       "file": "benches/integer_bags.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "integer",
+        "bag-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_bags.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact bag counts and multiset algebra verified against BTreeMap<u64, u64> control outside timed regions",
+      "scenario": "Benchmark FrozenIntBag across count column widths AllOne..U64, hit rates, multiset operations, and cold-cache sweeps against BTreeMap and FrozenOrderedBag",
+      "seed": "fixed",
       "target": "benches/integer_bags.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap<u64, u64> and FrozenOrderedBag<u64>"
     },
     {
       "id": "B-INTEGER_BIMAPS-001",
       "file": "benches/integer_bimaps.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "integer",
+        "bimap-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_bimaps.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact forward/reverse lookup and try_union answers verified against dual-BTreeMap control before timing",
+      "scenario": "Benchmark EncodedBimapSide combinations against Ordered BimapEngine and dual-BTreeMap controls across key regimes and N=0..1M",
+      "seed": "fixed",
       "target": "benches/integer_bimaps.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "dual std::collections::BTreeMap and Ordered BimapEngine"
     },
     {
       "id": "B-INTEGER_MAPS-001",
       "file": "benches/integer_maps.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "integer",
+        "map-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_maps.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact get, get_batch, and keys_set answers verified against BTreeMap<u64, V> before timing",
+      "scenario": "Benchmark FrozenIntMap across auto/sorted/dense/chunked policies, 0B..256B payloads, hit rates, and cold-cache reads against BTreeMap and FrozenOrderedMap",
+      "seed": "fixed",
       "target": "benches/integer_maps.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap<u64, V> and FrozenOrderedMap<u64, V>"
     },
     {
       "id": "B-INTEGER_MULTIMAPS-001",
       "file": "benches/integer_multimaps.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "integer",
+        "multimap-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/integer_multimaps.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Exact CSR fiber lookup and relational compose answers verified against BTreeMap<u64, Vec<V>> before timing",
+      "scenario": "Benchmark FrozenIntMultimap and FrozenIntSetMultimap CSR fibers and compose against BTreeMap and FrozenOrderedSetMultimap across N=0..1M",
+      "seed": "fixed",
       "target": "benches/integer_multimaps.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap<u64, Vec<V>> and FrozenOrderedSetMultimap<u64, V>"
     },
     {
       "id": "B-EXOTIC_ELIAS_FANO-001",
@@ -5359,106 +5682,121 @@
       "id": "T-SUCCINCT_ELIAS_FANO-001",
       "file": "fuzz/fuzz_targets/succinct_elias_fano.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/succinct_elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "BTreeSet/sorted-slice rank, select, next_geq, prev_leq, and bitset oracles in fuzz/src/succinct_elias_fano.rs",
+      "scenario": "libFuzzer entry point driving differential Elias-Fano and RankSelectBitSet checks",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/succinct_elias_fano.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-118",
       "file": "fuzz/src/succinct_elias_fano.rs",
       "selector": "test:succinct_elias_fano::replay_succinct_elias_fano_corpus",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "integer",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct elias fano::replay succinct elias fano corpus",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/succinct_elias_fano.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Sorted deduplicated Vec oracle for Elias-Fano contains/rank/select/next_geq/prev_leq and bitset parity",
+      "scenario": "Deterministic stable replay of succinct Elias-Fano and rank/select bitset fuzz corpus",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-119",
       "file": "verification/kani/src/succinct.rs",
       "selector": "test:succinct::native_counted_rank_select_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::native counted rank select controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/succinct.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Bit-by-bit rank1/rank0/select1/select0 reference over bounded 8-bit bitset universes",
+      "scenario": "Native control execution of Kani counted rank/select bitset proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-120",
       "file": "verification/kani/src/succinct.rs",
       "selector": "test:succinct::native_elias_fano_extrema_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::native elias fano extrema controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/succinct.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact monotone Elias-Fano extrema, duplicate-collapsing, and rank/select bijection invariants",
+      "scenario": "Native control execution of Kani Elias-Fano extrema proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-121",
       "file": "verification/kani/src/succinct.rs",
       "selector": "test:succinct::native_layout_cap_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "succinct",
+        "integer",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: succinct::native layout cap controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/succinct.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "RankSelectLayout universe cap acceptance/rejection boundary invariant",
+      "scenario": "Native control execution of Kani succinct layout universe-cap proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg_attr (not (test) , no_std); cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INT_POLICY-001",
@@ -5550,6 +5888,196 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTEGER-001",
+      "file": "tests/contracts_integer.rs",
+      "selector": "test:int_set_read_iter_value_set_laws_and_extremes",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_integer.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet exact set-algebra model and frost_test_support read, iter, value, and set-laws runners across u8/i8/u64/i64 extremes and sizes 0, 1, 2, 3, 17",
+      "scenario": "Verify FrozenIntSet read/iter/value/set-laws contracts across Sorted, Dense, Roaring, and Chunked backends plus signed/unsigned extremes",
+      "seed": "fixed",
+      "target": "tests/contracts_integer.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTEGER-002",
+      "file": "tests/contracts_integer.rs",
+      "selector": "test:int_set_chunked_container_matrix_and_policy_errors",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "roaring",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_integer.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet differential oracle over every Chunked container pair (empty/array/bitmap/full) across 16-bit chunk seams in both operand orders",
+      "scenario": "Verify Chunked container transitions and all five set ops across empty/array/bitmap/full chunks plus IntSetPolicy error paths",
+      "seed": "fixed",
+      "target": "tests/contracts_integer.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-P0_INTEGER-003",
+      "file": "tests/contracts_integer.rs",
+      "selector": "test:int_ranked_policy_plan_crossovers_and_rejected_recovery",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_integer.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_policy_plan_matches_build, assert_policy_crossovers (N-1/N/N+1), and assert_policy_rejected_recovery with DropTracker",
+      "scenario": "Verify IntRankedPolicy::plan agrees with built representation across crossover boundaries and recovers !Clone inputs intact on budget rejection",
+      "seed": "fixed",
+      "target": "tests/contracts_integer.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTEGER-004",
+      "file": "tests/contracts_integer.rs",
+      "selector": "test:int_map_bag_multimap_and_bimap_contracts",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_integer.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ENCODED-RANKED",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeMap/multiset/CSR/bijection models and frost_test_support read/iter/value/batch/bimap runners across ranked integer families",
+      "scenario": "Verify FrozenIntMap, FrozenIntBag, FrozenIntMultimap, FrozenIntSetMultimap, and EncodedBimapSide read, value, batch, algebra, and bijection contracts",
+      "seed": "fixed",
+      "target": "tests/contracts_integer.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_SUCCINCT-001",
+      "file": "tests/contracts_succinct.rs",
+      "selector": "test:rank_select_bitset_boundary_iter_value_batch_and_layout_contracts",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_succinct.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Linear bit-vector rank1/rank0/select1/select0 model across word/superblock boundaries 0..4097 plus BatchContains and RankSelectLayout cap checks",
+      "scenario": "Verify FrozenRankSelectBitSet rank/select laws across 64-bit word and superblock seams, iterator fusion, value laws, batch probes, and CapacityExceeded",
+      "seed": "fixed",
+      "target": "tests/contracts_succinct.rs",
+      "cfg": "cfg (feature = \"succinct\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_SUCCINCT-002",
+      "file": "tests/contracts_succinct.rs",
+      "selector": "test:elias_fano_set_map_bimap_and_error_contracts",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "map-algebra",
+        "bimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "tests/contracts_succinct.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet/BTreeMap/bijection models, assert_rank_select, assert_bimap_pair_conformance, BatchContains/BatchValueRef, and DropTracker recovery",
+      "scenario": "Verify FrozenEliasFanoSet, FrozenEliasFanoMap, and EliasFanoBimapSide rank/select/next_geq/prev_leq, value laws, batch probes, and !Clone rejection recovery",
+      "seed": "fixed",
+      "target": "tests/contracts_succinct.rs",
+      "cfg": "cfg (feature = \"succinct\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_SUCCINCT-003",
+      "file": "tests/contracts_succinct.rs",
+      "selector": "test:succinct_int_set_bridge_contracts",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "integration"
+      ],
+      "features": [
+        "succinct",
+        "int-set"
+      ],
+      "area": "integer",
+      "provenance": "tests/contracts_succinct.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO",
+        "C-INT-SET-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exact member-set equivalence across FrozenEliasFanoSet <-> FrozenIntSet conversions including empty, singleton, and wide-gap sets",
+      "scenario": "Verify FrozenEliasFanoSet and FrozenIntSet bridge conversions preserve exact sorted members and cardinality",
+      "seed": "none",
+      "target": "tests/contracts_succinct.rs",
+      "cfg": "cfg (feature = \"succinct\"); cfg (feature = \"int-set\")",
       "cost": "fast"
     }
   ]
