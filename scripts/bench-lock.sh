@@ -472,6 +472,65 @@ def main() -> int:
 
         forwarded_initial = False
         escalated = False
+        grace_deadline: float | None = None
+        kill_deadline: float | None = None
+
+        def advance_group_signals(now_mono: float, normal_drain: bool) -> float | None:
+            nonlocal forwarded_initial, escalated, grace_deadline, kill_deadline
+            if received_sig:
+                if first_sig_mono[0] is None:
+                    first_sig_mono[0] = now_mono
+                if grace_deadline is None:
+                    grace_deadline = first_sig_mono[0] + float(term_grace_secs)
+                if not forwarded_initial:
+                    forwarded_initial = True
+                    if sig_count >= 2 or now_mono >= grace_deadline:
+                        escalated = True
+                        kill_deadline = now_mono + 5.0
+                        fwd = signal.SIGKILL
+                    else:
+                        sig0 = received_sig[0][0]
+                        # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
+                        # children that started with SIG_IGN on SIGINT terminate promptly.
+                        fwd = signal.SIGTERM if sig0 == signal.SIGINT else sig0
+                    try:
+                        os.killpg(child_pgid, fwd)
+                    except OSError:
+                        pass
+                elif not escalated and (sig_count >= 2 or now_mono >= grace_deadline):
+                    escalated = True
+                    kill_deadline = now_mono + 5.0
+                    try:
+                        os.killpg(child_pgid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                if not escalated:
+                    return max(0.01, grace_deadline - now_mono)
+                return None
+
+            if normal_drain:
+                if not forwarded_initial:
+                    forwarded_initial = True
+                    grace_deadline = now_mono + float(term_grace_secs)
+                    if term_grace_secs <= 0:
+                        escalated = True
+                        kill_deadline = now_mono + 5.0
+                        fwd = signal.SIGKILL
+                    else:
+                        fwd = signal.SIGTERM
+                    try:
+                        os.killpg(child_pgid, fwd)
+                    except OSError:
+                        pass
+                elif not escalated and grace_deadline is not None and now_mono >= grace_deadline:
+                    escalated = True
+                    kill_deadline = now_mono + 5.0
+                    try:
+                        os.killpg(child_pgid, signal.SIGKILL)
+                    except OSError:
+                        pass
+            return None
+
         sel = selectors.DefaultSelector()
         sel.register(wake_r, selectors.EVENT_READ)
         rc: int | None = None
@@ -481,34 +540,7 @@ def main() -> int:
                 if rc is not None:
                     break
 
-                timeout: float | None = None
-                if received_sig:
-                    if first_sig_mono[0] is None:
-                        first_sig_mono[0] = time.monotonic()
-                    elapsed_sig = time.monotonic() - first_sig_mono[0]
-                    if not forwarded_initial:
-                        forwarded_initial = True
-                        if sig_count >= 2 or elapsed_sig >= float(term_grace_secs):
-                            escalated = True
-                            fwd = signal.SIGKILL
-                        else:
-                            sig0 = received_sig[0][0]
-                            # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
-                            # children that started with SIG_IGN on SIGINT terminate promptly.
-                            fwd = signal.SIGTERM if sig0 == signal.SIGINT else sig0
-                        try:
-                            os.killpg(child_pgid, fwd)
-                        except OSError:
-                            pass
-                    elif not escalated and (sig_count >= 2 or elapsed_sig >= float(term_grace_secs)):
-                        escalated = True
-                        try:
-                            os.killpg(child_pgid, signal.SIGKILL)
-                        except OSError:
-                            pass
-                    if not escalated:
-                        timeout = max(0.01, float(term_grace_secs) - elapsed_sig)
-
+                timeout = advance_group_signals(time.monotonic(), normal_drain=False)
                 events = sel.select(timeout=timeout)
                 if events:
                     drain_wakeup()
@@ -516,34 +548,20 @@ def main() -> int:
             sel.close()
 
         # Direct child is reaped; ensure every descendant in child_pgid has exited
-        # before releasing lock_dir and closing flock_fd. Bound post-SIGKILL drain
-        # so an EPERM/unkillable descendant cannot spin forever.
+        # before releasing lock_dir and closing flock_fd using the same unified
+        # dispatch/escalation state. Bound post-SIGKILL drain so an EPERM/unkillable
+        # descendant cannot spin forever.
         drain_failed = False
-        if pgid_is_alive(child_pgid):
-            group_sig = signal.SIGKILL if (escalated or sig_count >= 2) else signal.SIGTERM
-            try:
-                os.killpg(child_pgid, group_sig)
-            except OSError:
-                pass
-            pg_deadline = time.monotonic() + float(term_grace_secs)
-            pg_escalated = group_sig == signal.SIGKILL
-            kill_deadline = time.monotonic() + 5.0 if pg_escalated else None
-            while pgid_is_alive(child_pgid):
-                now_mono = time.monotonic()
-                if not pg_escalated and (sig_count >= 2 or now_mono >= pg_deadline):
-                    pg_escalated = True
-                    try:
-                        os.killpg(child_pgid, signal.SIGKILL)
-                    except OSError:
-                        pass
-                    kill_deadline = now_mono + 5.0
-                elif pg_escalated and kill_deadline is not None and now_mono >= kill_deadline:
-                    sys.stderr.write(
-                        f"error: bench-lock process group {child_pgid} remained alive after SIGKILL\n"
-                    )
-                    drain_failed = True
-                    break
-                time.sleep(0.02)
+        while pgid_is_alive(child_pgid):
+            now_mono = time.monotonic()
+            advance_group_signals(now_mono, normal_drain=True)
+            if escalated and kill_deadline is not None and now_mono >= kill_deadline:
+                sys.stderr.write(
+                    f"error: bench-lock process group {child_pgid} remained alive after SIGKILL\n"
+                )
+                drain_failed = True
+                break
+            time.sleep(0.02)
 
         if drain_failed:
             return 1

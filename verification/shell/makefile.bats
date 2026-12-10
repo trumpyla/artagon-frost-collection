@@ -477,6 +477,8 @@ for argument in "$@"; do
 done
 STUB
   chmod +x "$frost_cargo"
+  frost_bg_pids=()
+  frost_bg_pgids=()
 }
 
 run_make() {
@@ -497,18 +499,28 @@ while IFS= read -r line; do
 done <<< "$lines"
 STUB
   chmod +x "$frost_jq"
-  frost_bg_pids=()
 }
 
 teardown() {
+  local bg_pgid=''
   local bg_pid=''
+  if ((${#frost_bg_pgids[@]} > 0)); then
+    for bg_pgid in "${frost_bg_pgids[@]}"; do
+      if [[ -n $bg_pgid ]]; then
+        kill -KILL -- "-$bg_pgid" 2>/dev/null || true
+      fi
+    done
+  fi
   if ((${#frost_bg_pids[@]} > 0)); then
     for bg_pid in "${frost_bg_pids[@]}"; do
       if [[ -n $bg_pid ]]; then
         kill -KILL "$bg_pid" 2>/dev/null || true
+        wait "$bg_pid" 2>/dev/null || true
       fi
     done
   fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
 }
 
 @test "help and dry runs do not execute Cargo or parse metadata" {
@@ -3542,7 +3554,7 @@ on_term() {
 trap on_term TERM
 sleep 120 &
 sp=$!
-printf '%s\n' "$sp" >"$ready_file"
+printf '%s %s\n' "$$" "$sp" >"$ready_file"
 while [[ $count -eq 0 ]]; do
   wait "$sp" 2>/dev/null || true
 done
@@ -3562,9 +3574,10 @@ STUB
     waited=$((waited + 1))
   done
   [ -s "$one_ready" ]
+  local one_pgid=''
   local one_gc_pid=''
-  one_gc_pid=$(<"$one_ready")
-  frost_bg_pids+=("$one_gc_pid")
+  read -r one_pgid one_gc_pid <"$one_ready"
+  frost_bg_pgids+=("$one_pgid")
   kill -TERM "$one_sup_pid"
   waited=0
   while kill -0 "$one_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
@@ -3572,14 +3585,102 @@ STUB
     waited=$((waited + 1))
   done
   if [[ $waited -ge 80 ]]; then
-    kill -KILL "$one_sup_pid" "$one_gc_pid" 2>/dev/null || true
+    kill -KILL -- "-$one_pgid" 2>/dev/null || true
+    kill -KILL "$one_sup_pid" 2>/dev/null || true
+    wait "$one_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
     false
   fi
   local one_rc=0
   if wait "$one_sup_pid"; then one_rc=0; else one_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
   [ "$one_rc" -eq 143 ]
   [ ! -d "$one_lock" ]
+  run kill -0 "$one_gc_pid"
+  [ "$status" -ne 0 ]
   [ "$(<"$one_count")" = '1' ]
+
+  # Descendant signal delivery: when the wrapped leader exits immediately on SIGTERM while a
+  # descendant handles cleanup, post-reap drain MUST NOT send a duplicate SIGTERM (count == 1).
+  local desc_lock="$BATS_TEST_TMPDIR/desc-term.lock.d"
+  local desc_ready="$BATS_TEST_TMPDIR/desc-term.ready"
+  local desc_count="$BATS_TEST_TMPDIR/desc-term.count"
+  local desc_leader="$BATS_TEST_TMPDIR/desc-leader.sh"
+  local desc_child="$BATS_TEST_TMPDIR/desc-child.sh"
+  cat >"$desc_child" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+leader_pgid=$3
+count=0
+on_term() {
+  count=$((count + 1))
+  printf '%s\n' "$count" >"$count_file"
+}
+trap on_term TERM
+sleep 120 &
+sp=$!
+printf '%s %s\n' "$leader_pgid" "$sp" >"$ready_file"
+while [[ $count -eq 0 ]]; do
+  wait "$sp" 2>/dev/null || true
+done
+sleep 0.35 &
+sp2=$!
+wait "$sp2" 2>/dev/null || true
+kill -KILL "$sp" 2>/dev/null || true
+wait "$sp" 2>/dev/null || true
+STUB
+  cat >"$desc_leader" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+child_script=$3
+trap 'exit 0' TERM
+"$FROST_DESC_BASH" "$child_script" "$ready_file" "$count_file" "$$" &
+sleep 120 &
+sp=$!
+wait "$sp" 2>/dev/null || true
+STUB
+  chmod +x "$desc_child" "$desc_leader"
+  FROST_DESC_BASH="$frost_bash" FROST_BENCH_LOCK_TERM_GRACE_SECS=10 \
+    "$frost_bash" "$lock_script" --lock-dir "$desc_lock" -- "$frost_bash" "$desc_leader" "$desc_ready" "$desc_count" "$desc_child" >/dev/null 2>&1 &
+  local desc_sup_pid=$!
+  frost_bg_pids+=("$desc_sup_pid")
+  waited=0
+  while [[ ! -s $desc_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$desc_ready" ]
+  local desc_pgid=''
+  local desc_gc_pid=''
+  read -r desc_pgid desc_gc_pid <"$desc_ready"
+  frost_bg_pgids+=("$desc_pgid")
+  kill -TERM "$desc_sup_pid"
+  waited=0
+  while kill -0 "$desc_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL -- "-$desc_pgid" 2>/dev/null || true
+    kill -KILL "$desc_sup_pid" 2>/dev/null || true
+    wait "$desc_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
+    false
+  fi
+  local desc_rc=0
+  if wait "$desc_sup_pid"; then desc_rc=0; else desc_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
+  [ "$desc_rc" -eq 143 ]
+  [ ! -d "$desc_lock" ]
+  run kill -0 "$desc_gc_pid"
+  [ "$status" -ne 0 ]
+  [ "$(<"$desc_count")" = '1' ]
 
   # Escalation: a process group ignoring TERM is killed with SIGKILL after the grace window,
   # leaving no surviving grandchild and zero Python tracebacks (bounded watchdog < 8s vs 120s child sleep).
@@ -3591,7 +3692,7 @@ STUB
 #!/usr/bin/env bash
 trap '' TERM
 sleep 120 &
-printf '%s\n' "$!" >"$1"
+printf '%s %s\n' "$$" "$!" >"$1"
 wait
 STUB
   chmod +x "$esc_script"
@@ -3604,9 +3705,10 @@ STUB
     waited=$((waited + 1))
   done
   [ -s "$esc_ready" ]
+  local esc_pgid=''
   local esc_gc_pid=''
-  esc_gc_pid=$(<"$esc_ready")
-  frost_bg_pids+=("$esc_gc_pid")
+  read -r esc_pgid esc_gc_pid <"$esc_ready"
+  frost_bg_pgids+=("$esc_pgid")
   kill -TERM "$esc_sup_pid"
   waited=0
   while kill -0 "$esc_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
@@ -3614,11 +3716,17 @@ STUB
     waited=$((waited + 1))
   done
   if [[ $waited -ge 80 ]]; then
-    kill -KILL "$esc_sup_pid" "$esc_gc_pid" 2>/dev/null || true
+    kill -KILL -- "-$esc_pgid" 2>/dev/null || true
+    kill -KILL "$esc_sup_pid" 2>/dev/null || true
+    wait "$esc_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
     false
   fi
   local esc_rc=0
   if wait "$esc_sup_pid"; then esc_rc=0; else esc_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
   [ "$esc_rc" -eq 143 ]
   [ ! -d "$esc_lock" ]
   run kill -0 "$esc_gc_pid"
@@ -3639,9 +3747,10 @@ STUB
     waited=$((waited + 1))
   done
   [ -s "$dbl_ready" ]
+  local dbl_pgid=''
   local dbl_gc_pid=''
-  dbl_gc_pid=$(<"$dbl_ready")
-  frost_bg_pids+=("$dbl_gc_pid")
+  read -r dbl_pgid dbl_gc_pid <"$dbl_ready"
+  frost_bg_pgids+=("$dbl_pgid")
   kill -TERM "$dbl_sup_pid"
   sleep 0.05
   kill -TERM "$dbl_sup_pid" 2>/dev/null || true
@@ -3651,11 +3760,17 @@ STUB
     waited=$((waited + 1))
   done
   if [[ $waited -ge 80 ]]; then
-    kill -KILL "$dbl_sup_pid" "$dbl_gc_pid" 2>/dev/null || true
+    kill -KILL -- "-$dbl_pgid" 2>/dev/null || true
+    kill -KILL "$dbl_sup_pid" 2>/dev/null || true
+    wait "$dbl_sup_pid" 2>/dev/null || true
+    frost_bg_pgids=()
+    frost_bg_pids=()
     false
   fi
   local dbl_rc=0
   if wait "$dbl_sup_pid"; then dbl_rc=0; else dbl_rc=$?; fi
+  frost_bg_pgids=()
+  frost_bg_pids=()
   [ "$dbl_rc" -eq 143 ]
   [ ! -d "$dbl_lock" ]
   run kill -0 "$dbl_gc_pid"
