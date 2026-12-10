@@ -7,7 +7,7 @@ use core::borrow::Borrow;
 use core::cmp::Ordering;
 use core::fmt;
 
-use super::{BagCountOverflow, Op, add_total, checked_total};
+use super::{BagCountOverflow, Op, add_total, checked_total_and_zeros};
 use crate::iter::wrap_iter;
 use crate::read::{BatchContains, SetContains};
 use crate::{Compact, FreezeWith, Rejected, SnapshotValue};
@@ -62,9 +62,16 @@ where
         Ok(())
     }
 
+    let left_len = left.size_hint().0;
+    let right_len = right.size_hint().0;
+    let cap = match op {
+        Op::Intersection => left_len.min(right_len),
+        Op::Difference => left_len,
+        Op::Sum | Op::MaxUnion | Op::AbsoluteDifference => left_len.saturating_add(right_len),
+    };
     let mut left = left.peekable();
     let mut right = right.peekable();
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(cap);
     let mut total = 0_u64;
     loop {
         match (left.peek().copied(), right.peek().copied()) {
@@ -103,19 +110,34 @@ where
 }
 
 /// Sort `input` by key, sum the counts of equivalent keys onto the first
-/// representative, and drop zero sums. The caller has checked the total.
+/// representative, and drop zero sums in one in-place compaction pass. The
+/// caller has checked the total.
 fn reduce_sorted<K: Ord>(mut input: Vec<(K, u64)>) -> Vec<(K, u64)> {
+    if input.is_empty() {
+        return input;
+    }
     input.sort_by(|a, b| a.0.cmp(&b.0)); // stable: input order kept among equals
-    input.dedup_by(|later, first| {
-        if first.0.cmp(&later.0) == Ordering::Equal {
+    let len = input.len();
+    let mut write = 0_usize;
+    let mut read = 0_usize;
+    while read < len {
+        let mut sum = input[read].1;
+        let mut next = read + 1;
+        while next < len && input[read].0.cmp(&input[next].0) == Ordering::Equal {
             // Cannot overflow: the caller checked the sum of every count.
-            first.1 += later.1;
-            true
-        } else {
-            false
+            sum += input[next].1;
+            next += 1;
         }
-    });
-    input.retain(|(_, count)| *count != 0);
+        if sum != 0 {
+            if write != read {
+                input.swap(write, read);
+            }
+            input[write].1 = sum;
+            write += 1;
+        }
+        read = next;
+    }
+    input.truncate(write);
     input
 }
 
@@ -267,8 +289,8 @@ impl<K: Ord> FrozenOrderedBag<K> {
     pub fn try_from_counts(
         input: Vec<(K, u64)>,
     ) -> Result<Self, Rejected<Vec<(K, u64)>, BagCountOverflow>> {
-        match checked_total(&input) {
-            Ok(total) => Ok(Self::from_parts(reduce_sorted(input), total)),
+        match checked_total_and_zeros(&input) {
+            Ok((total, _)) => Ok(Self::from_parts(reduce_sorted(input), total)),
             Err(error) => Err(rejected(input, error)),
         }
     }

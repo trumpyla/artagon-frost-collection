@@ -681,10 +681,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(6, 0, 104_000),
         run: case_build_hash_set_multimap,
     },
-    // Iter-0: (4, 19, 86_016)
+    // Post H-N7: (4, 0, 77_832) [Iter-0: (4, 19, 86_016)]
     CaseSpec {
         name: "build.ordered_multimap",
-        budget: budget(8, 24, 105_000),
+        budget: budget(6, 0, 86_016),
         run: case_build_ordered_multimap,
     },
     // Iter-0: (1, 0, 16_384)
@@ -849,52 +849,52 @@ const CASES: &[CaseSpec] = &[
         budget: budget(3, 9, 12_288),
         run: case_algebra_ordered_set_difference,
     },
-    // Iter-0: (1, 10, 32_768)
+    // Post H-N7: (1, 1, 32_768) [Iter-0: (1, 10, 32_768)]
     CaseSpec {
         name: "algebra.ordered_bag_sum",
-        budget: budget(3, 12, 44_000),
+        budget: budget(2, 2, 36_864),
         run: case_algebra_ordered_bag_sum,
     },
-    // Iter-0: (1, 9, 16_384)
+    // Post H-N7: (1, 1, 16_384) [Iter-0: (1, 9, 16_384)]
     CaseSpec {
         name: "algebra.ordered_bag_intersection",
-        budget: budget(3, 11, 24_576),
+        budget: budget(2, 2, 20_480),
         run: case_algebra_ordered_bag_intersection,
     },
-    // Iter-0: (1, 8, 8_192)
+    // Post H-N7: (1, 1, 16_384) [Iter-0: (1, 8, 8_192)]
     CaseSpec {
         name: "algebra.ordered_bag_difference",
-        budget: budget(3, 10, 16_384),
+        budget: budget(2, 2, 16_384),
         run: case_algebra_ordered_bag_difference,
     },
-    // Iter-0: (10, 0, 69_644)
+    // Post H-N7: (1, 0, 69_640) [Iter-0: (10, 0, 69_644)]
     CaseSpec {
         name: "algebra.hash_bag_sum",
-        budget: budget(14, 2, 86_000),
+        budget: budget(2, 0, 78_000),
         run: case_algebra_hash_bag_sum,
     },
-    // Iter-0: (9, 0, 34_820)
+    // Post H-N7: (1, 0, 34_824) [Iter-0: (9, 0, 34_820)]
     CaseSpec {
         name: "algebra.hash_bag_intersection",
-        budget: budget(12, 2, 48_000),
+        budget: budget(2, 0, 40_000),
         run: case_algebra_hash_bag_intersection,
     },
-    // Iter-0: (9, 0, 34_820)
+    // Post H-N7: (1, 0, 34_824) [Iter-0: (9, 0, 34_820)]
     CaseSpec {
         name: "algebra.hash_bag_difference",
-        budget: budget(12, 2, 48_000),
+        budget: budget(2, 0, 40_000),
         run: case_algebra_hash_bag_difference,
     },
-    // Iter-0: (4, 29, 57_376)
+    // Post H-N7: (4, 2, 49_192) [Iter-0: (4, 29, 57_376)]
     CaseSpec {
         name: "algebra.ordered_set_multimap_compose",
-        budget: budget(8, 34, 72_000),
+        budget: budget(6, 4, 58_000),
         run: case_algebra_ordered_set_multimap_compose,
     },
-    // Iter-0: (5, 29, 92_200)
+    // Post H-N7: (5, 2, 84_016) [Iter-0: (5, 29, 92_200)]
     CaseSpec {
         name: "algebra.hash_set_multimap_compose",
-        budget: budget(9, 34, 112_000),
+        budget: budget(7, 4, 96_000),
         run: case_algebra_hash_set_multimap_compose,
     },
     // Post H-N5a: (2, 0, 78_448) [Iter-0: (2, 18, 114_688)]

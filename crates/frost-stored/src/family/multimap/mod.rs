@@ -165,8 +165,15 @@ pub(crate) fn group_sorted<K: Ord, V>(
     entries: Vec<(K, V)>,
     finish_fiber: impl Fn(&mut Vec<V>, usize),
 ) -> (Vec<K>, Csr<V>) {
-    let mut keys: Vec<K> = Vec::new();
-    let mut builder = CsrBuilder::with_capacity(0, entries.len());
+    if entries.is_empty() {
+        return (Vec::new(), Csr::default());
+    }
+    let distinct = 1 + entries
+        .windows(2)
+        .filter(|w| w[0].0.cmp(&w[1].0) != Ordering::Equal)
+        .count();
+    let mut keys: Vec<K> = Vec::with_capacity(distinct);
+    let mut builder = CsrBuilder::with_capacity(distinct, entries.len());
     let mut start = 0;
     for (key, value) in entries {
         if keys
@@ -227,8 +234,9 @@ where
     M: MultimapSliceRef<B> + ?Sized,
     M::Value: Ord + Clone + 'a,
 {
-    let mut keys = Vec::new();
-    let mut builder = CsrBuilder::with_capacity(0, 0);
+    let (lower, _) = groups.size_hint();
+    let mut keys = Vec::with_capacity(lower);
+    let mut builder = CsrBuilder::with_capacity(lower, lower);
     let mut image: Vec<&'a M::Value> = Vec::new();
     for (key, fiber) in groups {
         image.clear();
