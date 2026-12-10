@@ -3,6 +3,9 @@
   "base_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
   "candidate_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
   "source_dirty": false,
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "before_arm_patched": false,
+  "after_arm_patched": false,
   "before_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
   "after_bin_sha256": "ad8243de7d47521ec963bad907a70007d498be83b8ddc5c8e9d702733716bcdd",
   "variant_note": "A/A calibration: identical clean fcf9e6e0 bags_multimaps_bimaps executable on both arms",
@@ -23,9 +26,14 @@
   "rounds": 3,
   "aa_noise_pct": 5.0,
   "aa_band_derivation": {
+    "method": "aa_calibration_run",
+    "rule": "recommended_min_band_pct = ceil_0.1(max(run_primary_max_pair_drift_pct, run_control_max_pair_drift_pct))",
     "declared_aa_noise_pct": 5.0,
-    "primary_max_pair_drift_pct": 5.34,
-    "control_max_pair_drift_pct": 4.81
+    "aa_receipt": null,
+    "aa_receipt_sha256": null,
+    "recommended_min_band_pct": 5.4,
+    "run_primary_max_pair_drift_pct": 5.34,
+    "run_control_max_pair_drift_pct": 4.81
   },
   "before_median_ns": 4310.669,
   "after_median_ns": 4270.162,

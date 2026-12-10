@@ -390,11 +390,11 @@ archived unchanged under
 | [`native/frost-interval.exotic_lpm.csv`](../verification/benchmarks/perf-wave/native/frost-interval.exotic_lpm.csv) | `fcf9e6e0` (`dirty=false`, `.provenance.json`) | `163` | `b1ff0ba04c773d8493b39f15e2209e7eea92717761ed02d7792d049c9e1a4a9d` |
 | [`sota-comparisons.csv`](../verification/benchmarks/perf-wave/sota-comparisons.csv) | `make bench-sota AB_ROUNDS=3` (`fcf9e6e0`) | `60` samples (`5` skips) | `f768e897509e90049bb14a5f13a4fec42032897903eb27f00c032dff7bf5b727` |
 | [`alloc/allocation_accounting.json`](../verification/benchmarks/perf-wave/alloc/allocation_accounting.json) | `stats_alloc` (`--release`, `fcf9e6e0`) | `43` cases | `5ada6c0f26905844a128e9f05538c1888b9b57aa73bc90339ee65e7064c72757` |
-| [`alloc/exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json) | `stats_alloc` (`--release`, `fcf9e6e0`) | `21` cases | `73d48e066df47b1725e7fd371f7865ba7b9fbd2fb1072c0360cc5ff6fe1d0ac5` |
+| [`alloc/exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json) | `stats_alloc` (`--release`, clean `2c4918cb`, `dirty=false`; library source unchanged from `fcf9e6e0`, 21st retry-reuse case added at `2c4918cb`) | `21` cases | `b59bfc09a1bf39f031dd2097ab0e514449b3dd6b3df93b055c60bb3234cd4491` |
 | [`alloc-baseline/iter0-allocation_accounting.json`](../verification/benchmarks/perf-wave/alloc-baseline/iter0-allocation_accounting.json) | Iteration-0 `stats_alloc` (`6aa498c8`) | `39` cases | `54500630ccfb7c77d3f41144c2e77d6eefe5245fd4c15aea6fb5453c31c1e16c` |
 | [`alloc-baseline/iter0-exotic_alloc_accounting.json`](../verification/benchmarks/perf-wave/alloc-baseline/iter0-exotic_alloc_accounting.json) | Iteration-0 `stats_alloc` (`6aa498c8`) | `20` cases | `e1b94e26489a822e93fec6e5fac7dbd4bb03145a671d1e2dc49012f153463caf` |
-| [`baab/`](../verification/benchmarks/perf-wave/manifest.json) | `3` A/A + `5` paired `BAAB` JSON receipts (per-pair primary medians, binary SHA-256s, A/A derivations) | `8` files | Indexed in `manifest.json` |
-| [`results-ledger.tsv`](../verification/benchmarks/perf-wave/results-ledger.tsv) | Normalized paired `BAAB` ledger (`KEEP` + `REVERT`, receipt-linked rows `40`–`44`) | `44` rows | `25a170f5e695660c43d532e21b2891548744dac798f3fe4038f4de5319a9cf79` |
+| [`baab/`](../verification/benchmarks/perf-wave/manifest.json) | `3` A/A + `5` paired `BAAB` JSON receipts (`rustc`, per-arm patch flags, per-pair primary medians, binary SHA-256s, verified A/A or explicit manual derivations) | `8` files | Indexed in `manifest.json` |
+| [`results-ledger.tsv`](../verification/benchmarks/perf-wave/results-ledger.tsv) | Normalized paired `BAAB` ledger (`KEEP` + `REVERT`, receipt-linked rows `40`–`44`) | `44` rows | `3ed199267f132c848b452cb4d556bcc1794322b5fbc1684dc7bc17cf1baa5926` |
 
 ## 9. Reproduction and Measurement Limits
 

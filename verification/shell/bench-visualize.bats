@@ -519,4 +519,36 @@ assert baks[0].read_text(encoding="utf-8") == "orig-1"
       ($c[14] | test("^([0-9]+/[0-9]+|NA)$"))
     )
   ' "$repo/verification/benchmarks/perf-wave/results-ledger.tsv"
+
+  # Committed allocation archives match their recorded source_revision rosters, and
+  # manifest.json baab_receipts mirror primary_pairs, aa_band_derivation, rustc, and patch flags.
+  if git -C "$repo" cat-file -e fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d:crates/frost-collections/verification/metadata/allocation-rosters.json 2>/dev/null; then
+    run "${FROST_TEST_BASH:-bash}" "$repo/scripts/check-alloc-roster.sh" \
+      --repo-root "$repo" \
+      --verify-archive "$repo/verification/benchmarks/perf-wave/alloc/allocation_accounting.json"
+    [ "$status" -eq 0 ]
+    run "${FROST_TEST_BASH:-bash}" "$repo/scripts/check-alloc-roster.sh" \
+      --repo-root "$repo" \
+      --verify-archive "$repo/verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json"
+    [ "$status" -eq 0 ]
+  fi
+
+  run "$py" -I -B -c 'import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+assert len(manifest["baab_receipts"]) == 8
+for entry in manifest["baab_receipts"]:
+    p = root / entry["path"]
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == entry["sha256"], entry["path"]
+    for key in ("rustc", "before_arm_patched", "after_arm_patched", "aa_receipt", "primary_pairs", "aa_band_derivation"):
+        assert entry[key] == doc[key], (entry["path"], key)
+    deriv = doc["aa_band_derivation"]
+    assert deriv["method"] in ("verified_aa_receipt", "aa_calibration_run", "manual_threshold")
+    if deriv["method"] == "verified_aa_receipt":
+        aa_path = root / deriv["aa_receipt"]
+        assert hashlib.sha256(aa_path.read_bytes()).hexdigest() == deriv["aa_receipt_sha256"]
+        assert deriv["aa_control_case_match"] is True
+' "$repo/verification/benchmarks/perf-wave"
+  [ "$status" -eq 0 ]
 }
