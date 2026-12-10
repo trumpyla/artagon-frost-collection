@@ -440,6 +440,7 @@ impl FrozenRankSelectBitSet {
     }
 
     /// The positions of the `1` bits, ascending.
+    #[inline]
     #[must_use]
     pub fn values(&self) -> Values<'_> {
         Values {
@@ -453,6 +454,7 @@ impl FrozenRankSelectBitSet {
 
     /// The packed bits: bit `i` is bit `i % 64` of word `i / 64`. Bits at or
     /// after the universe length are zero.
+    #[inline]
     #[must_use]
     pub fn as_words(&self) -> &[u64] {
         &self.words
@@ -769,6 +771,7 @@ impl fmt::Debug for Values<'_> {
 impl Iterator for Values<'_> {
     type Item = usize;
 
+    #[inline]
     fn next(&mut self) -> Option<usize> {
         while self.current == 0 {
             let &word = self.words.get(self.next_word)?;
@@ -782,6 +785,7 @@ impl Iterator for Values<'_> {
         Some(pos)
     }
 
+    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         (self.remaining, Some(self.remaining))
     }

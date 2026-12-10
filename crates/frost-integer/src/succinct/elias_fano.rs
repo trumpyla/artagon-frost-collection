@@ -34,6 +34,18 @@ use super::rank_select::{CapacityExceeded, FrozenRankSelectBitSet, Values};
 use crate::{Rejected, SnapshotValue};
 
 const WORD_BITS: usize = 64;
+/// Maximum number of 64-bit `high_bits` words scanned linearly before falling
+/// back to the `O(1)` `select0`/`select1` directory.
+const MAX_SCAN_WORDS: usize = 8;
+
+struct BucketCursor {
+    rank: usize,
+    found: bool,
+    bucket_start: usize,
+    bucket_end: usize,
+    pos_start: usize,
+    pos_end: usize,
+}
 
 /// Why an `EliasFano` collection cannot be built from its input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -221,8 +233,27 @@ impl Storage {
         })
     }
 
+    #[inline]
     fn read_low(&self, index: usize) -> u128 {
         let width = self.low_width as usize;
+        if width == 0 {
+            return 0;
+        }
+        if width <= WORD_BITS {
+            let (word_index, shift) = low_position(index, width);
+            let lo = self.low_bits[word_index] >> shift;
+            let combined = if shift + width > WORD_BITS {
+                lo | (self.low_bits[word_index + 1] << (WORD_BITS - shift))
+            } else {
+                lo
+            };
+            return u128::from(combined & mask64(width));
+        }
+        self.read_low_wide(index, width)
+    }
+
+    #[cold]
+    fn read_low_wide(&self, index: usize, width: usize) -> u128 {
         let (mut word_index, mut shift) = low_position(index, width);
         let mut value = 0_u128;
         let mut read = 0_usize;
@@ -238,19 +269,179 @@ impl Storage {
     }
 
     /// The word of key `index`, given the position of its bit in `high_bits`.
+    #[inline]
     fn word_at(&self, index: usize, high_pos: usize) -> u128 {
         let high = (high_pos - index) as u128;
         self.base + ((high << self.low_width) | self.read_low(index))
     }
 
     /// The word of key `index`, or `None` when `index >= len`.
+    #[inline]
     pub(super) fn select(&self, index: usize) -> Option<u128> {
         let high_pos = self.high_bits.select1(index)?;
         Some(self.word_at(index, high_pos))
     }
 
+    /// Finds the `bucket`-th `0` bit (the first `0` bit at or after `pos_start`)
+    /// by scanning at most [`MAX_SCAN_WORDS`] words of `!high_bits`, masking
+    /// padding bits above `universe_len`, and falling back to `select0(bucket)`.
+    #[inline]
+    fn next_zero_from(&self, bucket: usize, pos_start: usize) -> usize {
+        let words = self.high_bits.as_words();
+        let universe = self.high_bits.universe_len();
+        let w0 = pos_start / WORD_BITS;
+        let limit = (w0 + MAX_SCAN_WORDS).min(words.len());
+        let tail = universe % WORD_BITS;
+        let last_word_idx = words.len().saturating_sub(1);
+        for (step, &word) in words[w0..limit].iter().enumerate() {
+            let w = w0 + step;
+            let mut zeros = !word;
+            if step == 0 {
+                zeros &= u64::MAX << (pos_start % WORD_BITS);
+            }
+            if w == last_word_idx && tail != 0 {
+                zeros &= (1_u64 << tail) - 1;
+            }
+            if zeros != 0 {
+                return w * WORD_BITS + (zeros.trailing_zeros() as usize);
+            }
+        }
+        self.high_bits
+            .select0(bucket)
+            .expect("every high value within the span has an end bit")
+    }
+
+    /// Finds the `rank`-th `1` bit (the first `1` bit at or after `start_pos`)
+    /// within [`MAX_SCAN_WORDS`] words, falling back to `select1(rank)`.
+    #[inline]
+    fn next_one_from(&self, rank: usize, start_pos: usize) -> usize {
+        let words = self.high_bits.as_words();
+        let w0 = start_pos / WORD_BITS;
+        if w0 < words.len() {
+            let limit = (w0 + MAX_SCAN_WORDS).min(words.len());
+            for (step, &word) in words[w0..limit].iter().enumerate() {
+                let mut ones = word;
+                if step == 0 {
+                    ones &= u64::MAX << (start_pos % WORD_BITS);
+                }
+                if ones != 0 {
+                    return (w0 + step) * WORD_BITS + (ones.trailing_zeros() as usize);
+                }
+            }
+        }
+        self.high_bits
+            .select1(rank)
+            .expect("rank below len has a set high bit")
+    }
+
+    /// Finds the `target_rank`-th `1` bit (the last `1` bit strictly before
+    /// `before_pos`) within [`MAX_SCAN_WORDS`] words, falling back to `select1`.
+    #[inline]
+    fn prev_one_before(&self, target_rank: usize, before_pos: usize) -> usize {
+        debug_assert!(before_pos >= 1);
+        let words = self.high_bits.as_words();
+        let last_bit = before_pos - 1;
+        let w0 = last_bit / WORD_BITS;
+        let low_w = w0.saturating_sub(MAX_SCAN_WORDS - 1);
+        let mut w = w0;
+        loop {
+            let mut ones = words[w];
+            if w == w0 {
+                ones &= mask64((last_bit % WORD_BITS) + 1);
+            }
+            if ones != 0 {
+                return w * WORD_BITS + (WORD_BITS - 1 - (ones.leading_zeros() as usize));
+            }
+            if w == low_w {
+                break;
+            }
+            w -= 1;
+        }
+        self.high_bits
+            .select1(target_rank)
+            .expect("target_rank below len has a set high bit")
+    }
+
+    #[inline]
+    fn locate_in_span(&self, offset: u128) -> BucketCursor {
+        let bucket = usize::try_from(offset >> self.low_width)
+            .expect("a high part within the span fits the bit sequence");
+        let pos_start = if bucket == 0 {
+            0
+        } else {
+            self.high_bits
+                .select0(bucket - 1)
+                .expect("every high value within the span has an end bit")
+                + 1
+        };
+        let pos_end = self.next_zero_from(bucket, pos_start);
+        let bucket_start = pos_start - bucket;
+        let bucket_end = pos_end - bucket;
+
+        if bucket_start == bucket_end {
+            return BucketCursor {
+                rank: bucket_start,
+                found: false,
+                bucket_start,
+                bucket_end,
+                pos_start,
+                pos_end,
+            };
+        }
+        if self.low_width == 0 {
+            return BucketCursor {
+                rank: bucket_start,
+                found: true,
+                bucket_start,
+                bucket_end,
+                pos_start,
+                pos_end,
+            };
+        }
+        let low = offset & ((1_u128 << self.low_width) - 1);
+        if bucket_end - bucket_start == 1 {
+            let only = self.read_low(bucket_start);
+            let (rank, found) = if only < low {
+                (bucket_end, false)
+            } else {
+                (bucket_start, only == low)
+            };
+            return BucketCursor {
+                rank,
+                found,
+                bucket_start,
+                bucket_end,
+                pos_start,
+                pos_end,
+            };
+        }
+
+        let mut start = bucket_start;
+        let mut end = bucket_end;
+        let mut candidate_eq = false;
+        while start < end {
+            let mid = start + (end - start) / 2;
+            let mid_low = self.read_low(mid);
+            if mid_low < low {
+                start = mid + 1;
+            } else {
+                end = mid;
+                candidate_eq = mid_low == low;
+            }
+        }
+        BucketCursor {
+            rank: start,
+            found: candidate_eq,
+            bucket_start,
+            bucket_end,
+            pos_start,
+            pos_end,
+        }
+    }
+
     /// The number of stored words less than `word`, and whether `word` is
     /// stored.
+    #[inline]
     pub(super) fn locate(&self, word: u128) -> (usize, bool) {
         if self.len == 0 || word < self.base {
             return (0, false);
@@ -259,34 +450,62 @@ impl Storage {
         if offset > self.span {
             return (self.len, false);
         }
-        let bucket = usize::try_from(offset >> self.low_width)
-            .expect("a high part within the span fits the bit sequence");
-        let low = offset & ((1_u128 << self.low_width) - 1);
-        // `0` bit number `b` ends high value `b`. The `1` bits before it are
-        // the keys whose high part is at most `b`.
-        let zero_before = |b: usize| -> usize {
-            self.high_bits
-                .select0(b)
-                .expect("every high value within the span has an end bit")
-                - b
-        };
-        let mut start = if bucket == 0 {
-            0
-        } else {
-            zero_before(bucket - 1)
-        };
-        let mut end = zero_before(bucket);
-        let bucket_end = end;
-        // The low parts ascend inside one high value.
-        while start < end {
-            let mid = start + (end - start) / 2;
-            if self.read_low(mid) < low {
-                start = mid + 1;
-            } else {
-                end = mid;
-            }
+        let cur = self.locate_in_span(offset);
+        (cur.rank, cur.found)
+    }
+
+    /// The least stored word `>= word`, or `None`.
+    #[inline]
+    pub(super) fn next_geq(&self, word: u128) -> Option<u128> {
+        if self.len == 0 {
+            return None;
         }
-        (start, start < bucket_end && self.read_low(start) == low)
+        if word <= self.base {
+            return Some(self.base);
+        }
+        let offset = word - self.base;
+        if offset > self.span {
+            return None;
+        }
+        if offset == self.span {
+            return Some(word);
+        }
+        let cur = self.locate_in_span(offset);
+        if cur.found {
+            return Some(word);
+        }
+        let high_pos = if cur.rank < cur.bucket_end {
+            cur.pos_start + (cur.rank - cur.bucket_start)
+        } else {
+            self.next_one_from(cur.rank, cur.pos_end + 1)
+        };
+        Some(self.word_at(cur.rank, high_pos))
+    }
+
+    /// The greatest stored word `<= word`, or `None`.
+    #[inline]
+    pub(super) fn prev_leq(&self, word: u128) -> Option<u128> {
+        if self.len == 0 || word < self.base {
+            return None;
+        }
+        if word == self.base {
+            return Some(self.base);
+        }
+        let offset = word - self.base;
+        if offset >= self.span {
+            return Some(self.base + self.span);
+        }
+        let cur = self.locate_in_span(offset);
+        if cur.found {
+            return Some(word);
+        }
+        let target = cur.rank - 1;
+        let high_pos = if target >= cur.bucket_start {
+            cur.pos_start + (target - cur.bucket_start)
+        } else {
+            self.prev_one_before(target, cur.pos_start)
+        };
+        Some(self.word_at(target, high_pos))
     }
 
     fn first(&self) -> Option<u128> {
@@ -311,7 +530,20 @@ impl Hash for Storage {
     }
 }
 
+#[inline]
 fn write_low(low_bits: &mut [u64], index: usize, width: usize, value: u128) {
+    if width == 0 {
+        return;
+    }
+    if width <= WORD_BITS {
+        let (word_index, shift) = low_position(index, width);
+        let v = low64(value) & mask64(width);
+        low_bits[word_index] |= v << shift;
+        if shift + width > WORD_BITS {
+            low_bits[word_index + 1] |= v >> (WORD_BITS - shift);
+        }
+        return;
+    }
     let (mut word_index, mut shift) = low_position(index, width);
     let mut rest = value;
     let mut left = width;
@@ -481,12 +713,14 @@ impl<K: WordCodec<Word: MachineWord> + Copy> FrozenEliasFanoSet<K> {
     }
 
     /// `true` if `key` is a member.
+    #[inline]
     #[must_use]
     pub fn contains(&self, key: &K) -> bool {
         self.storage.locate(word_of(key)).1
     }
 
     /// Number of keys strictly less than `key`. `key` need not be a member.
+    #[inline]
     #[must_use]
     pub fn rank(&self, key: &K) -> usize {
         self.storage.locate(word_of(key)).0
@@ -494,6 +728,7 @@ impl<K: WordCodec<Word: MachineWord> + Copy> FrozenEliasFanoSet<K> {
 
     /// Zero-based position of `key` in ascending order, or `None` when `key`
     /// is not a member.
+    #[inline]
     #[must_use]
     pub fn position(&self, key: &K) -> Option<usize> {
         let (rank, found) = self.storage.locate(word_of(key));
@@ -502,39 +737,42 @@ impl<K: WordCodec<Word: MachineWord> + Copy> FrozenEliasFanoSet<K> {
 
     /// The key at zero-based `index` in ascending order, or `None` when
     /// `index >= len()`.
+    #[inline]
     #[must_use]
     pub fn select(&self, index: usize) -> Option<K> {
         self.storage.select(index).map(key_of)
     }
 
     /// The least key greater than or equal to `key`, or `None`.
+    #[inline]
     #[must_use]
     pub fn next_geq(&self, key: &K) -> Option<K> {
-        self.select(self.rank(key))
+        self.storage.next_geq(word_of(key)).map(key_of)
     }
 
     /// The greatest key less than or equal to `key`, or `None`.
+    #[inline]
     #[must_use]
     pub fn prev_leq(&self, key: &K) -> Option<K> {
-        let (rank, found) = self.storage.locate(word_of(key));
-        (rank + usize::from(found))
-            .checked_sub(1)
-            .and_then(|index| self.select(index))
+        self.storage.prev_leq(word_of(key)).map(key_of)
     }
 
     /// The least key, or `None` when the set is empty.
+    #[inline]
     #[must_use]
     pub fn first(&self) -> Option<K> {
         self.storage.first().map(key_of)
     }
 
     /// The greatest key, or `None` when the set is empty.
+    #[inline]
     #[must_use]
     pub fn last(&self) -> Option<K> {
         self.storage.last().map(key_of)
     }
 
     /// The keys in ascending order.
+    #[inline]
     #[must_use]
     pub fn iter(&self) -> Iter<'_, K> {
         Iter {
@@ -703,6 +941,7 @@ impl<K> fmt::Debug for Iter<'_, K> {
 impl<K: WordCodec<Word: MachineWord> + Copy> Iterator for Iter<'_, K> {
     type Item = K;
 
+    #[inline]
     fn next(&mut self) -> Option<K> {
         let high_pos = self.positions.next()?;
         let word = self.storage.word_at(self.index, high_pos);
@@ -710,6 +949,7 @@ impl<K: WordCodec<Word: MachineWord> + Copy> Iterator for Iter<'_, K> {
         Some(key_of(word))
     }
 
+    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.positions.size_hint()
     }
@@ -724,8 +964,8 @@ mod tests {
 
     #[test]
     fn low_parts_round_trip_at_every_width() {
-        for width in [1_usize, 7, 63, 64, 65, 100, 127] {
-            let mask = (1_u128 << width) - 1;
+        for width in [0_usize, 1, 7, 8, 16, 32, 63, 64, 65, 100, 127] {
+            let mask = if width == 0 { 0 } else { (1_u128 << width) - 1 };
             let values: Vec<u128> = (0..40_u128)
                 .map(|i| (i.wrapping_mul(0x9E37_79B9_7F4A_7C15_F39C_C060_5CED_C835) + i) & mask)
                 .collect();
