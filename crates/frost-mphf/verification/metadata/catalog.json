@@ -64,6 +64,11 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_mphf.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -563,64 +568,204 @@
       "id": "T-MPHF_EXACT-001",
       "file": "fuzz/fuzz_targets/mphf_exact.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "mphf",
+        "static-func",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/mphf_exact.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "BTreeSet/BTreeMap exact membership, slot bijection, and FrozenStaticFunc domain evaluation oracles in fuzz/src/lib.rs",
+      "scenario": "libFuzzer entry point driving differential MPHF index, set, map, and static-function checks on arbitrary key streams",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/mphf_exact.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-126",
       "file": "fuzz/src/lib.rs",
       "selector": "test:mphf_exact::replay_mphf_exact_corpus",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "mphf",
+        "static-func",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mphf exact::replay mphf exact corpus",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact slot bijection, zero-false-positive lookup, and build-key evaluation oracles",
+      "scenario": "Deterministic stable replay of the MPHF fuzz seed corpus and synthetic key/policy edge cases",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-127",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_three_key_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "mphf",
+        "ownership",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native three key controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Bounded 3-key bijection placement, exact confirmation, and lossless rejection recovery checks",
+      "scenario": "Native control execution of Kani bounded three-key MPHF index placement and owned recovery harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_MPHF-001",
+      "file": "tests/contracts_mphf.rs",
+      "selector": "test:mphf_index_bijection_and_policy_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/contracts_mphf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exact 0..len bijection across sizes 0, 1, 2, 3, 17, 256, 2048, duplicate/retry/budget error contracts, and DropTracker recovery",
+      "scenario": "Verify MphfIndex bijection, determinism across seeds, empty/duplicate/retry-exhausted/budget rejection with !Clone recovery, and Display/Error formatting",
+      "seed": "fixed",
+      "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_MPHF-002",
+      "file": "tests/contracts_mphf.rs",
+      "selector": "test:mphf_set_read_iter_value_batch_and_rejected_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/contracts_mphf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet exact membership model, frost_test_support read/iter/value/batch/rejected runners, and DropTracker",
+      "scenario": "Verify FrozenMphfSet read and borrowed str parity, zero false positives, iterator fusion, value laws, BatchContains mismatch panic, and !Clone rejection recovery",
+      "seed": "fixed",
+      "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_MPHF-003",
+      "file": "tests/contracts_mphf.rs",
+      "selector": "test:mphf_map_read_iter_value_batch_and_rejected_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/contracts_mphf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeMap exact value lookup model, zero-copy keys_set sharing, BatchValueRef scalar parity, and DropTracker recovery",
+      "scenario": "Verify FrozenMphfMap read/iter/value/batch/rejected contracts, duplicate rejection with lossless recovery, zero-copy keys_set, and borrowed str lookup",
+      "seed": "fixed",
+      "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_MPHF-004",
+      "file": "tests/contracts_mphf.rs",
+      "selector": "test:mphf_static_func_domain_batch_value_and_rejected_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/contracts_mphf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STATIC-FUNC-DOMAIN",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exact build-key evaluation oracle, empty-domain None check, non-panicking non-empty miss check, batch eval parity, and DropTracker recovery",
+      "scenario": "Verify FrozenStaticFunc domain evaluation, eval_batch_into length-mismatch zero-write panic, Eq/Debug/Clone value laws, and !Clone rejection recovery",
+      "seed": "fixed",
+      "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_MPHF-005",
+      "file": "tests/contracts_mphf.rs",
+      "selector": "test:mphf_bimap_side_contracts",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/contracts_mphf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_bimap_pair_conformance bijection model across sizes 0, 1, 2, 3, and 17 plus duplicate witness checks",
+      "scenario": "Verify MphfBimapSide<u64> pair-set bijection, inverse involution, try_from_pairs_with policy wiring, and RightConflict error witness",
+      "seed": "fixed",
+      "target": "tests/contracts_mphf.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

@@ -1,0 +1,567 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-filter",
+  "reviewed_base": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "summary": {
+    "total": 7,
+    "covered": 7,
+    "partial": 0,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-FILTER-001",
+      "item_path": "frost_filter::FrozenBinaryFuse8 / FrozenBinaryFuse16",
+      "implementation_path": "crates/frost-filter/src/binary_fuse.rs",
+      "promise": "Zero false negatives, exact distinct logical count, empty-probe rejection, calibrated empirical FPR ceiling, batch parity, and !Clone RetryExhausted recovery",
+      "category": "amq-filter",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_FILTER-001",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_binary_fuse8_and_fuse16_amq_and_value_contracts",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "frost_test_support assert_amq, assert_frost_value, assert_frost_batch, and assert_frost_rejected oracles across sizes 0, 1, 2, 3, 17, 200",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BINARY_FUSE-001",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "BinaryFuse8/16: Explicit panic before mutating output slice sentinel bytes when queries.len() != out.len()",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BINARY_FUSE-008",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "BinaryFuse8/16: 100% membership recall for every inserted key across sizes 0..N and multiple seeds",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BINARY_FUSE-010",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "BinaryFuse8/16: DropTracker verifies zero drops on RetryExhausted and exact preservation of move-only input Vec",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BINARY_FUSE-013",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "test:fuse16_calibration_n100k_q1m",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "Calibrated Fuse16 empirical FPR ceiling over 100k inserted keys and 1M disjoint misses",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BINARY_FUSE-014",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "test:fuse8_calibration_n100k_q100k",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "Calibrated Fuse8 empirical FPR ceiling over 100k inserted keys and 100k disjoint misses",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-002",
+      "item_path": "frost_filter::FrozenXor8 / FrozenXor16",
+      "implementation_path": "crates/frost-filter/src/xor.rs",
+      "promise": "Zero false negatives, exact distinct logical count, empty-probe rejection, calibrated XOR8/XOR16 FPR bounds, batch parity, and !Clone RetryExhausted recovery",
+      "category": "amq-filter",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_FILTER-002",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_xor8_and_xor16_amq_calibrated_and_value_contracts",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "frost_test_support assert_amq with calibrated XOR8_BOUNDS at n=4000/Q=100000, assert_frost_value, and DropTracker recovery",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-001",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Xor8/16: Explicit panic before mutating output slice sentinel bytes when queries.len() != out.len()",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-008",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Xor8/16: 100% membership recall for every inserted key across sizes 0..N and multiple seeds",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-010",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Xor8/16: DropTracker verifies zero drops on RetryExhausted and exact preservation of move-only input Vec",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-015",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "test:xor8_calibration_n100k_q100k",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Calibrated Xor8 empirical FPR ceiling over 100k inserted keys and 100k disjoint misses",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-016",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "test:xor8_calibration_n4k_q100k",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Calibrated Xor8 empirical FPR ceiling over 4k inserted keys and 100k disjoint misses",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-003",
+      "item_path": "frost_filter::FrozenBlockedBloom / BlockedBloomConfig",
+      "implementation_path": "crates/frost-filter/src/bloom.rs",
+      "promise": "Cache-line aligned 512-bit blocks, zero false negatives, invalid FPR/budget rejection across all 8 invalid floats, unattainable FPR !Clone recovery, and calibrated FPR",
+      "category": "amq-filter",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_FILTER-003",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_blocked_bloom_amq_invalid_fpr_unattainable_and_hash_primitives",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "assert_amq, assert_invalid_fpr_targets_rejected over all 8 invalid floats, probe-512 saturation TargetFprUnattainable, and all 12 integer primitive SipHasher13 write paths",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-131",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:bloom::tests::block_layout_is_cache_line_sized_and_aligned",
+          "assertion_location": "crates/frost-filter/src/bloom.rs",
+          "oracle": "size_of::<Block>() == 64 and align_of::<Block>() == 64 cache-line layout assertion",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-132",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:bloom::tests::modeled_bound_averages_block_occupancy_and_accounts_for_collisions",
+          "assertion_location": "crates/frost-filter/src/bloom.rs",
+          "oracle": "Exact per-block occupancy average plus 2^-64 hash-collision floor analytical model",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-133",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:bloom::tests::probe_sequence_is_distinct_and_stays_in_its_block",
+          "assertion_location": "crates/frost-filter/src/bloom.rs",
+          "oracle": "All k generated probe bit indices are distinct and lie in 0..512 within a single block",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BLOOM-004",
+          "package": "frost-filter",
+          "cargo_target": "tests/bloom.rs",
+          "selector": "test:blocked_bloom_config_rejects_invalid_budgets_and_targets",
+          "assertion_location": "crates/frost-filter/tests/bloom.rs",
+          "oracle": "Invalid bit budgets and non-open-interval/NaN FPR targets return FilterError::InvalidConfig",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BLOOM-006",
+          "package": "frost-filter",
+          "cargo_target": "tests/bloom.rs",
+          "selector": "test:blocked_bloom_target_uses_first_satisfying_layout",
+          "assertion_location": "crates/frost-filter/tests/bloom.rs",
+          "oracle": "First block/probe layout satisfying false_positive_bound() <= target is selected monotonically",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BLOOM-007",
+          "package": "frost-filter",
+          "cargo_target": "tests/bloom.rs",
+          "selector": "test:blocked_bloom_ten_bits_calibration",
+          "assertion_location": "crates/frost-filter/tests/bloom.rs",
+          "oracle": "Empirical FPR within calibrated 10-bit blocked Bloom tolerance with zero false negatives",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BLOOM-008",
+          "package": "frost-filter",
+          "cargo_target": "tests/bloom.rs",
+          "selector": "test:blocked_bloom_twelve_bits_calibration",
+          "assertion_location": "crates/frost-filter/tests/bloom.rs",
+          "oracle": "Empirical FPR within calibrated 12-bit blocked Bloom tolerance with zero false negatives",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-BLOOM-009",
+          "package": "frost-filter",
+          "cargo_target": "tests/bloom.rs",
+          "selector": "test:blocked_bloom_unattainable_target_returns_original_nonclone_keys",
+          "assertion_location": "crates/frost-filter/tests/bloom.rs",
+          "oracle": "DropTracker confirms zero drops and intact move-only input Vec on TargetFprUnattainable",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-004",
+      "item_path": "frost_filter::FilterPolicy / FilterError",
+      "implementation_path": "crates/frost-filter/src/policy.rs",
+      "promise": "Deterministic seeded policy builders, Display and core::error::Error conformance across all FilterError variants",
+      "category": "error-contract",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-FILTER_LIB-001",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:policy::tests::policy_defaults_and_builders",
+          "assertion_location": "crates/frost-filter/src/policy.rs",
+          "oracle": "Default FilterPolicy seed/max_attempts values and builder setter return values",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-FILTER_LIB-002",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:policy::tests::error_display_and_error_trait",
+          "assertion_location": "crates/frost-filter/src/policy.rs",
+          "oracle": "Non-empty Display output and core::error::Error trait implementation on FilterError",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-P0_FILTER-001",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_binary_fuse8_and_fuse16_amq_and_value_contracts",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "frost_test_support assert_amq, assert_frost_value, assert_frost_batch, and assert_frost_rejected oracles across sizes 0, 1, 2, 3, 17, 200",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-P0_FILTER-003",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_blocked_bloom_amq_invalid_fpr_unattainable_and_hash_primitives",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "assert_amq, assert_invalid_fpr_targets_rejected over all 8 invalid floats, probe-512 saturation TargetFprUnattainable, and all 12 integer primitive SipHasher13 write paths",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-005",
+      "item_path": "frost_filter::hash (SipHasher13 seam)",
+      "implementation_path": "crates/frost-filter/src/hash.rs",
+      "promise": "Deterministic attempt-seed derivation, borrowed/owned digest equality, streaming chunk-boundary invariance, and all 12 integer primitive widths",
+      "category": "hashing",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-FILTER_LIB-003",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:hash::tests::attempt_seed_matches_contract",
+          "assertion_location": "crates/frost-filter/src/hash.rs",
+          "oracle": "Closed-form attempt-seed derivation formula over base seed and attempt index",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-FILTER_LIB-004",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:hash::tests::borrowed_and_owned_hash_equivalence",
+          "assertion_location": "crates/frost-filter/src/hash.rs",
+          "oracle": "Exact 64-bit digest equality between String/&str and Vec<u8>/&[u8]",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-FILTER_LIB-005",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:hash::tests::streaming_chunk_boundaries_match_single_write",
+          "assertion_location": "crates/frost-filter/src/hash.rs",
+          "oracle": "Single-write SipHash13 digest matches arbitrary chunked write splits",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-P0_FILTER-003",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:filter_blocked_bloom_amq_invalid_fpr_unattainable_and_hash_primitives",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "assert_amq, assert_invalid_fpr_targets_rejected over all 8 invalid floats, probe-512 saturation TargetFprUnattainable, and all 12 integer primitive SipHasher13 write paths",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-006",
+      "item_path": "frost_filter::Prefiltered / PrefilterError",
+      "implementation_path": "crates/frost-filter/src/prefiltered.rs",
+      "promise": "Exact set/map answers matching backing collection, definite-negative short-circuiting, incomplete-filter rejection recovery, and zero-probe batch mismatch panic",
+      "category": "prefiltered",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_FILTER-004",
+          "package": "frost-filter",
+          "cargo_target": "tests/contracts_filter.rs",
+          "selector": "test:prefiltered_set_and_map_contracts",
+          "assertion_location": "crates/frost-filter/tests/contracts_filter.rs",
+          "oracle": "frost_test_support assert_prefiltered, counting ExactStore backing oracle, BatchContains/BatchValueRef parity, and !Clone recovery",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-134",
+          "package": "frost-filter",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:prefiltered::tests::pairing_errors_preserve_the_filter_build_cause",
+          "assertion_location": "crates/frost-filter/src/prefiltered.rs",
+          "oracle": "PrefilterError::FilterBuild preserves underlying FilterError cause and Display output",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-PREFILTERED-001",
+          "package": "frost-filter",
+          "cargo_target": "tests/prefiltered.rs",
+          "selector": "test:batch_length_errors_precede_all_probes_and_writes",
+          "assertion_location": "crates/frost-filter/tests/prefiltered.rs",
+          "oracle": "Zero filter/collection probe calls and unchanged output slice when batch lengths mismatch",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-PREFILTERED-002",
+          "package": "frost-filter",
+          "cargo_target": "tests/prefiltered.rs",
+          "selector": "test:builders_check_returned_filters_and_preserve_the_exact_input_on_failure",
+          "assertion_location": "crates/frost-filter/tests/prefiltered.rs",
+          "oracle": "Exact collection returned intact when filter builder fails or returns an incomplete filter",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-PREFILTERED-003",
+          "package": "frost-filter",
+          "cargo_target": "tests/prefiltered.rs",
+          "selector": "test:owned_and_borrowed_reads_short_circuit_and_confirm_positives",
+          "assertion_location": "crates/frost-filter/tests/prefiltered.rs",
+          "oracle": "Counting backing collection confirms short-circuit on filter negatives and exact confirmation on positives",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-PREFILTERED-004",
+          "package": "frost-filter",
+          "cargo_target": "tests/prefiltered.rs",
+          "selector": "test:parts_checks_recover_move_only_inputs_and_accept_false_positive_coverage",
+          "assertion_location": "crates/frost-filter/tests/prefiltered.rs",
+          "oracle": "try_from_parts rejects incomplete filters with intact move-only parts and accepts false-positive supersets",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-PREFILTERED-005",
+          "package": "frost-filter",
+          "cargo_target": "tests/prefiltered.rs",
+          "selector": "test:sealed_standard_sets_and_maps_support_borrowed_lookups",
+          "assertion_location": "crates/frost-filter/tests/prefiltered.rs",
+          "oracle": "Borrowed &str and &[u8] lookups on Prefiltered over sealed std sets/maps match exact backing answers",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FILTER-007",
+      "item_path": "frost_filter::* (SnapshotValue + [FILTER-NON-SET] firewall)",
+      "implementation_path": "crates/frost-filter/src/lib.rs",
+      "promise": "All filters satisfy Send + Sync + SnapshotValue + dyn MayContain, and expose only MayContain (verified by facade/crate tests and replay corpus)",
+      "category": "firewall",
+      "contract_id": "C-FILTER-AMQ",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-filter/src/lib.rs",
+      "profile": "no_std+alloc",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-BINARY_FUSE-012",
+          "package": "frost-filter",
+          "cargo_target": "tests/binary_fuse.rs",
+          "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
+          "assertion_location": "crates/frost-filter/tests/binary_fuse.rs",
+          "oracle": "BinaryFuse8/16: Compile-time and runtime checks for Send + Sync + SnapshotValue and dyn MayContain object safety",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-XOR-012",
+          "package": "frost-filter",
+          "cargo_target": "tests/xor.rs",
+          "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
+          "assertion_location": "crates/frost-filter/tests/xor.rs",
+          "oracle": "Xor8/16: Compile-time and runtime checks for Send + Sync + SnapshotValue and dyn MayContain object safety",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-FILTER_FUZZ-002",
+          "package": "frost-filter",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:filter_no_false_negatives::replay_filter_no_false_negatives_corpus",
+          "assertion_location": "crates/frost-filter/fuzz/src/lib.rs",
+          "oracle": "BTreeSet of distinct u16 keys with zero false negatives, exact distinct length, batch equals scalar, and exact Prefiltered answers",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-FILTER_KANI-001",
+          "package": "frost-filter",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:checks::native_three_key_controls",
+          "assertion_location": "crates/frost-filter/verification/kani/src/lib.rs",
+          "oracle": "Hand-expected distinct count (2 or 3) and zero false negatives for Xor8, Fuse8, and blocked Bloom over keys [a % 4, b % 4, 9]",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-filter --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    }
+  ]
+}

@@ -1,0 +1,611 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-interval",
+  "reviewed_base": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "summary": {
+    "total": 8,
+    "covered": 8,
+    "partial": 0,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-INTERVAL-001",
+      "item_path": "frost_interval::FrozenIntervalSet / IntervalSet",
+      "implementation_path": "crates/frost-interval/src/interval_set.rs",
+      "promise": "Canonical disjoint-interval Boolean algebra, freeze/thaw round-trip, value laws, BatchContains, multi-leaf B-tree splits/merges, and two-phase unwind safety",
+      "category": "set-algebra",
+      "contract_id": "C-INTERVAL-DISJOINT-ALGEBRA",
+      "contract_source": "docs/design/proposals/frozen-box.md; docs/design/decisions.md; crates/frost-interval/src/kernel.rs",
+      "profile": "interval",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTERVAL-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_interval.rs",
+          "selector": "test:interval_set_read_value_round_trip_algebra_batch_and_tree_splits",
+          "assertion_location": "crates/frost-interval/tests/contracts_interval.rs",
+          "oracle": "BTreeSet point-set model and frost_test_support read, value, round-trip, set-laws, batch, and multi-leaf B-tree split/coalesce checks",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-050",
+          "package": "frost-interval",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:kernel::tests::side_bit_vec_word_boundary_seams_0_to_513",
+          "assertion_location": "crates/frost-interval/src/kernel.rs",
+          "oracle": "Vec<(u32, Side)> reference model across every length 0..=513 including 63/64/65, 127/128/129, and 255/256/257 word seams",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-051",
+          "package": "frost-interval",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:interval_set::tests::interval_set_phase_split_unwind_sweep",
+          "assertion_location": "crates/frost-interval/src/interval_set.rs",
+          "oracle": "exhaustive per-step Ord/Eq/Clone/Drop panic injection verifying pre-commit vs post-commit membership, tree invariants, live counts, and zero double drops",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-TREE-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/tree.rs",
+          "selector": "test:dense_domain_updates",
+          "assertion_location": "crates/frost-interval/tests/tree.rs",
+          "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-TREE-004",
+          "package": "frost-interval",
+          "cargo_target": "tests/tree.rs",
+          "selector": "test:i64_updates_match_model",
+          "assertion_location": "crates/frost-interval/tests/tree.rs",
+          "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-079",
+          "package": "frost-interval",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:tests::disjoint_interval_algebra_seed_corpus_and_nine_bound_edges",
+          "assertion_location": "crates/frost-interval/fuzz/src/lib.rs",
+          "oracle": "Point-set differential oracle over nine bound-endpoint edge shapes and seed corpus",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-123",
+          "package": "frost-interval",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:checks::native_disjoint_coalescing_controls",
+          "assertion_location": "crates/frost-interval/verification/kani/src/lib.rs",
+          "oracle": "Bounded exhaustive coalescing and canonical disjoint interval invariants",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-002",
+      "item_path": "frost_interval::FrozenIntervalMap / IntervalMap / RawIntervalMap",
+      "implementation_path": "crates/frost-interval/src/interval_map.rs",
+      "promise": "Piecewise-constant map algebra, left-representative retention, cursor/iterator fusion, BatchValueRef, multi-branch updates, and two-phase unwind rollback/commit",
+      "category": "map-algebra",
+      "contract_id": "C-BTREE-UNWIND-SAFETY",
+      "contract_source": "crates/frost-interval/src/tree.rs; crates/frost-interval/src/interval_set.rs; crates/frost-interval/src/interval_map.rs",
+      "profile": "interval",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTERVAL-002",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_interval.rs",
+          "selector": "test:interval_map_read_iter_value_representatives_batch_rejected_and_multibranch",
+          "assertion_location": "crates/frost-interval/tests/contracts_interval.rs",
+          "oracle": "BTreeMap point-map oracle, representative-retention checks, iterator fusion, BatchValueRef scalar parity, and DropTracker recovery",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DISJOINT-004",
+          "package": "frost-interval",
+          "cargo_target": "tests/disjoint.rs",
+          "selector": "test:disjoint_recovery_and_normalization_preserve_left_representatives",
+          "assertion_location": "crates/frost-interval/tests/disjoint.rs",
+          "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DISJOINT-008",
+          "package": "frost-interval",
+          "cargo_target": "tests/disjoint.rs",
+          "selector": "test:mutable_range_updates_match_a_finite_point_model",
+          "assertion_location": "crates/frost-interval/tests/disjoint.rs",
+          "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DISJOINT-009",
+          "package": "frost-interval",
+          "cargo_target": "tests/disjoint.rs",
+          "selector": "test:every_planning_comparison_preserves_the_original_map",
+          "assertion_location": "crates/frost-interval/tests/disjoint.rs",
+          "oracle": "Two-phase commit rollback and deferred-drop commit invariant oracle over IntervalMap",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DISJOINT-010",
+          "package": "frost-interval",
+          "cargo_target": "tests/disjoint.rs",
+          "selector": "test:planning_and_deferred_drop_sweeps_have_distinct_commit_oracles",
+          "assertion_location": "crates/frost-interval/tests/disjoint.rs",
+          "oracle": "Two-phase commit rollback and deferred-drop commit invariant oracle over IntervalMap",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DISJOINT-011",
+          "package": "frost-interval",
+          "cargo_target": "tests/disjoint.rs",
+          "selector": "test:update_callback_panic_rolls_back_across_multiple_leaves",
+          "assertion_location": "crates/frost-interval/tests/disjoint.rs",
+          "oracle": "Unchanged point lookups across all 100 entries after each callback panic",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-003",
+      "item_path": "frost_interval::IntervalTree / FrozenIntervalTree / TreeLimits / TreeError",
+      "implementation_path": "crates/frost-interval/src/overlap_tree.rs",
+      "promise": "Overlapping interval identity preservation across freeze/thaw, allocation-free stab/overlapping/contained_in/containing/depth cuts, and lossless !Clone TreeLimits recovery",
+      "category": "interval-query",
+      "contract_id": "C-OVERLAPPING-INTERVAL-TREE",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/specs/interval-collections/spec.md; crates/frost-interval/src/overlap_tree.rs; docs/design/algebra/interval-trees.md",
+      "profile": "interval",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTERVAL-003",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_interval.rs",
+          "selector": "test:interval_tree_read_iter_round_trip_queries_and_rejected_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_interval.rs",
+          "oracle": "Exhaustive linear scan of overlapping intervals for stab/overlapping/contained_in/containing/depth plus DropTracker recovery on TreeLimits errors",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-OVERLAP_TREE-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/overlap_tree.rs",
+          "selector": "test:dense_tails_endpoints_and_empty_queries",
+          "assertion_location": "crates/frost-interval/tests/overlap_tree.rs",
+          "oracle": "Exact dense cuts and observed record payloads",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-OVERLAP_TREE-002",
+          "package": "frost-interval",
+          "cargo_target": "tests/overlap_tree.rs",
+          "selector": "test:depth_merges_equal_counts_across_tied_events_and_omits_gaps",
+          "assertion_location": "crates/frost-interval/tests/overlap_tree.rs",
+          "oracle": "Explicit maximal nonzero intervals and counts",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-OVERLAP_TREE-003",
+          "package": "frost-interval",
+          "cargo_target": "tests/overlap_tree.rs",
+          "selector": "test:destructor_panic_leaves_the_committed_index_and_directory_valid",
+          "assertion_location": "crates/frost-interval/tests/overlap_tree.rs",
+          "oracle": "Panicking payload and per-run drop count",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-004",
+      "item_path": "frost_interval::CyclicSet / ProductSet / Universe / Region / BooleanRegion",
+      "implementation_path": "crates/frost-interval/src/region.rs",
+      "promise": "Wrap-around modular arcs, Cartesian product factors, scoped universe complement/all invariants, and Boolean algebra laws",
+      "category": "set-algebra",
+      "contract_id": "C-INTERVAL-REGION-ALGEBRA",
+      "contract_source": "docs/design/algebra/intervals.md; crates/frost-interval/src/region.rs",
+      "profile": "interval",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTERVAL-004",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_interval.rs",
+          "selector": "test:interval_regions_cyclic_product_and_universe_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_interval.rs",
+          "oracle": "frost_test_support assert_frost_algebra Boolean-algebra and finite point-set oracles over CyclicSet, ProductSet, and scoped Universe",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-REGION_OPS-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/region_ops.rs",
+          "selector": "test:cyclic_arcs_match_modular_distance_with_all_endpoint_forms",
+          "assertion_location": "crates/frost-interval/tests/region_ops.rs",
+          "oracle": "Modular forward distance over six points",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-REGION_OPS-002",
+          "package": "frost-interval",
+          "cargo_target": "tests/region_ops.rs",
+          "selector": "test:cyclic_boolean_ops_exhaust_modular_subsets",
+          "assertion_location": "crates/frost-interval/tests/region_ops.rs",
+          "oracle": "Bitmask operations and cyclic run starts on a six-point carrier",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-REGION_OPS-017",
+          "package": "frost-interval",
+          "cargo_target": "tests/region_ops.rs",
+          "selector": "test:scoped_universe_complement_and_all_stay_inside_universe",
+          "assertion_location": "crates/frost-interval/tests/region_ops.rs",
+          "oracle": "Checked complement U \\ A on U = 2..=8 and A = 3..=5 equals [(2, 2), (6, 8)] and Scoped::all equals U",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-README-001",
+          "package": "frost-interval",
+          "cargo_target": "examples/readme.rs",
+          "selector": "target",
+          "assertion_location": "crates/frost-interval/examples/readme.rs",
+          "oracle": "Compiled README example assertions over Region intersection on IntervalSet",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-005",
+      "item_path": "frost_interval::domain (re-exported discrete, dense, float, temporal domains)",
+      "implementation_path": "crates/frost-interval/src/domain.rs",
+      "promise": "Canonical cuts, order-preserving word codecs, unlawful-domain detection, and temporal jiff/time/std domains obey Frost domain and interval laws",
+      "category": "domain-laws",
+      "contract_id": "C-INTERVAL-DISJOINT-ALGEBRA",
+      "contract_source": "docs/design/proposals/frozen-box.md; docs/design/decisions.md; crates/frost-interval/src/kernel.rs",
+      "profile": "all-features",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-DOMAINS-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/domains.rs",
+          "selector": "test:canonical_intervals",
+          "assertion_location": "crates/frost-interval/tests/domains.rs",
+          "oracle": "Finite point-set and canonical-interval domain law oracle",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DOMAINS-011",
+          "package": "frost-interval",
+          "cargo_target": "tests/domains.rs",
+          "selector": "test:laws_hold_for_every_shipped_domain",
+          "assertion_location": "crates/frost-interval/tests/domains.rs",
+          "oracle": "Finite point-set and canonical-interval domain law oracle",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-DOMAINS-019",
+          "package": "frost-interval",
+          "cargo_target": "tests/domains.rs",
+          "selector": "test:unlawful::lossy_encoding_is_detected",
+          "assertion_location": "crates/frost-interval/tests/domains.rs",
+          "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-GENERIC-007",
+          "package": "frost-interval",
+          "cargo_target": "tests/generic.rs",
+          "selector": "test:float_domains_obey_the_laws",
+          "assertion_location": "crates/frost-interval/tests/generic.rs",
+          "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-GENERIC-018",
+          "package": "frost-interval",
+          "cargo_target": "tests/generic.rs",
+          "selector": "test:std_time_domains",
+          "assertion_location": "crates/frost-interval/tests/generic.rs",
+          "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-TEMPORAL_EXT-004",
+          "package": "frost-interval",
+          "cargo_target": "tests/temporal_jiff.rs",
+          "selector": "test:jiff_domains::civil_date_exhaustive_walk",
+          "assertion_location": "crates/frost-interval/tests/temporal_jiff.rs",
+          "oracle": "Exhaustive walk verifying jiff CivilDate DiscreteDomain succ/pred/rank/order monotonicity",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-TEMPORAL_EXT-006",
+          "package": "frost-interval",
+          "cargo_target": "tests/temporal_time.rs",
+          "selector": "test:time_domains::date_exhaustive_walk",
+          "assertion_location": "crates/frost-interval/tests/temporal_time.rs",
+          "oracle": "Exhaustive walk verifying time::Date DiscreteDomain succ/pred/rank/order monotonicity",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-006",
+      "item_path": "frost_interval::bridge (FrozenIntervalSet <-> FrozenIntSet)",
+      "implementation_path": "crates/frost-interval/src/bridge.rs",
+      "promise": "Exact member equivalence across conversions, zero-allocation u64::all() rejection, surrogate/sparse gap fidelity, and tight-budget policy rejection",
+      "category": "bridge",
+      "contract_id": "C-INTERVAL-DISJOINT-ALGEBRA",
+      "contract_source": "docs/design/proposals/frozen-box.md; docs/design/decisions.md; crates/frost-interval/src/kernel.rs",
+      "profile": "interval+int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTERVAL-005",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_interval.rs",
+          "selector": "test:interval_int_set_bridge_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_interval.rs",
+          "oracle": "Exact point-set round-trip equality between FrozenIntervalSet and FrozenIntSet plus tight-budget IntSetBuildError rejection",
+          "required_features": [
+            "interval",
+            "int-set"
+          ],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INT_BRIDGE-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/int_bridge.rs",
+          "selector": "target",
+          "assertion_location": "crates/frost-interval/tests/int_bridge.rs",
+          "oracle": "stats_alloc zero-allocation rejection check on u64::all(), char surrogate gap round-trips, and proptest point-set differential oracle",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-080",
+          "package": "frost-interval",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:tests::integer_interval_bridge_seed_corpus_and_all_policy_pairs",
+          "assertion_location": "crates/frost-interval/fuzz/src/lib.rs",
+          "oracle": "Exact set equivalence across all IntSetPolicy pairs on replay seed corpus",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-007",
+      "item_path": "frost_interval::lpm::{FrozenLpmMap, FrozenLpmSet, Ipv4Net, Ipv6Net, BitNet, LpmError}",
+      "implementation_path": "crates/frost-interval/src/lpm/mod.rs",
+      "promise": "Canonical prefix validation, longest-prefix-match hierarchy (/0..=/32 and /0..=/128), zero-alloc queries, batch preflight, and lossless !Clone duplicate recovery",
+      "category": "lpm-routing",
+      "contract_id": "C-LPM-CANONICAL-ROUTING",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md; crates/frost-interval/src/lpm/mod.rs",
+      "profile": "lpm",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_LPM-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_lpm.rs",
+          "selector": "test:lpm_ipv4_map_and_set_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_lpm.rs",
+          "oracle": "Linear max-prefix-len reference model, frost_test_support assert_lpm, read/iter/value/batch/rejected runners across prefix lengths 0..=32",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-P0_LPM-002",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_lpm.rs",
+          "selector": "test:lpm_ipv6_bitnet_and_prefix_error_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_lpm.rs",
+          "oracle": "Linear max-prefix-len reference over IPv6 /0..=/128 and BitNet<u16>, plus canonical host-bit and prefix-len error contracts",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LPM-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/lpm.rs",
+          "selector": "test:canonical_prefixes_validate_mask_order_and_format",
+          "assertion_location": "crates/frost-interval/tests/lpm.rs",
+          "oracle": "Independent 4-bit masking plus IPv4 and IPv6 network endpoints",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LPM-002",
+          "package": "frost-interval",
+          "cargo_target": "tests/lpm.rs",
+          "selector": "test:bitnet4_all_addresses_and_prefixes_match_independent_oracles",
+          "assertion_location": "crates/frost-interval/tests/lpm.rs",
+          "oracle": "Linear max-prefix oracle and BTreeMap representatives over 16 addresses and 31 prefixes",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LPM-003",
+          "package": "frost-interval",
+          "cargo_target": "tests/lpm.rs",
+          "selector": "test:batch_preflight_preserves_output_and_lookup_order",
+          "assertion_location": "crates/frost-interval/tests/lpm.rs",
+          "oracle": "Exact caller-ordered result slices and unchanged sentinels after caught length mismatch",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LPM_ZERO_ALLOC-001",
+          "package": "frost-interval",
+          "cargo_target": "tests/lpm_zero_alloc.rs",
+          "selector": "target",
+          "assertion_location": "crates/frost-interval/tests/lpm_zero_alloc.rs",
+          "oracle": "Global allocator counters, calibrated with fresh allocation and growth controls",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-122",
+          "package": "frost-interval",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:lpm_patricia::replay_lpm_patricia_corpus",
+          "assertion_location": "crates/frost-interval/fuzz/src/lpm_patricia.rs",
+          "oracle": "Linear longest-prefix-match oracle for IPv4, IPv6, and 4-bit bit-prefix tables",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-124",
+          "package": "frost-interval",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:checks::native_four_bit_canonical_controls",
+          "assertion_location": "crates/frost-interval/verification/kani/src/lib.rs",
+          "oracle": "Exhaustive 4-bit canonical prefix masking and prefix containment invariants",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-008",
+      "item_path": "frost_interval::lpm::compile_to_interval_set / compile_to_interval_map",
+      "implementation_path": "crates/frost-interval/src/lpm/bridge.rs",
+      "promise": "Compiled disjoint interval sets and maps preserve exact LPM routing answers across nested and boundary prefixes",
+      "category": "bridge",
+      "contract_id": "C-LPM-CANONICAL-ROUTING",
+      "contract_source": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md; crates/frost-interval/src/lpm/mod.rs",
+      "profile": "lpm+interval",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_LPM-003",
+          "package": "frost-interval",
+          "cargo_target": "tests/contracts_lpm.rs",
+          "selector": "test:lpm_compile_to_interval_bridge_contracts",
+          "assertion_location": "crates/frost-interval/tests/contracts_lpm.rs",
+          "oracle": "Pointwise equivalence between FrozenLpmSet/Map lookup and compiled FrozenIntervalSet/Map across IPv4 and IPv6 boundaries",
+          "required_features": [
+            "lpm",
+            "interval"
+          ],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-125",
+          "package": "frost-interval",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:checks::native_lpm_bridge_controls",
+          "assertion_location": "crates/frost-interval/verification/kani/src/lib.rs",
+          "oracle": "Exact point-by-point equivalence between LPM table lookup and compiled FrozenIntervalMap",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-interval --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    }
+  ]
+}

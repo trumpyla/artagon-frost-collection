@@ -1,0 +1,788 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-integer",
+  "reviewed_base": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "summary": {
+    "total": 11,
+    "covered": 11,
+    "partial": 0,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-INTEGER-001",
+      "item_path": "frost_integer::integer::FrozenIntSet",
+      "implementation_path": "crates/frost-integer/src/integer/set.rs",
+      "promise": "Exact membership, set-algebra laws, canonical equality/order/hash, iterator fusion, and representation parity across Sorted/Dense/Roaring/Chunked and signed/unsigned extremes",
+      "category": "set-algebra",
+      "contract_id": "C-INT-SET-ALGEBRA",
+      "contract_source": "docs/integer-sets.md; docs/maintainers/implementation-contracts.md integer profile paragraph",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_set_read_iter_value_set_laws_and_extremes",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeSet exact set-algebra model and frost_test_support read, iter, value, and set-laws runners across u8/i8/u64/i64 extremes and sizes 0, 1, 2, 3, 17",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_SETS-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_sets.rs",
+          "selector": "test:all_backend_pairs_align_distinct_dense_windows_and_signed_zero",
+          "assertion_location": "crates/frost-integer/tests/integer_sets.rs",
+          "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_SETS-018",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_sets.rs",
+          "selector": "test:finite_five_member_domains_exhaust_all_representation_pairs",
+          "assertion_location": "crates/frost-integer/tests/integer_sets.rs",
+          "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_SETS-022",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_sets.rs",
+          "selector": "test:logical_equality_order_and_hash_ignore_representation",
+          "assertion_location": "crates/frost-integer/tests/integer_sets.rs",
+          "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_OUTPUT-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_output.rs",
+          "selector": "test:canonical_hash_events_match_across_representations_and_boundaries",
+          "assertion_location": "crates/frost-integer/tests/integer_output.rs",
+          "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-018",
+          "package": "frost-integer",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:tests::integer_set_algebra_seed_corpus_and_policy_combinations",
+          "assertion_location": "crates/frost-integer/fuzz/src/lib.rs",
+          "oracle": "BTreeSet reference oracle across seed corpus and productive policy triples",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-002",
+      "item_path": "frost_integer::integer::chunked / dense / storage",
+      "implementation_path": "crates/frost-integer/src/integer/chunked.rs",
+      "promise": "Chunked empty/array/bitmap/full container transitions across 16-bit chunk seams and dense word promotion agree with BTreeSet in both operand orders",
+      "category": "set-algebra",
+      "contract_id": "C-INT-SET-ALGEBRA",
+      "contract_source": "docs/integer-sets.md; docs/maintainers/implementation-contracts.md integer profile paragraph",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_set_chunked_container_matrix_and_policy_errors",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeSet differential oracle over every Chunked container pair (empty/array/bitmap/full) across 16-bit chunk seams in both operand orders",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-004",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:integer::chunked::tests::containers_normalize_at_both_thresholds",
+          "assertion_location": "crates/frost-integer/src/integer/chunked.rs",
+          "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-005",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:integer::chunked::tests::dense_promotion_splits_windows_on_container_boundaries",
+          "assertion_location": "crates/frost-integer/src/integer/chunked.rs",
+          "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-012",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:integer::dense::tests::dense_runs_preserve_word_edges_and_the_maximum_code",
+          "assertion_location": "crates/frost-integer/src/integer/dense.rs",
+          "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-016",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:integer::storage::word::tests::dense_byte_promotion_preserves_lsb_positions_and_width_ends",
+          "assertion_location": "crates/frost-integer/src/integer/storage/word.rs",
+          "oracle": "Exact member-set, container-threshold, and canonical-hash invariants on internal integer storage",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_SETS-037",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_sets.rs",
+          "selector": "test:mixed_counts_clip_dense_words_at_chunk_edges",
+          "assertion_location": "crates/frost-integer/tests/integer_sets.rs",
+          "oracle": "BTreeSet::intersection count",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_SETS-038",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_sets.rs",
+          "selector": "test:word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants",
+          "assertion_location": "crates/frost-integer/tests/integer_sets.rs",
+          "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-003",
+      "item_path": "frost_integer::integer::IntSetPolicy / IntSetLimits / IntSetBuildError",
+      "implementation_path": "crates/frost-integer/src/integer/policy.rs",
+      "promise": "Dense budget and Roaring partition caps are enforced, combined conservatively across operations, and reject ineligible builds without dropping inputs",
+      "category": "policy-planner",
+      "contract_id": "C-INT-SET-POLICY-LIMITS",
+      "contract_source": "docs/maintainers/implementation-contracts.md integer profile paragraph",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_set_chunked_container_matrix_and_policy_errors",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeSet differential oracle over every Chunked container pair (empty/array/bitmap/full) across 16-bit chunk seams in both operand orders",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_OUTPUT-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_output.rs",
+          "selector": "test:both_limits_are_combined_independently",
+          "assertion_location": "crates/frost-integer/tests/integer_output.rs",
+          "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-INTEGER_OUTPUT-015",
+          "package": "frost-integer",
+          "cargo_target": "tests/integer_output.rs",
+          "selector": "test:output_policy_overrides_are_checked_and_retained",
+          "assertion_location": "crates/frost-integer/tests/integer_output.rs",
+          "oracle": "Representation-independent BTreeSet member equality, canonical hash digest, and explicit policy-limit enforcement",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-POLICY_MUTANTS-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/policy_mutants.rs",
+          "selector": "test:auto_and_default_dense_budget_is_eight_mib",
+          "assertion_location": "crates/frost-integer/tests/policy_mutants.rs",
+          "oracle": "Exact limit of 8,388,608 bytes",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-POLICY_MUTANTS-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/policy_mutants.rs",
+          "selector": "test:int_set_error_display_identifies_each_variant_and_fields",
+          "assertion_location": "crates/frost-integer/tests/policy_mutants.rs",
+          "oracle": "Exact messages for all nine variants",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-POLICY_MUTANTS-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/policy_mutants.rs",
+          "selector": "test:roaring_partition_caps_are_reported_and_enforced",
+          "assertion_location": "crates/frost-integer/tests/policy_mutants.rs",
+          "oracle": "Exact defaults and configured limits, typed errors, and members",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-019",
+          "package": "frost-integer",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:tests::integer_set_ineligible_policy_limits_are_rejected_and_preserve_input",
+          "assertion_location": "crates/frost-integer/fuzz/src/lib.rs",
+          "oracle": "Ineligible policy limits return error while preserving exact input collections untouched",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-004",
+      "item_path": "frost_integer::integer::IntRankedPolicy / IntRankedKeys",
+      "implementation_path": "crates/frost-integer/src/integer/storage/ranked_plan.rs",
+      "promise": "Pure IntRankedPolicy::plan matches actual built representation across crossover boundaries N-1/N/N+1 and recovers !Clone inputs intact on rejection",
+      "category": "policy-planner",
+      "contract_id": "C-ENCODED-RANKED",
+      "contract_source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_ranked_policy_plan_crossovers_and_rejected_recovery",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "frost_test_support assert_policy_plan_matches_build, assert_policy_crossovers (N-1/N/N+1), and assert_policy_rejected_recovery with DropTracker",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_STORAGE-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_storage.rs",
+          "selector": "test:auto_follows_the_eligibility_first_precedence",
+          "assertion_location": "crates/frost-integer/tests/ranked_storage.rs",
+          "oracle": "Expected eligibility and selected layout for each price and budget case",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_STORAGE-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_storage.rs",
+          "selector": "test:batch_kernel_handles_empty_partial_full_and_multi_block_batches",
+          "assertion_location": "crates/frost-integer/tests/ranked_storage.rs",
+          "oracle": "Sorted-unique BTreeMap ranks, probe results, and MISS sentinels",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_STORAGE-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_storage.rs",
+          "selector": "test:batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-integer/tests/ranked_storage.rs",
+          "oracle": "Caught length panic, untouched output, and caller location",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-005",
+      "item_path": "frost_integer::integer::FrozenIntMap",
+      "implementation_path": "crates/frost-integer/src/integer/map.rs",
+      "promise": "Ranked integer map lookup, zero-copy keys_set sharing, value/iter/batch contracts, and lossless !Clone budget rejection recovery",
+      "category": "map-algebra",
+      "contract_id": "C-ENCODED-RANKED",
+      "contract_source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-004",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_map_bag_multimap_and_bimap_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeMap/multiset/CSR/bijection models and frost_test_support read/iter/value/batch/bimap runners across ranked integer families",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MAP-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_map.rs",
+          "selector": "test:batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-integer/tests/ranked_map.rs",
+          "oracle": "Caught length panics and unchanged sentinel output",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MAP-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_map.rs",
+          "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
+          "assertion_location": "crates/frost-integer/tests/ranked_map.rs",
+          "oracle": "Last-wins BTreeMap lookups and batch results",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MAP-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_map.rs",
+          "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
+          "assertion_location": "crates/frost-integer/tests/ranked_map.rs",
+          "oracle": "Expected budget error, original input, and drop counters",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-006",
+      "item_path": "frost_integer::integer::FrozenIntBag",
+      "implementation_path": "crates/frost-integer/src/integer/bag.rs",
+      "promise": "Compact count-column multiset counts, zero-count support exclusion, multiset algebra, batch counts, and lossless budget rejection",
+      "category": "bag-algebra",
+      "contract_id": "C-ENCODED-RANKED",
+      "contract_source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-004",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_map_bag_multimap_and_bimap_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeMap/multiset/CSR/bijection models and frost_test_support read/iter/value/batch/bimap runners across ranked integer families",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_BAG-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_bag.rs",
+          "selector": "test:batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-integer/tests/ranked_bag.rs",
+          "oracle": "Caught length panics and unchanged count and flag buffers",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_BAG-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_bag.rs",
+          "selector": "test:budget_rejections_return_the_input_unchanged",
+          "assertion_location": "crates/frost-integer/tests/ranked_bag.rs",
+          "oracle": "Expected budget errors and intact rejected counts",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_BAG-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_bag.rs",
+          "selector": "test:budgets_apply_to_the_support_without_zero_count_keys",
+          "assertion_location": "crates/frost-integer/tests/ranked_bag.rs",
+          "oracle": "Expected budget behavior and positive-count support entries",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-007",
+      "item_path": "frost_integer::integer::FrozenIntMultimap / FrozenIntSetMultimap",
+      "implementation_path": "crates/frost-integer/src/integer/multimap.rs",
+      "promise": "CSR value-fiber lookup, ordered/dedup set-multimap semantics, relational composition, batch lookups, and lossless budget rejection",
+      "category": "multimap-algebra",
+      "contract_id": "C-ENCODED-RANKED",
+      "contract_source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-004",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_map_bag_multimap_and_bimap_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeMap/multiset/CSR/bijection models and frost_test_support read/iter/value/batch/bimap runners across ranked integer families",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MULTIMAP-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_multimap.rs",
+          "selector": "test:batch_length_mismatch_panics_before_writing",
+          "assertion_location": "crates/frost-integer/tests/ranked_multimap.rs",
+          "oracle": "Caught length panics and unchanged sentinel buffers",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MULTIMAP-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_multimap.rs",
+          "selector": "test:batch_lookups_cover_empty_partial_full_and_multi_block_batches",
+          "assertion_location": "crates/frost-integer/tests/ranked_multimap.rs",
+          "oracle": "Sequence and set grouping models for all batch probe sizes",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANKED_MULTIMAP-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/ranked_multimap.rs",
+          "selector": "test:budget_rejection_returns_non_clone_entries_with_zero_drops",
+          "assertion_location": "crates/frost-integer/tests/ranked_multimap.rs",
+          "oracle": "Expected budget error, recovered entries, and drop counters",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-008",
+      "item_path": "frost_integer::integer::EncodedBimapSide",
+      "implementation_path": "crates/frost-integer/src/integer/bimap.rs",
+      "promise": "BimapEngine pair bijection, inverse involution, cross-profile compatibility, and earliest conflict recovery",
+      "category": "bimap",
+      "contract_id": "C-ENCODED-RANKED",
+      "contract_source": "crates/frost-integer/docs/integer-sets.md; openspec/changes/unify-profiles-domains-intervals/specs/encoded-collections/spec.md",
+      "profile": "int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_INTEGER-004",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_integer.rs",
+          "selector": "test:int_map_bag_multimap_and_bimap_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_integer.rs",
+          "oracle": "BTreeMap/multiset/CSR/bijection models and frost_test_support read/iter/value/batch/bimap runners across ranked integer families",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-009",
+      "item_path": "frost_integer::succinct::FrozenRankSelectBitSet / RankSelectLayout",
+      "implementation_path": "crates/frost-integer/src/succinct/rank_select.rs",
+      "promise": "Bounded-probe rank1/rank0/select1/select0 across 64-bit word and superblock seams, iterator fusion, BatchContains, and universe cap CapacityExceeded recovery",
+      "category": "rank-select",
+      "contract_id": "C-SUCCINCT-ELIAS-FANO",
+      "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-integer/src/succinct/mod.rs; crates/frost-integer/src/succinct/elias_fano.rs; crates/frost-integer/src/succinct/rank_select.rs",
+      "profile": "succinct",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_SUCCINCT-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_succinct.rs",
+          "selector": "test:rank_select_bitset_boundary_iter_value_batch_and_layout_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_succinct.rs",
+          "oracle": "Linear bit-vector rank1/rank0/select1/select0 model across word/superblock boundaries 0..4097 plus BatchContains and RankSelectLayout cap checks",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-115",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:succinct::rank_select::tests::select_in_word_finds_every_set_bit",
+          "assertion_location": "crates/frost-integer/src/succinct/rank_select.rs",
+          "oracle": "Iterative trailing_zeros bit-clearing oracle on each 64-bit word",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-116",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:succinct::rank_select::tests::sparse_slots_are_owned_by_at_most_one_block",
+          "assertion_location": "crates/frost-integer/src/succinct/rank_select.rs",
+          "oracle": "Exact block-start and sparse-slot ownership assertions across two consecutive 1025-superblock sparse blocks",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANK_SELECT-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/rank_select.rs",
+          "selector": "test:a_block_is_sparse_from_1025_aligned_superblocks_in_both_polarities",
+          "assertion_location": "crates/frost-integer/tests/rank_select.rs",
+          "oracle": "Exact dense (<= 1024 superblocks) vs sparse (>= 1025 superblocks) threshold and probe bound in both 1 and 0 polarities",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANK_SELECT-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/rank_select.rs",
+          "selector": "test:a_linear_scan_control_exceeds_the_select_probe_limit",
+          "assertion_location": "crates/frost-integer/tests/rank_select.rs",
+          "oracle": "Anti-vacuity linear-scan control exceeds 20 probes while FrozenRankSelectBitSet stays <= 20 probes on identical corpus",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-RANK_SELECT-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/rank_select.rs",
+          "selector": "test:a_universe_above_the_cap_returns_its_input_intact",
+          "assertion_location": "crates/frost-integer/tests/rank_select.rs",
+          "oracle": "CapacityExceeded error with intact Box<[u64]> word buffer returned on 64-bit targets when universe_len > u32::MAX",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-119",
+          "package": "frost-integer",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:succinct::native_counted_rank_select_controls",
+          "assertion_location": "crates/frost-integer/verification/kani/src/succinct.rs",
+          "oracle": "Bit-by-bit rank1/rank0/select1/select0 reference over bounded 8-bit bitset universes",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-121",
+          "package": "frost-integer",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:succinct::native_layout_cap_controls",
+          "assertion_location": "crates/frost-integer/verification/kani/src/succinct.rs",
+          "oracle": "RankSelectLayout universe cap acceptance/rejection boundary invariant",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-010",
+      "item_path": "frost_integer::succinct::{FrozenEliasFanoSet, FrozenEliasFanoMap, EliasFanoBimapSide, EliasFano}",
+      "implementation_path": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "promise": "Monotone Elias-Fano rank/select/next_geq/prev_leq, BTree/BimapEngine parity without roaring, batch lookups, and lossless !Clone rejection recovery",
+      "category": "rank-select",
+      "contract_id": "C-SUCCINCT-ELIAS-FANO",
+      "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-integer/src/succinct/mod.rs; crates/frost-integer/src/succinct/elias_fano.rs; crates/frost-integer/src/succinct/rank_select.rs",
+      "profile": "succinct",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_SUCCINCT-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_succinct.rs",
+          "selector": "test:elias_fano_set_map_bimap_and_error_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_succinct.rs",
+          "oracle": "BTreeSet/BTreeMap/bijection models, assert_rank_select, assert_bimap_pair_conformance, BatchContains/BatchValueRef, and DropTracker recovery",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-113",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:succinct::elias_fano::tests::a_key_count_above_the_high_bit_cap_is_rejected_before_allocation",
+          "assertion_location": "crates/frost-integer/src/succinct/elias_fano.rs",
+          "oracle": "CapacityExceeded error with universe_len == 2^32 returned before allocation",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-114",
+          "package": "frost-integer",
+          "cargo_target": "src/lib.rs",
+          "selector": "test:succinct::elias_fano::tests::low_parts_round_trip_at_every_width",
+          "assertion_location": "crates/frost-integer/src/succinct/elias_fano.rs",
+          "oracle": "Exact low-part u128 round-trip equality across all 40 packed slots per width",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-ELIAS_FANO-001",
+          "package": "frost-integer",
+          "cargo_target": "tests/elias_fano.rs",
+          "selector": "test:bimap_engine_pair_conformance_with_elias_fano_sides",
+          "assertion_location": "crates/frost-integer/tests/elias_fano.rs",
+          "oracle": "Exact forward/backward lookup, inversion, and composition agreement across paired BimapEngine sides",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-ELIAS_FANO-002",
+          "package": "frost-integer",
+          "cargo_target": "tests/elias_fano.rs",
+          "selector": "test:bimap_engine_views_hash_order_and_union_ignore_pair_numbers",
+          "assertion_location": "crates/frost-integer/tests/elias_fano.rs",
+          "oracle": "Extensional BimapEngine Eq, Ord, Hash, and try_union independent of insertion pair numbering",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-ELIAS_FANO-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/elias_fano.rs",
+          "selector": "test:bimap_planning_returns_the_input_and_names_the_failure",
+          "assertion_location": "crates/frost-integer/tests/elias_fano.rs",
+          "oracle": "Exact duplicate/codec failure witness and intact input recovery on rejected bimap side planning",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-118",
+          "package": "frost-integer",
+          "cargo_target": "fuzz/src/lib.rs",
+          "selector": "test:succinct_elias_fano::replay_succinct_elias_fano_corpus",
+          "assertion_location": "crates/frost-integer/fuzz/src/succinct_elias_fano.rs",
+          "oracle": "Sorted deduplicated Vec oracle for Elias-Fano contains/rank/select/next_geq/prev_leq and bitset parity",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        },
+        {
+          "case_id": "T-LIB-120",
+          "package": "frost-integer",
+          "cargo_target": "verification/kani/src/lib.rs",
+          "selector": "test:succinct::native_elias_fano_extrema_controls",
+          "assertion_location": "crates/frost-integer/verification/kani/src/succinct.rs",
+          "oracle": "Exact monotone Elias-Fano extrema, duplicate-collapsing, and rank/select bijection invariants",
+          "required_features": [],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-011",
+      "item_path": "frost_integer::succinct <-> integer::FrozenIntSet bridge",
+      "implementation_path": "crates/frost-integer/src/succinct/bridge.rs",
+      "promise": "Exact sorted member-set preservation across FrozenEliasFanoSet and FrozenIntSet conversions under succinct+int-set",
+      "category": "bridge",
+      "contract_id": "C-SUCCINCT-ELIAS-FANO",
+      "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-integer/src/succinct/mod.rs; crates/frost-integer/src/succinct/elias_fano.rs; crates/frost-integer/src/succinct/rank_select.rs",
+      "profile": "succinct+int-set",
+      "target": "host-test",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-P0_SUCCINCT-003",
+          "package": "frost-integer",
+          "cargo_target": "tests/contracts_succinct.rs",
+          "selector": "test:succinct_int_set_bridge_contracts",
+          "assertion_location": "crates/frost-integer/tests/contracts_succinct.rs",
+          "oracle": "Exact member-set equivalence across FrozenEliasFanoSet <-> FrozenIntSet conversions including empty, singleton, and wide-gap sets",
+          "required_features": [
+            "succinct",
+            "int-set"
+          ],
+          "evidence_kind": "host-test",
+          "observed_run": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    }
+  ]
+}
