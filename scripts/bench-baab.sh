@@ -646,16 +646,26 @@ fi
 # primary and control arrays, positive medians, formula-consistent drifts, exact
 # control identity, and the documented threshold rule.
 aa_verified_json='null'
+aa_snapshot=''
+cleanup_aa_snapshot() {
+  if [[ -n ${aa_snapshot:-} ]]; then
+    rm -f "$aa_snapshot"
+    aa_snapshot=''
+  fi
+}
 effective_aa_label=$aa_receipt_label
 if [[ -z $effective_aa_label ]]; then
   effective_aa_label=$aa_receipt
 fi
 if [[ -n $aa_receipt ]]; then
-  aa_snapshot="$out_dir/.aa-receipt.verified.json"
-  cp "$aa_receipt" "$aa_snapshot"
+  trap 'cleanup_aa_snapshot' EXIT
+  trap 'cleanup_aa_snapshot; trap - INT; kill -INT $$' INT
+  trap 'cleanup_aa_snapshot; trap - TERM; kill -TERM $$' TERM
+  trap 'cleanup_aa_snapshot; trap - HUP; kill -HUP $$' HUP
+  aa_snapshot=$(mktemp "${out_dir}/.aa-receipt.verified.XXXXXX")
+  cat -- "$aa_receipt" >"$aa_snapshot"
   aa_receipt_sha256=$(sha256_file "$aa_snapshot")
   if [[ ! $aa_receipt_sha256 =~ ^[0-9a-f]{64}$ ]]; then
-    rm -f "$aa_snapshot"
     printf 'error: --aa-receipt requires a verified 64-hex SHA-256 digest (got: %q)\n' "$aa_receipt_sha256" >&2
     exit 2
   fi
@@ -667,20 +677,31 @@ if [[ -n $aa_receipt ]]; then
     --argjson declared_band "$aa_noise_pct" '
     def round2: ((. * 100 | round) / 100);
     def ceil_tenth: (((. * 10) | ceil) / 10);
-    def valid_pair_array($arr; $want_pairs; $label):
+    def drift_consistent:
+      ([1e-9, (.before_ns - 0.0005)] | max) as $b_lo |
+      (.before_ns + 0.0005) as $b_hi |
+      ([0.0, (.after_ns - 0.0005)] | max) as $a_lo |
+      (.after_ns + 0.0005) as $a_hi |
+      (if $a_lo > $b_hi then (($a_lo - $b_hi) / $b_hi) * 100.0
+       elif $a_hi < $b_lo then (($b_lo - $a_hi) / $b_lo) * 100.0
+       else 0.0 end) as $min_d |
+      ([((($a_hi - $b_lo) | fabs) / $b_lo) * 100.0,
+        ((($b_hi - $a_lo) | fabs) / $b_hi) * 100.0] | max) as $max_d |
+      (.drift_pct >= ($min_d - 0.01)) and (.drift_pct <= ($max_d + 0.01));
+    def valid_pair_array($arr; $want_len; $label):
       if ($arr | type) != "array" then
         error("A/A receipt \($label) must be an array")
-      elif ($arr | length) != ($want_pairs | length) then
-        error("A/A receipt \($label) length (\($arr | length)) does not match 2 * rounds (\($want_pairs | length))")
+      elif ($arr | length) != $want_len then
+        error("A/A receipt \($label) length (\($arr | length)) does not match 2 * rounds (\($want_len))")
       elif ([$arr[] | .pair] | all(type == "number" and (. == floor)) | not) then
         error("A/A receipt \($label) contains non-integer pair IDs")
-      elif ([$arr[] | .pair] | sort) != $want_pairs then
-        error("A/A receipt \($label) pair IDs must be unique 1..\($want_pairs | length)")
+      elif ([$arr[] | .pair] | sort | to_entries | all(.value == (.key + 1)) | not) then
+        error("A/A receipt \($label) pair IDs must be unique 1..\($want_len)")
       elif any($arr[];
         ((.before_ns | type) != "number") or (.before_ns <= 0)
         or ((.after_ns | type) != "number") or (.after_ns <= 0)
         or ((.drift_pct | type) != "number") or (.drift_pct < 0)
-        or ((((((.after_ns - .before_ns) | fabs) / .before_ns) * 100.0) - .drift_pct | fabs) > 0.02)
+        or (drift_consistent | not)
       ) then
         error("A/A receipt \($label) contains non-positive medians or inconsistent drift_pct")
       else
@@ -704,9 +725,9 @@ if [[ -n $aa_receipt ]]; then
       elif .control_case != $want_control then
         error("A/A receipt control_case (\(.control_case)) does not match --control-case (\($want_control))")
       else
-        [range(1; (.rounds * 2) + 1)] as $want_pairs |
-        if valid_pair_array(.primary_pairs; $want_pairs; "primary_pairs")
-           and valid_pair_array(.control_stability.pair_drifts; $want_pairs; "control_stability.pair_drifts") then
+        (.rounds * 2) as $want_len |
+        if valid_pair_array(.primary_pairs; $want_len; "primary_pairs")
+           and valid_pair_array(.control_stability.pair_drifts; $want_len; "control_stability.pair_drifts") then
           ([.primary_pairs[] | .drift_pct] | max | round2) as $p_max |
           ([.control_stability.pair_drifts[] | .drift_pct] | max | round2) as $c_max |
           ([$p_max, $c_max] | max) as $obs_max |
@@ -731,11 +752,11 @@ if [[ -n $aa_receipt ]]; then
       end
     end
   ' "$aa_snapshot"); then
-    rm -f "$aa_snapshot"
     printf 'error: --aa-receipt validation failed for %s\n' "$aa_receipt" >&2
     exit 2
   fi
-  rm -f "$aa_snapshot"
+  cleanup_aa_snapshot
+  trap - EXIT INT TERM HUP
 fi
 
 # Freeze the expected pre-timing roster BEFORE running any timed arm so a

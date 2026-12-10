@@ -261,7 +261,6 @@ def main() -> int:
     received_sig: list[tuple[int, int]] = []
     first_sig_mono: list[float | None] = [None]
     sig_count = 0
-    child_pgid_holder: list[int | None] = [None]
     owns_lock_dir = False
     flock_fd = -1
     wake_r = -1
@@ -280,18 +279,6 @@ def main() -> int:
             received_sig.append((signum, code))
         if first_sig_mono[0] is None:
             first_sig_mono[0] = time.monotonic()
-        pgid = child_pgid_holder[0]
-        if pgid is not None:
-            if sig_count >= 2:
-                fwd = signal.SIGKILL
-            else:
-                # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
-                # children that started with SIG_IGN on SIGINT terminate promptly.
-                fwd = signal.SIGTERM if signum == signal.SIGINT else signum
-            try:
-                os.killpg(pgid, fwd)
-            except OSError:
-                pass
 
     wake_r, wake_w = os.pipe()
     os.set_blocking(wake_r, False)
@@ -412,8 +399,8 @@ def main() -> int:
                     # supervisor or inherited descendant holds this lock; the
                     # recorded PID was reused after an untrappable crash.
                     stale_reason = f"orphaned lock (flock unheld; reused pid {holder_pid_s})"
-                elif is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
-                    stale_reason = f"aged legacy lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
+                # Otherwise the recorded PID is live without protocol=flock-v1
+                # (possible legacy mkdir holder): never reclaim regardless of age.
             elif os.path.isfile(os.path.join(lock_dir_canon, "owner")):
                 if is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
                     stale_reason = f"aged lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
@@ -473,6 +460,8 @@ def main() -> int:
         child_env["FROST_BENCH_LOCK_HELD"] = owner_token
         child_env["FROST_BENCH_LOCK_HELD_DIR"] = lock_dir_canon
         child_env["FROST_BENCH_LOCK_FD"] = str(flock_fd)
+        if received_sig:
+            return received_sig[0][1]
         proc = subprocess.Popen(
             cmd,
             env=child_env,
@@ -480,7 +469,6 @@ def main() -> int:
             pass_fds=(flock_fd,),
         )
         child_pgid = proc.pid
-        child_pgid_holder[0] = child_pgid
 
         forwarded_initial = False
         escalated = False
@@ -497,20 +485,22 @@ def main() -> int:
                 if received_sig:
                     if first_sig_mono[0] is None:
                         first_sig_mono[0] = time.monotonic()
+                    elapsed_sig = time.monotonic() - first_sig_mono[0]
                     if not forwarded_initial:
                         forwarded_initial = True
-                        sig0 = received_sig[0][0]
-                        fwd = (
-                            signal.SIGKILL
-                            if sig_count >= 2
-                            else (signal.SIGTERM if sig0 == signal.SIGINT else sig0)
-                        )
+                        if sig_count >= 2 or elapsed_sig >= float(term_grace_secs):
+                            escalated = True
+                            fwd = signal.SIGKILL
+                        else:
+                            sig0 = received_sig[0][0]
+                            # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
+                            # children that started with SIG_IGN on SIGINT terminate promptly.
+                            fwd = signal.SIGTERM if sig0 == signal.SIGINT else sig0
                         try:
                             os.killpg(child_pgid, fwd)
                         except OSError:
                             pass
-                    elapsed_sig = time.monotonic() - first_sig_mono[0]
-                    if not escalated and (sig_count >= 2 or elapsed_sig >= float(term_grace_secs)):
+                    elif not escalated and (sig_count >= 2 or elapsed_sig >= float(term_grace_secs)):
                         escalated = True
                         try:
                             os.killpg(child_pgid, signal.SIGKILL)
@@ -554,8 +544,6 @@ def main() -> int:
                     drain_failed = True
                     break
                 time.sleep(0.02)
-
-        child_pgid_holder[0] = None
 
         if drain_failed:
             return 1

@@ -1072,7 +1072,11 @@ STUB
   jq -e '.aa_band_derivation.method == "aa_calibration_run" and .aa_band_derivation.recommended_min_band_pct == 0' \
     "$work/out-aa-cal/baab-summary.json"
 
-  # Valid linked A/A receipt succeeds and binds exact SHA-256 + control match + per-arm patch metadata.
+  # Valid linked A/A receipt uses a private mktemp snapshot (never clobbering a pre-existing
+  # .aa-receipt.verified.json file in --out-dir), leaves zero snapshot temp files behind, and
+  # binds exact SHA-256 + control match + per-arm patch metadata.
+  mkdir -p "$work/out-aa-linked"
+  printf 'preexisting-sentinel\n' >"$work/out-aa-linked/.aa-receipt.verified.json"
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
     --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
     --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
@@ -1082,6 +1086,10 @@ STUB
     --before-patched true --after-patched false --rustc 'rustc 1.99.1 (test)' \
     --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-linked"
   [ "$status" -eq 0 ]
+  [ "$(<"$work/out-aa-linked/.aa-receipt.verified.json")" = 'preexisting-sentinel' ]
+  run find "$work/out-aa-linked" -maxdepth 1 -name '.aa-receipt.verified.*' ! -name '.aa-receipt.verified.json'
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
   jq -e '
     .decision == "KEEP" and
     .rustc == "rustc 1.99.1 (test)" and
@@ -1092,6 +1100,50 @@ STUB
     (.aa_band_derivation.aa_receipt_sha256 | test("^[0-9a-f]{64}$")) and
     .aa_band_derivation.aa_control_case_match == true
   ' "$work/out-aa-linked/baab-summary.json"
+
+  # Sub-10ns high-precision A/A producer-to-verifier round-trip (1.0004 ns vs 1.0006 ns):
+  # producer rounds before_ns=1, after_ns=1.001, drift_pct=0.02; verifier accepts via rounding interval.
+  cat >"$work/aa_sub10ns" <<'STUB'
+#!/usr/bin/env bash
+if [[ ${FROST_BENCH_LIST:-0} == 1 ]]; then
+  printf 'case\tnormal.ordered_map.n4096.frost.lookup.hit_50\toperation\n'
+  printf 'case\tnormal.ordered_map.n4096.std.lookup.hit_50\toperation\n'
+  exit 0
+fi
+n=0
+if [[ -f $AA_SUB10NS_CTR ]]; then
+  n=$(<"$AA_SUB10NS_CTR")
+fi
+n=$((n + 1))
+printf '%s\n' "$n" >"$AA_SUB10NS_CTR"
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+if [[ $n -eq 1 || $n -eq 4 ]]; then
+  printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1.0004,1.0000,1.0010,1.0000,1.0002,1.0003,1.0004,1.0005,1.0008,1.0010\n'
+  printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,1.0004,1.0000,1.0010,1.0000,1.0002,1.0003,1.0004,1.0005,1.0008,1.0010\n'
+else
+  printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1.0006,1.0000,1.0010,1.0000,1.0002,1.0005,1.0006,1.0007,1.0009,1.0010\n'
+  printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,1.0006,1.0000,1.0010,1.0000,1.0002,1.0005,1.0006,1.0007,1.0009,1.0010\n'
+fi
+STUB
+  chmod +x "$work/aa_sub10ns"
+  rm -f "$work/aa_sub10ns.ctr"
+  AA_SUB10NS_CTR="$work/aa_sub10ns.ctr" FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/aa_sub10ns" --after-bin "$work/aa_sub10ns" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-sub10ns"
+  [ "$status" -eq 0 ]
+  jq -e '.primary_pairs[0].before_ns == 1 and .primary_pairs[0].after_ns == 1.001 and .primary_pairs[0].drift_pct == 0.02' \
+    "$work/out-aa-sub10ns/baab-summary.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/out-aa-sub10ns/baab-summary.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-sub10ns-verified"
+  [ "$status" -eq 0 ]
+  jq -e '.decision == "KEEP" and .aa_band_derivation.method == "verified_aa_receipt"' \
+    "$work/out-aa-sub10ns-verified/baab-summary.json"
 
   # Nonexistent --aa-receipt and mismatched-control --aa-receipt both fail closed (exit 2).
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
@@ -1155,10 +1207,21 @@ STUB
   [ "$status" -eq 2 ]
   [[ "$output" == *'inconsistent drift_pct'* ]]
 
+  # Huge rounds count rejects in O(1) without allocating range(1; 2*rounds+1).
+  jq '.rounds = 1000000000' "$work/out-aa-cal/baab-summary.json" >"$work/aa-huge-rounds.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-huge-rounds.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-huge-rounds"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'does not match 2 * rounds'* ]]
+
   # Missing SHA-256 tool ("unavailable" digest) fails closed (exit 2) for --aa-receipt.
   mkdir -p "$work/no-sha-bin"
   local tool_name=''
-  for tool_name in dirname mkdir cp rm jq; do
+  for tool_name in dirname mkdir mktemp cat cp rm jq; do
     ln -sf "$(command -v "$tool_name")" "$work/no-sha-bin/$tool_name"
   done
   local bash_exe=''

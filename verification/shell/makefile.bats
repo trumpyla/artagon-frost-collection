@@ -497,6 +497,18 @@ while IFS= read -r line; do
 done <<< "$lines"
 STUB
   chmod +x "$frost_jq"
+  frost_bg_pids=()
+}
+
+teardown() {
+  local bg_pid=''
+  if ((${#frost_bg_pids[@]} > 0)); then
+    for bg_pid in "${frost_bg_pids[@]}"; do
+      if [[ -n $bg_pid ]]; then
+        kill -KILL "$bg_pid" 2>/dev/null || true
+      fi
+    done
+  fi
 }
 
 @test "help and dry runs do not execute Cargo or parse metadata" {
@@ -3492,17 +3504,85 @@ STUB
   [[ "$output" == *'reclaimed_reused'* ]]
   [ ! -d "$reused_lock" ]
 
-  # Fresh live-PID owner file WITHOUT protocol=flock-v1 (legacy mkdir holder) is NOT immediately clobbered.
+  # Fresh AND aged live-PID owner files WITHOUT protocol=flock-v1 (legacy mkdir holder)
+  # are NEVER reclaimed regardless of age (both time out with exit 3 and leave owner intact).
   local legacy_lock="$BATS_TEST_TMPDIR/legacy-pid.lock.d"
   mkdir -p "$legacy_lock"
   printf 'pid=%s\ntoken=legacy-token\nstarted_epoch=%s\n' "$$" "$(date -u '+%s')" >"$legacy_lock/owner"
   run "$frost_bash" "$lock_script" --lock-dir "$legacy_lock" --timeout 1 -- "$frost_bash" -c 'printf must_not_run'
   [ "$status" -eq 3 ]
   [[ "$output" != *'must_not_run'* ]]
+  [ -f "$legacy_lock/owner" ]
   rm -rf "$legacy_lock"
 
+  local aged_legacy_lock="$BATS_TEST_TMPDIR/aged-legacy-pid.lock.d"
+  mkdir -p "$aged_legacy_lock"
+  printf 'pid=%s\ntoken=aged-legacy-token\nstarted_epoch=1\n' "$$" >"$aged_legacy_lock/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$aged_legacy_lock" --stale-seconds 1 --timeout 1 -- "$frost_bash" -c 'printf must_not_run'
+  [ "$status" -eq 3 ]
+  [[ "$output" != *'must_not_run'* ]]
+  [ -f "$aged_legacy_lock/owner" ]
+  grep -Fq 'token=aged-legacy-token' "$aged_legacy_lock/owner"
+  rm -rf "$aged_legacy_lock"
+
+  # Single incoming SIGTERM is forwarded to the child process group exactly once (no duplicate delivery).
+  local one_lock="$BATS_TEST_TMPDIR/one-term.lock.d"
+  local one_ready="$BATS_TEST_TMPDIR/one-term.ready"
+  local one_count="$BATS_TEST_TMPDIR/one-term.count"
+  local one_script="$BATS_TEST_TMPDIR/one-term.sh"
+  cat >"$one_script" <<'STUB'
+#!/usr/bin/env bash
+ready_file=$1
+count_file=$2
+count=0
+on_term() {
+  count=$((count + 1))
+  printf '%s\n' "$count" >"$count_file"
+}
+trap on_term TERM
+sleep 120 &
+sp=$!
+printf '%s\n' "$sp" >"$ready_file"
+while [[ $count -eq 0 ]]; do
+  wait "$sp" 2>/dev/null || true
+done
+sleep 0.25 &
+sp2=$!
+wait "$sp2" 2>/dev/null || true
+kill -KILL "$sp" 2>/dev/null || true
+wait "$sp" 2>/dev/null || true
+STUB
+  chmod +x "$one_script"
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=10 "$frost_bash" "$lock_script" --lock-dir "$one_lock" -- "$frost_bash" "$one_script" "$one_ready" "$one_count" >/dev/null 2>&1 &
+  local one_sup_pid=$!
+  frost_bg_pids+=("$one_sup_pid")
+  waited=0
+  while [[ ! -s $one_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$one_ready" ]
+  local one_gc_pid=''
+  one_gc_pid=$(<"$one_ready")
+  frost_bg_pids+=("$one_gc_pid")
+  kill -TERM "$one_sup_pid"
+  waited=0
+  while kill -0 "$one_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL "$one_sup_pid" "$one_gc_pid" 2>/dev/null || true
+    false
+  fi
+  local one_rc=0
+  if wait "$one_sup_pid"; then one_rc=0; else one_rc=$?; fi
+  [ "$one_rc" -eq 143 ]
+  [ ! -d "$one_lock" ]
+  [ "$(<"$one_count")" = '1' ]
+
   # Escalation: a process group ignoring TERM is killed with SIGKILL after the grace window,
-  # leaving no surviving grandchild and zero Python tracebacks.
+  # leaving no surviving grandchild and zero Python tracebacks (bounded watchdog < 8s vs 120s child sleep).
   local esc_lock="$BATS_TEST_TMPDIR/esc.lock.d"
   local esc_ready="$BATS_TEST_TMPDIR/esc.ready"
   local esc_err="$BATS_TEST_TMPDIR/esc.stderr"
@@ -3510,13 +3590,14 @@ STUB
   cat >"$esc_script" <<'STUB'
 #!/usr/bin/env bash
 trap '' TERM
-sleep 30 &
+sleep 120 &
 printf '%s\n' "$!" >"$1"
 wait
 STUB
   chmod +x "$esc_script"
   FROST_BENCH_LOCK_TERM_GRACE_SECS=1 "$frost_bash" "$lock_script" --lock-dir "$esc_lock" -- "$frost_bash" "$esc_script" "$esc_ready" >/dev/null 2>"$esc_err" &
   local esc_sup_pid=$!
+  frost_bg_pids+=("$esc_sup_pid")
   waited=0
   while [[ ! -s $esc_ready && $waited -lt 40 ]]; do
     sleep 0.1
@@ -3525,7 +3606,17 @@ STUB
   [ -s "$esc_ready" ]
   local esc_gc_pid=''
   esc_gc_pid=$(<"$esc_ready")
+  frost_bg_pids+=("$esc_gc_pid")
   kill -TERM "$esc_sup_pid"
+  waited=0
+  while kill -0 "$esc_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL "$esc_sup_pid" "$esc_gc_pid" 2>/dev/null || true
+    false
+  fi
   local esc_rc=0
   if wait "$esc_sup_pid"; then esc_rc=0; else esc_rc=$?; fi
   [ "$esc_rc" -eq 143 ]
@@ -3535,12 +3626,13 @@ STUB
   run grep -Fq 'Traceback' "$esc_err"
   [ "$status" -ne 0 ]
 
-  # Rapid double SIGTERM escalates immediately to SIGKILL without raising in a signal handler.
+  # Rapid double SIGTERM escalates immediately to SIGKILL well before the 30s grace window.
   local dbl_lock="$BATS_TEST_TMPDIR/dbl-term.lock.d"
   local dbl_ready="$BATS_TEST_TMPDIR/dbl-term.ready"
   local dbl_err="$BATS_TEST_TMPDIR/dbl-term.stderr"
   FROST_BENCH_LOCK_TERM_GRACE_SECS=30 "$frost_bash" "$lock_script" --lock-dir "$dbl_lock" -- "$frost_bash" "$esc_script" "$dbl_ready" >/dev/null 2>"$dbl_err" &
   local dbl_sup_pid=$!
+  frost_bg_pids+=("$dbl_sup_pid")
   waited=0
   while [[ ! -s $dbl_ready && $waited -lt 40 ]]; do
     sleep 0.1
@@ -3549,9 +3641,19 @@ STUB
   [ -s "$dbl_ready" ]
   local dbl_gc_pid=''
   dbl_gc_pid=$(<"$dbl_ready")
+  frost_bg_pids+=("$dbl_gc_pid")
   kill -TERM "$dbl_sup_pid"
   sleep 0.05
   kill -TERM "$dbl_sup_pid" 2>/dev/null || true
+  waited=0
+  while kill -0 "$dbl_sup_pid" 2>/dev/null && [[ $waited -lt 80 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ $waited -ge 80 ]]; then
+    kill -KILL "$dbl_sup_pid" "$dbl_gc_pid" 2>/dev/null || true
+    false
+  fi
   local dbl_rc=0
   if wait "$dbl_sup_pid"; then dbl_rc=0; else dbl_rc=$?; fi
   [ "$dbl_rc" -eq 143 ]
