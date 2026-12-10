@@ -677,34 +677,34 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_exotic_query_batch_zero,
     },
-    // Iter-0: (14, 9, 283_142)
+    // Iter-0: (14, 9, 283_142) -> H-C6a: (10, 1, 250_462)
     CaseSpec {
         name: "exotic.build.mphf_set_single_attempt",
-        budget: budget(18, 12, 328_000),
+        budget: budget(11, 2, 260_000),
         run: case_build_mphf_set_single_attempt,
     },
-    // Iter-0: (15, 10, 348_678)
+    // Iter-0: (15, 10, 348_678) -> H-C6a: (12, 1, 315_998)
     CaseSpec {
         name: "exotic.build.mphf_map_single_attempt",
-        budget: budget(19, 13, 400_000),
+        budget: budget(13, 2, 326_000),
         run: case_build_mphf_map_single_attempt,
     },
-    // Iter-0: (13, 9, 283_038)
+    // Iter-0: (13, 9, 283_038) -> H-C6a: (10, 1, 283_086)
     CaseSpec {
         name: "exotic.build.static_func_single_attempt",
-        budget: budget(17, 12, 328_000),
+        budget: budget(11, 2, 292_000),
         run: case_build_static_func_single_attempt,
     },
-    // Iter-0: (82, 21, 177_585)
+    // Iter-0: (82, 21, 177_585) -> H-C6a: (10, 0, 62_857)
     CaseSpec {
         name: "exotic.build.mphf_multi_retry",
-        budget: budget(96, 26, 210_000),
+        budget: budget(11, 0, 68_000),
         run: case_build_mphf_multi_retry,
     },
-    // Iter-0: (12, 2, 12_032)
+    // Iter-0: (12, 2, 12_032) -> H-C6a: (7, 0, 12_416)
     CaseSpec {
         name: "exotic.build.mphf_rejection_nodrop",
-        budget: budget(16, 4, 20_000),
+        budget: budget(8, 0, 14_000),
         run: case_build_mphf_rejection_nodrop,
     },
     // Iter-0: (7, 0, 282_112)

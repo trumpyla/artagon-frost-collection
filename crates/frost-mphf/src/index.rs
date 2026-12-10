@@ -23,7 +23,6 @@
 //! `FrozenStaticFunc` (`E6` `T62`) reuse it directly.
 
 use alloc::boxed::Box;
-use alloc::vec;
 use alloc::vec::Vec;
 use core::hash::Hash;
 use core::mem::size_of;
@@ -187,33 +186,64 @@ impl MphfIndex {
         key: impl Fn(&T) -> &K,
         policy: MphfPolicy,
     ) -> Result<Self, MphfError> {
+        Ok(Self::try_build_core(items, key, policy, false)?.0)
+    }
+
+    /// Builds an [`MphfIndex`] together with the `0..n` destination slot for
+    /// each input index so callers can permute owned items without re-hashing.
+    pub(crate) fn try_build_with_slots<T, K: Eq + Hash>(
+        items: &[T],
+        key: impl Fn(&T) -> &K,
+        policy: MphfPolicy,
+    ) -> Result<(Self, Vec<u32>), MphfError> {
+        let (index, slots) = Self::try_build_core(items, key, policy, true)?;
+        Ok((index, slots.expect("requested input_to_slot vector")))
+    }
+
+    fn try_build_core<T, K: Eq + Hash>(
+        items: &[T],
+        key: impl Fn(&T) -> &K,
+        policy: MphfPolicy,
+        want_slots: bool,
+    ) -> Result<(Self, Option<Vec<u32>>), MphfError> {
         let n = items.len();
         if n == 0 {
-            return Ok(Self::empty());
+            return Ok((Self::empty(), want_slots.then(Vec::new)));
         }
         if n == 1 {
-            return Ok(Self::singleton(policy.seed()));
+            let slots = if want_slots {
+                let mut v = Vec::new();
+                v.try_reserve_exact(1)
+                    .map_err(|_| MphfError::CapacityExceeded)?;
+                v.push(0);
+                Some(v)
+            } else {
+                None
+            };
+            return Ok((Self::singleton(policy.seed()), slots));
         }
 
         let n_u32 = u32::try_from(n).map_err(|_| MphfError::CapacityExceeded)?;
         let num_slots = choose_num_slots(n)?;
         let num_buckets = choose_num_buckets(n)?;
         let p1_buckets = choose_p1_buckets(num_buckets);
+        let nb = usize::try_from(num_buckets).map_err(|_| MphfError::CapacityExceeded)?;
+        let ns = usize::try_from(num_slots).map_err(|_| MphfError::CapacityExceeded)?;
 
         // Attempt 0 hashes also power O(n log n) duplicate detection.
-        let mut initial_hashes = Vec::new();
-        initial_hashes
+        let mut reused_hashes = Vec::new();
+        reused_hashes
             .try_reserve_exact(n)
             .map_err(|_| MphfError::CapacityExceeded)?;
         let seed0 = policy.seed();
         let sip_key0 = SipKey::new(seed0);
         for item in items {
-            initial_hashes.push(hash_128_with_key(sip_key0, key(item)));
+            reused_hashes.push(hash_128_with_key(sip_key0, key(item)));
         }
 
-        detect_duplicates(items, &key, &initial_hashes)?;
+        detect_duplicates(items, &key, &reused_hashes)?;
 
-        let mut reused_hashes = initial_hashes;
+        let mut scratch = PlacementScratch::try_new(n, nb, ns, want_slots)?;
         let max_attempts = policy.max_retries().saturating_add(1);
 
         for attempt in 0..max_attempts {
@@ -229,15 +259,19 @@ impl MphfIndex {
             };
 
             let scalars = IndexScalars::new(n, sip_key, num_slots, num_buckets, p1_buckets);
-            if let Some(index) = try_place(
+            if try_place_with_scratch(
                 n_u32,
-                seed,
-                scalars,
-                num_buckets,
+                nb,
+                &scalars,
                 policy.max_pilot(),
                 &reused_hashes,
+                want_slots,
+                &mut scratch,
             )? {
-                return Ok(index);
+                // Drop `reused_hashes` and transient placement vectors before
+                // allocating final index tables and optional `input_to_slot`.
+                drop(reused_hashes);
+                return finalize_placed_index(n, nb, ns, seed, scalars, want_slots, scratch);
             }
         }
 
@@ -551,72 +585,170 @@ fn detect_duplicates<T, K: Eq>(
     Ok(())
 }
 
-struct BucketLayout {
-    offsets: Vec<u32>,
-    bucket_h2: Vec<u64>,
-    order: Vec<u32>,
+struct PlacementScratch {
+    /// Flat `u32` arena partitioned into:
+    /// - `[0 .. nb]`: `counts`
+    /// - `[nb .. 2*nb + 1]`: `offsets`
+    /// - `[2*nb + 1 .. 3*nb + 1]`: `cursors`
+    /// - `[3*nb + 1 .. 4*nb + 1]`: `order` (first `non_empty` entries active)
+    /// - `[4*nb + 1 .. 4*nb + 1 + n]`: `bucket_item_idx` (only when `want_slots`)
+    u32_arena: Vec<u32>,
+    /// Flat `u64` arena partitioned into:
+    /// - `[0 .. n]`: `bucket_h2`
+    /// - `[n .. n + words_len]`: `occupied` bitset
+    u64_arena: Vec<u64>,
+    order_len: usize,
+    pilots: Vec<u8>,
+    overflow: Vec<(u32, u32)>,
+    deg_heads_heap: Vec<u32>,
+    placed_slots_heap: Vec<usize>,
 }
 
-fn build_bucket_layout(
+impl PlacementScratch {
+    fn try_new(n: usize, nb: usize, ns: usize, want_slots: bool) -> Result<Self, MphfError> {
+        let words_len = ns.div_ceil(64);
+        let u32_len = nb
+            .checked_mul(4)
+            .and_then(|v| v.checked_add(1))
+            .and_then(|v| {
+                if want_slots {
+                    v.checked_add(n)
+                } else {
+                    Some(v)
+                }
+            })
+            .ok_or(MphfError::CapacityExceeded)?;
+        let u32_arena = try_zeroed_u32(u32_len)?;
+
+        let u64_len = n
+            .checked_add(words_len)
+            .ok_or(MphfError::CapacityExceeded)?;
+        let mut u64_arena = Vec::new();
+        u64_arena
+            .try_reserve_exact(u64_len)
+            .map_err(|_| MphfError::CapacityExceeded)?;
+        u64_arena.resize(u64_len, 0_u64);
+
+        let mut pilots = Vec::new();
+        pilots
+            .try_reserve_exact(nb)
+            .map_err(|_| MphfError::CapacityExceeded)?;
+        pilots.resize(nb, 0_u8);
+
+        Ok(Self {
+            u32_arena,
+            u64_arena,
+            order_len: 0,
+            pilots,
+            overflow: Vec::new(),
+            deg_heads_heap: Vec::new(),
+            placed_slots_heap: Vec::new(),
+        })
+    }
+}
+
+fn populate_bucket_layout(
     n_u32: u32,
     nb: usize,
     scalars: &IndexScalars,
     hashes: &[(u64, u64)],
-) -> Result<BucketLayout, MphfError> {
+    want_slots: bool,
+    scratch: &mut PlacementScratch,
+) -> Result<(), MphfError> {
     let n = scalars.len;
-    let mut counts = try_zeroed_u32(nb)?;
+    let (counts, rest) = scratch.u32_arena.split_at_mut(nb);
+    let (offsets, rest) = rest.split_at_mut(nb + 1);
+    let (cursors, rest) = rest.split_at_mut(nb);
+    let (order, bucket_item_idx) = rest.split_at_mut(nb);
+    let bucket_h2 = &mut scratch.u64_arena[..n];
+
+    counts.fill(0);
     for &(h1, _) in hashes {
         let b = scalars.bucket_of(h1);
         counts[b] += 1;
     }
 
-    let mut offsets = try_zeroed_u32(nb + 1)?;
     let mut running = 0_u32;
+    let mut max_deg = 0_usize;
+    let mut non_empty = 0_usize;
     for (b, &count) in counts.iter().enumerate() {
         offsets[b] = running;
+        cursors[b] = running;
         running += count;
+        if count > 0 {
+            non_empty += 1;
+            let d = usize::try_from(count).expect("degree fits usize");
+            if d > max_deg {
+                max_deg = d;
+            }
+        }
     }
     offsets[nb] = running;
     debug_assert_eq!(running, n_u32);
 
-    let mut cursors = offsets[..nb].to_vec();
-    let mut bucket_h2 = Vec::new();
-    bucket_h2
-        .try_reserve_exact(n)
-        .map_err(|_| MphfError::CapacityExceeded)?;
-    bucket_h2.resize(n, 0_u64);
-    for &(h1, h2) in hashes {
-        let b = scalars.bucket_of(h1);
-        let pos = usize::try_from(cursors[b]).expect("cursor fits usize");
-        bucket_h2[pos] = h2;
-        cursors[b] += 1;
-    }
-
-    let mut order = Vec::new();
-    order
-        .try_reserve_exact(nb)
-        .map_err(|_| MphfError::CapacityExceeded)?;
-    for (b, &count) in counts.iter().enumerate() {
-        if count > 0 {
-            order.push(u32::try_from(b).expect("bucket fits u32"));
+    if want_slots {
+        for (idx, &(h1, h2)) in hashes.iter().enumerate() {
+            let b = scalars.bucket_of(h1);
+            let pos = usize::try_from(cursors[b]).expect("cursor fits usize");
+            bucket_h2[pos] = h2;
+            bucket_item_idx[pos] = u32::try_from(idx).expect("item idx fits u32");
+            cursors[b] += 1;
+        }
+    } else {
+        for &(h1, h2) in hashes {
+            let b = scalars.bucket_of(h1);
+            let pos = usize::try_from(cursors[b]).expect("cursor fits usize");
+            bucket_h2[pos] = h2;
+            cursors[b] += 1;
         }
     }
-    order.sort_unstable_by(|&a, &b| {
-        let ca = counts[usize::try_from(a).expect("bucket fits usize")];
-        let cb = counts[usize::try_from(b).expect("bucket fits usize")];
-        cb.cmp(&ca).then_with(|| a.cmp(&b))
-    });
 
-    Ok(BucketLayout {
-        offsets,
-        bucket_h2,
-        order,
-    })
+    // Deterministic O(B) counting sort by descending degree, breaking ties by
+    // ascending bucket index. Stack array handles `max_deg < 64` with 0 heap allocs.
+    let mut deg_heads_stack = [0_u32; 64];
+    let deg_heads: &mut [u32] = if max_deg < deg_heads_stack.len() {
+        &mut deg_heads_stack[..=max_deg]
+    } else {
+        if max_deg >= scratch.deg_heads_heap.len() {
+            let extra = (max_deg + 1) - scratch.deg_heads_heap.len();
+            scratch
+                .deg_heads_heap
+                .try_reserve(extra)
+                .map_err(|_| MphfError::CapacityExceeded)?;
+            scratch.deg_heads_heap.resize(max_deg + 1, 0);
+        }
+        scratch.deg_heads_heap[..=max_deg].fill(0);
+        &mut scratch.deg_heads_heap[..=max_deg]
+    };
+
+    for &count in counts.iter() {
+        if count > 0 {
+            deg_heads[usize::try_from(count).expect("degree fits usize")] += 1;
+        }
+    }
+    let mut head = 0_u32;
+    for d in (1..=max_deg).rev() {
+        let freq = deg_heads[d];
+        deg_heads[d] = head;
+        head += freq;
+    }
+    debug_assert_eq!(usize::try_from(head).unwrap_or(0), non_empty);
+
+    for (b, &count) in counts.iter().enumerate() {
+        if count > 0 {
+            let d = usize::try_from(count).expect("degree fits usize");
+            let out_pos = usize::try_from(deg_heads[d]).expect("pos fits usize");
+            order[out_pos] = u32::try_from(b).expect("bucket fits u32");
+            deg_heads[d] += 1;
+        }
+    }
+    scratch.order_len = non_empty;
+    Ok(())
 }
 
-fn build_remap(n: usize, ns: usize, occupied: &[u64]) -> Box<[u32]> {
+fn try_build_remap(n: usize, ns: usize, occupied: &[u64]) -> Result<Box<[u32]>, MphfError> {
     let excess = ns - n;
-    let mut remap = vec![0_u32; excess];
+    let mut remap = try_zeroed_u32(excess)?;
     let mut next_free = 0_usize;
     for slot in n..ns {
         if occupied[slot / 64] & (1_u64 << (slot % 64)) != 0 {
@@ -631,78 +763,198 @@ fn build_remap(n: usize, ns: usize, occupied: &[u64]) -> Box<[u32]> {
             next_free += 1;
         }
     }
-    remap.into_boxed_slice()
+    Ok(remap.into_boxed_slice())
 }
 
-fn try_place(
+fn try_place_with_scratch(
     n_u32: u32,
-    seed: u64,
-    scalars: IndexScalars,
-    num_buckets: u32,
+    nb: usize,
+    scalars: &IndexScalars,
     max_pilot: u32,
     hashes: &[(u64, u64)],
-) -> Result<Option<MphfIndex>, MphfError> {
+    want_slots: bool,
+    scratch: &mut PlacementScratch,
+) -> Result<bool, MphfError> {
     let n = scalars.len;
-    let nb = usize::try_from(num_buckets).map_err(|_| MphfError::CapacityExceeded)?;
-    let ns = usize::try_from(scalars.num_slots).map_err(|_| MphfError::CapacityExceeded)?;
-    let layout = build_bucket_layout(n_u32, nb, &scalars, hashes)?;
+    populate_bucket_layout(n_u32, nb, scalars, hashes, want_slots, scratch)?;
 
-    let words_len = ns.div_ceil(64);
-    let mut occupied = Vec::new();
-    occupied
-        .try_reserve_exact(words_len)
-        .map_err(|_| MphfError::CapacityExceeded)?;
-    occupied.resize(words_len, 0_u64);
+    let (_counts, rest) = scratch.u32_arena.split_at(nb);
+    let (offsets, rest) = rest.split_at(nb + 1);
+    let (_cursors, rest) = rest.split_at(nb);
+    let (order, _) = rest.split_at(nb);
+    let (bucket_h2, occupied) = scratch.u64_arena.split_at_mut(n);
 
-    let mut pilots = Vec::new();
-    pilots
-        .try_reserve_exact(nb)
-        .map_err(|_| MphfError::CapacityExceeded)?;
-    pilots.resize(nb, 0_u8);
+    occupied.fill(0);
+    scratch.pilots.fill(0);
+    scratch.overflow.clear();
 
-    let mut overflow: Vec<(u32, u32)> = Vec::new();
-    let mut placed_slots: Vec<usize> = Vec::new();
-
-    for &bucket_u32 in &layout.order {
+    let mut placed_stack = [0_usize; 32];
+    for &bucket_u32 in &order[..scratch.order_len] {
         let b = usize::try_from(bucket_u32).expect("bucket fits usize");
-        let start = usize::try_from(layout.offsets[b]).expect("offset fits usize");
-        let end = usize::try_from(layout.offsets[b + 1]).expect("offset fits usize");
-        let keys_h2 = &layout.bucket_h2[start..end];
+        let start = usize::try_from(offsets[b]).expect("offset fits usize");
+        let end = usize::try_from(offsets[b + 1]).expect("offset fits usize");
+        let keys_h2 = &bucket_h2[start..end];
 
         if keys_h2.len() >= 2 && has_duplicate_h2(keys_h2) {
-            return Ok(None);
+            return Ok(false);
         }
 
-        let Some(pilot) = find_bucket_pilot(
-            keys_h2,
-            scalars.num_slots,
-            max_pilot,
-            &mut occupied,
-            &mut placed_slots,
-        ) else {
-            return Ok(None);
+        let placed_buf: &mut [usize] = if keys_h2.len() <= placed_stack.len() {
+            &mut placed_stack[..keys_h2.len()]
+        } else {
+            if keys_h2.len() > scratch.placed_slots_heap.len() {
+                let add = keys_h2.len() - scratch.placed_slots_heap.len();
+                scratch
+                    .placed_slots_heap
+                    .try_reserve(add)
+                    .map_err(|_| MphfError::CapacityExceeded)?;
+                scratch.placed_slots_heap.resize(keys_h2.len(), 0);
+            }
+            &mut scratch.placed_slots_heap[..keys_h2.len()]
+        };
+
+        let Some(pilot) =
+            find_bucket_pilot(keys_h2, scalars.num_slots, max_pilot, occupied, placed_buf)
+        else {
+            return Ok(false);
         };
 
         if let Ok(byte) = u8::try_from(pilot)
             && byte < OVERFLOW_SENTINEL
         {
-            pilots[b] = byte;
+            scratch.pilots[b] = byte;
         } else {
-            pilots[b] = OVERFLOW_SENTINEL;
-            overflow.push((bucket_u32, pilot));
+            scratch.pilots[b] = OVERFLOW_SENTINEL;
+            if scratch.overflow.len() == scratch.overflow.capacity() {
+                scratch
+                    .overflow
+                    .try_reserve((nb / 64).max(32))
+                    .map_err(|_| MphfError::CapacityExceeded)?;
+            }
+            scratch.overflow.push((bucket_u32, pilot));
         }
     }
 
-    overflow.sort_unstable_by_key(|&(b, _)| b);
-    let remap = build_remap(n, ns, &occupied);
+    Ok(true)
+}
 
-    Ok(Some(MphfIndex {
+fn finalize_placed_index(
+    n: usize,
+    nb: usize,
+    ns: usize,
+    seed: u64,
+    scalars: IndexScalars,
+    want_slots: bool,
+    mut scratch: PlacementScratch,
+) -> Result<(MphfIndex, Option<Vec<u32>>), MphfError> {
+    drop(scratch.deg_heads_heap);
+    drop(scratch.placed_slots_heap);
+
+    scratch.overflow.sort_unstable_by_key(|&(b, _)| b);
+    let overflow: Box<[(u32, u32)]> = if scratch.overflow.is_empty() {
+        Box::default()
+    } else {
+        let mut exact = Vec::new();
+        exact
+            .try_reserve_exact(scratch.overflow.len())
+            .map_err(|_| MphfError::CapacityExceeded)?;
+        exact.extend_from_slice(&scratch.overflow);
+        exact.into_boxed_slice()
+    };
+    drop(scratch.overflow);
+
+    let remap = try_build_remap(n, ns, &scratch.u64_arena[n..])?;
+
+    let index = MphfIndex {
         seed,
         scalars,
-        pilots: pilots.into_boxed_slice(),
-        overflow: overflow.into_boxed_slice(),
+        pilots: scratch.pilots.into_boxed_slice(),
+        overflow,
         remap,
-    }))
+    };
+
+    let input_to_slot = if want_slots {
+        let mut slots = try_zeroed_u32(n)?;
+        let offsets = &scratch.u32_arena[nb..=(2 * nb)];
+        let bucket_item_idx = &scratch.u32_arena[4 * nb + 1..4 * nb + 1 + n];
+        let bucket_h2 = &scratch.u64_arena[..n];
+
+        for b in 0..nb {
+            let start = usize::try_from(offsets[b]).expect("offset fits usize");
+            let end = usize::try_from(offsets[b + 1]).expect("offset fits usize");
+            if start == end {
+                continue;
+            }
+            let raw_pilot = index.pilots[b];
+            let pilot = if raw_pilot < OVERFLOW_SENTINEL {
+                u32::from(raw_pilot)
+            } else {
+                index.lookup_overflow(b)
+            };
+            for pos in start..end {
+                let raw_slot = slot_of(bucket_h2[pos], pilot, scalars.num_slots);
+                let final_slot = if raw_slot < n {
+                    u32::try_from(raw_slot).expect("slot < n fits u32")
+                } else {
+                    index.remap[raw_slot - n]
+                };
+                let item_idx = usize::try_from(bucket_item_idx[pos]).expect("item_idx fits usize");
+                slots[item_idx] = final_slot;
+            }
+        }
+        // Validate in all build profiles (including `--release`) that `slots`
+        // is a true bijection onto `0..n`, reusing `u64_arena` for 0 extra allocs.
+        let words_len = n.div_ceil(64);
+        let visited_words = &mut scratch.u64_arena[..words_len];
+        visited_words.fill(0);
+        assert_slot_bijection_with_words(&slots, n, visited_words);
+        Some(slots)
+    } else {
+        None
+    };
+
+    Ok((index, input_to_slot))
+}
+
+/// Validates in all build profiles (including `--release`) that `slots` maps
+/// `0..n` bijectively onto `0..n`, using pre-zeroed `seen` bitset words.
+fn assert_slot_bijection_with_words(slots: &[u32], n: usize, seen: &mut [u64]) {
+    assert_eq!(slots.len(), n, "MPHF slot mapping length mismatch");
+    for &slot_u32 in slots {
+        let s = usize::try_from(slot_u32).expect("slot fits usize");
+        assert!(
+            s < n,
+            "inconsistent Hash/Eq produced out-of-bounds MPHF slot"
+        );
+        let word = s / 64;
+        let mask = 1_u64 << (s % 64);
+        assert!(
+            seen[word] & mask == 0,
+            "inconsistent Hash/Eq violated MPHF slot bijection"
+        );
+        seen[word] |= mask;
+    }
+}
+
+/// Permutes `items` in-place so the item originally at `i` moves to `slots[i]`.
+///
+/// `try_build_with_slots` validates in release builds that `slots` is a true
+/// bijection onto `0..n` before returning `slots`, and callers must complete
+/// all fallible output reservations before calling `permute_in_place`.
+pub(crate) fn permute_in_place<T>(items: &mut [T], mut slots: Vec<u32>) {
+    let n = items.len();
+    assert_eq!(slots.len(), n, "MPHF slot mapping length mismatch");
+    if n == 1 {
+        assert_eq!(slots[0], 0, "singleton MPHF slot must be 0");
+        return;
+    }
+    for i in 0..n {
+        while usize::try_from(slots[i]).expect("slot fits usize") != i {
+            let target = usize::try_from(slots[i]).expect("slot fits usize");
+            items.swap(i, target);
+            slots.swap(i, target);
+        }
+    }
 }
 
 fn find_bucket_pilot(
@@ -710,10 +962,10 @@ fn find_bucket_pilot(
     num_slots: u32,
     max_pilot: u32,
     occupied: &mut [u64],
-    placed_slots: &mut Vec<usize>,
+    placed_slots: &mut [usize],
 ) -> Option<u32> {
     for pilot in 0..=max_pilot {
-        placed_slots.clear();
+        let mut placed_len = 0_usize;
         let mut ok = true;
         for &h2 in keys_h2 {
             let slot = slot_of(h2, pilot, num_slots);
@@ -724,12 +976,13 @@ fn find_bucket_pilot(
                 break;
             }
             occupied[word] |= mask;
-            placed_slots.push(slot);
+            placed_slots[placed_len] = slot;
+            placed_len += 1;
         }
         if ok {
             return Some(pilot);
         }
-        for &slot in placed_slots.iter() {
+        for &slot in &placed_slots[..placed_len] {
             occupied[slot / 64] &= !(1_u64 << (slot % 64));
         }
     }

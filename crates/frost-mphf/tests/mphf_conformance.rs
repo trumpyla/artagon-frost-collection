@@ -902,3 +902,164 @@ fn hasher_word_fast_paths_match_byte_stream_across_all_widths_and_borrow() {
         assert_eq!(str_set.slot_of(s), str_set.slot_of(s.as_str()));
     }
 }
+
+#[test]
+#[allow(clippy::too_many_lines)]
+fn reusable_scratch_zero_rehash_and_inplace_permutation_recovery() {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    struct CountedKey {
+        id: u64,
+        hashes: Rc<Cell<usize>>,
+    }
+
+    impl PartialEq for CountedKey {
+        fn eq(&self, other: &Self) -> bool {
+            self.id == other.id
+        }
+    }
+    impl Eq for CountedKey {}
+    impl Hash for CountedKey {
+        fn hash<H: Hasher>(&self, state: &mut H) {
+            self.hashes.set(self.hashes.get() + 1);
+            self.id.hash(state);
+        }
+    }
+
+    // 1. Single-attempt builds across Set, Map, and StaticFunc must hash each
+    // key ONCE (zero post-placement re-hashes) across singleton and multi-cycle sizes.
+    for n in [1_usize, 2, 3, 4, 5, 17, 63, 64, 65, 256] {
+        let counter = Rc::new(Cell::new(0));
+        let keys: Vec<CountedKey> = (0..n)
+            .map(|i| CountedKey {
+                id: (i as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x55aa,
+                hashes: Rc::clone(&counter),
+            })
+            .collect();
+        let set = FrozenMphfSet::try_from_unique(keys).expect("set build");
+        if n == 1 {
+            assert_eq!(counter.get(), 0, "singleton build needs 0 hash calls");
+        } else {
+            assert_eq!(
+                counter.get(),
+                n,
+                "single-attempt FrozenMphfSet build at n={n} must hash each key once"
+            );
+        }
+        assert_eq!(set.len(), n);
+
+        let map_counter = Rc::new(Cell::new(0));
+        let tracker = DropTracker::default();
+        let entries: Vec<(CountedKey, _)> = (0..n)
+            .map(|i| {
+                let id = (i as u64).wrapping_mul(0xbf58_476d_1ce4_e5b9) ^ 0x1234;
+                (
+                    CountedKey {
+                        id,
+                        hashes: Rc::clone(&map_counter),
+                    },
+                    tracker.track(id ^ 0xdead_beef),
+                )
+            })
+            .collect();
+        let map = FrozenMphfMap::try_from_unique_entries(entries).expect("map build");
+        if n >= 2 {
+            assert_eq!(map_counter.get(), n);
+        }
+        tracker.assert_counts(n, 0);
+        for i in 0..n {
+            let id = (i as u64).wrapping_mul(0xbf58_476d_1ce4_e5b9) ^ 0x1234;
+            let probe = CountedKey {
+                id,
+                hashes: Rc::new(Cell::new(0)),
+            };
+            assert_eq!(
+                map.get(&probe).map(|tracked| *tracked.value()),
+                Some(id ^ 0xdead_beef)
+            );
+        }
+        drop(map);
+        tracker.assert_all_dropped(n);
+
+        let sf_counter = Rc::new(Cell::new(0));
+        let sf_tracker = DropTracker::default();
+        let sf_entries: Vec<(CountedKey, _)> = (0..n)
+            .map(|i| {
+                let id = (i as u64).wrapping_mul(0x94d0_49bb_1331_11eb) ^ 0x7777;
+                (
+                    CountedKey {
+                        id,
+                        hashes: Rc::clone(&sf_counter),
+                    },
+                    sf_tracker.track(id.wrapping_add(99)),
+                )
+            })
+            .collect();
+        let sf = FrozenStaticFunc::try_from_entries(sf_entries).expect("sf build");
+        if n >= 2 {
+            assert_eq!(sf_counter.get(), n);
+        }
+        sf_tracker.assert_counts(n, 0);
+        for i in 0..n {
+            let id = (i as u64).wrapping_mul(0x94d0_49bb_1331_11eb) ^ 0x7777;
+            let probe = CountedKey {
+                id,
+                hashes: Rc::new(Cell::new(0)),
+            };
+            assert_eq!(
+                *sf.eval_unchecked_member(&probe).value(),
+                id.wrapping_add(99)
+            );
+        }
+        drop(sf);
+        sf_tracker.assert_all_dropped(n);
+    }
+
+    // 2. Multi-retry build hashes keys `attempts * n` times (zero extra rehash pass)
+    // and rejected !Clone inputs return in their exact original order with 0 drops.
+    let raw_keys = random_u64_keys(512, 0, 0x6a06_a06a).keys;
+    let mut chosen = None;
+    'search: for max_pilot in [24_u32, 32, 48, 64, 96, 128, 192, 256, 384, 512] {
+        for seed in 0_u64..16 {
+            let p0 = MphfPolicy::default()
+                .with_seed(0x9900 + seed)
+                .with_max_pilot(max_pilot)
+                .with_max_retries(0);
+            if MphfIndex::try_build(&raw_keys, |k| k, p0).is_err() {
+                let pr = MphfPolicy::default()
+                    .with_seed(0x9900 + seed)
+                    .with_max_pilot(max_pilot)
+                    .with_max_retries(32);
+                if MphfIndex::try_build(&raw_keys, |k| k, pr).is_ok() {
+                    chosen = Some((p0, pr));
+                    break 'search;
+                }
+            }
+        }
+    }
+    let (first_only, tight_policy) = chosen.expect("multi-retry (seed, max_pilot) exists");
+    let rej_tracker = DropTracker::default();
+    let rej_entries: Vec<(u64, _)> = raw_keys
+        .iter()
+        .enumerate()
+        .map(|(idx, &k)| (k, rej_tracker.track(idx)))
+        .collect();
+    let orig_ptr = rej_entries.as_ptr();
+    let failed = FrozenMphfMap::try_from_unique_entries_with_policy(rej_entries, first_only)
+        .expect_err("attempt 0 fails under first_only policy");
+    rej_tracker.assert_counts(512, 0);
+    let recovered = failed.into_input();
+    assert_eq!(recovered.as_ptr(), orig_ptr);
+    for (idx, &(k, ref v)) in recovered.iter().enumerate() {
+        assert_eq!(k, raw_keys[idx]);
+        assert_eq!(*v.value(), idx);
+    }
+    let retried = FrozenMphfMap::try_from_unique_entries_with_policy(recovered, tight_policy)
+        .expect("succeeds across reusable PlacementScratch retries");
+    for (idx, &k) in raw_keys.iter().enumerate() {
+        assert_eq!(retried.get(&k).map(|v| *v.value()), Some(idx));
+    }
+    drop(retried);
+    rej_tracker.assert_all_dropped(512);
+}

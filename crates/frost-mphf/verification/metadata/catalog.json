@@ -815,6 +815,32 @@
       "target": "tests/contracts_mphf.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-MPHF_CONFORMANCE-014",
+      "file": "tests/mphf_conformance.rs",
+      "selector": "test:reusable_scratch_zero_rehash_and_inplace_permutation_recovery",
+      "status": "curated",
+      "tags": [
+        "mphf",
+        "static-func",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "tests/mphf_conformance.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "Exact 1-hash-per-key single-attempt count, DropTracker zero-drop unmodified-order recovery on retry exhaustion, and in-place cycle-leader permutation bijection across sizes 1..=512",
+      "scenario": "Verify reusable PlacementScratch multi-retry placement, O(B) counting sort, zero post-build key re-hashing, and zero-Option in-place permutation across Set, Map, and StaticFunc",
+      "seed": "fixed",
+      "target": "tests/mphf_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }
