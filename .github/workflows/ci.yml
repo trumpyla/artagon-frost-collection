@@ -154,7 +154,6 @@ jobs:
         run: |
           "$HOME/.local/frost-portability/bin/make-4.4.1" shell-portability \
             SHELL_PORTABILITY_MAKE_MODERN="$HOME/.local/frost-portability/bin/make-4.4.1" \
-            SHELL_PORTABILITY_MAKE_MODERN_PREFIX="GNU Make 4.4.1" \
             SHELL_PORTABILITY_MAKE_LEGACY="$HOME/.local/frost-portability/bin/make-3.81" \
             SHELL_PORTABILITY_BASH_MODERN=/usr/bin/bash \
             SHELL_PORTABILITY_BASH_LEGACY="$HOME/.local/frost-portability/bin/bash-3.2" \

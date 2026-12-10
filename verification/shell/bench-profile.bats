@@ -1017,6 +1017,51 @@ STUB
     any(.roster_issues[]; .kind == "unexpected" and .case_name == "normal.ordered_map.n4096.frost.surprise_post_timing")
   ' "$work/out-unexpected/baab-summary.json"
 
+  # Unexpected extra row MUST also return BLOCKED under BOTH --no-guardrails and explicit --guardrail.
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_tagged" --after-bin "$work/after_unexpected_row" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --no-guardrails \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-unexpected-no-guardrails"
+  [ "$status" -eq 4 ]
+  jq -e '
+    .decision == "BLOCKED" and
+    .roster_source == "explicit_no_guardrails" and
+    .roster_complete == false and
+    any(.roster_issues[]; .kind == "unexpected" and .case_name == "normal.ordered_map.n4096.frost.surprise_post_timing")
+  ' "$work/out-unexpected-no-guardrails/baab-summary.json"
+
+  cat >"$work/before_explicit_g" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.0,99.0,101.0,99,99.5,100,100,100.5,100.8,101\n'
+printf 'normal.ordered_map.n4096.frost.iter,100,2000.0,1990.0,2010.0,1990,1995,2000,2000,2005,2008,2010\n'
+STUB
+  cat >"$work/after_explicit_g_extra" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.5,99.5,101.5,99.5,100,100.5,100.5,101,101.2,101.5\n'
+printf 'normal.ordered_map.n4096.frost.iter,100,2010.0,2000.0,2020.0,2000,2005,2010,2010,2015,2018,2020\n'
+printf 'normal.ordered_map.n4096.frost.extra_regress,100,9000.0,8900.0,9100.0,8900,8950,9000,9000,9050,9080,9100\n'
+STUB
+  chmod +x "$work/before_explicit_g" "$work/after_explicit_g_extra"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_explicit_g" --after-bin "$work/after_explicit_g_extra" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --guardrail normal.ordered_map.n4096.frost.iter \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-unexpected-explicit-g"
+  [ "$status" -eq 4 ]
+  jq -e '
+    .decision == "BLOCKED" and
+    .roster_source == "explicit_guardrails" and
+    .roster_complete == false and
+    any(.roster_issues[]; .kind == "unexpected" and .case_name == "normal.ordered_map.n4096.frost.extra_regress")
+  ' "$work/out-unexpected-explicit-g/baab-summary.json"
+
   # Verified --aa-receipt binds SHA-256, identical-binary A/A calibration, control identity, and threshold rule.
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
     --before-bin "$work/before_multi" --after-bin "$work/before_multi" \
@@ -1067,7 +1112,8 @@ STUB
   [ "$status" -eq 2 ]
 
   # Declared band tighter than A/A observed max drift fails closed (exit 2).
-  jq '.primary_pairs[0].drift_pct = 5.4' "$work/out-aa-cal/baab-summary.json" >"$work/aa-high-drift.json"
+  jq '.primary_pairs[0].after_ns = (.primary_pairs[0].before_ns * 1.054) | .primary_pairs[0].drift_pct = 5.4' \
+    "$work/out-aa-cal/baab-summary.json" >"$work/aa-high-drift.json"
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
     --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
     --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
@@ -1075,6 +1121,57 @@ STUB
     --aa-receipt "$work/aa-high-drift.json" \
     --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-too-tight"
   [ "$status" -eq 2 ]
+  [[ "$output" == *'below A/A derived minimum band'* ]]
+
+  # Truncated primary_pairs, duplicate pair IDs, and inconsistent drift_pct all fail closed (exit 2).
+  jq '.primary_pairs = [.primary_pairs[0]]' "$work/out-aa-cal/baab-summary.json" >"$work/aa-truncated.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-truncated.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-truncated"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'does not match 2 * rounds'* ]]
+
+  jq '.primary_pairs[1].pair = 1' "$work/out-aa-cal/baab-summary.json" >"$work/aa-dup-pair.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-dup-pair.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-dup-pair"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be unique'* ]]
+
+  jq '.primary_pairs[0].after_ns = (.primary_pairs[0].before_ns * 1.1) | .primary_pairs[0].drift_pct = 0' \
+    "$work/out-aa-cal/baab-summary.json" >"$work/aa-bad-drift.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-bad-drift.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-bad-drift"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'inconsistent drift_pct'* ]]
+
+  # Missing SHA-256 tool ("unavailable" digest) fails closed (exit 2) for --aa-receipt.
+  mkdir -p "$work/no-sha-bin"
+  local tool_name=''
+  for tool_name in dirname mkdir cp rm jq; do
+    ln -sf "$(command -v "$tool_name")" "$work/no-sha-bin/$tool_name"
+  done
+  local bash_exe=''
+  bash_exe=$(command -v "${FROST_TEST_BASH:-bash}")
+  PATH="$work/no-sha-bin" run "$bash_exe" "$baab_script" \
+    --no-lock --rustc 'rustc 1.99.1 (test)' \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/out-aa-cal/baab-summary.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-no-sha"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'requires a verified 64-hex SHA-256 digest'* ]]
 
   # Dropped guardrail in candidate arm fails closed (BLOCKED, exit 4), even with large alloc drop.
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \

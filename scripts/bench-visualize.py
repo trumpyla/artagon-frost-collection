@@ -382,17 +382,19 @@ def load_bench_tags(
     dict[str, str],
     dict[tuple[str, str, str], str],
     set[tuple[str, str]],
+    set[str],
 ]:
-    """Load bench-tags.json, bench-inventory.json control links, and known (pkg, target) pairs."""
+    """Load bench-tags.json, bench-inventory.json control links, known (pkg, target) pairs, and canonical case IDs."""
     meta_by_case: dict[str, dict[str, Any]] = {}
     controls_by_case: dict[str, str] = {}
     controls_by_key: dict[tuple[str, str, str], str] = {}
     known_targets: set[tuple[str, str]] = set()
+    canonical_cases: set[str] = set()
     if tags_root is None or not tags_root.is_dir():
-        return meta_by_case, controls_by_case, controls_by_key, known_targets
+        return meta_by_case, controls_by_case, controls_by_key, known_targets, canonical_cases
     crates_dir = tags_root / "crates"
     if not crates_dir.is_dir():
-        return meta_by_case, controls_by_case, controls_by_key, known_targets
+        return meta_by_case, controls_by_case, controls_by_key, known_targets, canonical_cases
 
     for tag_file in sorted(crates_dir.glob("*/verification/metadata/bench-tags.json")):
         try:
@@ -447,6 +449,7 @@ def load_bench_tags(
                 else:
                     clean["tags"] = []
                 meta_by_case[name] = clean
+                canonical_cases.add(name)
 
     for inv_file in sorted(crates_dir.glob("*/verification/metadata/bench-inventory.json")):
         try:
@@ -471,6 +474,8 @@ def load_bench_tags(
                 if not isinstance(entry, dict):
                     continue
                 name = sanitize_ident(entry.get("name"), _RE_CASE_ID, "", max_len=256)
+                if name:
+                    canonical_cases.add(name)
                 ctrl = entry.get("control")
                 if not name or not isinstance(ctrl, str) or ctrl in ("", "none", name):
                     continue
@@ -479,7 +484,7 @@ def load_bench_tags(
                     controls_by_case[name] = ctrl_clean
                     controls_by_key[(pkg_clean, target_clean, name)] = ctrl_clean
 
-    return meta_by_case, controls_by_case, controls_by_key, known_targets
+    return meta_by_case, controls_by_case, controls_by_key, known_targets, canonical_cases
 
 
 def load_provenance(source_path: Path) -> dict[str, str]:
@@ -891,7 +896,7 @@ _ALLOWED_BPK_METRICS: frozenset[str] = frozenset(
         "bpk_elias_fano",
     }
 )
-_RE_BPK_METRIC_ID = re.compile(r"^(bpk(?:_[A-Za-z0-9.]+)?)(?:_seed([0-9]{1,4}))?$")
+_RE_BPK_SEED_TAIL = re.compile(r"^(.*)_seed([0-9]{1,4})$")
 _RE_GUARDRAIL_BPK = re.compile(
     r"^([A-Za-z0-9_.]+):([0-9]+(?:\.[0-9]+)?[<>]=?[0-9]+(?:\.[0-9]+)?)$"
 )
@@ -913,8 +918,9 @@ def parse_guardrail_field(
     m_bpk = _RE_GUARDRAIL_BPK.match(text)
     if m_bpk:
         metric_id, bound_expr = m_bpk.group(1), m_bpk.group(2)
-        m_metric = _RE_BPK_METRIC_ID.match(metric_id)
-        if m_metric and m_metric.group(1) in _ALLOWED_BPK_METRICS:
+        m_seed = _RE_BPK_SEED_TAIL.match(metric_id)
+        base_metric = m_seed.group(1) if m_seed else metric_id
+        if base_metric in _ALLOWED_BPK_METRICS:
             return None, None, f"{metric_id}:{bound_expr}"
         return None, None, "none"
     if ":" in text:
@@ -2548,8 +2554,8 @@ def main(argv: list[str]) -> int:
         tags_root = script_root if (script_root / "crates").is_dir() else None
 
     try:
-        tags_index, inventory_controls, inventory_controls_by_key, known_targets = load_bench_tags(
-            tags_root
+        tags_index, inventory_controls, inventory_controls_by_key, known_targets, canonical_cases = (
+            load_bench_tags(tags_root)
         )
         has_candidate = bool(args.candidate)
         baseline_keyed, baseline_rows = load_native_csv_dir(
@@ -2568,10 +2574,7 @@ def main(argv: list[str]) -> int:
             )
 
         alloc_rows = load_alloc_inputs(args.alloc_input)
-        registered_cases = (
-            set(tags_index.keys()) | set(baseline_rows.keys()) | set(candidate_rows.keys())
-        )
-        results_rows = load_results_tsvs(args.results_tsv, registered_cases=registered_cases)
+        results_rows = load_results_tsvs(args.results_tsv, registered_cases=canonical_cases)
 
         profile_dir = Path(args.profile_dir) if args.profile_dir else None
         profile_entries, staged_profiles = discover_and_stage_profile_summaries(

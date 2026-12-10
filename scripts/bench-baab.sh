@@ -640,16 +640,25 @@ if ((use_lock == 1)); then
   exit $?
 fi
 
-# Verify --aa-receipt (when provided) BEFORE timing: bind its SHA-256,
-# identical-binary A/A calibration status, exact control identity, and observed
-# max pair drift to the documented threshold rule.
+# Verify --aa-receipt (when provided) BEFORE timing: snapshot the file once,
+# require a valid 64-hex SHA-256 digest over those exact bytes, verify identical
+# binaries, positive integer rounds, exact unique pair IDs 1..(2*rounds) in both
+# primary and control arrays, positive medians, formula-consistent drifts, exact
+# control identity, and the documented threshold rule.
 aa_verified_json='null'
 effective_aa_label=$aa_receipt_label
 if [[ -z $effective_aa_label ]]; then
   effective_aa_label=$aa_receipt
 fi
 if [[ -n $aa_receipt ]]; then
-  aa_receipt_sha256=$(sha256_file "$aa_receipt")
+  aa_snapshot="$out_dir/.aa-receipt.verified.json"
+  cp "$aa_receipt" "$aa_snapshot"
+  aa_receipt_sha256=$(sha256_file "$aa_snapshot")
+  if [[ ! $aa_receipt_sha256 =~ ^[0-9a-f]{64}$ ]]; then
+    rm -f "$aa_snapshot"
+    printf 'error: --aa-receipt requires a verified 64-hex SHA-256 digest (got: %q)\n' "$aa_receipt_sha256" >&2
+    exit 2
+  fi
   # shellcheck disable=SC2016
   if ! aa_verified_json=$("$jq_bin" -sc \
     --arg want_control "$control_case" \
@@ -658,8 +667,29 @@ if [[ -n $aa_receipt ]]; then
     --argjson declared_band "$aa_noise_pct" '
     def round2: ((. * 100 | round) / 100);
     def ceil_tenth: (((. * 10) | ceil) / 10);
+    def valid_pair_array($arr; $want_pairs; $label):
+      if ($arr | type) != "array" then
+        error("A/A receipt \($label) must be an array")
+      elif ($arr | length) != ($want_pairs | length) then
+        error("A/A receipt \($label) length (\($arr | length)) does not match 2 * rounds (\($want_pairs | length))")
+      elif ([$arr[] | .pair] | all(type == "number" and (. == floor)) | not) then
+        error("A/A receipt \($label) contains non-integer pair IDs")
+      elif ([$arr[] | .pair] | sort) != $want_pairs then
+        error("A/A receipt \($label) pair IDs must be unique 1..\($want_pairs | length)")
+      elif any($arr[];
+        ((.before_ns | type) != "number") or (.before_ns <= 0)
+        or ((.after_ns | type) != "number") or (.after_ns <= 0)
+        or ((.drift_pct | type) != "number") or (.drift_pct < 0)
+        or ((((((.after_ns - .before_ns) | fabs) / .before_ns) * 100.0) - .drift_pct | fabs) > 0.02)
+      ) then
+        error("A/A receipt \($label) contains non-positive medians or inconsistent drift_pct")
+      else
+        true
+      end;
     if length != 1 then
       error("A/A receipt must contain exactly one JSON document")
+    elif ($aa_sha | test("^[0-9a-f]{64}$") | not) then
+      error("A/A receipt SHA-256 must be 64 lowercase hex characters")
     else
       .[0] |
       if (type != "object") or (.schema != "frost-bench-baab/v1") then
@@ -669,20 +699,16 @@ if [[ -n $aa_receipt ]]; then
         error("A/A receipt must compare identical executables (matching 64-hex before/after binary SHA-256)")
       elif .roster_complete != true then
         error("A/A receipt must have roster_complete == true")
+      elif (.rounds | type) != "number" or (.rounds < 1) or ((.rounds | floor) != .rounds) then
+        error("A/A receipt must declare a positive integer rounds count")
       elif .control_case != $want_control then
         error("A/A receipt control_case (\(.control_case)) does not match --control-case (\($want_control))")
-      elif (.primary_pairs | type) != "array" or (.primary_pairs | length) == 0 then
-        error("A/A receipt missing non-empty primary_pairs")
-      elif (.control_stability.pair_drifts | type) != "array" or (.control_stability.pair_drifts | length) == 0 then
-        error("A/A receipt missing non-empty control_stability.pair_drifts")
       else
-        ([.primary_pairs[] | .drift_pct | select(type == "number")] ) as $p_drifts |
-        ([.control_stability.pair_drifts[] | .drift_pct | select(type == "number")] ) as $c_drifts |
-        if ($p_drifts | length) != (.primary_pairs | length) or ($c_drifts | length) != (.control_stability.pair_drifts | length) then
-          error("A/A receipt contains non-numeric pair drift entries")
-        else
-          ($p_drifts | max | round2) as $p_max |
-          ($c_drifts | max | round2) as $c_max |
+        [range(1; (.rounds * 2) + 1)] as $want_pairs |
+        if valid_pair_array(.primary_pairs; $want_pairs; "primary_pairs")
+           and valid_pair_array(.control_stability.pair_drifts; $want_pairs; "control_stability.pair_drifts") then
+          ([.primary_pairs[] | .drift_pct] | max | round2) as $p_max |
+          ([.control_stability.pair_drifts[] | .drift_pct] | max | round2) as $c_max |
           ([$p_max, $c_max] | max) as $obs_max |
           ($obs_max | ceil_tenth) as $min_band |
           if $declared_band < $min_band then
@@ -699,13 +725,17 @@ if [[ -n $aa_receipt ]]; then
               derived_min_band_pct: $min_band
             }
           end
+        else
+          error("invalid A/A pair arrays")
         end
       end
     end
-  ' "$aa_receipt"); then
+  ' "$aa_snapshot"); then
+    rm -f "$aa_snapshot"
     printf 'error: --aa-receipt validation failed for %s\n' "$aa_receipt" >&2
     exit 2
   fi
+  rm -f "$aa_snapshot"
 fi
 
 # Freeze the expected pre-timing roster BEFORE running any timed arm so a
@@ -860,7 +890,7 @@ summary_json="$out_dir/baab-summary.json"
   (([$primary, $control] + $expected_guardrails) | unique) as $expected_cases |
 
   # Verify exact count == 1 positive row per (expected case, arm, expected pair),
-  # plus forbid unexpected extra rows when using a full pre-timing roster source.
+  # and forbid unexpected extra rows across ALL roster sources.
   ([
     $expected_cases[] as $c |
     $expected_pairs[] as $p |
@@ -873,16 +903,12 @@ summary_json="$out_dir/baab-summary.json"
     elif ($hits[0].median_ns <= 0) then
       {kind: "non_positive", case_name: $c, pair: $p, arm: $a}
     else empty end
-  ] + (
-    if ($roster_source == "roster_file" or $roster_source == "inventory_sidecar" or $roster_source == "before_bin_preflight") then
-      [
-        $rows[] |
-        . as $row |
-        select(($expected_cases | index($row.case_name)) == null) |
-        {kind: "unexpected", case_name: $row.case_name, pair: $row.pair, arm: $row.arm}
-      ] | unique_by([.kind, .case_name, .pair, .arm])
-    else [] end
-  )) as $roster_issues |
+  ] + ([
+    $rows[] |
+    . as $row |
+    select(($expected_cases | index($row.case_name)) == null) |
+    {kind: "unexpected", case_name: $row.case_name, pair: $row.pair, arm: $row.arm}
+  ] | unique_by([.kind, .case_name, .pair, .arm]))) as $roster_issues |
   (($roster_issues | length) == 0) as $roster_complete |
 
   ([$rows[] | select(.case_name == $primary and .arm == "before") | .median_ns]) as $prim_b |

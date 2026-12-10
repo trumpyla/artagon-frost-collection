@@ -185,7 +185,7 @@ cmd_select_sidecar() {
 
   if [[ -n $tags_sidecar && -f $tags_sidecar ]]; then
     # shellcheck disable=SC2016
-    if ! result=$("$jq_bin" -s -c \
+    if result=$("$jq_bin" -s -c \
       --arg target "$rel_src" \
       --arg needle "$needle" \
       --arg tags_expr "$tags_expr" \
@@ -229,13 +229,15 @@ cmd_select_sidecar() {
         end
       end
     ' "$tags_sidecar"); then
+      :
+    else
       jq_rc=$?
       printf 'error: failed to query bench-tags sidecar %s (jq exit %d)\n' "$tags_sidecar" "$jq_rc" >&2
       exit 1
     fi
   elif [[ -n $inv_sidecar && -f $inv_sidecar ]]; then
     # shellcheck disable=SC2016
-    if ! result=$("$jq_bin" -s -c \
+    if result=$("$jq_bin" -s -c \
       --arg target "$rel_src" \
       --arg needle "$needle" \
       --arg scaling_flag "$scaling_flag" \
@@ -276,6 +278,8 @@ cmd_select_sidecar() {
         end
       end
     ' "$inv_sidecar"); then
+      :
+    else
       jq_rc=$?
       printf 'error: failed to query bench-inventory sidecar %s (jq exit %d)\n' "$inv_sidecar" "$jq_rc" >&2
       exit 1
@@ -343,7 +347,7 @@ cmd_select_listing() {
   fi
 
   # shellcheck disable=SC2016
-  if ! result=$("$jq_bin" -Rs -c \
+  if result=$("$jq_bin" -Rs -c \
     --arg needle "$needle" \
     --arg tags_expr "$tags_expr" \
     --arg scaling_flag "$scaling_flag" \
@@ -406,6 +410,8 @@ cmd_select_listing() {
       end
     end
   ' "$list_file"); then
+    :
+  else
     jq_rc=$?
     printf 'error: failed to parse benchmark listing %s (jq exit %d)\n' "$list_file" "$jq_rc" >&2
     exit 1

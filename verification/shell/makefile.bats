@@ -3483,27 +3483,39 @@ STUB
   [ "$(<"$kill_waiter_out")" = 'entered_after_grandchild' ]
   [ ! -d "$kill_lock" ]
 
-  # Reused live PID in an orphaned owner file under an unheld flock is reclaimed immediately.
+  # Reused live PID in an orphaned flock-v1 owner file under an unheld flock is reclaimed immediately.
   local reused_lock="$BATS_TEST_TMPDIR/reused-pid.lock.d"
   mkdir -p "$reused_lock"
-  printf 'pid=%s\ntoken=reused-token\nstarted_epoch=%s\n' "$$" "$(date -u '+%s')" >"$reused_lock/owner"
+  printf 'pid=%s\ntoken=reused-token\nstarted_epoch=%s\nprotocol=flock-v1\n' "$$" "$(date -u '+%s')" >"$reused_lock/owner"
   run "$frost_bash" "$lock_script" --lock-dir "$reused_lock" --timeout 3 -- "$frost_bash" -c 'printf reclaimed_reused'
   [ "$status" -eq 0 ]
   [[ "$output" == *'reclaimed_reused'* ]]
   [ ! -d "$reused_lock" ]
 
-  # Escalation: a child ignoring TERM is killed with SIGKILL after the grace window.
+  # Fresh live-PID owner file WITHOUT protocol=flock-v1 (legacy mkdir holder) is NOT immediately clobbered.
+  local legacy_lock="$BATS_TEST_TMPDIR/legacy-pid.lock.d"
+  mkdir -p "$legacy_lock"
+  printf 'pid=%s\ntoken=legacy-token\nstarted_epoch=%s\n' "$$" "$(date -u '+%s')" >"$legacy_lock/owner"
+  run "$frost_bash" "$lock_script" --lock-dir "$legacy_lock" --timeout 1 -- "$frost_bash" -c 'printf must_not_run'
+  [ "$status" -eq 3 ]
+  [[ "$output" != *'must_not_run'* ]]
+  rm -rf "$legacy_lock"
+
+  # Escalation: a process group ignoring TERM is killed with SIGKILL after the grace window,
+  # leaving no surviving grandchild and zero Python tracebacks.
   local esc_lock="$BATS_TEST_TMPDIR/esc.lock.d"
   local esc_ready="$BATS_TEST_TMPDIR/esc.ready"
+  local esc_err="$BATS_TEST_TMPDIR/esc.stderr"
   local esc_script="$BATS_TEST_TMPDIR/esc-ignore.sh"
   cat >"$esc_script" <<'STUB'
 #!/usr/bin/env bash
 trap '' TERM
-printf 'ready\n' >"$1"
-sleep 30
+sleep 30 &
+printf '%s\n' "$!" >"$1"
+wait
 STUB
   chmod +x "$esc_script"
-  FROST_BENCH_LOCK_TERM_GRACE_SECS=1 "$frost_bash" "$lock_script" --lock-dir "$esc_lock" -- "$frost_bash" "$esc_script" "$esc_ready" >/dev/null 2>&1 &
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=1 "$frost_bash" "$lock_script" --lock-dir "$esc_lock" -- "$frost_bash" "$esc_script" "$esc_ready" >/dev/null 2>"$esc_err" &
   local esc_sup_pid=$!
   waited=0
   while [[ ! -s $esc_ready && $waited -lt 40 ]]; do
@@ -3511,11 +3523,43 @@ STUB
     waited=$((waited + 1))
   done
   [ -s "$esc_ready" ]
+  local esc_gc_pid=''
+  esc_gc_pid=$(<"$esc_ready")
   kill -TERM "$esc_sup_pid"
   local esc_rc=0
   if wait "$esc_sup_pid"; then esc_rc=0; else esc_rc=$?; fi
   [ "$esc_rc" -eq 143 ]
   [ ! -d "$esc_lock" ]
+  run kill -0 "$esc_gc_pid"
+  [ "$status" -ne 0 ]
+  run grep -Fq 'Traceback' "$esc_err"
+  [ "$status" -ne 0 ]
+
+  # Rapid double SIGTERM escalates immediately to SIGKILL without raising in a signal handler.
+  local dbl_lock="$BATS_TEST_TMPDIR/dbl-term.lock.d"
+  local dbl_ready="$BATS_TEST_TMPDIR/dbl-term.ready"
+  local dbl_err="$BATS_TEST_TMPDIR/dbl-term.stderr"
+  FROST_BENCH_LOCK_TERM_GRACE_SECS=30 "$frost_bash" "$lock_script" --lock-dir "$dbl_lock" -- "$frost_bash" "$esc_script" "$dbl_ready" >/dev/null 2>"$dbl_err" &
+  local dbl_sup_pid=$!
+  waited=0
+  while [[ ! -s $dbl_ready && $waited -lt 40 ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -s "$dbl_ready" ]
+  local dbl_gc_pid=''
+  dbl_gc_pid=$(<"$dbl_ready")
+  kill -TERM "$dbl_sup_pid"
+  sleep 0.05
+  kill -TERM "$dbl_sup_pid" 2>/dev/null || true
+  local dbl_rc=0
+  if wait "$dbl_sup_pid"; then dbl_rc=0; else dbl_rc=$?; fi
+  [ "$dbl_rc" -eq 143 ]
+  [ ! -d "$dbl_lock" ]
+  run kill -0 "$dbl_gc_pid"
+  [ "$status" -ne 0 ]
+  run grep -Fq 'Traceback' "$dbl_err"
+  [ "$status" -ne 0 ]
 
   # Default lock path is stable across differing TMPDIR values (never process-varying TMPDIR).
   local host_uid=''
@@ -3731,11 +3775,13 @@ STUB
   [[ "$output" == *'ranked.cold_get'* ]]
 
   # Multi-target timed run where one package has a malformed, zero-byte, or whitespace-only
-  # bench-tags.json MUST fail closed BEFORE CSV publication (never silently dropping a target).
+  # bench-tags.json MUST fail closed BEFORE CSV publication with a non-zero jq exit diagnostic.
   FROST_BENCH_LOCK_DIR="$lock_dir" CARGO="$work/cargo-stub" BENCH_FILTER="ranked.warm_get" \
     run "$frost_bash" "$work/scripts/bench-native.sh" run
   [ "$status" -ne 0 ]
   [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
   [[ "$output" != *'ranked.warm_get,10,'* ]]
 
   : >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
@@ -3743,6 +3789,8 @@ STUB
     run "$frost_bash" "$work/scripts/bench-native.sh" run
   [ "$status" -ne 0 ]
   [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
   [[ "$output" != *'ranked.warm_get,10,'* ]]
 
   printf '   \n\t\n' >"$work/crates/frost-bad/verification/metadata/bench-tags.json"
@@ -3750,6 +3798,8 @@ STUB
     run "$frost_bash" "$work/scripts/bench-native.sh" run
   [ "$status" -ne 0 ]
   [[ "$output" == *'failed to query bench-tags sidecar'* ]]
+  [[ "$output" != *'jq exit 0'* ]]
+  [[ "$output" =~ jq\ exit\ [1-9][0-9]* ]]
   [[ "$output" != *'ranked.warm_get,10,'* ]]
 
   # Build-capable bench-list participates in the shared host lock (times out with exit 3 while lock is held).
@@ -3767,4 +3817,43 @@ STUB
   [ "$status" -eq 3 ]
   wait "$holder" || true
   [ ! -d "$lock_dir" ]
+}
+
+@test "shell-portability requires exact pinned make and bash versions" {
+  local port_script="$BATS_TEST_DIRNAME/../../scripts/shell-portability.sh"
+  local stubs="$BATS_TEST_TMPDIR/port-stubs"
+  mkdir -p "$stubs"
+
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 4.4.1\\n"\n' >"$stubs/make-4.4.1"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 4.4.10\\n"\n' >"$stubs/make-4.4.10"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 3.81\\n"\n' >"$stubs/make-3.81"
+  printf '#!/usr/bin/env bash\nprintf "GNU Make 3.810\\n"\n' >"$stubs/make-3.810"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 5.3.20(1)-release (test)\\n"\n' >"$stubs/bash-5.3"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 3.2.57(1)-release (test)\\n"\n' >"$stubs/bash-3.2.57"
+  printf '#!/usr/bin/env bash\nprintf "GNU bash, version 3.2.48(1)-release (test)\\n"\n' >"$stubs/bash-3.2.48"
+  chmod +x "$stubs"/*
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.10" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.81" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.57" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Make 4.4.1'* ]]
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.1" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.810" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.57" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Make 3.81'* ]]
+
+  SHELL_PORTABILITY_MAKE_MODERN="$stubs/make-4.4.1" \
+    SHELL_PORTABILITY_MAKE_LEGACY="$stubs/make-3.81" \
+    SHELL_PORTABILITY_BASH_MODERN="$stubs/bash-5.3" \
+    SHELL_PORTABILITY_BASH_LEGACY="$stubs/bash-3.2.48" \
+    run "$frost_bash" "$port_script"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'must be exact GNU Bash 3.2.57'* ]]
 }

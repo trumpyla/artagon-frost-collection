@@ -36,6 +36,7 @@ normal.hash_map.n64.std.lookup.hit_50,100,4000.0,3950.0,4050.0,3950,3970,3990,40
 normal.hash_map.n4096.frost.lookup.hit_50,100,1750.0,1700.0,1800.0,1700,1710,1730,1750,1770,1790,1800
 normal.hash_map.n4096.std.lookup.hit_50,100,1620.0,1590.0,1660.0,1590,1600,1610,1620,1630,1650,1660
 scaling.ordered_map.n1000.frost.lookup.hit_50,100,1900.0,1850.0,1950.0,1850,1870,1890,1900,1910,1930,1950
+csv_only.spoof_host09.lookup,100,900.0,880.0,920.0,880,890,895,900,905,910,920
 CSV
 
   # Allowlisted provenance sidecar (no timestamps or RUSTFLAGS).
@@ -72,6 +73,8 @@ iter	hyp_id	bead_id	base_sha	cand_sha	decision	bench_target	primary_case	rounds	
 3	H-C1b-r1	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_0..N_seed13:4.602>4.50	untimed rejection
 4	H-C1b-r2	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_secretbox07:4.602>4.50	unregistered bpk suffix must be dropped
 5	H-C1b-r3	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	unregistered.host07:+4.2%	unregistered dotted guardrail must be dropped
+6	H-C1b-r4	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	csv_only.spoof_host09.lookup:+4.2%	csv-only case must not self-register as ledger guardrail
+7	H-C1b-r5	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_random_u64_seed13:4.20<=4.50	multi-underscore allowlisted bpk metric preserved
 TSV
 
   # Real bench-profile.sh observation.json producer schema (top-level bench_pkg + bench_target,
@@ -204,14 +207,27 @@ for f in sorted(glob.glob(sys.argv[1] + '/*.svg')):
   grep -Fq '"label":"profile-02"' "$work/out1/html/index.html"
   grep -Fq '"label":"profile-03"' "$work/out1/html/index.html"
   grep -Fq 'bpk_0..N_seed13:4.602\u003e4.50' "$work/out1/html/index.html"
+  grep -Fq 'bpk_random_u64_seed13:4.20\u003c=4.50' "$work/out1/html/index.html"
+  # CSV-only unregistered case MUST NOT self-register as a ledger guardrail display string.
+  run grep -Fq 'csv_only.spoof_host09.lookup:+4.2%' "$work/out1/svgs/opt-deltas.svg"
+  [ "$status" -ne 0 ]
+  run grep -Fq 'csv_only.spoof_host09.lookup:+4.2%' "$work/out1/html/index.html"
+  [ "$status" -ne 0 ]
 
-  # Home-root USER redaction must not alter non-home slash tokens such as "bag/map" when USER=map.
+  # Home-root USER redaction and full _ALLOWED_BPK_METRICS (including multi-underscore metrics).
   USER=map run "$py" -I -B -c 'import importlib.util, sys
 spec = importlib.util.spec_from_file_location("bv", sys.argv[1])
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 assert mod.sanitize_text("bag/map") == "bag/map", mod.sanitize_text("bag/map")
-assert "map" not in mod.sanitize_text("/Users/map/secret")' "$viz_script"
+assert "map" not in mod.sanitize_text("/Users/map/secret")
+for metric in sorted(mod._ALLOWED_BPK_METRICS):
+    assert mod.parse_guardrail_field(f"{metric}:4.20<=4.50", set())[2] == f"{metric}:4.20<=4.50", metric
+    assert mod.parse_guardrail_field(f"{metric}_seed13:4.20<=4.50", set())[2] == f"{metric}_seed13:4.20<=4.50", metric
+assert "bpk_random_u64" in mod._ALLOWED_BPK_METRICS
+assert "bpk_elias_fano" in mod._ALLOWED_BPK_METRICS
+assert mod.parse_guardrail_field("bpk_secretbox07:4.60>4.50", set())[2] == "none"
+assert mod.parse_guardrail_field("bpk_secretbox07_seed13:4.60>4.50", set())[2] == "none"' "$viz_script"
   [ "$status" -eq 0 ]
 
   # Strict PII / path / hostname / UUID / flag / timestamp / XSS / dir-basename absence across ALL outputs.

@@ -28,59 +28,89 @@ first_line() {
   printf '%s\n' "${line%$'\r'}"
 }
 
-find_make_matching() {
-  local prefix=$1
-  shift
-  local cand=''
-  local ver=''
-  for cand in "$@"; do
-    [[ -n $cand ]] || continue
-    if ! command -v "$cand" >/dev/null 2>&1; then
-      continue
-    fi
-    if ver=$(first_line "$cand" --version) && [[ $ver == "$prefix"* ]]; then
-      command -v "$cand"
-      return 0
-    fi
-  done
-  return 1
-}
-
-find_bash_matching() {
-  local prefix=$1
-  shift
-  local cand=''
-  local ver=''
-  for cand in "$@"; do
-    [[ -n $cand ]] || continue
-    if ! command -v "$cand" >/dev/null 2>&1; then
-      continue
-    fi
-    if ver=$(first_line "$cand" --version) && [[ $ver == "$prefix"* ]]; then
-      command -v "$cand"
-      return 0
-    fi
-  done
-  return 1
-}
-
 extract_make_version() {
   local line=$1
+  if [[ $line != 'GNU Make '* ]]; then
+    return 1
+  fi
   local rest=${line#GNU Make }
   printf '%s\n' "${rest%% *}"
 }
 
 extract_bash_version() {
   local line=$1
+  if [[ $line != 'GNU bash, version '* ]]; then
+    return 1
+  fi
   local rest=${line#GNU bash, version }
   rest=${rest%%(*}
   printf '%s\n' "${rest%% *}"
 }
 
-make_modern_prefix=${SHELL_PORTABILITY_MAKE_MODERN_PREFIX:-GNU Make 4.4.1}
+find_make_exact() {
+  local want=$1
+  shift
+  local cand=''
+  local ver=''
+  local num=''
+  for cand in "$@"; do
+    [[ -n $cand ]] || continue
+    if ! command -v "$cand" >/dev/null 2>&1; then
+      continue
+    fi
+    if ver=$(first_line "$cand" --version) && num=$(extract_make_version "$ver") && [[ $num == "$want" ]]; then
+      command -v "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+find_bash_exact() {
+  local want=$1
+  shift
+  local cand=''
+  local ver=''
+  local num=''
+  for cand in "$@"; do
+    [[ -n $cand ]] || continue
+    if ! command -v "$cand" >/dev/null 2>&1; then
+      continue
+    fi
+    if ver=$(first_line "$cand" --version) && num=$(extract_bash_version "$ver") && [[ $num == "$want" ]]; then
+      command -v "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+find_bash_major() {
+  local major=$1
+  shift
+  local cand=''
+  local ver=''
+  local num=''
+  for cand in "$@"; do
+    [[ -n $cand ]] || continue
+    if ! command -v "$cand" >/dev/null 2>&1; then
+      continue
+    fi
+    if ver=$(first_line "$cand" --version) && num=$(extract_bash_version "$ver") && [[ $num =~ ^${major}\.[0-9]+(\.[0-9]+)?$ ]]; then
+      command -v "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+readonly REQUIRED_MAKE_MODERN='4.4.1'
+readonly REQUIRED_MAKE_LEGACY='3.81'
+readonly REQUIRED_BASH_LEGACY='3.2.57'
+
 make_modern=${SHELL_PORTABILITY_MAKE_MODERN:-}
 if [[ -z $make_modern ]]; then
-  make_modern=$(find_make_matching "$make_modern_prefix" \
+  make_modern=$(find_make_exact "$REQUIRED_MAKE_MODERN" \
     /opt/homebrew/bin/gmake \
     /usr/local/bin/gmake \
     gmake \
@@ -91,24 +121,24 @@ if [[ -z $make_modern ]]; then
 fi
 make_legacy=${SHELL_PORTABILITY_MAKE_LEGACY:-}
 if [[ -z $make_legacy ]]; then
-  make_legacy=$(find_make_matching 'GNU Make 3.81' /usr/bin/make make-3.81 "$HOME/.local/frost-portability/bin/make-3.81" || true)
+  make_legacy=$(find_make_exact "$REQUIRED_MAKE_LEGACY" /usr/bin/make make-3.81 "$HOME/.local/frost-portability/bin/make-3.81" || true)
 fi
 
 bash_modern=${SHELL_PORTABILITY_BASH_MODERN:-}
 if [[ -z $bash_modern ]]; then
-  bash_modern=$(find_bash_matching 'GNU bash, version 5.' /opt/homebrew/bin/bash /usr/local/bin/bash /usr/bin/bash /bin/bash bash || true)
+  bash_modern=$(find_bash_major 5 /opt/homebrew/bin/bash /usr/local/bin/bash /usr/bin/bash /bin/bash bash || true)
 fi
 bash_legacy=${SHELL_PORTABILITY_BASH_LEGACY:-}
 if [[ -z $bash_legacy ]]; then
-  bash_legacy=$(find_bash_matching 'GNU bash, version 3.2' /bin/bash bash-3.2 "$HOME/.local/frost-portability/bin/bash-3.2" || true)
+  bash_legacy=$(find_bash_exact "$REQUIRED_BASH_LEGACY" /bin/bash bash-3.2 "$HOME/.local/frost-portability/bin/bash-3.2" || true)
 fi
 
 if [[ -z $make_modern ]]; then
-  printf 'error: shell-portability requires %s (set SHELL_PORTABILITY_MAKE_MODERN)\n' "$make_modern_prefix" >&2
+  printf 'error: shell-portability requires exact GNU Make %s (set SHELL_PORTABILITY_MAKE_MODERN)\n' "$REQUIRED_MAKE_MODERN" >&2
   exit 2
 fi
 if [[ -z $make_legacy ]]; then
-  printf 'error: shell-portability requires GNU Make 3.81 (set SHELL_PORTABILITY_MAKE_LEGACY)\n' >&2
+  printf 'error: shell-portability requires exact GNU Make %s (set SHELL_PORTABILITY_MAKE_LEGACY)\n' "$REQUIRED_MAKE_LEGACY" >&2
   exit 2
 fi
 if [[ -z $bash_modern ]]; then
@@ -116,7 +146,7 @@ if [[ -z $bash_modern ]]; then
   exit 2
 fi
 if [[ -z $bash_legacy ]]; then
-  printf 'error: shell-portability requires GNU Bash 3.2 (set SHELL_PORTABILITY_BASH_LEGACY)\n' >&2
+  printf 'error: shell-portability requires exact GNU Bash %s (set SHELL_PORTABILITY_BASH_LEGACY)\n' "$REQUIRED_BASH_LEGACY" >&2
   exit 2
 fi
 
@@ -125,28 +155,30 @@ make_legacy_ver=$(first_line "$make_legacy" --version)
 bash_modern_ver=$(first_line "$bash_modern" --version)
 bash_legacy_ver=$(first_line "$bash_legacy" --version)
 
-if [[ $make_modern_ver != "$make_modern_prefix"* ]]; then
-  printf 'error: SHELL_PORTABILITY_MAKE_MODERN (%s) must match %s (got: %s)\n' \
-    "$make_modern" "$make_modern_prefix" "$make_modern_ver" >&2
+make_modern_num=$(extract_make_version "$make_modern_ver" || true)
+make_legacy_num=$(extract_make_version "$make_legacy_ver" || true)
+bash_modern_num=$(extract_bash_version "$bash_modern_ver" || true)
+bash_legacy_num=$(extract_bash_version "$bash_legacy_ver" || true)
+
+if [[ $make_modern_num != "$REQUIRED_MAKE_MODERN" ]]; then
+  printf 'error: SHELL_PORTABILITY_MAKE_MODERN (%s) must be exact GNU Make %s (got: %s)\n' \
+    "$make_modern" "$REQUIRED_MAKE_MODERN" "$make_modern_ver" >&2
   exit 2
 fi
-if [[ $make_legacy_ver != 'GNU Make 3.81'* ]]; then
-  printf 'error: SHELL_PORTABILITY_MAKE_LEGACY (%s) must be GNU Make 3.81 (got: %s)\n' "$make_legacy" "$make_legacy_ver" >&2
+if [[ $make_legacy_num != "$REQUIRED_MAKE_LEGACY" ]]; then
+  printf 'error: SHELL_PORTABILITY_MAKE_LEGACY (%s) must be exact GNU Make %s (got: %s)\n' \
+    "$make_legacy" "$REQUIRED_MAKE_LEGACY" "$make_legacy_ver" >&2
   exit 2
 fi
-if [[ $bash_modern_ver != 'GNU bash, version 5.'* ]]; then
+if [[ ! $bash_modern_num =~ ^5\.[0-9]+(\.[0-9]+)?$ ]]; then
   printf 'error: SHELL_PORTABILITY_BASH_MODERN (%s) must be GNU Bash 5.x (got: %s)\n' "$bash_modern" "$bash_modern_ver" >&2
   exit 2
 fi
-if [[ $bash_legacy_ver != 'GNU bash, version 3.2'* ]]; then
-  printf 'error: SHELL_PORTABILITY_BASH_LEGACY (%s) must be GNU Bash 3.2 (got: %s)\n' "$bash_legacy" "$bash_legacy_ver" >&2
+if [[ $bash_legacy_num != "$REQUIRED_BASH_LEGACY" ]]; then
+  printf 'error: SHELL_PORTABILITY_BASH_LEGACY (%s) must be exact GNU Bash %s (got: %s)\n' \
+    "$bash_legacy" "$REQUIRED_BASH_LEGACY" "$bash_legacy_ver" >&2
   exit 2
 fi
-
-make_modern_num=$(extract_make_version "$make_modern_ver")
-make_legacy_num=$(extract_make_version "$make_legacy_ver")
-bash_modern_num=$(extract_bash_version "$bash_modern_ver")
-bash_legacy_num=$(extract_bash_version "$bash_legacy_ver")
 
 sc_ver=$(first_line "$shellcheck_bin" --version || printf 'unknown')
 shfmt_ver=$(first_line "$shfmt_bin" --version || printf 'unknown')

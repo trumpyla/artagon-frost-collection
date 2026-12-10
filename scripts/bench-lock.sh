@@ -22,6 +22,7 @@ import errno
 import fcntl
 import os
 import secrets
+import selectors
 import shutil
 import signal
 import subprocess
@@ -69,10 +70,6 @@ def pgid_is_alive(pgid: int) -> bool:
         return False
 
 
-class _SignalInterrupt(BaseException):
-    pass
-
-
 def read_owner(lock_dir: str) -> dict[str, str]:
     owner_file = os.path.join(lock_dir, "owner")
     data: dict[str, str] = {}
@@ -91,7 +88,13 @@ def read_owner(lock_dir: str) -> dict[str, str]:
 def write_owner_atomic(lock_dir: str, pid: int, token: str, epoch: int, utc: str) -> None:
     tmp_path = os.path.join(lock_dir, f".owner.{pid}.tmp")
     final_path = os.path.join(lock_dir, "owner")
-    payload = f"pid={pid}\ntoken={token}\nstarted_epoch={epoch}\nstarted_utc={utc}\n"
+    payload = (
+        f"protocol=flock-v1\n"
+        f"pid={pid}\n"
+        f"token={token}\n"
+        f"started_epoch={epoch}\n"
+        f"started_utc={utc}\n"
+    )
     fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
         os.write(fd, payload.encode("utf-8"))
@@ -256,11 +259,18 @@ def main() -> int:
     my_pid = os.getpid()
     owner_token = f"{my_pid}-{int(time.time())}-{secrets.token_hex(8)}"
     received_sig: list[tuple[int, int]] = []
+    first_sig_mono: list[float | None] = [None]
     sig_count = 0
     child_pgid_holder: list[int | None] = [None]
-    interruptible_wait: list[bool] = [False]
     owns_lock_dir = False
     flock_fd = -1
+    wake_r = -1
+    wake_w = -1
+    prev_wakeup_fd = -1
+
+    def on_sigchld(_signum: int, _frame: object) -> None:
+        # C-level signal.set_wakeup_fd atomically writes SIGCHLD to wake_w.
+        pass
 
     def on_signal(signum: int, _frame: object) -> None:
         nonlocal sig_count
@@ -268,6 +278,8 @@ def main() -> int:
         code = 128 + signum
         if not received_sig:
             received_sig.append((signum, code))
+        if first_sig_mono[0] is None:
+            first_sig_mono[0] = time.monotonic()
         pgid = child_pgid_holder[0]
         if pgid is not None:
             if sig_count >= 2:
@@ -280,15 +292,32 @@ def main() -> int:
                 os.killpg(pgid, fwd)
             except OSError:
                 pass
-        if interruptible_wait[0]:
-            raise _SignalInterrupt()
+
+    wake_r, wake_w = os.pipe()
+    os.set_blocking(wake_r, False)
+    os.set_blocking(wake_w, False)
+    prev_wakeup_fd = signal.set_wakeup_fd(wake_w, warn_on_full_buffer=False)
 
     signal.signal(signal.SIGINT, on_signal)
     signal.signal(signal.SIGTERM, on_signal)
     signal.signal(signal.SIGHUP, on_signal)
+    signal.signal(signal.SIGCHLD, on_sigchld)
+
+    def drain_wakeup() -> None:
+        if wake_r < 0:
+            return
+        while True:
+            try:
+                chunk = os.read(wake_r, 4096)
+                if not chunk:
+                    break
+            except BlockingIOError:
+                break
+            except OSError:
+                break
 
     def cleanup() -> None:
-        nonlocal owns_lock_dir, flock_fd
+        nonlocal owns_lock_dir, flock_fd, wake_r, wake_w, prev_wakeup_fd
         if owns_lock_dir:
             owner = read_owner(lock_dir_canon)
             if (owner.get("pid") == str(my_pid) and owner.get("token") == owner_token) or (
@@ -305,6 +334,23 @@ def main() -> int:
             except OSError:
                 pass
             flock_fd = -1
+        if wake_w >= 0:
+            try:
+                signal.set_wakeup_fd(prev_wakeup_fd)
+            except (OSError, ValueError):
+                pass
+            prev_wakeup_fd = -1
+            try:
+                os.close(wake_w)
+            except OSError:
+                pass
+            wake_w = -1
+        if wake_r >= 0:
+            try:
+                os.close(wake_r)
+            except OSError:
+                pass
+            wake_r = -1
 
     try:
         flock_fd = os.open(flock_path, os.O_CREAT | os.O_RDWR, 0o600)
@@ -325,16 +371,24 @@ def main() -> int:
                     return 1
             elapsed = time.monotonic() - start_mono
             if elapsed >= timeout_secs:
-                holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                if os.path.exists(lock_dir_canon):
+                    holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                    detail = f"holder pid={holder_pid}"
+                else:
+                    detail = f"lock dir absent; escaped descendant may still hold {flock_path}"
                 sys.stderr.write(
                     f"error: bench-lock timed out after {int(elapsed)}s waiting for "
-                    f"{lock_dir_canon} (holder pid={holder_pid})\n"
+                    f"{lock_dir_canon} ({detail})\n"
                 )
                 return 3
             if not waited:
-                holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                if os.path.exists(lock_dir_canon):
+                    holder_pid = read_owner(lock_dir_canon).get("pid", "unknown")
+                    detail = f"holder pid={holder_pid}"
+                else:
+                    detail = f"lock dir absent; escaped descendant may still hold {flock_path}"
                 sys.stderr.write(
-                    f"bench-lock: waiting on {lock_dir_canon} (holder pid={holder_pid})\n"
+                    f"bench-lock: waiting on {lock_dir_canon} ({detail})\n"
                 )
                 waited = True
             time.sleep(0.05)
@@ -353,10 +407,13 @@ def main() -> int:
             if is_uint(holder_pid_s):
                 if not pid_is_alive(int(holder_pid_s)):
                     stale_reason = f"dead pid {holder_pid_s}"
-                else:
-                    # Exclusive kernel flock ownership proves no active supervisor or
-                    # inherited descendant holds this lock; the prior PID was reused.
+                elif owner.get("protocol") == "flock-v1":
+                    # Exclusive kernel flock ownership proves no active flock-v1
+                    # supervisor or inherited descendant holds this lock; the
+                    # recorded PID was reused after an untrappable crash.
                     stale_reason = f"orphaned lock (flock unheld; reused pid {holder_pid_s})"
+                elif is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
+                    stale_reason = f"aged legacy lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
             elif os.path.isfile(os.path.join(lock_dir_canon, "owner")):
                 if is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
                     stale_reason = f"aged lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
@@ -408,8 +465,10 @@ def main() -> int:
             sys.stderr.write(f"bench-lock: acquired {lock_dir_canon} after waiting\n")
 
         # Step 4: Execute wrapped command in its own process group with inherited
-        # flock_fd; wait without polling during normal execution and drain the
+        # flock_fd; wait via non-blocking wakeup-pipe selector with zero polling
+        # during normal execution and atomic signal handoff, then drain the
         # entire process group before removing lock_dir or closing flock_fd.
+        drain_wakeup()
         child_env = os.environ.copy()
         child_env["FROST_BENCH_LOCK_HELD"] = owner_token
         child_env["FROST_BENCH_LOCK_HELD_DIR"] = lock_dir_canon
@@ -423,72 +482,83 @@ def main() -> int:
         child_pgid = proc.pid
         child_pgid_holder[0] = child_pgid
 
-        if received_sig:
-            sig, _ = received_sig[0]
-            fwd = (
-                signal.SIGKILL
-                if sig_count >= 2
-                else (signal.SIGTERM if sig == signal.SIGINT else sig)
-            )
-            try:
-                os.killpg(child_pgid, fwd)
-            except OSError:
-                pass
-
-        rc: int | None = proc.poll()
-        if rc is None and not received_sig:
-            interruptible_wait[0] = True
-            try:
-                rc = proc.wait()
-            except _SignalInterrupt:
+        forwarded_initial = False
+        escalated = False
+        sel = selectors.DefaultSelector()
+        sel.register(wake_r, selectors.EVENT_READ)
+        rc: int | None = None
+        try:
+            while True:
                 rc = proc.poll()
-            finally:
-                interruptible_wait[0] = False
+                if rc is not None:
+                    break
 
-        if rc is None:
-            grace_deadline = time.monotonic() + float(term_grace_secs)
-            escalated = sig_count >= 2
-            while rc is None:
-                if not escalated and (sig_count >= 2 or time.monotonic() >= grace_deadline):
-                    escalated = True
-                    try:
-                        os.killpg(child_pgid, signal.SIGKILL)
-                    except OSError:
-                        pass
-                remaining = (
-                    max(0.05, grace_deadline - time.monotonic()) if not escalated else None
-                )
-                interruptible_wait[0] = True
-                try:
-                    rc = proc.wait(timeout=remaining)
-                except subprocess.TimeoutExpired:
-                    rc = proc.poll()
-                except _SignalInterrupt:
-                    rc = proc.poll()
-                finally:
-                    interruptible_wait[0] = False
+                timeout: float | None = None
+                if received_sig:
+                    if first_sig_mono[0] is None:
+                        first_sig_mono[0] = time.monotonic()
+                    if not forwarded_initial:
+                        forwarded_initial = True
+                        sig0 = received_sig[0][0]
+                        fwd = (
+                            signal.SIGKILL
+                            if sig_count >= 2
+                            else (signal.SIGTERM if sig0 == signal.SIGINT else sig0)
+                        )
+                        try:
+                            os.killpg(child_pgid, fwd)
+                        except OSError:
+                            pass
+                    elapsed_sig = time.monotonic() - first_sig_mono[0]
+                    if not escalated and (sig_count >= 2 or elapsed_sig >= float(term_grace_secs)):
+                        escalated = True
+                        try:
+                            os.killpg(child_pgid, signal.SIGKILL)
+                        except OSError:
+                            pass
+                    if not escalated:
+                        timeout = max(0.01, float(term_grace_secs) - elapsed_sig)
+
+                events = sel.select(timeout=timeout)
+                if events:
+                    drain_wakeup()
+        finally:
+            sel.close()
 
         # Direct child is reaped; ensure every descendant in child_pgid has exited
-        # before releasing lock_dir and closing flock_fd.
+        # before releasing lock_dir and closing flock_fd. Bound post-SIGKILL drain
+        # so an EPERM/unkillable descendant cannot spin forever.
+        drain_failed = False
         if pgid_is_alive(child_pgid):
-            group_sig = signal.SIGKILL if sig_count >= 2 else signal.SIGTERM
+            group_sig = signal.SIGKILL if (escalated or sig_count >= 2) else signal.SIGTERM
             try:
                 os.killpg(child_pgid, group_sig)
             except OSError:
                 pass
             pg_deadline = time.monotonic() + float(term_grace_secs)
             pg_escalated = group_sig == signal.SIGKILL
+            kill_deadline = time.monotonic() + 5.0 if pg_escalated else None
             while pgid_is_alive(child_pgid):
-                if not pg_escalated and (sig_count >= 2 or time.monotonic() >= pg_deadline):
+                now_mono = time.monotonic()
+                if not pg_escalated and (sig_count >= 2 or now_mono >= pg_deadline):
                     pg_escalated = True
                     try:
                         os.killpg(child_pgid, signal.SIGKILL)
                     except OSError:
                         pass
+                    kill_deadline = now_mono + 5.0
+                elif pg_escalated and kill_deadline is not None and now_mono >= kill_deadline:
+                    sys.stderr.write(
+                        f"error: bench-lock process group {child_pgid} remained alive after SIGKILL\n"
+                    )
+                    drain_failed = True
+                    break
                 time.sleep(0.02)
 
         child_pgid_holder[0] = None
 
+        if drain_failed:
+            return 1
         if received_sig:
             return received_sig[0][1]
         return rc if rc >= 0 else 128 + (-rc)
