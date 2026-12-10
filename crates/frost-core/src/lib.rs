@@ -30,6 +30,7 @@ pub mod policy;
 pub mod profile;
 pub mod read;
 mod set_ops;
+pub mod set_view;
 pub mod write;
 
 pub use bag::BagCountOverflow;
