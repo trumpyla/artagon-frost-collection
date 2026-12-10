@@ -100,11 +100,14 @@ make deny             # audit licenses, crate bans, and sources offline via deny
 The performance optimization wave (`frost-9fn`) adds structured benchmark
 tagging (`BENCH_TAGS`, `bench-tags.json`), opt-in multi-size scaling sweeps,
 pure-stdlib offline SVG/HTML benchmark visualization (`make bench-viz`),
-paired quiet-host `BAAB` tooling, deterministic `stats_alloc` build/freeze/thaw
-and algebra accounting suites (`allocation_accounting`,
-`exotic_alloc_accounting`), and pure-safe hot-path and allocation optimizations
-across `frost-stored`, `frost-interval`, `frost-mphf`, `frost-filter`,
-`frost-integer`, and `frost-adapters` ([docs/benchmarks.md](docs/benchmarks.md)).
+paired quiet-host `BAAB` and shared-lock tooling, deterministic `stats_alloc`
+build/freeze/thaw, removal, and algebra accounting suites
+(`allocation_accounting`, `exotic_alloc_accounting`) with checked-in roster
+verification, and pure-safe hot-path and allocation optimizations across
+`frost-stored`, `frost-interval`, `frost-mphf`, `frost-filter`,
+`frost-integer`, and `frost-adapters` — with paired `BAAB` headline gains,
+reverted hypotheses, and remaining regressions/trade-offs documented honestly
+in [docs/benchmarks.md](docs/benchmarks.md).
 Wave W1 established the zero-dependency parameterized contract conformance
 harness, 100% curated catalog (`0` scaffolds across `53` contracts),
 13-package public API obligation inventories (`137` obligations total / `131`

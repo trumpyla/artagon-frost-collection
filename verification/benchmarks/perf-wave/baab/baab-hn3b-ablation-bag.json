@@ -1,0 +1,181 @@
+{
+  "schema": "frost-bench-baab/v1",
+  "primary_case": "normal.ordered_bag.n65536.frost.lookup.hit_50",
+  "control_case": "normal.ordered_bag.n65536.std.lookup.hit_50",
+  "expected_guardrails": [
+    "normal.ordered_bag.n65536.frost.build",
+    "normal.ordered_bag.n65536.frost.freeze",
+    "normal.ordered_bag.n65536.frost.iter",
+    "normal.ordered_bag.n65536.frost.lookup.hit_0",
+    "normal.ordered_bag.n65536.frost.lookup.hit_100",
+    "normal.ordered_bag.n65536.frost.thaw"
+  ],
+  "roster_complete": true,
+  "roster_issues": [],
+  "rounds": 3,
+  "aa_noise_pct": 4.5,
+  "before_median_ns": 19609.295,
+  "after_median_ns": 4288.188,
+  "speedup_ratio": 4.5729,
+  "all_pairs_exceed_noise": true,
+  "control_stability": {
+    "checked": true,
+    "ok": true,
+    "limit_pct": 4.5,
+    "drift_pct": 1.97,
+    "max_pair_drift_pct": 4.38,
+    "before_ns": 4104.086,
+    "after_ns": 4023.112,
+    "pair_drifts": [
+      {
+        "pair": 1,
+        "ok": true,
+        "before_ns": 3991.252,
+        "after_ns": 3961.467,
+        "drift_pct": 0.75
+      },
+      {
+        "pair": 2,
+        "ok": true,
+        "before_ns": 4035.686,
+        "after_ns": 4091.838,
+        "drift_pct": 1.39
+      },
+      {
+        "pair": 3,
+        "ok": true,
+        "before_ns": 4219.523,
+        "after_ns": 4084.757,
+        "drift_pct": 3.19
+      },
+      {
+        "pair": 4,
+        "ok": true,
+        "before_ns": 4117.392,
+        "after_ns": 4274.252,
+        "drift_pct": 3.81
+      },
+      {
+        "pair": 5,
+        "ok": true,
+        "before_ns": 4090.779,
+        "after_ns": 3951.172,
+        "drift_pct": 3.41
+      },
+      {
+        "pair": 6,
+        "ok": true,
+        "before_ns": 4118.449,
+        "after_ns": 3938.069,
+        "drift_pct": 4.38
+      }
+    ],
+    "reason": null
+  },
+  "guardrail_limit_pct": 4.5,
+  "guardrail_breach": false,
+  "guardrails": [
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.build",
+      "complete": true,
+      "delta_pct": 1.2,
+      "pair_deltas_pct": [
+        -2.65,
+        2.1,
+        -1.24,
+        1.59,
+        -1.88,
+        3.88
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.freeze",
+      "complete": true,
+      "delta_pct": -2.61,
+      "pair_deltas_pct": [
+        -4.69,
+        0.39,
+        -1.45,
+        -3.11,
+        -1.09,
+        -0.45
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.iter",
+      "complete": true,
+      "delta_pct": -0.85,
+      "pair_deltas_pct": [
+        -0.91,
+        0.84,
+        1.24,
+        -4.03,
+        -0.33,
+        -2.72
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.lookup.hit_0",
+      "complete": true,
+      "delta_pct": -79.42,
+      "pair_deltas_pct": [
+        -80.27,
+        -77.85,
+        -79.02,
+        -79.09,
+        -79.3,
+        -79.88
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.lookup.hit_100",
+      "complete": true,
+      "delta_pct": -76.58,
+      "pair_deltas_pct": [
+        -76.5,
+        -75.85,
+        -78.19,
+        -76.2,
+        -77.8,
+        -76.55
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_bag.n65536.frost.thaw",
+      "complete": true,
+      "delta_pct": -1.33,
+      "pair_deltas_pct": [
+        -1.05,
+        -2.07,
+        4.66,
+        -3.63,
+        -1.23,
+        -2.63
+      ],
+      "regressed_all_pairs": false
+    }
+  ],
+  "worst_guardrail": {
+    "case_name": "normal.ordered_bag.n65536.frost.build",
+    "complete": true,
+    "delta_pct": 1.2,
+    "pair_deltas_pct": [
+      -2.65,
+      2.1,
+      -1.24,
+      1.59,
+      -1.88,
+      3.88
+    ],
+    "regressed_all_pairs": false
+  },
+  "alloc_evidence": "none",
+  "allocs_before_after": "0/0",
+  "bytes_before_after": "0/0",
+  "decision": "KEEP"
+}

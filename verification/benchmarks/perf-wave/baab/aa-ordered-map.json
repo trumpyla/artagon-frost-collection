@@ -1,0 +1,181 @@
+{
+  "schema": "frost-bench-baab/v1",
+  "primary_case": "normal.ordered_map.n65536.frost.lookup.hit_50",
+  "control_case": "normal.ordered_map.n65536.std.lookup.hit_50",
+  "expected_guardrails": [
+    "normal.ordered_map.n65536.frost.build",
+    "normal.ordered_map.n65536.frost.freeze",
+    "normal.ordered_map.n65536.frost.iter",
+    "normal.ordered_map.n65536.frost.lookup.hit_0",
+    "normal.ordered_map.n65536.frost.lookup.hit_100",
+    "normal.ordered_map.n65536.frost.thaw"
+  ],
+  "roster_complete": true,
+  "roster_issues": [],
+  "rounds": 3,
+  "aa_noise_pct": 5.0,
+  "before_median_ns": 7480.692,
+  "after_median_ns": 7351.807,
+  "speedup_ratio": 1.0175,
+  "all_pairs_exceed_noise": false,
+  "control_stability": {
+    "checked": true,
+    "ok": true,
+    "limit_pct": 5.0,
+    "drift_pct": 0.95,
+    "max_pair_drift_pct": 2.35,
+    "before_ns": 4175.232,
+    "after_ns": 4135.723,
+    "pair_drifts": [
+      {
+        "pair": 1,
+        "ok": true,
+        "before_ns": 4075.236,
+        "after_ns": 3986.124,
+        "drift_pct": 2.19
+      },
+      {
+        "pair": 2,
+        "ok": true,
+        "before_ns": 4105.713,
+        "after_ns": 4113.606,
+        "drift_pct": 0.19
+      },
+      {
+        "pair": 3,
+        "ok": true,
+        "before_ns": 4052.368,
+        "after_ns": 4122.641,
+        "drift_pct": 1.73
+      },
+      {
+        "pair": 4,
+        "ok": true,
+        "before_ns": 4244.751,
+        "after_ns": 4148.804,
+        "drift_pct": 2.26
+      },
+      {
+        "pair": 5,
+        "ok": true,
+        "before_ns": 4397.176,
+        "after_ns": 4390.869,
+        "drift_pct": 0.14
+      },
+      {
+        "pair": 6,
+        "ok": true,
+        "before_ns": 4462.199,
+        "after_ns": 4357.137,
+        "drift_pct": 2.35
+      }
+    ],
+    "reason": null
+  },
+  "guardrail_limit_pct": 5.0,
+  "guardrail_breach": false,
+  "guardrails": [
+    {
+      "case_name": "normal.ordered_map.n65536.frost.build",
+      "complete": true,
+      "delta_pct": -1.62,
+      "pair_deltas_pct": [
+        -5.08,
+        -5.44,
+        -5.89,
+        0.63,
+        1.25,
+        5.49
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_map.n65536.frost.freeze",
+      "complete": true,
+      "delta_pct": -2.39,
+      "pair_deltas_pct": [
+        -2,
+        -1.15,
+        1,
+        -4.28,
+        0.04,
+        -2.72
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_map.n65536.frost.iter",
+      "complete": true,
+      "delta_pct": -0.43,
+      "pair_deltas_pct": [
+        -0.78,
+        1.17,
+        -0.81,
+        -1.87,
+        -0.55,
+        2.26
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_map.n65536.frost.lookup.hit_0",
+      "complete": true,
+      "delta_pct": -0.29,
+      "pair_deltas_pct": [
+        -0.88,
+        -0.76,
+        2.62,
+        -4.56,
+        3.9,
+        -10.46
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_map.n65536.frost.lookup.hit_100",
+      "complete": true,
+      "delta_pct": 1.29,
+      "pair_deltas_pct": [
+        -0.57,
+        1.73,
+        2.47,
+        -3.95,
+        0.83,
+        1.87
+      ],
+      "regressed_all_pairs": false
+    },
+    {
+      "case_name": "normal.ordered_map.n65536.frost.thaw",
+      "complete": true,
+      "delta_pct": 2.28,
+      "pair_deltas_pct": [
+        0.58,
+        2.16,
+        4.28,
+        -2.8,
+        0.49,
+        3.68
+      ],
+      "regressed_all_pairs": false
+    }
+  ],
+  "worst_guardrail": {
+    "case_name": "normal.ordered_map.n65536.frost.thaw",
+    "complete": true,
+    "delta_pct": 2.28,
+    "pair_deltas_pct": [
+      0.58,
+      2.16,
+      4.28,
+      -2.8,
+      0.49,
+      3.68
+    ],
+    "regressed_all_pairs": false
+  },
+  "alloc_evidence": "none",
+  "allocs_before_after": "0/0",
+  "bytes_before_after": "0/0",
+  "decision": "REVERT"
+}

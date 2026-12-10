@@ -310,4 +310,30 @@ CSV
   for svg in scaling-curves.svg speedup-ratios.svg alloc-scaling.svg opt-deltas.svg; do
     cmp -s "$repo/docs/benchmark-assets/$svg" "$out_dir/svgs/$svg"
   done
+
+  # Committed perf-wave ledger enforces normalized 17-column 40-hex / NA / none grammar
+  # and committed native sidecars are allowlisted provenance.json (no raw host.json).
+  run find "$repo/verification/benchmarks/perf-wave/native" -name '*.host.json'
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2016
+  jq -Rs -e '
+    (split("\n") | map(select(length > 0))) as $lines |
+    ($lines[0] == "iter\thyp_id\tbead_id\tbase_sha\tcand_sha\tdecision\tbench_target\tprimary_case\trounds\taa_noise_pct\tbefore_ns\tafter_ns\tspeedup_ratio\tallocs_before_after\tbytes_before_after\tworst_guardrail_and_delta\tnotes") and
+    all($lines[1:][];
+      (split("\t")) as $c |
+      ($c | length == 17) and
+      ($c[0] | test("^[0-9]+$")) and
+      ($c[3] | test("^[0-9a-f]{40}$")) and
+      (if ($c[5] == "REVERT" or $c[5] == "BLOCKED") then ($c[4] == "none") else ($c[4] | test("^[0-9a-f]{40}$")) end) and
+      ($c[5] | test("^(KEEP|KEEP_ALLOC_UNVERIFIED|REVERT|BLOCKED)$")) and
+      ($c[8] | test("^[0-9]+$")) and
+      ($c[9] | test("^[0-9]+(\\.[0-9]+)?$")) and
+      ($c[10] | test("^([0-9]+(\\.[0-9]+)?|NA)$")) and
+      ($c[11] | test("^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*|NA)$")) and
+      ($c[12] | test("^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*|NA)$")) and
+      ($c[13] | test("^([0-9]+/[0-9]+|NA)$")) and
+      ($c[14] | test("^([0-9]+/[0-9]+|NA)$"))
+    )
+  ' "$repo/verification/benchmarks/perf-wave/results-ledger.tsv"
 }

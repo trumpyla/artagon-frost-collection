@@ -1,0 +1,12 @@
+{
+  "schema": "frost-bench-provenance/v1",
+  "source_revision": "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d",
+  "source_dirty": false,
+  "rustc": "rustc 1.99.1",
+  "target": "aarch64-apple-darwin",
+  "os": "Darwin arm64",
+  "cpu_model": "Apple M2 Pro",
+  "profile": "bench",
+  "bench_pkg": "frost-stored",
+  "bench_target": "ordered_sets"
+}
