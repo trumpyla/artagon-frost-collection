@@ -134,8 +134,9 @@ a baseline file:
 
 - **Apple `aarch64-apple-darwin` all-feature baseline**:
   [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-  (currently pinned to Phase E6 `278c8413`; promoted to the W1 `>= 90.5/90.5/85.5`
-  receipt only after Wave W1-B measurements complete).
+  (frozen at Wave W1 `a228a200`: `97.659%` lines, `97.368%` regions, `98.333%`
+  functions across `143` library files under `scoped_exact_ratchet_enforced`,
+  achieving the `>= 90/90/85` target with `> 7` percentage points of margin).
 - **Linux `x86_64-unknown-linux-gnu` CI baseline**:
   `verification/coverage/ci-baselines/x86_64-unknown-linux-gnu.json`
   (`status: unmeasured_pending_linux_ci_run`; captured on `ubuntu-24.04` CI,
@@ -172,18 +173,18 @@ when a gate fails:
    matching ignore regex, it compares `target/coverage/source-summary.json`
    against
    [`../crate-standards-validation/baseline-coverage.json`](../crate-standards-validation/baseline-coverage.json)
-   and fails on any decrease below `87.408% / 82.445% / 88.041%`.
+   and fails on any decrease below `97.659% / 98.333% / 97.368%`.
 
-| Metric | Historical single-package baseline (`6ab0918`, `0.9.1`) | Current Layout F1a Phase E6 baseline (`278c8413`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
+| Metric | Historical Phase E6 baseline (`278c8413`, `0.9.3`) | Active Wave W1 baseline (`a228a200`, `0.9.3`) | Portable adoption floor (`COVERAGE_MIN_*`) | Scoped ratchet (`aarch64-apple-darwin`, `0.9.3`) | Target ([`CRATES.md`](../../CRATES.md) §5) | Follow-up Beads task |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lines | 7,089 / 9,183 (`77.197%`) | 25,198 / 28,828 (`87.408%`) | `>= 77%` (below baseline) | `>= 87.408075%` | `>= 90.0%` (W1 margin `>= 90.5%`) | `frost-c7b` (`closed`), `frost-wou.9` |
-| Regions | 11,067 / 14,230 (`77.772%`) | 39,967 / 45,396 (`88.041%`) | `>= 77%` (below baseline) | `>= 88.040797%` | `>= 90.0%` (W1 margin `>= 90.5%`) | `frost-c7b` (`closed`), `frost-wou.9` |
-| Functions | 1,343 / 1,894 (`70.908%`) | 4,302 / 5,218 (`82.445%`) | `>= 70%` (below baseline) | `>= 82.445381%` | `>= 85.0%` (W1 margin `>= 85.5%`) | `frost-c7b` (`closed`), `frost-wou.9` |
-| Instantiations | 5,434 / 8,602 (`63.171%`) | 32,269 / 46,158 (`69.910%`) | Report only | Report only | Report only | Not gated |
-| Branches | `0 / 0` on stable 1.99.1 | `0 / 0` on stable 1.99.1 | Nightly `coverage-observe.sh branch` (`count > 0` guard) | Unmeasured | Provisional (set after first measured run) | `frost-wou.7` |
-| Isolated profiles (10 rows) | Unmeasured | Unmeasured | `coverage-observe.sh profiles` | Unmeasured | Report per profile | `frost-wou.7` |
-| Linux `x86_64` CI baseline | Unmeasured | Unmeasured | `ci-baselines/x86_64-unknown-linux-gnu.json` | Unmeasured | Separate Linux CI baseline | `frost-wou.7` |
-| Public API obligations | Unmeasured; inventory incomplete | Unmeasured; catalog linkage only | Not measured by the source floor | Not measured by the source ratchet | 100% dispositioned, zero `uncovered` | `frost-wou.6` |
+| Lines | 25,198 / 28,828 (`87.408%`) | 28,153 / 28,828 (`97.659%`) | `>= 77%` | `>= 97.658526%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
+| Regions | 39,967 / 45,396 (`88.041%`) | 44,202 / 45,397 (`97.368%`) | `>= 77%` | `>= 97.367667%` | `>= 90.0%` (**achieved**) | `frost-wou.9` |
+| Functions | 4,302 / 5,218 (`82.445%`) | 5,131 / 5,218 (`98.333%`) | `>= 70%` | `>= 98.332695%` | `>= 85.0%` (**achieved**) | `frost-wou.9` |
+| Instantiations | 32,269 / 46,158 (`69.910%`) | 43,675 / 58,639 (`74.481%`) | Report only | Report only | Report only | Not gated |
+| Branches | `0 / 0` on stable 1.99.1 | `0 / 0` on stable 1.99.1 | Nightly `coverage-observe.sh branch` (`count > 0` guard) | Unmeasured | Provisional (set after first nightly CI run) | `frost-wou.7` |
+| Isolated profiles (10 rows) | Unmeasured | 10/10 measured locally (`aarch64-apple-darwin`) | `make coverage-profiles` | Local observation recorded | Report per profile | `frost-wou.7` |
+| Linux `x86_64` CI baseline | Unmeasured | Pending `ubuntu-24.04` workflow dispatch | `ci-baselines/x86_64-unknown-linux-gnu.json` | Unmeasured | Separate Linux CI baseline | `frost-wou.7` |
+| Public API obligations | Unmeasured; catalog linkage only | `135` obligations across `13` packages (`0` uncovered; `1,293/1,293` curated catalog cases) | Not measured by the source floor | Not measured by the source ratchet | 100% dispositioned, zero `uncovered` (**achieved**) | `frost-wou.6` |
 
 ## Commands
 

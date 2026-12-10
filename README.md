@@ -71,6 +71,7 @@ evidence. Depend on `frost-collections` only. The other packages are internal.
 | Read | For |
 | --- | --- |
 | [Documentation index](docs/README.md) | Design, contracts, verification, research |
+| [Benchmarks](docs/benchmarks.md) | Live Frost vs `std::collections`, SOTA, and Criterion pilot measurements |
 | [CRATES.md](CRATES.md) | Package layout, dependency, feature, test and benchmark rules |
 | [AGENTS.md](AGENTS.md) and [implementation contracts](docs/maintainers/implementation-contracts.md) | Rules for every change |
 | [TOOLS.md](TOOLS.md) | Search and verification tools |
@@ -83,15 +84,21 @@ The root `Makefile` is the only build and verification entry point:
 make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
+make bench            # run native workspace benchmarks (supports BENCH_PKG, BENCH, BENCH_FILTER)
+make bench-list       # verify bench inventories and list all 5,435 workspace cases
+make bench-quick      # run the 7-target non-publishable benchmark smoke roster
+make bench-criterion  # run the isolated Criterion 0.5.1 vs native paired pilot
 make bench-footprint  # run binding footprint checks in debug and release
-make bench-sota      # run paired comparisons against standard-library controls
-make perf-ab         # run paired wall-clock calibration
-make bench-callgrind # capture Callgrind data when Valgrind is installed
+make bench-sota       # run paired comparisons against standard-library controls
+make perf-ab          # run paired wall-clock calibration
+make bench-callgrind  # capture Callgrind data when Valgrind is installed
+make deny             # audit licenses, crate bans, and sources offline via deny.toml
 ```
 
-Phase E4 adds facade snapshot admission tests, consolidated finite models,
-and zero-allocation query and footprint checks. The E4 integration catalog
-reports 0 uncurated contracts.
+Wave W1 adds the zero-dependency parameterized contract conformance harness,
+100% curated catalog (`1,293/1,293` cases, `0` scaffolds, `52` contracts),
+13-package public API obligation inventories (`135` obligations, `0` uncovered),
+and live benchmark suites ([docs/benchmarks.md](docs/benchmarks.md)).
 [CRATES.md](CRATES.md) records the canonical counts and verification scope.
 
 For a focused run, `make test-group-list TEST_TAG=hash TEST_KIND=property`

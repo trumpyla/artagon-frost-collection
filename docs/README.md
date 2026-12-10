@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Frost documentation
@@ -137,7 +137,8 @@ supplied attachments are archived in git history.
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [Maintainer guide](maintainers/guide.md) | Code map, invariants, and change-specific checks | Current |
-| [Benchmarks](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
+| [Benchmarks (live report)](benchmarks.md) | Live Frost vs `std::collections`, integer, interval, exotic, SOTA, and Criterion pilot measurements | Current |
+| [Benchmarks (maintainer guide)](maintainers/benchmarks.md) | Fair measurement and reproduction | Current |
 | [Build caching](maintainers/build-cache.md) | Optional `kache` integration across Make/worktree builds and Hyperfine rebuild measurements | Current |
 | [Build and test workflow](design/proposals/build-and-test-workflow.md) | Compiler-cache experiment, catalog-based test groups, profiling, and `ADR-0018` workflow dispositions | Partial (local targets current; decisions in `ADR-0018`) |
 | [Verification](verification.md) | Executable models, proof bounds, and limitations; the [Phase `E4` gate record](verification.md#phase-e4-local-gate-record), the [Phase `E5` exotic verification summary](verification.md#phase-e5-exotic-verification-summary), and the [open and provisional lanes](verification.md#open-and-provisional-verification-status) (`frost-k4n`, `frost-m8d`, `frost-c7b`, `G5-p3-cal`, `LpmPolicy::fast_ipv4()`) | Current |

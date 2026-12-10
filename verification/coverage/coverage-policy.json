@@ -5,7 +5,7 @@
   "reorg_epic": "frost-wlt",
   "reorg_epic_status": "closed (2026-11-14)",
   "baseline_reference": "verification/crate-standards-validation/baseline-coverage.json",
-  "baseline_commit": "278c84133248d53eeb61ff07c28442891faa4a83",
+  "baseline_commit": "a228a20049db5f23f8f1f4ca496f150804a10db3",
   "historical_single_package_baseline_commit": "6ab0918dbbf655894d8d3176b81091bd28899c5f",
   "baseline_scope": {
     "host_target": "aarch64-apple-darwin",
@@ -18,10 +18,10 @@
     "ignore_filename_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/"
   },
   "observed_baseline": {
-    "lines": { "covered": 25198, "count": 28828, "percent": 87.4080754821701 },
-    "functions": { "covered": 4302, "count": 5218, "percent": 82.44538137217324 },
-    "regions": { "covered": 39967, "count": 45396, "percent": 88.04079654595118 },
-    "instantiations": { "covered": 32269, "count": 46158, "percent": 69.90987477793665, "gate_status": "report_only_not_gated" },
+    "lines": { "covered": 28153, "count": 28828, "percent": 97.65852643263494 },
+    "functions": { "covered": 5131, "count": 5218, "percent": 98.33269451897279 },
+    "regions": { "covered": 44202, "count": 45397, "percent": 97.36766746701323 },
+    "instantiations": { "covered": 43675, "count": 58639, "percent": 74.48114735926602, "gate_status": "report_only_not_gated" },
     "branches": {
       "status": "unmeasured_on_stable",
       "count": 0,
@@ -43,7 +43,7 @@
     "regions": { "covered": 11067, "count": 14230, "percent": 77.77231201686578 },
     "instantiations": { "covered": 5434, "count": 8602, "percent": 63.171355498721226 }
   },
-  "workspace_layout_note": "On 2026-12-09 (Stage E6-INT-3b under maintainer decision A1), baseline-coverage.json was re-recorded on the reference host (aarch64-apple-darwin, rustc 1.99.1, cargo-llvm-cov 0.9.3) over the complete Layout F1a Phase E6 workspace (143 instrumented library files across 12 library crates under (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/), resolving frost-c7b with ratchet_mode = scoped_exact_ratchet_enforced. The historical single-package 6ab0918 baseline (77.197% / 70.908% / 77.772%) is retained in historical_single_package_observed_baseline for provenance only.",
+  "workspace_layout_note": "On 2026-12-10 (Wave W1 integration at a228a200 after Sub-Wave W1-A and W1-B contract conformance suites and 0-scaffold catalog curation), baseline-coverage.json was frozen on the reference host (aarch64-apple-darwin, rustc 1.99.1, cargo-llvm-cov 0.9.3) over the complete Layout F1a 12-library-crate workspace (143 instrumented files under (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/), attaining CRATES.md §5 high coverage targets (97.659% lines, 97.368% regions, 98.333% functions) under ratchet_mode = scoped_exact_ratchet_enforced (frost-wou.9). Prior Phase E6 (278c8413: 87.408%/82.445%/88.041%) and single-package 6ab0918 (77.197%/70.908%/77.772%) records remain preserved below for provenance.",
   "post_api_contracts_observation_note": {
     "approximate_lines_percent": 79.16,
     "approximate_functions_percent": 73.76,
@@ -100,7 +100,38 @@
       "functions": { "covered": 29, "count": 29, "percent": 100.0 }
     },
     "frost_c7b_status": "closed",
-    "disposition": "Re-recorded baseline-coverage.json over the full 12-library-crate Phase E6 workspace (143 files) on aarch64-apple-darwin with cargo-llvm-cov 0.9.3 under decision A1; exact non-regression ratchet is active (scoped_exact_ratchet_enforced). High structural targets (90/85/90) remain tracked under frost-wou.9."
+    "disposition": "Re-recorded baseline-coverage.json over the full 12-library-crate Phase E6 workspace (143 files) on aarch64-apple-darwin with cargo-llvm-cov 0.9.3 under decision A1; exact non-regression ratchet is active (scoped_exact_ratchet_enforced). Superseded as the active ratchet baseline by post_w1_observation_note below."
+  },
+  "post_w1_observation_note": {
+    "observed_date": "2026-12-10",
+    "observed_commit": "a228a20049db5f23f8f1f4ca496f150804a10db3",
+    "host_target": "aarch64-apple-darwin",
+    "toolchain_version": "1.99.1",
+    "tool_version": "cargo-llvm-cov 0.9.3",
+    "pinned_exact_ratchet_tool": "cargo-llvm-cov 0.9.3",
+    "ratchet_mode": "scoped_exact_ratchet_enforced",
+    "exit_code": 0,
+    "llvm_tools_workaround": "LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov and LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata (LLVM 23.1.7 vs rustc LLVM 23.1.1) run non-interactively without altering rustup state.",
+    "raw_summary_sha256": "8d76c177a30311268abf4920d89942208d73d5e0675da603d4747c47d6d61c6a",
+    "totals": {
+      "lines": { "covered": 28153, "count": 28828, "percent": 97.65852643263494 },
+      "regions": { "covered": 44202, "count": 45397, "notcovered": 1195, "percent": 97.36766746701323 },
+      "functions": { "covered": 5131, "count": 5218, "percent": 98.33269451897279 },
+      "instantiations": { "covered": 43675, "count": 58639, "percent": 74.48114735926602, "gate_status": "report_only_not_gated" }
+    },
+    "unsafe_buf_rs": {
+      "path": "crates/frost-buf/src/buf.rs",
+      "lines": { "covered": 194, "count": 195, "percent": 99.48717948717949 },
+      "regions": { "covered": 329, "count": 330, "notcovered": 1, "percent": 99.6969696969697 },
+      "functions": { "covered": 29, "count": 29, "percent": 100.0 }
+    },
+    "isolated_profiles_local_run": {
+      "status": "measured_10_of_10_aarch64_apple_darwin",
+      "command": "LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata make coverage-profiles",
+      "exit_code": 0
+    },
+    "frost_wou_9_status": "achieved_reference_host",
+    "disposition": "Wave W1 parameterized contract conformance suites lifted matched-scope library coverage to 97.659% lines, 97.368% regions, and 98.333% functions across all 143 instrumented files (every library crate >= 96.3% lines/regions and >= 97.0% functions), exceeding the 90/90/85 targets (and 90.5/90.5/85.5 planning margins) under scoped_exact_ratchet_enforced. Linux x86_64 CI and nightly branch baselines remain separate workflows."
   },
   "tool_pin_approval": {
     "decision": "A1",
@@ -292,7 +323,7 @@
     "planning_margin_regions": 90.5,
     "instantiations": "report_only",
     "branches": "provisional_set_after_first_measurement",
-    "achieved": false
+    "achieved": true
   },
   "unsafe_module_policy": {
     "allowed_paths": ["crates/frost-buf/src/buf.rs"],

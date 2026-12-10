@@ -736,6 +736,24 @@ and `AB_ROUNDS` to at least 3. `make perf-ab` runs the same executable for
 paired wall-clock calibration. `make bench-callgrind` requires Valgrind and
 fails when it is unavailable. [Comparison runner](../verification/sota-comparisons/README.md)
 
+## Wave `W1` local coverage and curation record
+
+Recorded on revision `a228a20049db5f23f8f1f4ca496f150804a10db3` on
+`aarch64-apple-darwin` with Rust `1.99.1` and `cargo-llvm-cov 0.9.3` (external
+Homebrew LLVM `23.1.7` `llvm-cov` and `llvm-profdata`, empty `RUSTFLAGS`,
+exclusion regex
+`(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`,
+`ratchet_mode = scoped_exact_ratchet_enforced`):
+
+- **Lines:** `28,153 / 28,828` (`97.659%`, target `>= 90%` achieved)
+- **Regions:** `44,202 / 45,397` (`97.368%`, target `>= 90%` achieved)
+- **Functions:** `5,131 / 5,218` (`98.333%`, target `>= 85%` achieved)
+- **Instantiations:** `43,675 / 58,639` (`74.481%`, report-only; not gated)
+- **Sole `unsafe` module (`crates/frost-buf/src/buf.rs`):** `194 / 195` lines (`99.487%`), `329 / 330` regions (`99.697%`), `29 / 29` functions (`100.000%`).
+- **Isolated 10-profile facade coverage (`make coverage-profiles`):** all `10/10` profiles (`core-only`, `alloc`, `int-set`, `succinct`, `interval`, `lpm`, `prefix`, `mphf`, `filter`, `concurrent`) exited `0` with `status: "measured"` and zero `std` dev-dependency leakage on `aarch64-apple-darwin`.
+- **Catalog and obligations (`frost-wou.6`, `frost-wou.12`):** `1,219` test functions, `22` benchmark targets (`5,436` registered benchmark cases), `1,293 / 1,293` curated catalog cases (`0` scaffolds, `52` contracts, `0` contracts without a curated case), and `135` dispositioned public API obligations across `13` package inventories (`0` `uncovered`) under [`verification/crate-standards-validation/api-obligations/index.json`](../verification/crate-standards-validation/api-obligations/index.json).
+- **Still separate or deferred:** nightly branch coverage (`branches.count == 0` on stable `1.99.1`), Linux `x86_64` CI baseline (`ubuntu-24.04` workflow dispatch), full workspace mutation score (`cargo-mutants` not installed locally), and Miri/Kani/Verus/Loom runs on the Wave `W1` revision.
+
 ## Open and provisional verification status
 
 No item below is a passing result. Each one names what landed, what did not
@@ -745,7 +763,7 @@ run, and the event that closes it.
 | --- | --- | --- | --- |
 | `frost-k4n` (Kani) | [Four stored algebra and five adapter padding harnesses](#stored-and-adapter-proof-split-frost-k4n), with a nine-crate CI matrix | Run `48334982395` timed out after 41m15s in the monolithic `ordered_set_algebra` harness. The split has native coverage only. | CI Kani verifies all nine replacement harnesses with unwind assertions enabled |
 | `frost-m8d` (mutation) | CI caught all eight historical mutants ([evidence](#mutation-status-frost-m8d)) | The job had 77 other survivors. A full workspace mutation score remains unmeasured on the local host | Triage survivors against the mutation policy |
-| `frost-c7b` (coverage ratchet) | `cargo-llvm-cov 0.9.3` approved and pinned ([A1](design/decisions.md#coverage-pin-and-crossover-waiver-2026-12-09)) | Updated exact baseline pending | Stage E6-INT-3 re-records the baseline on `aarch64-apple-darwin` with `scoped_exact_ratchet_enforced` |
+| `frost-c7b` / `frost-wou.9` (coverage ratchet) | Wave `W1` (`a228a200`) frozen on `aarch64-apple-darwin` at `97.659%` lines, `97.368%` regions, `98.333%` functions (`scoped_exact_ratchet_enforced`) and `10/10` local isolated facade profiles | Nightly branch coverage and Linux `x86_64` CI baseline require manual `workflow_dispatch` on `ubuntu-24.04` | Reference-host `90/90/85` target closed; Linux CI & branch baselines tracked in `frost-wou.7` |
 | `G5-p3-cal` | Ranked and packed calibration harnesses and an `aarch64-apple-darwin` warm smoke run ([E3 receipt](../openspec/changes/unify-profiles-domains-intervals/evidence/receipts/E3/4bda272.json)) | `[spike-required]`. The dated A3 waiver permits local `T45` and `T65` closure on the reference host. `IntRankedPolicy::auto()` and `Prefiltered` crossover constants remain provisional. | Complete paired native `x86_64` and `aarch64` cold-cache calibration with at least 2× LLC eviction, raw samples, and host metadata |
 | `LpmPolicy::fast_ipv4()` (`D5-4`) | Canonical compact Patricia `FrozenLpmSet`/`FrozenLpmMap` (`LpmPolicy::compact()`) landed in `frost-interval/lpm` | `[spike-required]`: stride-table IPv4 acceleration is deferred and unimplemented | Stride-table benchmark spike and ADR update authorize implementation |
 
