@@ -94,6 +94,35 @@
         "FrozenSetEngine injective Profile::Frozen = Self projection",
         "FrozenMapEngine injective Profile::Frozen<Value> = Self projection"
       ]
+    },
+    {
+      "id": "C-CORE-POLICY-VOCABULARY",
+      "title": "Shared core policy vocabulary, TargetFpr validation, and allocation-free SelectionReceipt explanations",
+      "source": "src/policy.rs",
+      "obligations": [
+        "OptimizeFor, MemoryBudget, Eligibility, PolicyReason, Availability, and Candidate value/Display/Debug laws",
+        "TargetFpr validates finite probabilities strictly in (0.0, 1.0) and rejects 0.0, -0.0, negatives, >=1.0, NaN, and infinities",
+        "SelectionReceipt and SelectionExplain preserve pure planning metadata and zero-allocation human-readable formatting"
+      ]
+    },
+    {
+      "id": "C-CORE-ALGEBRA-TRAITS",
+      "title": "Open Semigroup, Monoid, Band, FibredSemigroup, FibredBand, LinearSketch traits and pure-core canonical combinators",
+      "source": "src/algebra.rs",
+      "obligations": [
+        "Semigroup associativity, Monoid two-sided identity, and Band idempotence across Sum, unsigned-only CheckedSum, Min, Max, BitOr, BitAnd, BitXor, First, Last, and Option lifts",
+        "Unsigned-only CheckedSum overflow absorption and compile-time E0277 firewalls rejecting signed CheckedSum and non-idempotent Band impls",
+        "FibredSemigroup, FibredBand, LinearSketch, and ParamMismatch same-fibre laws and cross-fibre rejection"
+      ]
+    },
+    {
+      "id": "C-CORE-HASH-PRIMITIVES",
+      "title": "Internal pure-core SipHash-1-3, SplitMix64, attempt_seed, and range reduction primitives",
+      "source": "src/hash_primitives.rs",
+      "obligations": [
+        "SipHash-1-3 64-bit and 128-bit reference test vector parity, streaming chunk invariance, and portable little-endian primitive fast-path byte identity",
+        "SplitMix64/mix64 state progression, attempt_seed derivation, division-free range reduction, and redacted SipKey/SipHasher13 Debug"
+      ]
     }
   ],
   "targets": [
@@ -3535,6 +3564,76 @@
       ],
       "oracle": "Compile-pass generic type-equality and supertrait proofs for all 10 sealed profile projection traits and injective FrozenSetEngine/FrozenMapEngine reverse projections",
       "scenario": "Verify MapProfile::Frozen<V> GAT re-projection, injective Profile::Frozen == Self bounds, and mutable/bimap-side/seq profile supertrait projections in frost-core",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-020",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_policy_vocabulary_and_receipt_contract",
+      "status": "curated",
+      "tags": [
+        "adaptive",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/policy.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-POLICY-VOCABULARY"
+      ],
+      "oracle": "assert_invalid_fpr_targets_rejected, assert_policy_plan_matches_build!, assert_policy_crossovers!, and assert_frost_value! across core policy types and SelectionReceipt",
+      "scenario": "Verify OptimizeFor, MemoryBudget, TargetFpr validation, Eligibility, PolicyReason, Availability, Candidate, and SelectionReceipt explain formatting in core-only builds",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-021",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_algebra_semigroup_monoid_band_and_fibred_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/algebra.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-ALGEBRA-TRAITS"
+      ],
+      "oracle": "Exhaustive associativity, identity, idempotence, left-representative retention, unsigned CheckedSum overflow absorption, and fibred same/cross-fibre laws across every implemented width",
+      "scenario": "Verify Semigroup, Monoid, Band, FibredSemigroup, FibredBand, LinearSketch, ParamMismatch, and all canonical combinators across every integer and boolean width",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-022",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_hash_primitives_siphash_and_splitmix_contract",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/hash_primitives.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-HASH-PRIMITIVES"
+      ],
+      "oracle": "Independent SipHash-1-3-64/128 reference vectors, golden primitive width digests, byte-by-byte streaming parity across chunk sizes 1..=13, SplitMix64 progression, and redacted Debug assertions",
+      "scenario": "Verify internal SipHash-1-3, SplitMix64, attempt_seed, and range reduction primitives preserve byte-identity, owned/borrowed equivalence, and redacted Debug output",
       "seed": "none",
       "target": "tests/contracts_core.rs",
       "cfg": "none",

@@ -49,6 +49,27 @@
 
 pub use frost_core::{read, write};
 
+/// Shared core policy vocabulary (`OptimizeFor`, `MemoryBudget`, `TargetFpr`,
+/// `Eligibility`, `PolicyReason`, `Availability`, `Candidate`, and
+/// `SelectionReceipt`) for adaptive builders and planning receipts.
+pub mod policy {
+    pub use frost_core::policy::{
+        Availability, Candidate, Eligibility, InvalidTargetFpr, MemoryBudget, OptimizeFor,
+        PolicyReason, SelectionExplain, SelectionReceipt, TargetFpr,
+    };
+}
+
+/// Open algebraic traits (`Semigroup`, `Monoid`, `Band`, `FibredSemigroup`,
+/// `FibredBand`, `LinearSketch`, `ParamMismatch`) and canonical combinators
+/// (`Sum`, `CheckedSum`, `Min`, `Max`, `BitOr`, `BitAnd`, `BitXor`, `First`,
+/// `Last`) shared by range folds and mergeable sketches.
+pub mod algebra {
+    pub use frost_core::algebra::{
+        Band, BitAnd, BitOr, BitXor, CheckedSum, FibredBand, FibredSemigroup, First, Last,
+        LinearSketch, Max, Min, Monoid, ParamMismatch, Semigroup, Sum,
+    };
+}
+
 /// Freeze plans (`Retain`, `Shrink`, `ExactLen<N>`, and under `alloc`,
 /// `Compact` and `Sorted`) and conversion traits.
 pub mod plan {

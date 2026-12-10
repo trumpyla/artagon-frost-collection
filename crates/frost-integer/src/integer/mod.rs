@@ -56,10 +56,7 @@
 
 // Keep the allocating profile available on targets without atomic pointers.
 // No manual auto-trait implementations: the chosen pointer's traits apply.
-#[cfg(not(target_has_atomic = "ptr"))]
-use alloc::rc::Rc as Shared;
-#[cfg(target_has_atomic = "ptr")]
-use alloc::sync::Arc as Shared;
+pub(crate) use crate::shared::Shared;
 
 mod bag;
 mod bimap;

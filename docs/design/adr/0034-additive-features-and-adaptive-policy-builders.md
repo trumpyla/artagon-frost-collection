@@ -4,7 +4,7 @@ kind: adr
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # ADR-0034: Additive exotic and backend features and adaptive policy-based builders
@@ -108,10 +108,11 @@ workspace seals, preserving the `22`-trait `ADR-0020 D5-5` inventory):
   (bumped whenever any named crossover constant changes), `requested: B`,
   `objective: OptimizeFor`, `budget: MemoryBudget`, `selected: Option<R>`,
   `candidates: [Candidate<R>; N]`, and `explain(&self) -> impl fmt::Display + '_`.
-- `TargetFpr(u64)` lives in `crates/frost-filter` (storing validated
-  `f64::to_bits()` for finite `0.0 < p < 1.0`, preserving `Eq + Hash` without
-  `NaN`/`±0.0` aliasing and using `core` integer/fixed-point tables without
-  `libm`/`std`).
+- `TargetFpr(u64)` (with `InvalidTargetFpr`) also lives in
+  `crates/frost-core/src/policy.rs` (re-exported by `frost::policy` and usable
+  by `frost-filter`, storing validated `f64::to_bits()` for finite
+  `0.0 < p < 1.0`, preserving `Eq + Ord + Hash` without `NaN`/`±0.0` aliasing
+  and requiring zero `libm`/`std`/`alloc`).
 - Receipts are `Copy`, allocation-free, never stored inside constructed
   collections, and never enter logical `Eq`/`Hash`/`Debug`. Crossover constants
   are named `pub const` values labelled provisional until two-host Wave W3

@@ -14,11 +14,8 @@
 //! `high_i + i`, and each high value ends with one `0` bit. `span >> l` is
 //! less than `2n`, so the bit sequence has fewer than `3n + 1` bits.
 
+use crate::shared::Shared;
 use alloc::boxed::Box;
-#[cfg(not(target_has_atomic = "ptr"))]
-use alloc::rc::Rc as Shared;
-#[cfg(target_has_atomic = "ptr")]
-use alloc::sync::Arc as Shared;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 use core::fmt;

@@ -3196,3 +3196,1020 @@ fn core_domain_bridge_batch_and_snapshot_contract() {
         ));
     }
 }
+
+// ============================================================================
+// Core-only policy vocabulary, algebra traits/combinators, and internal hash
+// primitives contracts.
+// ============================================================================
+
+#[test]
+fn core_policy_vocabulary_and_receipt_contract() {
+    use core::error::Error;
+    use core::fmt;
+    use frost_core::policy::{
+        Availability, Candidate, Eligibility, InvalidTargetFpr, MemoryBudget, OptimizeFor,
+        PolicyReason, SelectionReceipt, TargetFpr,
+    };
+    use frost_test_support::contracts::policy::{
+        ObservedLayout, PolicyDecision, assert_invalid_fpr_targets_rejected,
+    };
+    use frost_test_support::{assert_policy_crossovers, assert_policy_plan_matches_build};
+
+    let scope = ContractScope::new("core_policy", "core");
+
+    // OptimizeFor: Default, Display, Debug, Clone/Copy, Eq, Hash.
+    assert_eq!(OptimizeFor::default(), OptimizeFor::Balanced);
+    assert_eq!(OptimizeFor::Balanced.to_string(), "balanced");
+    assert_eq!(OptimizeFor::Footprint.to_string(), "footprint");
+    assert_eq!(OptimizeFor::Latency.to_string(), "latency");
+    assert_eq!(OptimizeFor::BuildTime.to_string(), "build-time");
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &OptimizeFor::Balanced,
+        equal: &OptimizeFor::default(),
+        different: &OptimizeFor::Latency,
+        flags: [eq, hash],
+    );
+    assert!(format!("{:?}", OptimizeFor::Footprint).contains("Footprint"));
+
+    // MemoryBudget: UNLIMITED, Default, bytes, get, is_unlimited, admits, Ord, Display.
+    assert_eq!(MemoryBudget::default(), MemoryBudget::UNLIMITED);
+    assert!(MemoryBudget::UNLIMITED.is_unlimited());
+    assert_eq!(MemoryBudget::UNLIMITED.get(), u64::MAX);
+    assert_eq!(MemoryBudget::UNLIMITED.to_string(), "unlimited");
+    assert!(MemoryBudget::UNLIMITED.admits(u128::from(u64::MAX)));
+    assert!(!MemoryBudget::UNLIMITED.admits(u128::from(u64::MAX) + 1));
+
+    let zero = MemoryBudget::bytes(0);
+    let small = MemoryBudget::bytes(64);
+    let large = MemoryBudget::bytes(1024);
+    assert!(!zero.is_unlimited());
+    assert!(!small.is_unlimited());
+    assert_eq!(small.get(), 64);
+    assert_eq!(small.to_string(), "64 B");
+    assert!(zero.admits(0));
+    assert!(!zero.admits(1));
+    assert!(small.admits(64));
+    assert!(!small.admits(65));
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &small,
+        equal: &MemoryBudget::bytes(64),
+        different: &large,
+        ascending: &[zero, small, large, MemoryBudget::UNLIMITED],
+        flags: [eq, hash, ord],
+    );
+
+    // TargetFpr & InvalidTargetFpr: reject all invalid targets via shared harness.
+    assert_invalid_fpr_targets_rejected(&scope, TargetFpr::new);
+    assert_invalid_fpr_targets_rejected(&scope, TargetFpr::try_from);
+
+    let err_zero: InvalidTargetFpr = TargetFpr::new(0.0).unwrap_err();
+    let err_neg_zero: InvalidTargetFpr = TargetFpr::new(-0.0).unwrap_err();
+    let err_nan: InvalidTargetFpr = TargetFpr::new(f64::NAN).unwrap_err();
+    assert_eq!(err_zero.value().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(err_zero.to_bits(), 0.0_f64.to_bits());
+    assert_ne!(err_zero, err_neg_zero);
+    assert!(err_nan.value().is_nan());
+    assert!(err_zero.source().is_none());
+    assert!(err_zero.to_string().contains("(0.0, 1.0)"));
+    assert!(format!("{err_zero:?}").contains("InvalidTargetFpr"));
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &err_zero,
+        equal: &TargetFpr::new(0.0).unwrap_err(),
+        different: &err_neg_zero,
+        flags: [eq, hash],
+    );
+
+    let subnormal = TargetFpr::new(f64::from_bits(1)).unwrap();
+    let p_lo = TargetFpr::new(0.001).unwrap();
+    let p_mid = TargetFpr::try_from(0.01).unwrap();
+    let p_hi = TargetFpr::new(f64::from_bits(1.0_f64.to_bits() - 1)).unwrap();
+    assert_eq!(p_mid.get(), 0.01);
+    assert_eq!(p_mid.to_bits(), 0.01_f64.to_bits());
+    assert_eq!(p_mid.to_string(), "0.01");
+    assert_eq!(format!("{p_mid:?}"), "TargetFpr(0.01)");
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &p_mid,
+        equal: &TargetFpr::new(0.01).unwrap(),
+        different: &p_lo,
+        ascending: &[subnormal, p_lo, p_mid, p_hi],
+        flags: [eq, hash, ord],
+    );
+
+    // Eligibility: all 5 variants, is_eligible, Display, Debug, Eq, Hash.
+    let elig_cases = [
+        (Eligibility::Eligible, true, "eligible"),
+        (Eligibility::OverBudget, false, "over-budget"),
+        (Eligibility::MissesTarget, false, "misses-target"),
+        (Eligibility::UnsupportedInput, false, "unsupported-input"),
+        (Eligibility::Unrepresentable, false, "unrepresentable"),
+    ];
+    for (elig, want_ok, want_str) in elig_cases {
+        assert_eq!(elig.is_eligible(), want_ok);
+        assert_eq!(elig.to_string(), want_str);
+        assert_ne!(format!("{elig:?}"), "");
+    }
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &Eligibility::Eligible,
+        equal: &Eligibility::Eligible,
+        different: &Eligibility::OverBudget,
+        flags: [eq, hash],
+    );
+
+    // PolicyReason: all 8 variants Display, Debug, Eq, Hash.
+    let reasons = [
+        (PolicyReason::Forced, "forced"),
+        (PolicyReason::OnlyEligible, "only-eligible"),
+        (
+            PolicyReason::BestFor(OptimizeFor::Footprint),
+            "best-for(footprint)",
+        ),
+        (PolicyReason::TieBreak, "tie-break"),
+        (
+            PolicyReason::OverBudget {
+                required_bytes: 512,
+                max_bytes: 256,
+            },
+            "over-budget(required=512 B, max=256 B)",
+        ),
+        (
+            PolicyReason::Threshold { len: 33, limit: 32 },
+            "threshold(len=33, limit=32)",
+        ),
+        (
+            PolicyReason::Fallback {
+                reason: "compact-ipv4",
+            },
+            "fallback(compact-ipv4)",
+        ),
+        (PolicyReason::Ineligible, "ineligible"),
+    ];
+    for (reason, want) in reasons {
+        assert_eq!(reason.to_string(), want);
+        assert_ne!(format!("{reason:?}"), "");
+    }
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &PolicyReason::Forced,
+        equal: &PolicyReason::Forced,
+        different: &PolicyReason::TieBreak,
+        flags: [eq, hash],
+    );
+
+    // Availability: Compiled & FeatureOff.
+    let compiled = Availability::Compiled;
+    let feat_off = Availability::FeatureOff {
+        feature: "xorf-0_13",
+    };
+    assert!(compiled.is_compiled());
+    assert!(!feat_off.is_compiled());
+    assert_eq!(compiled.to_string(), "compiled");
+    assert_eq!(feat_off.to_string(), "feature-off(xorf-0_13)");
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &compiled,
+        equal: &Availability::Compiled,
+        different: &feat_off,
+        flags: [eq, hash],
+    );
+
+    // Candidate & SelectionReceipt + SelectionExplain (feasible, infeasible, empty N=0).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    enum ToyReq {
+        Auto,
+        Compact,
+        Fast,
+    }
+    impl fmt::Display for ToyReq {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            match self {
+                Self::Auto => f.write_str("auto"),
+                Self::Compact => f.write_str("compact"),
+                Self::Fast => f.write_str("fast"),
+            }
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    enum ToyRepr {
+        Compact,
+        Fast,
+    }
+    impl fmt::Display for ToyRepr {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            match self {
+                Self::Compact => f.write_str("compact"),
+                Self::Fast => f.write_str("fast"),
+            }
+        }
+    }
+
+    let c_compact = Candidate::new(
+        ToyRepr::Compact,
+        Some(64),
+        Eligibility::Eligible,
+        PolicyReason::Threshold { len: 8, limit: 16 },
+    );
+    let c_fast_unpriced = Candidate::new(
+        ToyRepr::Fast,
+        None,
+        Eligibility::UnsupportedInput,
+        PolicyReason::Ineligible,
+    );
+    assert!(c_compact.is_eligible());
+    assert!(!c_fast_unpriced.is_eligible());
+    assert_eq!(
+        c_compact.to_string(),
+        "compact: eligible (threshold(len=8, limit=16), price=64 B)"
+    );
+    assert_eq!(
+        c_fast_unpriced.to_string(),
+        "fast: unsupported-input (ineligible, price=n/a)"
+    );
+
+    let receipt = SelectionReceipt::new(
+        1,
+        ToyReq::Auto,
+        OptimizeFor::Balanced,
+        MemoryBudget::bytes(128),
+        Some(ToyRepr::Compact),
+        [c_compact, c_fast_unpriced],
+    );
+    assert_eq!(receipt.model(), 1);
+    assert_eq!(receipt.requested(), &ToyReq::Auto);
+    assert_eq!(receipt.objective(), OptimizeFor::Balanced);
+    assert_eq!(receipt.budget(), MemoryBudget::bytes(128));
+    assert_eq!(receipt.selected(), Some(ToyRepr::Compact));
+    assert_eq!(receipt.selected_ref(), Some(&ToyRepr::Compact));
+    assert!(receipt.is_feasible());
+    assert_eq!(receipt.candidates().len(), 2);
+
+    let explain = receipt.explain();
+    let explain_copy = explain;
+    #[allow(
+        clippy::clone_on_copy,
+        reason = "explicitly exercises SelectionExplain::clone implementation"
+    )]
+    let explain_clone = explain_copy.clone();
+    assert_ne!(format!("{explain_clone:?}"), "");
+    let rendered = explain_clone.to_string();
+    assert!(
+        rendered
+            .contains("model=v1 requested=auto objective=balanced budget=128 B selected=compact")
+    );
+    assert!(rendered.contains("compact: eligible (threshold(len=8, limit=16), price=64 B)"));
+    assert!(rendered.contains("fast: unsupported-input (ineligible, price=n/a)"));
+
+    let infeasible = SelectionReceipt::new(
+        1,
+        ToyReq::Fast,
+        OptimizeFor::Latency,
+        MemoryBudget::bytes(16),
+        None::<ToyRepr>,
+        [Candidate::new(
+            ToyRepr::Fast,
+            Some(256),
+            Eligibility::OverBudget,
+            PolicyReason::OverBudget {
+                required_bytes: 256,
+                max_bytes: 16,
+            },
+        )],
+    );
+    assert!(!infeasible.is_feasible());
+    assert_eq!(infeasible.selected(), None);
+    assert_eq!(infeasible.selected_ref(), None);
+    let inf_rendered = infeasible.explain().to_string();
+    assert!(inf_rendered.contains("selected=none"));
+    assert!(inf_rendered.contains("over-budget(required=256 B, max=16 B)"));
+
+    let empty_receipt: SelectionReceipt<ToyReq, ToyRepr, 0> = SelectionReceipt::new(
+        2,
+        ToyReq::Auto,
+        OptimizeFor::BuildTime,
+        MemoryBudget::UNLIMITED,
+        None,
+        [],
+    );
+    assert_eq!(
+        empty_receipt.explain().to_string(),
+        "model=v2 requested=auto objective=build-time budget=unlimited selected=none"
+    );
+
+    assert_frost_value!(
+        scope: scope.clone(),
+        a: &receipt,
+        equal: &SelectionReceipt::new(
+            1,
+            ToyReq::Auto,
+            OptimizeFor::Balanced,
+            MemoryBudget::bytes(128),
+            Some(ToyRepr::Compact),
+            [c_compact, c_fast_unpriced],
+        ),
+        different: &SelectionReceipt::new(
+            1,
+            ToyReq::Compact,
+            OptimizeFor::Balanced,
+            MemoryBudget::bytes(128),
+            Some(ToyRepr::Compact),
+            [c_compact, c_fast_unpriced],
+        ),
+        flags: [eq, hash],
+    );
+
+    // Wire SelectionReceipt through frost-test-support policy contract macros.
+    const CUTOFF: usize = 8;
+    let plan_toy = |len: usize, objective: OptimizeFor, budget: MemoryBudget| {
+        let compact_bytes = u128::try_from(len * 8).unwrap();
+        let fast_bytes = u128::try_from(len * 16 + 32).unwrap();
+        let compact_ok = budget.admits(compact_bytes);
+        let fast_ok = budget.admits(fast_bytes);
+        let want_fast = match objective {
+            OptimizeFor::Latency => true,
+            OptimizeFor::Footprint | OptimizeFor::BuildTime => false,
+            OptimizeFor::Balanced | _ => len > CUTOFF,
+        };
+        let selected = match (want_fast, compact_ok, fast_ok) {
+            (true, _, true) | (false, false, true) => Some(ToyRepr::Fast),
+            (false, true, _) | (true, true, false) => Some(ToyRepr::Compact),
+            (_, false, false) => None,
+        };
+        let c0 = Candidate::new(
+            ToyRepr::Compact,
+            Some(compact_bytes),
+            if compact_ok {
+                Eligibility::Eligible
+            } else {
+                Eligibility::OverBudget
+            },
+            if compact_ok {
+                PolicyReason::BestFor(objective)
+            } else {
+                PolicyReason::OverBudget {
+                    required_bytes: compact_bytes,
+                    max_bytes: budget.get(),
+                }
+            },
+        );
+        let c1 = Candidate::new(
+            ToyRepr::Fast,
+            Some(fast_bytes),
+            if fast_ok {
+                Eligibility::Eligible
+            } else {
+                Eligibility::OverBudget
+            },
+            if fast_ok {
+                PolicyReason::BestFor(objective)
+            } else {
+                PolicyReason::OverBudget {
+                    required_bytes: fast_bytes,
+                    max_bytes: budget.get(),
+                }
+            },
+        );
+        SelectionReceipt::new(1, ToyReq::Auto, objective, budget, selected, [c0, c1])
+    };
+
+    let project_decision =
+        |receipt: SelectionReceipt<ToyReq, ToyRepr, 2>| -> Result<PolicyDecision<ToyRepr, ToyRepr>, String> {
+            let winner = receipt.selected().ok_or_else(|| "over-budget".to_owned())?;
+            let mut eligible = Vec::new();
+            let mut rejected = Vec::new();
+            let mut est_bytes = 0_u64;
+            for cand in receipt.candidates() {
+                if cand.is_eligible() {
+                    eligible.push(cand.repr);
+                } else {
+                    rejected.push((cand.repr, cand.eligibility.to_string()));
+                }
+                if cand.repr == winner {
+                    est_bytes = u64::try_from(cand.price_bytes.unwrap()).unwrap();
+                }
+            }
+            Ok(PolicyDecision {
+                selected_backend: winner,
+                selected_strategy: winner,
+                eligible_candidates: eligible,
+                rejected_candidates: rejected,
+                estimated_retained_bytes: est_bytes,
+                estimated_staging_bytes: est_bytes,
+                fallback_reason: None,
+            })
+        };
+
+    let cases: [(&str, (usize, OptimizeFor)); 2] = [
+        ("small_balanced", (4, OptimizeFor::Balanced)),
+        ("large_balanced", (12, OptimizeFor::Balanced)),
+    ];
+    assert_policy_plan_matches_build!(
+        scope: scope.clone(),
+        cases: &cases,
+        fresh: |&(n, _): &(usize, OptimizeFor)| (0..n).collect::<Vec<usize>>(),
+        permutations: |&(n, _): &(usize, OptimizeFor)| {
+            vec![("reversed", (0..n).rev().collect::<Vec<usize>>())]
+        },
+        plan_ref: |&(_, obj): &(usize, OptimizeFor), input: &Vec<usize>| {
+            project_decision(plan_toy(input.len(), obj, MemoryBudget::UNLIMITED)).unwrap()
+        },
+        explain_ref: |&(_, obj): &(usize, OptimizeFor), input: &Vec<usize>| {
+            plan_toy(input.len(), obj, MemoryBudget::UNLIMITED)
+                .explain()
+                .to_string()
+        },
+        build_owned: |&(_, obj): &(usize, OptimizeFor), input: Vec<usize>| {
+            let r = plan_toy(input.len(), obj, MemoryBudget::UNLIMITED);
+            let sel = r.selected().unwrap();
+            let bytes = u64::try_from(
+                r.candidates()
+                    .iter()
+                    .find(|c| c.repr == sel)
+                    .unwrap()
+                    .price_bytes
+                    .unwrap(),
+            )
+            .unwrap();
+            (sel, bytes, input.len())
+        },
+        observe_layout: |&(repr, bytes, _): &(ToyRepr, u64, usize)| ObservedLayout {
+            backend: repr,
+            strategy: repr,
+            observed_bytes: Some(bytes),
+            fallback_reason: None,
+        },
+        observe_queries: |&(n, _): &(usize, OptimizeFor), &(_, _, len): &(ToyRepr, u64, usize)| {
+            assert_eq!(len, n);
+        },
+        expected: |&(n, obj): &(usize, OptimizeFor)| {
+            project_decision(plan_toy(n, obj, MemoryBudget::UNLIMITED)).unwrap()
+        },
+    );
+
+    let axes = [
+        (OptimizeFor::Balanced, MemoryBudget::UNLIMITED),
+        (OptimizeFor::Footprint, MemoryBudget::UNLIMITED),
+        (OptimizeFor::Latency, MemoryBudget::UNLIMITED),
+        (OptimizeFor::Balanced, MemoryBudget::bytes(48)),
+    ];
+    assert_policy_crossovers!(
+        scope: scope,
+        thresholds: &[CUTOFF],
+        axes: &axes,
+        required_winners: &[ToyRepr::Compact, ToyRepr::Fast],
+        auto_axis: |&(_, budget): &(OptimizeFor, MemoryBudget)| budget.is_unlimited(),
+        make_case: |n: usize, &(obj, budget): &(OptimizeFor, MemoryBudget)| (n, obj, budget),
+        estimate_model: |n: usize, &(obj, budget): &(OptimizeFor, MemoryBudget)| {
+            plan_toy(n, obj, budget)
+        },
+        predict: |_n: usize, _axis: &(OptimizeFor, MemoryBudget), receipt: &SelectionReceipt<ToyReq, ToyRepr, 2>| {
+            project_decision(*receipt)
+        },
+        plan_ref: |&(n, obj, budget): &(usize, OptimizeFor, MemoryBudget)| {
+            project_decision(plan_toy(n, obj, budget))
+        },
+        build_owned: |(n, obj, budget): (usize, OptimizeFor, MemoryBudget)| {
+            let r = plan_toy(n, obj, budget);
+            let sel = r.selected().ok_or_else(|| "over-budget".to_owned())?;
+            let bytes = u64::try_from(
+                r.candidates()
+                    .iter()
+                    .find(|c| c.repr == sel)
+                    .unwrap()
+                    .price_bytes
+                    .unwrap(),
+            )
+            .unwrap();
+            Ok((sel, bytes))
+        },
+        observe_layout: |&(repr, bytes): &(ToyRepr, u64)| ObservedLayout {
+            backend: repr,
+            strategy: repr,
+            observed_bytes: Some(bytes),
+            fallback_reason: None,
+        },
+    );
+}
+
+#[test]
+fn core_algebra_semigroup_monoid_band_and_fibred_contract() {
+    use core::error::Error;
+    use frost_core::algebra::{
+        Band, BitAnd, BitOr, BitXor, CheckedSum, FibredBand, FibredSemigroup, First, Last,
+        LinearSketch, Max, Min, Monoid, ParamMismatch, Semigroup, Sum,
+    };
+
+    fn check_semigroup<S: Semigroup + PartialEq + core::fmt::Debug>(samples: &[S]) {
+        for a in samples {
+            for b in samples {
+                for c in samples {
+                    assert_eq!(a.combine(b).combine(c), a.combine(&b.combine(c)));
+                }
+            }
+        }
+    }
+
+    fn check_monoid<M: Monoid + PartialEq + core::fmt::Debug>(samples: &[M]) {
+        check_semigroup(samples);
+        let id = M::identity();
+        for a in samples {
+            assert_eq!(id.combine(a), *a);
+            assert_eq!(a.combine(&id), *a);
+        }
+    }
+
+    fn check_band<B: Band + PartialEq + core::fmt::Debug>(samples: &[B]) {
+        check_semigroup(samples);
+        for a in samples {
+            assert_eq!(a.combine(a), *a);
+        }
+    }
+
+    // Sum<T> across all 12 integer widths (wrapping associativity + identity 0).
+    macro_rules! check_sum_widths {
+        ($($t:ty),* $(,)?) => {
+            $(
+                let vals = [
+                    Sum::<$t>::new(0),
+                    Sum::<$t>::new(1),
+                    Sum::<$t>::new(7),
+                    Sum::<$t>::new(<$t>::MAX),
+                    Sum::<$t>::new(<$t>::MIN),
+                ];
+                check_monoid(&vals);
+                assert_eq!(Sum::<$t>::new(5).into_inner(), 5);
+                assert_eq!(Sum::<$t>::default(), Sum::<$t>::identity());
+                // Non-idempotent witness: 1 + 1 != 1.
+                assert_ne!(Sum::<$t>::new(1).combine(&Sum::<$t>::new(1)), Sum::<$t>::new(1));
+            )*
+        };
+    }
+    check_sum_widths!(
+        u8, u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize
+    );
+
+    // CheckedSum<T> across all 6 unsigned widths (overflow absorption + associativity).
+    macro_rules! check_checked_sum_widths {
+        ($($t:ty),* $(,)?) => {
+            $(
+                let vals = [
+                    CheckedSum::<$t>::new(0),
+                    CheckedSum::<$t>::new(1),
+                    CheckedSum::<$t>::new(<$t>::MAX - 1),
+                    CheckedSum::<$t>::new(<$t>::MAX),
+                    CheckedSum::<$t>::overflow(),
+                ];
+                check_monoid(&vals);
+                assert_eq!(CheckedSum::<$t>::default(), CheckedSum::<$t>::identity());
+                assert_eq!(CheckedSum::<$t>::from(3 as $t), CheckedSum::new(3));
+                assert_eq!(CheckedSum::<$t>::from(Some(4 as $t)), CheckedSum::new(4));
+                assert_eq!(CheckedSum::<$t>::from(None), CheckedSum::overflow());
+                assert_eq!(CheckedSum::<$t>::new(9).get(), Some(&9));
+                assert_eq!(CheckedSum::<$t>::new(9).into_option(), Some(9));
+                assert!(!CheckedSum::<$t>::new(9).is_overflow());
+                assert_eq!(CheckedSum::<$t>::overflow().get(), None);
+                assert_eq!(CheckedSum::<$t>::overflow().into_option(), None);
+                assert!(CheckedSum::<$t>::overflow().is_overflow());
+
+                let overflowed = CheckedSum::<$t>::new(<$t>::MAX).combine(&CheckedSum::new(1));
+                assert!(overflowed.is_overflow());
+                assert_eq!(overflowed.combine(&CheckedSum::new(0)), CheckedSum::overflow());
+                assert_eq!(CheckedSum::new(0).combine(&overflowed), CheckedSum::overflow());
+            )*
+        };
+    }
+    check_checked_sum_widths!(u8, u16, u32, u64, u128, usize);
+
+    // BitOr, BitAnd, BitXor across all 12 integer widths + bool.
+    macro_rules! check_bitwise_widths {
+        ($($t:ty => ($a:expr, $b:expr, $c:expr)),* $(,)?) => {
+            $(
+                let or_vals = [BitOr::<$t>::new($a), BitOr::new($b), BitOr::new($c)];
+                check_monoid(&or_vals);
+                check_band(&or_vals);
+                assert_eq!(BitOr::<$t>::new($b).into_inner(), $b);
+
+                let and_vals = [BitAnd::<$t>::new($a), BitAnd::new($b), BitAnd::new($c)];
+                check_monoid(&and_vals);
+                check_band(&and_vals);
+                assert_eq!(BitAnd::<$t>::new($b).into_inner(), $b);
+
+                let xor_vals = [BitXor::<$t>::new($a), BitXor::new($b), BitXor::new($c)];
+                check_monoid(&xor_vals);
+                assert_eq!(BitXor::<$t>::new($b).into_inner(), $b);
+                assert_eq!(BitXor::<$t>::new($b).combine(&BitXor::new($b)), BitXor::identity());
+            )*
+        };
+    }
+    check_bitwise_widths!(
+        u8 => (0, 0x5a, 0xa5),
+        u16 => (0, 0x1234, 0xf00d),
+        u32 => (0, 0x1234_5678, 0xdead_beef),
+        u64 => (0, 0x0123_4567_89ab_cdef, 0xfedc_ba98_7654_3210),
+        u128 => (0, 0x5555_aaaa, 0x1111_2222_3333_4444),
+        usize => (0, 0x55, 0xaa),
+        i8 => (0, 42, -19),
+        i16 => (0, 1234, -5678),
+        i32 => (0, 100_000, -999_999),
+        i64 => (0, 1_000_000_000, -7_777_777_777),
+        i128 => (0, 999_999, -888_888),
+        isize => (0, 77, -33),
+        bool => (false, true, false),
+    );
+
+    // Min, Max, First, Last, Option<S> lift, and left-representative retention.
+    let mins = [Min::new(1_u32), Min::new(5), Min::new(9)];
+    check_band(&mins);
+    assert_eq!(Min::new(5_u32).into_inner(), 5);
+    assert_eq!(Min::new(5_u32).combine(&Min::new(1)), Min::new(1));
+    assert_eq!(Min::new(1_u32).combine(&Min::new(5)), Min::new(1));
+
+    let maxs = [Max::new(1_u32), Max::new(5), Max::new(9)];
+    check_band(&maxs);
+    assert_eq!(Max::new(5_u32).into_inner(), 5);
+    assert_eq!(Max::new(1_u32).combine(&Max::new(5)), Max::new(5));
+    assert_eq!(Max::new(5_u32).combine(&Max::new(1)), Max::new(5));
+
+    let min_tie = Min::new(TaggedKey::new(10_u32, "left"))
+        .combine(&Min::new(TaggedKey::new(10_u32, "right")));
+    assert_eq!(min_tie.into_inner().tag(), &"left");
+    let max_tie = Max::new(TaggedKey::new(10_u32, "left"))
+        .combine(&Max::new(TaggedKey::new(10_u32, "right")));
+    assert_eq!(max_tie.into_inner().tag(), &"left");
+
+    let firsts = [First::new(1_u32), First::new(2), First::new(3)];
+    check_band(&firsts);
+    assert_eq!(First::new(1_u32).combine(&First::new(2)).into_inner(), 1);
+
+    let lasts = [Last::new(1_u32), Last::new(2), Last::new(3)];
+    check_band(&lasts);
+    assert_eq!(Last::new(1_u32).combine(&Last::new(2)).into_inner(), 2);
+
+    let opt_mins = [
+        None,
+        Some(Min::new(1_u32)),
+        Some(Min::new(4)),
+        Some(Min::new(9)),
+    ];
+    check_monoid(&opt_mins);
+    check_band(&opt_mins);
+    assert_eq!(Some(Min::new(2_u32)).combine(&None), Some(Min::new(2_u32)));
+    assert_eq!(None.combine(&Some(Min::new(2_u32))), Some(Min::new(2_u32)));
+    assert_eq!(None::<Min<u32>>.combine(&None), None);
+
+    // ParamMismatch error contract.
+    let mismatch = ParamMismatch::new();
+    assert_eq!(mismatch, ParamMismatch::default());
+    assert!(mismatch.source().is_none());
+    assert!(mismatch.to_string().contains("parameter fibres"));
+    assert_eq!(format!("{mismatch:?}"), "ParamMismatch");
+
+    // FibredSemigroup + LinearSketch and FibredBand contracts.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct ToyLinearSketch {
+        seed: u64,
+        counts: [u64; 2],
+    }
+
+    impl FibredSemigroup for ToyLinearSketch {
+        type Params = u64;
+
+        fn params(&self) -> &Self::Params {
+            &self.seed
+        }
+
+        fn try_combine(&self, other: &Self) -> Result<Self, ParamMismatch> {
+            if self.seed != other.seed {
+                return Err(ParamMismatch::new());
+            }
+            Ok(Self {
+                seed: self.seed,
+                counts: [
+                    self.counts[0].saturating_add(other.counts[0]),
+                    self.counts[1].saturating_add(other.counts[1]),
+                ],
+            })
+        }
+
+        fn fibre_identity(&self) -> Self {
+            Self {
+                seed: self.seed,
+                counts: [0, 0],
+            }
+        }
+    }
+
+    impl LinearSketch for ToyLinearSketch {}
+
+    fn require_linear<S: LinearSketch>(a: &S, b: &S) -> Result<S, ParamMismatch> {
+        a.try_combine(b)
+    }
+
+    let s1 = ToyLinearSketch {
+        seed: 7,
+        counts: [2, 5],
+    };
+    let s2 = ToyLinearSketch {
+        seed: 7,
+        counts: [3, 1],
+    };
+    let s3 = ToyLinearSketch {
+        seed: 7,
+        counts: [4, 9],
+    };
+    let s_other = ToyLinearSketch {
+        seed: 8,
+        counts: [1, 1],
+    };
+    assert_eq!(s1.params(), &7);
+    assert_eq!(
+        require_linear(&s1, &s2).unwrap().try_combine(&s3).unwrap(),
+        s1.try_combine(&s2.try_combine(&s3).unwrap()).unwrap()
+    );
+    assert_eq!(s1.try_combine(&s1.fibre_identity()), Ok(s1.clone()));
+    assert_eq!(s1.fibre_identity().try_combine(&s1), Ok(s1.clone()));
+    assert_eq!(s1.try_combine(&s_other), Err(ParamMismatch::new()));
+    assert_ne!(s1.try_combine(&s1).unwrap(), s1);
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct ToyJoinSketch {
+        precision: u8,
+        regs: [u8; 2],
+    }
+
+    impl FibredSemigroup for ToyJoinSketch {
+        type Params = u8;
+
+        fn params(&self) -> &Self::Params {
+            &self.precision
+        }
+
+        fn try_combine(&self, other: &Self) -> Result<Self, ParamMismatch> {
+            if self.precision != other.precision {
+                return Err(ParamMismatch::new());
+            }
+            Ok(Self {
+                precision: self.precision,
+                regs: [
+                    self.regs[0].max(other.regs[0]),
+                    self.regs[1].max(other.regs[1]),
+                ],
+            })
+        }
+
+        fn fibre_identity(&self) -> Self {
+            Self {
+                precision: self.precision,
+                regs: [0, 0],
+            }
+        }
+    }
+
+    impl FibredBand for ToyJoinSketch {}
+
+    fn require_fibred_band<S: FibredBand>(a: &S) -> Result<S, ParamMismatch> {
+        a.try_combine(a)
+    }
+
+    let j1 = ToyJoinSketch {
+        precision: 12,
+        regs: [3, 8],
+    };
+    let j2 = ToyJoinSketch {
+        precision: 12,
+        regs: [5, 2],
+    };
+    let j_bad = ToyJoinSketch {
+        precision: 14,
+        regs: [1, 1],
+    };
+    assert_eq!(j1.params(), &12);
+    assert_eq!(require_fibred_band(&j1), Ok(j1.clone()));
+    assert_eq!(j1.try_combine(&j1.fibre_identity()), Ok(j1.clone()));
+    assert_eq!(
+        j1.try_combine(&j2).unwrap(),
+        ToyJoinSketch {
+            precision: 12,
+            regs: [5, 8],
+        }
+    );
+    assert_eq!(j1.try_combine(&j_bad), Err(ParamMismatch::new()));
+}
+
+#[test]
+fn core_hash_primitives_siphash_and_splitmix_contract() {
+    use core::hash::Hasher;
+    use frost_core::__private::hash::{
+        SipHasher13, SipKey, attempt_seed, fast_range32, hash_key_64, hash_key_64_with_key,
+        hash_key_128, hash_key_128_with_key, mix64, reduce, splitmix64,
+    };
+
+    const FILTER_DEFAULT_SEED: u64 = 0x4652_4f53_5446_4c54;
+
+    fn ref_stream_bytes_64(seed: u64, bytes: &[u8]) -> u64 {
+        let mut h = SipHasher13::new(seed);
+        for b in bytes {
+            h.write(core::slice::from_ref(b));
+        }
+        h.finish_64()
+    }
+
+    fn ref_stream_bytes_128(seed: u64, bytes: &[u8]) -> (u64, u64) {
+        let mut h = SipHasher13::from_key(SipKey::new_128(seed));
+        for b in bytes {
+            h.write(core::slice::from_ref(b));
+        }
+        h.finish_128()
+    }
+
+    // SplitMix64 & mix64 parity and state advancement.
+    let mut state = 0_u64;
+    let first = splitmix64(&mut state);
+    assert_eq!(first, mix64(0));
+    assert_eq!(state, 0x9e37_79b9_7f4a_7c15);
+    let second = splitmix64(&mut state);
+    assert_eq!(second, mix64(0x9e37_79b9_7f4a_7c15));
+    assert_ne!(first, second);
+
+    // attempt_seed contract.
+    let base = 0xfeed_face_cafe_beef;
+    assert_eq!(attempt_seed(base, 0), base);
+    assert_eq!(attempt_seed(base, 1), base ^ mix64(0));
+    assert_eq!(attempt_seed(base, 2), base ^ mix64(1));
+    assert_ne!(attempt_seed(base, 0), attempt_seed(base, 1));
+    assert_ne!(attempt_seed(base, 1), attempt_seed(base, 2));
+
+    // reduce & fast_range32 contract.
+    assert_eq!(reduce(u64::MAX, 0), 0);
+    assert_eq!(reduce(u64::MAX, 1), 0);
+    assert_eq!(reduce(u64::MAX, 100), 99);
+    assert_eq!(reduce(0, 100), 0);
+    assert_eq!(fast_range32(u64::MAX, 0), 0);
+    assert_eq!(fast_range32(u64::MAX, 1), 0);
+    assert_eq!(fast_range32(u64::MAX, 97), 96);
+    assert_eq!(fast_range32(1_u64 << 63, 10), 5);
+
+    // Redacted Debug and key equality.
+    let key64 = SipKey::new(FILTER_DEFAULT_SEED);
+    let key64_same = SipKey::new(FILTER_DEFAULT_SEED);
+    let key128 = SipKey::new_128(FILTER_DEFAULT_SEED);
+    assert_eq!(key64, key64_same);
+    assert_ne!(key64, key128);
+    assert_eq!(format!("{key64:?}"), "SipKey { .. }");
+    let mut dbg_hasher = SipHasher13::from_keys(0x0706_0504_0302_0100, 0x0f0e_0d0c_0b0a_0908);
+    dbg_hasher.write(&[1, 2, 3]);
+    let dbg_text = format!("{dbg_hasher:?}");
+    assert!(dbg_text.contains("SipHasher13"));
+    assert!(dbg_text.contains("buf_len: 3"));
+    assert!(dbg_text.contains("total_len: 3"));
+    assert!(!dbg_text.contains("0706"));
+
+    // Independent SipHash-1-3 reference test vectors (k = 00..0f, msg = 00..len-1).
+    let k0 = u64::from_le_bytes([0, 1, 2, 3, 4, 5, 6, 7]);
+    let k1 = u64::from_le_bytes([8, 9, 10, 11, 12, 13, 14, 15]);
+    let official_sip13_64: [(usize, u64); 6] = [
+        (0, 0xabac_0158_050f_c4dc),
+        (1, 0xc9f4_9bf3_7d57_ca93),
+        (7, 0xd392_7d98_9bb1_1140),
+        (8, 0x3690_9511_8d29_9a8e),
+        (15, 0xd320_d86d_2a51_9956),
+        (63, 0x9d19_9062_b7bb_b3a8),
+    ];
+    let official_sip13_128: [(usize, (u64, u64)); 6] = [
+        (0, (0xbea5_8827_b2bc_7ee7, 0x0130_30dd_6adb_62fd)),
+        (1, (0xa8ed_d360_0437_6ffc, 0x63f0_2f2b_cc73_055e)),
+        (7, (0xc3e0_aaf2_23b9_8410, 0x77ab_4808_c82e_2fa6)),
+        (8, (0xb4da_e3d5_e1fe_12aa, 0x99c7_f935_ab16_4f72)),
+        (15, (0x6c52_bdb2_0555_7ec1, 0x0901_7e1e_eccd_2129)),
+        (63, (0x6f42_fe4e_e300_584c, 0xad60_52a7_0a6b_9f07)),
+    ];
+    let key128_raw = SipKey::from_keys_128(k0, k1);
+    for ((len, exp64), (len128, exp128)) in official_sip13_64.into_iter().zip(official_sip13_128) {
+        assert_eq!(len, len128);
+        let msg: Vec<u8> = (0..u8::try_from(len).unwrap()).collect();
+        let mut h = SipHasher13::from_keys(k0, k1);
+        h.write(&msg);
+        assert_eq!(h.finish(), exp64, "SipHash-1-3-64 mismatch at len={len}");
+        assert_eq!(
+            h.finish_64(),
+            exp64,
+            "SipHash-1-3-64 finish_64 mismatch at len={len}"
+        );
+
+        let mut h128_a = SipHasher13::from_key(key128_raw);
+        h128_a.write(&msg);
+        assert_eq!(
+            h128_a.finish_128(),
+            exp128,
+            "SipHash-1-3-128 mismatch at len={len}"
+        );
+        let mut h128_b = SipHasher13::from_key(key128_raw);
+        for &b in &msg {
+            h128_b.write(&[b]);
+        }
+        assert_eq!(h128_b.finish_128(), exp128);
+    }
+
+    // Exact golden 64-bit SipHash-1-3 vectors matching frost-filter across all widths.
+    let seed = FILTER_DEFAULT_SEED;
+    assert_eq!(hash_key_64(seed, &0x7a_u8), 0xb796_01c2_93b9_71c7);
+    assert_eq!(hash_key_64(seed, &-19_i8), 0xea84_d429_87d0_805d);
+    assert_eq!(hash_key_64(seed, &0x4321_u16), 0x1a61_31a1_5b61_b4ce);
+    assert_eq!(hash_key_64(seed, &-30_001_i16), 0xa313_e813_d3e6_1d74);
+    assert_eq!(hash_key_64(seed, &0xdead_beef_u32), 0x7778_a90d_d857_5aa5);
+    assert_eq!(hash_key_64(seed, &i32::MIN), 0x55cf_6c99_7b14_61e7);
+    assert_eq!(
+        hash_key_64(seed, &0x0123_4567_89ab_cdef_u64),
+        0xc1da_78de_2e5d_bc92
+    );
+    assert_eq!(
+        hash_key_64(seed, &-0x0123_4567_89ab_cdef_i64),
+        0x32cb_3728_db86_fa4f
+    );
+    assert_eq!(
+        hash_key_64(seed, &0x0011_2233_4455_6677_8899_aabb_ccdd_eeff_u128),
+        0xe7bc_6f75_fb25_c09a
+    );
+    assert_eq!(
+        hash_key_64(seed, &-0x0011_2233_4455_6677_8899_aabb_ccdd_eeff_i128),
+        0x8bac_e4b4_571f_a7b6
+    );
+    assert_eq!(hash_key_64(seed, &0x1234_5678_usize), 0x897b_a129_7627_71c8);
+    assert_eq!(hash_key_64(seed, &-42_isize), 0xf781_4acb_3b09_5f32);
+    assert_eq!(
+        hash_key_64_with_key(&key64, &0x0123_4567_89ab_cdef_u64),
+        0xc1da_78de_2e5d_bc92
+    );
+
+    // Owned vs borrowed equivalence for both 64-bit and 128-bit digests.
+    let owned_str = String::from("frost:filter:key");
+    assert_eq!(hash_key_64(seed, owned_str.as_str()), 0xa559_38b9_dcce_27e7);
+    assert_eq!(hash_key_64(seed, &owned_str), 0xa559_38b9_dcce_27e7);
+    assert_eq!(
+        hash_key_128(seed, owned_str.as_str()),
+        hash_key_128(seed, &owned_str)
+    );
+    assert_eq!(
+        hash_key_128_with_key(&key128, owned_str.as_str()),
+        hash_key_128(seed, &owned_str)
+    );
+
+    let owned_bytes = vec![1_u8, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    assert_eq!(
+        hash_key_64(seed, owned_bytes.as_slice()),
+        0xcb32_9687_b560_f0fe
+    );
+    assert_eq!(hash_key_64(seed, &owned_bytes), 0xcb32_9687_b560_f0fe);
+    assert_eq!(
+        hash_key_128(seed, owned_bytes.as_slice()),
+        hash_key_128(seed, &owned_bytes)
+    );
+
+    // Byte-stream parity across all primitive widths (aligned and unaligned).
+    let unaligned = (
+        0x3c_u8,
+        0xfedc_ba98_7654_3210_u64,
+        -77_i16,
+        -987_654_321_098_i64,
+        0x1357_2468_u32,
+        0xfeed_face_cafe_babe_0102_0304_0506_0708_u128,
+        0x91_u8,
+        -999_888_777_666_555_444_333_i128,
+    );
+    let mut raw = Vec::new();
+    raw.push(unaligned.0);
+    raw.extend_from_slice(&unaligned.1.to_le_bytes());
+    raw.extend_from_slice(&unaligned.2.to_le_bytes());
+    raw.extend_from_slice(&unaligned.3.to_le_bytes());
+    raw.extend_from_slice(&unaligned.4.to_le_bytes());
+    raw.extend_from_slice(&unaligned.5.to_le_bytes());
+    raw.push(unaligned.6);
+    raw.extend_from_slice(&unaligned.7.to_le_bytes());
+    assert_eq!(
+        hash_key_64(seed, &unaligned),
+        ref_stream_bytes_64(seed, &raw)
+    );
+    assert_eq!(
+        hash_key_128(seed, &unaligned),
+        ref_stream_bytes_128(seed, &raw)
+    );
+
+    // Streaming chunk-boundary invariance (chunk sizes 1..=13).
+    let data = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    let expected_64 = ref_stream_bytes_64(0x1234_5678_9abc_def0, data);
+    let expected_128 = ref_stream_bytes_128(0x1234_5678_9abc_def0, data);
+    for chunk_len in 1..=13 {
+        let mut h64 = SipHasher13::new(0x1234_5678_9abc_def0);
+        let mut h128 = SipHasher13::from_key(SipKey::new_128(0x1234_5678_9abc_def0));
+        for chunk in data.chunks(chunk_len) {
+            h64.write(chunk);
+            h128.write(chunk);
+        }
+        assert_eq!(h64.finish_64(), expected_64);
+        assert_eq!(h128.finish_128(), expected_128);
+    }
+}

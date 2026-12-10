@@ -30,8 +30,8 @@
   ],
   "all_packages_summary": {
     "total_packages": 13,
-    "total_obligations": 137,
-    "covered": 130,
+    "total_obligations": 140,
+    "covered": 133,
     "partial": 6,
     "uncovered": 0,
     "waived": 0,
@@ -42,8 +42,8 @@
     "excluded_packages": [
       "frost-test-support"
     ],
-    "total_obligations": 131,
-    "covered": 125,
+    "total_obligations": 134,
+    "covered": 128,
     "partial": 6,
     "uncovered": 0,
     "waived": 0,
@@ -135,7 +135,9 @@
         "assert_frost_reclaim!",
         "assert_frost_rejected!",
         "assert_frost_batch!",
-        "assert_frost_domain!"
+        "assert_frost_domain!",
+        "assert_policy_plan_matches_build!",
+        "assert_policy_crossovers!"
       ]
     },
     {

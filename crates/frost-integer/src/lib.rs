@@ -17,6 +17,10 @@
 #[cfg(any(feature = "int-set", feature = "succinct"))]
 extern crate alloc;
 
+pub(crate) mod layout;
+#[cfg(any(feature = "int-set", feature = "succinct"))]
+pub(crate) mod shared;
+
 #[doc(no_inline)]
 pub use frost_core::{
     BagCountOverflow, DuplicateElement, DuplicateKey, Eligible, ExactLen, FreezeWith, Frozen,

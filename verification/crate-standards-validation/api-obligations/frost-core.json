@@ -9,12 +9,12 @@
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "baseline_instrumented_lines": 2510,
   "catalog_summary": {
-    "total_cases": 143,
-    "curated": 143,
+    "total_cases": 146,
+    "curated": 146,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 16,
+    "covered": 19,
     "partial": 0,
     "uncovered": 0,
     "waived": 0,
@@ -1055,6 +1055,90 @@
           ],
           "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
           "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-017",
+      "item_path": "frost_core::policy::{OptimizeFor, MemoryBudget, TargetFpr, InvalidTargetFpr, Eligibility, PolicyReason, Availability, Candidate, SelectionReceipt, SelectionExplain}",
+      "implementation_path": "crates/frost-core/src/policy.rs",
+      "promise": "Core policy vocabulary types are Copy, allocation-free, feature-independent, validate finite TargetFpr strictly in (0.0, 1.0), and format deterministic SelectionReceipt explanations in no_std core builds.",
+      "category": "adaptive-policy",
+      "contract_id": "C-CORE-POLICY-VOCABULARY",
+      "contract_source": "crates/frost-core/src/policy.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-020",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_policy_vocabulary_and_receipt_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_invalid_fpr_targets_rejected, assert_policy_plan_matches_build!, assert_policy_crossovers!, and assert_frost_value! across all policy types and SelectionReceipt",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-018",
+      "item_path": "frost_core::algebra::{Semigroup, Monoid, Band, FibredSemigroup, FibredBand, LinearSketch, ParamMismatch, Sum, CheckedSum, Min, Max, BitOr, BitAnd, BitXor, First, Last}",
+      "implementation_path": "crates/frost-core/src/algebra.rs",
+      "promise": "Open algebraic traits and canonical combinators uphold associativity, identity, idempotence, unsigned-only CheckedSum overflow absorption, left-representative retention, and cross-fibre ParamMismatch rejection with compile-time E0277 firewalls.",
+      "category": "algebra",
+      "contract_id": "C-CORE-ALGEBRA-TRAITS",
+      "contract_source": "crates/frost-core/src/algebra.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-021",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_algebra_semigroup_monoid_band_and_fibred_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Associativity, identity, idempotence, left-representative retention, unsigned CheckedSum overflow absorption, and fibred/linear sketch merge laws across all widths plus compile_fail E0277 doctests",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features, --all-features, and --doc) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-019",
+      "item_path": "frost_core::__private::hash::{SipKey, SipHasher13, mix64, splitmix64, attempt_seed, reduce, fast_range32, hash_key_64, hash_key_64_with_key, hash_key_128, hash_key_128_with_key}",
+      "implementation_path": "crates/frost-core/src/hash_primitives.rs",
+      "promise": "Internal pure-core SipHash-1-3 and SplitMix64 primitives match reference vectors, preserve portable little-endian fast-path byte identity and owned/borrowed hash equivalence, and redact secret key material in Debug output.",
+      "category": "internal-hash-primitives",
+      "contract_id": "C-CORE-HASH-PRIMITIVES",
+      "contract_source": "crates/frost-core/src/hash_primitives.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-022",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_hash_primitives_siphash_and_splitmix_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Independent SipHash-1-3-64/128 reference vectors, golden width digests, streaming chunk-boundary parity, SplitMix64 state checks, and redacted Debug checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) and clippy -D warnings"
         }
       ],
       "gap": null,

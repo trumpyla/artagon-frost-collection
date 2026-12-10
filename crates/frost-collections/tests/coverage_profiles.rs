@@ -23,6 +23,14 @@ impl BatchContains<u32> for CoreSliceSet<'_> {}
 
 #[test]
 fn profile_core_only_probe() {
+    use frost::algebra::{Band, BitOr, CheckedSum, Monoid, Semigroup, Sum};
+    use frost::policy::{
+        Candidate, Eligibility, MemoryBudget, OptimizeFor, PolicyReason, SelectionReceipt,
+        TargetFpr,
+    };
+
+    fn assert_band<B: Band>(_v: B) {}
+
     let raw = [10_u32, 20, 30];
     assert_eq!(ContiguousSlice::as_slice(&raw), &[10, 20, 30]);
     assert_eq!(Len::len(&raw), 3);
@@ -48,6 +56,34 @@ fn profile_core_only_probe() {
 
     let restored = sealed.into_inner();
     assert_eq!(restored, [10, 20, 30]);
+
+    // Verify bare core facade re-exports (`frost::policy`, `frost::algebra`).
+    assert_eq!(Sum(2_u64).combine(&Sum(3)), Sum(5));
+    assert_eq!(
+        CheckedSum::new(u8::MAX).combine(&CheckedSum::new(1)),
+        CheckedSum::overflow()
+    );
+    let or_val = BitOr(0b0101_u8);
+    assert_eq!(<BitOr<u8> as Semigroup>::combine(&or_val, &or_val), or_val);
+    assert_band(or_val);
+    assert_eq!(Sum::<u64>::identity(), Sum(0));
+
+    let fpr = TargetFpr::new(0.01).unwrap();
+    assert_eq!(fpr.get(), 0.01);
+    let receipt = SelectionReceipt::new(
+        1,
+        "auto",
+        OptimizeFor::Balanced,
+        MemoryBudget::UNLIMITED,
+        Some("sorted"),
+        [Candidate::new(
+            "sorted",
+            Some(32),
+            Eligibility::Eligible,
+            PolicyReason::OnlyEligible,
+        )],
+    );
+    assert_eq!(receipt.selected(), Some("sorted"));
 }
 
 #[cfg(feature = "alloc")]
