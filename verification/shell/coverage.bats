@@ -26,8 +26,9 @@ setup() {
   export FROST_LLVM_COV_VERSION='Homebrew LLVM version 23.1.7'
   export FROST_LLVM_PROFDATA_VERSION='Homebrew LLVM version 23.1.7'
   export FROST_COVERAGE_EXIT=0
-  export FROST_COVERAGE_JSON
-  FROST_COVERAGE_JSON=$(jq '{data:[{totals:.totals, files:(.files | map({filename:.path, summary:.summary}))}]}' "$frost_baseline")
+  export FROST_COVERAGE_JSON_FILE="$BATS_TEST_TMPDIR/coverage-summary.json"
+  jq -c '{data:[{totals:.totals, files:(.files | map({filename:.path, summary:.summary}))}]}' \
+    "$frost_baseline" >"$FROST_COVERAGE_JSON_FILE"
   unset CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
   export LLVM_COV="$BATS_TEST_TMPDIR/llvm-cov stub"
   export LLVM_PROFDATA="$BATS_TEST_TMPDIR/llvm-profdata stub"
@@ -57,7 +58,7 @@ if [[ $1 != llvm-cov ]]; then
 fi
 while [[ $# -gt 0 ]]; do
   if [[ $1 == --output-path && $# -ge 2 ]]; then
-    printf '%s\n' "$FROST_COVERAGE_JSON" >"$2"
+    cp "$FROST_COVERAGE_JSON_FILE" "$2"
     exit "$FROST_COVERAGE_EXIT"
   fi
   shift
@@ -119,13 +120,12 @@ run_coverage_gate() {
 }
 
 @test "W1-H11: coverage ratchet rejects offsetting 0/1 new file, zero-denominator new file, stale totals, and missing eligible source file" {
-  local base_json
-  base_json=$(jq '{data:[{totals:.totals, files:(.files | map({filename:.path, summary:.summary}))}]}' "$frost_baseline")
+  local base_json_file="$FROST_COVERAGE_JSON_FILE"
 
   # Add a 0/1 uncovered new library file while bumping an existing file by +100/+100
   # so per-file sums reconcile exactly with totals AND aggregate ratios strictly increase.
-  local offsetting_json
-  offsetting_json=$(printf '%s\n' "$base_json" | jq '
+  local offsetting_json_file="$BATS_TEST_TMPDIR/offsetting.json"
+  jq -c '
     .data[0].files[0].summary.lines.covered += 100 |
     .data[0].files[0].summary.lines.count += 100 |
     .data[0].files[0].summary.regions.covered += 100 |
@@ -146,15 +146,16 @@ run_coverage_gate() {
         functions: {count: 1, covered: 0}
       }
     }]
-  ')
-  FROST_COVERAGE_JSON="$offsetting_json" run_coverage_gate
+  ' "$base_json_file" >"$offsetting_json_file"
+  FROST_COVERAGE_JSON_FILE="$offsetting_json_file" run_coverage_gate
   [ "$status" -ne 0 ]
   [[ "$output" == *'new_uncovered.rs below lines threshold'* ]]
 
   # Borderline new file at 904/1000 lines fails exact 1000*c >= 905*n check; 905/905/855 passes
   # with internally reconciled per-file sums and totals.
-  local borderline_fail borderline_pass
-  borderline_fail=$(printf '%s\n' "$base_json" | jq '
+  local borderline_fail_file="$BATS_TEST_TMPDIR/borderline-fail.json"
+  local borderline_pass_file="$BATS_TEST_TMPDIR/borderline-pass.json"
+  jq -c '
     .data[0].files[0].summary.lines.covered += 40000 |
     .data[0].files[0].summary.lines.count += 40000 |
     .data[0].files[0].summary.regions.covered += 40000 |
@@ -175,34 +176,34 @@ run_coverage_gate() {
     .data[0].totals.regions.count += 41000 |
     .data[0].totals.functions.covered += 40855 |
     .data[0].totals.functions.count += 41000
-  ')
-  FROST_COVERAGE_JSON="$borderline_fail" run_coverage_gate
+  ' "$base_json_file" >"$borderline_fail_file"
+  FROST_COVERAGE_JSON_FILE="$borderline_fail_file" run_coverage_gate
   [ "$status" -ne 0 ]
   [[ "$output" == *'new_borderline.rs below lines threshold'* ]]
 
-  borderline_pass=$(printf '%s\n' "$borderline_fail" | jq '
+  jq -c '
     .data[0].files[-1].summary.lines.covered = 905 |
     .data[0].totals.lines.covered += 1
-  ')
-  FROST_COVERAGE_JSON="$borderline_pass" run_coverage_gate
+  ' "$borderline_fail_file" >"$borderline_pass_file"
+  FROST_COVERAGE_JSON_FILE="$borderline_pass_file" run_coverage_gate
   [ "$status" -eq 0 ]
 
   # Stale aggregate totals that disagree with zeroed per-file rows fail closed.
-  local stale_totals_json
-  stale_totals_json=$(printf '%s\n' "$base_json" | jq '
+  local stale_totals_json_file="$BATS_TEST_TMPDIR/stale-totals.json"
+  jq -c '
     .data[0].files |= map(
       .summary.lines.covered = 0 |
       .summary.regions.covered = 0 |
       .summary.functions.covered = 0
     )
-  ')
-  FROST_COVERAGE_JSON="$stale_totals_json" run_coverage_gate
+  ' "$base_json_file" >"$stale_totals_json_file"
+  FROST_COVERAGE_JSON_FILE="$stale_totals_json_file" run_coverage_gate
   [ "$status" -ne 0 ]
   [[ "$output" == *'disagree with sum of file rows'* ]]
 
   # Zero-denominator new file without explicit disposition fails closed.
-  local zero_denom_json
-  zero_denom_json=$(printf '%s\n' "$base_json" | jq '
+  local zero_denom_json_file="$BATS_TEST_TMPDIR/zero-denom.json"
+  jq -c '
     .data[0].files += [{
       filename: "crates/frost-core/src/new_zero_denom.rs",
       summary: {
@@ -211,25 +212,27 @@ run_coverage_gate() {
         functions: {count: 0, covered: 0}
       }
     }]
-  ')
-  FROST_COVERAGE_JSON="$zero_denom_json" run_coverage_gate
+  ' "$base_json_file" >"$zero_denom_json_file"
+  FROST_COVERAGE_JSON_FILE="$zero_denom_json_file" run_coverage_gate
   [ "$status" -ne 0 ]
   [[ "$output" == *'zero lines denominator without explicit disposition'* ]]
 
   # Eligible newly added library source file present on disk but absent from source-summary.json fails closed.
   mkdir -p "$frost_fixture/crates/frost-core/src"
   printf 'pub fn unmeasured() -> u32 { 1 }\n' >"$frost_fixture/crates/frost-core/src/unmapped_new.rs"
-  FROST_COVERAGE_JSON="$base_json" run_coverage_gate
+  FROST_COVERAGE_JSON_FILE="$base_json_file" run_coverage_gate
   [ "$status" -ne 0 ]
   [[ "$output" == *'missing mapped coverage for eligible library source file: crates/frost-core/src/unmapped_new.rs'* ]]
 }
 
 @test "coverage ratchet rejects a decrease still above the portable floor" {
-  FROST_COVERAGE_JSON=$(printf '%s\n' "$FROST_COVERAGE_JSON" | jq '
+  jq -c '
     .data[0].files[0].summary.lines.covered -= 1 |
     .data[0].totals.lines.covered -= 1 |
     .data[0].totals.lines.percent =
-      (.data[0].totals.lines.covered * 100 / .data[0].totals.lines.count)')
+      (.data[0].totals.lines.covered * 100 / .data[0].totals.lines.count)' \
+    "$FROST_COVERAGE_JSON_FILE" >"$FROST_COVERAGE_JSON_FILE.tmp"
+  mv "$FROST_COVERAGE_JSON_FILE.tmp" "$FROST_COVERAGE_JSON_FILE"
   run_coverage_gate
   [ "$status" -ne 0 ]
   [ -s "$frost_fixture/target/coverage/source-summary.json" ]
