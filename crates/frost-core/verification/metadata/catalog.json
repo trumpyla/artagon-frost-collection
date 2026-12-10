@@ -39,6 +39,50 @@
         "law:FROZEN-STABLE",
         "law:FROZEN-DENOTE"
       ]
+    },
+    {
+      "id": "C-CORE-FROZEN-BACKENDS",
+      "title": "Frozen wrapper forwards capability, batch, value, and reclaim contracts across core/alloc/std backends and domain bridges",
+      "source": "src/frozen.rs; src/backends/array.rs; src/backends/std_seq.rs; src/backends/std_btree.rs; src/backends/std_hash.rs; src/domain_impls.rs",
+      "obligations": [
+        "Frozen::new/into_inner/as_inner/len/is_empty/Eq/Ord/Hash/Clone/Debug/IntoIterator",
+        "Frozen capability forwarding (read, ordered range, batch, prefix, rank-select, approx, keyless, deque, heap)",
+        "Frozen<[T; N]>/&[T]/Vec/Box/VecDeque/LinkedList/BinaryHeap/BTreeMap/BTreeSet/HashMap/HashSet parity",
+        "frost-domain bridge impls for Frozen<B> (OrderedRange, SnapshotValue, IntervalKey)"
+      ]
+    },
+    {
+      "id": "C-CORE-READ-WRITE-PROTOCOLS",
+      "title": "Read/write traits, panic-before-side-effect batches, exotic reads, iterator adapters, and generic set-op kernels",
+      "source": "src/read.rs; src/write.rs; src/iter.rs; src/set_ops.rs",
+      "obligations": [
+        "BatchContains/BatchValueRef/BatchMultiValueRef/ApproxBatch/KeylessBatch panic on length mismatch before reads or writes",
+        "PrefixLookup/PrefixMapLookup/PrefixCount/RankSelect/MayContain/StaticFunction dispatch through Frozen<B>",
+        "Push/TryPush/MapInsert/MapRemove/SetInsert/SetRemove ownership and rejection recovery",
+        "KeysIter/ValuesIter ExactSize/DoubleEnded/Fused contracts and sorted set_ops kernels"
+      ]
+    },
+    {
+      "id": "C-CORE-BIMAP-PROTOCOL",
+      "title": "Generic FrozenBiMap bidirectionality, conflict diagnostics, non-Clone rejection recovery, union, and iterators",
+      "source": "src/bimap.rs",
+      "obligations": [
+        "FrozenBiMap construction, forward/reverse lookup, invert, and order-independent equality",
+        "BiMapError side attribution, exact conflict positions, Display formatting, and non-Clone input recovery",
+        "FrozenBiMap union left-key precedence and dual-input conflict return",
+        "Pairs/LeftKeys/RightKeys Clone, ExactSizeIterator, DoubleEndedIterator, and FusedIterator contracts"
+      ]
+    },
+    {
+      "id": "C-CORE-FRAMEWORK-ADAPTERS",
+      "title": "Feature-gated serde, borsh, schemars, arbitrary, and rayon adapters preserve backend semantics",
+      "source": "src/adapters/serde.rs; src/adapters/borsh.rs; src/adapters/schemars.rs; src/adapters/arbitrary.rs; src/adapters/rayon.rs",
+      "obligations": [
+        "Frozen<B> serde Serialize/Deserialize and serde_helpers::elements parity",
+        "Frozen<B> borsh BorshSerialize/BorshDeserialize round-trip and truncated-input error",
+        "Frozen<B> schemars JsonSchema name/id/inline/schema equality with B",
+        "Frozen<B> arbitrary Arbitrary/size_hint and rayon IntoParallelIterator/FromParallelIterator parity"
+      ]
     }
   ],
   "targets": [
@@ -68,6 +112,11 @@
       "path": "tests/profile_protocols.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/contracts_core.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -75,18 +124,22 @@
       "id": "T-EXOTIC_READS-001",
       "file": "tests/exotic_reads.rs",
       "selector": "test:text_prefixes_borrow_the_query_through_frozen_dispatch",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Expected distinct counts, ordered matches and query pointer identity",
-      "scenario": "Empty and UTF-8 string keys, strict prefixes, and a longer query whose match outlives the frozen wrapper",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected distinct prefix counts, ordered prefix matches, and borrowed query pointer identity",
+      "scenario": "Verify Frozen text PrefixLookup and PrefixCount borrow the query lifetime across empty, UTF-8, and longer queries",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -96,18 +149,22 @@
       "id": "T-EXOTIC_READS-002",
       "file": "tests/exotic_reads.rs",
       "selector": "test:binary_map_distinguishes_ancestor_match_from_descendant_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Exact expected value slices, their lengths, and independent query and value addresses",
-      "scenario": "Binary keys with zero and 0xff bytes, an absent in-edge prefix and a miss",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected ancestor longest_prefix_entry match versus descendant values_with_prefix slice",
+      "scenario": "Verify Frozen binary PrefixMapLookup distinguishes longest ancestor entry from descendant value slices",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -117,18 +174,22 @@
       "id": "T-EXOTIC_READS-003",
       "file": "tests/exotic_reads.rs",
       "selector": "test:strict_rank_and_zero_based_select_cover_empty_gaps_and_endpoints",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "succinct",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Expected zero-based indices, inverse rank/select pairs, inclusive neighbors and out-of-range None",
-      "scenario": "Empty, singleton and sparse sets spanning zero to u64::MAX via erased frozen reads",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Exact strict-less rank, zero-based select, next_geq, and prev_leq against sorted keys",
+      "scenario": "Verify Frozen RankSelect strict rank and zero-based select across empty sets, gaps, and endpoints",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -138,18 +199,22 @@
       "id": "T-EXOTIC_READS-004",
       "file": "tests/exotic_reads.rs",
       "selector": "test:approximate_reads_accept_erased_strings_bytes_and_sized_batches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Scalar results, ordered batch flags, distinct key count and model bound",
-      "scenario": "Erased str, byte slices and sized keys through Frozen, including collision and empty filter",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Exact MayContain and MayContainBatch outcomes matching expected membership across unsized and sized batches",
+      "scenario": "Verify Frozen MayContain and batch forwarding accept erased str/byte slices and sized query slices",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -159,18 +224,22 @@
       "id": "T-EXOTIC_READS-005",
       "file": "tests/exotic_reads.rs",
       "selector": "test:keyless_reads_cover_empty_singleton_and_multi_key_domains",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "static-func",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Member values, stored fallback on misses, None and panic on empty",
-      "scenario": "Erased Frozen static function with zero, one or two build keys and unsized values",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Exact StaticFunction key-to-value lookup and batch outputs over empty, singleton, and multi-key domains",
+      "scenario": "Verify Frozen StaticFunction scalar and batch reads across empty, singleton, and multi-key domains",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -180,18 +249,22 @@
       "id": "T-EXOTIC_READS-006",
       "file": "tests/exotic_reads.rs",
       "selector": "test:approximate_and_keyless_batch_length_checks_precede_reads_and_writes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "static-func",
+        "backends",
         "integration"
       ],
       "features": "inherit",
-      "area": "verification",
-      "provenance": "tests/exotic_reads.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Unchanged sentinels and zero scalar calls after each mismatch",
-      "scenario": "Short and long output slices on empty and nonempty backends for all three batch methods",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "Zero query counter increments and untouched output sentinels after length-mismatch panic",
+      "scenario": "Verify MayContainBatch and StaticFunctionBatch panic on length mismatch before invoking any read or mutating output slots",
       "seed": "none",
       "target": "tests/exotic_reads.rs",
       "cfg": "none",
@@ -2427,260 +2500,285 @@
       "id": "T-PROFILE_PROTOCOLS-001",
       "file": "tests/profile_protocols.rs",
       "selector": "test:batches_match_scalar_lookups_in_caller_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "backends",
+        "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batches match scalar lookups in caller order",
-      "seed": "unreviewed",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "Per-query scalar lookup oracle compared slot-for-slot with batch outputs in caller order",
+      "scenario": "Verify BatchContains, BatchValueRef, and BatchMultiValueRef match scalar lookups in exact caller order",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-002",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::builds_looks_up_and_inverts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
+        "bimap-algebra",
         "profile",
-        "integration",
-        "unreviewed"
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::builds looks up and inverts",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Forward and reverse lookup pairs, lengths, and inverted map equivalence against input pairs",
+      "scenario": "Verify FrozenBiMap builds from unique pairs, resolves left/right lookups, and inverts symmetrically",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-003",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::capacity_errors_name_the_side",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
+        "bimap-algebra",
         "profile",
-        "integration",
-        "unreviewed"
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::capacity errors name the side",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Exact BiMapError side tag and capacity error propagation when either side exceeds capacity",
+      "scenario": "Verify FrozenBiMap capacity failure diagnostics accurately name the failing left or right side",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-004",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::conflicts_return_every_pair_in_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "profile",
-        "integration",
-        "unreviewed"
+        "bimap-algebra",
+        "ownership",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::conflicts return every pair in order",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Exact recovered pair sequence in input order when duplicate left or right keys conflict",
+      "scenario": "Verify FrozenBiMap duplicate conflicts return every input pair in original order on rejection",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-005",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::empty_bimap",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
+        "bimap-algebra",
         "profile",
-        "integration",
-        "unreviewed"
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::empty bimap",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Empty FrozenBiMap len=0, is_empty=true, misses on both sides, and empty iteration",
+      "scenario": "Verify empty FrozenBiMap construction, lookup misses, inversion, and empty iterator behavior",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-006",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::equality_ignores_pair_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
+        "bimap-algebra",
         "profile",
-        "integration",
-        "unreviewed"
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::equality ignores pair order",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Structural PartialEq equivalence between FrozenBiMaps built from permuted pair orders",
+      "scenario": "Verify FrozenBiMap equality depends on the logical pair relation rather than input pair ordering",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-007",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::rejected_build_returns_non_clone_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "profile",
-        "integration",
-        "unreviewed"
+        "bimap-algebra",
+        "ownership",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bimap::rejected build returns non clone keys",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Exact recovery of non-Clone left/right keys inside BiMapError without drops",
+      "scenario": "Verify rejected FrozenBiMap construction returns non-Clone input pairs intact without cloning or leaking",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-008",
       "file": "tests/profile_protocols.rs",
       "selector": "test:dyn_batches_accept_unsized_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "backends",
+        "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: dyn batches accept unsized queries",
-      "seed": "unreviewed",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "Exact match between unsized &str/&[u8] reference batch slices and scalar lookups",
+      "scenario": "Verify batch reference protocols accept unsized borrowed queries (&str and &[u8]) cleanly",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-009",
       "file": "tests/profile_protocols.rs",
       "selector": "test:length_mismatch_panics_before_any_query_or_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "backends",
+        "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: length mismatch panics before any query or write",
-      "seed": "unreviewed",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "Zero query counter increments and untouched output sentinels on batch length mismatch panic",
+      "scenario": "Verify batch length-mismatch panic fires before executing any scalar probe or mutating any output slot",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-010",
       "file": "tests/profile_protocols.rs",
       "selector": "test:mismatch_message_names_method_and_lengths",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "backends",
+        "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mismatch message names method and lengths",
-      "seed": "unreviewed",
+      "area": "backends",
+      "provenance": "src/read.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "Panic payload naming the exact batch method and both mismatched query/output lengths",
+      "scenario": "Verify batch length-mismatch panic diagnostics name the method and exact query/output slice lengths",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-011",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::union_keeps_left_keys_and_returns_both_inputs_on_conflict",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "profile",
-        "integration",
-        "unreviewed"
+        "bimap-algebra",
+        "ownership",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "Union two test-side bimaps sharing an equal pair, then reject a crossed pair with a BothConflict witness and both inputs returned intact.",
-      "seed": "unreviewed",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Union retains left representatives on matching pairs and returns both operands on conflict",
+      "scenario": "Verify FrozenBiMap::try_union preserves left keys on identical pairs and returns both inputs on conflict",
+      "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_PROTOCOLS-012",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::decoded_sides_compare_iterate_and_union_with_borrowed_sides",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "bimap-algebra",
+        "iterator",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "tests/profile_protocols.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Both equality directions, sorted logical pairs, matching hashes, inversion and union with move-only keys",
-      "scenario": "Compose a byte-decoding side with a reference side and permute their pair IDs",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Parity of equality, iteration, and union between decoded-key and borrowed-key BiMap sides",
+      "scenario": "Verify decoded-side FrozenBiMap compares, iterates, and unions consistently with borrowed-side maps",
       "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
@@ -2690,18 +2788,21 @@
       "id": "T-PROFILE_PROTOCOLS-013",
       "file": "tests/profile_protocols.rs",
       "selector": "test:bimap::indexed_side_errors_preserve_original_inputs_and_union_positions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "tests/profile_protocols.rs",
-      "kind": "regression",
-      "contracts": [],
-      "oracle": "Exact side, original input position, codec/domain/capacity cause and recovered operands",
-      "scenario": "Reject invalid constructor and union keys, including after an equal pair is skipped",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL"
+      ],
+      "oracle": "Exact conflict index positions and intact input recovery across build and union failures",
+      "scenario": "Verify indexed side errors in FrozenBiMap preserve original input pairs and exact union conflict positions",
       "seed": "none",
       "target": "tests/profile_protocols.rs",
       "cfg": "cfg (feature = \"alloc\")",
@@ -2711,11 +2812,9 @@
       "id": "T-FORMAL_MODELS-071",
       "file": "tests/formal_models/prefix.rs",
       "selector": "test:prefix::prefix_queries_match_byte_prefix_oracle_and_preserve_utf8_boundaries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "prefix",
-        "set-algebra",
         "map-algebra",
         "integration"
       ],
@@ -2724,11 +2823,12 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-PREFIX-COMMON"
       ],
-      "oracle": "BTreeSet and BTreeMap byte-prefix queries over all 128 subsets of seven binary edge keys plus multi-byte UTF-8 and binary corpora",
-      "scenario": "PREFIX-COMMON: Check longest_prefix, shortest-first common_prefixes, keys_with_prefix, values_with_prefix and prefix_count, rejecting omitted empty root, reversed order, dropped in-edge prefixes and mid-codepoint UTF-8 slicing",
-      "seed": "fixed",
+      "oracle": "Exhaustive 128-subset byte-prefix BTreeSet/BTreeMap oracle, UTF-8 multi-byte boundary checks, and 4 killed wrong-definition mutants",
+      "scenario": "PREFIX-COMMON: Check radix trie longest/common/subtree prefix queries against BTree oracle and reject 4 defective mutants",
+      "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
@@ -2737,12 +2837,10 @@
       "id": "T-FORMAL_MODELS-072",
       "file": "tests/formal_models/elias_fano.rs",
       "selector": "test:elias_fano::rank_select_and_elias_fano_match_ordered_set_within_probe_and_u32_caps",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "succinct",
-        "integer",
-        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
@@ -2750,11 +2848,12 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-SUCCINCT-ELIAS-FANO"
       ],
-      "oracle": "BTreeSet order statistics over 64 finite subsets, u64::MAX-shifted sets, 8,192-key span-32,767 seam, and 1M-bit dense/sparse probe counters",
-      "scenario": "EF-SELECT: Check zero-based select, strict-less rank, next_geq, prev_leq, <= 9 rank and <= 20 select probes and u32::MAX CapacityExceeded cap, rejecting inclusive rank, unclamped OOB rank, u64 span overflow and strict prev_leq",
-      "seed": "fixed",
+      "oracle": "BTreeSet rank/select/next_geq/prev_leq oracle, <=9/<=20 probe budgets, u32::MAX cap checks, and 4 killed mutants",
+      "scenario": "EF-SELECT: Check two-level rank/select bitset and base-shifted Elias-Fano model against BTreeSet and reject 4 mutants",
+      "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
@@ -2763,12 +2862,9 @@
       "id": "T-FORMAL_MODELS-073",
       "file": "tests/formal_models/mphf.rs",
       "selector": "test:mphf::mphf_bijection_and_key_verification_match_exact_hash_collections",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "mphf",
-        "hash",
-        "set-algebra",
         "map-algebra",
         "integration"
       ],
@@ -2777,11 +2873,12 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-MPHF-EXACT"
       ],
-      "oracle": "Slot bijection onto 0..n and HashSet/HashMap equality across all 64 subsets of six colliding keys plus 1,000 random u64 keys and 10,000 absent queries",
-      "scenario": "MPHF-EXACT: Check two-level pilot-seed bijection, exact stored-key verification with zero false positives and duplicate rejection, rejecting keyless lookup, colliding slots and unvalidated duplicates",
-      "seed": "fixed",
+      "oracle": "HashSet/HashMap exact-lookup oracle across 64 colliding subsets and 1k-key/10k-miss corpus plus 3 killed mutants",
+      "scenario": "MPHF-EXACT: Check 2-level pilot-seed MPHF bijection and stored-key verification against HashSet/HashMap and reject 3 mutants",
+      "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
@@ -2790,11 +2887,9 @@
       "id": "T-FORMAL_MODELS-074",
       "file": "tests/formal_models/lpm.rs",
       "selector": "test:lpm::bit_prefix_constructors_enforce_length_bounds_and_zero_host_bits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "lpm",
-        "interval",
         "domain",
         "integration"
       ],
@@ -2803,10 +2898,11 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-LPM-CANONICAL-ROUTING"
       ],
-      "oracle": "Canonical bit-mask arithmetic across all 4-bit addr/length pairs plus IPv4 /0..=/32 and IPv6 /0..=/128 word-seam boundaries",
-      "scenario": "LPM-CANON: Check prefix_len <= MAX_PREFIX_LEN and zero host-bit rejection in new() with idempotent new_masked(), rejecting unmasked host bits, off-by-one max length and broken /0 masking",
+      "oracle": "Exhaustive BitNet4 plus IPv4/IPv6 bitmask canonicality oracle and 3 killed prefix-constructor mutants",
+      "scenario": "LPM-CANON: Check BitPrefix length validation, zero-host-bit enforcement, and idempotent masking and reject 3 mutants",
       "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -2816,11 +2912,9 @@
       "id": "T-FORMAL_MODELS-075",
       "file": "tests/formal_models/lpm.rs",
       "selector": "test:lpm::overlapping_prefix_hierarchies_preserve_specificity_and_relatives",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "lpm",
-        "interval",
         "map-algebra",
         "integration"
       ],
@@ -2829,11 +2923,12 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-LPM-CANONICAL-ROUTING"
       ],
-      "oracle": "Linear max-prefix oracle and deduplicated BTreeMap over 64 overlapping 4-bit BitNet tables and all 31 canonical query prefixes",
-      "scenario": "LPM-SPECIFICITY: Check longest_match, strictly descending all_matches, exact_match and unstored-query subnets/supernets, rejecting shortest match, ascending matches, coalesced shadowed supernets and stored-only relative queries",
-      "seed": "fixed",
+      "oracle": "Independent linear BitNet4 LPM specificity oracle across all canonical query prefixes and 4 killed mutants",
+      "scenario": "LPM-SPECIFICITY: Check coexisting overlapping prefix hierarchies, descending all_matches, and unstored relative queries",
+      "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
@@ -2842,13 +2937,10 @@
       "id": "T-FORMAL_MODELS-076",
       "file": "tests/formal_models/lpm.rs",
       "selector": "test:lpm::compiled_disjoint_intervals_match_longest_prefix_oracle_exhaustively",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "lpm",
         "interval",
-        "set-algebra",
-        "map-algebra",
         "integration"
       ],
       "features": "inherit",
@@ -2856,11 +2948,12 @@
       "provenance": "docs/design/algebra/proof-obligations.md",
       "kind": "model",
       "contracts": [
-        "C-ALGEBRA-FORMAL-MODELS"
+        "C-ALGEBRA-FORMAL-MODELS",
+        "C-LPM-CANONICAL-ROUTING"
       ],
-      "oracle": "Independent linear max-prefix oracle over all 16 4-bit addresses across 64 sample tables and all 243 ternary hierarchy assignments",
-      "scenario": "LPM-INTERVAL-PARITY: Check compile_to_interval_map, compile_to_interval_set and maximal equal-value coalescing, rejecting dropped supernet right remainders, outer precedence and unmerged touching siblings",
-      "seed": "fixed",
+      "oracle": "Exhaustive 243-assignment ternary compilation oracle verifying disjointness, maximal coalescing, and 3 killed mutants",
+      "scenario": "LPM-INTERVAL-PARITY: Check compiled disjoint interval map/set against longest-prefix oracle and reject 3 compiler mutants",
+      "seed": "none",
       "target": "tests/formal_models/main.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
@@ -2957,6 +3050,459 @@
       "scenario": "PREFILTER-EXACT: Reject unchecked pairing, trusting a positive probe and post-verification growth outside filter coverage",
       "seed": "none",
       "target": "tests/formal_models/main.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-001",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:alloc_contracts::core_bimap_protocol_errors_iter_and_sets_contract",
+      "status": "curated",
+      "tags": [
+        "bimap-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/bimap.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-BIMAP-PROTOCOL",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_bimap_pair_conformance!, assert_frost_iter! [back, exact, fused], assert_frost_value!, and Display/clone checks across BiMap types",
+      "scenario": "Verify FrozenBiMap errors, Display formatting, Pairs/LeftKeys/RightKeys cloning and exact/double-ended iteration, and bimap pair conformance",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-002",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:alloc_contracts::core_btree_map_frozen_read_iter_value_reclaim_contract",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/std_btree.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<BTreeMap> against BTreeMap across sizes 0/1/2/3/17",
+      "scenario": "Verify Frozen<BTreeMap> inherent and capability reads, borrowed ranges, indexing panic, iteration, value traits, and reclaim",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-003",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:alloc_contracts::core_btree_set_frozen_read_iter_value_reclaim_contract",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/std_btree.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<BTreeSet> against BTreeSet across sizes 0/1/2/3/17",
+      "scenario": "Verify Frozen<BTreeSet> inherent and capability reads, first/last/ranges, iteration, value traits, and reclaim",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-004",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:alloc_contracts::core_seq_vec_box_deque_list_heap_frozen_contract",
+      "status": "curated",
+      "tags": [
+        "vec",
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/std_seq.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! across Frozen<Vec/Box<[T]>/VecDeque/LinkedList/BinaryHeap>",
+      "scenario": "Verify Frozen sequence, split-slice VecDeque, LinkedList, and BinaryHeap peek/read/iter/value/reclaim contracts",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-005",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:alloc_contracts::core_write_alloc_and_std_backends_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/write.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Exact state parity against std collections for Push, TryPush, MapInsert, MapRemove, SetInsert, and SetRemove write impls",
+      "scenario": "Verify alloc and std backend write capability impls across Vec, VecDeque, LinkedList, BinaryHeap, BTreeMap, BTreeSet, HashMap, and HashSet",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-006",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_adapter_arbitrary_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "src/adapters/arbitrary.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FRAMEWORK-ADAPTERS"
+      ],
+      "oracle": "assert_arbitrary_conformance! comparing Frozen<B> arbitrary/arbitrary_take_rest/size_hint against B including short-input errors",
+      "scenario": "Verify Frozen<B> Arbitrary adapter matches underlying backend decoding, tail consumption, size_hint, and truncation errors",
+      "seed": "fixed",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"arbitrary-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-007",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_adapter_borsh_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "src/adapters/borsh.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FRAMEWORK-ADAPTERS"
+      ],
+      "oracle": "assert_borsh_conformance! comparing Frozen<B> Borsh bytes against B and asserting truncated byte rejection",
+      "scenario": "Verify Frozen<B> Borsh serialize/deserialize byte parity with inner backend and error on truncated streams",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"borsh-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-008",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_adapter_rayon_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "src/adapters/rayon.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FRAMEWORK-ADAPTERS"
+      ],
+      "oracle": "assert_rayon_conformance! comparing owned and borrowed parallel iteration and FromParallelIterator with serial Vec order",
+      "scenario": "Verify Frozen<Vec<T>> Rayon parallel iteration and collection parity against serial reference sequences",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"rayon-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-009",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_adapter_schemars_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "src/adapters/schemars.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FRAMEWORK-ADAPTERS"
+      ],
+      "oracle": "assert_schemars_conformance! checking schema_name, schema_id, inline_schema, and json_schema equality between Frozen<B> and B",
+      "scenario": "Verify Frozen<B> JsonSchema metadata and generated schema match its inner backend identically",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"schemars-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-010",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_adapter_serde_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "src/adapters/serde.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FRAMEWORK-ADAPTERS"
+      ],
+      "oracle": "assert_serde_conformance! for Frozen<B> plus serde_helpers::elements serialization and invalid-input deserialization checks",
+      "scenario": "Verify Frozen<B> serde wire parity and serde_helpers::elements sequence round-trip and error handling",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"serde-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-011",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_array_and_slice_frozen_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/array.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! across Frozen<[T; N]> and Frozen<&[T]>",
+      "scenario": "Verify Frozen fixed-size array and borrowed slice read, iteration, value trait, and ownership reclaim contracts",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-012",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_domain_bridge_batch_and_snapshot_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "backends",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/domain_impls.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Exact parity for Frozen domain bridge traits (OrderedRange, SnapshotValue, IntervalKey) and batch queries",
+      "scenario": "Verify frost-core domain-feature bridge implementations preserve ordered range, snapshot, and interval key contracts",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"domain\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-013",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_frozen_capability_and_batch_forwarding_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/frozen.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "assert_frost_batch! scalar-parity, sentinel-immutability, and zero-read panic checks plus Frozen capability forwarding",
+      "scenario": "Verify Frozen<B> forwarding for Hash, IntoIterator, ordered ranges, multi-value batches, deque slices, heap peek, and batch panic guards",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-014",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_iter_keys_and_values_adapters_contract",
+      "status": "curated",
+      "tags": [
+        "iterator",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/iter.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_iter! [back, exact, fused] plus Clone and Debug checks on KeysIter and ValuesIter across sizes 0/1/2/3/N",
+      "scenario": "Verify KeysIter and ValuesIter exact size, double-ended stepping, fusion, Clone, and Debug contracts",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-015",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_set_ops_kernels_laws_iter_and_rep_contract",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/set_ops.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "assert_frost_set_laws!, assert_frost_iter!, and assert_frost_rep! over sorted slice set-op kernels and iterators",
+      "scenario": "Verify sorted slice set-operation iterators, count kernels, predicates, and left-representative retention against SetOracle",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-016",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_write_push_rejected_and_map_remove_default_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/write.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-CORE-READ-WRITE-PROTOCOLS"
+      ],
+      "oracle": "assert_frost_rejected! with non-Clone DropTracked verifying TryPush rejection and MapRemove::remove default behavior",
+      "scenario": "Verify TryPush capacity rejection recovers non-Clone items with zero drops and default MapRemove::remove delegates cleanly",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-017",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:std_contracts::core_hash_map_frozen_read_iter_value_reclaim_contract",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/std_hash.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<HashMap> against HashMap",
+      "scenario": "Verify Frozen<HashMap> borrowed lookup, entries/keys/values, hasher/capacity forwarding, iteration, value traits, and reclaim",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-018",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:std_contracts::core_hash_set_frozen_read_iter_value_reclaim_contract",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "backends",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/backends/std_hash.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-FROZEN-BACKENDS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<HashSet> against HashSet",
+      "scenario": "Verify Frozen<HashSet> contains/get representative lookup, hasher/capacity forwarding, iteration, value traits, and reclaim",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
       "cfg": "cfg (feature = \"std\")",
       "cost": "fast"
     }

@@ -316,6 +316,9 @@ dependencies = [
 [[package]]
 name = "frost-buf"
 version = "0.4.0"
+dependencies = [
+ "frost-test-support",
+]
 
 [[package]]
 name = "frost-collections"
@@ -372,6 +375,7 @@ version = "0.4.0"
 dependencies = [
  "arbitrary",
  "borsh",
+ "frost-test-support",
  "jiff",
  "schemars",
  "serde",

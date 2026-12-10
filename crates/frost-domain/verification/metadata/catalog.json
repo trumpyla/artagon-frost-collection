@@ -1,6 +1,51 @@
 {
   "schema": "frost-verification-catalog/1",
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-DOMAIN-CODEC-ORDER",
+      "title": "Built-in, macro, float, temporal, and lexicographic domains enforce order-preserving codecs, topology seals, stepping, ranking, and affine measures",
+      "source": "src/traits.rs; src/builtins.rs; src/float.rs; src/temporal.rs; src/ext_jiff.rs; src/ext_time.rs; src/macros.rs; src/lex.rs",
+      "obligations": [
+        "WordCodec encode/decode/into_word/with_word order congruence and invalid-word rejection",
+        "4-way sealed Density topology (Discrete, Covered, Dense, Continuum) and LowerEnd/UpperEnd firewalls",
+        "Ranked/BoundedCardinality/AffineDomain exact measures and overflow-safe Duration::MAX boundaries",
+        "newtype_codec!, newtype_domain!, bounded_domain!, NotNanF32/F64, and Lex<(A, B)> contracts"
+      ]
+    },
+    {
+      "id": "C-DOMAIN-CUT-INTERVAL",
+      "title": "Canonical Dedekind cuts, canonical intervals, Pieces iterators, IntoInterval, and Allen 13-relation algebra",
+      "source": "src/cut.rs; src/interval.rs; src/allen.rs",
+      "obligations": [
+        "Cut total order, le_below/ge_above, and canonicalize across zero-side-bit and side-bit topologies",
+        "Interval unique empty representation, extensional equality/order/hash, first/last, and Pieces 0/1/2 ops",
+        "IntoInterval conversions for std and core::range range types",
+        "Relation/RelationSet converse, 169-cell composition, bitset ops, and RelationSetIter exact/fused contracts"
+      ]
+    },
+    {
+      "id": "C-DOMAIN-QUERY-RANGE",
+      "title": "Zero-allocation borrowed DomainQuery, DomainEndpoint, QueryRange, OrderedEndpoint, and OrderedRange parity",
+      "source": "src/query.rs",
+      "obligations": [
+        "DomainQuery 5-method contract (cmp_word, is_min_query, is_max_query, is_cover_word, is_cover_query)",
+        "DomainEndpoint and QueryRange parity with canonical Interval membership and intersection",
+        "ByBounds and ByEndpointBounds wrappers with inner/into_inner",
+        "OrderedEndpoint and OrderedRange invalid-bound detection across core, alloc, atomic Arc, and std types"
+      ]
+    },
+    {
+      "id": "C-DOMAIN-REGION-SCOPE",
+      "title": "Algebraic region carriers and runtime scope guards checking scope identity before empty/identity shortcuts",
+      "source": "src/region.rs; src/scoped.rs",
+      "obligations": [
+        "Region, Convex, and BooleanRegion laws across Interval, FiniteSet, CyclicInterval, LatticeInterval, ProductRegion, DownSet, and UpSet",
+        "FiniteSet bitmask bijection enforcement including CARDINALITY=0 and 128",
+        "Scoped binary operations reject ScopeMismatch prior to empty/identity shortcuts",
+        "ScopeCarrier restricted universe complement/all/is_all closure and OutOfUniverse witness extraction"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "src/lib.rs",
@@ -30,6 +75,11 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_domain.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -37,155 +87,165 @@
       "id": "T-DOMAIN_LIB-001",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Crate library compile-surface target and compile-fail rustdoc topology/extensionality firewall examples",
+      "scenario": "Verify frost-domain library compilation target and documented compile-fail topology, DomainQuery, Lex, and macro firewalls",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-001",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:alloc_covered_domains_and_ordered_ranges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: alloc covered domains and ordered ranges",
-      "seed": "unreviewed",
+      "provenance": "src/builtins.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Exact String/Vec<u8> NUL-cover stepping, borrowed QueryRange parity, and alloc OrderedRange bounds",
+      "scenario": "Verify alloc Covered domains (String, Vec<u8>) and borrowed OrderedRange endpoints",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-002",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:core_duration_and_epoch_nanos_affine_duration_max_boundary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: core duration and epoch nanos affine duration max boundary",
-      "seed": "unreviewed",
+      "provenance": "src/temporal.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Exact MAX_DURATION_NANOS saturation and checked Duration/EpochNanos affine measures at bounds",
+      "scenario": "Verify core Duration and EpochNanos codecs, extrema, and MAX_DURATION_NANOS boundary overflow handling",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-003",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:core_primitive_codecs_ranks_and_affine_measures",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: core primitive codecs ranks and affine measures",
-      "seed": "unreviewed",
+      "provenance": "src/builtins.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Exact round-trip codecs, ranks, NonZero/char gap stepping, and affine interval measures",
+      "scenario": "Verify core primitive integer, NonZero, char, and IP address codecs, ranks, and affine measures",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-004",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:cut_canonicalize_protects_unbounded_discrete_maximal_element",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cut canonicalize protects unbounded discrete maximal element",
-      "seed": "unreviewed",
+      "provenance": "src/cut.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-DOMAIN-CUT-INTERVAL"
+      ],
+      "oracle": "Cut::Above(max).canonicalize() collapses to Cut::Top on discrete NoGreatest domains",
+      "scenario": "Verify Cut::canonicalize collapses Above(max) to Top on unbounded discrete carriers without panicking",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-005",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:cyclic_interval_mod8_wraparound_and_complement",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cyclic interval mod8 wraparound and complement",
-      "seed": "unreviewed",
+      "provenance": "src/region.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Pointwise Mod8 bitmask oracle for CyclicInterval wraparound arcs and complement involution",
+      "scenario": "Verify CyclicInterval on Mod8 across seam-wrapping arcs, full-circle collapse, and complement",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-006",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:finite_set_panics_consistently_on_broken_from_index",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: finite set panics consistently on broken from index",
-      "seed": "unreviewed",
+      "provenance": "src/region.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Deterministic panic when a broken FiniteDomain::from_index returns None inside 0..CARDINALITY",
+      "scenario": "Verify FiniteSet::iter panics consistently if a broken FiniteDomain violates its bijection law",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-007",
@@ -215,133 +275,142 @@
       "id": "T-DOMAINS_AND_INTERVALS-008",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:lex_ranks_overflow_boundaries_and_separated_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: lex ranks overflow boundaries and separated bounds",
-      "seed": "unreviewed",
+      "provenance": "src/lex.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Exact lexicographic ranks across Singleton/Below64/Exact64 products and order-only separated bounds",
+      "scenario": "Verify Lex<(A, B)> ranking at overflow boundaries and separated OrderedDomain vs WordCodec trait bounds",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-009",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:non_distributive_lattice_interval_and_finite_set",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: non distributive lattice interval and finite set",
-      "seed": "unreviewed",
+      "provenance": "src/region.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Pointwise membership oracle over a non-distributive lattice for LatticeInterval, FiniteSet, and DownSet/UpSet",
+      "scenario": "Verify LatticeInterval, FiniteSet, and order-set operations over a non-distributive lattice domain",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-010",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:not_nan_floats_reject_nan_canonicalize_zero_and_step_extrema",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: not nan floats reject nan canonicalize zero and step extrema",
-      "seed": "unreviewed",
+      "provenance": "src/float.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Exact IEEE-754 total order, NaN rejection, -0.0 canonicalization, and subnormal/infinity stepping",
+      "scenario": "Verify NotNanF32 and NotNanF64 reject NaN, canonicalize -0.0 to +0.0, and step accurately at extrema",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-011",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:scoped_and_macro_roundtrips",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: scoped and macro roundtrips",
-      "seed": "unreviewed",
+      "provenance": "src/scoped.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE",
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Exact ScopeMismatch enforcement and newtype/bounded macro encode/decode/range round-trips",
+      "scenario": "Verify Scoped mismatch rejection and newtype_codec!, newtype_domain!, and bounded_domain! macro round-trips",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-012",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:std_continuum_and_paths_and_epoch_nanos_roundtrip",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: std continuum and paths and epoch nanos roundtrip",
-      "seed": "unreviewed",
+      "provenance": "src/temporal.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Exact SystemTime/Instant continuum bounds, std Path/OsStr/CStr OrderedRange parity, and EpochNanos round-trips",
+      "scenario": "Verify std Continuum temporal domains, std OrderedEndpoint path/OS/C-string ranges, and SystemTime/EpochNanos conversions",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-013",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:usize_isize_deterministically_encode_to_u64",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: usize isize deterministically encode to u64",
-      "seed": "unreviewed",
+      "provenance": "src/builtins.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Target-portable u64 word encodings and exact round-trips for usize and isize",
+      "scenario": "Verify usize and isize deterministically encode to u64 words with strict order preservation",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TEMPORAL_JIFF-001",
@@ -485,23 +554,25 @@
       "id": "T-LIB-065",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::cut_canonicalize_subrange",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::cut canonicalize subrange",
-      "seed": "unreviewed",
+      "provenance": "src/cut.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-CUT-INTERVAL"
+      ],
+      "oracle": "Kani symbolic proof that Cut::canonicalize is idempotent and membership-preserving on bounded integer subranges",
+      "scenario": "Prove Cut::canonicalize idempotence and cut-membership preservation symbolically over bounded subranges",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-066",
@@ -531,111 +602,116 @@
       "id": "T-LIB-067",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::nonzero_i8_word_codec",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::nonzero i8 word codec",
-      "seed": "unreviewed",
+      "provenance": "src/builtins.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Kani symbolic proof of NonZeroI8 WordCodec order congruence, round-trip, and zero-gap rejection",
+      "scenario": "Prove NonZeroI8 WordCodec round-trip, strict order congruence, and zero-word decoding rejection symbolically",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-068",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::not_nan_f32_codec",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::not nan f32 codec",
-      "seed": "unreviewed",
+      "provenance": "src/float.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Kani symbolic proof of NotNanF32 offset-binary WordCodec bijection, order congruence, and NaN rejection",
+      "scenario": "Prove NotNanF32 codec round-trip, -0.0 canonicalization, strict order congruence, and NaN rejection symbolically",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-069",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::scoped_empty_mismatch",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::scoped empty mismatch",
-      "seed": "unreviewed",
+      "provenance": "src/scoped.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Kani symbolic proof that unequal scopes always yield ScopeMismatch even for empty operands",
+      "scenario": "Prove Scoped binary operations reject unequal scope IDs before empty-operand shortcuts symbolically",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-070",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::signed_i32_word_codec",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::signed i32 word codec",
-      "seed": "unreviewed",
+      "provenance": "src/builtins.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Kani symbolic proof of i32 sign-flipped WordCodec bijection and order preservation",
+      "scenario": "Prove signed i32 WordCodec encode/decode bijection and strict order preservation across all 32-bit values",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-071",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:proofs::temporal_duration_max_boundary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: proofs::temporal duration max boundary",
-      "seed": "unreviewed",
+      "provenance": "src/temporal.rs",
+      "kind": "model",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Kani symbolic proof of duration_from_u128_nanos saturation at MAX_DURATION_NANOS without wrap",
+      "scenario": "Prove duration_from_u128_nanos returns Duration::MAX at MAX_DURATION_NANOS and None above it symbolically",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-072",
@@ -665,111 +741,118 @@
       "id": "T-DOMAINS_AND_INTERVALS-014",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:bounded_domain_forwards_cfg_attributes_to_all_impls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bounded domain forwards cfg attributes to all impls",
-      "seed": "unreviewed",
+      "provenance": "src/macros.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Successful compilation and trait execution when bounded_domain! forwards cfg attributes to all generated impls",
+      "scenario": "Verify bounded_domain! forwards #[cfg(...)] attributes uniformly across the generated struct and every impl block",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-015",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cut canonicalize protects unbounded discrete minimal and borrowed query parity",
-      "seed": "unreviewed",
+      "provenance": "src/cut.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-DOMAIN-CUT-INTERVAL",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Canonical Cut::Below(min) -> Bottom parity with borrowed QueryRange emptiness on NoLeast discrete carriers",
+      "scenario": "Verify Cut::canonicalize and QueryRange agree on minimal elements of unbounded discrete carriers",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-016",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:product_region_is_all_handles_empty_universe_factors",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: product region is all handles empty universe factors",
-      "seed": "unreviewed",
+      "provenance": "src/region.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "ProductRegion::is_all returns true when normalized empty product belongs to an empty-universe factor",
+      "scenario": "Verify ProductRegion::is_all handles empty-universe factors (CARDINALITY == 0) accurately",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-017",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:scoped_complement_and_all_stay_inside_a_checked_universe",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "a checked universe U = {1, 2} scoping {1}: complement is {2}, all is U, is_all follows U, and every result fits U again",
-      "seed": "unreviewed",
+      "provenance": "src/scoped.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Checked universe carrier U={1,2}: complement({1})=={2}, all==U, is_all follows U, and results remain inside U",
+      "scenario": "Verify Scoped complement, all, and is_all stay strictly within a checked ScopeCarrier universe",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-018",
       "file": "tests/domains_and_intervals.rs",
       "selector": "test:scoped_identity_tags_complement_over_the_whole_domain",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "an identity scope tag keeps the whole-domain complement, all and is_all",
-      "seed": "unreviewed",
+      "provenance": "src/scoped.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "Identity scope tag preserves full-domain complement, all(), and is_all() semantics",
+      "scenario": "Verify identity ScopeCarrier tags compute complement, all, and is_all over the entire underlying domain",
+      "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS_AND_INTERVALS-019",
@@ -865,6 +948,274 @@
       "seed": "none",
       "target": "tests/domains_and_intervals.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-001",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_builtins_alloc_covered_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/builtins.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Exact WordCodec, CoveredDomain::succ, LowerBounded, and all 5 DomainQuery methods on String/str and Vec<u8>/[u8]",
+      "scenario": "Verify alloc Covered domains String and Vec<u8> identity codecs, NUL-cover stepping, and borrowed DomainQuery contracts",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-002",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_builtins_primitives_nonzero_char_ip_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/builtins.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "assert_frost_domain!, all 5 DomainQuery methods, AffineDomain, Lattice, and FiniteDomain checks across all built-in core domains",
+      "scenario": "Verify Infallible, (), bool, all primitive ints, NonZeroU*/NonZeroI*, char, Ipv4Addr, and Ipv6Addr codecs, queries, and measures",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-003",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_interval_pieces_allen_and_cut_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "interval",
+        "allen",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CUT-INTERVAL",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_value!, assert_frost_iter! on PiecesIter and RelationSetIter, 16-pair Cut order, IntoInterval, MachineWord, and OrderedDomainExt checks",
+      "scenario": "Verify Interval value laws, Pieces/IntoInterval/RelationSet iterators and algebra, Cut ordering/canonicalization, and trait helpers",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-004",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_jiff_query_and_affine_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/ext_jiff.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "assert_frost_domain!, all 5 DomainQuery methods, and AffineDomain measures for jiff Date, Time, Timestamp, DateTime, and SignedDuration",
+      "scenario": "Verify jiff-0_2 temporal domain codecs, invalid word rejection, leap/last-tick stepping, DomainQuery, and affine measures",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "cfg (feature = \"jiff-0_2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-005",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_lex_and_bare_tuples_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/lex.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Componentwise tuple Poset/Lattice/FiniteDomain checks plus assert_frost_domain! and DomainQuery across Lex<(A, B)> pairs",
+      "scenario": "Verify bare tuple Poset/Lattice/FiniteDomain and Lex<(A, B)> carry/borrow stepping, Singleton rank paths, and DomainQuery",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-006",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_macros_newtype_and_bounded_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/macros.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "assert_frost_domain!, OutOfRange Display/Error, TryFrom/From, DomainQuery, and AffineDomain across all domain macro forms",
+      "scenario": "Verify newtype_codec!, all four newtype_domain! forms (discrete/covered/dense/continuum), and bounded_domain! cardinality classes",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-007",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_query_range_and_ordered_endpoints_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "interval",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/query.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "Exhaustive Included/Excluded/Unbounded endpoint-pair matrix comparing QueryRange against canonical Interval plus core/alloc/std OrderedEndpoint checks",
+      "scenario": "Verify DomainEndpoint, QueryRange, ByBounds, ByEndpointBounds, OrderedEndpoint, and OrderedRange across Discrete, Dense, alloc, and std types",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-008",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_region_finite_cyclic_lattice_product_order_sets_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/region.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE"
+      ],
+      "oracle": "assert_frost_set_laws! and assert_frost_value! on FiniteSet, plus Region/Convex/BooleanRegion checks on CyclicInterval, LatticeInterval, ProductRegion, DownSet, and UpSet",
+      "scenario": "Verify FiniteSet Boolean laws, default BooleanRegion methods, CyclicInterval wrap/complement, LatticeInterval, ProductRegion, and DownSet/UpSet",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-009",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_scoped_and_float_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/scoped.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-REGION-SCOPE",
+        "C-DOMAIN-CODEC-ORDER"
+      ],
+      "oracle": "Pointwise Scoped same/mismatched-scope and OutOfUniverse witness checks plus assert_frost_domain!/assert_frost_value! on NotNanF32/F64",
+      "scenario": "Verify Scoped mismatch-before-shortcut guards, restricted ScopeCarrier, OutOfUniverse fallback witnesses, and NotNanF32/F64 codecs and intervals",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-010",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_temporal_core_and_std_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/temporal.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "assert_frost_domain!, checked Duration/EpochNanos arithmetic at signed extremes, EpochNanosError Display, and SystemTime/Instant DomainQuery checks",
+      "scenario": "Verify core Duration, EpochNanos, and std SystemTime/Instant temporal domains, conversions, error formatting, and affine measures",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_DOMAIN-011",
+      "file": "tests/contracts_domain.rs",
+      "selector": "test:domain_time_query_and_affine_contract",
+      "status": "curated",
+      "tags": [
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "domain",
+      "provenance": "src/ext_time.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-DOMAIN-CODEC-ORDER",
+        "C-DOMAIN-QUERY-RANGE"
+      ],
+      "oracle": "assert_frost_domain!, all 5 DomainQuery methods, and AffineDomain measures for time Date, Time, PrimitiveDateTime, UtcDateTime, and Duration",
+      "scenario": "Verify time-0_3 temporal domain codecs, invalid word rejection, leap/midnight stepping, DomainQuery, and affine measures",
+      "seed": "none",
+      "target": "tests/contracts_domain.rs",
+      "cfg": "cfg (feature = \"time-0_3\")",
       "cost": "fast"
     }
   ],

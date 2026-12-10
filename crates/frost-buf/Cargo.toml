@@ -16,5 +16,8 @@ alloc = []
 
 [dependencies]
 
+[dev-dependencies]
+frost-test-support = { workspace = true }
+
 [lints]
 workspace = true

@@ -1,0 +1,883 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-domain",
+  "crate_name": "frost_domain",
+  "tier": "tier-0",
+  "role": "value domains, order-preserving word codecs, canonical cuts/intervals, Allen algebra, borrowed ranges, regions, scopes, and temporal domains; #![no_std] #![forbid(unsafe_code)]",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-domain/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 3422,
+  "catalog_summary": {
+    "total_cases": 48,
+    "curated": 48,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 12,
+    "partial": 1,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-DOMAIN-001",
+      "item_path": "frost_domain::builtins (Infallible, (), bool, u8..u128, i8..i128, usize/isize, NonZero*, char, Ipv4Addr, Ipv6Addr)",
+      "implementation_path": "crates/frost-domain/src/builtins.rs",
+      "promise": "Built-in core domains enforce order-preserving WordCodec round-trips, invalid-word rejection, gap-aware succ/pred (NonZeroI*, char), exact ranking, 5-method DomainQuery, AffineDomain, Poset/Lattice, and FiniteDomain.",
+      "category": "builtin-domains",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/builtins.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-002",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_builtins_primitives_nonzero_char_ip_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_domain!, all 5 DomainQuery methods, AffineDomain, Lattice, and FiniteDomain checks across all built-in core domains",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-003",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:core_primitive_codecs_ranks_and_affine_measures",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact round-trip codecs, ranks, NonZero/char gap stepping, and affine interval measures",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-013",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:usize_isize_deterministically_encode_to_u64",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Target-portable u64 word encodings and exact round-trips for usize and isize",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-002",
+      "item_path": "frost_domain::builtins::covered_alloc (String, Vec<u8>)",
+      "implementation_path": "crates/frost-domain/src/builtins.rs",
+      "promise": "Alloc Covered domains (String, Vec<u8>) provide identity WordCodec, NUL-append immediate upper covers, LowerBounded emptiness, and zero-alloc borrowed DomainQuery<str>/DomainQuery<[u8]>.",
+      "category": "alloc-covered-domains",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/builtins.rs",
+      "profile": "alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-001",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_builtins_alloc_covered_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "Exact WordCodec, CoveredDomain::succ, LowerBounded, and all 5 DomainQuery methods on String/str and Vec<u8>/[u8]",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-001",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:alloc_covered_domains_and_ordered_ranges",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact String/Vec<u8> NUL-cover stepping, borrowed QueryRange parity, and alloc OrderedRange bounds",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-003",
+      "item_path": "frost_domain::query::{DomainQuery, DomainEndpoint, QueryRange, OrderedEndpoint, OrderedRange, ByBounds, ByEndpointBounds}",
+      "implementation_path": "crates/frost-domain/src/query.rs",
+      "promise": "Zero-allocation borrowed query ranges and ordered collection endpoints match canonical Interval/Ord semantics across Discrete, Dense, alloc smart pointers, atomic Arc, and std Path/OsStr/CStr.",
+      "category": "borrowed-queries",
+      "contract_id": "C-DOMAIN-QUERY-RANGE",
+      "contract_source": "crates/frost-domain/src/query.rs",
+      "profile": "core-only / alloc / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-007",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_query_range_and_ordered_endpoints_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "Exhaustive Included/Excluded/Unbounded endpoint-pair matrix comparing QueryRange against canonical Interval plus core/alloc/std OrderedEndpoint checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-001",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:alloc_covered_domains_and_ordered_ranges",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact String/Vec<u8> NUL-cover stepping, borrowed QueryRange parity, and alloc OrderedRange bounds",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-012",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:std_continuum_and_paths_and_epoch_nanos_roundtrip",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact SystemTime/Instant continuum bounds, std Path/OsStr/CStr OrderedRange parity, and EpochNanos round-trips",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-015",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:cut_canonicalize_protects_unbounded_discrete_minimal_and_borrowed_query_parity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Canonical Cut::Below(min) -> Bottom parity with borrowed QueryRange emptiness on NoLeast discrete carriers",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-004",
+      "item_path": "frost_domain::temporal::{Duration, EpochNanos, MAX_DURATION_NANOS, duration_from_u128_nanos, EpochNanosError, SystemTime, Instant}",
+      "implementation_path": "crates/frost-domain/src/temporal.rs",
+      "promise": "Core Duration and EpochNanos enforce overflow-safe MAX_DURATION_NANOS saturation and checked arithmetic; std SystemTime and Instant enforce Continuum non-extensionality, DomainQuery, and checked EpochNanos conversions.",
+      "category": "temporal-core-std",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/temporal.rs",
+      "profile": "core-only / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-010",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_temporal_core_and_std_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_domain!, checked Duration/EpochNanos arithmetic at signed extremes, EpochNanosError Display, and SystemTime/Instant DomainQuery checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-002",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:core_duration_and_epoch_nanos_affine_duration_max_boundary",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact MAX_DURATION_NANOS saturation and checked Duration/EpochNanos affine measures at bounds",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-012",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:std_continuum_and_paths_and_epoch_nanos_roundtrip",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact SystemTime/Instant continuum bounds, std Path/OsStr/CStr OrderedRange parity, and EpochNanos round-trips",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-005",
+      "item_path": "frost_domain::ext_jiff (jiff::civil::{Date, Time, DateTime}, jiff::Timestamp, jiff::SignedDuration)",
+      "implementation_path": "crates/frost-domain/src/ext_jiff.rs",
+      "promise": "Optional jiff-0_2 temporal carriers satisfy exact discrete WordCodec bijection, invalid-word rejection, leap/last-tick stepping, 5-method DomainQuery, and overflow-safe Duration affine measures.",
+      "category": "temporal-jiff",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/ext_jiff.rs",
+      "profile": "jiff-0_2",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-004",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_jiff_query_and_affine_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_domain!, all 5 DomainQuery methods, and AffineDomain measures for jiff Date, Time, Timestamp, DateTime, and SignedDuration",
+          "features": [
+            "jiff-0_2"
+          ],
+          "cfg": "cfg (feature = \"jiff-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_JIFF-001",
+          "package": "frost-domain",
+          "target": "tests/temporal_jiff.rs",
+          "selector": "test:jiff_civil_date_and_time_exact_codecs_and_measures",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_jiff.rs",
+          "oracle_and_bound": "Exact civil Date/Time cardinalities, WordCodec round-trips, succ/pred continuity, and Duration measures",
+          "features": [
+            "jiff-0_2"
+          ],
+          "cfg": "cfg (feature = \"jiff-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_JIFF-002",
+          "package": "frost-domain",
+          "target": "tests/temporal_jiff.rs",
+          "selector": "test:jiff_civil_date_full_calendar_exhaustive_walk",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_jiff.rs",
+          "oracle_and_bound": "Exhaustive monotonic rank, WordCodec round-trip, and succ/pred walk across all 7,304,484 jiff civil Dates",
+          "features": [
+            "jiff-0_2"
+          ],
+          "cfg": "cfg (feature = \"jiff-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_JIFF-003",
+          "package": "frost-domain",
+          "target": "tests/temporal_jiff.rs",
+          "selector": "test:jiff_timestamp_datetime_and_signed_duration_max_boundary",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_jiff.rs",
+          "oracle_and_bound": "Exact jiff Timestamp, DateTime, and SignedDuration bounds, rank cardinality, and MAX_DURATION_NANOS saturation",
+          "features": [
+            "jiff-0_2"
+          ],
+          "cfg": "cfg (feature = \"jiff-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-006",
+      "item_path": "frost_domain::ext_time (time::{Date, Time, PrimitiveDateTime, UtcDateTime, Duration})",
+      "implementation_path": "crates/frost-domain/src/ext_time.rs",
+      "promise": "Optional time-0_3 temporal carriers satisfy exact Julian-day/nanosecond WordCodec bijection, large-dates invariance, midnight rollover stepping, 5-method DomainQuery, and Duration affine measures.",
+      "category": "temporal-time",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/ext_time.rs",
+      "profile": "time-0_3",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-011",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_time_query_and_affine_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_domain!, all 5 DomainQuery methods, and AffineDomain measures for time Date, Time, PrimitiveDateTime, UtcDateTime, and Duration",
+          "features": [
+            "time-0_3"
+          ],
+          "cfg": "cfg (feature = \"time-0_3\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_TIME-001",
+          "package": "frost-domain",
+          "target": "tests/temporal_time.rs",
+          "selector": "test:time_date_and_time_exact_codecs_and_measures",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_time.rs",
+          "oracle_and_bound": "Exact time Date/Time cardinalities, Julian-day WordCodec invariance, succ/pred continuity, and Duration measures",
+          "features": [
+            "time-0_3"
+          ],
+          "cfg": "cfg (feature = \"time-0_3\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_TIME-002",
+          "package": "frost-domain",
+          "target": "tests/temporal_time.rs",
+          "selector": "test:time_date_full_calendar_exhaustive_walk",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_time.rs",
+          "oracle_and_bound": "Exhaustive monotonic rank, WordCodec round-trip, and succ/pred walk across the full time::Date calendar",
+          "features": [
+            "time-0_3"
+          ],
+          "cfg": "cfg (feature = \"time-0_3\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-TEMPORAL_TIME-003",
+          "package": "frost-domain",
+          "target": "tests/temporal_time.rs",
+          "selector": "test:time_datetimes_and_duration_max_boundary",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/temporal_time.rs",
+          "oracle_and_bound": "Exact PrimitiveDateTime, UtcDateTime, and time::Duration bounds, midnight rollover, and MAX_DURATION_NANOS boundary",
+          "features": [
+            "time-0_3"
+          ],
+          "cfg": "cfg (feature = \"time-0_3\")",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-007",
+      "item_path": "frost_domain::macros::{identity_encoding!, newtype_codec!, newtype_domain!, bounded_domain!, OutOfRange}",
+      "implementation_path": "crates/frost-domain/src/macros.rs",
+      "promise": "Hygienic no_std domain macros emit exact codecs, all four newtype_domain! topology forms, bounded_domain! cfg-forwarded impls across all 5 CardClasses, OutOfRange diagnostics, DomainQuery, and AffineDomain.",
+      "category": "domain-macros",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/macros.rs",
+      "profile": "core-only / alloc / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-006",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_macros_newtype_and_bounded_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_domain!, OutOfRange Display/Error, TryFrom/From, DomainQuery, and AffineDomain across all domain macro forms",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-011",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:scoped_and_macro_roundtrips",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact ScopeMismatch enforcement and newtype/bounded macro encode/decode/range round-trips",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-014",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:bounded_domain_forwards_cfg_attributes_to_all_impls",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Successful compilation and trait execution when bounded_domain! forwards cfg attributes to all generated impls",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-008",
+      "item_path": "frost_domain::{cut::Cut, interval::{Interval, Pieces, PiecesIter, IntoInterval}, allen::{Relation, RelationSet, RelationSetIter}, traits::{MachineWord, IntWord, OrderedDomainExt, DensityFor, LowerEnd, UpperEnd}}",
+      "implementation_path": "crates/frost-domain/src/interval.rs",
+      "promise": "Canonical cuts, canonical intervals (Eq/Ord/Hash/Clone/Debug/to_bounds/first/last/Pieces/IntoInterval), Allen 13-relation partition/converse/169-cell composition, and trait helpers uphold exact extensionality and iterator laws.",
+      "category": "cuts-intervals-allen",
+      "contract_id": "C-DOMAIN-CUT-INTERVAL",
+      "contract_source": "crates/frost-domain/src/cut.rs; crates/frost-domain/src/interval.rs; crates/frost-domain/src/allen.rs; crates/frost-domain/src/traits.rs",
+      "profile": "core-only / alloc / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-003",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_interval_pieces_allen_and_cut_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_value!, assert_frost_iter! on PiecesIter and RelationSetIter, 16-pair Cut order, IntoInterval, MachineWord, and OrderedDomainExt checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-004",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:cut_canonicalize_protects_unbounded_discrete_maximal_element",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Cut::Above(max).canonicalize() collapses to Cut::Top on discrete NoGreatest domains",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-007",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:interval_ops_pieces_and_allen_13_relations_match_independent_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Independent finite-carrier interval membership and Allen 13-relation table oracle",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-019",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:allen_carrier_membership_oracle_discrete_dense_and_unbounded",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Independent point-membership carrier oracle using Interval::contains over witness carriers",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-020",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:allen_dense_endpoints_singletons_and_bidirectional_extrema",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact cut-semantics expectations and converse symmetry for dense boundaries, singletons, rays, and bounded extrema",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-021",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:allen_compose_table_all_169_cells_per_bit_flip_and_algebra_axioms",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "6-slot (3,375 placements / 409 normalized weak orders) and 7-slot (9,261 placements / 409 normalized weak orders) abstract oracles plus finite relation-algebra axioms",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-022",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:allen_covered_and_non_extensional_topology_boundaries",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Point-membership carrier oracle for Covered domains and ExtensionalDomain vs Continuum trait-boundary checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-009",
+      "item_path": "frost_domain::lex (bare tuple (A, B) Poset/Lattice/FiniteDomain and Lex<(A, B)>)",
+      "implementation_path": "crates/frost-domain/src/lex.rs",
+      "promise": "Bare tuples implement componentwise Poset/Lattice/BoundedLattice/FiniteDomain without OrderedDomain; Lex<(A, B)> implements separated-bound lexicographic order, carry/borrow stepping, Singleton/product ranking, WordCodec, and DomainQuery.",
+      "category": "lex-products",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/lex.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-005",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_lex_and_bare_tuples_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "Componentwise tuple Poset/Lattice/FiniteDomain checks plus assert_frost_domain! and DomainQuery across Lex<(A, B)> pairs",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-008",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:lex_ranks_overflow_boundaries_and_separated_bounds",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact lexicographic ranks across Singleton/Below64/Exact64 products and order-only separated bounds",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-010",
+      "item_path": "frost_domain::region::{Region, Convex, BooleanRegion, FiniteSet, CyclicInterval, LatticeInterval, ProductRegion, DownSet, UpSet}",
+      "implementation_path": "crates/frost-domain/src/region.rs",
+      "promise": "Region carriers satisfy Boolean/convex algebra, FiniteSet bitmask bijection (0..=128), CyclicInterval wraparound/complement, LatticeInterval bounds, ProductRegion empty-universe normalization, and antichain DownSet/UpSet laws.",
+      "category": "regions",
+      "contract_id": "C-DOMAIN-REGION-SCOPE",
+      "contract_source": "crates/frost-domain/src/region.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-008",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_region_finite_cyclic_lattice_product_order_sets_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "assert_frost_set_laws! and assert_frost_value! on FiniteSet, plus Region/Convex/BooleanRegion checks on CyclicInterval, LatticeInterval, ProductRegion, DownSet, and UpSet",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-005",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:cyclic_interval_mod8_wraparound_and_complement",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Pointwise Mod8 bitmask oracle for CyclicInterval wraparound arcs and complement involution",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-006",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:finite_set_panics_consistently_on_broken_from_index",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Deterministic panic when a broken FiniteDomain::from_index returns None inside 0..CARDINALITY",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-009",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:non_distributive_lattice_interval_and_finite_set",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Pointwise membership oracle over a non-distributive lattice for LatticeInterval, FiniteSet, and DownSet/UpSet",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-016",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:product_region_is_all_handles_empty_universe_factors",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "ProductRegion::is_all returns true when normalized empty product belongs to an empty-universe factor",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-011",
+      "item_path": "frost_domain::scoped::{Scoped, ScopeId, ScopeCarrier, ScopeMismatch, OutOfUniverse}",
+      "implementation_path": "crates/frost-domain/src/scoped.rs",
+      "promise": "Scoped binary operations check scope equality before any empty/identity shortcut, restricted ScopeCarrier keeps complement/all inside the carrier, and OutOfUniverse extracts point witnesses including last() fallback.",
+      "category": "runtime-scopes",
+      "contract_id": "C-DOMAIN-REGION-SCOPE",
+      "contract_source": "crates/frost-domain/src/scoped.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-009",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_scoped_and_float_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "Pointwise Scoped same/mismatched-scope and OutOfUniverse witness checks plus assert_frost_domain!/assert_frost_value! on NotNanF32/F64",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-011",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:scoped_and_macro_roundtrips",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact ScopeMismatch enforcement and newtype/bounded macro encode/decode/range round-trips",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-017",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:scoped_complement_and_all_stay_inside_a_checked_universe",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Checked universe carrier U={1,2}: complement({1})=={2}, all==U, is_all follows U, and results remain inside U",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-018",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:scoped_identity_tags_complement_over_the_whole_domain",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Identity scope tag preserves full-domain complement, all(), and is_all() semantics",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-012",
+      "item_path": "frost_domain::float::{NotNanF32, NotNanF64, NanError}",
+      "implementation_path": "crates/frost-domain/src/float.rs",
+      "promise": "NotNanF32 and NotNanF64 reject NaN on construction and interval building, canonicalize -0.0 to +0.0 with equal Hash/Ord, encode via order-preserving cover-preserving offset binary, and implement DomainQuery.",
+      "category": "float-domains",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/float.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_DOMAIN-009",
+          "package": "frost-domain",
+          "target": "tests/contracts_domain.rs",
+          "selector": "test:domain_scoped_and_float_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/contracts_domain.rs",
+          "oracle_and_bound": "Pointwise Scoped same/mismatched-scope and OutOfUniverse witness checks plus assert_frost_domain!/assert_frost_value! on NotNanF32/F64",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-DOMAINS_AND_INTERVALS-010",
+          "package": "frost-domain",
+          "target": "tests/domains_and_intervals.rs",
+          "selector": "test:not_nan_floats_reject_nan_canonicalize_zero_and_step_extrema",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/tests/domains_and_intervals.rs",
+          "oracle_and_bound": "Exact IEEE-754 total order, NaN rejection, -0.0 canonicalization, and subnormal/infinity stepping",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-DOMAIN-013",
+      "item_path": "frost_domain compile-fail topology/extensionality firewalls and Kani symbolic harnesses",
+      "implementation_path": "crates/frost-domain/src/lib.rs",
+      "promise": "Sealed topology/extensionality/DomainQuery/Lex/macro compile-fail firewalls hold via rustdoc doctests, and bounded Kani symbolic proofs cover codecs, cuts, Allen laws, scopes, and temporal saturation.",
+      "category": "compile-fail-and-formal",
+      "contract_id": "C-DOMAIN-CODEC-ORDER",
+      "contract_source": "crates/frost-domain/src/lib.rs; crates/frost-domain/verification/kani/src/lib.rs",
+      "profile": "doctest / kani",
+      "target": "doctest-and-kani",
+      "status": "partial",
+      "evidence": [
+        {
+          "case_id": "T-DOMAIN_LIB-001",
+          "package": "frost-domain",
+          "target": "src/lib.rs",
+          "selector": "target",
+          "evidence_type": "compile-fail",
+          "assertion_location": "crates/frost-domain/src/lib.rs",
+          "oracle_and_bound": "Crate library compile-surface target and compile-fail rustdoc topology/extensionality firewall examples",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "verified via cargo test -p frost-domain --doc --all-features"
+        },
+        {
+          "case_id": "T-LIB-072",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:tests::domain_kani_property_helpers_execute_against_production_code",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Direct assertions on domain Kani property helpers against production codec, cut, Allen, and temporal boundary code",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "host native Kani-helper execution verified in frost-domain"
+        },
+        {
+          "case_id": "T-LIB-065",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::cut_canonicalize_subrange",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof that Cut::canonicalize is idempotent and membership-preserving on bounded integer subranges",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-066",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::interval_u8_allen_laws",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic check of interval membership, intersection, disjointness, and Allen converse/equality laws over all u8 endpoints",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-067",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::nonzero_i8_word_codec",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof of NonZeroI8 WordCodec order congruence, round-trip, and zero-gap rejection",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-068",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::not_nan_f32_codec",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof of NotNanF32 offset-binary WordCodec bijection, order congruence, and NaN rejection",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-069",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::scoped_empty_mismatch",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof that unequal scopes always yield ScopeMismatch even for empty operands",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-070",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::signed_i32_word_codec",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof of i32 sign-flipped WordCodec bijection and order preservation",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-071",
+          "package": "frost-domain",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::temporal_duration_max_boundary",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-domain/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic proof of duration_from_u128_nanos saturation at MAX_DURATION_NANOS without wrap",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani intentionally skipped in W1-B host slice"
+        }
+      ],
+      "gap": "Doctest compile-fail examples and host Kani-helper tests ran; full make kani symbolic runs are deferred to explicit maintainer/CI gates.",
+      "waiver": null
+    }
+  ]
+}
