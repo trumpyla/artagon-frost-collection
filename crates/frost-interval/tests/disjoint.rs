@@ -433,3 +433,96 @@ fn update_callback_panic_rolls_back_across_multiple_leaves() {
         }
     }
 }
+
+#[test]
+fn try_from_disjoint_covers_empty_coalesced_fragmented_and_overlap_recovery() {
+    // 1. Empty and all-empty inputs across inline (u64) and indexed (u128) arms.
+    assert!(
+        FrozenIntervalMap::<u64, u32>::try_from_disjoint(Vec::new())
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        FrozenIntervalMap::<u64, u32>::try_from_disjoint(vec![
+            (Interval::empty(), 1),
+            (Interval::empty(), 2),
+        ])
+        .unwrap()
+        .is_empty()
+    );
+    assert!(
+        FrozenIntervalMap::<u128, u32>::try_from_disjoint(vec![(Interval::empty(), 1)])
+            .unwrap()
+            .is_empty()
+    );
+
+    // 2. Sorted fast path: all-coalesced, touching-distinct, fragmented, and overlap recovery.
+    let sorted_coalesced = FrozenIntervalMap::try_from_disjoint(vec![
+        (Interval::closed_open(0_u64, 5), 7_u32),
+        (Interval::closed_open(5, 10), 7),
+        (Interval::closed_open(10, 15), 7),
+    ])
+    .unwrap();
+    assert_eq!(sorted_coalesced.entry_count(), 1);
+    assert_eq!(sorted_coalesced.get(&12), Some(&7));
+
+    let sorted_mixed = FrozenIntervalMap::try_from_disjoint(vec![
+        (Interval::closed_open(0_u64, 4), 1_u32),
+        (Interval::closed_open(4, 8), 2),
+        (Interval::closed_open(10, 14), 3),
+    ])
+    .unwrap();
+    assert_eq!(sorted_mixed.entry_count(), 3);
+    assert_eq!(sorted_mixed.get(&8), None);
+    assert_eq!(sorted_mixed.get(&11), Some(&3));
+
+    let drops = Rc::new(Cell::new(0));
+    let sorted_overlap_input = vec![
+        (
+            Interval::closed_open(0_u64, 6),
+            Rep(1, 1, Rc::clone(&drops)),
+        ),
+        (Interval::closed_open(4, 10), Rep(2, 2, Rc::clone(&drops))),
+    ];
+    let err = FrozenIntervalMap::try_from_disjoint(sorted_overlap_input).unwrap_err();
+    assert_eq!(err.error.interval, Interval::closed_open(4_u64, 6));
+    assert_eq!(drops.get(), 0);
+    assert_eq!(err.input.len(), 2);
+    drop(err);
+    assert_eq!(drops.get(), 2);
+
+    // 3. Shuffled inline (u64) and indexed (u128) arms: coalesced, fragmented, overlap recovery.
+    let shuffled_u64 = FrozenIntervalMap::try_from_disjoint(vec![
+        (Interval::closed_open(20_u64, 25), 9_u32),
+        (Interval::empty(), 99),
+        (Interval::closed_open(5, 10), 4),
+        (Interval::closed_open(0, 5), 4),
+        (Interval::closed_open(10, 15), 8),
+    ])
+    .unwrap();
+    assert_eq!(shuffled_u64.entry_count(), 3);
+    assert_eq!(shuffled_u64.get(&3), Some(&4));
+    assert_eq!(shuffled_u64.get(&12), Some(&8));
+    assert_eq!(shuffled_u64.get(&18), None);
+    assert_eq!(shuffled_u64.get(&22), Some(&9));
+
+    let shuffled_u128 = FrozenIntervalMap::try_from_disjoint(vec![
+        (Interval::closed_open(20_u128, 25), 9_u32),
+        (Interval::closed_open(5, 10), 4),
+        (Interval::closed_open(0, 5), 4),
+        (Interval::closed_open(10, 15), 8),
+    ])
+    .unwrap();
+    assert_eq!(shuffled_u128.entry_count(), 3);
+    assert_eq!(shuffled_u128.get(&7_u128), Some(&4));
+    assert_eq!(shuffled_u128.get(&12_u128), Some(&8));
+    assert_eq!(shuffled_u128.get(&16_u128), None);
+
+    let err_u128 = FrozenIntervalMap::try_from_disjoint(vec![
+        (Interval::closed_open(10_u128, 20), 1_u32),
+        (Interval::closed_open(0, 15), 2),
+    ])
+    .unwrap_err();
+    assert_eq!(err_u128.error.interval, Interval::closed_open(10_u128, 15));
+    assert_eq!(err_u128.input.len(), 2);
+}

@@ -2690,6 +2690,30 @@
       "cost": "fast"
     },
     {
+      "id": "T-DISJOINT-012",
+      "file": "tests/disjoint.rs",
+      "selector": "test:try_from_disjoint_covers_empty_coalesced_fragmented_and_overlap_recovery",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exact point lookups, coalesced entry counts, and untouched input recovery across empty, sorted, shuffled inline u64, and indexed u128 disjoint inputs",
+      "scenario": "FrozenIntervalMap::try_from_disjoint handles empty, coalesced, fragmented, and overlapping inputs across sorted, inline u64, and indexed u128 paths",
+      "seed": "none",
+      "target": "tests/disjoint.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-REGION_OPS-015",
       "file": "tests/region_ops.rs",
       "selector": "test:product_recognizes_full_coverage_across_distinct_fiber_tags",
