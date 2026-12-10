@@ -451,6 +451,16 @@ fn case_freeze_hash_bag() -> Stats {
     measure_once(|| m.freeze())
 }
 
+fn case_mutate_ordered_bimap_ascending() -> Stats {
+    let mut m = MutableOrderedBimap::new();
+    measure_once(|| {
+        for i in 0..N as u64 {
+            m.try_insert(i * 2, i * 3).unwrap();
+        }
+        m
+    })
+}
+
 fn case_freeze_ordered_bimap() -> Stats {
     let mut m = MutableOrderedBimap::new();
     for (l, r) in make_bimap_pairs(N) {
@@ -695,11 +705,17 @@ const CASES: &[CaseSpec] = &[
         budget: budget(3, 2, 48_000),
         run: case_build_hash_bag,
     },
-    // Iter-0: (4, 0, 32_768)
+    // Post H-N6: (4, 0, 24_576) [Iter-0: (4, 0, 32_768)]
     CaseSpec {
         name: "build.ordered_bimap",
-        budget: budget(6, 0, 44_000),
+        budget: budget(5, 0, 28_672),
         run: case_build_ordered_bimap,
+    },
+    // Post H-N6: ascending MutableOrderedBimap keeps Identity (0 rank-index allocs; 2 Vecs grow for keys).
+    CaseSpec {
+        name: "mutate.ordered_bimap_ascending",
+        budget: budget(2, 20, 40_960),
+        run: case_mutate_ordered_bimap_ascending,
     },
     // Post H-N5a: (9, 2, 102_400) [Iter-0: (9, 0, 110_592)]
     CaseSpec {
@@ -725,16 +741,16 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_freeze_hash_bag,
     },
-    // Iter-0: (2, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (2, 0, 16_384)]
     CaseSpec {
         name: "freeze.ordered_bimap",
-        budget: budget(4, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_freeze_ordered_bimap,
     },
-    // Iter-0: (2, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (2, 0, 16_384)]
     CaseSpec {
         name: "freeze.hash_bimap",
-        budget: budget(4, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_freeze_hash_bimap,
     },
     // Post H-N1+H-N2a: (1, 0, 20_480) [Iter-0: (2, 0, 28_680)]
@@ -785,16 +801,16 @@ const CASES: &[CaseSpec] = &[
         budget: budget(540, 0, 48_000),
         run: case_thaw_hash_multimap,
     },
-    // Iter-0: (1, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (1, 0, 16_384)]
     CaseSpec {
         name: "thaw.ordered_bimap",
-        budget: budget(3, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_thaw_ordered_bimap,
     },
-    // Iter-0: (1, 0, 16_384)
+    // Post H-N6: (0, 0, 0) [Iter-0: (1, 0, 16_384)]
     CaseSpec {
         name: "thaw.hash_bimap",
-        budget: budget(3, 0, 24_576),
+        budget: budget(0, 0, 0),
         run: case_thaw_hash_bimap,
     },
     // Iter-0: (96, 0, 35_488)

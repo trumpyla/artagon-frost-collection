@@ -6174,6 +6174,31 @@
       "cost": "fast"
     },
     {
+      "id": "T-BIMAP_CONFORMANCE-011",
+      "file": "tests/bimap_conformance.rs",
+      "selector": "test:ordered_bimap_rank_seams_ord_only_and_multi_duplicate_witnesses",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "bimap-algebra",
+        "ordered",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/tests/bimap_conformance.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-BIMAP"
+      ],
+      "oracle": "Identity/U32/Usize rank index seams, Ord-only panic-on-PartialEq guard, and exact earliest-second duplicate witnesses with zero-drop non-Clone recovery",
+      "scenario": "Exercise Identity, U32, and 64-bit Usize bimap rank indexes, verify Ord-only planning and lookup never invoke PartialEq::eq, and verify shuffled >=3-element duplicate runs recover original MoveOnly inputs with exact witnesses.",
+      "seed": "none",
+      "target": "tests/bimap_conformance.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "T-BAG_OPS-023",
       "file": "tests/bag_ops.rs",
       "selector": "test:mutable_hash_bag_removal_survives_a_panicking_hash_or_equality",

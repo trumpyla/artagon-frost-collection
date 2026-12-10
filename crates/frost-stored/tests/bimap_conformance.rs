@@ -347,6 +347,116 @@ fn mutable_ordered_rejects_before_writing_and_repairs_both_indexes() {
     assert_eq!(thawed.get_by_right("b").map(String::as_str), Some("a"));
 }
 
+#[derive(Debug)]
+struct OrdOnlyKey(u32);
+
+impl PartialEq for OrdOnlyKey {
+    fn eq(&self, _other: &Self) -> bool {
+        panic!("PartialEq::eq must not be called by ordered bimap planning or lookup");
+    }
+}
+
+impl Eq for OrdOnlyKey {}
+
+impl PartialOrd for OrdOnlyKey {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for OrdOnlyKey {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.0.cmp(&other.0)
+    }
+}
+
+#[test]
+fn ordered_bimap_rank_seams_ord_only_and_multi_duplicate_witnesses() {
+    // Exercise Identity, U32, and 64-bit Usize rank index seams.
+    frost_stored::__private::exercise_bimap_seams();
+
+    // Ord-only contract: neither planning nor lookup invokes PartialEq::eq.
+    let asc = FrozenBimap::<OrdOnlyKey, OrdOnlyKey>::try_from_pairs(vec![
+        (OrdOnlyKey(1), OrdOnlyKey(10)),
+        (OrdOnlyKey(2), OrdOnlyKey(20)),
+        (OrdOnlyKey(3), OrdOnlyKey(30)),
+    ])
+    .unwrap();
+    assert_eq!(asc.get_by_left(&OrdOnlyKey(2)).map(|k| k.0), Some(20));
+    assert!(asc.get_by_left(&OrdOnlyKey(9)).is_none());
+
+    let shuffled = FrozenBimap::<OrdOnlyKey, OrdOnlyKey>::try_from_pairs(vec![
+        (OrdOnlyKey(30), OrdOnlyKey(3)),
+        (OrdOnlyKey(10), OrdOnlyKey(1)),
+        (OrdOnlyKey(20), OrdOnlyKey(2)),
+    ])
+    .unwrap();
+    assert_eq!(shuffled.get_by_left(&OrdOnlyKey(20)).map(|k| k.0), Some(2));
+    assert!(shuffled.get_by_left(&OrdOnlyKey(25)).is_none());
+
+    let dup_err = FrozenBimap::<OrdOnlyKey, OrdOnlyKey>::try_from_pairs(vec![
+        (OrdOnlyKey(20), OrdOnlyKey(1)),
+        (OrdOnlyKey(10), OrdOnlyKey(2)),
+        (OrdOnlyKey(20), OrdOnlyKey(3)),
+        (OrdOnlyKey(10), OrdOnlyKey(4)),
+        (OrdOnlyKey(20), OrdOnlyKey(5)),
+    ])
+    .unwrap_err();
+    assert_eq!(
+        dup_err.error,
+        Conflict::LeftConflict {
+            first: 0,
+            second: 2
+        }
+    );
+
+    // Shuffled >= 3-element duplicate runs with non-Clone DropTracker recovery.
+    let tracker = DropTracker::default();
+    for (cases, expected) in [
+        (
+            vec![(9_u16, 1_u16), (3, 2), (9, 3), (3, 4), (9, 5), (3, 6)],
+            Conflict::LeftConflict {
+                first: 0,
+                second: 2,
+            },
+        ),
+        (
+            vec![(1, 7), (2, 5), (3, 5), (4, 7), (5, 7), (6, 5)],
+            Conflict::RightConflict {
+                first: 1,
+                second: 2,
+            },
+        ),
+        (
+            vec![(4, 10), (4, 20), (4, 10), (4, 30), (5, 10)],
+            Conflict::BothConflict {
+                left: (0, 1),
+                right: (0, 2),
+            },
+        ),
+    ] {
+        let before = tracker.dropped();
+        let count = cases.len() * 2;
+        let pairs: Vec<_> = cases
+            .iter()
+            .map(|&(l, r)| (tracker.track(l), tracker.track(r)))
+            .collect();
+        let ptr = pairs.as_ptr();
+        let err = FrozenBimap::<_, _>::try_from_pairs(pairs).unwrap_err();
+        assert_eq!(err.error, expected);
+        assert_eq!(err.input.as_ptr(), ptr);
+        tracker.assert_counts(count, before);
+        let recovered: Vec<_> = err
+            .input
+            .iter()
+            .map(|(l, r)| (*l.value(), *r.value()))
+            .collect();
+        assert_eq!(recovered, cases);
+        drop(err);
+        tracker.assert_counts(0, before + count);
+    }
+}
+
 #[cfg(feature = "std")]
 mod hash_sides {
     use super::*;

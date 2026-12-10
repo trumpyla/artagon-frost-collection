@@ -25,6 +25,7 @@ pub mod profile;
 /// Internal workspace verification seams; never re-exported by `frost-collections`.
 #[doc(hidden)]
 pub mod __private {
+    pub use crate::family::bimap::exercise_bimap_seams;
     #[cfg(feature = "std")]
     pub use crate::family::multimap::exercise_hash_multimap_seams;
     pub use crate::family::ordered_search::exercise_ordered_search_seams;
