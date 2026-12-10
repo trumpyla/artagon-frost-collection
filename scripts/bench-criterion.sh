@@ -76,6 +76,17 @@ extract_bench_executable() {
   strip_cr "$exe"
 }
 
+run_isolated_cargo_bench() {
+  local target_dir=$1
+  shift
+  CARGO_INCREMENTAL=0 \
+    RUSTC_WRAPPER='' \
+    RUSTC_WORKSPACE_WRAPPER='' \
+    KACHE_DISABLED=1 \
+    CARGO_TARGET_DIR="$target_dir" \
+    "$cargo_bin" "$@"
+}
+
 run_native_arm() {
   local round=$1
   local native_exe=$2
@@ -92,8 +103,7 @@ run_native_arm() {
   if ! (
     cd "$root/crates/frost-stored"
     unset FROST_BENCH_LIST FROST_BENCH_QUICK
-    export FROST_BENCH_FILTER="$PILOT_CASE"
-    "$native_exe" --bench
+    FROST_BENCH_FILTER="$PILOT_CASE" "$native_exe" --bench
   ) >"$out_csv" 2>"$out_err"; then
     cat "$out_err" >&2
     printf 'error: native pilot round %d failed (artifacts: %s)\n' "$round" "$run_dir" >&2
@@ -138,8 +148,7 @@ run_criterion_arm() {
   if ! (
     cd "$root/verification/criterion-pilot"
     unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK
-    export CRITERION_HOME="$crit_home"
-    "$pilot_exe" --bench
+    CRITERION_HOME="$crit_home" "$pilot_exe" --bench
   ) >"$out_log" 2>"$out_err"; then
     cat "$out_err" >&2
     printf 'error: criterion pilot round %d failed (artifacts: %s)\n' "$round" "$run_dir" >&2
@@ -260,87 +269,71 @@ main() {
     if [[ $((br % 2)) -eq 1 ]]; then
       build_order='pilot_then_native'
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$pilot_target"
-        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-          --bench ordered_set --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
+      run_isolated_cargo_bench "$pilot_target" \
+        bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+        --bench ordered_set --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
       t1=$(now_secs)
       pilot_cold_s=$(elapsed_secs "$t0" "$t1")
       pilot_exe=$(extract_bench_executable "$run_dir/pilot-cold-$br.jsonl" 'ordered_set')
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$pilot_target"
-        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-          --bench ordered_set --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
+      run_isolated_cargo_bench "$pilot_target" \
+        bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+        --bench ordered_set --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
       t1=$(now_secs)
       pilot_warm_s=$(elapsed_secs "$t0" "$t1")
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$native_target"
-        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-          --bench ordered_sets --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
+      run_isolated_cargo_bench "$native_target" \
+        bench --offline --locked --profile bench -p frost-stored --features std \
+        --bench ordered_sets --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
       t1=$(now_secs)
       native_cold_s=$(elapsed_secs "$t0" "$t1")
       native_exe=$(extract_bench_executable "$run_dir/native-cold-$br.jsonl" 'ordered_sets')
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$native_target"
-        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-          --bench ordered_sets --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
+      run_isolated_cargo_bench "$native_target" \
+        bench --offline --locked --profile bench -p frost-stored --features std \
+        --bench ordered_sets --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
       t1=$(now_secs)
       native_warm_s=$(elapsed_secs "$t0" "$t1")
     else
       build_order='native_then_pilot'
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$native_target"
-        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-          --bench ordered_sets --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
+      run_isolated_cargo_bench "$native_target" \
+        bench --offline --locked --profile bench -p frost-stored --features std \
+        --bench ordered_sets --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
       t1=$(now_secs)
       native_cold_s=$(elapsed_secs "$t0" "$t1")
       native_exe=$(extract_bench_executable "$run_dir/native-cold-$br.jsonl" 'ordered_sets')
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$native_target"
-        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-          --bench ordered_sets --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
+      run_isolated_cargo_bench "$native_target" \
+        bench --offline --locked --profile bench -p frost-stored --features std \
+        --bench ordered_sets --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
       t1=$(now_secs)
       native_warm_s=$(elapsed_secs "$t0" "$t1")
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$pilot_target"
-        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-          --bench ordered_set --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
+      run_isolated_cargo_bench "$pilot_target" \
+        bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+        --bench ordered_set --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
       t1=$(now_secs)
       pilot_cold_s=$(elapsed_secs "$t0" "$t1")
       pilot_exe=$(extract_bench_executable "$run_dir/pilot-cold-$br.jsonl" 'ordered_set')
 
       t0=$(now_secs)
-      (
-        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-        export CARGO_TARGET_DIR="$pilot_target"
-        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-          --bench ordered_set --no-run --message-format=json-render-diagnostics
-      ) >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
+      run_isolated_cargo_bench "$pilot_target" \
+        bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+        --bench ordered_set --no-run --message-format=json-render-diagnostics \
+        >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
       t1=$(now_secs)
       pilot_warm_s=$(elapsed_secs "$t0" "$t1")
     fi
@@ -397,8 +390,7 @@ main() {
 
   (
     unset FROST_BENCH_FILTER FROST_BENCH_QUICK
-    export FROST_BENCH_LIST=1
-    "$pilot_exe"
+    FROST_BENCH_LIST=1 "$pilot_exe"
   ) >"$pilot_frost_list" 2>"$run_dir/pilot-list.stderr"
 
   (
@@ -408,8 +400,7 @@ main() {
 
   (
     unset FROST_BENCH_FILTER FROST_BENCH_QUICK
-    export FROST_BENCH_LIST=1
-    "$native_exe"
+    FROST_BENCH_LIST=1 "$native_exe"
   ) >"$native_list" 2>"$run_dir/native-list.stderr"
 
   local expected_tsv="case"$'\t'"${PILOT_CASE}"$'\t'"operation"
