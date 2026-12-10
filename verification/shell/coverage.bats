@@ -602,14 +602,14 @@ esac
 STUB
   chmod +x "$cargo_prof"
 
-  local ok_tree ok_json
+  local ok_tree ok_json ok_json_file="$BATS_TEST_TMPDIR/ok_cov.json"
   ok_tree=$(printf '%s\n' \
     '0frost-collections v0.4.0 [succinct]' \
     '1frost-core v0.4.0 [alloc,domain]' \
     '2frost-domain v0.4.0 [alloc]' \
     '1frost-integer v0.4.0 [alloc,succinct]' \
     '1frost-test-support v0.4.0 []')
-  ok_json=$(cat <<JSON
+  cat >"$ok_json_file" <<JSON
 {
   "data": [
     {
@@ -641,7 +641,7 @@ STUB
   ]
 }
 JSON
-  )
+  ok_json=$(<"$ok_json_file")
 
   STUB_TREE_OUTPUT="$ok_tree" STUB_COV_JSON="$ok_json" \
     FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
