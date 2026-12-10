@@ -8,6 +8,23 @@
       "obligations": [
         "SnapshotStore"
       ]
+    },
+    {
+      "id": "C-CONCURRENT-LIVE",
+      "title": "Live concurrent adapters expose borrowed lookup, owned extraction, and exclusive in-place updates under contention with callback unwind safety",
+      "source": "docs/design/architecture.md; src/lib.rs",
+      "obligations": [
+        "ConcurrentLookup",
+        "ConcurrentUpdate",
+        "ConcurrentSetLookup",
+        "LiveMapTypes",
+        "DashMap",
+        "DashSet",
+        "SkipMap",
+        "SkipSet",
+        "scc::HashMap",
+        "scc::HashSet"
+      ]
     }
   ],
   "targets": [
@@ -44,6 +61,17 @@
       "path": "verification/loom/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_concurrent.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "arc-swap-1",
+        "dashmap-6",
+        "scc-3",
+        "crossbeam-skiplist-0_1"
+      ]
     }
   ],
   "cases": [
@@ -51,421 +79,492 @@
       "id": "T-LIB-047",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "crates/frost-concurrent/src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
+      "scenario": "frost-concurrent crate root exports and rustdoc examples for SnapshotStore, SnapshotGuard, and live concurrent lookup/update traits",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "B-SNAPSHOTS-001",
       "file": "benches/snapshots.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "snapshot",
+        "concurrent",
+        "native-control"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/snapshots.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Pre-timed checksum parity across SnapshotStore load/load_guard/peek and raw arc_swap::ArcSwap::load under 1..N readers",
+      "scenario": "Measure multi-reader snapshot load, guard, and peek throughput against raw arc_swap::ArcSwap::load",
+      "seed": "none",
       "target": "benches/snapshots.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "aggregate-readers",
+      "control": "raw arc_swap::ArcSwap::load"
     },
     {
       "id": "T-CONCURRENT-001",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::dashmap_tests::borrowed_lookup_and_exclusive_updates_under_contention",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: borrowed lookup and exclusive updates under contention",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Exact callback invocation counts, unwind retention of mutated state, and 4x1000=4000 atomic sum across 4 threads",
+      "scenario": "DashMap borrowed lookup, absent-key non-invocation, callback panic release, and 4-thread barrier-coordinated increments",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"dashmap-6\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-002",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::skiplist_tests::borrowed_lookup_and_owned_extraction",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: borrowed lookup and owned extraction",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Exact borrowed lookup outputs, owned clone detachment after removal, and non-invocation on absent keys",
+      "scenario": "SkipMap and SkipSet borrowed lookup, owned extraction, and absent-key behavior",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-003",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::skiplist_tests::concurrent_insertions_preserve_order_after_writers_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "ordered",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: concurrent insertions preserve order after writers join",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Exact ascending sequence (0..1000) and mapped values after 4 concurrent writer threads join",
+      "scenario": "Four concurrent threads insert interleaved keys into SkipMap and SkipSet and verify strict sorted order after join",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-004",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::dashmap_tests::set_callbacks_can_return_owned_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: set callbacks can return owned members",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Owned member survives subsequent DashSet removal and absent queries return None without invoking callback",
+      "scenario": "DashSet ConcurrentSetLookup with_value, get_cloned, and contains before and after removal",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"dashmap-6\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-006",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::competing_updates_have_a_complete_displaced_version_history",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: competing updates have a complete displaced version history",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exact bijection of displaced versions 0..(8*250) and final counter 2000 across 8 writers",
+      "scenario": "Eight concurrent threads perform 250 SnapshotStore::update increments each and verify complete displaced-version history",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-007",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::conditional_publication_compares_identity_and_returns_displaced_version",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: conditional publication compares identity and returns displaced version",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Arc::ptr_eq allocation identity checks on stale rejection and matching conditional swap",
+      "scenario": "publish_if_current rejects equal-content stale Arc, returns (candidate, observed), and commits once retried with observed",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-008",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::guard_and_peek_observe_the_selected_version",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: guard and peek observe the selected version",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Pointer identity between load, load_guard, peek, and into_owned across intervening publish",
+      "scenario": "SnapshotGuard and peek observe the pinned version before and after concurrent publish",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-009",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::many_guards_remain_valid_after_publication_and_store_drop",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: many guards remain valid after publication and store drop",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "All 64 SnapshotGuards retain Arc::ptr_eq to original version after publish and SnapshotStore drop",
+      "scenario": "Exceed fast guard slots with 64 live SnapshotGuards, publish a replacement, drop the store, and verify every guard",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-011",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::panic_on_a_retry_preserves_the_competing_publication",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: panic on a retry preserves the competing publication",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exact derivation count (2) and Arc::ptr_eq preserving the competing published version after retry panic",
+      "scenario": "Force a conflict during SnapshotStore::update and unwind on retry; confirm the competing version remains current",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-012",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::peek_unwinding_releases_its_guard_and_calls_the_callback_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: peek unwinding releases its guard and calls the callback once",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Callback runs once and per-version Drop counter reaches 1 immediately after peek unwinds",
+      "scenario": "Publish a new version inside SnapshotStore::peek and unwind from the callback; verify guard release and exact drops",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-013",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::publication_preserves_owned_versions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: publication preserves owned versions",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Arc::ptr_eq across load, publish displaced return, into_inner, and SnapshotStore::default",
+      "scenario": "Verify unconditional publish preserves prior owned Arc handles and into_inner extracts the latest version",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-014",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::readers_hold_one_version_across_a_synchronized_publication",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: readers hold one version across a synchronized publication",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Barrier-synchronized SnapshotGuards read old version [0, 0] while subsequent peek observes published [1, 1]",
+      "scenario": "Four reader threads hold SnapshotGuards across a barrier-synchronized publish without torn reads",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-015",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::readers_observe_one_complete_published_version",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: readers observe one complete published version",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Every read via load, load_guard, and peek sees equal paired generation entries [g, g] with g <= 2000",
+      "scenario": "Four readers contend against 2000 sequential publications verifying atomic whole-snapshot visibility",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-016",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::rejected_non_clone_candidate_keeps_its_storage_and_is_dropped_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: rejected non clone candidate keeps its storage and is dropped once",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exact buffer pointer equality and per-version Drop counts (0 on rejection, 1 on explicit drop)",
+      "scenario": "Reject a non-Clone DropProbe candidate via stale publish_if_current and verify zero premature drops and intact storage",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-017",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::successful_conditional_publication_transfers_non_clone_ownership_once",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: successful conditional publication transfers non clone ownership once",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exact per-version Drop counts (0 while held, 1 on final release) across publish_if_current transfer",
+      "scenario": "Commit a non-Clone DropProbe version via publish_if_current and verify exact single-drop accounting on both versions",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-018",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::update_panic_leaves_that_attempt_unpublished_and_the_store_usable",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: update panic leaves that attempt unpublished and the store usable",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Callback runs once, Arc::ptr_eq matches original after panic, and subsequent update commits cleanly",
+      "scenario": "Unwind from SnapshotStore::update callback and confirm the store keeps the original version and stays usable",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-019",
       "file": "tests/concurrent/snapshot.rs",
       "selector": "test:snapshot::update_retries_after_a_forced_conflict_and_returns_its_actual_predecessor",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: update retries after a forced conflict and returns its actual predecessor",
-      "seed": "unreviewed",
+      "provenance": "docs/snapshots.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Observed sequence [0, 10], Arc::ptr_eq to intervening version as displaced return, and final value 11",
+      "scenario": "Force a concurrent publish during SnapshotStore::update via barriers and verify retry derives from and returns intervening version",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PUBLICATION_MODEL-001",
       "file": "tests/publication_model.rs",
       "selector": "test:equal_contents_still_require_retry_after_identity_changes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "snapshot",
+        "concurrent",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equal contents still require retry after identity changes",
-      "seed": "unreviewed",
+      "provenance": "docs/verification.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Exhaustive schedule enumeration over sequentially consistent version handles asserting exact counts (6 schedules, 1 failure, 5 steps)",
+      "scenario": "Exhaust all interleavings of Identity and Append(1) writers confirming identity change forces retry even when values match",
+      "seed": "none",
       "target": "tests/publication_model.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-PUBLICATION_MODEL-002",
@@ -495,85 +594,97 @@
       "id": "T-CONCURRENT-021",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::scc_tests::borrowed_lookup_and_exclusive_updates_under_contention",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: live::scc tests::borrowed lookup and exclusive updates under contention",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Exact callback invocation counts, unwind retention of mutated state, and 4x1000=4000 atomic sum across 4 threads",
+      "scenario": "scc::HashMap borrowed lookup, absent-key non-invocation, callback panic release, and 4-thread barrier-coordinated increments",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"scc-3\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-022",
       "file": "tests/concurrent/live.rs",
       "selector": "test:live::scc_tests::set_callbacks_can_return_owned_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: live::scc tests::set callbacks can return owned members",
-      "seed": "unreviewed",
+      "provenance": "tests/concurrent/live.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "Owned member survives subsequent scc::HashSet removal and absent queries return None without invoking callback",
+      "scenario": "scc::HashSet ConcurrentSetLookup with_value, get_cloned, and contains before and after removal",
+      "seed": "none",
       "target": "tests/concurrent.rs",
       "cfg": "cfg (feature = \"scc-3\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-030",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::three_writers_have_no_lost_updates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::three writers have no lost updates",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive schedules (max_threads 4, preemption_bound None) asserting displaced versions == [0, 1, 2] and final == 3",
+      "scenario": "Verify three concurrent publication::update writers lose no updates across all Loom interleavings",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-031",
       "file": "verification/loom/src/lib.rs",
       "selector": "test:tests::two_writers_have_no_lost_updates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::two writers have no lost updates",
-      "seed": "unreviewed",
+      "area": "concurrent",
+      "provenance": "docs/snapshots.md",
+      "kind": "model",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Loom exhaustive schedules (max_threads 3, preemption_bound None) asserting displaced versions == [0, 1] and final == 2",
+      "scenario": "Verify two concurrent publication::update writers lose no updates across all Loom interleavings",
+      "seed": "none",
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-CONCURRENT-023",
@@ -799,6 +910,249 @@
       "target": "verification/loom/src/lib.rs",
       "cfg": "cfg (test)",
       "cost": "bounded"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-001",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:concurrent_trait_defaults_match_ordered_oracles",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeMap/BTreeSet model parity via assert_frost_queries! plus default ConcurrentSetLookup::contains verification",
+      "scenario": "Verify default ConcurrentLookup and ConcurrentSetLookup trait methods on minimal BTree-backed adapters across boundary sizes",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-002",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:dashmap_contracts::dashmap_live_map_and_update_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeMap oracle via assert_frost_queries!, inherent/trait UFCS parity, and 4-thread barrier sum",
+      "scenario": "DashMap parameterized lookup/update contract conformance across boundary sizes and multi-thread contention",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"dashmap-6\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-003",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:dashmap_contracts::dashmap_live_set_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeSet oracle via assert_frost_queries! and owned member detachment after removal",
+      "scenario": "DashSet parameterized ConcurrentSetLookup contract conformance across boundary sizes and missing probes",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"dashmap-6\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-004",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:scc_contracts::scc_live_map_and_update_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeMap oracle via assert_frost_queries!, inherent/trait UFCS parity, and 4-thread barrier sum",
+      "scenario": "scc::HashMap parameterized lookup/update contract conformance across boundary sizes and multi-thread contention",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"scc-3\")",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-005",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:scc_contracts::scc_live_set_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeSet oracle via assert_frost_queries! and owned member detachment after removal",
+      "scenario": "scc::HashSet parameterized ConcurrentSetLookup contract conformance across boundary sizes and missing probes",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"scc-3\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-006",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:skiplist_contracts::skiplist_live_lookup_and_set_contracts",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "ordered",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CONCURRENT-LIVE"
+      ],
+      "oracle": "BTreeMap/BTreeSet oracles via assert_frost_queries! across boundary sizes for SkipMap and SkipSet",
+      "scenario": "crossbeam-skiplist SkipMap and SkipSet parameterized lookup and set contract conformance",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-007",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:snapshot_contracts::snapshot_store_default_debug_guard_and_into_inner",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "assert_frost_value! Debug formatting plus exact Arc::ptr_eq across default, load_guard, as_ref, peek, into_owned, and into_inner",
+      "scenario": "Exercise SnapshotStore and SnapshotGuard Default, Debug, as_ref, peek, into_owned, and into_inner contracts",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-008",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:snapshot_contracts::snapshot_store_publication_alias_btree_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "assert_frost_publication! verification of unconditional/conditional publish, update retry, and exact DropTracker accounting",
+      "scenario": "Run assert_frost_publication! macro harness against SnapshotStore<Frozen<BTreeMap<i32, DropTracked<usize>>>>",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-009",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:snapshot_contracts::snapshot_store_publication_contract",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "assert_snapshot_store! verification of publication identity, displaced history, guard pinning, retry, and DropTracker counts",
+      "scenario": "Run assert_snapshot_store! macro harness against SnapshotStore<Frozen<Vec<DropTracked<usize>>>>",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CONCURRENT-010",
+      "file": "tests/contracts_concurrent.rs",
+      "selector": "test:snapshot_contracts::snapshot_store_rejected_move_only_recovery",
+      "status": "curated",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "tests/contracts_concurrent.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "assert_frost_rejected! move-only 0-drop recovery and buffer identity preservation on stale publish_if_current",
+      "scenario": "Verify stale publish_if_current returns non-Clone candidate intact with zero premature drops and succeeds upon retry",
+      "seed": "none",
+      "target": "tests/contracts_concurrent.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
     }
   ],
   "isolated": [

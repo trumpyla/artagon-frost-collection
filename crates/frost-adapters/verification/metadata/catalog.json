@@ -1,6 +1,64 @@
 {
   "schema": "frost-verification-catalog/1",
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-ADAPTERS-BACKEND-PARITY",
+      "title": "External collection adapters (Adapter<T> and AdapterRef<'_, T>) preserve native lookup, ordering, capacity, ownership, and freeze/thaw contracts with zero layout overhead",
+      "source": "docs/design/architecture.md; src/lib.rs",
+      "obligations": [
+        "Adapter",
+        "AdapterRef",
+        "ImblMap",
+        "ImblOrdMap",
+        "ImblSet",
+        "ImblOrdSet",
+        "ImblVector",
+        "HashbrownMap",
+        "HashbrownSet",
+        "IndexMapAdapter",
+        "IndexSetAdapter",
+        "ArrayVecAdapter",
+        "SmallVecAdapter",
+        "FstMap",
+        "FstSet",
+        "PhfMap",
+        "PhfOrderedMap",
+        "PhfSet",
+        "PhfOrderedSet",
+        "SlotMapAdapter",
+        "DenseSlotMapAdapter",
+        "SecondaryMapAdapter"
+      ]
+    },
+    {
+      "id": "C-ADAPTERS-BITMAP-ALGEBRA",
+      "title": "Dense (FixedBitSetAdapter) and compressed (RoaringBitmapAdapter, RoaringTreemapAdapter) bitmap adapters compute exact set algebra, wide or checked cardinality, and padding-safe logical universes",
+      "source": "docs/design/algebra/sets.md; src/bitmap.rs",
+      "obligations": [
+        "FixedBitSetAdapter",
+        "FixedBitSetOps",
+        "FixedBitSetValues",
+        "RoaringBitmapAdapter",
+        "RoaringTreemapAdapter",
+        "RoaringSetOps"
+      ]
+    },
+    {
+      "id": "C-ADAPTERS-FRAMEWORK-FORWARDING",
+      "title": "Transparent framework adapters on Adapter<T> (serde-1, borsh-1, schemars-1, rayon-1, arbitrary-1) forward wire formats, schemas, parallel traversal, and arbitrary generation identically to T",
+      "source": "docs/design/architecture.md; src/framework.rs",
+      "obligations": [
+        "Adapter<T> as serde::Serialize",
+        "Adapter<T> as serde::Deserialize",
+        "Adapter<T> as borsh::BorshSerialize",
+        "Adapter<T> as borsh::BorshDeserialize",
+        "Adapter<T> as schemars::JsonSchema",
+        "Adapter<T> as rayon::iter::IntoParallelIterator",
+        "Adapter<T> as rayon::iter::FromParallelIterator",
+        "Adapter<T> as arbitrary::Arbitrary"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "src/lib.rs",
@@ -76,6 +134,28 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_adapters.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "imbl-7",
+        "phf-0_14",
+        "hashbrown-0_17",
+        "indexmap-2",
+        "arrayvec-0_7",
+        "smallvec-1",
+        "fst-0_4",
+        "slotmap-1",
+        "fixedbitset-0_5",
+        "roaring-0_12",
+        "serde-1",
+        "borsh-1",
+        "schemars-1",
+        "rayon-1",
+        "arbitrary-1"
+      ]
     }
   ],
   "cases": [
@@ -83,16 +163,19 @@
       "id": "T-EXOTIC_COEXISTENCE-001",
       "file": "tests/exotic_coexistence.rs",
       "selector": "test:fst_frozen_identity_and_binary_reads",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
       "provenance": "tests/exotic_coexistence.rs",
       "kind": "regression",
-      "contracts": [],
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
       "oracle": "Native wrapper TypeId and type name, stream order, exact membership, decoded values and lengths",
       "scenario": "Frozen FST aliases retain the native map and set wrappers for empty and binary keys",
       "seed": "none",
@@ -104,16 +187,19 @@
       "id": "T-EXOTIC_COEXISTENCE-002",
       "file": "tests/exotic_coexistence.rs",
       "selector": "test:phf_frozen_identity_and_borrowed_reads",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
       "provenance": "tests/exotic_coexistence.rs",
       "kind": "regression",
-      "contracts": [],
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
       "oracle": "Four native wrapper types, hit and miss values, cardinality, and declared insertion order",
       "scenario": "Frozen static unordered and ordered maps and sets answer borrowed string queries",
       "seed": "none",
@@ -125,16 +211,19 @@
       "id": "T-EXOTIC_COEXISTENCE-003",
       "file": "tests/exotic_coexistence.rs",
       "selector": "test:fst_and_phf_agree_on_exact_keys_in_one_build",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
       "provenance": "tests/exotic_coexistence.rs",
       "kind": "regression",
-      "contracts": [],
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
       "oracle": "Independent expected values agree with both decoded and borrowed reads",
       "scenario": "Activate both adapters and query empty keys, stored keys and missing prefixes",
       "seed": "none",
@@ -146,862 +235,1018 @@
       "id": "T-LIB-001",
       "file": "src/bitmap.rs",
       "selector": "test:bitmap::cardinality_tests::overlap_prevents_spurious_intermediate_overflow",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: backends::bitmap::cardinality tests::overlap prevents spurious intermediate overflow",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-adapters/src/bitmap.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exact wide-integer cardinality arithmetic asserting union/symdiff avoid spurious u64 overflow when overlap keeps result <= u64::MAX",
+      "scenario": "Verify roaring union_cardinality and symmetric_difference_cardinality subtract overlap before overflowing u64::MAX",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-002",
       "file": "src/bitmap.rs",
       "selector": "test:bitmap::cardinality_tests::symmetric_difference_rejects_actual_cardinality_overflow",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: backends::bitmap::cardinality tests::symmetric difference rejects actual cardinality overflow",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-adapters/src/bitmap.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "should_panic on exact message 'set cardinality exceeds u64::MAX'",
+      "scenario": "Verify symmetric_difference_cardinality rejects true u64::MAX + 1 overflow",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-003",
       "file": "src/bitmap.rs",
       "selector": "test:bitmap::cardinality_tests::union_rejects_actual_cardinality_overflow",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: backends::bitmap::cardinality tests::union rejects actual cardinality overflow",
-      "seed": "unreviewed",
+      "provenance": "crates/frost-adapters/src/bitmap.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "should_panic on exact message 'set cardinality exceeds u64::MAX'",
+      "scenario": "Verify union_cardinality rejects true u64::MAX + 1 overflow",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-001",
       "file": "tests/advanced.rs",
       "selector": "test:roaring_sets::bitmap_iterates_values_and_keeps_cardinality_wide",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "roaring",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bitmap iterates values and keeps cardinality wide",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exact ascending member list [1, 65537, u32::MAX] and u64 cardinality isolated from mutated clone",
+      "scenario": "Frozen RoaringBitmapAdapter preserves wide u64 cardinality and sorted member iteration after clone mutation",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"roaring-0_12\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-002",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::borrowed_lookups_and_persistent_snapshots_are_independent",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: borrowed lookups and persistent snapshots are independent",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Frozen persistent snapshots stay unchanged while detached imbl clones mutate",
+      "scenario": "Verify Adapter::borrow and frozen ImblMap/ImblSet snapshots remain independent from subsequent clone edits",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-003",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::borrowed_removal_returns_stored_entries_and_keeps_persistent_snapshots",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: borrowed removal returns stored entries and keeps persistent snapshots",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact returned (String, String) entry on MapRemove::remove_entry while frozen snapshot retains removed entry",
+      "scenario": "Verify borrowed removal on ImblMap and ImblOrdMap returns stored entries without altering frozen snapshots",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-004",
       "file": "tests/advanced.rs",
       "selector": "test:generational_maps::dense_and_secondary_maps_support_copied_key_iteration",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "iterator",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: dense and secondary maps support copied key iteration",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact value sum and copied-key iteration across DenseSlotMapAdapter and SecondaryMapAdapter",
+      "scenario": "Verify frozen DenseSlotMapAdapter and SecondaryMapAdapter support lookup and copied-key iteration",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"slotmap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-005",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::equivalent_insert_retains_original_stored_key",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equivalent insert retains original stored key",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "Tagged key probe confirms retained 'original' key tag paired with updated value 20",
+      "scenario": "Verify ImblMap and ImblOrdMap retain the first stored key representative on equivalent-key replacement",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-006",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::ordered_maps_and_sets_preserve_order_and_borrowed_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "ordered",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: ordered maps and sets preserve order and borrowed queries",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact ascending key/element order, first/last endpoints, and borrowed &str lookup on ImblOrdMap and ImblOrdSet",
+      "scenario": "Verify frozen ImblOrdMap and ImblOrdSet preserve ascending order and borrowed queries independently of clones",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-007",
       "file": "tests/advanced.rs",
       "selector": "test:dense_sets::padding_bits_are_not_members_and_retention_preserves_storage",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: padding bits are not members and retention preserves storage",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Filtered 0..universe membership oracle and exact raw storage block preservation on Retain freeze",
+      "scenario": "Verify FixedBitSetAdapter excludes dirty trailing padding from cardinality/ones/contains while Retain preserves raw blocks",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-008",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::persistent_sets_keep_first_representatives_and_remove_by_borrowed_query",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: persistent sets keep first representatives and remove by borrowed query",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "Tagged key retains 'first' tag on duplicate insert and SetRemove deletes by borrowed &u32 while snapshot stays intact",
+      "scenario": "Verify ImblSet and ImblOrdSet retain first representative and support borrowed removal independently of frozen snapshot",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-009",
       "file": "tests/advanced.rs",
       "selector": "test:generational_maps::secondary_membership_is_independent_of_primary_removal",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: secondary membership is independent of primary removal",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "SecondaryMapAdapter lookup remains valid for retired primary key and misses replacement key",
+      "scenario": "Verify frozen SecondaryMapAdapter membership is independent of SlotMap primary removal",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"slotmap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-010",
       "file": "tests/advanced.rs",
       "selector": "test:roaring_sets::set_mutation_capabilities_report_membership_changes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "roaring",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: set mutation capabilities report membership changes",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exact boolean return values and cardinality transitions (0 -> 1 -> 0) at u32::MAX and u64::MAX",
+      "scenario": "Verify SetInsert and SetRemove on RoaringBitmapAdapter and RoaringTreemapAdapter report exact membership deltas",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"roaring-0_12\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-011",
       "file": "tests/advanced.rs",
       "selector": "test:generational_maps::slotmap_rejects_stale_keys_and_clones_do_not_mutate_snapshot",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: slotmap rejects stale keys and clones do not mutate snapshot",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Stale generational key returns None, live key returns 'current', and clone mutation leaves snapshot unchanged",
+      "scenario": "Verify frozen SlotMapAdapter rejects stale generational keys and remains isolated from mutated clones",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"slotmap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-012",
       "file": "tests/advanced.rs",
       "selector": "test:roaring_sets::treemap_preserves_full_width_keys_and_snapshot",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "roaring",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: treemap preserves full width keys and snapshot",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exact ascending 64-bit member list, next_back == Some(u64::MAX), and snapshot isolation",
+      "scenario": "Verify frozen RoaringTreemapAdapter preserves full-width 64-bit keys, double-ended values, and clone isolation",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"roaring-0_12\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-013",
       "file": "tests/advanced.rs",
       "selector": "test:dense_sets::universe_size_and_membership_cardinality_are_distinct",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: universe size and membership cardinality are distinct",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "universe_len == 1024 distinct from cardinality == 0/3 and out-of-range queries return false",
+      "scenario": "Verify FixedBitSetAdapter separates logical universe_len from set-bit cardinality and rejects out-of-universe queries",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-014",
       "file": "tests/advanced.rs",
       "selector": "test:persistent::vector_retains_snapshot_and_exposes_sequence_capabilities",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "vec",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: vector retains snapshot and exposes sequence capabilities",
-      "seed": "unreviewed",
+      "provenance": "tests/advanced.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact ValueRef, DequeRead front/back, and Elements parity unaffected by clone mutation",
+      "scenario": "Verify frozen ImblVector retains its snapshot and exposes sequence and deque read traits",
+      "seed": "none",
       "target": "tests/advanced.rs",
       "cfg": "cfg (feature = \"imbl-7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BACKEND_REVIEW-001",
       "file": "tests/backend_review.rs",
       "selector": "test:arrayvec_exact_length_failure_preserves_owned_elements",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "ownership",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arrayvec exact length failure preserves owned elements",
-      "seed": "unreviewed",
+      "provenance": "tests/backend_review.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Per-element drop count == 0 on LengthMismatch, exact (expected, actual) error fields, and 3 drops after retry",
+      "scenario": "Verify ArrayVecAdapter ExactLen failure returns owned elements intact without dropping them and retries cleanly",
+      "seed": "none",
       "target": "tests/backend_review.rs",
       "cfg": "cfg (feature = \"arrayvec-0_7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BACKEND_REVIEW-002",
       "file": "tests/backend_review.rs",
       "selector": "test:arrayvec_exact_length_is_independent_of_inline_capacity",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arrayvec exact length is independent of inline capacity",
-      "seed": "unreviewed",
+      "provenance": "tests/backend_review.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact array conversion across mismatched inline capacities (cap 4 -> len 2, cap 4 -> len 0, cap 0 -> len 0)",
+      "scenario": "Verify ArrayVecAdapter ExactLen::<M> succeeds whenever length equals M regardless of inline capacity N",
+      "seed": "none",
       "target": "tests/backend_review.rs",
       "cfg": "cfg (feature = \"arrayvec-0_7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BACKEND_REVIEW-003",
       "file": "tests/backend_review.rs",
       "selector": "test:fst_read_traits_work_for_borrowed_bytes_and_seal_for_owned_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fst read traits work for borrowed bytes and seal for owned bytes",
-      "seed": "unreviewed",
+      "provenance": "tests/backend_review.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Trait-object LookupValue on borrowed FST bytes and sealed boxed-slice FstMap/FstSet exact lookups",
+      "scenario": "Verify FstMap and FstSet support dyn LookupValue on borrowed byte buffers and seal over owned byte slices",
+      "seed": "none",
       "target": "tests/backend_review.rs",
       "cfg": "cfg (feature = \"fst-0_4\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BACKEND_REVIEW-004",
       "file": "tests/backend_review.rs",
       "selector": "test:value_and_cardinality_read_traits_remain_dyn_compatible",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: value and cardinality read traits remain dyn compatible",
-      "seed": "unreviewed",
+      "provenance": "tests/backend_review.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Dynamic dispatch (&dyn ValueRef, &dyn LookupValue, &dyn Cardinality) compiles and returns exact expected values",
+      "scenario": "Verify ValueRef, LookupValue, and Cardinality read traits remain dyn-compatible",
+      "seed": "none",
       "target": "tests/backend_review.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BITMAP_PERFORMANCE-001",
       "file": "tests/bitmap_performance.rs",
       "selector": "test:both_boundaries_mask_dirty_padding_without_losing_real_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: both boundaries mask dirty padding without losing real members",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_performance.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "BTreeSet logical membership oracle across all 4 ops, counts, predicates, and sanitized raw padding",
+      "scenario": "Verify FixedBitSetOps masks dirty padding at both short (2W+1) and long (256W+1) word boundaries without losing members",
+      "seed": "none",
       "target": "tests/bitmap_performance.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BITMAP_PERFORMANCE-002",
       "file": "tests/bitmap_performance.rs",
       "selector": "test:long_shared_word_spans_and_partial_tails",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: long shared word spans and partial tails",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_performance.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "BTreeSet logical membership oracle across 257-word bitsets with aligned and partial trailing words",
+      "scenario": "Verify FixedBitSetOps word-span kernels agree with BTreeSet over 257-word bitsets and partial tails",
+      "seed": "none",
       "target": "tests/bitmap_performance.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BITMAP_PERFORMANCE-003",
       "file": "tests/bitmap_performance.rs",
       "selector": "test:long_zero_extended_suffixes_in_both_directions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: long zero extended suffixes in both directions",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_performance.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "BTreeSet logical membership oracle across asymmetric short/long lengths in both operand orders",
+      "scenario": "Verify FixedBitSetOps handles zero-extended tail suffixes symmetrically across unequal-universe operands",
+      "seed": "none",
       "target": "tests/bitmap_performance.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BITMAP_SET_OPS-001",
       "file": "tests/bitmap_set_ops.rs",
       "selector": "test:fixed::algebra_matches_logical_membership_with_arbitrary_blocks",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: algebra matches logical membership with arbitrary blocks",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_set_ops.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Proptest (64 cases) differential BTreeSet oracle over arbitrary word blocks and logical lengths 0..1025",
+      "scenario": "Verify FixedBitSetOps algebra, counts, predicates, and raw padding sanitization match BTreeSet on arbitrary blocks",
+      "seed": "proptest",
       "target": "tests/bitmap_set_ops.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BITMAP_SET_OPS-002",
       "file": "tests/bitmap_set_ops.rs",
       "selector": "macro:roaring_tests::algebra_matches_reference_membership",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: algebra matches reference membership",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_set_ops.rs",
+      "kind": "property",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Proptest (48 cases each for RoaringBitmap u32 and RoaringTreemap u64) differential BTreeSet oracle",
+      "scenario": "Verify RoaringSetOps union, intersection, difference, symdiff, counts, and predicates match BTreeSet",
+      "seed": "proptest",
       "target": "tests/bitmap_set_ops.rs",
       "cfg": "cfg (feature = \"roaring-0_12\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BITMAP_SET_OPS-003",
       "file": "tests/bitmap_set_ops.rs",
       "selector": "test:fixed::empty_partial_and_unequal_universes_ignore_dirty_padding",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: empty partial and unequal universes ignore dirty padding",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_set_ops.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exhaustive 8x8 length x 3x3 word-pattern matrix against BTreeSet logical membership oracle",
+      "scenario": "Exhaust empty, partial-word, and multi-word unequal universes with dirty padding bits for FixedBitSetOps",
+      "seed": "none",
       "target": "tests/bitmap_set_ops.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BITMAP_SET_OPS-004",
       "file": "tests/bitmap_set_ops.rs",
       "selector": "test:fixed::padding_cannot_become_a_member_in_a_larger_universe",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: padding cannot become a member in a larger universe",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_set_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exact union [0, WORD_BITS], difference [WORD_BITS], and disjointness between 1-bit dirty-padded and multi-word bitsets",
+      "scenario": "Verify dirty padding in a short FixedBitSet never leaks as a member when combined with a larger universe",
+      "seed": "none",
       "target": "tests/bitmap_set_ops.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BITMAP_SET_OPS-005",
       "file": "tests/bitmap_set_ops.rs",
       "selector": "macro:roaring_tests::sparse_dense_empty_and_extreme_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: sparse dense empty and extreme members",
-      "seed": "unreviewed",
+      "provenance": "tests/bitmap_set_ops.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "BTreeSet oracle across sparse, dense, empty, self, and MAX-boundary RoaringBitmap/RoaringTreemap operands",
+      "scenario": "Verify RoaringSetOps across sparse/dense containers, empty sets, and u32::MAX/u64::MAX extreme values",
+      "seed": "none",
       "target": "tests/bitmap_set_ops.rs",
       "cfg": "cfg (feature = \"roaring-0_12\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONTRACTS-010",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:hashbrown_adapter_uses_equivalent",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hashbrown adapter uses equivalent",
-      "seed": "unreviewed",
+      "area": "adapters",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "SnapshotValue bound, borrowed &str LookupRef hit count == 1, and Adapter::borrow/Frozen parity",
+      "scenario": "Verify HashbrownMap supports Equivalent borrowed queries through AdapterRef and sealed Frozen<HashbrownMap>",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"hashbrown-0_17\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONTRACTS-012",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:indexmap_adapter_keeps_insertion_order_and_positions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: indexmap adapter keeps insertion order and positions",
-      "seed": "unreviewed",
+      "area": "adapters",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact insertion order ['z', 'a'], index positions (0, 1), updated value 3, and SnapshotValue bound",
+      "scenario": "Verify IndexMapAdapter preserves insertion order, positional indices, and SnapshotValue across freeze_with(Shrink)",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"indexmap-2\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-EXHAUSTIVE_COLLECTIONS-001",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:dense::bitmap_algebra_exhausts_boundary_members_and_dirty_padding",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "bitmap",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bitmap algebra exhausts boundary members and dirty padding",
-      "seed": "unreviewed",
+      "area": "adapters",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "Exhaustive 6-bit boundary-position mask x 8 length x 4 dirty-padding combinations against scalar bit algebra",
+      "scenario": "Exhaustively verify FixedBitSetOps across all valid 6-bit boundary masks spanning three words with dirty padding",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"fixedbitset-0_5\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-SETS_REVIEW-002",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:hashbrown_set_supports_borrowed_mutation_capabilities",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hashbrown set supports borrowed mutation capabilities",
-      "seed": "unreviewed",
+      "area": "adapters",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact SetInsert/SetRemove boolean transitions for borrowed &str removal on HashbrownSet",
+      "scenario": "Verify HashbrownSet implements SetInsert and borrowed SetRemove with exact membership return booleans",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"hashbrown-0_17\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SETS_REVIEW-003",
       "file": "tests/adapter_contracts.rs",
       "selector": "test:insertion_ordered_set_keeps_explicit_removal_choice",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: insertion ordered set keeps explicit removal choice",
-      "seed": "unreviewed",
+      "area": "adapters",
+      "provenance": "tests/adapter_contracts.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact insertion order ['b', 'a', 'c'] and post-shift_remove order ['a', 'c']",
+      "scenario": "Verify IndexSetAdapter preserves insertion order on SetInsert and leaves swap_remove vs shift_remove explicit",
+      "seed": "none",
       "target": "tests/adapter_contracts.rs",
       "cfg": "cfg (feature = \"indexmap-2\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-001",
       "file": "tests/specialized.rs",
       "selector": "test:arrayvec_failure_returns_ownership_and_keeps_content",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "ownership",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arrayvec failure returns ownership and keeps content",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact rejected value on TryPush overflow, LengthMismatch on ExactLen, and intact buffer contents",
+      "scenario": "Verify ArrayVecAdapter TryPush and ExactLen return rejected elements intact across capacity 2 and 0",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (feature = \"arrayvec-0_7\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-002",
       "file": "tests/specialized.rs",
       "selector": "test:core_arrays_need_neither_alloc_nor_std",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "vec",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: core arrays need neither alloc nor std",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Exact slice lookup, element count, and round-trip into_inner mutation on sealed core array",
+      "scenario": "Verify sealed fixed-size core arrays work without alloc or std features enabled",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-003",
       "file": "tests/specialized.rs",
       "selector": "test:fst_lookup_decodes_values_and_streams_lend_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fst lookup decodes values and streams lend keys",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact decoded u64 values, lending stream outputs, and rejection of unsorted FST inputs",
+      "scenario": "Verify FstMap and FstSet borrowed lookups, lending streams, and unsorted builder error rejection",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (feature = \"fst-0_4\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-004",
       "file": "tests/specialized.rs",
       "selector": "test:hashbrown_sets_compact_with_the_supplied_hasher",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hashbrown sets compact with the supplied hasher",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Strictly reduced table capacity after freeze_with(Shrink) while preserving lookup and hasher",
+      "scenario": "Verify HashbrownSet and HashbrownMap Shrink reduces excess capacity while retaining lookups and hasher",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"hashbrown-0_17\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-005",
       "file": "tests/specialized.rs",
       "selector": "test:indexset_compact_retains_positions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "hash",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: indexset compact retains positions",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Preserved positional indices and strictly reduced capacity after freeze_with(Shrink)",
+      "scenario": "Verify IndexSetAdapter and IndexMapAdapter Shrink compacts excess capacity while retaining insertion indices",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"indexmap-2\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-006",
       "file": "tests/specialized.rs",
       "selector": "test:smallvec_freeze_preserves_spill_state_and_compact_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "inline",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: smallvec freeze preserves spill state and compact values",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact spill state preservation on seal, return-to-inline on truncated Shrink, and heap capacity shrink on Shrink",
+      "scenario": "Verify SmallVecAdapter seal preserves spill state and Shrink compacts or demotes back inline",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (feature = \"smallvec-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SPECIALIZED-007",
       "file": "tests/specialized.rs",
       "selector": "test:static_maps_and_sets_preserve_their_query_and_order_contracts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: static maps and sets preserve their query and order contracts",
-      "seed": "unreviewed",
+      "provenance": "tests/specialized.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact borrowed lookup, key-value retrieval, declared order, and index queries across all four PHF types",
+      "scenario": "Verify sealed PhfMap, PhfOrderedMap, PhfSet, and PhfOrderedSet query and insertion-order contracts",
+      "seed": "none",
       "target": "tests/specialized.rs",
       "cfg": "cfg (feature = \"phf-0_14\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-023",
@@ -1222,6 +1467,473 @@
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-001",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:adapter_and_adapter_ref_core_wrapper_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_value! Eq/Ord/Hash/Debug laws plus exact From/Into/AsRef/AsMut/Deref/DerefMut/Clone parity",
+      "scenario": "Verify core Adapter<T> and AdapterRef<'_, T> wrapper conversions, value laws, and Copy reference semantics",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-002",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:adapter_arbitrary_forwarding_matches_native_streams_and_rejects_short",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-FRAMEWORK-FORWARDING"
+      ],
+      "oracle": "Exact equality with native Arbitrary::arbitrary, arbitrary_take_rest, size_hint, and short-input error propagation",
+      "scenario": "Verify Adapter<T> arbitrary-1 forwarding matches native T streams and propagates NotEnoughData errors",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"arbitrary-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-003",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:adapter_borsh_forwarding_matches_native_bytes_and_rejects_truncation",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-FRAMEWORK-FORWARDING"
+      ],
+      "oracle": "assert_frost_adapter! exact Borsh byte parity with native Vec<u32> and error rejection on truncated buffers",
+      "scenario": "Verify Adapter<T> borsh-1 serialization matches native T bytes and rejects truncated inputs",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"borsh-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-004",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:adapter_rayon_forwarding_matches_serial_vec_oracle",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "vec",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-FRAMEWORK-FORWARDING"
+      ],
+      "oracle": "assert_frost_adapter! parity between Adapter<Vec<u32>> borrowed/owned/collected parallel traversal and serial Vec",
+      "scenario": "Verify Adapter<T> rayon-1 IntoParallelIterator and FromParallelIterator match serial Vec results",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"rayon-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-005",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:adapter_schemars_forwarding_matches_native_schema_identity",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-FRAMEWORK-FORWARDING"
+      ],
+      "oracle": "Exact equality of inline_schema, schema_name, schema_id, and json_schema with native Vec<u32> and BTreeMap",
+      "scenario": "Verify Adapter<T> schemars-1 JsonSchema forwarding matches native T schema identity and JSON output",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"schemars-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-006",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:arrayvec_and_arraystring_adapter_ref_exact_len_and_overflow_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "inline",
+        "ownership",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_rejected! 0-drop recovery on ExactLen mismatch, and TryPush overflow recovery",
+      "scenario": "Verify ArrayVecAdapter and AdapterRef read traits, TryPush overflow recovery, and ExactLen move-only recovery",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"arrayvec-0_7\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-007",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:fixedbitset_set_laws_adapter_ref_and_iterator_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "bitmap",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "assert_frost_set_laws! over universe {0,1,2,3}, assert_frost_iter! double-ended fused values, and AdapterRef parity",
+      "scenario": "Verify FixedBitSetAdapter and AdapterRef set laws, double-ended fused FixedBitSetValues iterator, and dirty-padding safety",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-008",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:fst_map_and_set_adapter_and_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read! and assert_frost_adapter! parity against BTreeMap/BTreeSet plus unsorted input rejection",
+      "scenario": "Verify FstMap and FstSet owning and AdapterRef lookups, cardinality, streams, and malformed input rejection",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"fst-0_4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-009",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:hashbrown_map_and_set_adapter_ref_and_shrink_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "hash",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_queries!, and assert_frost_round_trip! parity against HashMap/HashSet",
+      "scenario": "Verify HashbrownMap and HashbrownSet owning and AdapterRef read/write/Shrink contracts across boundary sizes",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-010",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:imbl_contracts::imbl_map_representative_retention_and_removal_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "assert_frost_rep! first-key representative retention and borrowed MapRemove/SetRemove verification on imbl maps/sets",
+      "scenario": "Verify ImblMap, ImblOrdMap, ImblSet, and ImblOrdSet retain first key representatives and support borrowed removal",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-011",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:imbl_contracts::imbl_maps_adapter_and_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "ordered",
+        "hash",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read! and assert_frost_queries! parity with BTreeMap/HashMap across ImblMap, ImblOrdMap, and AdapterRef",
+      "scenario": "Verify ImblMap and ImblOrdMap owning and borrowed AdapterRef read, entries, and ordered endpoint contracts",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-012",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:imbl_contracts::imbl_sets_and_vector_adapter_and_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "ordered",
+        "hash",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read! parity with BTreeSet/HashSet across ImblSet, ImblOrdSet, and AdapterRef views",
+      "scenario": "Verify ImblSet and ImblOrdSet owning and borrowed AdapterRef membership, elements, and ordered endpoint contracts",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-013",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:imbl_contracts::imbl_vector_adapter_ref_and_reclaim_contract",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "vec",
+        "ownership",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_reclaim! Arc<DropTracked> drop accounting, and DequeRead/ValueRef AdapterRef parity",
+      "scenario": "Verify ImblVector owning and AdapterRef sequence/deque reads plus Retain freeze/reclaim ownership accounting",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"imbl-7\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-014",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:indexmap_and_indexset_adapter_ref_and_shrink_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "hash",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read!, assert_frost_queries!, and assert_frost_round_trip! preserving insertion-order indices",
+      "scenario": "Verify IndexMapAdapter and IndexSetAdapter owning and AdapterRef reads, positional indexing, and Shrink round-trips",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"indexmap-2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-015",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:phf_maps_and_sets_adapter_and_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact lookup, key-value, index, and declared-order parity across owning and AdapterRef views of all four PHF types",
+      "scenario": "Verify PhfMap, PhfOrderedMap, PhfSet, and PhfOrderedSet owning and AdapterRef capability contracts",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"phf-0_14\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-016",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:roaring_bitmap_and_treemap_set_laws_and_adapter_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "roaring",
+        "bitmap",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BITMAP-ALGEBRA"
+      ],
+      "oracle": "assert_frost_set_laws! over universe {0,1,2,3}, assert_frost_iter! on treemap values, and AdapterRef parity",
+      "scenario": "Verify RoaringBitmapAdapter and RoaringTreemapAdapter set laws, wide cardinality, mutations, and AdapterRef reads",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"roaring-0_12\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-017",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:serde_framework_contracts::adapter_serde_forwarding_matches_native_wire_format",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-FRAMEWORK-FORWARDING"
+      ],
+      "oracle": "Custom deterministic zero-dep serde Serializer/Deserializer confirming identical wire tokens and malformed error propagation",
+      "scenario": "Verify Adapter<T> serde-1 Serialize and Deserialize forward wire formats identically to T and propagate errors",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"serde-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-018",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:slotmap_dense_and_secondary_adapter_and_ref_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact lookup, stale-key rejection, and copied-key iteration across owning and AdapterRef SlotMap/DenseSlotMap/SecondaryMap",
+      "scenario": "Verify SlotMapAdapter, DenseSlotMapAdapter, and SecondaryMapAdapter owning and AdapterRef contracts",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"slotmap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_ADAPTERS-019",
+      "file": "tests/contracts_adapters.rs",
+      "selector": "test:smallvec_adapter_ref_spill_thresholds_and_shrink_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "inline",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_adapters.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_frost_read! across inline/spill thresholds (N-1/N/N+1) and assert_frost_round_trip! Shrink verification",
+      "scenario": "Verify SmallVecAdapter owning and AdapterRef reads across inline/heap thresholds and Shrink compaction",
+      "seed": "none",
+      "target": "tests/contracts_adapters.rs",
+      "cfg": "cfg (feature = \"smallvec-1\")",
       "cost": "fast"
     }
   ],
