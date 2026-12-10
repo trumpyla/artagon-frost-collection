@@ -57,12 +57,16 @@ json_array_from_args() {
 
 collect_meta() {
   observed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-  if "$git_bin" -C "$root" rev-parse HEAD >/dev/null 2>&1; then
-    source_revision=$("$git_bin" -C "$root" rev-parse HEAD)
-    if [[ -n $("$git_bin" -C "$root" status --porcelain 2>/dev/null) ]]; then
-      source_dirty=true
+  local git_status_out=""
+  if source_revision=$("$git_bin" -C "$root" rev-parse HEAD 2>/dev/null) && [[ -n $source_revision ]]; then
+    if git_status_out=$("$git_bin" -C "$root" status --porcelain 2>/dev/null); then
+      if [[ -n $git_status_out ]]; then
+        source_dirty=true
+      else
+        source_dirty=false
+      fi
     else
-      source_dirty=false
+      source_dirty=true
     fi
   else
     source_revision="unknown"

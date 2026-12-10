@@ -614,3 +614,152 @@ JSON
   [ "$status" -eq 2 ]
   [[ "$output" == *'must have phase == Test'* ]]
 }
+
+@test "mutation-baseline treats failing git status as dirty and never reuses triage" {
+  local outcomes_timeout
+  outcomes_timeout=$(
+    cat <<'JSON'
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "phase_results": [
+        {"phase": "Build", "duration": 10.0, "process_status": "Success"},
+        {"phase": "Test", "duration": 5.0, "process_status": "Success"}
+      ]
+    },
+    {
+      "scenario": {"Mutant": {"file": "crates/frost-buf/src/buf.rs", "span": {"start": {"line": 80, "column": 5}}, "function": {"function_name": "pop"}, "replacement": "None"}},
+      "summary": "Timeout",
+      "phase_results": [{"phase": "Test", "duration": 30.0, "process_status": "Timeout"}]
+    }
+  ]
+}
+JSON
+  )
+  local git_fail="$mut_bin/git-status-fail"
+  cat >"$git_fail" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+while [[ ${1:-} == -C ]]; do
+  shift 2
+done
+case ${1:-} in
+  rev-parse)
+    printf '98f50c19f8437b49f0cf99c85bf179b953a0509b\n'
+    exit 0
+    ;;
+  status)
+    exit 128
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+STUB
+  local git_clean="$mut_bin/git-status-clean"
+  cat >"$git_clean" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+while [[ ${1:-} == -C ]]; do
+  shift 2
+done
+case ${1:-} in
+  rev-parse)
+    printf '98f50c19f8437b49f0cf99c85bf179b953a0509b\n'
+    exit 0
+    ;;
+  status)
+    exit 0
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+STUB
+  chmod +x "$git_fail" "$git_clean"
+
+  STUB_OUTCOMES_JSON="$outcomes_timeout" STUB_MUTANTS_EXIT=3 \
+    GIT="$git_fail" FROST_REPO_ROOT="$mut_root" \
+    run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    run-shard buf --output-dir "$mut_root/out-git-fail"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_revision == "98f50c19f8437b49f0cf99c85bf179b953a0509b" and
+    .source_dirty == true
+  ' "$mut_root/out-git-fail/buf/shard-observation.json"
+
+  # End-to-end check: a shard from failed git status cannot reuse committed timeout triage,
+  # while an identical shard from clean git status (exit 0, empty stdout) CAN advance.
+  local rev="98f50c19f8437b49f0cf99c85bf179b953a0509b"
+  local anchor mid lock_sha cfg_sha
+  anchor=$(jq -r '.mutants[0].source_anchor' "$mut_root/out-git-fail/buf/shard-observation.json")
+  mid=$(jq -r '.mutants[0].mutant_id' "$mut_root/out-git-fail/buf/shard-observation.json")
+  lock_sha=$(jq -r '.lockfile_sha256' "$mut_root/out-git-fail/buf/shard-observation.json")
+  cfg_sha=$(jq -r '.config_sha256' "$mut_root/out-git-fail/buf/shard-observation.json")
+  local other_dir="$mut_root/other-clean-shards"
+  mkdir -p "$other_dir"
+  local s
+  for s in publication set-ops plan integer-policy; do
+    write_shard_obs "$other_dir/$s.raw.json" "$s" 10 0 0 0 "$rev"
+    jq --arg l "$lock_sha" --arg c "$cfg_sha" '.lockfile_sha256 = $l | .config_sha256 = $c' \
+      "$other_dir/$s.raw.json" >"$other_dir/$s.json"
+  done
+  local triage="$other_dir/triage.json"
+  jq -n --arg rev "$rev" --arg mid "$mid" --arg anchor "$anchor" '{
+    schema: "frost-mutation-triage/v2",
+    triaged_survivors: [],
+    triaged_timeouts: [{
+      source_revision: $rev,
+      mutant_id: $mid,
+      source_anchor: $anchor,
+      phase: "Test",
+      disposition: "timeout-slow-test",
+      scope: "crates/frost-buf/src/buf.rs::pop",
+      rationale: "Verified slow test timeout.",
+      evidence: "Reproduced at 30s limit.",
+      owner: "frost-maintainers",
+      tracker: "frost-wou.8",
+      review_date: "2026-12-09",
+      expiry_date: "2027-03-09",
+      recheck_trigger: "Re-check on next buf change.",
+      status: "waived"
+    }]
+  }' >"$triage"
+
+  local agg_fail="$other_dir/agg-fail.json"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_fail" --triage "$triage" --as-of 2026-12-10 \
+    "$mut_root/out-git-fail/buf/shard-observation.json" \
+    "$other_dir/publication.json" "$other_dir/set-ops.json" "$other_dir/plan.json" "$other_dir/integer-policy.json"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_dirty == true and
+    .promotion.status == "inconclusive" and
+    .promotion.unclassified_timeout_count == 1 and
+    (.promotion.reasons | index("dirty_source_tree") != null)
+  ' "$agg_fail"
+
+  STUB_OUTCOMES_JSON="$outcomes_timeout" STUB_MUTANTS_EXIT=3 \
+    GIT="$git_clean" FROST_REPO_ROOT="$mut_root" \
+    run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    run-shard buf --output-dir "$mut_root/out-git-clean"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_revision == "98f50c19f8437b49f0cf99c85bf179b953a0509b" and
+    .source_dirty == false
+  ' "$mut_root/out-git-clean/buf/shard-observation.json"
+
+  local agg_clean="$other_dir/agg-clean.json"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_clean" --triage "$triage" --as-of 2026-12-10 \
+    "$mut_root/out-git-clean/buf/shard-observation.json" \
+    "$other_dir/publication.json" "$other_dir/set-ops.json" "$other_dir/plan.json" "$other_dir/integer-policy.json"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_dirty == false and
+    .promotion.status == "ready_for_review" and
+    .promotion.unclassified_timeout_count == 0
+  ' "$agg_clean"
+}

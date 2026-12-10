@@ -36,12 +36,13 @@
   the 12 public-library packages).
 - **Matched-scope coverage baseline & observation tooling (`frost-wou.7`, `frost-wou.9`):**
   Expanded semantic API and boundary tests across all crates and froze the
-  Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`1ab66156`, Rust
+  Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`98f50c19`, Rust
   1.99.1 commit `58cf8f9c35b3`, `cargo-llvm-cov` 0.9.3, Homebrew LLVM 23.1.7)
-  at **97.662% lines** (`28,154/28,828`), **97.368% regions**
-  (`44,202/45,397`), and **98.333% functions** (`5,131/5,218`), exceeding the
+  at **97.669% lines** (`28,156/28,828`), **97.370% regions**
+  (`44,203/45,397`), and **98.333% functions** (`5,131/5,218`), exceeding the
   `>= 90% / >= 90% / >= 85%` targets (`scoped_exact_ratchet_enforced` PASS,
-  immutable raw export archived under `verification/archive/coverage/`). Added
+  sanitized repo-relative export archived under
+  `verification/archive/coverage/`). Added
   `scripts/coverage-observe.sh` (`frost-coverage-observation/v2`, positive
   branch denominator guard, and `make coverage-profiles` across 10 isolated
   facade profiles — `10/10` measured locally).

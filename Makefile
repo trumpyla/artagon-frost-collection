@@ -1106,16 +1106,17 @@ coverage:
 	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
 	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
 	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
-	  rustc_llvm_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p'); \
 	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
+	  llvm_cov_version="unknown"; \
+	  llvm_profdata_version="unknown"; \
 	  if ((cov_set == 1)); then \
 	    if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
 	      printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
 	      exit 2; \
 	    fi; \
 	    llvm_pair_scope="external_llvm_pair"; \
-	    llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	    llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    if cov_ver=$$("$$LLVM_COV" --version 2>&1); then llvm_cov_version=$$(printf '%s\n' "$$cov_ver" | sed -n '1p'); fi; \
+	    if prof_ver=$$("$$LLVM_PROFDATA" --version 2>&1); then llvm_profdata_version=$$(printf '%s\n' "$$prof_ver" | sed -n '1p'); fi; \
 	    [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
 	    [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
 	  else \
@@ -1124,17 +1125,10 @@ coverage:
 	    bundled_cov="$$sysroot/lib/rustlib/$$host_line/bin/llvm-cov"; \
 	    bundled_prof="$$sysroot/lib/rustlib/$$host_line/bin/llvm-profdata"; \
 	    if [[ -n $$sysroot && -n $$host_line && -x $$bundled_cov && -x $$bundled_prof ]]; then \
-	      llvm_cov_version=$$("$$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	      llvm_profdata_version=$$("$$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	    elif [[ -n $$rustc_llvm_ver ]]; then \
-	      llvm_cov_version="bundled:LLVM $$rustc_llvm_ver"; \
-	      llvm_profdata_version="bundled:LLVM $$rustc_llvm_ver"; \
-	    elif [[ $$rustc_commit != unknown ]]; then \
-	      llvm_cov_version="bundled:rustc-$$rustc_commit"; \
-	      llvm_profdata_version="bundled:rustc-$$rustc_commit"; \
-	    else \
-	      llvm_cov_version="unknown"; \
-	      llvm_profdata_version="unknown"; \
+	      if cov_ver=$$("$$bundled_cov" --version 2>&1); then llvm_cov_version=$$(printf '%s\n' "$$cov_ver" | sed -n '1p'); fi; \
+	      if prof_ver=$$("$$bundled_prof" --version 2>&1); then llvm_profdata_version=$$(printf '%s\n' "$$prof_ver" | sed -n '1p'); fi; \
+	      [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
+	      [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
 	    fi; \
 	  fi; \
 	  rustc_env="$${RUSTC:-}"; \
@@ -1142,9 +1136,9 @@ coverage:
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
 	  src_rev="unknown"; src_dirty=true; \
-	  if "$(GIT)" rev-parse HEAD >/dev/null 2>&1; then \
-	    src_rev=$$("$(GIT)" rev-parse HEAD); \
-	    if [[ -z $$("$(GIT)" status --porcelain 2>/dev/null) ]]; then src_dirty=false; fi; \
+	  if src_head=$$("$(GIT)" rev-parse HEAD 2>/dev/null) && [[ -n $$src_head ]]; then \
+	    src_rev="$$src_head"; \
+	    if git_st=$$("$(GIT)" status --porcelain 2>/dev/null) && [[ -z $$git_st ]]; then src_dirty=false; else src_dirty=true; fi; \
 	  fi; \
 	  cov_cmd=("$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
 	  argv_json=$$(printf '%s\n' "$${cov_cmd[@]}" | "$(JQ)" -R . | "$(JQ)" -s .); \
@@ -1200,16 +1194,17 @@ coverage-gate:
 	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
 	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
 	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
-	  rustc_llvm_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p'); \
 	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
+	  llvm_cov_version="unknown"; \
+	  llvm_profdata_version="unknown"; \
 	  if ((cov_set == 1)); then \
 	    if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
 	      printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
 	      exit 2; \
 	    fi; \
 	    llvm_pair_scope="external_llvm_pair"; \
-	    llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	    llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    if cov_ver=$$("$$LLVM_COV" --version 2>&1); then llvm_cov_version=$$(printf '%s\n' "$$cov_ver" | sed -n '1p'); fi; \
+	    if prof_ver=$$("$$LLVM_PROFDATA" --version 2>&1); then llvm_profdata_version=$$(printf '%s\n' "$$prof_ver" | sed -n '1p'); fi; \
 	    [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
 	    [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
 	  else \
@@ -1218,17 +1213,10 @@ coverage-gate:
 	    bundled_cov="$$sysroot/lib/rustlib/$$host_line/bin/llvm-cov"; \
 	    bundled_prof="$$sysroot/lib/rustlib/$$host_line/bin/llvm-profdata"; \
 	    if [[ -n $$sysroot && -n $$host_line && -x $$bundled_cov && -x $$bundled_prof ]]; then \
-	      llvm_cov_version=$$("$$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	      llvm_profdata_version=$$("$$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	    elif [[ -n $$rustc_llvm_ver ]]; then \
-	      llvm_cov_version="bundled:LLVM $$rustc_llvm_ver"; \
-	      llvm_profdata_version="bundled:LLVM $$rustc_llvm_ver"; \
-	    elif [[ $$rustc_commit != unknown ]]; then \
-	      llvm_cov_version="bundled:rustc-$$rustc_commit"; \
-	      llvm_profdata_version="bundled:rustc-$$rustc_commit"; \
-	    else \
-	      llvm_cov_version="unknown"; \
-	      llvm_profdata_version="unknown"; \
+	      if cov_ver=$$("$$bundled_cov" --version 2>&1); then llvm_cov_version=$$(printf '%s\n' "$$cov_ver" | sed -n '1p'); fi; \
+	      if prof_ver=$$("$$bundled_prof" --version 2>&1); then llvm_profdata_version=$$(printf '%s\n' "$$prof_ver" | sed -n '1p'); fi; \
+	      [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
+	      [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
 	    fi; \
 	  fi; \
 	  rustc_env="$${RUSTC:-}"; \
@@ -1237,9 +1225,9 @@ coverage-gate:
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
 	  src_rev="unknown"; src_dirty=true; \
-	  if "$(GIT)" rev-parse HEAD >/dev/null 2>&1; then \
-	    src_rev=$$("$(GIT)" rev-parse HEAD); \
-	    if [[ -z $$("$(GIT)" status --porcelain 2>/dev/null) ]]; then src_dirty=false; fi; \
+	  if src_head=$$("$(GIT)" rev-parse HEAD 2>/dev/null) && [[ -n $$src_head ]]; then \
+	    src_rev="$$src_head"; \
+	    if git_st=$$("$(GIT)" status --porcelain 2>/dev/null) && [[ -z $$git_st ]]; then src_dirty=false; else src_dirty=true; fi; \
 	  fi; \
 	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && $$rustc_commit == 58cf8f9c35b355199727627d07ae34a4e2846d67 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && $$llvm_pair_scope == external_llvm_pair && $$llvm_cov_version == "Homebrew LLVM version 23.1.7" && $$llvm_profdata_version == "Homebrew LLVM version 23.1.7" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \

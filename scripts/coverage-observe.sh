@@ -90,10 +90,17 @@ check_llvm_pair_env() {
 validate_llvm_pair() {
   local toolchain_arg=${1:-}
   check_llvm_pair_env
+  llvm_cov_version="unknown"
+  llvm_profdata_version="unknown"
+  local cov_ver="" prof_ver=""
   if [[ -n ${LLVM_COV:-} ]]; then
     llvm_pair_scope="external_llvm_pair"
-    llvm_cov_version=$("$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown')
-    llvm_profdata_version=$("$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown')
+    if cov_ver=$("$LLVM_COV" --version 2>&1); then
+      llvm_cov_version=$(printf '%s\n' "$cov_ver" | sed -n '1p')
+    fi
+    if prof_ver=$("$LLVM_PROFDATA" --version 2>&1); then
+      llvm_profdata_version=$(printf '%s\n' "$prof_ver" | sed -n '1p')
+    fi
     [[ -n $llvm_cov_version ]] || llvm_cov_version="unknown"
     [[ -n $llvm_profdata_version ]] || llvm_profdata_version="unknown"
   else
@@ -107,19 +114,14 @@ validate_llvm_pair() {
     bundled_cov="$sysroot/lib/rustlib/${host_triple:-}/bin/llvm-cov"
     bundled_prof="$sysroot/lib/rustlib/${host_triple:-}/bin/llvm-profdata"
     if [[ -n $sysroot && -n ${host_triple:-} && ${host_triple:-} != unknown && -x $bundled_cov && -x $bundled_prof ]]; then
-      llvm_cov_version=$("$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown')
-      llvm_profdata_version=$("$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown')
+      if cov_ver=$("$bundled_cov" --version 2>&1); then
+        llvm_cov_version=$(printf '%s\n' "$cov_ver" | sed -n '1p')
+      fi
+      if prof_ver=$("$bundled_prof" --version 2>&1); then
+        llvm_profdata_version=$(printf '%s\n' "$prof_ver" | sed -n '1p')
+      fi
       [[ -n $llvm_cov_version ]] || llvm_cov_version="unknown"
       [[ -n $llvm_profdata_version ]] || llvm_profdata_version="unknown"
-    elif [[ -n ${rustc_llvm_version:-} && ${rustc_llvm_version:-} != unknown ]]; then
-      llvm_cov_version="bundled:LLVM ${rustc_llvm_version}"
-      llvm_profdata_version="bundled:LLVM ${rustc_llvm_version}"
-    elif [[ -n ${rustc_commit:-} && ${rustc_commit:-} != unknown ]]; then
-      llvm_cov_version="bundled:rustc-${rustc_commit}"
-      llvm_profdata_version="bundled:rustc-${rustc_commit}"
-    else
-      llvm_cov_version="unknown"
-      llvm_profdata_version="unknown"
     fi
   fi
 }
@@ -127,12 +129,16 @@ validate_llvm_pair() {
 collect_env_metadata() {
   local toolchain_arg=${1:-}
   observed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-  if "$git_bin" -C "$root" rev-parse HEAD >/dev/null 2>&1; then
-    source_revision=$("$git_bin" -C "$root" rev-parse HEAD)
-    if [[ -n $("$git_bin" -C "$root" status --porcelain 2>/dev/null) ]]; then
-      source_dirty=true
+  local git_status_out=""
+  if source_revision=$("$git_bin" -C "$root" rev-parse HEAD 2>/dev/null) && [[ -n $source_revision ]]; then
+    if git_status_out=$("$git_bin" -C "$root" status --porcelain 2>/dev/null); then
+      if [[ -n $git_status_out ]]; then
+        source_dirty=true
+      else
+        source_dirty=false
+      fi
     else
-      source_dirty=false
+      source_dirty=true
     fi
   else
     source_revision="unknown"
@@ -155,8 +161,6 @@ collect_env_metadata() {
   [[ -n $rustc_release ]] || rustc_release="unknown"
   rustc_commit=$(printf '%s\n' "$rustc_verbose" | "$jq_bin" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p')
   [[ -n $rustc_commit ]] || rustc_commit="unknown"
-  rustc_llvm_version=$(printf '%s\n' "$rustc_verbose" | "$jq_bin" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p')
-  [[ -n $rustc_llvm_version ]] || rustc_llvm_version="unknown"
   effective_target=${CARGO_BUILD_TARGET:-$host_triple}
 
   cargo_version=$("$cargo_bin" --version 2>/dev/null | sed -n '1p' || printf 'cargo unknown')
@@ -224,7 +228,7 @@ normalize_raw_summary() {
       if ($root_prefix != "" and ($s | startswith($root_prefix + "/"))) then
         $s | ltrimstr($root_prefix + "/")
       elif ($s | test("(^|/)crates/[^/]+/src/")) then
-        $s | sub("^.*?/(crates/[^/]+/src/)"; "crates/" + (capture("crates/(?<pkg>[^/]+)/src/").pkg) + "/src/")
+        $s | sub("^.*?/(?<rel>crates/[^/]+/src/)"; .rel)
       else
         $s
       end;
@@ -331,16 +335,14 @@ parse_cargo_tree_graph() {
       ]) as $parsed |
       if ($parsed | length) != ($lines | length) then
         error("parsed node count mismatch for " + $label)
-      elif (any($parsed[]; .depth != null) and any($parsed[]; .depth == null)) then
-        error("mixed depth-prefixed and flat cargo tree lines for " + $label)
+      elif any($parsed[]; .depth == null) then
+        error("cargo tree output for " + $label + " must use --prefix depth (missing numeric depth prefix)")
       else
         (
           reduce $parsed[] as $row (
             {stack: [], edges: []};
             node_key($row) as $k |
-            if $row.depth == null then
-              .
-            elif $row.depth == 0 then
+            if $row.depth == 0 then
               .stack = [$k]
             elif $row.depth <= (.stack | length) then
               .edges += [{from: .stack[$row.depth - 1], to: $k}]
@@ -362,7 +364,8 @@ parse_cargo_tree_graph() {
               version: .version,
               source: .source,
               features: .features,
-              deps: ($deps_by_key[node_key(.)] // [])
+              deps: ($deps_by_key[node_key(.)] // []),
+              topology_verified: true
             }
         ] | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
       end
@@ -430,7 +433,7 @@ cmd_sanitize_raw() {
       if ($root_prefix != "" and ($s | startswith($root_prefix + "/"))) then
         $s | ltrimstr($root_prefix + "/")
       elif ($s | test("(^|/)crates/[^/]+/src/")) then
-        $s | sub("^.*?/(crates/[^/]+/src/)"; "crates/" + (capture("crates/(?<pkg>[^/]+)/src/").pkg) + "/src/")
+        $s | sub("^.*?/(?<rel>crates/[^/]+/src/)"; .rel)
       else
         $s
       end;
@@ -713,27 +716,42 @@ cmd_check_ratchet() {
         ["new library file " + $f.path + " below " + $name + " threshold ("
          + ($m.covered|tostring) + "/" + ($m.count|tostring) + ", require >= " + ($pm|tostring) + "/1000)"]
       else [] end;
+    def valid_file_metric($m):
+      (($m | type) == "object")
+      and is_int($m.count) and is_int($m.covered)
+      and ($m.count >= 0) and ($m.covered >= 0) and ($m.covered <= $m.count);
     def check_reconciled($obj; $label):
-      ([$obj.files[].path]) as $paths |
-      if ($paths | length) != ($paths | unique | length) then
-        error($label + " contains duplicate normalized file paths")
+      if (all($obj.files[];
+        (type == "object")
+        and ((.path | type) == "string") and ((.path | length) > 0)
+        and (.summary | type) == "object"
+        and valid_file_metric(.summary.lines)
+        and valid_file_metric(.summary.regions)
+        and valid_file_metric(.summary.functions)
+      ) | not) then
+        error($label + " contains invalid per-file coverage counters")
       else
-        ([ $obj.files[].summary.lines.covered ] | add // 0) as $fl_cov |
-        ([ $obj.files[].summary.lines.count ] | add // 0) as $fl_cnt |
-        ([ $obj.files[].summary.regions.covered ] | add // 0) as $fr_cov |
-        ([ $obj.files[].summary.regions.count ] | add // 0) as $fr_cnt |
-        ([ $obj.files[].summary.functions.covered ] | add // 0) as $ff_cov |
-        ([ $obj.files[].summary.functions.count ] | add // 0) as $ff_cnt |
-        if ($fl_cov != $obj.totals.lines.covered) or ($fl_cnt != $obj.totals.lines.count) then
-          error($label + " aggregate lines (" + ($obj.totals.lines.covered|tostring) + "/" + ($obj.totals.lines.count|tostring)
-                + ") disagree with sum of file rows (" + ($fl_cov|tostring) + "/" + ($fl_cnt|tostring) + ")")
-        elif ($fr_cov != $obj.totals.regions.covered) or ($fr_cnt != $obj.totals.regions.count) then
-          error($label + " aggregate regions (" + ($obj.totals.regions.covered|tostring) + "/" + ($obj.totals.regions.count|tostring)
-                + ") disagree with sum of file rows (" + ($fr_cov|tostring) + "/" + ($fr_cnt|tostring) + ")")
-        elif ($ff_cov != $obj.totals.functions.covered) or ($ff_cnt != $obj.totals.functions.count) then
-          error($label + " aggregate functions (" + ($obj.totals.functions.covered|tostring) + "/" + ($obj.totals.functions.count|tostring)
-                + ") disagree with sum of file rows (" + ($ff_cov|tostring) + "/" + ($ff_cnt|tostring) + ")")
-        else true end
+        ([$obj.files[].path]) as $paths |
+        if ($paths | length) != ($paths | unique | length) then
+          error($label + " contains duplicate normalized file paths")
+        else
+          ([ $obj.files[].summary.lines.covered ] | add // 0) as $fl_cov |
+          ([ $obj.files[].summary.lines.count ] | add // 0) as $fl_cnt |
+          ([ $obj.files[].summary.regions.covered ] | add // 0) as $fr_cov |
+          ([ $obj.files[].summary.regions.count ] | add // 0) as $fr_cnt |
+          ([ $obj.files[].summary.functions.covered ] | add // 0) as $ff_cov |
+          ([ $obj.files[].summary.functions.count ] | add // 0) as $ff_cnt |
+          if ($fl_cov != $obj.totals.lines.covered) or ($fl_cnt != $obj.totals.lines.count) then
+            error($label + " aggregate lines (" + ($obj.totals.lines.covered|tostring) + "/" + ($obj.totals.lines.count|tostring)
+                  + ") disagree with sum of file rows (" + ($fl_cov|tostring) + "/" + ($fl_cnt|tostring) + ")")
+          elif ($fr_cov != $obj.totals.regions.covered) or ($fr_cnt != $obj.totals.regions.count) then
+            error($label + " aggregate regions (" + ($obj.totals.regions.covered|tostring) + "/" + ($obj.totals.regions.count|tostring)
+                  + ") disagree with sum of file rows (" + ($fr_cov|tostring) + "/" + ($fr_cnt|tostring) + ")")
+          elif ($ff_cov != $obj.totals.functions.covered) or ($ff_cnt != $obj.totals.functions.count) then
+            error($label + " aggregate functions (" + ($obj.totals.functions.covered|tostring) + "/" + ($obj.totals.functions.count|tostring)
+                  + ") disagree with sum of file rows (" + ($ff_cov|tostring) + "/" + ($ff_cnt|tostring) + ")")
+          else true end
+        end
       end;
     if ($base.totals | type) != "object" then
       error("baseline missing .totals")
@@ -784,19 +802,23 @@ cmd_check_ratchet() {
   local archive_rel="" archive_sha_expected="" archive_abs="" archive_sha_actual=""
   archive_rel=$("$jq_bin" -r '.raw_summary_location // ""' "$base_path")
   archive_sha_expected=$("$jq_bin" -r '.raw_summary_sha256 // ""' "$base_path")
-  if [[ -n $archive_rel && -f "$check_root/$archive_rel" ]]; then
-    archive_abs="$check_root/$archive_rel"
-    if ! cmd_verify_archive --raw "$archive_abs"; then
-      exit 1
-    fi
-    if [[ -n $archive_sha_expected ]]; then
-      archive_sha_actual=$(sha256_file "$archive_abs")
-      if [[ $archive_sha_actual != "$archive_sha_expected" ]]; then
-        printf 'error: archived baseline %s sha256 (%s) disagrees with baseline-coverage.json (%s)\n' \
-          "$archive_rel" "$archive_sha_actual" "$archive_sha_expected" >&2
-        exit 1
-      fi
-    fi
+  if [[ -z $archive_rel || -z $archive_sha_expected ]]; then
+    printf 'error: baseline-coverage.json must declare both raw_summary_location and raw_summary_sha256\n' >&2
+    exit 1
+  fi
+  archive_abs="$check_root/$archive_rel"
+  if [[ ! -f $archive_abs ]]; then
+    printf 'error: archived baseline summary missing: %s\n' "$archive_abs" >&2
+    exit 1
+  fi
+  if ! cmd_verify_archive --raw "$archive_abs"; then
+    exit 1
+  fi
+  archive_sha_actual=$(sha256_file "$archive_abs")
+  if [[ $archive_sha_actual != "$archive_sha_expected" ]]; then
+    printf 'error: archived baseline %s sha256 (%s) disagrees with baseline-coverage.json (%s)\n' \
+      "$archive_rel" "$archive_sha_actual" "$archive_sha_expected" >&2
+    exit 1
   fi
   return 0
 }
@@ -935,7 +957,13 @@ cmd_validate_workspace() {
     --argjson argv_override "${argv_json:-[]}" \
     --argjson require_clean "$require_clean" '
     def non_empty_str($v): (($v | type) == "string") and (($v | length) > 0);
-    def known_str($v): non_empty_str($v) and ($v != "unknown") and (($v | test("(^|[:\\s])unknown($|[:\\s])"; "i")) | not);
+    def known_str($v):
+      non_empty_str($v)
+      and ($v != "unknown")
+      and ($v != "bundled")
+      and (($v | startswith("bundled:")) | not)
+      and (($v | test("(^|[:\\s])unknown($|[:\\s])"; "i")) | not);
+    def valid_git_rev($v): non_empty_str($v) and ($v | test("^[0-9a-f]{40}$"));
     def is_nonneg_int($v): (($v | type) == "number") and (($v | floor) == $v) and ($v >= 0);
     if .schema != "frost-coverage-scope/v1" then
       error("producer receipt schema must be frost-coverage-scope/v1")
@@ -963,12 +991,12 @@ cmd_validate_workspace() {
       error("producer receipt ignore_filename_regex disagrees with expected regex")
     elif ((.command_argv | type) != "array") or ((.command_argv | length) == 0) or (all(.command_argv[]; type == "string") | not) then
       error("producer receipt missing non-empty command_argv")
-    elif ($argv_set == 1 and ($argv_override | length) > 0 and .command_argv != $argv_override) then
+    elif ($argv_set == 1 and .command_argv != $argv_override) then
       error("--argv-json disagrees with producer receipt command_argv")
-    elif (non_empty_str(.source_revision) | not) or ((.source_dirty | type) != "boolean") then
-      error("producer receipt missing source_revision or boolean source_dirty")
-    elif ($require_clean == 1 and (.source_dirty != false or .source_revision == "unknown")) then
-      error("workspace observation promotion requires a clean known source revision in producer receipt")
+    elif ((.source_revision != "unknown") and (valid_git_rev(.source_revision) | not)) or ((.source_dirty | type) != "boolean") then
+      error("producer receipt source_revision must be a 40-hex commit SHA or unknown with boolean source_dirty")
+    elif ($require_clean == 1 and (.source_dirty != false or (valid_git_rev(.source_revision) | not))) then
+      error("workspace observation promotion requires a clean 40-hex source revision in producer receipt")
     elif (is_nonneg_int(.tool_exit_code) | not) then
       error("producer receipt missing non-negative integer tool_exit_code")
     elif ($tool_exit_set == 1 and (.tool_exit_code != ($tool_exit_str | tonumber))) then
@@ -1105,16 +1133,24 @@ cmd_validate_workspace() {
   local graph_json=""
   if [[ -n $graph_json_arg ]]; then
     if ! graph_json=$(printf '%s\n' "$graph_json_arg" | "$jq_bin" -e '
-      if (type == "array" and length > 0) then
+      if (type == "array" and length > 0)
+         and all(.[]; (type == "object")
+           and ((.pkg | type) == "string") and ((.pkg | length) > 0)
+           and ((.version | type) == "string") and ((.version | length) > 0)
+           and ((.source | type) == "string") and ((.source | length) > 0)
+           and ((.features | type) == "array") and all(.features[]; type == "string")
+           and ((.deps | type) == "array") and all(.deps[]; type == "string")
+           and ((.topology_verified | type) == "boolean")) then
         map({
           pkg: .pkg,
           version: .version,
-          source: (.source // "registry"),
-          features: ((.features // []) | unique | sort),
-          deps: ((.deps // []) | unique | sort)
+          source: .source,
+          features: (.features | unique | sort),
+          deps: (.deps | unique | sort),
+          topology_verified: .topology_verified
         })
         | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
-      else error("resolved_feature_graph must be a non-empty array") end
+      else error("resolved_feature_graph must be a non-empty array of fully specified topology nodes") end
     '); then
       printf 'error: invalid --resolved-graph-json\n' >&2
       exit 2
@@ -1132,6 +1168,28 @@ cmd_validate_workspace() {
     fi
   else
     require_tool "$cargo_bin"
+    local cur_head="" cur_status=""
+    if ! cur_head=$("$git_bin" -C "$root" rev-parse HEAD 2>/dev/null) || [[ ! $cur_head =~ ^[0-9a-f]{40}$ ]]; then
+      printf 'error: cannot resolve live workspace cargo tree without a valid checkout HEAD\n' >&2
+      exit 4
+    fi
+    if [[ $cur_head != "$rec_rev" ]]; then
+      printf 'error: checkout HEAD (%s) disagrees with producer receipt source_revision (%s)\n' \
+        "$cur_head" "$rec_rev" >&2
+      exit 4
+    fi
+    if ! cur_status=$("$git_bin" -C "$root" status --porcelain 2>/dev/null); then
+      printf 'error: failed to verify clean checkout status before running live cargo tree\n' >&2
+      exit 4
+    fi
+    if [[ -n $cur_status ]]; then
+      printf 'error: refusing to resolve live cargo tree from a dirty checkout (pass --tree-file)\n' >&2
+      exit 4
+    fi
+    if [[ $rec_dirty != false ]]; then
+      printf 'error: refusing to resolve live cargo tree for a dirty producer receipt (pass --tree-file)\n' >&2
+      exit 4
+    fi
     local tree_out=""
     if ! tree_out=$(cd "$root" && CARGO_TERM_COLOR=never "$cargo_bin" tree \
       --workspace --all-features --locked --target "$rec_target" \
@@ -1394,16 +1452,24 @@ cmd_validate_branch() {
   local graph_json="null"
   if [[ -n $graph_json_arg ]]; then
     if ! graph_json=$(printf '%s\n' "$graph_json_arg" | "$jq_bin" -e '
-      if (type == "array" and length > 0) then
+      if (type == "array" and length > 0)
+         and all(.[]; (type == "object")
+           and ((.pkg | type) == "string") and ((.pkg | length) > 0)
+           and ((.version | type) == "string") and ((.version | length) > 0)
+           and ((.source | type) == "string") and ((.source | length) > 0)
+           and ((.features | type) == "array") and all(.features[]; type == "string")
+           and ((.deps | type) == "array") and all(.deps[]; type == "string")
+           and ((.topology_verified | type) == "boolean")) then
         map({
           pkg: .pkg,
           version: .version,
-          source: (.source // "registry"),
-          features: ((.features // []) | unique | sort),
-          deps: ((.deps // []) | unique | sort)
+          source: .source,
+          features: (.features | unique | sort),
+          deps: (.deps | unique | sort),
+          topology_verified: .topology_verified
         })
         | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
-      else error("resolved_feature_graph must be a non-empty array") end
+      else error("resolved_feature_graph must be a non-empty array of fully specified topology nodes") end
     '); then
       printf 'error: invalid --resolved-graph-json\n' >&2
       exit 2
@@ -2165,7 +2231,13 @@ cmd_compare() {
     def known_identity_str($v):
       non_empty_str($v)
       and ($v != "unknown")
+      and ($v != "bundled")
+      and (($v | startswith("bundled:")) | not)
       and (($v | test("(^|[:\\s])unknown($|[:\\s])"; "i")) | not);
+    def valid_file_metric($m):
+      (($m | type) == "object")
+      and is_int($m.count) and is_int($m.covered)
+      and ($m.count >= 0) and ($m.covered >= 0) and ($m.covered <= $m.count);
     def ratio_ok($bm; $cm):
       (($bm | type) == "object") and (($cm | type) == "object")
       and is_int($bm.count) and is_int($bm.covered)
@@ -2179,6 +2251,15 @@ cmd_compare() {
         true
       elif (($rec.files | type) != "array") or (($rec.files | length) == 0) then
         false
+      elif (all($rec.files[];
+        (type == "object")
+        and non_empty_str(.path)
+        and (.summary | type) == "object"
+        and valid_file_metric(.summary.lines)
+        and valid_file_metric(.summary.regions)
+        and valid_file_metric(.summary.functions)
+      ) | not) then
+        false
       elif ([$rec.files[].path] | length) != ([$rec.files[].path] | unique | length) then
         false
       else
@@ -2191,13 +2272,22 @@ cmd_compare() {
       end;
     def canonical_graph($g):
       if ($g | type) == "array" and ($g | length) > 0
-         and all($g[]; (type == "object") and non_empty_str(.pkg) and non_empty_str(.version)) then
+         and all($g[];
+           (type == "object")
+           and non_empty_str(.pkg)
+           and non_empty_str(.version)
+           and non_empty_str(.source)
+           and ((.features | type) == "array") and all(.features[]; type == "string")
+           and ((.deps | type) == "array") and all(.deps[]; type == "string")
+           and (.topology_verified == true)
+         ) then
         ($g | map({
           pkg: .pkg,
           version: .version,
-          source: (.source // "registry"),
-          features: ((.features // []) | unique | sort),
-          deps: ((.deps // []) | unique | sort)
+          source: .source,
+          features: (.features | unique | sort),
+          deps: (.deps | unique | sort),
+          topology_verified: true
         }) | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(","))))
       else
         null
@@ -2212,7 +2302,8 @@ cmd_compare() {
       {status: "invalid_schema", exit_code: 2}
     elif ($base.status != "measured") or ($cand.status != "measured") then
       {status: "unmeasured_input", exit_code: 3}
-    elif (($base.tool_exit_code // 0) != 0) or (($cand.tool_exit_code // 0) != 0) then
+    elif (($base.tool_exit_code | type) != "number") or ($base.tool_exit_code != 0)
+      or (($cand.tool_exit_code | type) != "number") or ($cand.tool_exit_code != 0) then
       {status: "tool_failed_input", exit_code: 3}
     elif (workspace_reconciled($base) | not) or (workspace_reconciled($cand) | not) then
       {status: "inconsistent_totals", exit_code: 2}

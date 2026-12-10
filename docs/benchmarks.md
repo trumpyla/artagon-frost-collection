@@ -56,10 +56,10 @@ Batch-divisor and timing contract:
   `FrozenHashMap`, `FrozenHashBag`) use `measure_batched_setup_output` (batch
   of `K = 256 / 64 / 16` pre-built instances moved in one tight loop, amortized
   by `K`) to stay above single-call clock quantization. Those batched medians
-  are upper bounds that include per-call `Vec::push` harness cost and cold
-  per-instance memory access (so medians rise with `N` even though the
-  underlying move is O(1)), and each batched sample remains shorter than the
-  `4 ms` unbatched calibration target.
+  are upper bounds that include per-call `Vec::push` harness cost and an
+  unmeasured hypothesis of cold per-instance memory access (medians rise with
+  `N` even though the underlying move is O(1)), and each batched sample remains
+  shorter than the `4 ms` unbatched calibration target.
 - **Speedup:** `std / frost` (`> 1.00x` means Frost is faster; `< 1.00x` means
   `std` is faster).
 

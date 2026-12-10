@@ -2540,7 +2540,7 @@ STUB
   [[ "$output" == *'factory.uniform;n=64.lookup,10,12.5'* ]]
   [ "$(<"$FROST_TEST_LOG")" = 'CALL LIST=<unset> FILTER=factory.uniform;n=64 QUICK=<unset> <bench> <--locked> <--profile> <bench> <--all-features> <-p> <pkg-a> <--bench> <shared>' ]
 
-  # F6-L1: Full run mode rejects a quick-mode in-band marker emitted by a benchmark.
+  # Full run mode rejects a quick-mode in-band marker emitted by a benchmark.
   local quick_marker_cargo="$BATS_TEST_TMPDIR/quick marker cargo stub"
   cat >"$quick_marker_cargo" <<'STUB'
 #!/usr/bin/env bash

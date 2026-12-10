@@ -1781,7 +1781,7 @@ fn collect_str_literals_from_expr(
         Expr::Unary(e) => collect_str_literals_from_expr(&e.expr, &cfgs, out),
         Expr::Unsafe(e) => collect_str_literals_from_stmts(&e.block.stmts, &cfgs, out),
         Expr::Verbatim(ts) => {
-            collect_str_literals_from_tokens(ts.clone(), &join_cfgs(&cfgs), out);
+            collect_str_literals_from_tokens(ts.clone(), &cfgs, out);
         }
         Expr::While(e) => {
             collect_str_literals_from_expr(&e.cond, &cfgs, out);
@@ -1805,6 +1805,15 @@ fn collect_str_literals_from_macro_tokens(
         collect_str_literals_from_expr(&expr, enclosing_cfgs, out);
         return;
     }
+    let bracketed = TokenStream::from(TokenTree::Group(proc_macro2::Group::new(
+        Delimiter::Bracket,
+        tokens.clone(),
+    )));
+    if let Ok(Expr::Repeat(rep)) = syn::parse2::<Expr>(bracketed) {
+        collect_str_literals_from_expr(&rep.expr, enclosing_cfgs, out);
+        collect_str_literals_from_expr(&rep.len, enclosing_cfgs, out);
+        return;
+    }
     if let Ok(args) = syn::parse::Parser::parse2(
         syn::punctuated::Punctuated::<Expr, syn::Token![,]>::parse_terminated,
         tokens.clone(),
@@ -1814,12 +1823,12 @@ fn collect_str_literals_from_macro_tokens(
         }
         return;
     }
-    collect_str_literals_from_tokens(tokens, &join_cfgs(enclosing_cfgs), out);
+    collect_str_literals_from_tokens(tokens, enclosing_cfgs, out);
 }
 
 fn collect_str_literals_from_tokens(
     tokens: TokenStream,
-    cfg_label: &str,
+    enclosing_cfgs: &[String],
     out: &mut BTreeMap<String, Vec<String>>,
 ) {
     let trees: Vec<TokenTree> = tokens.into_iter().collect();
@@ -1845,7 +1854,7 @@ fn collect_str_literals_from_tokens(
         // Skip outer/inner attributes (`#[...]` / `#![...]`), including `#[doc = "..."]`
         // and `#[cfg(feature = "...")]`, so attribute strings never satisfy `literal:`.
         // When an outer attribute is a definitely-disabled `#[cfg(any())]` / `#[cfg(false)]`,
-        // skip the immediately following statement/item/block as well.
+        // skip the immediately following statement/item/block (and any attached `else` chain).
         if matches!(&trees[i], TokenTree::Punct(p) if p.as_char() == '#') {
             if matches!(trees.get(i + 1), Some(TokenTree::Punct(p)) if p.as_char() == '!')
                 && matches!(trees.get(i + 2), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
@@ -1858,6 +1867,7 @@ fn collect_str_literals_from_tokens(
                     let disabled = token_group_is_disabled_cfg(g);
                     i += 2;
                     if disabled {
+                        let mut ended_with_brace = false;
                         while i < trees.len() {
                             match &trees[i] {
                                 TokenTree::Punct(p) if p.as_char() == ';' => {
@@ -1866,9 +1876,30 @@ fn collect_str_literals_from_tokens(
                                 }
                                 TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
                                     i += 1;
+                                    ended_with_brace = true;
                                     break;
                                 }
                                 _ => i += 1,
+                            }
+                        }
+                        while ended_with_brace
+                            && matches!(trees.get(i), Some(TokenTree::Ident(id)) if id == "else")
+                        {
+                            i += 1;
+                            ended_with_brace = false;
+                            while i < trees.len() {
+                                match &trees[i] {
+                                    TokenTree::Punct(p) if p.as_char() == ';' => {
+                                        i += 1;
+                                        break;
+                                    }
+                                    TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
+                                        i += 1;
+                                        ended_with_brace = true;
+                                        break;
+                                    }
+                                    _ => i += 1,
+                                }
                             }
                         }
                     }
@@ -1878,13 +1909,22 @@ fn collect_str_literals_from_tokens(
         }
         match &trees[i] {
             TokenTree::Group(group) => {
-                collect_str_literals_from_tokens(group.stream(), cfg_label, out);
+                if group.delimiter() == Delimiter::Brace {
+                    if let Ok(block) = syn::parse2::<syn::Block>(TokenStream::from(
+                        TokenTree::Group(group.clone()),
+                    )) {
+                        collect_str_literals_from_stmts(&block.stmts, enclosing_cfgs, out);
+                        i += 1;
+                        continue;
+                    }
+                }
+                collect_str_literals_from_tokens(group.stream(), enclosing_cfgs, out);
             }
             TokenTree::Literal(lit) => {
                 if let Ok(parsed) = syn::parse_str::<syn::LitStr>(&lit.to_string()) {
                     out.entry(parsed.value())
                         .or_default()
-                        .push(cfg_label.to_string());
+                        .push(join_cfgs(enclosing_cfgs));
                 }
             }
             _ => {}
@@ -3625,6 +3665,52 @@ mod tests {
                 } else {
                     case("enabled_if_else");
                 }
+                let _ = vec![
+                    {
+                        #[cfg(any())]
+                        if true {
+                            case("decoy_rep_if_then");
+                        } else {
+                            case("decoy_rep_if_else_ghost");
+                        }
+                        0_u8
+                    };
+                    1
+                ];
+                let _ = vec![
+                    {
+                        if true {
+                            case("enabled_rep_if_then");
+                        } else {
+                            case("enabled_rep_if_else");
+                        }
+                        0_u8
+                    };
+                    1
+                ];
+                custom_raw_mac!(
+                    #[cfg(any())]
+                    if true {
+                        case("decoy_raw_mac_then");
+                    } else if false {
+                        case("decoy_raw_mac_elseif");
+                    } else {
+                        case("decoy_raw_mac_else_ghost");
+                    }
+                    => raw_token_tail
+                );
+                custom_raw_mac!(
+                    {
+                        #[cfg(any())]
+                        if true {
+                            case("decoy_raw_block_then");
+                        } else {
+                            case("decoy_raw_block_ghost");
+                        }
+                        case("enabled_raw_block_live");
+                    }
+                    => raw_token_tail
+                );
                 // "decoy_comment_literal"
                 /* "decoy_block_literal" */
                 let _ = format!("u32.factory_chunks_{}", 1);
@@ -3649,6 +3735,9 @@ mod tests {
             "literal:balanced",
             "literal:enabled_if_then",
             "literal:enabled_if_else",
+            "literal:enabled_rep_if_then",
+            "literal:enabled_rep_if_else",
+            "literal:enabled_raw_block_live",
             "literal:u32.factory_chunks_{}",
         ] {
             let cat = valid_catalog().replace("literal:balanced", valid_sel);
@@ -3689,6 +3778,13 @@ mod tests {
             "literal:decoy_disabled_if_else_ghost",
             "literal:decoy_local_disabled_if_then",
             "literal:decoy_local_disabled_if_else_ghost",
+            "literal:decoy_rep_if_then",
+            "literal:decoy_rep_if_else_ghost",
+            "literal:decoy_raw_mac_then",
+            "literal:decoy_raw_mac_elseif",
+            "literal:decoy_raw_mac_else_ghost",
+            "literal:decoy_raw_block_then",
+            "literal:decoy_raw_block_ghost",
             "literal:",
         ] {
             let cat = valid_catalog().replace("literal:balanced", decoy);

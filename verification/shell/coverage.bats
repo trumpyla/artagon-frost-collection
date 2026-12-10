@@ -16,6 +16,10 @@ setup() {
   cp "$BATS_TEST_DIRNAME/../coverage/coverage-policy.json" "$frost_fixture/verification/coverage/coverage-policy.json"
   chmod +x "$frost_fixture/scripts/coverage-observe.sh"
   cp "$BATS_TEST_DIRNAME/../crate-standards-validation/baseline-coverage.json" "$frost_baseline"
+  local archive_rel
+  archive_rel=$(jq -r '.raw_summary_location' "$frost_baseline")
+  mkdir -p "$frost_fixture/${archive_rel%/*}"
+  cp "$BATS_TEST_DIRNAME/../../$archive_rel" "$frost_fixture/$archive_rel"
   export FROST_COVERAGE_HOST=aarch64-apple-darwin
   export FROST_COVERAGE_COMMIT=58cf8f9c35b355199727627d07ae34a4e2846d67
   export FROST_COVERAGE_TOOL_VERSION=0.9.3
@@ -104,7 +108,10 @@ run_coverage_gate() {
 
   LLVM_COV="" LLVM_PROFDATA="" run_coverage_gate
   [ "$status" -eq 0 ]
-  jq -e '.llvm_pair_scope == "bundled_llvm_tools" and .ratchet_mode != "scoped_exact_ratchet_enforced"' \
+  jq -e '.llvm_pair_scope == "bundled_llvm_tools" and
+    .llvm_cov_version == "unknown" and
+    .llvm_profdata_version == "unknown" and
+    .ratchet_mode != "scoped_exact_ratchet_enforced"' \
     "$frost_fixture/target/coverage/scope-metadata.json"
 
   LLVM_PROFDATA="" run_coverage_gate
@@ -597,11 +604,11 @@ STUB
 
   local ok_tree ok_json
   ok_tree=$(printf '%s\n' \
-    'frost-collections v0.4.0 [succinct]' \
-    'frost-core v0.4.0 [alloc,domain]' \
-    'frost-domain v0.4.0 [alloc]' \
-    'frost-integer v0.4.0 [alloc,succinct]' \
-    'frost-test-support v0.4.0 []')
+    '0frost-collections v0.4.0 [succinct]' \
+    '1frost-core v0.4.0 [alloc,domain]' \
+    '2frost-domain v0.4.0 [alloc]' \
+    '1frost-integer v0.4.0 [alloc,succinct]' \
+    '1frost-test-support v0.4.0 []')
   ok_json=$(cat <<JSON
 {
   "data": [
@@ -658,13 +665,27 @@ JSON
   # Wrong profile feature graph (int-set leaked into succinct or std leaked into core-only) fails with exit 4.
   local bad_tree
   bad_tree=$(printf '%s\n' \
-    'frost-collections v0.4.0 [succinct]' \
-    'frost-core v0.4.0 [alloc,std]' \
-    'frost-integer v0.4.0 [alloc,int-set,succinct]')
+    '0frost-collections v0.4.0 [succinct]' \
+    '1frost-core v0.4.0 [alloc,std]' \
+    '1frost-integer v0.4.0 [alloc,int-set,succinct]')
   STUB_TREE_OUTPUT="$bad_tree" STUB_COV_JSON="$ok_json" \
     FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
     run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
     profile succinct --output-dir "$observe_root/p-bad-tree" --target-dir "$observe_root/p-tgt"
+  [ "$status" -eq 4 ]
+
+  # Flat cargo tree output without numeric --prefix depth fails closed with exit 4.
+  local flat_tree
+  flat_tree=$(printf '%s\n' \
+    'frost-collections v0.4.0 [succinct]' \
+    'frost-core v0.4.0 [alloc,domain]' \
+    'frost-domain v0.4.0 [alloc]' \
+    'frost-integer v0.4.0 [alloc,succinct]' \
+    'frost-test-support v0.4.0 []')
+  STUB_TREE_OUTPUT="$flat_tree" STUB_COV_JSON="$ok_json" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$cargo_prof" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    profile succinct --output-dir "$observe_root/p-flat-tree" --target-dir "$observe_root/p-tgt"
   [ "$status" -eq 4 ]
 
   # Zero executed tests fails closed with exit 5.
@@ -778,8 +799,8 @@ JSON
     rustc_commit: "58cf8f9c35b355199727627d07ae34a4e2846d67",
     tool_version: "cargo-llvm-cov 0.9.3",
     llvm_pair_scope: "bundled_llvm_tools",
-    llvm_cov_version: "bundled:LLVM 23.1.1",
-    llvm_profdata_version: "bundled:LLVM 23.1.1",
+    llvm_cov_version: "LLVM version 23.1.1",
+    llvm_profdata_version: "LLVM version 23.1.1",
     source_revision: "1ab66156d7f5298ddf8b853662ca2c51c6fb5d39",
     source_dirty: false,
     features: "all-features",
@@ -851,12 +872,146 @@ JSON
     (.raw_artifact.immutable_archive_name == ("source-summary-" + .raw_artifact.sha256 + ".json"))
   ' "$linux_ws"
 
-  # Forged measured record carrying non-zero tool_exit_code is rejected by compare (exit 3).
+  # Forged measured record carrying non-zero, missing, null, or non-numeric tool_exit_code is rejected by compare (exit 3).
   local forged_exit="$observe_root/forged-exit.json"
   jq '.tool_exit_code = 42' "$linux_ws" >"$forged_exit"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$forged_exit"
   [ "$status" -eq 3 ]
   [[ "$output" == *'"status": "tool_failed_input"'* ]]
+
+  jq 'del(.tool_exit_code)' "$linux_ws" >"$forged_exit"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$forged_exit"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'"status": "tool_failed_input"'* ]]
+
+  jq '.tool_exit_code = null' "$linux_ws" >"$forged_exit"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$forged_exit"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'"status": "tool_failed_input"'* ]]
+
+  jq '.tool_exit_code = false' "$linux_ws" >"$forged_exit"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$forged_exit"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *'"status": "tool_failed_input"'* ]]
+
+  # Explicit empty --argv-json [] fails closed against non-empty receipt command_argv (exit 4).
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/empty-argv.json" --argv-json '[]' --tree-file "$tree"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'--argv-json disagrees with producer receipt command_argv'* ]]
+
+  # Synthetic bundled:LLVM placeholder in producer receipt is rejected (exit 4).
+  local synth_receipt="$observe_root/synth-receipt.json"
+  jq '.llvm_cov_version = "bundled:LLVM 23.1.1" | .llvm_profdata_version = "bundled:LLVM 23.1.1"' \
+    "$linux_receipt" >"$synth_receipt"
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$synth_receipt" \
+    --output "$observe_root/synth-ws.json" --tree-file "$tree"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'missing known compiler or LLVM tool identities'* ]]
+
+  # Non-SHA source_revision ("bogus") in producer receipt fails closed (exit 4).
+  local bogus_receipt="$observe_root/bogus-receipt.json"
+  jq '.source_revision = "bogus"' "$linux_receipt" >"$bogus_receipt"
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$bogus_receipt" \
+    --output "$observe_root/bogus-ws.json" --tree-file "$tree"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'40-hex commit SHA'* ]]
+
+  # Live cargo tree resolution verifies checkout HEAD matches receipt source_revision and is clean.
+  local live_cargo="$observe_bin/cargo-live-tree"
+  cat >"$live_cargo" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${1:-} == tree ]]; then
+  printf '0frost-collections v0.4.0 [default,std]\n1frost-core v0.4.0 [alloc,domain,std]\n'
+  exit 0
+fi
+exit 64
+STUB
+  local live_git="$observe_bin/git-live-tree"
+  cat >"$live_git" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+while [[ ${1:-} == -C ]]; do
+  shift 2
+done
+case ${1:-} in
+  rev-parse)
+    printf '%s\n' "${STUB_GIT_HEAD:?}"
+    exit 0
+    ;;
+  status)
+    if [[ ${STUB_GIT_STATUS_EXIT:-0} -ne 0 ]]; then
+      exit "${STUB_GIT_STATUS_EXIT}"
+    fi
+    printf '%s' "${STUB_GIT_STATUS_OUT:-}"
+    exit 0
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+STUB
+  chmod +x "$live_cargo" "$live_git"
+
+  STUB_GIT_HEAD="0000000000000000000000000000000000000000" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$live_cargo" GIT="$live_git" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/live-mismatch.json"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'disagrees with producer receipt source_revision'* ]]
+
+  STUB_GIT_HEAD="1ab66156d7f5298ddf8b853662ca2c51c6fb5d39" STUB_GIT_STATUS_OUT=" M Cargo.toml" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$live_cargo" GIT="$live_git" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/live-dirty.json"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'dirty checkout'* ]]
+
+  STUB_GIT_HEAD="1ab66156d7f5298ddf8b853662ca2c51c6fb5d39" STUB_GIT_STATUS_OUT="" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$live_cargo" GIT="$live_git" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/live-ok.json"
+  [ "$status" -eq 0 ]
+  jq -e '.resolved_feature_graph | length == 2 and all(.[]; .topology_verified == true)' \
+    "$observe_root/live-ok.json"
+
+  # Compensating negative and overflow per-file counters with unchanged sum fail compare (exit 2).
+  local comp_ws="$observe_root/linux-ws-compensating.json"
+  jq '
+    .files = [
+      {
+        path: "crates/frost-core/src/read.rs",
+        summary: {
+          lines: {count: 950, covered: 961, percent: 101.1, status: "measured"},
+          regions: {count: 1450, covered: 1440, percent: 99.3, status: "measured"},
+          functions: {count: 190, covered: 190, percent: 100, status: "measured"},
+          branches: {count: 0, covered: 0, percent: null, status: "unmeasured"}
+        }
+      },
+      {
+        path: "crates/frost-core/src/plan.rs",
+        summary: {
+          lines: {count: 50, covered: -1, percent: -2, status: "measured"},
+          regions: {count: 50, covered: 0, percent: 0, status: "measured"},
+          functions: {count: 10, covered: 0, percent: 0, status: "measured"},
+          branches: {count: 0, covered: 0, percent: null, status: "unmeasured"}
+        }
+      }
+    ]
+  ' "$linux_ws" >"$comp_ws"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$comp_ws"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'"status": "inconsistent_totals"'* ]]
 
   # Linux workspace cannot substitute for Apple workspace (target mismatch -> exit 4).
   jq '.target = "aarch64-apple-darwin"' "$linux_ws" >"$apple_ws"
@@ -953,6 +1108,18 @@ JSON
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" verify-archive --raw "$clean_raw"
   [ "$status" -eq 0 ]
 
+  # Foreign --root fallback still strips prefix to crates/<pkg>/src/... cleanly.
+  local foreign_raw="$observe_root/foreign-clean-raw.json"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" sanitize-raw \
+    --raw "$dirty_raw" --output "$foreign_raw" --root "/unrelated/other/checkout"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .cargo_llvm_cov.manifest_path == "Cargo.toml" and
+    .data[0].files[0].filename == "crates/frost-core/src/read.rs"
+  ' "$foreign_raw"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" verify-archive --raw "$foreign_raw"
+  [ "$status" -eq 0 ]
+
   jq '.extra_note = "/Users/leak/private"' "$clean_raw" >"$leak_raw"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" sanitize-raw \
     --raw "$leak_raw" --output "$observe_root/should-not-exist.json"
@@ -970,20 +1137,21 @@ JSON
   "kind": "profile",
   "profile": "lpm",
   "status": "measured",
+  "tool_exit_code": 0,
   "target": "x86_64-unknown-linux-gnu",
   "rustc_commit": "abc123",
   "cargo_llvm_cov_version": "cargo-llvm-cov 0.9.3",
   "llvm_pair_scope": "bundled_llvm_tools",
-  "llvm_cov_version": "bundled",
-  "llvm_profdata_version": "bundled",
+  "llvm_cov_version": "LLVM version 23.1.1",
+  "llvm_profdata_version": "LLVM version 23.1.1",
   "ignore_filename_regex": "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/",
   "effective_features": ["frost-collections/lpm"],
   "executed_test_selector": "profile_lpm_probe",
   "report_packages": ["frost-collections", "frost-core", "frost-domain", "frost-interval"],
   "resolved_feature_graph": [
-    {"pkg": "frost-collections", "version": "v0.4.0", "features": ["lpm"]},
-    {"pkg": "frost-core", "version": "v0.4.0", "features": ["alloc", "domain"]},
-    {"pkg": "frost-interval", "version": "v0.4.0", "features": ["alloc", "lpm"]}
+    {"pkg": "frost-collections", "version": "v0.4.0", "source": "registry", "features": ["lpm"], "deps": ["frost-core@v0.4.0(registry)[alloc,domain]", "frost-interval@v0.4.0(registry)[alloc,lpm]"], "topology_verified": true},
+    {"pkg": "frost-core", "version": "v0.4.0", "source": "registry", "features": ["alloc", "domain"], "deps": [], "topology_verified": true},
+    {"pkg": "frost-interval", "version": "v0.4.0", "source": "registry", "features": ["alloc", "lpm"], "deps": ["frost-core@v0.4.0(registry)[alloc,domain]"], "topology_verified": true}
   ],
   "denominator_fingerprint": "fp-equal",
   "totals": {
@@ -1001,9 +1169,9 @@ JSON
 
   # W1-M25: Reordered resolved_feature_graph nodes and feature lists canonicalize equal -> pass.
   jq '.resolved_feature_graph = [
-    {"pkg": "frost-interval", "version": "v0.4.0", "features": ["lpm", "alloc"]},
-    {"pkg": "frost-core", "version": "v0.4.0", "features": ["domain", "alloc"]},
-    {"pkg": "frost-collections", "version": "v0.4.0", "features": ["lpm"]}
+    {"pkg": "frost-interval", "version": "v0.4.0", "source": "registry", "features": ["lpm", "alloc"], "deps": ["frost-core@v0.4.0(registry)[alloc,domain]"], "topology_verified": true},
+    {"pkg": "frost-core", "version": "v0.4.0", "source": "registry", "features": ["domain", "alloc"], "deps": [], "topology_verified": true},
+    {"pkg": "frost-collections", "version": "v0.4.0", "source": "registry", "features": ["lpm"], "deps": ["frost-interval@v0.4.0(registry)[alloc,lpm]", "frost-core@v0.4.0(registry)[alloc,domain]"], "topology_verified": true}
   ]' "$base" >"$cand"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
   [ "$status" -eq 0 ]
@@ -1043,6 +1211,32 @@ JSON
   [[ "$output" == *'"status": "scope_mismatch"'* ]]
 
   jq '.rustc_commit = "unknown"' "$base" >"$unk_a"
+  cp "$unk_a" "$unk_b"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unk_a" "$unk_b"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # Synthetic bundled / bundled:LLVM placeholders cannot compare equal -> exit 4 (scope_mismatch).
+  jq '.llvm_cov_version = "bundled:LLVM 23.1.1" | .llvm_profdata_version = "bundled:LLVM 23.1.1"' "$base" >"$unk_a"
+  cp "$unk_a" "$unk_b"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unk_a" "$unk_b"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  # Graph nodes missing explicit source, deps, or topology_verified == true fail compare -> exit 4 (scope_mismatch).
+  jq '.resolved_feature_graph |= map(del(.source))' "$base" >"$unk_a"
+  cp "$unk_a" "$unk_b"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unk_a" "$unk_b"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  jq '.resolved_feature_graph |= map(del(.deps))' "$base" >"$unk_a"
+  cp "$unk_a" "$unk_b"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unk_a" "$unk_b"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
+
+  jq '.resolved_feature_graph |= map(.topology_verified = false)' "$base" >"$unk_a"
   cp "$unk_a" "$unk_b"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unk_a" "$unk_b"
   [ "$status" -eq 4 ]
@@ -1112,8 +1306,8 @@ JSON
     rustc_commit: "58cf8f9c35b355199727627d07ae34a4e2846d67",
     tool_version: "cargo-llvm-cov 0.9.3",
     llvm_pair_scope: "bundled_llvm_tools",
-    llvm_cov_version: "bundled:LLVM 23.1.1",
-    llvm_profdata_version: "bundled:LLVM 23.1.1",
+    llvm_cov_version: "LLVM version 23.1.1",
+    llvm_profdata_version: "LLVM version 23.1.1",
     source_revision: "1ab66156d7f5298ddf8b853662ca2c51c6fb5d39",
     source_dirty: false,
     features: "all-features",
@@ -1156,6 +1350,17 @@ JSON
   [ "$status" -eq 4 ]
   [[ "$output" == *'"status": "scope_mismatch"'* ]]
 
+  # Flat cargo tree file without numeric depth prefixes is rejected by validate-workspace (exit 4).
+  local tree_flat="$observe_root/tree-flat.txt"
+  printf '%s\n' \
+    'frost-collections v0.4.0 [std]' \
+    'demo v1.0.0 []' \
+    'leaf v0.1.0 []' >"$tree_flat"
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw_tree_ws" --producer-receipt "$tree_receipt" --tree-file "$tree_flat" --output "$observe_root/obs-flat.json"
+  [ "$status" -eq 4 ]
+
   # Unexplained denominator drift -> exit 5 (denominator_mismatch)
   jq '.denominator_fingerprint = "fp-changed"' "$base" >"$cand"
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
@@ -1167,4 +1372,140 @@ JSON
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$base" "$cand"
   [ "$status" -eq 1 ]
   [[ "$output" == *'"status": "regressed"'* ]]
+}
+
+@test "make coverage and coverage-gate treat failing git status as dirty and never synthesize bundled LLVM versions" {
+  local git_fail="$BATS_TEST_TMPDIR/git-status-fail"
+  cat >"$git_fail" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+while [[ ${1:-} == -C ]]; do
+  shift 2
+done
+case ${1:-} in
+  rev-parse)
+    printf '98f50c19f8437b49f0cf99c85bf179b953a0509b\n'
+    exit 0
+    ;;
+  status)
+    exit 128
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+STUB
+  local rustc_with_llvm="$BATS_TEST_TMPDIR/rustc-with-llvm"
+  cat >"$rustc_with_llvm" <<STUB
+#!/usr/bin/env bash
+if [[ \${1:-} == --print && \${2:-} == sysroot ]]; then
+  printf '%s\n' "$BATS_TEST_TMPDIR/empty-sysroot"
+  exit 0
+fi
+printf 'rustc 1.99.1\nrelease: 1.99.1\ncommit-hash: %s\nhost: %s\nLLVM version: 23.1.1\n' \
+  "\$FROST_COVERAGE_COMMIT" "\$FROST_COVERAGE_HOST"
+STUB
+  chmod +x "$git_fail" "$rustc_with_llvm"
+
+  LLVM_COV="" LLVM_PROFDATA="" RUSTC="$rustc_with_llvm" \
+    run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$frost_cargo" "GIT=$git_fail" coverage
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_revision == "98f50c19f8437b49f0cf99c85bf179b953a0509b" and
+    .source_dirty == true and
+    .llvm_pair_scope == "bundled_llvm_tools" and
+    .llvm_cov_version == "unknown" and
+    .llvm_profdata_version == "unknown"
+  ' "$frost_fixture/target/coverage/scope-metadata.json"
+
+  LLVM_COV="" LLVM_PROFDATA="" RUSTC="$rustc_with_llvm" \
+    run "$frost_make" --no-print-directory -C "$frost_fixture" \
+    "SHELL=$frost_bash" "CARGO=$frost_cargo" "GIT=$git_fail" coverage-gate
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_revision == "98f50c19f8437b49f0cf99c85bf179b953a0509b" and
+    .source_dirty == true and
+    .llvm_pair_scope == "bundled_llvm_tools" and
+    .llvm_cov_version == "unknown" and
+    .llvm_profdata_version == "unknown"
+  ' "$frost_fixture/target/coverage/scope-metadata.json"
+
+  # coverage-observe.sh collect_env_metadata + validate_llvm_pair behave identically.
+  make_observe_fixture
+  local raw="$observe_root/branch-git-fail.json"
+  local obs="$observe_root/branch-git-fail-obs.json"
+  cat >"$raw" <<'JSON'
+{
+  "data": [
+    {
+      "totals": {
+        "lines": {"count": 100, "covered": 92},
+        "functions": {"count": 20, "covered": 18},
+        "regions": {"count": 150, "covered": 140},
+        "branches": {"count": 40, "covered": 30}
+      },
+      "files": [
+        {
+          "filename": "crates/frost-core/src/plan.rs",
+          "summary": {
+            "lines": {"count": 100, "covered": 92},
+            "functions": {"count": 20, "covered": 18},
+            "regions": {"count": 150, "covered": 140},
+            "branches": {"count": 40, "covered": 30}
+          }
+        }
+      ]
+    }
+  ]
+}
+JSON
+  LLVM_COV="" LLVM_PROFDATA="" RUSTC="$rustc_with_llvm" GIT="$git_fail" \
+    FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-branch --raw "$raw" --output "$obs"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_revision == "98f50c19f8437b49f0cf99c85bf179b953a0509b" and
+    .source_dirty == true and
+    .llvm_pair_scope == "bundled_llvm_tools" and
+    .llvm_cov_version == "unknown" and
+    .llvm_profdata_version == "unknown"
+  ' "$obs"
+}
+
+@test "coverage ratchet fails closed when archived baseline is missing, mismatched, or unpaired" {
+  local archive_rel
+  archive_rel=$(jq -r '.raw_summary_location' "$frost_baseline")
+  local archive_abs="$frost_fixture/$archive_rel"
+  local archive_bak="$BATS_TEST_TMPDIR/archive.bak.json"
+  cp "$archive_abs" "$archive_bak"
+
+  # Missing archived baseline file fails closed.
+  rm "$archive_abs"
+  run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'archived baseline summary missing'* ]]
+
+  # Restored archive with mismatched raw_summary_sha256 fails closed.
+  cp "$archive_bak" "$archive_abs"
+  local base_bak="$BATS_TEST_TMPDIR/baseline.bak.json"
+  cp "$frost_baseline" "$base_bak"
+  jq '.raw_summary_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"' \
+    "$base_bak" >"$frost_baseline"
+  run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'disagrees with baseline-coverage.json'* ]]
+
+  # Missing raw_summary_sha256 fails closed.
+  jq 'del(.raw_summary_sha256)' "$base_bak" >"$frost_baseline"
+  run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'must declare both raw_summary_location and raw_summary_sha256'* ]]
+
+  # Missing raw_summary_location fails closed.
+  jq 'del(.raw_summary_location)' "$base_bak" >"$frost_baseline"
+  run_coverage_gate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'must declare both raw_summary_location and raw_summary_sha256'* ]]
 }

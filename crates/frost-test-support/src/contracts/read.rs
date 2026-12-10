@@ -456,7 +456,7 @@ fn check_size_hint(ctx: &str, step: usize, remaining: usize, hint: (usize, Optio
 /// cardinality, emptiness, projected elements (with multiplicity), and inherent
 /// vs UFCS trait parity.
 ///
-/// # Forms
+/// # Form
 ///
 /// 1. Named form with explicit inherent + UFCS trait slots:
 ///    ```text
