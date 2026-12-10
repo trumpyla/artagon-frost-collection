@@ -90,10 +90,12 @@ where
 /// boundary (`255/256/257`, `4095/4096/4097`), and skewed (`> 4096`) slices.
 #[doc(hidden)]
 pub fn exercise_ordered_search_seams() {
+    let cmp_one = |k: &u64| k.cmp(&1);
     let empty: &[u64] = &[];
-    assert_eq!(candidate_ref(empty, |k| k.cmp(&1)), None);
-    assert_eq!(candidate_ref_and_index(empty, |k| k.cmp(&1)), None);
-    assert_eq!(rank_by(empty, |k| k.cmp(&1)), Err(0));
+    assert_eq!(candidate_ref(empty, cmp_one), None);
+    assert_eq!(candidate_ref_and_index(empty, cmp_one), None);
+    assert_eq!(rank_by(empty, cmp_one), Err(0));
+    assert_eq!(candidate_ref(&[1_u64], cmp_one), Some(&1));
 
     let single = [10_u64];
     assert_eq!(rank_by(&single, |k| k.cmp(&5)), Err(0));

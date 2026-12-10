@@ -84,22 +84,31 @@ The root `Makefile` is the only build and verification entry point:
 make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
-make bench            # run native workspace benchmarks (supports BENCH_PKG, BENCH, BENCH_FILTER)
-make bench-list       # verify bench inventories and list all 5,435 workspace cases
+make bench            # run native workspace benchmarks (supports BENCH_PKG, BENCH, BENCH_FILTER, BENCH_TAGS, BENCH_SCALING=1)
+make bench-list       # verify bench inventories & tag sidecars and list all 5,815 workspace cases
 make bench-quick      # run the 7-target non-publishable benchmark smoke roster
+make bench-viz        # generate deterministic offline SVG charts (docs/benchmark-assets/) and HTML dashboard
 make bench-criterion  # run the isolated Criterion 0.5.1 vs native paired pilot
 make bench-footprint  # run binding footprint checks in debug and release
 make bench-sota       # run paired comparisons against standard-library controls
+make zero-alloc       # run debug + release zero-alloc query and stats_alloc accounting checks
 make perf-ab          # run paired wall-clock calibration
 make bench-callgrind  # capture Callgrind data when Valgrind is installed
 make deny             # audit licenses, crate bans, and sources offline via deny.toml
 ```
 
-Wave W1 adds the zero-dependency parameterized contract conformance harness,
-100% curated catalog (`1,298/1,298` cases, `0` scaffolds, `53` contracts),
+The performance optimization wave (`frost-9fn`) adds structured benchmark
+tagging (`BENCH_TAGS`, `bench-tags.json`), opt-in multi-size scaling sweeps,
+pure-stdlib offline SVG/HTML benchmark visualization (`make bench-viz`),
+paired quiet-host `BAAB` tooling, deterministic `stats_alloc` build/freeze/thaw
+and algebra accounting suites (`allocation_accounting`,
+`exotic_alloc_accounting`), and pure-safe hot-path and allocation optimizations
+across `frost-stored`, `frost-interval`, `frost-mphf`, `frost-filter`,
+`frost-integer`, and `frost-adapters` ([docs/benchmarks.md](docs/benchmarks.md)).
+Wave W1 established the zero-dependency parameterized contract conformance
+harness, 100% curated catalog (`0` scaffolds across `53` contracts),
 13-package public API obligation inventories (`137` obligations total / `131`
-public-library obligations, `0` uncovered),
-and live benchmark suites ([docs/benchmarks.md](docs/benchmarks.md)).
+public-library obligations, `0` uncovered), and baseline benchmark suites.
 [CRATES.md](CRATES.md) records the canonical counts and verification scope.
 
 For a focused run, `make test-group-list TEST_TAG=hash TEST_KIND=property`

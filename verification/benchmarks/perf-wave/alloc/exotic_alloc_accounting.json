@@ -1,0 +1,185 @@
+{
+  "suite": "exotic_alloc_accounting",
+  "cases": [
+    {
+      "case": "exotic.query.batch_zero",
+      "allocs": 0,
+      "reallocs": 0,
+      "bytes": 0,
+      "max_allocs": 0,
+      "max_reallocs": 0,
+      "max_bytes": 0
+    },
+    {
+      "case": "exotic.build.mphf_set_single_attempt",
+      "allocs": 10,
+      "reallocs": 1,
+      "bytes": 250462,
+      "max_allocs": 11,
+      "max_reallocs": 2,
+      "max_bytes": 260000
+    },
+    {
+      "case": "exotic.build.mphf_map_single_attempt",
+      "allocs": 12,
+      "reallocs": 1,
+      "bytes": 315998,
+      "max_allocs": 13,
+      "max_reallocs": 2,
+      "max_bytes": 326000
+    },
+    {
+      "case": "exotic.build.static_func_single_attempt",
+      "allocs": 10,
+      "reallocs": 1,
+      "bytes": 283086,
+      "max_allocs": 11,
+      "max_reallocs": 2,
+      "max_bytes": 292000
+    },
+    {
+      "case": "exotic.build.mphf_multi_retry",
+      "allocs": 10,
+      "reallocs": 0,
+      "bytes": 62857,
+      "max_allocs": 11,
+      "max_reallocs": 0,
+      "max_bytes": 68000
+    },
+    {
+      "case": "exotic.build.mphf_rejection_nodrop",
+      "allocs": 7,
+      "reallocs": 0,
+      "bytes": 12416,
+      "max_allocs": 8,
+      "max_reallocs": 0,
+      "max_bytes": 14000
+    },
+    {
+      "case": "exotic.build.binary_fuse8",
+      "allocs": 5,
+      "reallocs": 0,
+      "bytes": 243200,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 250000
+    },
+    {
+      "case": "exotic.build.binary_fuse16",
+      "allocs": 5,
+      "reallocs": 0,
+      "bytes": 248832,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 256000
+    },
+    {
+      "case": "exotic.build.xor8",
+      "allocs": 5,
+      "reallocs": 0,
+      "bytes": 233646,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 240000
+    },
+    {
+      "case": "exotic.build.xor16",
+      "allocs": 5,
+      "reallocs": 0,
+      "bytes": 238716,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 246000
+    },
+    {
+      "case": "exotic.build.blocked_bloom",
+      "allocs": 3,
+      "reallocs": 0,
+      "bytes": 103424,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 124000
+    },
+    {
+      "case": "exotic.build.prefiltered_set",
+      "allocs": 6,
+      "reallocs": 0,
+      "bytes": 275968,
+      "max_allocs": 6,
+      "max_reallocs": 0,
+      "max_bytes": 284000
+    },
+    {
+      "case": "exotic.build.rank_select",
+      "allocs": 4,
+      "reallocs": 0,
+      "bytes": 17936,
+      "max_allocs": 4,
+      "max_reallocs": 0,
+      "max_bytes": 18432
+    },
+    {
+      "case": "exotic.build.elias_fano_set",
+      "allocs": 6,
+      "reallocs": 0,
+      "bytes": 6888,
+      "max_allocs": 6,
+      "max_reallocs": 0,
+      "max_bytes": 7424
+    },
+    {
+      "case": "exotic.int.chunked_from_sorted",
+      "allocs": 36,
+      "reallocs": 0,
+      "bytes": 25560,
+      "max_allocs": 36,
+      "max_reallocs": 0,
+      "max_bytes": 26624
+    },
+    {
+      "case": "exotic.int.chunked_from_dense",
+      "allocs": 11,
+      "reallocs": 0,
+      "bytes": 4408,
+      "max_allocs": 11,
+      "max_reallocs": 0,
+      "max_bytes": 4864
+    },
+    {
+      "case": "exotic.int.chunked_array_intersection_disjoint",
+      "allocs": 1,
+      "reallocs": 0,
+      "bytes": 88,
+      "max_allocs": 1,
+      "max_reallocs": 0,
+      "max_bytes": 128
+    },
+    {
+      "case": "exotic.int.chunked_array_intersection_overlap",
+      "allocs": 35,
+      "reallocs": 0,
+      "bytes": 5080,
+      "max_allocs": 35,
+      "max_reallocs": 0,
+      "max_bytes": 5632
+    },
+    {
+      "case": "exotic.int.dense_intersection_disjoint",
+      "allocs": 1,
+      "reallocs": 0,
+      "bytes": 88,
+      "max_allocs": 1,
+      "max_reallocs": 0,
+      "max_bytes": 128
+    },
+    {
+      "case": "exotic.int.dense_intersection_trimmed",
+      "allocs": 2,
+      "reallocs": 0,
+      "bytes": 128,
+      "max_allocs": 2,
+      "max_reallocs": 0,
+      "max_bytes": 256
+    }
+  ]
+}

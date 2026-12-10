@@ -111,14 +111,17 @@ for f in sorted(glob.glob(sys.argv[1] + '/*.svg')):
   grep -Fq 'top-symbols.tsv' "$work/out1/html/index.html"
 }
 
-@test "bench-visualize matches committed Wave W1 docs/benchmark-assets SVGs byte-for-byte" {
+@test "bench-visualize matches committed perf-wave docs/benchmark-assets SVGs byte-for-byte" {
   local repo="$BATS_TEST_DIRNAME/../.."
   local py="${PYTHON:-python3}"
-  local out_dir="$BATS_TEST_TMPDIR/w1-viz"
+  local out_dir="$BATS_TEST_TMPDIR/perf-wave-viz"
   mkdir -p "$out_dir/svgs" "$out_dir/html"
 
   run "$py" -I "$repo/scripts/bench-visualize.py" \
     --baseline "$repo/verification/benchmarks/w1-baseline" \
+    --candidate "$repo/verification/benchmarks/perf-wave" \
+    --alloc-input "$repo/verification/benchmarks/perf-wave/alloc" \
+    --results-tsv "$repo/verification/benchmarks/perf-wave/results-ledger.tsv" \
     --tags-root "$repo" \
     --svg-dir "$out_dir/svgs" \
     --html-dir "$out_dir/html"

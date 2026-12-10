@@ -305,6 +305,16 @@ fn region_snapshots_accept_cyclic_sets_and_recursive_products() {
     let product = ProductSet::<Wheel, _>::from_entries([(Interval::<Wheel>::all(), nested)]);
     assert_snapshot(&product);
     assert!(product.contains(&(Wheel(5), (Wheel(4), Wheel(1)))));
+    assert_eq!(product.clone(), product);
+    assert_ne!(format!("{product:?}"), "");
+    let full_set = FrozenIntervalSet::<u8>::all();
+    assert!(<FrozenIntervalSet<u8> as Region>::is_all(&full_set));
+    let left_set = FrozenIntervalSet::of(Interval::closed(1_u8, 4));
+    let right_set = FrozenIntervalSet::of(Interval::closed(3_u8, 6));
+    assert_eq!(
+        <FrozenIntervalSet<u8> as BooleanRegion>::symmetric_difference(&left_set, &right_set),
+        left_set.symmetric_difference(&right_set)
+    );
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

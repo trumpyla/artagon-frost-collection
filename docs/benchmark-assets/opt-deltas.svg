@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" role="img" aria-label="Optimization Before-vs-After Deltas">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1125" viewBox="0 0 980 1125" role="img" aria-label="Optimization Before-vs-After Deltas">
   <title>Optimization Before-vs-After Deltas</title>
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
@@ -12,81 +12,150 @@
     .grid { stroke: #e2e8f0; stroke-width: 1; }
     .axis { stroke: #64748b; stroke-width: 1.2; }
   </style>
-  <rect x="0" y="0" width="980" height="500" fill="#ffffff" rx="6" />
-  <rect x="0.5" y="0.5" width="979" height="499" fill="none" stroke="#cbd5e1" rx="6" />
+  <rect x="0" y="0" width="980" height="1125" fill="#ffffff" rx="6" />
+  <rect x="0.5" y="0.5" width="979" height="1124" fill="none" stroke="#cbd5e1" rx="6" />
   <text x="24" y="30" class="title">Optimization Deltas (Before / After Ratio)</text>
-  <text x="24" y="48" class="subtitle">Wave W1 Baseline — Pending Phase 2 Candidate Runs (current std/frost &lt; 1.0x optimization targets).</text>
-  <rect x="306" y="80" width="240.0" height="362" fill="#fff7ed" />
-  <rect x="546.0" y="80" width="240.0" height="362" fill="#f0fdfa" />
-  <line x1="306.0" y1="80" x2="306.0" y2="442" class="grid" />
-  <text x="306.0" y="74" text-anchor="middle" class="tick">1/16x</text>
-  <text x="306.0" y="458" text-anchor="middle" class="tick">1/16x</text>
-  <line x1="366.0" y1="80" x2="366.0" y2="442" class="grid" />
-  <text x="366.0" y="74" text-anchor="middle" class="tick">1/8x</text>
-  <text x="366.0" y="458" text-anchor="middle" class="tick">1/8x</text>
-  <line x1="426.0" y1="80" x2="426.0" y2="442" class="grid" />
-  <text x="426.0" y="74" text-anchor="middle" class="tick">1/4x</text>
-  <text x="426.0" y="458" text-anchor="middle" class="tick">1/4x</text>
-  <line x1="486.0" y1="80" x2="486.0" y2="442" class="grid" />
-  <text x="486.0" y="74" text-anchor="middle" class="tick">1/2x</text>
-  <text x="486.0" y="458" text-anchor="middle" class="tick">1/2x</text>
-  <line x1="546.0" y1="80" x2="546.0" y2="442" class="axis" />
+  <text x="24" y="48" class="subtitle">Karpathy BAAB optimization ledger (KEEP solid, REVERT hollow dashed, symmetric log2 ratio).</text>
+  <rect x="306" y="80" width="240.0" height="987" fill="#fff7ed" />
+  <rect x="546.0" y="80" width="240.0" height="987" fill="#f0fdfa" />
+  <line x1="306.0" y1="80" x2="306.0" y2="1067" class="grid" />
+  <text x="306.0" y="74" text-anchor="middle" class="tick">1/8x</text>
+  <text x="306.0" y="1083" text-anchor="middle" class="tick">1/8x</text>
+  <line x1="386.0" y1="80" x2="386.0" y2="1067" class="grid" />
+  <text x="386.0" y="74" text-anchor="middle" class="tick">1/4x</text>
+  <text x="386.0" y="1083" text-anchor="middle" class="tick">1/4x</text>
+  <line x1="466.0" y1="80" x2="466.0" y2="1067" class="grid" />
+  <text x="466.0" y="74" text-anchor="middle" class="tick">1/2x</text>
+  <text x="466.0" y="1083" text-anchor="middle" class="tick">1/2x</text>
+  <line x1="546.0" y1="80" x2="546.0" y2="1067" class="axis" />
   <text x="546.0" y="74" text-anchor="middle" class="tick">1.0x</text>
-  <text x="546.0" y="458" text-anchor="middle" class="tick">1.0x</text>
-  <line x1="606.0" y1="80" x2="606.0" y2="442" class="grid" />
-  <text x="606.0" y="74" text-anchor="middle" class="tick">2x</text>
-  <text x="606.0" y="458" text-anchor="middle" class="tick">2x</text>
-  <line x1="666.0" y1="80" x2="666.0" y2="442" class="grid" />
-  <text x="666.0" y="74" text-anchor="middle" class="tick">4x</text>
-  <text x="666.0" y="458" text-anchor="middle" class="tick">4x</text>
-  <line x1="726.0" y1="80" x2="726.0" y2="442" class="grid" />
-  <text x="726.0" y="74" text-anchor="middle" class="tick">8x</text>
-  <text x="726.0" y="458" text-anchor="middle" class="tick">8x</text>
-  <line x1="786.0" y1="80" x2="786.0" y2="442" class="grid" />
-  <text x="786.0" y="74" text-anchor="middle" class="tick">16x</text>
-  <text x="786.0" y="458" text-anchor="middle" class="tick">16x</text>
-  <text x="290" y="102.0" text-anchor="end" class="tick">EliasFano gap16 contains</text>
-  <rect x="362.3" y="92.5" width="183.7" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="102.0" class="val" style="fill:#b45309">0.12x [BASELINE]</text>
-  <text x="290" y="127.0" text-anchor="end" class="tick">OrderedBag n65536 lookup</text>
-  <rect x="419.1" y="117.5" width="126.9" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="127.0" class="val" style="fill:#b45309">0.23x [BASELINE]</text>
-  <text x="290" y="152.0" text-anchor="end" class="tick">Bimap n65536 lookup</text>
-  <rect x="420.3" y="142.5" width="125.7" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="152.0" class="val" style="fill:#b45309">0.23x [BASELINE]</text>
-  <text x="290" y="177.0" text-anchor="end" class="tick">OrderedMap n65536 lookup</text>
-  <rect x="426.5" y="167.5" width="119.5" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="177.0" class="val" style="fill:#b45309">0.25x [BASELINE]</text>
-  <text x="290" y="202.0" text-anchor="end" class="tick">BlockedBloom n262k hit_0</text>
-  <rect x="441.9" y="192.5" width="104.1" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="202.0" class="val" style="fill:#b45309">0.30x [BASELINE]</text>
-  <text x="290" y="227.0" text-anchor="end" class="tick">MPHF map n16k hit_100</text>
-  <rect x="452.9" y="217.5" width="93.1" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="227.0" class="val" style="fill:#b45309">0.34x [BASELINE]</text>
-  <text x="290" y="252.0" text-anchor="end" class="tick">OrderedMultimap n65536 lookup</text>
-  <rect x="486.9" y="242.5" width="59.1" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="252.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
-  <text x="290" y="277.0" text-anchor="end" class="tick">HashMultimap n65536 build</text>
-  <rect x="487.9" y="267.5" width="58.1" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="277.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
-  <text x="290" y="302.0" text-anchor="end" class="tick">BinaryFuse8 n262k hit_0</text>
-  <rect x="488.2" y="292.5" width="57.8" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="302.0" class="val" style="fill:#b45309">0.51x [BASELINE]</text>
-  <text x="290" y="327.0" text-anchor="end" class="tick">IntervalTree n16k stab</text>
-  <rect x="494.8" y="317.5" width="51.2" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="327.0" class="val" style="fill:#b45309">0.55x [BASELINE]</text>
-  <text x="290" y="352.0" text-anchor="end" class="tick">OrderedMap n4096 lookup</text>
-  <rect x="505.5" y="342.5" width="40.5" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="352.0" class="val" style="fill:#b45309">0.63x [BASELINE]</text>
-  <text x="290" y="377.0" text-anchor="end" class="tick">HashSet n4096 iter</text>
-  <rect x="535.7" y="367.5" width="10.3" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="377.0" class="val" style="fill:#b45309">0.89x [BASELINE]</text>
-  <text x="290" y="402.0" text-anchor="end" class="tick">HashMultimap n65536 lookup</text>
-  <rect x="537.7" y="392.5" width="8.3" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="402.0" class="val" style="fill:#b45309">0.91x [BASELINE]</text>
-  <text x="290" y="427.0" text-anchor="end" class="tick">Roaring intersect</text>
-  <rect x="543.0" y="417.5" width="3.0" height="12" fill="#f59e0b" rx="2" />
-  <text x="800" y="427.0" class="val" style="fill:#b45309">0.97x [BASELINE]</text>
-  <text x="314" y="478" class="subtitle">&lt;&#x2014; Slower / Regression</text>
-  <text x="778" y="478" text-anchor="end" class="subtitle">Faster / Speedup &#x2014;&gt;</text>
+  <text x="546.0" y="1083" text-anchor="middle" class="tick">1.0x</text>
+  <line x1="626.0" y1="80" x2="626.0" y2="1067" class="grid" />
+  <text x="626.0" y="74" text-anchor="middle" class="tick">2x</text>
+  <text x="626.0" y="1083" text-anchor="middle" class="tick">2x</text>
+  <line x1="706.0" y1="80" x2="706.0" y2="1067" class="grid" />
+  <text x="706.0" y="74" text-anchor="middle" class="tick">4x</text>
+  <text x="706.0" y="1083" text-anchor="middle" class="tick">4x</text>
+  <line x1="786.0" y1="80" x2="786.0" y2="1067" class="grid" />
+  <text x="786.0" y="74" text-anchor="middle" class="tick">8x</text>
+  <text x="786.0" y="1083" text-anchor="middle" class="tick">8x</text>
+  <text x="290" y="102.0" text-anchor="end" class="tick">H-C1a: mphf.random_u64.64b.n16384.hit_100.mphf_map.get</text>
+  <rect x="546.0" y="92.5" width="46.7" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="102.0" class="val" style="fill:#0f766e">1.50x [KEEP]</text>
+  <text x="290" y="127.0" text-anchor="end" class="tick">H-N1-try1: normal.hash_multimap.n65536.frost.build</text>
+  <rect x="546.0" y="117.5" width="42.5" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="127.0" class="val" style="fill:#b91c1c">1.45x [REVERT]</text>
+  <text x="290" y="152.0" text-anchor="end" class="tick">H-C8a: roaring.frost_count</text>
+  <rect x="546.0" y="142.5" width="2.0" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="152.0" class="val" style="fill:#0f766e">1.00x [KEEP]</text>
+  <text x="290" y="177.0" text-anchor="end" class="tick">H-N5a: interval_idx.tree.4b.n16384.hit_50.interval_...</text>
+  <rect x="546.0" y="167.5" width="85.5" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="177.0" class="val" style="fill:#0f766e">2.10x [KEEP]</text>
+  <text x="290" y="202.0" text-anchor="end" class="tick">H-N5b: interval_idx.tree.4b.n16384.hit_50.interval_...</text>
+  <rect x="540.2" y="192.5" width="5.8" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="202.0" class="val" style="fill:#b91c1c">0.95x [REVERT]</text>
+  <text x="290" y="227.0" text-anchor="end" class="tick">H-N6-try1: normal.bimap.n65536.frost.lookup.hit_50</text>
+  <rect x="546.0" y="217.5" width="16.5" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="227.0" class="val" style="fill:#b91c1c">1.15x [REVERT]</text>
+  <text x="290" y="252.0" text-anchor="end" class="tick">H-N6-try2: normal.bimap.n65536.frost.build</text>
+  <rect x="546.0" y="242.5" width="28.1" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="252.0" class="val" style="fill:#b91c1c">1.28x [REVERT]</text>
+  <text x="290" y="277.0" text-anchor="end" class="tick">H-N6: normal.bimap.n65536.frost.build</text>
+  <rect x="546.0" y="267.5" width="29.1" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="277.0" class="val" style="fill:#0f766e">1.29x [KEEP]</text>
+  <text x="290" y="302.0" text-anchor="end" class="tick">H-N7-hash_bag: normal.hash_bag.n65536.frost.build</text>
+  <rect x="546.0" y="292.5" width="17.9" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="302.0" class="val" style="fill:#0f766e">1.17x [KEEP]</text>
+  <text x="290" y="327.0" text-anchor="end" class="tick">H-N7-multimap: normal.ordered_multimap.n65536.frost...</text>
+  <rect x="543.8" y="317.5" width="2.2" height="12" fill="#dc2626" rx="2" />
+  <text x="800" y="327.0" class="val" style="fill:#b91c1c">0.98x [KEEP]</text>
+  <text x="290" y="352.0" text-anchor="end" class="tick">H-N7-ordered_bag: normal.ordered_bag.n65536.frost.b...</text>
+  <rect x="544.9" y="342.5" width="2.0" height="12" fill="#dc2626" rx="2" />
+  <text x="800" y="352.0" class="val" style="fill:#b91c1c">0.99x [KEEP]</text>
+  <text x="290" y="377.0" text-anchor="end" class="tick">H-N7b-try1: interval_idx.disjoint.4b.n262144.interv...</text>
+  <rect x="546.0" y="367.5" width="4.7" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="377.0" class="val" style="fill:#b91c1c">1.04x [REVERT]</text>
+  <text x="290" y="402.0" text-anchor="end" class="tick">H-N7b: interval_idx.disjoint.4b.n262144.interval_ma...</text>
+  <rect x="546.0" y="392.5" width="49.6" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="402.0" class="val" style="fill:#0f766e">1.54x [KEEP]</text>
+  <text x="290" y="427.0" text-anchor="end" class="tick">H-N8-lite-from_btree: normal.ordered_map.n65536.fro...</text>
+  <rect x="546.0" y="417.5" width="2.0" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="427.0" class="val" style="fill:#b91c1c">1.01x [REVERT]</text>
+  <text x="290" y="452.0" text-anchor="end" class="tick">H-N8-lite: normal.ordered_multimap.n65536.frost.thaw</text>
+  <rect x="546.0" y="442.5" width="29.4" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="452.0" class="val" style="fill:#0f766e">1.29x [KEEP]</text>
+  <text x="290" y="477.0" text-anchor="end" class="tick">H-C1b-r1: mphf.random_u64.64b.n16384.hit_100.mphf_m...</text>
+  <rect x="546.0" y="467.5" width="2.0" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="477.0" class="val" style="fill:#b91c1c">1.00x [REVERT]</text>
+  <text x="290" y="502.0" text-anchor="end" class="tick">H-C1b-r2: mphf.random_u64.64b.n16384.hit_100.mphf_m...</text>
+  <rect x="546.0" y="492.5" width="6.2" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="502.0" class="val" style="fill:#b91c1c">1.06x [REVERT]</text>
+  <text x="290" y="527.0" text-anchor="end" class="tick">H-N1-try2: normal.hash_multimap.n65536.frost.build</text>
+  <rect x="546.0" y="517.5" width="47.5" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="527.0" class="val" style="fill:#b91c1c">1.51x [REVERT]</text>
+  <text x="290" y="552.0" text-anchor="end" class="tick">H-C8b-try1: normal.hash_map.n4096.frost.iter</text>
+  <rect x="546.0" y="542.5" width="5.8" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="552.0" class="val" style="fill:#b91c1c">1.05x [REVERT]</text>
+  <text x="290" y="577.0" text-anchor="end" class="tick">H-C8b-try2: normal.hash_map.n4096.frost.iter</text>
+  <rect x="528.1" y="567.5" width="17.9" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="577.0" class="val" style="fill:#b91c1c">0.86x [REVERT]</text>
+  <text x="290" y="602.0" text-anchor="end" class="tick">H-C2: filter.random_u64.n262144.hit_100.blocked_blo...</text>
+  <rect x="546.0" y="592.5" width="65.6" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="602.0" class="val" style="fill:#0f766e">1.77x [KEEP]</text>
+  <text x="290" y="627.0" text-anchor="end" class="tick">H-C2-r0: filter.random_u64.n262144.hit_100.blocked_...</text>
+  <rect x="546.0" y="617.5" width="44.8" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="627.0" class="val" style="fill:#b91c1c">1.47x [REVERT]</text>
+  <text x="290" y="652.0" text-anchor="end" class="tick">H-N1+N2a-try1: normal.hash_multimap.n65536.frost.build</text>
+  <rect x="546.0" y="642.5" width="45.1" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="652.0" class="val" style="fill:#b91c1c">1.48x [REVERT]</text>
+  <text x="290" y="677.0" text-anchor="end" class="tick">H-C3: filter.random_u64.n262144.hit_100.fuse8.may_c...</text>
+  <rect x="546.0" y="667.5" width="64.5" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="677.0" class="val" style="fill:#0f766e">1.75x [KEEP]</text>
+  <text x="290" y="702.0" text-anchor="end" class="tick">H-N1+H-N2a: normal.hash_multimap.n65536.frost.build</text>
+  <rect x="546.0" y="692.5" width="44.7" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="702.0" class="val" style="fill:#0f766e">1.47x [KEEP]</text>
+  <text x="290" y="727.0" text-anchor="end" class="tick">H-C4: ef.gap16.contains</text>
+  <rect x="546.0" y="717.5" width="53.0" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="727.0" class="val" style="fill:#0f766e">1.58x [KEEP]</text>
+  <text x="290" y="752.0" text-anchor="end" class="tick">H-C4-r0: ef.gap16.contains</text>
+  <rect x="546.0" y="742.5" width="58.1" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="752.0" class="val" style="fill:#b91c1c">1.65x [REVERT]</text>
+  <text x="290" y="777.0" text-anchor="end" class="tick">H-N3a-try1: normal.ordered_bag.n64.frost.lookup.hit_50</text>
+  <rect x="546.0" y="767.5" width="93.3" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="777.0" class="val" style="fill:#b91c1c">2.24x [REVERT]</text>
+  <text x="290" y="802.0" text-anchor="end" class="tick">H-C5: ef.gap16.select</text>
+  <rect x="546.0" y="792.5" width="68.7" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="802.0" class="val" style="fill:#0f766e">1.81x [KEEP]</text>
+  <text x="290" y="827.0" text-anchor="end" class="tick">H-N3a+N3b: normal.ordered_bag.n65536.frost.lookup.h...</text>
+  <rect x="546.0" y="817.5" width="155.8" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="827.0" class="val" style="fill:#0f766e">3.86x [KEEP]</text>
+  <text x="290" y="852.0" text-anchor="end" class="tick">H-N3a+N3b: normal.ordered_map.n65536.frost.lookup.h...</text>
+  <rect x="546.0" y="842.5" width="90.5" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="852.0" class="val" style="fill:#0f766e">2.19x [KEEP]</text>
+  <text x="290" y="877.0" text-anchor="end" class="tick">H-C6a: mphf.random_u64.4b.n16384.mphf_map.build</text>
+  <rect x="546.0" y="867.5" width="16.5" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="877.0" class="val" style="fill:#0f766e">1.15x [KEEP]</text>
+  <text x="290" y="902.0" text-anchor="end" class="tick">H-N4-exact: normal.ordered_bag.n65536.frost.lookup....</text>
+  <rect x="380.0" y="892.5" width="166.0" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="902.0" class="val" style="fill:#b91c1c">0.24x [REVERT]</text>
+  <text x="290" y="927.0" text-anchor="end" class="tick">H-C6b: filter.random_u64.n262144.fuse8.build</text>
+  <rect x="546.0" y="917.5" width="48.3" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="927.0" class="val" style="fill:#0f766e">1.52x [KEEP]</text>
+  <text x="290" y="952.0" text-anchor="end" class="tick">H-N4-skew: normal.ordered_bag.n65536.frost.lookup.h...</text>
+  <rect x="532.6" y="942.5" width="13.4" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="952.0" class="val" style="fill:#b91c1c">0.89x [REVERT]</text>
+  <text x="290" y="977.0" text-anchor="end" class="tick">H-C7: u32.cluster.chunked.construct</text>
+  <rect x="546.0" y="967.5" width="27.1" height="12" fill="#0d9488" rx="2" />
+  <text x="800" y="977.0" class="val" style="fill:#0f766e">1.27x [KEEP]</text>
+  <text x="290" y="1002.0" text-anchor="end" class="tick">H-C7-r0: u32.cluster.chunked.construct</text>
+  <rect x="546.0" y="992.5" width="27.6" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="1002.0" class="val" style="fill:#b91c1c">1.27x [REVERT]</text>
+  <text x="290" y="1027.0" text-anchor="end" class="tick">H-C7-r1: u32.runs.chunked.intersection_materialize</text>
+  <rect x="524.3" y="1017.5" width="21.7" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="1027.0" class="val" style="fill:#b91c1c">0.83x [REVERT]</text>
+  <text x="290" y="1052.0" text-anchor="end" class="tick">H-N5a-try1: interval_idx.tree.4b.n16384.hit_50.inte...</text>
+  <rect x="546.0" y="1042.5" width="87.5" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />
+  <text x="800" y="1052.0" class="val" style="fill:#b91c1c">2.13x [REVERT]</text>
+  <text x="314" y="1103" class="subtitle">&lt;&#x2014; Slower / Regression</text>
+  <text x="778" y="1103" text-anchor="end" class="subtitle">Faster / Speedup &#x2014;&gt;</text>
 </svg>

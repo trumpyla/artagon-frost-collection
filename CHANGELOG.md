@@ -1,5 +1,72 @@
 # Changelog
 
+## Unreleased — Performance optimization wave (`frost-9fn`)
+
+- **Benchmark tagging, scaling sweeps, profiler filtering, BAAB lock, and offline visualization (`frost-9fn.9`):**
+  Added zero-dependency structured tag metadata (`FROST_BENCH_TAGS`,
+  `BenchTagFilter`, per-package `bench-tags.json` validated for exact two-way
+  parity in `verification/catalog`, and `override ... := $(value ...)` Make
+  parse-time guards), opt-in multi-size scaling sweeps (`N = 64..65,536`,
+  non-power-of-two sizes, `String`-key ordered cases, `contained_in`/`containing`
+  interval-tree guardrails, and `clustered` Elias-Fano cases bringing the
+  workspace inventory to `5,815` cases across `21` targets), `!needs_drop`
+  `CopyMeasuredKey<T>` in `frost-test-support`, single-target selector-forwarding
+  `scripts/bench-profile.sh` with sanitized `top-symbols.tsv`, shared atomic
+  `mkdir` quiet-host lock (`scripts/bench-lock.sh`) and paired frozen-binary
+  `BAAB` runner (`scripts/bench-baab.sh`), and pure-stdlib offline
+  `scripts/bench-visualize.py` (`make bench-viz`) generating byte-identical
+  SVGs under `docs/benchmark-assets/`.
+- **Deterministic `stats_alloc` accounting harnesses (`frost-9fn.8`):** Added
+  `harness = false` single-threaded `allocation_accounting` (`40` cases) and
+  `exotic_alloc_accounting` (`20` cases) integration targets wired into
+  `make zero-alloc` (debug and `--release`) and curated `catalog.json`, locking
+  in `0` query allocations and post-optimization build/freeze/thaw/algebra
+  allocation ceilings.
+- **Stored & interval pure-safe optimizations (`frost-9fn.1`–`.4`, `.8`):**
+  - `FrozenHashMultimap` / `FrozenHashSetMultimap`: packed 8-byte `FiberSpan`,
+    direct 4-allocation cycle-swap builder (`1,037 -> 4` allocs, `-99.6%`,
+    `1.49x` faster at `N = 65,536`), and `SmallFiber::{One,Two}` eager thaw.
+  - `FrozenOrdered{Map,Bag,Multimap}`: shared pure-safe zero-bounds-check
+    branchless slice narrowing (`ordered_search.rs`, skewed above `4,096`; see
+    [docs/design/decisions.md](docs/design/decisions.md#ordered-slice-narrowing-skew-threshold-2026-12-10)),
+    improving `n = 65,536` `hit_50` lookup by `4.13x` (`FrozenOrderedBag`) and
+    `2.40x` (`FrozenOrderedMap`), plus eager streaming `Csr::into_fiber_iter()`
+    thaw (`-45.7%` allocs, `-22.4%` bytes).
+  - `FrozenBimap` / `Mutable{Ordered,Hash}Bimap`: SoA mutable storage (`O(1)`
+    zero-alloc `freeze`/`thaw`, `1,079x`/`1,253x` vs W1), compact `u32`
+    `SortedIds`, and tie-breaker-free `plan()` (`1.30x` build, `1.27x` lookup).
+  - `FrozenHashBag` / `FrozenOrderedBag` / `FrozenOrderedMultimap`: bounded
+    algebra pre-sizing and exact distinct counting (`-88%` to `-100%` reallocs).
+  - `FrozenIntervalTree` & `FrozenIntervalMap`: zero-stack `Stab`/`Cover`
+    cursors, pivot-inline `NodeView` with cold `min_hi` extrema, strictly
+    stable single-pass partition, exact `depth()` presizing (`18 -> 0` reallocs),
+    and sorted zero-temp-alloc `try_from_disjoint_by` (`2.87x` `n=16,384` stab,
+    `2.66x` tree build, `1.68x` disjoint map build).
+- **Exotic & adapter pure-safe optimizations (`frost-9fn.5`–`.8`):**
+  - `frost-mphf`: precomputed `SipKey`, fast 64/128-bit `Hasher` absorption,
+    branchless `bucket_of`, 4-way pipelined batch reads, reusable
+    `PlacementScratch`, `O(B)` degree counting sort, and release-validated
+    zero-`Option` in-place cycle-leader permutation (`1.53x–1.62x` lookup,
+    `1.27x` build, `82 -> 10` multi-retry allocs).
+  - `frost-filter`: precomputed `SipKey`, `[u32; 513]` dual-32-bit Lemire draws
+    + 2-register `u64` SWAR `FrozenBlockedBloom` (`2.11x` `hit_0`), direct
+    peeling `positions(digest)` + 4-way batching (`1.89x–1.90x` `fuse8`/`xor8`),
+    and merged attempt-0 digest extraction with reusable `u32` `PeelScratch`
+    (`1.89x` `fuse8` build, `7 -> 5` allocs).
+  - `frost-integer`: single-`select0` bounded-scan `locate`, zero-search
+    `next_geq`/`prev_leq`, private `Q=256` `EfHighBits` select index (`2.50x`
+    `contains`, `2.10x` `select`, `3.37x` `next_geq`, `3.94x` `prev_leq`,
+    `-53.5%` build bytes), branchless `select_in_word` + zero-temp-alloc dense
+    `select_directory`, and `Chunked`/`Dense` exact-capacity builders and
+    two-pass zero-stack `Array x Array` kernels (`21.3x–44.7x` on `u32.runs`,
+    `-93.0%` `chunked_from_dense` bytes, `110 -> 0` reallocs).
+  - `frost-adapters`: cross-crate `#[inline]` parity on `RoaringSetOps` and
+    `FixedBitSetOps` (`roaring.frost_count` at `1.00x` native parity).
+- **Clean-tree receipts & refreshed report:** Archived clean-tree
+  (`source_dirty: false`) measurements under
+  `verification/benchmarks/perf-wave/` and refreshed
+  [docs/benchmarks.md](docs/benchmarks.md).
+
 ## Unreleased — Wave W1 benchmarks, contract conformance, coverage, and verification standards
 
 - **Architecture records (`ADR-0021`–`ADR-0034`):** Recorded

@@ -463,6 +463,20 @@ fn check_overflow_scenarios<B: Bag>() {
 #[test]
 fn overflow_is_refused_per_key_and_in_aggregate() {
     for_each_bag!(check_overflow_scenarios());
+
+    let mut_ord = MutableOrderedBag::try_from_counts(vec![(1_i8, 2_u64), (3, 1)]).unwrap();
+    assert_eq!(format!("{mut_ord:?}"), "{1: 2, 3: 1}");
+    assert_eq!((&mut_ord).into_iter().count(), 2);
+    let frozen_ord = frost::FreezeWith::freeze_with(mut_ord.clone(), frost::Compact);
+    assert_eq!(frozen_ord.count(&1), 2);
+
+    let mut_hash: MutableHashBag<i8> =
+        MutableHashBag::try_from_counts(vec![(1_i8, 2_u64), (3, 1)]).unwrap();
+    assert!(format!("{mut_hash:?}").contains("1: 2"));
+    assert_eq!((&mut_hash).into_iter().count(), 2);
+    let frozen_hash = frost::FreezeWith::freeze_with(mut_hash.clone(), frost::Compact);
+    let _ = frozen_hash.hasher();
+    assert_eq!(frozen_hash.count(&3), 1);
 }
 
 #[test]

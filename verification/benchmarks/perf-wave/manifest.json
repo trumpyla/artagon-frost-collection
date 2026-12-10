@@ -1,0 +1,141 @@
+{
+  "native": [
+    {
+      "target": "frost-collections.set_operations",
+      "run_id": "run-20261210T121142Z.hN2L8gx7",
+      "rows": 12,
+      "csv": "native/frost-collections.set_operations.csv",
+      "csv_sha256": "a9d0c5eb7f83f03c37e57c58c46616e0e0e847bc4b2fbfca1fc6478d2f1312ee",
+      "host_json": "native/frost-collections.set_operations.host.json",
+      "host_sha256": "a42b318bf399a4f56e62519c6258080ae5df3741563def2e236753eb9ea53ea3"
+    },
+    {
+      "target": "frost-concurrent.snapshots",
+      "run_id": "run-20261210T121147Z.nBFD09Vz",
+      "rows": 8,
+      "csv": "native/frost-concurrent.snapshots.csv",
+      "csv_sha256": "d447238358bbb57fa7d473ca0fb3a29e34025e27721b891cf254b4bb46281364",
+      "host_json": "native/frost-concurrent.snapshots.host.json",
+      "host_sha256": "5f6583605eec0bb26db1221623755f509049fc93b56a43985933214214dc16d2"
+    },
+    {
+      "target": "frost-filter.exotic_filters",
+      "run_id": "run-20261210T121436Z.ucYeR49x",
+      "rows": 252,
+      "csv": "native/frost-filter.exotic_filters.csv",
+      "csv_sha256": "678197ec06e925c58eac6d2c1f6bd6c2a69242dc7fd50ea12a0650241c6745de",
+      "host_json": "native/frost-filter.exotic_filters.host.json",
+      "host_sha256": "659e5549441f025396be18b49320d283d4745e26f5dda59d2a7d685c21c1f535"
+    },
+    {
+      "target": "frost-integer.exotic_elias_fano",
+      "run_id": "run-20261210T121500Z.XeuAze8h",
+      "rows": 155,
+      "csv": "native/frost-integer.exotic_elias_fano.csv",
+      "csv_sha256": "d059723d34ff959cae0b0774f86259f118549582f883ecb707b870c9b714d9bf",
+      "host_json": "native/frost-integer.exotic_elias_fano.host.json",
+      "host_sha256": "e074f805c0bc3379cb20d68593fde9f2b32fe30539c14b2b02d4159f0af20231"
+    },
+    {
+      "target": "frost-integer.integer_sets",
+      "run_id": "run-20261210T121519Z.RZtspxUx",
+      "rows": 502,
+      "csv": "native/frost-integer.integer_sets.csv",
+      "csv_sha256": "c4b416e82242276478a1b1166ecb5d7ea1d509a313a4fd7e479536d03c25bbbb",
+      "host_json": "native/frost-integer.integer_sets.host.json",
+      "host_sha256": "c2dd987e9dbee87c80660e2f2b8975a930c9460ae480e72176377debe8906d79"
+    },
+    {
+      "target": "frost-interval.exotic_lpm",
+      "run_id": "run-20261210T121342Z.1B2obHDe",
+      "rows": 163,
+      "csv": "native/frost-interval.exotic_lpm.csv",
+      "csv_sha256": "a2aeda32ec6ebb4bf7217d30cf756533165b73e7c1c37c9bc92e9dabee93d746",
+      "host_json": "native/frost-interval.exotic_lpm.host.json",
+      "host_sha256": "1c267563e4e482b4d5caeee05ef546b78f0eb613f54691a4a661fcb61d03430c"
+    },
+    {
+      "target": "frost-interval.interval_indexes",
+      "run_id": "run-20261210T121311Z.OwKkp1Fk",
+      "rows": 284,
+      "csv": "native/frost-interval.interval_indexes.csv",
+      "csv_sha256": "8d8824c55143c947b5ff3543e190a12e5c9cec58abd8d013765145076daf019c",
+      "host_json": "native/frost-interval.interval_indexes.host.json",
+      "host_sha256": "8d96e58ef4a48f078ce6ee36ee191ae51becf9f92f54a7194f42e6c1ee85dedd"
+    },
+    {
+      "target": "frost-mphf.exotic_mphf",
+      "run_id": "run-20261210T121408Z.tPCvHFWF",
+      "rows": 229,
+      "csv": "native/frost-mphf.exotic_mphf.csv",
+      "csv_sha256": "4faef496aa4963cc3d6e2da37e839d7d694566744d53c55595f04b2b39173216",
+      "host_json": "native/frost-mphf.exotic_mphf.host.json",
+      "host_sha256": "ece615f4d8aa1d32e37919296c5bb99a4e33c4b7832490e9a2d994c3e070ba74"
+    },
+    {
+      "target": "frost-stored.adaptive_maps",
+      "run_id": "run-20261210T121149Z.30hskbhc",
+      "rows": 8,
+      "csv": "native/frost-stored.adaptive_maps.csv",
+      "csv_sha256": "1ab3cd46989b3bea2d5a51dca7776bcc8db0ca5a4796e75104eecfffb128d293",
+      "host_json": "native/frost-stored.adaptive_maps.host.json",
+      "host_sha256": "4c8669bec82cb777291fb3ad9f7829caf170b5fec5d523a97ea74cccfdc9ea4c"
+    },
+    {
+      "target": "frost-stored.bags_multimaps_bimaps",
+      "run_id": "run-20261210T121236Z.pU5DVy7U",
+      "rows": 260,
+      "csv": "native/frost-stored.bags_multimaps_bimaps.csv",
+      "csv_sha256": "b0b45e6fafd3e3d2384940c226bcf796b80abb0168a1c55dc0b0087feb61f5f4",
+      "host_json": "native/frost-stored.bags_multimaps_bimaps.host.json",
+      "host_sha256": "e9ba65601611139ccd70b22c993fe728fb4525bcb585e7b1ce0d82e9c8be3dca"
+    },
+    {
+      "target": "frost-stored.hashed_collections",
+      "run_id": "run-20261210T121210Z.g4vaOwZs",
+      "rows": 186,
+      "csv": "native/frost-stored.hashed_collections.csv",
+      "csv_sha256": "35384964cf05b57777a34b15a4fc0a669a82b09eb234846d45011b7573c74753",
+      "host_json": "native/frost-stored.hashed_collections.host.json",
+      "host_sha256": "19bc878c5f56598b43a55a383e68d202cc4eb63c918ea4cee2f5c36b2b2afa71"
+    },
+    {
+      "target": "frost-stored.ordered_sets",
+      "run_id": "run-20261210T121157Z.nwbfdTlX",
+      "rows": 129,
+      "csv": "native/frost-stored.ordered_sets.csv",
+      "csv_sha256": "24e8ecbbb2f22081f33b3c790ab9e2568c14a0b49517d3e4f160d9f98286ac30",
+      "host_json": "native/frost-stored.ordered_sets.host.json",
+      "host_sha256": "02cc8457aed73dea1acef378837a1eea5f0d8b4dfab1b59502c87c04352cd542"
+    },
+    {
+      "target": "frost-trie.exotic_prefix",
+      "run_id": "run-20261210T121400Z.TpTKb7eN",
+      "rows": 66,
+      "csv": "native/frost-trie.exotic_prefix.csv",
+      "csv_sha256": "7936776eca0e64445bf86cc69cdc6305d52ea7d440b63c771c6df7e4b2f57ad1",
+      "host_json": "native/frost-trie.exotic_prefix.host.json",
+      "host_sha256": "e4ad59987325572e105cd76acbc28b892a4589cbf44d436d4203e11026ee7d0b"
+    }
+  ],
+  "sota": {
+    "path": "sota-comparisons.csv",
+    "command": "make bench-sota AB_ROUNDS=3",
+    "sha256": "568a2f8dfb96cdc1ef345879b5e859c848b84eaff06e9fe1718eb0a244f7d46e"
+  },
+  "alloc": {
+    "allocation_accounting.json": {
+      "path": "alloc/allocation_accounting.json",
+      "sha256": "6dbf95d3e37a85f03248128654912a00abeb00011e71b0509f37763f27923163"
+    },
+    "exotic_alloc_accounting.json": {
+      "path": "alloc/exotic_alloc_accounting.json",
+      "sha256": "b24c8995aaf51bce05db53d7b1f595783c33434ec9c3b484c9102bcd48a94fb7"
+    }
+  },
+  "ledger": {
+    "path": "results-ledger.tsv",
+    "rows": 39,
+    "sha256": "7041ac8af9e10b72832e66172a8271aa7b35d38dcee7db3e9e4f7dede03cbdae"
+  }
+}

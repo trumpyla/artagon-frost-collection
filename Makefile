@@ -206,12 +206,18 @@ bench-profile:
 
 bench-viz:
 	@set -euo pipefail; \
+	cand="$${BENCH_VIZ_CANDIDATE:-}"; \
+	alloc="$${BENCH_VIZ_ALLOC:-}"; \
+	results="$${BENCH_VIZ_RESULTS:-}"; \
+	if [[ -z $$cand && -d verification/benchmarks/perf-wave/native ]]; then cand="verification/benchmarks/perf-wave"; fi; \
+	if [[ -z $$alloc && -d verification/benchmarks/perf-wave/alloc ]]; then alloc="verification/benchmarks/perf-wave/alloc"; fi; \
+	if [[ -z $$results && -f verification/benchmarks/perf-wave/results-ledger.tsv ]]; then results="verification/benchmarks/perf-wave/results-ledger.tsv"; fi; \
 	args=(--baseline "$${BENCH_VIZ_INPUT:-verification/benchmarks/w1-baseline}" \
 	      --svg-dir "$${BENCH_VIZ_SVG_DIR:-docs/benchmark-assets}" \
 	      --html-dir "$${BENCH_VIZ_HTML_DIR:-target/bench-viz}"); \
-	if [[ -n $${BENCH_VIZ_CANDIDATE:-} ]]; then args+=(--candidate "$$BENCH_VIZ_CANDIDATE"); fi; \
-	if [[ -n $${BENCH_VIZ_ALLOC:-} ]]; then args+=(--alloc-input "$$BENCH_VIZ_ALLOC"); fi; \
-	if [[ -n $${BENCH_VIZ_RESULTS:-} ]]; then args+=(--results-tsv "$$BENCH_VIZ_RESULTS"); fi; \
+	if [[ -n $$cand ]]; then args+=(--candidate "$$cand"); fi; \
+	if [[ -n $$alloc ]]; then args+=(--alloc-input "$$alloc"); fi; \
+	if [[ -n $$results ]]; then args+=(--results-tsv "$$results"); fi; \
 	"$(PYTHON)" -I scripts/bench-visualize.py "$${args[@]}"
 
 help:

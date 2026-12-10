@@ -1,0 +1,9 @@
+case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns
+snapshot.owned_load.1_readers.aggregate_ns_per_read,200000,8.373,7.570,8.613,8.419,8.055,7.570,8.548,8.373,8.613,7.721
+snapshot.guard_load.1_readers.aggregate_ns_per_read,200000,6.481,6.228,6.645,6.471,6.481,6.454,6.645,6.228,6.520,6.519
+snapshot.peek.1_readers.aggregate_ns_per_read,200000,6.458,6.452,6.591,6.458,6.558,6.456,6.452,6.453,6.483,6.591
+snapshot.raw_arc_swap_guard.1_readers.aggregate_ns_per_read,200000,6.478,6.217,6.582,6.370,6.400,6.217,6.478,6.511,6.582,6.547
+snapshot.owned_load.4_readers.aggregate_ns_per_read,800000,71.764,59.596,78.871,78.871,62.039,78.395,73.746,71.764,70.755,59.596
+snapshot.guard_load.4_readers.aggregate_ns_per_read,800000,1.663,1.652,1.705,1.655,1.655,1.674,1.670,1.652,1.705,1.663
+snapshot.peek.4_readers.aggregate_ns_per_read,800000,1.907,1.665,3.606,1.665,3.478,3.606,2.709,1.907,1.688,1.702
+snapshot.raw_arc_swap_guard.4_readers.aggregate_ns_per_read,800000,1.679,1.650,1.728,1.671,1.679,1.703,1.650,1.703,1.664,1.728

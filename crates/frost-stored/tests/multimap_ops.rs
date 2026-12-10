@@ -335,12 +335,33 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
         format!("{ordered_set:?}"),
         r#"{"fig": [9], "pear": [1, 2]}"#
     );
+    assert_eq!(
+        hashed
+            .iter()
+            .fold(0_usize, |acc, (_, vals)| acc + vals.len()),
+        3
+    );
+    assert_eq!(hashed.iter().clone().count(), 2);
+    assert!(format!("{:?}", hashed.iter()).contains("HashFibers"));
+    assert_eq!(
+        ordered.iter().clone().next_back().map(|(k, _)| k.as_str()),
+        Some("pear")
+    );
+    let mut_ordered_set_dbg = ordered_set.clone().thaw();
+    assert_eq!(
+        format!("{mut_ordered_set_dbg:?}"),
+        r#"{"fig": [9], "pear": [1, 2]}"#
+    );
+    let mut_hashed_set_dbg = hashed_set.clone().thaw();
+    assert!(format!("{mut_hashed_set_dbg:?}").contains("pear"));
 
     let mut mutable = ordered_set.thaw();
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert_eq!(mutable.remove_key("pear"), Some(vec![1]));
     assert_eq!(mutable.remove_key("pear"), None);
     let mut mutable = hashed.thaw();
+    assert_eq!(mutable.iter().clone().count(), 2);
+    assert!(format!("{:?}", mutable.iter()).contains("HashFibers"));
     assert_eq!(mutable.pop_value("pear"), Some(1));
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert!(!mutable.contains_key("pear"));
