@@ -31,7 +31,7 @@ use core::mem::size_of;
 use frost_core::__private::sealed;
 use frost_core::SnapshotValue;
 
-use crate::hash::{fast_range_from_u32, fast_range32, hash_128, mix64};
+use crate::hash::{SipKey, fast_range_from_u32, fast_range32, hash_128_with_key, mix64};
 use crate::policy::{MphfError, MphfPolicy};
 
 /// 60% threshold on the upper 32 bits of `h1` (`floor(0.6 * 2^32)`).
@@ -39,6 +39,90 @@ const SKEW_THRESHOLD_U32: u32 = 0x9999_999a;
 
 /// Sentinel pilot byte indicating the bucket's pilot lives in `overflow`.
 const OVERFLOW_SENTINEL: u8 = u8::MAX;
+
+/// Precomputed scalar header copied inline onto [`MphfIndex`],
+/// [`FrozenMphfSet`](crate::FrozenMphfSet), and
+/// [`FrozenMphfMap`](crate::FrozenMphfMap) so query hashing and branchless
+/// bucket mapping start without dereferencing the shared heap table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct IndexScalars {
+    pub(crate) len: usize,
+    pub(crate) sip_key: SipKey,
+    pub(crate) num_slots: u32,
+    pub(crate) skew_threshold: u32,
+    pub(crate) p1_buckets: u32,
+    pub(crate) p2_buckets: u32,
+}
+
+impl IndexScalars {
+    pub(crate) const EMPTY: Self = Self {
+        len: 0,
+        sip_key: SipKey::ZERO,
+        num_slots: 0,
+        skew_threshold: 0,
+        p1_buckets: 0,
+        p2_buckets: 0,
+    };
+
+    #[inline]
+    pub(crate) const fn singleton(seed: u64) -> Self {
+        Self {
+            len: 1,
+            sip_key: SipKey::new(seed),
+            num_slots: 1,
+            skew_threshold: 0,
+            p1_buckets: 0,
+            p2_buckets: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) const fn new(
+        len: usize,
+        sip_key: SipKey,
+        num_slots: u32,
+        num_buckets: u32,
+        p1_buckets: u32,
+    ) -> Self {
+        let skew_threshold = if p1_buckets == 0 {
+            0
+        } else {
+            SKEW_THRESHOLD_U32
+        };
+        Self {
+            len,
+            sip_key,
+            num_slots,
+            skew_threshold,
+            p1_buckets,
+            p2_buckets: num_buckets - p1_buckets,
+        }
+    }
+
+    #[inline]
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "upper and lower 32-bit halves fit u32 and bucket index fits usize"
+    )]
+    pub(crate) const fn bucket_of(&self, h1: u64) -> usize {
+        let sel = (h1 >> 32) as u32;
+        let low = h1 as u32;
+        let in_p1 = sel < self.skew_threshold;
+        let base = if in_p1 { 0 } else { self.p1_buckets };
+        let span = if in_p1 {
+            self.p1_buckets
+        } else {
+            self.p2_buckets
+        };
+        (base as usize) + fast_range_from_u32(low, span)
+    }
+
+    #[inline]
+    pub(crate) fn hash_and_bucket<Q: Hash + ?Sized>(&self, query: &Q) -> (usize, u64) {
+        let (h1, h2) = hash_128_with_key(self.sip_key, query);
+        (self.bucket_of(h1), h2)
+    }
+}
 
 /// Compact minimal perfect hash function mapping `n` build-set keys bijectively
 /// onto `0..n`.
@@ -51,10 +135,8 @@ const OVERFLOW_SENTINEL: u8 = u8::MAX;
 /// [`FrozenMphfMap`](crate::FrozenMphfMap)) verify the stored key at that slot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MphfIndex {
-    len: usize,
     seed: u64,
-    num_slots: u32,
-    p1_buckets: u32,
+    scalars: IndexScalars,
     pilots: Box<[u8]>,
     overflow: Box<[(u32, u32)]>,
     remap: Box<[u32]>,
@@ -68,10 +150,8 @@ impl MphfIndex {
     #[must_use]
     pub fn empty() -> Self {
         Self {
-            len: 0,
             seed: 0,
-            num_slots: 0,
-            p1_buckets: 0,
+            scalars: IndexScalars::EMPTY,
             pilots: Box::default(),
             overflow: Box::default(),
             remap: Box::default(),
@@ -82,10 +162,8 @@ impl MphfIndex {
     #[must_use]
     fn singleton(seed: u64) -> Self {
         Self {
-            len: 1,
             seed,
-            num_slots: 1,
-            p1_buckets: 0,
+            scalars: IndexScalars::singleton(seed),
             pilots: Box::default(),
             overflow: Box::default(),
             remap: Box::default(),
@@ -128,8 +206,9 @@ impl MphfIndex {
             .try_reserve_exact(n)
             .map_err(|_| MphfError::CapacityExceeded)?;
         let seed0 = policy.seed();
+        let sip_key0 = SipKey::new(seed0);
         for item in items {
-            initial_hashes.push(hash_128(seed0, key(item)));
+            initial_hashes.push(hash_128_with_key(sip_key0, key(item)));
         }
 
         detect_duplicates(items, &key, &initial_hashes)?;
@@ -138,20 +217,23 @@ impl MphfIndex {
         let max_attempts = policy.max_retries().saturating_add(1);
 
         for attempt in 0..max_attempts {
-            let seed = derive_attempt_seed(seed0, attempt);
-            if attempt > 0 {
+            let (seed, sip_key) = if attempt == 0 {
+                (seed0, sip_key0)
+            } else {
+                let s = derive_attempt_seed(seed0, attempt);
+                let sk = SipKey::new(s);
                 for (slot, item) in reused_hashes.iter_mut().zip(items) {
-                    *slot = hash_128(seed, key(item));
+                    *slot = hash_128_with_key(sk, key(item));
                 }
-            }
+                (s, sk)
+            };
 
+            let scalars = IndexScalars::new(n, sip_key, num_slots, num_buckets, p1_buckets);
             if let Some(index) = try_place(
-                n,
                 n_u32,
                 seed,
-                num_slots,
+                scalars,
                 num_buckets,
-                p1_buckets,
                 policy.max_pilot(),
                 &reused_hashes,
             )? {
@@ -164,18 +246,23 @@ impl MphfIndex {
         })
     }
 
+    #[inline]
+    pub(crate) const fn scalars(&self) -> IndexScalars {
+        self.scalars
+    }
+
     /// Number of keys mapped by this index.
     #[inline]
     #[must_use]
     pub const fn len(&self) -> usize {
-        self.len
+        self.scalars.len
     }
 
     /// `true` when the index maps zero keys.
     #[inline]
     #[must_use]
     pub const fn is_empty(&self) -> bool {
-        self.len == 0
+        self.scalars.len == 0
     }
 
     /// Seed selected during construction.
@@ -216,33 +303,123 @@ impl MphfIndex {
     #[inline]
     #[must_use]
     pub fn lookup<Q: Hash + ?Sized>(&self, query: &Q) -> Option<usize> {
-        if self.len == 0 {
-            return None;
+        if self.scalars.len <= 1 {
+            return (self.scalars.len == 1).then_some(0);
         }
-        if self.len == 1 {
-            return Some(0);
-        }
-        let (h1, h2) = hash_128(self.seed, query);
-        let Ok(num_buckets) = u32::try_from(self.pilots.len()) else {
-            return Some(0);
-        };
-        let bucket = bucket_of(h1, self.p1_buckets, num_buckets);
+        let (bucket, h2) = self.scalars.hash_and_bucket(query);
+        Some(self.slot_from_bucket_h2(&self.scalars, bucket, h2))
+    }
+
+    #[inline]
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "remapped slot index is bounded by n <= usize::MAX"
+    )]
+    pub(crate) fn slot_from_bucket_h2(
+        &self,
+        scalars: &IndexScalars,
+        bucket: usize,
+        h2: u64,
+    ) -> usize {
         let raw_pilot = self.pilots[bucket];
         let pilot = if raw_pilot < OVERFLOW_SENTINEL {
             u32::from(raw_pilot)
         } else {
-            let bucket_u32 = u32::try_from(bucket).unwrap_or(0);
-            self.overflow
-                .binary_search_by_key(&bucket_u32, |&(b, _)| b)
-                .map_or(0, |pos| self.overflow[pos].1)
+            self.lookup_overflow(bucket)
         };
-        let slot = slot_of(h2, pilot, self.num_slots);
-        if slot < self.len {
-            Some(slot)
+        let slot = slot_of(h2, pilot, scalars.num_slots);
+        if slot < scalars.len {
+            slot
         } else {
-            let remapped = self.remap[slot - self.len];
-            Some(usize::try_from(remapped).unwrap_or(0))
+            self.remap[slot - scalars.len] as usize
         }
+    }
+
+    /// 4-way software-pipelined slot evaluation for `scalars.len >= 2`.
+    #[inline]
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "remapped slot index is bounded by n <= usize::MAX"
+    )]
+    pub(crate) fn slots_4<Q: Hash + ?Sized>(
+        &self,
+        scalars: &IndexScalars,
+        q0: &Q,
+        q1: &Q,
+        q2: &Q,
+        q3: &Q,
+    ) -> [usize; 4] {
+        let (b0, h2_0) = scalars.hash_and_bucket(q0);
+        let (b1, h2_1) = scalars.hash_and_bucket(q1);
+        let (b2, h2_2) = scalars.hash_and_bucket(q2);
+        let (b3, h2_3) = scalars.hash_and_bucket(q3);
+
+        let pilots = &*self.pilots;
+        let r0 = pilots[b0];
+        let r1 = pilots[b1];
+        let r2 = pilots[b2];
+        let r3 = pilots[b3];
+
+        let p0 = if r0 < OVERFLOW_SENTINEL {
+            u32::from(r0)
+        } else {
+            self.lookup_overflow(b0)
+        };
+        let p1 = if r1 < OVERFLOW_SENTINEL {
+            u32::from(r1)
+        } else {
+            self.lookup_overflow(b1)
+        };
+        let p2 = if r2 < OVERFLOW_SENTINEL {
+            u32::from(r2)
+        } else {
+            self.lookup_overflow(b2)
+        };
+        let p3 = if r3 < OVERFLOW_SENTINEL {
+            u32::from(r3)
+        } else {
+            self.lookup_overflow(b3)
+        };
+
+        let ns = scalars.num_slots;
+        let s0 = slot_of(h2_0, p0, ns);
+        let s1 = slot_of(h2_1, p1, ns);
+        let s2 = slot_of(h2_2, p2, ns);
+        let s3 = slot_of(h2_3, p3, ns);
+
+        let len = scalars.len;
+        let remap = &*self.remap;
+        [
+            if s0 < len {
+                s0
+            } else {
+                remap[s0 - len] as usize
+            },
+            if s1 < len {
+                s1
+            } else {
+                remap[s1 - len] as usize
+            },
+            if s2 < len {
+                s2
+            } else {
+                remap[s2 - len] as usize
+            },
+            if s3 < len {
+                s3
+            } else {
+                remap[s3 - len] as usize
+            },
+        ]
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn lookup_overflow(&self, bucket: usize) -> u32 {
+        let bucket_u32 = u32::try_from(bucket).unwrap_or(0);
+        self.overflow
+            .binary_search_by_key(&bucket_u32, |&(b, _)| b)
+            .map_or(0, |pos| self.overflow[pos].1)
     }
 
     /// Total bytes retained by this index (struct header plus all owned pilot,
@@ -262,10 +439,10 @@ impl MphfIndex {
         reason = "reporting bits-per-key metric in f64 matches FootprintReport conventions"
     )]
     pub fn index_bits_per_key(&self) -> f64 {
-        if self.len == 0 {
+        if self.scalars.len == 0 {
             0.0
         } else {
-            (self.index_retained_bytes() as f64) * 8.0 / (self.len as f64)
+            (self.index_retained_bytes() as f64) * 8.0 / (self.scalars.len as f64)
         }
     }
 }
@@ -313,21 +490,6 @@ const fn choose_p1_buckets(num_buckets: u32) -> u32 {
     } else {
         let p1 = (num_buckets / 10) * 3;
         if p1 == 0 || p1 >= num_buckets { 0 } else { p1 }
-    }
-}
-
-#[inline]
-fn bucket_of(h1: u64, p1_buckets: u32, num_buckets: u32) -> usize {
-    let sel = u32::try_from(h1 >> 32).expect("upper 32 bits fit u32");
-    let low = u32::try_from(h1 & 0xffff_ffff).expect("lower 32 bits fit u32");
-    if p1_buckets == 0 {
-        fast_range_from_u32(low, num_buckets)
-    } else if sel < SKEW_THRESHOLD_U32 {
-        fast_range_from_u32(low, p1_buckets)
-    } else {
-        let p2_buckets = num_buckets - p1_buckets;
-        usize::try_from(p1_buckets).expect("p1_buckets fits usize")
-            + fast_range_from_u32(low, p2_buckets)
     }
 }
 
@@ -396,16 +558,15 @@ struct BucketLayout {
 }
 
 fn build_bucket_layout(
-    n: usize,
     n_u32: u32,
     nb: usize,
-    num_buckets: u32,
-    p1_buckets: u32,
+    scalars: &IndexScalars,
     hashes: &[(u64, u64)],
 ) -> Result<BucketLayout, MphfError> {
+    let n = scalars.len;
     let mut counts = try_zeroed_u32(nb)?;
     for &(h1, _) in hashes {
-        let b = bucket_of(h1, p1_buckets, num_buckets);
+        let b = scalars.bucket_of(h1);
         counts[b] += 1;
     }
 
@@ -425,7 +586,7 @@ fn build_bucket_layout(
         .map_err(|_| MphfError::CapacityExceeded)?;
     bucket_h2.resize(n, 0_u64);
     for &(h1, h2) in hashes {
-        let b = bucket_of(h1, p1_buckets, num_buckets);
+        let b = scalars.bucket_of(h1);
         let pos = usize::try_from(cursors[b]).expect("cursor fits usize");
         bucket_h2[pos] = h2;
         cursors[b] += 1;
@@ -473,23 +634,18 @@ fn build_remap(n: usize, ns: usize, occupied: &[u64]) -> Box<[u32]> {
     remap.into_boxed_slice()
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "single-attempt placement passes pre-validated dimensions and reusable hash buffer"
-)]
 fn try_place(
-    n: usize,
     n_u32: u32,
     seed: u64,
-    num_slots: u32,
+    scalars: IndexScalars,
     num_buckets: u32,
-    p1_buckets: u32,
     max_pilot: u32,
     hashes: &[(u64, u64)],
 ) -> Result<Option<MphfIndex>, MphfError> {
+    let n = scalars.len;
     let nb = usize::try_from(num_buckets).map_err(|_| MphfError::CapacityExceeded)?;
-    let ns = usize::try_from(num_slots).map_err(|_| MphfError::CapacityExceeded)?;
-    let layout = build_bucket_layout(n, n_u32, nb, num_buckets, p1_buckets, hashes)?;
+    let ns = usize::try_from(scalars.num_slots).map_err(|_| MphfError::CapacityExceeded)?;
+    let layout = build_bucket_layout(n_u32, nb, &scalars, hashes)?;
 
     let words_len = ns.div_ceil(64);
     let mut occupied = Vec::new();
@@ -519,7 +675,7 @@ fn try_place(
 
         let Some(pilot) = find_bucket_pilot(
             keys_h2,
-            num_slots,
+            scalars.num_slots,
             max_pilot,
             &mut occupied,
             &mut placed_slots,
@@ -541,10 +697,8 @@ fn try_place(
     let remap = build_remap(n, ns, &occupied);
 
     Ok(Some(MphfIndex {
-        len: n,
         seed,
-        num_slots,
-        p1_buckets,
+        scalars,
         pilots: pilots.into_boxed_slice(),
         overflow: overflow.into_boxed_slice(),
         remap,

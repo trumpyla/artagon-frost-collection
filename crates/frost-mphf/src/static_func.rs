@@ -17,7 +17,7 @@ use core::hash::Hash;
 use core::marker::PhantomData;
 
 use frost_core::__private::{rejected, sealed};
-use frost_core::read::{Len, StaticFunction};
+use frost_core::read::{Len, StaticFunction, check_batch_len};
 use frost_core::{Rejected, SnapshotValue};
 
 use crate::index::MphfIndex;
@@ -344,5 +344,38 @@ impl<K: Borrow<Q>, V, Q: Hash + ?Sized> StaticFunction<Q> for FrozenStaticFunc<K
     #[inline]
     fn eval_if_nonempty(&self, query: &Q) -> Option<&Self::Value> {
         Self::eval_if_nonempty(self, query)
+    }
+
+    #[track_caller]
+    fn eval_unchecked_member_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [&'a Self::Value]) {
+        check_batch_len("eval_unchecked_member_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let values = &*self.values;
+        assert!(
+            !values.is_empty(),
+            "cannot evaluate an empty static function"
+        );
+        if values.len() == 1 {
+            out.fill(&values[0]);
+            return;
+        }
+
+        let scalars = self.index.scalars();
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for (&[q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let [s0, s1, s2, s3] = self.index.slots_4(&scalars, q0, q1, q2, q3);
+            out_chunk[0] = &values[s0];
+            out_chunk[1] = &values[s1];
+            out_chunk[2] = &values[s2];
+            out_chunk[3] = &values[s3];
+        }
+        for (slot, &q) in o_rem.iter_mut().zip(q_rem) {
+            let (bucket, h2) = scalars.hash_and_bucket(q);
+            let s = self.index.slot_from_bucket_h2(&scalars, bucket, h2);
+            *slot = &values[s];
+        }
     }
 }

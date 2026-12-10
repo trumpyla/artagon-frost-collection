@@ -11,11 +11,13 @@ use frost_core::bimap::{BimapEngine, BimapError};
 use frost_core::plan::TryFreezeWith;
 use frost_core::profile::{FrozenMapEngine, MapProfile};
 use frost_core::read::{
-    BatchContains, BatchValueRef, Elements, Entries, Len, LookupRef, SetContains, SetGet, ValueRef,
+    BatchContains, BatchValueRef, Elements, Entries, Len, LookupRef, SetContains, SetGet,
+    StaticFunction, ValueRef,
 };
 use frost_core::{SnapshotBimapSide, SnapshotValue};
 use frost_mphf::{
-    FrozenMphfMap, FrozenMphfSet, Mphf, MphfBimapSide, MphfError, MphfIndex, MphfPolicy,
+    FrozenMphfMap, FrozenMphfSet, FrozenStaticFunc, Mphf, MphfBimapSide, MphfError, MphfIndex,
+    MphfPolicy,
 };
 use frost_stored::family::bimap::{HashedBimapSide, OrderedBimapSide};
 use frost_test_support::exotic_workloads::{random_u64_1k, random_u64_100k, random_u64_keys};
@@ -608,5 +610,295 @@ proptest! {
             prop_assert_eq!(set.contains(&q), oracle.contains_key(&q));
             prop_assert_eq!(map.get(&q), oracle.get(&q));
         }
+    }
+}
+
+#[test]
+#[allow(clippy::too_many_lines)]
+fn pipelined_batch_tails_mismatch_canaries_and_overflow_pilots() {
+    // 1. Empty (N=0), singleton (N=1), p1=0 (N=3), and skewed (N=37) batch parity across tails 0..=11.
+    for n in [0_usize, 1, 3, 37] {
+        let keys: Vec<u64> = (0..n as u64).map(|i| i.wrapping_mul(131) + 7).collect();
+        let entries: Vec<(u64, u64)> = keys.iter().map(|&k| (k, k ^ 0x5a5a)).collect();
+        let oracle: HashMap<u64, u64> = entries.iter().copied().collect();
+
+        let set = FrozenMphfSet::try_from_unique(keys.clone()).expect("set");
+        let map = FrozenMphfMap::try_from_unique_entries(entries.clone()).expect("map");
+        let sf = FrozenStaticFunc::try_from_entries(entries).expect("sf");
+
+        let mut pool = Vec::new();
+        for i in 0..12_usize {
+            if !keys.is_empty() && i % 2 == 0 {
+                pool.push(keys[i % keys.len()]);
+            } else {
+                pool.push(900_000 + (i as u64) * 17);
+            }
+        }
+
+        for batch_len in 0..=11 {
+            let qs = &pool[..batch_len];
+            let q_refs: Vec<&u64> = qs.iter().collect();
+
+            let mut out_set_val = vec![true; batch_len];
+            let mut out_set_ref = vec![true; batch_len];
+            set.contains_batch(qs, &mut out_set_val);
+            set.contains_ref_batch(&q_refs, &mut out_set_ref);
+            assert_eq!(out_set_val, out_set_ref);
+
+            let canary = 0xdead_beef_u64;
+            let mut out_map_val: Vec<Option<&u64>> = vec![Some(&canary); batch_len];
+            let mut out_map_ref: Vec<Option<&u64>> = vec![Some(&canary); batch_len];
+            map.get_batch(qs, &mut out_map_val);
+            map.get_ref_batch(&q_refs, &mut out_map_ref);
+            assert_eq!(out_map_val, out_map_ref);
+
+            for (idx, q) in qs.iter().enumerate() {
+                let want = oracle.get(q);
+                assert_eq!(out_set_val[idx], want.is_some());
+                assert_eq!(out_map_val[idx].copied(), want.copied());
+            }
+
+            if n > 0 {
+                let member_qs: Vec<u64> = (0..batch_len).map(|i| keys[i % keys.len()]).collect();
+                let member_refs: Vec<&u64> = member_qs.iter().collect();
+                let mut out_sf: Vec<&u64> = vec![&canary; batch_len];
+                sf.eval_unchecked_member_ref_batch(&member_refs, &mut out_sf);
+                for (idx, q) in member_qs.iter().enumerate() {
+                    assert_eq!(*out_sf[idx], oracle[q]);
+                }
+            } else if batch_len == 0 {
+                let mut empty_out: [&u64; 0] = [];
+                sf.eval_unchecked_member_ref_batch(&[], &mut empty_out);
+            } else {
+                let mut canary_sf: Vec<&u64> = vec![&canary; batch_len];
+                let panicked = catch_unwind(AssertUnwindSafe(|| {
+                    sf.eval_unchecked_member_ref_batch(&q_refs, &mut canary_sf);
+                }));
+                assert!(panicked.is_err());
+                assert!(
+                    canary_sf
+                        .iter()
+                        .all(|&p| std::ptr::eq(p, &raw const canary))
+                );
+            }
+        }
+
+        // Pre-write length mismatch canary checks across all 5 batch entry points.
+        let qs3 = [1_u64, 2, 3];
+        let qrefs3 = [&qs3[0], &qs3[1], &qs3[2]];
+        let canary_val = 0xcafe_babe_u64;
+
+        let mut bool_canary = [true, true];
+        assert!(
+            catch_unwind(AssertUnwindSafe(
+                || set.contains_batch(&qs3, &mut bool_canary)
+            ))
+            .is_err()
+        );
+        assert_eq!(bool_canary, [true, true]);
+
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                set.contains_ref_batch(&qrefs3, &mut bool_canary);
+            }))
+            .is_err()
+        );
+        assert_eq!(bool_canary, [true, true]);
+
+        let mut opt_canary: [Option<&u64>; 2] = [Some(&canary_val), Some(&canary_val)];
+        assert!(catch_unwind(AssertUnwindSafe(|| map.get_batch(&qs3, &mut opt_canary))).is_err());
+        assert!(opt_canary.iter().all(|o| o == &Some(&canary_val)));
+
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                map.get_ref_batch(&qrefs3, &mut opt_canary);
+            }))
+            .is_err()
+        );
+        assert!(opt_canary.iter().all(|o| o == &Some(&canary_val)));
+
+        let mut sf_canary: [&u64; 2] = [&canary_val, &canary_val];
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                sf.eval_unchecked_member_ref_batch(&qrefs3, &mut sf_canary);
+            }))
+            .is_err()
+        );
+        assert!(
+            sf_canary
+                .iter()
+                .all(|&p| std::ptr::eq(p, &raw const canary_val))
+        );
+    }
+
+    // 2. Deterministic overflow-pilot exercise across all 4 pipelined lanes and remainder tail.
+    let ovf_keys = random_u64_keys(4_096, 0, 0x5150_4f56_4634).keys;
+    let mut ovf_entries: Option<(Vec<(u64, u64)>, MphfPolicy)> = None;
+    for seed in 0_u64..64 {
+        let policy = MphfPolicy::default().with_seed(0x7700_0000 + seed);
+        let idx = MphfIndex::try_build(&ovf_keys, |k| k, policy).expect("build 4k");
+        if idx.overflow_count() > 0 {
+            let entries = ovf_keys.iter().map(|&k| (k, k.wrapping_mul(3))).collect();
+            ovf_entries = Some((entries, policy));
+            break;
+        }
+    }
+    let (entries, policy) = ovf_entries.expect("at least one 4k seed produces an overflow pilot");
+    let map =
+        FrozenMphfMap::try_from_unique_entries_with_policy(entries.clone(), policy).expect("map");
+    let set = map.keys_set();
+    let sf = FrozenStaticFunc::try_from_entries_with_policy(entries, policy).expect("sf");
+    assert!(map.index().overflow_count() > 0);
+
+    for &k in &ovf_keys {
+        let q5 = [k, k, k, k, k];
+        let q5_refs = [&k, &k, &k, &k, &k];
+        let mut b_out = [false; 5];
+        set.contains_batch(&q5, &mut b_out);
+        assert_eq!(b_out, [true; 5]);
+
+        let mut m_out: [Option<&u64>; 5] = [None; 5];
+        map.get_batch(&q5, &mut m_out);
+        let expected = k.wrapping_mul(3);
+        assert!(m_out.iter().all(|o| o.copied() == Some(expected)));
+
+        let dummy = 0_u64;
+        let mut sf_out: [&u64; 5] = [&dummy; 5];
+        <FrozenStaticFunc<u64, u64> as StaticFunction<u64>>::eval_unchecked_member_ref_batch(
+            &sf,
+            &q5_refs,
+            &mut sf_out,
+        );
+        assert!(sf_out.iter().all(|&&v| v == expected));
+    }
+}
+
+#[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    clippy::too_many_lines
+)]
+fn hasher_word_fast_paths_match_byte_stream_across_all_widths_and_borrow() {
+    struct ByteStreamRaw<'a>(&'a [u8]);
+    impl Hash for ByteStreamRaw<'_> {
+        fn hash<H: Hasher>(&self, state: &mut H) {
+            for b in self.0 {
+                state.write(core::slice::from_ref(b));
+            }
+        }
+    }
+
+    fn assert_word_matches_bytes<K: Eq + Hash>(keys: Vec<K>, to_bytes: impl Fn(&K) -> Vec<u8>) {
+        for seed in [0_u64, 0x4652_4f53_544d_5048, 0x9e37_79b9_7f4a_7c15] {
+            let policy = MphfPolicy::default().with_seed(seed);
+            let idx = MphfIndex::try_build(&keys, |k| k, policy).expect("build index");
+            for k in &keys {
+                let raw = to_bytes(k);
+                assert_eq!(
+                    idx.lookup(k),
+                    idx.lookup(&ByteStreamRaw(&raw)),
+                    "Hasher write_* diverged from byte-by-byte stream under seed {seed:#x}"
+                );
+            }
+        }
+    }
+
+    // All aligned primitive integer widths (u8..=u128, i8..=i128, usize, isize).
+    assert_word_matches_bytes((0_u8..=127).collect(), |v| vec![*v]);
+    assert_word_matches_bytes((-64_i8..64).collect(), |v| v.to_ne_bytes().to_vec());
+    assert_word_matches_bytes((0_u16..256).map(|i| i * 251).collect(), |v| {
+        v.to_ne_bytes().to_vec()
+    });
+    assert_word_matches_bytes((-128_i16..128).map(|i| i * 199).collect(), |v| {
+        v.to_ne_bytes().to_vec()
+    });
+    assert_word_matches_bytes(
+        (0_u32..256).map(|i| i.wrapping_mul(0x9e37_79b9)).collect(),
+        |v| v.to_ne_bytes().to_vec(),
+    );
+    assert_word_matches_bytes(
+        (-128_i32..128)
+            .map(|i| i.wrapping_mul(0x1357_9bdf))
+            .collect(),
+        |v| v.to_ne_bytes().to_vec(),
+    );
+    assert_word_matches_bytes(random_u64_keys(512, 0, 0x1122_3344).keys, |v| {
+        v.to_ne_bytes().to_vec()
+    });
+    assert_word_matches_bytes(
+        random_u64_keys(512, 0, 0x5566_7788)
+            .keys
+            .into_iter()
+            .map(|x| x as i64)
+            .collect(),
+        |v| v.to_ne_bytes().to_vec(),
+    );
+    assert_word_matches_bytes(
+        (0_u128..256)
+            .map(|i| (i << 71) ^ i.wrapping_mul(0x9e37_79b9_7f4a_7c15))
+            .collect(),
+        |v| v.to_ne_bytes().to_vec(),
+    );
+    assert_word_matches_bytes(
+        (-128_i128..128)
+            .map(|i| (i << 69) ^ i.wrapping_mul(0x517c_c1b7_2722_0a95))
+            .collect(),
+        |v| v.to_ne_bytes().to_vec(),
+    );
+    assert_word_matches_bytes((0_usize..256).map(|i| i * 997).collect(), |v| {
+        v.to_ne_bytes().to_vec()
+    });
+    assert_word_matches_bytes((-128_isize..128).map(|i| i * 991).collect(), |v| {
+        v.to_ne_bytes().to_vec()
+    });
+
+    // Unaligned (`buf_len != 0`) prefixes followed by u64, i64, u128, i128 writes.
+    let mixed_tuples: Vec<(u8, u64, i16, i64, u32, u128, u8, i128)> = (0..256_u64)
+        .map(|i| {
+            (
+                i as u8,
+                i.wrapping_mul(0xbf58_476d_1ce4_e5b9),
+                -(i as i16),
+                -(i as i64 * 1_000_003),
+                (i as u32).rotate_left(7),
+                (u128::from(i) << 80) | u128::from(i ^ 0xdead_beef),
+                (i as u8) ^ 0x5a,
+                -(i128::from(i) << 73),
+            )
+        })
+        .collect();
+    assert_word_matches_bytes(mixed_tuples, |(a, b, c, d, e, f, g, h)| {
+        let mut out = Vec::new();
+        out.extend_from_slice(&a.to_ne_bytes());
+        out.extend_from_slice(&b.to_ne_bytes());
+        out.extend_from_slice(&c.to_ne_bytes());
+        out.extend_from_slice(&d.to_ne_bytes());
+        out.extend_from_slice(&e.to_ne_bytes());
+        out.extend_from_slice(&f.to_ne_bytes());
+        out.extend_from_slice(&g.to_ne_bytes());
+        out.extend_from_slice(&h.to_ne_bytes());
+        out
+    });
+
+    // Golden slot parity on canonical seed for u64 corpus + String/&str Borrow equivalence.
+    let golden_idx =
+        MphfIndex::try_build(&[0_u64, 1, 42, u64::MAX], |k| k, MphfPolicy::default()).unwrap();
+    for k in [0_u64, 1, 42, u64::MAX] {
+        assert_eq!(
+            golden_idx.lookup(&k),
+            golden_idx.lookup(&ByteStreamRaw(&k.to_ne_bytes()))
+        );
+    }
+
+    let strings: Vec<String> = (0..128)
+        .map(|i| format!("str-borrow-key-{i:04}-len-{}", "x".repeat(i % 19)))
+        .collect();
+    let str_set = FrozenMphfSet::try_from_unique(strings.clone()).unwrap();
+    for s in &strings {
+        assert!(str_set.contains(s.as_str()));
+        assert_eq!(str_set.slot_of(s), str_set.slot_of(s.as_str()));
     }
 }

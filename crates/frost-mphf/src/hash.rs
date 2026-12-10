@@ -19,18 +19,48 @@ pub(crate) const fn mix64(mut x: u64) -> u64 {
 
 /// Maps a 64-bit uniform hash into `0..range` without division.
 #[inline]
-pub(crate) fn fast_range32(hash: u64, range: u32) -> usize {
-    let prod = (u128::from(hash) * u128::from(range)) >> 64;
-    let slot = u32::try_from(prod).expect("fast_range32 result fits u32");
-    usize::try_from(slot).expect("slot fits usize")
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "upper 64 bits of (u64 * u32) are strictly < range <= u32::MAX"
+)]
+pub(crate) const fn fast_range32(hash: u64, range: u32) -> usize {
+    (((hash as u128) * (range as u128)) >> 64) as u32 as usize
 }
 
 /// Maps a 32-bit uniform value into `0..range` without division.
 #[inline]
-pub(crate) fn fast_range_from_u32(hash: u32, range: u32) -> usize {
-    let prod = (u64::from(hash) * u64::from(range)) >> 32;
-    let bucket = u32::try_from(prod).expect("fast_range_from_u32 result fits u32");
-    usize::try_from(bucket).expect("bucket fits usize")
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "upper 32 bits of (u32 * u32) are strictly < range <= u32::MAX"
+)]
+pub(crate) const fn fast_range_from_u32(hash: u32, range: u32) -> usize {
+    (((hash as u64) * (range as u64)) >> 32) as u32 as usize
+}
+
+/// Precomputed initial SipHash-1-3-128 state `(v0..v3)` for a fixed build seed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SipKey {
+    v0: u64,
+    v1: u64,
+    v2: u64,
+    v3: u64,
+}
+
+impl SipKey {
+    pub(crate) const ZERO: Self = Self::new(0);
+
+    #[inline]
+    pub(crate) const fn new(seed: u64) -> Self {
+        let k0 = mix64(seed);
+        let k1 = mix64(k0);
+        Self {
+            v0: SIP_K0_INIT ^ k0,
+            // 128-bit SipHash variant flips low byte of v1 with 0xee.
+            v1: SIP_K1_INIT ^ k1 ^ 0xee,
+            v2: SIP_K2_INIT ^ k0,
+            v3: SIP_K3_INIT ^ k1,
+        }
+    }
 }
 
 /// Pure-`core` streaming SipHash-1-3-128 hasher.
@@ -49,15 +79,12 @@ struct SipHasher13 {
 
 impl SipHasher13 {
     #[inline]
-    fn new(seed: u64) -> Self {
-        let k0 = mix64(seed);
-        let k1 = mix64(k0);
+    const fn from_key(key: SipKey) -> Self {
         Self {
-            v0: SIP_K0_INIT ^ k0,
-            // 128-bit SipHash variant flips low byte of v1 with 0xee.
-            v1: SIP_K1_INIT ^ k1 ^ 0xee,
-            v2: SIP_K2_INIT ^ k0,
-            v3: SIP_K3_INIT ^ k1,
+            v0: key.v0,
+            v1: key.v1,
+            v2: key.v2,
+            v3: key.v3,
             buf: 0,
             buf_len: 0,
             total_len: 0,
@@ -149,25 +176,57 @@ impl Hasher for SipHasher13 {
             }
         }
 
-        while bytes.len() >= 8 {
-            let chunk: [u8; 8] = [
-                bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-            ];
+        let (chunks, rem) = bytes.as_chunks::<8>();
+        for &chunk in chunks {
             self.absorb_block(u64::from_le_bytes(chunk));
-            bytes = &bytes[8..];
         }
 
-        for &byte in bytes {
+        for &byte in rem {
             self.buf |= u64::from(byte) << (self.buf_len * 8);
             self.buf_len += 1;
         }
     }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        if self.buf_len == 0 {
+            self.total_len = self.total_len.wrapping_add(8);
+            self.absorb_block(u64::from_le_bytes(i.to_ne_bytes()));
+        } else {
+            self.write(&i.to_ne_bytes());
+        }
+    }
+
+    #[inline]
+    fn write_i64(&mut self, i: i64) {
+        self.write_u64(u64::from_ne_bytes(i.to_ne_bytes()));
+    }
+
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        if self.buf_len == 0 {
+            let b = i.to_ne_bytes();
+            let lo = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
+            let hi = u64::from_le_bytes([b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]]);
+            self.total_len = self.total_len.wrapping_add(16);
+            self.absorb_block(lo);
+            self.absorb_block(hi);
+        } else {
+            self.write(&i.to_ne_bytes());
+        }
+    }
+
+    #[inline]
+    fn write_i128(&mut self, i: i128) {
+        self.write_u128(u128::from_ne_bytes(i.to_ne_bytes()));
+    }
 }
 
-/// Computes two independent 64-bit hashes `(h1, h2)` for `value` under `seed`.
+/// Computes two independent 64-bit hashes `(h1, h2)` for `value` using a
+/// precomputed [`SipKey`].
 #[inline]
-pub(crate) fn hash_128<Q: Hash + ?Sized>(seed: u64, value: &Q) -> (u64, u64) {
-    let mut hasher = SipHasher13::new(seed);
+pub(crate) fn hash_128_with_key<Q: Hash + ?Sized>(key: SipKey, value: &Q) -> (u64, u64) {
+    let mut hasher = SipHasher13::from_key(key);
     value.hash(&mut hasher);
     hasher.finish_128()
 }

@@ -11,7 +11,7 @@ pub(crate) use alloc::rc::Rc as Shared;
 #[cfg(target_has_atomic = "ptr")]
 pub(crate) use alloc::sync::Arc as Shared;
 
-use crate::index::MphfIndex;
+use crate::index::{IndexScalars, MphfIndex};
 use crate::policy::{MphfError, MphfPolicy};
 
 /// Shared exact key table indexed directly by [`MphfIndex`] slot order.
@@ -140,17 +140,7 @@ impl<K> MphfKeyTable<K> {
     }
 
     #[inline]
-    pub(crate) fn len(&self) -> usize {
-        self.keys.len()
-    }
-
-    #[inline]
-    pub(crate) fn is_empty(&self) -> bool {
-        self.keys.is_empty()
-    }
-
-    #[inline]
-    pub(crate) fn index(&self) -> &MphfIndex {
+    pub(crate) const fn index(&self) -> &MphfIndex {
         &self.index
     }
 
@@ -159,15 +149,27 @@ impl<K> MphfKeyTable<K> {
         &self.keys
     }
 
-    /// Verifies exact stored-key equivalence at the candidate MPHF slot,
-    /// returning `Some((slot, stored_key))` with zero false positives.
+    /// Verifies exact stored-key equivalence using preloaded `scalars` so
+    /// hashing and bucket computation begin before dereferencing `Shared`.
     #[inline]
-    pub(crate) fn find<Q>(&self, query: &Q) -> Option<(usize, &K)>
+    pub(crate) fn find_with_scalars<Q>(
+        &self,
+        scalars: &IndexScalars,
+        query: &Q,
+    ) -> Option<(usize, &K)>
     where
         K: Borrow<Q>,
         Q: Eq + Hash + ?Sized,
     {
-        let slot = self.index.lookup(query)?;
+        if scalars.len <= 1 {
+            if scalars.len == 0 {
+                return None;
+            }
+            let stored = &self.keys[0];
+            return (stored.borrow() == query).then_some((0, stored));
+        }
+        let (bucket, h2) = scalars.hash_and_bucket(query);
+        let slot = self.index.slot_from_bucket_h2(scalars, bucket, h2);
         let stored = &self.keys[slot];
         (stored.borrow() == query).then_some((slot, stored))
     }
