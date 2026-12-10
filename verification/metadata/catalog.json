@@ -5,7 +5,30 @@
     "verification/criterion-pilot/Cargo.toml",
     "verification/sota-comparisons/Cargo.toml"
   ],
-  "contracts": [],
+  "contracts": [
+    {
+      "id": "C-VERIFICATION-CATALOG",
+      "title": "Workspace verification catalog discovery, strict schema validation, benchmark inventory enforcement, and cross-crate ID uniqueness",
+      "source": "verification/catalog/README.md; CRATES.md",
+      "obligations": [
+        "Discover every test and benchmark across workspace and isolated manifests",
+        "Reject missing, unknown, duplicate, or unreviewed curated fields",
+        "Enforce global case and contract ID uniqueness across merged catalogs",
+        "Validate benchmark listings and reject omitted or stale benchmark cases"
+      ]
+    },
+    {
+      "id": "C-SOTA-COMPARISONS",
+      "title": "Paired external comparison harness alternates rounds, enforces exactness before timing, and records host metadata",
+      "source": "verification/sota-comparisons/README.md; docs/maintainers/benchmarks.md",
+      "obligations": [
+        "Alternate paired rounds with equal query counts and at least three rounds",
+        "Stop before recording any sample on exactness mismatch",
+        "Provide deterministic filterable case listing",
+        "Record stable host metadata with explicit unknown fallbacks"
+      ]
+    }
+  ],
   "targets": [
     {
       "path": "verification/catalog/src/main.rs",
@@ -33,442 +56,492 @@
       "id": "T-MAIN-001",
       "file": "verification/catalog/src/bench.rs",
       "selector": "test:bench::tests::compare_rejects_new_operation_under_existing_prefix_and_stale_entries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench::tests::compare rejects new operation under existing prefix and stale entries",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Inventory diff rejects an unlisted operation under an existing prefix and rejects stale inventory entries",
+      "scenario": "Compare discovered benchmark listings against a sidecar inventory with missing and stale operations",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-002",
       "file": "verification/catalog/src/bench.rs",
       "selector": "test:bench::tests::derived_metadata_is_structural_and_names_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
+        "benchmark",
+        "native-control",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench::tests::derived metadata is structural and names controls",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Derived benchmark metadata extracts structural prefix, timing class, and explicit native controls",
+      "scenario": "Derive benchmark metadata records from canonical listing lines and inspect structural control fields",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-003",
       "file": "verification/catalog/src/bench.rs",
       "selector": "test:bench::tests::listing_parser_rejects_empty_malformed_unknown_timing_and_duplicates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench::tests::listing parser rejects empty malformed unknown timing and duplicates",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Listing parser rejects empty, malformed, unknown-timing, and duplicate benchmark lines",
+      "scenario": "Feed malformed, empty, duplicate, and unknown-timing benchmark listing lines to the parser",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-004",
       "file": "verification/catalog/src/bench.rs",
       "selector": "test:bench::tests::scaffold_adds_only_missing_entries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench::tests::scaffold adds only missing entries",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Benchmark inventory scaffold preserves existing entries and inserts only missing benchmark cases",
+      "scenario": "Run benchmark inventory scaffolding over a partially populated inventory and check diff stability",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-005",
       "file": "verification/catalog/src/json.rs",
       "selector": "test:json::tests::round_trips_and_rejects_non_canonical_input",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: json::tests::round trips and rejects non canonical input",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Canonical JSON parser/printer round-trips valid documents and rejects non-canonical syntax",
+      "scenario": "Parse and re-emit catalog JSON values and assert non-canonical or invalid JSON inputs fail",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-006",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::broken_paths_selectors_and_obligations_are_rejected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::broken paths selectors and obligations are rejected",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Catalog validator rejects nonexistent source paths, unknown selectors, and empty contract obligations",
+      "scenario": "Validate synthetic catalogs with broken file paths, stale selectors, and missing obligations",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-007",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::discovery_finds_tests_in_targets_and_module_files_only",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::discovery finds tests in targets and module files only",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Test discovery visits only Cargo targets and loaded module files, ignoring unreferenced files",
+      "scenario": "Run AST discovery over a synthetic crate containing target modules and stray Rust files",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-008",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::duplicate_ids_and_selectors_are_rejected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::duplicate ids and selectors are rejected",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Catalog check reports errors on duplicate case IDs and duplicate file-plus-selector entries",
+      "scenario": "Validate synthetic catalogs containing duplicate case identifiers and duplicate selectors",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-009",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::executed_benchmark_inventory_rejects_an_omitted_case",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::executed benchmark inventory rejects an omitted case",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Executed benchmark inventory validation rejects any benchmark case omitted from inventory",
+      "scenario": "Validate a catalog whose executed benchmark target omits a case from its inventory sidecar",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-010",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::missing_unknown_and_unreviewed_fields_are_rejected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::missing unknown and unreviewed fields are rejected",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Curated cases with missing fields, unknown tags/areas/kinds, or unreviewed placeholders are rejected",
+      "scenario": "Validate synthetic catalogs exercising missing keys, unknown vocabulary tokens, and unreviewed values",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-011",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::scaffold_adds_only_uncovered_entries_and_check_then_passes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::scaffold adds only uncovered entries and check then passes",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Scaffolding appends only uncovered tests without mutating curated entries and subsequent check passes",
+      "scenario": "Scaffold an incomplete synthetic catalog and verify existing entries remain intact while check succeeds",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-012",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::valid_catalog_passes_and_reports_gaps_honestly",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::valid catalog passes and reports gaps honestly",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Valid catalog passes check and reports curated versus scaffolded counts honestly without inflation",
+      "scenario": "Check a valid mixed catalog and verify exact reported curated, scaffolded, and contract totals",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-013",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::discovery_handles_directory_target_paths_names_and_non_code",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::discovery handles directory target paths names and non code",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Discovery resolves nested module directory paths, renamed targets, and skips non-code files",
+      "scenario": "Run discovery on a synthetic package with directory modules, custom target paths, and non-Rust assets",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-014",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::validation_rejects_wrong_collection_types_and_missing_cases",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::validation rejects wrong collection types and missing cases",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Schema check rejects wrong JSON value types on collection fields and missing case coverage",
+      "scenario": "Validate synthetic catalogs with wrong JSON types for arrays/objects and uncataloged discovered tests",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-015",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::case_ids_are_unique_across_catalog_files",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::case ids are unique across catalog files",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Merged workspace validation rejects a case ID reused across root and member catalog files",
+      "scenario": "Merge two synthetic catalog files sharing one case ID and assert cross-file collision rejection",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MAIN-016",
       "file": "verification/catalog/src/main.rs",
       "selector": "test:tests::member_catalogs_merge_with_the_root_catalog",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "catalog",
         "integration"
       ],
       "features": "inherit",
       "area": "support",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::member catalogs merge with the root catalog",
-      "seed": "unreviewed",
+      "provenance": "verification/catalog/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Member crate catalogs merge cleanly with root catalog while preserving relative path resolution",
+      "scenario": "Load a synthetic workspace with root and member catalogs and verify unified merged validation",
+      "seed": "none",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SOTA_COMPARISONS-001",
       "file": "verification/sota-comparisons/src/main.rs",
       "selector": "test:tests::paired_rounds_alternate_with_equal_query_counts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "benchmark",
+        "native-control",
         "integration"
       ],
       "features": "inherit",
       "area": "verification",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::paired rounds alternate with equal query counts",
-      "seed": "unreviewed",
+      "provenance": "verification/sota-comparisons/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SOTA-COMPARISONS"
+      ],
+      "oracle": "Paired execution strictly alternates AB/BA order across rounds with identical query counts per side",
+      "scenario": "Run the paired round scheduler on synthetic handlers and assert alternating order and equal counts",
+      "seed": "fixed",
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SOTA_COMPARISONS-002",
       "file": "verification/sota-comparisons/src/main.rs",
       "selector": "test:tests::rounds_require_at_least_three",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "verification",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::rounds require at least three",
-      "seed": "unreviewed",
+      "provenance": "verification/sota-comparisons/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-SOTA-COMPARISONS"
+      ],
+      "oracle": "CLI argument validation rejects round counts below three before starting measurements",
+      "scenario": "Pass fewer than three rounds to the sota-comparisons runner and assert early rejection",
+      "seed": "none",
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SOTA_COMPARISONS-003",
       "file": "verification/sota-comparisons/src/main.rs",
       "selector": "test:tests::listing_is_deterministic_and_filterable",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "verification",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::listing is deterministic and filterable",
-      "seed": "unreviewed",
+      "provenance": "verification/sota-comparisons/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SOTA-COMPARISONS"
+      ],
+      "oracle": "Case listing order is deterministic across repeated calls and filter substrings match exact subsets",
+      "scenario": "List sota-comparisons cases unfiltered and filtered and verify deterministic ordering",
+      "seed": "none",
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SOTA_COMPARISONS-004",
       "file": "verification/sota-comparisons/src/main.rs",
       "selector": "test:tests::exactness_mismatch_stops_before_any_sample",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "benchmark",
+        "native-control",
         "integration"
       ],
       "features": "inherit",
       "area": "verification",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::exactness mismatch stops before any sample",
-      "seed": "unreviewed",
+      "provenance": "verification/sota-comparisons/README.md",
+      "kind": "regression",
+      "contracts": [
+        "C-SOTA-COMPARISONS"
+      ],
+      "oracle": "Disagreeing Frost versus external baseline answers fail immediately with zero timed samples recorded",
+      "scenario": "Run paired pre-check with a deliberately mismatched baseline oracle and assert abort before timing",
+      "seed": "fixed",
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SOTA_COMPARISONS-005",
       "file": "verification/sota-comparisons/src/host.rs",
       "selector": "test:host::tests::metadata_has_stable_fields_and_unknown_fallbacks",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "benchmark",
         "integration"
       ],
       "features": "inherit",
       "area": "verification",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: host::tests::metadata has stable fields and unknown fallbacks",
-      "seed": "unreviewed",
+      "provenance": "verification/sota-comparisons/README.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SOTA-COMPARISONS"
+      ],
+      "oracle": "Host metadata collector emits all required schema keys and substitutes explicit unknown fallbacks",
+      "scenario": "Collect host metadata with synthetic missing probes and verify stable fields and unknown defaults",
+      "seed": "none",
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "B-ORDERED_SET-001",
