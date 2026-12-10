@@ -726,12 +726,11 @@ run_list_mode() {
     err_file="$run_dir/${pkg}.${target}.stderr"
     inv_log="$run_dir/${pkg}.${target}.inventory.log"
 
-    if ! (
-      unset FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK FROST_BENCH_LIST_META
-      export FROST_BENCH_LIST=1
-      export FROST_BENCH_PKG="$pkg"
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_file" 2>"$err_file"; then
+    if ! env \
+      -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING -u FROST_BENCH_QUICK -u FROST_BENCH_LIST_META \
+      FROST_BENCH_LIST=1 "FROST_BENCH_PKG=$pkg" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_file" 2>"$err_file"; then
       cat "$err_file" >&2
       printf 'error: bench-list failed for %s/%s (artifacts preserved in %s)\n' "$pkg" "$target" "$run_dir" >&2
       exit 1
@@ -835,6 +834,7 @@ run_full_mode() {
   local -a run_targets=()
   local -a run_dirs=()
   local -a run_sources=()
+  local -a env_args=()
 
   require_tag_sidecars_if_needed
 
@@ -894,20 +894,22 @@ run_full_mode() {
     raw_csv="$run_dir/${pkg}.${target}.csv"
     err_file="$run_dir/${pkg}.${target}.stderr"
 
-    if (
-      unset FROST_BENCH_LIST FROST_BENCH_LIST_META FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_QUICK
-      export FROST_BENCH_PKG="$pkg"
-      if [[ -n $bench_filter ]]; then
-        export FROST_BENCH_FILTER="$bench_filter"
-      fi
-      if [[ -n $bench_tags ]]; then
-        export FROST_BENCH_TAGS="$bench_tags"
-      fi
-      if [[ $bench_scaling == 1 ]]; then
-        export FROST_BENCH_SCALING=1
-      fi
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_csv" 2>"$err_file"; then
+    env_args=(
+      -u FROST_BENCH_LIST -u FROST_BENCH_LIST_META -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING -u FROST_BENCH_QUICK
+      "FROST_BENCH_PKG=$pkg"
+    )
+    if [[ -n $bench_filter ]]; then
+      env_args+=("FROST_BENCH_FILTER=$bench_filter")
+    fi
+    if [[ -n $bench_tags ]]; then
+      env_args+=("FROST_BENCH_TAGS=$bench_tags")
+    fi
+    if [[ $bench_scaling == 1 ]]; then
+      env_args+=("FROST_BENCH_SCALING=1")
+    fi
+    if env "${env_args[@]}" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_csv" 2>"$err_file"; then
       :
     else
       rc=$?
@@ -1074,12 +1076,11 @@ run_quick_mode() {
     raw_csv="$run_dir/${pkg}.${target}.csv"
     err_file="$run_dir/${pkg}.${target}.stderr"
 
-    if (
-      unset FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING
-      export FROST_BENCH_QUICK=1
-      export FROST_BENCH_PKG="$pkg"
-      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target"
-    ) >"$raw_csv" 2>"$err_file"; then
+    if env \
+      -u FROST_BENCH_LIST -u FROST_BENCH_FILTER -u FROST_BENCH_TAGS -u FROST_BENCH_SCALING \
+      FROST_BENCH_QUICK=1 "FROST_BENCH_PKG=$pkg" \
+      "$cargo_bin" bench --locked --profile "$bench_profile" --all-features -p "$pkg" --bench "$target" \
+      >"$raw_csv" 2>"$err_file"; then
       :
     else
       rc=$?
