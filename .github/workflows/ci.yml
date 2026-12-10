@@ -58,7 +58,7 @@ jobs:
       - name: Install shell validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y bats build-essential bzip2 curl jq shellcheck shfmt
+          sudo apt-get install --no-install-recommends -y bats bison build-essential bzip2 curl jq libncurses-dev shellcheck shfmt
       - name: Cache pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57
         id: portability-tools-cache
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -79,7 +79,7 @@ jobs:
             local expected_sha=$2
             local out=$3
             local url=''
-            for url in "https://ftpmirror.gnu.org/gnu/$rel" "https://ftp.gnu.org/gnu/$rel"; do
+            for url in "https://ftp.gnu.org/gnu/$rel" "https://ftpmirror.gnu.org/gnu/$rel"; do
               if curl -fsSL --retry 3 --connect-timeout 20 "$url" -o "$out"; then
                 if printf '%s  %s\n' "$expected_sha" "$out" | sha256sum -c -; then
                   return 0
@@ -103,7 +103,7 @@ jobs:
           )
 
           fetch_verified "make/make-3.81.tar.bz2" \
-            "f3e69023771e23908f5d5592954d8271d3d6af09693cecfd29cee6fde8550dc" \
+            "f3e69023771e23908f5d5592954d8271d3d6af09693cecfd29cee6fde8550dc8" \
             "$work/make-3.81.tar.bz2"
           tar -xjf "$work/make-3.81.tar.bz2" -C "$work"
           python3 -I - "$work/make-3.81/glob/glob.c" <<'PY'
@@ -116,19 +116,19 @@ jobs:
           PY
           (
             cd "$work/make-3.81"
-            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int" ./configure --prefix="$work/stage-make"
+            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-int-conversion -Wno-incompatible-pointer-types" ./configure --prefix="$work/stage-make"
             make -j"$(nproc)"
             cp make "$prefix/bin/make-3.81"
           )
 
           fetch_verified "bash/bash-3.2.57.tar.gz" \
-            "3fa9211b9bec0a025b02c153c4c4f44196c87368887f83f22b44457b373e302c" \
+            "3fa9daf85ebf35068f090ce51283ddeeb3c75eb5bc70b1a4a7cb05868bfe06a4" \
             "$work/bash-3.2.57.tar.gz"
           tar -xzf "$work/bash-3.2.57.tar.gz" -C "$work"
           (
             cd "$work/bash-3.2.57"
-            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-strict-prototypes -fcommon" ./configure --prefix="$work/stage-bash" --without-bash-malloc
-            make -j"$(nproc)"
+            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-strict-prototypes -fcommon" ./configure --prefix="$work/stage-bash" --without-bash-malloc
+            make
             cp bash "$prefix/bin/bash-3.2"
           )
 
