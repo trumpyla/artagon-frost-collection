@@ -36,11 +36,12 @@
   the 12 public-library packages).
 - **Matched-scope coverage baseline & observation tooling (`frost-wou.7`, `frost-wou.9`):**
   Expanded semantic API and boundary tests across all crates and froze the
-  Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`a228a200`, Rust
-  1.99.1, `cargo-llvm-cov` 0.9.3, LLVM 23.1.7) at **97.659% lines**
-  (`28,153/28,828`), **97.368% regions** (`44,202/45,397`), and **98.333%
-  functions** (`5,131/5,218`), exceeding the `>= 90% / >= 90% / >= 85%`
-  targets (`scoped_exact_ratchet_enforced` PASS). Added
+  Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`1ab66156`, Rust
+  1.99.1 commit `58cf8f9c35b3`, `cargo-llvm-cov` 0.9.3, Homebrew LLVM 23.1.7)
+  at **97.662% lines** (`28,154/28,828`), **97.368% regions**
+  (`44,202/45,397`), and **98.333% functions** (`5,131/5,218`), exceeding the
+  `>= 90% / >= 90% / >= 85%` targets (`scoped_exact_ratchet_enforced` PASS,
+  immutable raw export archived under `verification/archive/coverage/`). Added
   `scripts/coverage-observe.sh` (`frost-coverage-observation/v2`, positive
   branch denominator guard, and `make coverage-profiles` across 10 isolated
   facade profiles — `10/10` measured locally).
@@ -64,7 +65,8 @@
   closed exotic benchmark gaps in `exotic_mphf`, `exotic_filters`, and
   `exotic_lpm`, added isolated `verification/criterion-pilot` (`criterion
   =0.5.1`, added to `forbidden_isolated` / `forbidden_roster`), executed the
-  full timed native, SOTA, and 5-round paired Criterion suites on `a228a200`,
+  full timed native, SOTA, and 5-round paired Criterion suites (`a228a200` and
+  refreshed `c0517ab2` passes; archived in `verification/benchmarks/w1-baseline/`),
   and published [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Unreleased — Phase E6 static functions and membership filters

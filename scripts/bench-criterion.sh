@@ -586,7 +586,7 @@ main() {
   esac
 
   local native_case_count=0
-  native_case_count=$(grep -c $'^case\t' "$native_list" || printf '0')
+  native_case_count=$(grep -c $'^case\t' "$native_list" || true)
 
   local report_path="$run_dir/comparison-report.json"
   # shellcheck disable=SC2016 # jq variables are intentional.

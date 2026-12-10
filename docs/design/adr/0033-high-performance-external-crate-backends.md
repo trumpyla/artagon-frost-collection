@@ -85,12 +85,16 @@ parameterized contract verification (`frost-wou.12`).
      never in core or default profiles.
    - **Hard rejected:** `GPL-*`, `AGPL-*`, `LGPL-*`, and unlicensed crates
      (`pthash`, `btree-vec`, `algebra`).
-2. **Advisory and tooling gate (`deny.toml` + `make deny`):**
-   - Wave W1 adds root `deny.toml` and `make deny` (`cargo-deny` /
-     `cargo audit --json`) alongside standalone
+2. **Advisory and tooling gates (`deny.toml`, `make deny`, and `make deny-advisories`):**
+   - Wave W1 adds root `deny.toml`, offline `make deny` (`cargo deny --offline
+     check licenses bans sources`), and explicit `make deny-advisories`
+     (`cargo deny check advisories` online by default, or with a pre-provisioned
+     advisory DB via `DENY_OFFLINE=1`) alongside standalone
      `verification/backend-comparisons/` (`frost-backend-comparisons`, added to
      `forbidden_isolated`).
-   - Zero open RustSec vulnerabilities across root and isolated lockfiles.
+   - Zero open RustSec vulnerabilities across the root workspace lockfile
+     (`make deny-advisories`) and every isolated harness lockfile (checked
+     separately per isolated manifest directory before admission).
    - Retain lockfile pin `imbl-sized-chunks >= 0.2.0` (`RUSTSEC-2026-0292`).
 3. **MSRV, duplicate lines, and Tier A FFI ban:**
    - Upstream MSRV must be `<= 1.99.1` (hard-rejecting `blart 0.7.0` at MSRV
@@ -196,14 +200,17 @@ parameterized contract verification (`frost-wou.12`).
 - **Consequences:** Frost gains structured opt-in access to top ecosystem
   engines while protecting bare, `alloc`, `default`, and `thumbv6m` builds,
   supply-chain hygiene, and `#![forbid(unsafe_code)]`.
-- **Co-updates required:** Wave W1 lands `deny.toml`, `make deny`,
-  `verification/backend-features.json`, and standalone
-  `verification/backend-comparisons/`. Each Wave W3 admission co-updates
-  `openspec/changes/qualify-external-collection-backends/` (planned),
+- **Co-updates required:** Wave W1 lands `deny.toml`, offline `make deny`,
+  explicit `make deny-advisories`, `verification/backend-features.json`, and
+  standalone `verification/backend-comparisons/`. Each Wave W3 admission
+  co-updates `openspec/changes/qualify-external-collection-backends/` (planned),
   `Cargo.toml`, `Makefile` allowlists, `CRATES.md`, `CHANGELOG.md`, rustdoc,
   benchmarks, and `verification/metadata/` catalogs.
-- **Verification gates:** `make deny`, isolated two-host A/B spikes
-  (`>= 12` alternating rounds), `make check`, `make feature-forwarding`,
-  `make feature-isolation`, `make embedded`, `make compile-fail-check`,
-  `assert_backend_differential_parity!`, `make catalog`,
-  `make catalog-inventory`, and per-file `>= 90.5/90.5/85.5` coverage.
+- **Verification gates:** offline `make deny` (`licenses bans sources`),
+  `make deny-advisories` (online or pre-provisioned DB via `DENY_OFFLINE=1`,
+  plus separate advisory audits for any isolated harness lockfiles), isolated
+  two-host A/B spikes (`>= 12` alternating rounds), `make check`,
+  `make feature-forwarding`, `make feature-isolation`, `make embedded`,
+  `make compile-fail-check`, `assert_backend_differential_parity!`,
+  `make catalog`, `make catalog-inventory`, and per-file `>= 90.5/90.5/85.5`
+  coverage.

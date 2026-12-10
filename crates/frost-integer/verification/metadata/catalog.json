@@ -1401,8 +1401,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
-      "scenario": "Verify FrozenIntSet contract `arbitrary_u64_sorted_and_roaring_algebra_match_standard_sets` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Proptest BTreeSet differential oracle across the 3x3 Sorted, Roaring, and Chunked FrozenIntSet policy matrix",
+      "scenario": "Verify arbitrary u64 set algebra agrees with BTreeSet across all 3x3 Sorted, Roaring, and Chunked representation pairs",
       "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1992,8 +1992,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "Proptest BTreeSet differential oracle across FrozenIntSet representations",
-      "scenario": "Verify FrozenIntSet contract `signed_encodings_preserve_generated_order` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Proptest scalar order-preservation and decode round-trip oracle for signed i32 and i64 WordCodec implementations",
+      "scenario": "Verify generated i32 and i64 pairs satisfy a.cmp(&b) == a.encode().cmp(&b.encode()) and exact decode round-trips",
       "seed": "proptest",
       "target": "tests/integer_sets.rs",
       "cfg": "none",

@@ -151,6 +151,7 @@ jobs:
           make coverage-gate
           bash scripts/coverage-observe.sh validate-workspace \
             --raw target/coverage/source-summary.json \
+            --producer-receipt target/coverage/scope-metadata.json \
             --output target/coverage/ci-baselines/x86_64-unknown-linux-gnu.json \
             --target x86_64-unknown-linux-gnu
           make coverage-profiles

@@ -23,7 +23,7 @@ measurement contract and reproduction rules.
 | Field | Value |
 | --- | --- |
 | Observed UTC (two passes) | Pass 1 (10 targets): `2026-12-10T01:08:40Z` – `2026-12-10T01:12:30Z`; Pass 2 (3 refreshed targets + Criterion + SOTA): `2026-12-10T02:47:25Z` – `2026-12-10T03:05Z` |
-| Source revisions & dirty flag | Pass 1: `a228a20049db5f23f8f1f4ca496f150804a10db3` (`source_dirty: true`); Pass 2: `c0517ab221c7f66ae57c143a1813311a78117027` (`source_dirty: true`, benchmark-harness / control fixes only; zero `crates/*/src` edits between passes) |
+| Source revisions & dirty flag | Pass 1: `a228a20049db5f23f8f1f4ca496f150804a10db3` (`source_dirty: true`); Pass 2: `c0517ab221c7f66ae57c143a1813311a78117027` (`source_dirty: true`, benchmark-harness / control fixes in `crates/frost-test-support/src/bench.rs` and bench files; zero library-crate `src` edits between passes) |
 | Host / OS / CPU | `aarch64-apple-darwin`, `Darwin 27.2.0 arm64`, `Apple M2 Pro` (12 cores) |
 | Compiler / Cargo / LLVM | `rustc 1.99.1 (58cf8f9c3 2026-10-13)`, `cargo 1.99.1`, LLVM `23.1.1` |
 | Profile / flags | Cargo `--profile bench` (`release` for `bench-sota`), `RUSTFLAGS=""`, unpinned |
@@ -55,7 +55,11 @@ Batch-divisor and timing contract:
   and output drop excluded. Fast O(1) hash transitions (`FrozenHashSet`,
   `FrozenHashMap`, `FrozenHashBag`) use `measure_batched_setup_output` (batch
   of `K = 256 / 64 / 16` pre-built instances moved in one tight loop, amortized
-  by `K`) to stay above single-call clock quantization.
+  by `K`) to stay above single-call clock quantization. Those batched medians
+  are upper bounds that include per-call `Vec::push` harness cost and cold
+  per-instance memory access (so medians rise with `N` even though the
+  underlying move is O(1)), and each batched sample remains shorter than the
+  `4 ms` unbatched calibration target.
 - **Speedup:** `std / frost` (`> 1.00x` means Frost is faster; `< 1.00x` means
   `std` is faster).
 
@@ -118,8 +122,9 @@ Note on `ordered.65536` vs `ordered.balanced_65536`: both measure the same
 65,536-element balanced sorted-set intersection workload in two separate
 binaries (`set_operations` vs `ordered_sets`). Frost medians are consistent
 (`65.43 us` vs `62.92 us`), while the `BTreeSet` control varies by `59%`
-(`245.74 us` vs `154.30 us`, sensitive to heap-node layout across runs), so the
-observed speedup for balanced 65,536-element intersection spans **`2.45x–3.76x`**.
+(`245.74 us` vs `154.30 us`; unmeasured hypothesis: sensitivity to heap-node
+allocation layout across binaries), so the observed speedup for balanced
+65,536-element intersection spans **`2.45x–3.76x`**.
 
 ## 3. Typed Integer Sets (`integer_sets`)
 
@@ -168,8 +173,8 @@ timing.
 | `exotic_lpm`: `ipv4_nested.4b.n16384.patricia.build` | `294.61 us` `[291.95, 301.84]` | `440.21 us` `[436.16, 465.90]` | `std_hash_by_len` (`Drop` excluded on both) | **`1.49x`** |
 | `exotic_lpm`: `ipv4_nested.4b.n262144.patricia.build` | `5.35 ms` `[5.05, 6.62]` | `7.44 ms` `[7.32, 14.95]` | `std_hash_by_len` (`Drop` excluded on both) | **`1.39x`** |
 | `exotic_mphf`: `random_u64.64b.n16384.hit_100` (`mphf_map` / `static_func`) | `23.47 us` `[23.27, 45.50]` / `23.53 us` `[22.57, 35.10]` | `8.00 us` `[7.91, 9.47]` | `HashMap` (compact MPHF vs hash table) | `0.34x` / `0.34x` |
-| `exotic_filters`: `random_u64.n262144.hit_0` (`fuse8` / `xor8` / `blocked_bloom_b10`) | `15.90 us` / `15.24 us` / `27.17 us` | `8.16 us` (`std_hash_set`), `7.76 us` (`frozen_hash_set`) | Warm-cache `HashSet` (`prefiltered_fuse8_hash_set`: `16.11 us`) | `0.51x` (`fuse8`), `0.54x` (`xor8`), `0.30x` (`blocked_bloom_b10`), `0.51x` (`prefiltered`) |
-| `exotic_elias_fano`: `gap16.contains` / `select` | `70.98 us` `[67.81, 88.01]` / `29.29 us` `[26.21, 32.32]` | `8.51 us` / `1.37 us` | `sorted_vec` (`BTreeSet::contains`: `35.43 us`) | `0.12x` / `0.05x` (compact `<= 6.8 bpk` vs uncompressed `Vec`) |
+| `exotic_filters`: `random_u64.n262144.hit_0` (`fuse8` / `xor8` / `blocked_bloom_b10`) | `15.90 us` `[14.32, 22.56]` / `15.24 us` `[14.38, 20.55]` / `27.17 us` `[22.23, 30.54]` | `8.16 us` `[7.71, 16.22]` (`std_hash_set`), `7.76 us` `[7.73, 7.79]` (`frozen_hash_set`) | Warm-cache `HashSet` (`prefiltered_fuse8_hash_set`: `16.11 us` `[16.07, 17.85]`) | `0.51x` (`fuse8`), `0.54x` (`xor8`), `0.30x` (`blocked_bloom_b10`), `0.51x` (`prefiltered`) |
+| `exotic_elias_fano`: `gap16.contains` / `select` | `70.98 us` `[67.81, 88.01]` / `29.29 us` `[26.21, 32.32]` | `8.51 us` `[8.50, 11.13]` / `1.37 us` `[1.24, 1.46]` | `sorted_vec` (`BTreeSet::contains`: `35.43 us` `[25.46, 40.06]`) | `0.12x` / `0.05x` (compact `<= 6.8 bpk` vs uncompressed `Vec`) |
 
 Honest exotic performance note: in warm L1/L2 RAM on `Apple M2 Pro`, compact
 bit-level indexes (`FrozenEliasFanoSet`, `FrozenMphfMap`, `FrozenStaticFunc`,
@@ -225,7 +230,8 @@ Notes on the Criterion pilot:
   `1` benchmark case, while the native `ordered_sets` binary (`566 KiB`)
   contains all `129` registered `ordered_sets` cases.
 - **Unexplained runner timing disagreement:** Criterion reported `83.99 us` vs
-  `64.26 us` native (`+19.91 us` / `+30.7%`) on the identical shared kernel.
+  `64.26 us` native (`+19.73 us` / `+30.7%` difference between medians;
+  `+19.91 us` paired median difference) on the identical shared kernel.
   That difference is recorded honestly as an unexplained cross-binary runner
   disagreement (loop scaffolding, sample sizing, or code layout), **not** as a
   proven runtime penalty of Criterion itself.
@@ -258,7 +264,7 @@ committed under [`verification/benchmarks/w1-baseline/`](../verification/benchma
 | [`native/frost-interval.exotic_lpm.csv`](../verification/benchmarks/w1-baseline/native/frost-interval.exotic_lpm.csv) | `run-20261210T024826Z.fkmQ91JQ` | `163` | `40366f83f2b951839dff3a126d05e3dd433e5bc31577861cbd2b1828de729012` |
 | [`sota-comparisons.csv`](../verification/benchmarks/w1-baseline/sota-comparisons.csv) | `make bench-sota AB_ROUNDS=3` | `60` samples (`5` skips) | `95920113479ae3b1aeec8b894f3fc152fbd8700ce9aff947b85b21151fa85fda` |
 | [`criterion/comparison-report.json`](../verification/benchmarks/w1-baseline/criterion/comparison-report.json) | `pilot-20261210T024848Z.OWTLTGx7` | `3` build + `5` paired rounds | `e62fc996e437a847c0283f541b65060921a05e58382fca611fedd1ac147adc5c` |
-| [`criterion/samples.csv`](../verification/benchmarks/w1-baseline/criterion/samples.csv) | `pilot-20261210T024848Z.OWTLTGx7` | `5` paired rows | `c39ff5cbd9a6d4fe7f85226bbcec385ce6c651d3c942c0003624b06bb630c534` |
+| [`criterion/samples.csv`](../verification/benchmarks/w1-baseline/criterion/samples.csv) | `pilot-20261210T024848Z.OWTLTGx7` | `135` sample rows (`5` paired rounds) | `c39ff5cbd9a6d4fe7f85226bbcec385ce6c651d3c942c0003624b06bb630c534` |
 
 Each native CSV has a companion `.host.json` receipt recorded with its SHA-256
 in [`manifest.json`](../verification/benchmarks/w1-baseline/manifest.json).

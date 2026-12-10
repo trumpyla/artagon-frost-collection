@@ -290,19 +290,31 @@ if ! csv_check=$("$jq_bin" -Rs '
   elif any($lines[]; startswith("case\t")) then
     {ok: false, reason: "inventory_output_in_profile_csv", cases: []}
   else
-    ($lines | map(split(","))) as $rows |
-    ($rows[0]) as $first |
-    (if (($first | length) >= 2 and ($first[0] == "case" or $first[0] == "name")) then $rows[1:] else $rows end) as $data |
-    if ($data | length) == 0 then
-      {ok: false, reason: "zero_timed_csv_rows", cases: []}
-    elif any($data[];
-      (length < 2)
-      or ((.[0] | length) == 0)
-      or (any(.[1:][]; (test("^[0-9]+(\\.[0-9]+)?$") | not)))
-    ) then
-      {ok: false, reason: "malformed_bench_csv", cases: []}
+    ($lines[0]) as $hdr |
+    (
+      if $hdr == "case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns" then
+        12
+      elif $hdr == "case,median_ns" then
+        2
+      else
+        0
+      end
+    ) as $expected_cols |
+    if $expected_cols == 0 then
+      {ok: false, reason: "missing_or_unrecognized_bench_csv_header", cases: []}
     else
-      {ok: true, reason: null, cases: ($data | map(.[0]) | unique)}
+      ($lines[1:] | map(split(","))) as $data |
+      if ($data | length) == 0 then
+        {ok: false, reason: "zero_timed_csv_rows", cases: []}
+      elif any($data[];
+        (length != $expected_cols)
+        or ((.[0] | length) == 0)
+        or (any(.[1:][]; (test("^[0-9]+(\\.[0-9]+)?$") | not)))
+      ) then
+        {ok: false, reason: "malformed_bench_csv", cases: []}
+      else
+        {ok: true, reason: null, cases: ($data | map(.[0]) | unique)}
+      end
     end
   end
 ' "$report/bench.csv"); then

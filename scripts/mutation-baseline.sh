@@ -857,6 +857,9 @@ cmd_aggregate() {
           error("timeout mutant row missing valid mutant_id, source_anchor, phase, or process_status == Timeout")
         else
           (.[0].source_revision) as $run_rev |
+          (any(.[]; .source_dirty != false)) as $any_dirty |
+          ((($run_rev | type) != "string") or (($run_rev | length) == 0) or ($run_rev == "unknown")) as $unknown_rev |
+          ($any_dirty or $unknown_rev) as $unclean_source |
           ([ .[].counts.caught ] | add // 0) as $caught |
           ([ .[].counts.missed ] | add // 0) as $missed |
           ([ .[].counts.timeout ] | add // 0) as $timeout |
@@ -869,14 +872,16 @@ cmd_aggregate() {
           else
             ($triage.timeout_entries // []) as $t_entries |
             ([ $current_timeouts[] as $t |
-               ([ $t_entries[]
-                  | select(
-                      .source_revision == $run_rev
-                      and .mutant_id == $t.mutant_id
-                      and .source_anchor == $t.source_anchor
-                      and .phase == $t.phase
-                    )
-               ]) as $matches |
+               (if $unclean_source then [] else
+                 [ $t_entries[]
+                    | select(
+                        .source_revision == $run_rev
+                        and .mutant_id == $t.mutant_id
+                        and .source_anchor == $t.source_anchor
+                        and .phase == $t.phase
+                      )
+                 ]
+               end) as $matches |
                if ($matches | length) == 0 then
                  {mutant_id: $t.mutant_id, kind: "unclassified"}
                else
@@ -900,7 +905,9 @@ cmd_aggregate() {
                | select(.source_revision == $run_rev and .expiry_date < $as_of)
             ] | length) as $expired_waivers |
             (
-              (if $unclassified_timeouts > 0 then ["unclassified_timeouts_present"] else [] end)
+              (if $any_dirty then ["dirty_source_tree"] else [] end)
+              + (if $unknown_rev then ["unknown_source_revision"] else [] end)
+              + (if $unclassified_timeouts > 0 then ["unclassified_timeouts_present"] else [] end)
               + (if $open_progress > 0 then ["unresolved_timeout_progress_defects"] else [] end)
               + (if $infra_timeouts > 0 then ["infrastructure_timeouts_present"] else [] end)
               + (if $denom == 0 then ["zero_score_denominator"] else [] end)
@@ -908,7 +915,7 @@ cmd_aggregate() {
             ) as $reasons |
             (
               if $infra_timeouts > 0 then "invalid_infrastructure_timeout"
-              elif ($unclassified_timeouts > 0) or ($open_progress > 0) or ($denom == 0) then "inconclusive"
+              elif $unclean_source or ($unclassified_timeouts > 0) or ($open_progress > 0) or ($denom == 0) then "inconclusive"
               elif $expired_waivers > 0 then "blocked_expired_waivers"
               else "ready_for_review" end
             ) as $promo_status |
@@ -917,7 +924,7 @@ cmd_aggregate() {
               schema: "frost-mutation-observation/v1",
               observed_at: $now_utc,
               source_revision: $first.source_revision,
-              source_dirty: (any(.[]; .source_dirty == true)),
+              source_dirty: $any_dirty,
               target: $first.target,
               rustc_version: $first.rustc_version,
               cargo_version: $first.cargo_version,

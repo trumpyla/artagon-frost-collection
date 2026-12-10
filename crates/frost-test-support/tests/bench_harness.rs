@@ -40,6 +40,15 @@ fn bench_harness_env_contract_subprocess_probe() {
             );
         }
 
+        for bad_quick in ["", "0", "true", "yes"] {
+            let out = run_probe("check_listing_false", &[("FROST_BENCH_QUICK", bad_quick)]);
+            assert!(
+                out.status.success(),
+                "FROST_BENCH_QUICK={bad_quick:?} must not activate quick mode: stderr={}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+
         let out = run_probe(
             "check_listing_overrides_quick",
             &[("FROST_BENCH_LIST", "1"), ("FROST_BENCH_QUICK", "1")],
@@ -147,7 +156,13 @@ fn every_workspace_bench_target_using_shared_harness_calls_finish() {
                 continue;
             }
             checked += 1;
-            let has_finish = source.contains("finish()") || source.contains("process::exit(2)");
+            let has_finish = source.lines().any(|raw| {
+                let code = raw.split("//").next().unwrap_or("").trim();
+                code == "support::finish();"
+                    || code == "bench::finish();"
+                    || code == "frost_test_support::bench::finish();"
+                    || code.contains("process::exit(2)")
+            });
             if !has_finish {
                 missing.push(path.display().to_string());
             }

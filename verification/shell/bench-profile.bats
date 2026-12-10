@@ -103,6 +103,15 @@ case ${STUB_MODE:-corrupt} in
     printf '{"threads":[{"name":"main","samples":{"length":5}}]}\n' | gzip -c >"$4"
     printf 'case,median_ns\nbroken_row,not_a_number\n'
     ;;
+  headerless_csv)
+    printf '{"threads":[{"name":"main","samples":{"length":5}}]}\n' | gzip -c >"$4"
+    printf 'compile-count,123\n'
+    ;;
+  width_mismatch_csv)
+    printf '{"threads":[{"name":"main","samples":{"length":5}}]}\n' | gzip -c >"$4"
+    printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+    printf 'short_row,123\n'
+    ;;
 esac
 STUB
   chmod +x ./cargo-stub ./rustc-stub ./samply-stub
@@ -131,9 +140,25 @@ STUB
   local obs=(target/bench-profiles/sets.*/observation.json)
   jq -e '.status == "invalid" and .reason == "zero_timed_csv_rows" and .case_names == [] and .effective_mode == "full"' "${obs[0]}"
 
-  # W1-M23: Malformed numeric CSV row fails closed.
+  # Malformed numeric CSV row fails closed.
   rm -rf target/bench-profiles
   STUB_MODE=malformed_csv BENCH=sets SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'malformed_bench_csv'* ]]
+
+  # Headerless numeric diagnostic text cannot pass as timed CSV rows.
+  rm -rf target/bench-profiles
+  STUB_MODE=headerless_csv BENCH=sets SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'missing_or_unrecognized_bench_csv_header'* ]]
+  obs=(target/bench-profiles/sets.*/observation.json)
+  jq -e '.status == "invalid" and .reason == "missing_or_unrecognized_bench_csv_header" and .case_names == []' "${obs[0]}"
+
+  # Column width mismatch against the 12-column native header fails closed.
+  rm -rf target/bench-profiles
+  STUB_MODE=width_mismatch_csv BENCH=sets SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
     FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
   [ "$status" -ne 0 ]
   [[ "$output" == *'malformed_bench_csv'* ]]

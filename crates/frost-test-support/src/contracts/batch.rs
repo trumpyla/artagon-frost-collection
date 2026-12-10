@@ -23,8 +23,9 @@ pub const MISMATCH_SHAPES: [(usize, usize); 4] = [(0, 1), (1, 0), (2, 1), (1, 2)
 /// # Arguments
 ///
 /// - `receiver`: collection under test.
-/// - `method_name`: expected method label for diagnostics (when non-empty,
-///   length-mismatch panic messages are checked for both lengths).
+/// - `method_name`: method label for diagnostics (when non-empty, length-mismatch
+///   panic messages are checked for the exact mismatch clause
+///   `"queries.len() is {q} but out.len() is {o}; the lengths must be equal"`).
 /// - `queries`: mixed/repeated hit+miss queries with at least `2` items so
 ///   mismatch shapes `(2, 1)` and `(1, 2)` can slice from it.
 /// - `scalar`: scalar lookup `(&C, &Q) -> Out`.

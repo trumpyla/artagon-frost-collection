@@ -2413,9 +2413,9 @@ setup_bench_scripts_fixture() {
   [[ "$output" == *'unknown mutation shard'* ]]
   [ ! -e "$FROST_TEST_LOG" ]
 
-  # W1-H1: CLI and environment FROST_BENCH_{LIST,FILTER,QUICK} and DENY_OFFLINE must never expand during Make parse-time $(shell ...).
+  # CLI and environment benchmark/criterion/deny selectors must never expand during Make parse-time $(shell ...).
   local bench_flag
-  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK; do
+  for bench_flag in FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK CRITERION_ROUNDS CRITERION_COLD_ROUNDS; do
     run_make -n bench FROST_KACHE=on "KACHE=$kache_stub" "$bench_flag=$err_sel"
     [ "$status" -eq 0 ]
     [[ "$output" != *'*** unexpected_expansion'* ]]
@@ -2425,6 +2425,18 @@ setup_bench_scripts_fixture() {
       "SHELL=$frost_bash" "CARGO=$frost_cargo" -n bench FROST_KACHE=on "KACHE=$kache_stub"
     [ ! -e "$FROST_TEST_LOG" ]
   done
+
+  run_make bench-criterion FROST_KACHE=on "KACHE=$kache_stub" "CRITERION_COLD_ROUNDS=$err_sel"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'CRITERION_COLD_ROUNDS must be'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
+
+  CRITERION_COLD_ROUNDS="$err_sel" run_make bench-criterion FROST_KACHE=on "KACHE=$kache_stub"
+  [ "$status" -eq 2 ]
+  [[ "$output" != *'*** unexpected_expansion'* ]]
+  [[ "$output" == *'CRITERION_COLD_ROUNDS must be'* ]]
+  [ ! -e "$FROST_TEST_LOG" ]
 
   run_make deny-advisories FROST_KACHE=on "KACHE=$kache_stub" "DENY_OFFLINE=$err_sel"
   [ "$status" -eq 2 ]
@@ -2518,11 +2530,13 @@ STUB
   [[ "$output" == *'matched zero registered cases'* ]]
   [ ! -e "$FROST_TEST_LOG" ]
 
-  # Valid factory semicolon filter passes exact argv and clears ambient FROST_BENCH_LIST=1.
+  # Valid factory semicolon filter passes exact argv, emits pure CSV starting with header (zero '#' lines), and clears ambient FROST_BENCH_LIST=1.
   FROST_BENCH_LIST=1 run "$frost_make" --no-print-directory -C "$frost_fixture" \
     "SHELL=$frost_bash" "CARGO=$bench_cargo" bench \
     BENCH_PKG=pkg-a BENCH=shared 'BENCH_FILTER=factory.uniform;n=64'
   [ "$status" -eq 0 ]
+  [ "${lines[0]}" = 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns' ]
+  [[ "$output" != *'#'* ]]
   [[ "$output" == *'factory.uniform;n=64.lookup,10,12.5'* ]]
   [ "$(<"$FROST_TEST_LOG")" = 'CALL LIST=<unset> FILTER=factory.uniform;n=64 QUICK=<unset> <bench> <--locked> <--profile> <bench> <--all-features> <-p> <pkg-a> <--bench> <shared>' ]
 
@@ -2900,9 +2914,9 @@ STUB
   [ "$status" -eq 0 ]
   [ "$(<"$FROST_TEST_LOG")" = 'CALL <deny> <--offline> <check> <advisories>' ]
 
-  # W1-M20: Default `make catalog` passes `--require-curated` so unreviewed scaffolds fail CI.
+  # Default `make catalog` passes `--require-curated` and `--require-obligations` so unreviewed scaffolds or missing obligation indexes fail CI.
   : >"$FROST_TEST_LOG"
   run_make catalog
   [ "$status" -eq 0 ]
-  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <run> <--locked> <--manifest-path> <verification/catalog/Cargo.toml> <--target-dir> <target/catalog> <--> <check> <--root> <.> <--require-curated>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'CALL <run> <--locked> <--manifest-path> <verification/catalog/Cargo.toml> <--target-dir> <target/catalog> <--> <check> <--root> <.> <--require-curated> <--require-obligations>'* ]]
 }

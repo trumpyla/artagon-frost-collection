@@ -6,7 +6,7 @@ Cargo cache sufficient for `cargo metadata --locked --offline --no-deps`.
 
 ```sh
 cargo test --locked --manifest-path verification/catalog/Cargo.toml
-cargo run --locked --manifest-path verification/catalog/Cargo.toml -- check --root . --require-curated
+cargo run --locked --manifest-path verification/catalog/Cargo.toml -- check --root . --require-curated --require-obligations
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- scaffold --root .
 FROST_BENCH_LIST=1 cargo bench --locked --all-features --bench ordered_sets > /tmp/ordered_sets.inventory
 cargo run --locked --manifest-path verification/catalog/Cargo.toml -- inventory benches/ordered_sets.rs /tmp/ordered_sets.inventory --root crates/frost-stored
@@ -197,9 +197,12 @@ top-level `contracts`/`targets`/`cases`/`isolated` fields, duplicate IDs
 within or across the shared contract/case namespace, invalid vocabularies,
 missing paths or target/contract links, stale or missing discovered selectors,
 comment/string/nested-`macro_rules!`/disabled-`#[cfg(any())]`/ambiguous-bare
-decoys for `fn:` and `literal:` selectors, schema/aggregate drift across
-`verification/crate-standards-validation/api-obligations/` when present, and
-missing or invalid benchmark records. Passing `--require-curated` to `check`
+decoys for `fn:` and `literal:` selectors (including expression-level disabled
+`#[cfg(any())] if ... else ...` AST nodes), full `(case_id, package, target,
+selector)` tuple, non-empty `evidence`, and schema/aggregate drift across
+`verification/crate-standards-validation/api-obligations/` when present (and
+mandatory when `--require-obligations` is passed), and missing or invalid
+benchmark records. Passing `--require-curated` to `check`
 additionally fails on any `unreviewed` scaffold or contract lacking a curated
 case while preserving `scaffold` authoring under plain `check`. It does not
 prove test quality, execution, performance, or unexpanded macro behavior.

@@ -441,12 +441,43 @@ JSON
   [ "$status" -eq 0 ]
   jq -e '.promotion.status == "invalid_infrastructure_timeout" and .promotion.infrastructure_timeout_count == 1' "$agg_out"
 
-  # W1-H5: Retire ID-count fallback: counts.timeout disagreeing with mutants[] fails closed with exit 4.
+  # Retire ID-count fallback: counts.timeout disagreeing with mutants[] fails closed with exit 4.
   jq '.mutants = (.mutants | map(select(.outcome != "timeout")))' "$dir/buf.json" >"$dir/mismatch-buf.json"
   FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
     aggregate --output "$agg_out" --triage "$triage" --as-of 2026-12-10 \
     "$dir/mismatch-buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
   [ "$status" -eq 4 ]
+
+  # Dirty source shard cannot reuse committed timeout triage or emit ready_for_review.
+  jq '.source_dirty = true' "$dir/buf.json" >"$dir/dirty-buf.json"
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --triage "$triage" --as-of 2026-12-10 \
+    "$dir/dirty-buf.json" "$dir/pub.json" "$dir/set.json" "$dir/plan.json" "$dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .source_dirty == true and
+    .promotion.status == "inconclusive" and
+    .promotion.unclassified_timeout_count == 1 and
+    (.promotion.reasons | index("dirty_source_tree") != null) and
+    (.promotion.reasons | index("unclassified_timeouts_present") != null)
+  ' "$agg_out"
+
+  # Unknown source revision forces inconclusive even with zero timeouts.
+  local unk_dir="$mut_root/shards-unknown-rev"
+  mkdir -p "$unk_dir"
+  write_shard_obs "$unk_dir/buf.json" buf 10 0 0 0 unknown
+  write_shard_obs "$unk_dir/pub.json" publication 10 0 0 0 unknown
+  write_shard_obs "$unk_dir/set.json" set-ops 10 0 0 0 unknown
+  write_shard_obs "$unk_dir/plan.json" plan 10 0 0 0 unknown
+  write_shard_obs "$unk_dir/pol.json" integer-policy 10 0 0 0 unknown
+  FROST_REPO_ROOT="$mut_root" run "$frost_bash" "$mut_root/scripts/mutation-baseline.sh" \
+    aggregate --output "$agg_out" --as-of 2026-12-10 \
+    "$unk_dir/buf.json" "$unk_dir/pub.json" "$unk_dir/set.json" "$unk_dir/plan.json" "$unk_dir/pol.json"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .promotion.status == "inconclusive" and
+    (.promotion.reasons | index("unknown_source_revision") != null)
+  ' "$agg_out"
 }
 
 @test "mutation-baseline aggregate handles zero denominator, malformed counts, duplicate shards, and incomplete shards" {

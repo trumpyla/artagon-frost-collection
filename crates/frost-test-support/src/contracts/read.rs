@@ -473,10 +473,6 @@ fn check_size_hint(ctx: &str, step: usize, remaining: usize, hint: (usize, Optio
 ///        normalize: |v| v,
 ///    );
 ///    ```
-/// 2. Concise 7-argument positional form (uses `len`/`is_empty` for both slots):
-///    ```text
-///    assert_frost_read!(fixtures, build, oracle, len, is_empty, observe, normalize);
-///    ```
 #[macro_export]
 macro_rules! assert_frost_read {
     (

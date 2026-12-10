@@ -566,24 +566,28 @@ fn freeze_thaw_and_reclaim_pass_clean_and_catch_mutation_or_identity_drift() {
     );
 
     // Negative control: thaw loses an element.
-    assert_fails("thaw_drops_element", "thaw", || {
-        assert_frost_round_trip!(
-            scope: scope.clone(),
-            fresh: || vec![1_u64, 2, 3],
-            freeze: |v: Vec<u64>| FrozenSlice(v.into_boxed_slice()),
-            thaw: |b: FrozenSlice| {
-                let mut v = b.0.into_vec();
-                v.pop();
-                v
-            },
-            edit: |v: &mut Vec<u64>| v.push(4),
-            observe_mut: |v: &Vec<u64>| v.clone(),
-            observe_frozen: |b: &FrozenSlice| b.0.to_vec(),
-            model: vec![1_u64, 2, 3],
-            model_edit: |m: &mut Vec<u64>| m.push(4),
-            model_observe: |m: &Vec<u64>| m.clone(),
-        );
-    });
+    assert_fails(
+        "thaw_drops_element",
+        "observation changed across first thaw",
+        || {
+            assert_frost_round_trip!(
+                scope: scope.clone(),
+                fresh: || vec![1_u64, 2, 3],
+                freeze: |v: Vec<u64>| FrozenSlice(v.into_boxed_slice()),
+                thaw: |b: FrozenSlice| {
+                    let mut v = b.0.into_vec();
+                    v.pop();
+                    v
+                },
+                edit: |v: &mut Vec<u64>| v.push(4),
+                observe_mut: |v: &Vec<u64>| v.clone(),
+                observe_frozen: |b: &FrozenSlice| b.0.to_vec(),
+                model: vec![1_u64, 2, 3],
+                model_edit: |m: &mut Vec<u64>| m.push(4),
+                model_observe: |m: &Vec<u64>| m.clone(),
+            );
+        },
+    );
 
     // Clean Retain/reclaim preserving Vec heap allocation identity and drop counts.
     assert_frost_reclaim!(
@@ -1635,6 +1639,10 @@ fn exotic_contracts_pass_clean_and_catch_fn_leaks_domain_and_lpm_defects() {
     });
 
     // 8h. Prefix (`assert_prefix!`): clean + missing proper ancestor catch.
+    check_exotic_prefix();
+}
+
+fn check_exotic_prefix() {
     let p_entries = vec![
         (b"".to_vec(), 0_u32),
         (b"\x00".to_vec(), 1),
@@ -1677,35 +1685,39 @@ fn exotic_contracts_pass_clean_and_catch_fn_leaks_domain_and_lpm_defects() {
             m.keys().filter(|k| k.starts_with(p)).count()
         },
     );
-    assert_fails("prefix_drops_empty_ancestor", "prefix", || {
-        assert_prefix!(
-            scope: ContractScope::new("mock_prefix", "prefix"),
-            step: "missing_empty_ancestor",
-            entries: &p_entries,
-            exact_probes: &p_exact,
-            prefix_probes: &p_prefixes,
-            ancestor_probes: &p_ancestors,
-            build: |es: &[(Vec<u8>, u32)]| es.iter().cloned().collect::<BTreeMap<Vec<u8>, u32>>(),
-            get: |m: &BTreeMap<Vec<u8>, u32>, k: &[u8]| m.get(k).copied(),
-            longest_prefix: |m: &BTreeMap<Vec<u8>, u32>, q: &[u8]| {
-                m.iter()
-                    .rfind(|(k, _)| !k.is_empty() && q.starts_with(k.as_slice()))
-                    .map(|(k, &v)| (k.clone(), v))
-            },
-            common_prefixes: |m: &BTreeMap<Vec<u8>, u32>, q: &[u8]| {
-                m.iter()
-                    .filter(|(k, _)| !k.is_empty() && q.starts_with(k.as_slice()))
-                    .map(|(k, &v)| (k.clone(), v))
-                    .collect()
-            },
-            keys_with_prefix: |m: &BTreeMap<Vec<u8>, u32>, p: &[u8]| {
-                m.keys().filter(|k| k.starts_with(p)).cloned().collect()
-            },
-            prefix_count: |m: &BTreeMap<Vec<u8>, u32>, p: &[u8]| {
-                m.keys().filter(|k| k.starts_with(p)).count()
-            },
-        );
-    });
+    assert_fails(
+        "prefix_drops_empty_ancestor",
+        "common_prefixes mismatch",
+        || {
+            assert_prefix!(
+                scope: ContractScope::new("mock_prefix", "prefix"),
+                step: "missing_empty_ancestor",
+                entries: &p_entries,
+                exact_probes: &p_exact,
+                prefix_probes: &p_prefixes,
+                ancestor_probes: &p_ancestors,
+                build: |es: &[(Vec<u8>, u32)]| es.iter().cloned().collect::<BTreeMap<Vec<u8>, u32>>(),
+                get: |m: &BTreeMap<Vec<u8>, u32>, k: &[u8]| m.get(k).copied(),
+                longest_prefix: |m: &BTreeMap<Vec<u8>, u32>, q: &[u8]| {
+                    m.iter()
+                        .rfind(|(k, _)| !k.is_empty() && q.starts_with(k.as_slice()))
+                        .map(|(k, &v)| (k.clone(), v))
+                },
+                common_prefixes: |m: &BTreeMap<Vec<u8>, u32>, q: &[u8]| {
+                    m.iter()
+                        .filter(|(k, _)| !k.is_empty() && q.starts_with(k.as_slice()))
+                        .map(|(k, &v)| (k.clone(), v))
+                        .collect()
+                },
+                keys_with_prefix: |m: &BTreeMap<Vec<u8>, u32>, p: &[u8]| {
+                    m.keys().filter(|k| k.starts_with(p)).cloned().collect()
+                },
+                prefix_count: |m: &BTreeMap<Vec<u8>, u32>, p: &[u8]| {
+                    m.keys().filter(|k| k.starts_with(p)).count()
+                },
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------

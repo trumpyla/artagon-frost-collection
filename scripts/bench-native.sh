@@ -500,7 +500,6 @@ run_full_mode() {
   mkdir -p "$runs_root"
   run_dir=$(mktemp -d "$runs_root/run-$(date -u '+%Y%m%dT%H%M%SZ').XXXXXXXX")
   write_host_json "$run_dir/host.json" 'full' 'true' 'null' 'null'
-  printf '%s\n' "$QUICK_MARKER"
   printf '%s\n' "$CSV_HEADER"
   run_start=$(now_secs)
 

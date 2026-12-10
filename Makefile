@@ -101,12 +101,13 @@ override MUTATION_SHARD := $(value MUTATION_SHARD)
 override BENCH_RUNS_DIR := $(value BENCH_RUNS_DIR)
 override CRITERION_RUNS_DIR := $(value CRITERION_RUNS_DIR)
 override CRITERION_ROUNDS := $(value CRITERION_ROUNDS)
+override CRITERION_COLD_ROUNDS := $(value CRITERION_COLD_ROUNDS)
 override CRITERION_OFFLINE := $(value CRITERION_OFFLINE)
 override FROST_BENCH_LIST := $(value FROST_BENCH_LIST)
 override FROST_BENCH_FILTER := $(value FROST_BENCH_FILTER)
 override FROST_BENCH_QUICK := $(value FROST_BENCH_QUICK)
 override DENY_OFFLINE := $(value DENY_OFFLINE)
-export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_OFFLINE FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK DENY_OFFLINE
+export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_COLD_ROUNDS CRITERION_OFFLINE FROST_BENCH_LIST FROST_BENCH_FILTER FROST_BENCH_QUICK DENY_OFFLINE
 
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
@@ -1101,30 +1102,71 @@ coverage:
 	  printf 'error: LLVM_COV and LLVM_PROFDATA must both be set when overriding LLVM tools\n' >&2; \
 	  exit 2; \
 	fi; \
-	if ((cov_set == 1)); then \
-	  if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
-	    printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
-	    exit 2; \
-	  fi; \
-	  llvm_pair_scope="external_llvm_pair"; \
-	  llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	  llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	else \
-	  llvm_pair_scope="bundled_llvm_tools"; \
-	  llvm_cov_version="bundled"; \
-	  llvm_profdata_version="bundled"; \
-	fi; \
 	rustc_info=$$("$${RUSTC:-rustc}" -vV); \
 	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
 	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
 	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
+	  rustc_llvm_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p'); \
 	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
+	  if ((cov_set == 1)); then \
+	    if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
+	      printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
+	      exit 2; \
+	    fi; \
+	    llvm_pair_scope="external_llvm_pair"; \
+	    llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
+	    [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
+	  else \
+	    llvm_pair_scope="bundled_llvm_tools"; \
+	    sysroot=$$("$${RUSTC:-rustc}" --print sysroot 2>/dev/null || true); \
+	    bundled_cov="$$sysroot/lib/rustlib/$$host_line/bin/llvm-cov"; \
+	    bundled_prof="$$sysroot/lib/rustlib/$$host_line/bin/llvm-profdata"; \
+	    if [[ -n $$sysroot && -n $$host_line && -x $$bundled_cov && -x $$bundled_prof ]]; then \
+	      llvm_cov_version=$$("$$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	      llvm_profdata_version=$$("$$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    elif [[ -n $$rustc_llvm_ver ]]; then \
+	      llvm_cov_version="bundled:LLVM $$rustc_llvm_ver"; \
+	      llvm_profdata_version="bundled:LLVM $$rustc_llvm_ver"; \
+	    elif [[ $$rustc_commit != unknown ]]; then \
+	      llvm_cov_version="bundled:rustc-$$rustc_commit"; \
+	      llvm_profdata_version="bundled:rustc-$$rustc_commit"; \
+	    else \
+	      llvm_cov_version="unknown"; \
+	      llvm_profdata_version="unknown"; \
+	    fi; \
+	  fi; \
 	  rustc_env="$${RUSTC:-}"; \
 	  rustup_tc="$${RUSTUP_TOOLCHAIN:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
+	  src_rev="unknown"; src_dirty=true; \
+	  if "$(GIT)" rev-parse HEAD >/dev/null 2>&1; then \
+	    src_rev=$$("$(GIT)" rev-parse HEAD); \
+	    if [[ -z $$("$(GIT)" status --porcelain 2>/dev/null) ]]; then src_dirty=false; fi; \
+	  fi; \
+	  cov_cmd=("$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	  argv_json=$$(printf '%s\n' "$${cov_cmd[@]}" | "$(JQ)" -R . | "$(JQ)" -s .); \
+	  cov_rc=0; \
+	  if $(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" "$${cov_cmd[@]}"; then \
+	    cov_rc=0; \
+	  else \
+	    cov_rc=$$?; \
+	  fi; \
+	  raw_sha_json="null"; \
+	  if [[ -f "$(COVERAGE_OUTPUT_DIR)/source-summary.json" ]]; then \
+	    if command -v sha256sum >/dev/null 2>&1; then \
+	      raw_sha=$$(sha256sum "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	    else \
+	      raw_sha=$$(shasum -a 256 "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	    fi; \
+	    raw_sha=$${raw_sha%% *}; \
+	    raw_sha_json=$$(printf '%s' "$$raw_sha" | "$(JQ)" -R .); \
+	  fi; \
 	  "$(JQ)" -n \
 	    --arg host "$$effective_target" \
+	    --arg host_triple "$$host_line" \
 	    --arg toolchain "$$toolchain_ver" \
 	    --arg rustc_commit "$$rustc_commit" \
 	    --arg rustc_override "$$rustc_env" \
@@ -1134,12 +1176,14 @@ coverage:
 	    --arg llvm_cov_version "$$llvm_cov_version" \
 	    --arg llvm_profdata_version "$$llvm_profdata_version" \
 	    --arg ignore "$(COVERAGE_IGNORE_REGEX)" \
-	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,features:"all-features",ignore_filename_regex:$$ignore,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
-	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"
-	$(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
-	  "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
-	    --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
-	    --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"
+	    --arg src_rev "$$src_rev" \
+	    --argjson src_dirty "$$src_dirty" \
+	    --argjson command_argv "$$argv_json" \
+	    --argjson raw_sha "$$raw_sha_json" \
+	    --argjson tool_exit "$$cov_rc" \
+	    '{schema:"frost-coverage-scope/v1",host_target:$$host,host_triple:$$host_triple,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,source_revision:$$src_rev,source_dirty:$$src_dirty,features:"all-features",ignore_filename_regex:$$ignore,command_argv:$$command_argv,raw_summary_sha256:$$raw_sha,tool_exit_code:$$tool_exit,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
+	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"; \
+	  if ((cov_rc != 0)); then exit "$$cov_rc"; fi
 
 coverage-gate:
 	"$(CARGO)" llvm-cov --version
@@ -1152,36 +1196,77 @@ coverage-gate:
 	  printf 'error: LLVM_COV and LLVM_PROFDATA must both be set when overriding LLVM tools\n' >&2; \
 	  exit 2; \
 	fi; \
-	if ((cov_set == 1)); then \
-	  if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
-	    printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
-	    exit 2; \
-	  fi; \
-	  llvm_pair_scope="external_llvm_pair"; \
-	  llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	  llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
-	else \
-	  llvm_pair_scope="bundled_llvm_tools"; \
-	  llvm_cov_version="bundled"; \
-	  llvm_profdata_version="bundled"; \
-	fi; \
 	rustc_info=$$("$${RUSTC:-rustc}" -vV); \
 	  host_line=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("host: ")) | sub("^host: "; "")' | sed -n '1p'); \
 	  toolchain_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("release: ")) | sub("^release: "; "")' | sed -n '1p'); \
 	  rustc_commit=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p'); \
+	  rustc_llvm_ver=$$(printf '%s\n' "$$rustc_info" | "$(JQ)" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p'); \
 	  [[ -n $$rustc_commit ]] || rustc_commit="unknown"; \
+	  if ((cov_set == 1)); then \
+	    if [[ ! -x $$LLVM_COV || ! -x $$LLVM_PROFDATA ]]; then \
+	      printf 'error: LLVM_COV and LLVM_PROFDATA must be executable\n' >&2; \
+	      exit 2; \
+	    fi; \
+	    llvm_pair_scope="external_llvm_pair"; \
+	    llvm_cov_version=$$("$$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    llvm_profdata_version=$$("$$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    [[ -n $$llvm_cov_version ]] || llvm_cov_version="unknown"; \
+	    [[ -n $$llvm_profdata_version ]] || llvm_profdata_version="unknown"; \
+	  else \
+	    llvm_pair_scope="bundled_llvm_tools"; \
+	    sysroot=$$("$${RUSTC:-rustc}" --print sysroot 2>/dev/null || true); \
+	    bundled_cov="$$sysroot/lib/rustlib/$$host_line/bin/llvm-cov"; \
+	    bundled_prof="$$sysroot/lib/rustlib/$$host_line/bin/llvm-profdata"; \
+	    if [[ -n $$sysroot && -n $$host_line && -x $$bundled_cov && -x $$bundled_prof ]]; then \
+	      llvm_cov_version=$$("$$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	      llvm_profdata_version=$$("$$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown'); \
+	    elif [[ -n $$rustc_llvm_ver ]]; then \
+	      llvm_cov_version="bundled:LLVM $$rustc_llvm_ver"; \
+	      llvm_profdata_version="bundled:LLVM $$rustc_llvm_ver"; \
+	    elif [[ $$rustc_commit != unknown ]]; then \
+	      llvm_cov_version="bundled:rustc-$$rustc_commit"; \
+	      llvm_profdata_version="bundled:rustc-$$rustc_commit"; \
+	    else \
+	      llvm_cov_version="unknown"; \
+	      llvm_profdata_version="unknown"; \
+	    fi; \
+	  fi; \
 	  rustc_env="$${RUSTC:-}"; \
 	  rustup_tc="$${RUSTUP_TOOLCHAIN:-}"; \
 	  rustflags_env="$${RUSTFLAGS:-}$${CARGO_ENCODED_RUSTFLAGS:-}"; \
 	  effective_target="$${CARGO_BUILD_TARGET:-$$host_line}"; \
 	  llvm_ver=$$("$(CARGO)" llvm-cov --version); \
+	  src_rev="unknown"; src_dirty=true; \
+	  if "$(GIT)" rev-parse HEAD >/dev/null 2>&1; then \
+	    src_rev=$$("$(GIT)" rev-parse HEAD); \
+	    if [[ -z $$("$(GIT)" status --porcelain 2>/dev/null) ]]; then src_dirty=false; fi; \
+	  fi; \
 	  if [[ $$effective_target == aarch64-apple-darwin && $$toolchain_ver == 1.99.1 && $$rustc_commit == 58cf8f9c35b355199727627d07ae34a4e2846d67 && ( -z "$$rustup_tc" || $$rustup_tc == 1.99.1 ) && -z "$$rustflags_env" && $$llvm_ver == "cargo-llvm-cov 0.9.3" && $$llvm_pair_scope == external_llvm_pair && $$llvm_cov_version == "Homebrew LLVM version 23.1.7" && $$llvm_profdata_version == "Homebrew LLVM version 23.1.7" && "$(COVERAGE_IGNORE_REGEX)" == "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/" ]]; then \
 	    ratchet_mode="scoped_exact_ratchet_enforced"; \
 	  else \
 	    ratchet_mode="portable_adoption_floor_only_cross_target"; \
 	  fi; \
+	  cov_cmd=("$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" --fail-under-lines "$(COVERAGE_MIN_LINES)" --fail-under-functions "$(COVERAGE_MIN_FUNCTIONS)" --fail-under-regions "$(COVERAGE_MIN_REGIONS)" --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	  argv_json=$$(printf '%s\n' "$${cov_cmd[@]}" | "$(JQ)" -R . | "$(JQ)" -s .); \
+	  cov_rc=0; \
+	  if $(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" "$${cov_cmd[@]}"; then \
+	    cov_rc=0; \
+	  else \
+	    cov_rc=$$?; \
+	  fi; \
+	  raw_sha_json="null"; \
+	  if [[ -f "$(COVERAGE_OUTPUT_DIR)/source-summary.json" ]]; then \
+	    if command -v sha256sum >/dev/null 2>&1; then \
+	      raw_sha=$$(sha256sum "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	    else \
+	      raw_sha=$$(shasum -a 256 "$(COVERAGE_OUTPUT_DIR)/source-summary.json"); \
+	    fi; \
+	    raw_sha=$${raw_sha%% *}; \
+	    raw_sha_json=$$(printf '%s' "$$raw_sha" | "$(JQ)" -R .); \
+	  fi; \
 	  "$(JQ)" -n \
 	    --arg host "$$effective_target" \
+	    --arg host_triple "$$host_line" \
 	    --arg toolchain "$$toolchain_ver" \
 	    --arg rustc_commit "$$rustc_commit" \
 	    --arg rustc_override "$$rustc_env" \
@@ -1192,15 +1277,14 @@ coverage-gate:
 	    --arg llvm_profdata_version "$$llvm_profdata_version" \
 	    --arg ignore "$(COVERAGE_IGNORE_REGEX)" \
 	    --arg mode "$$ratchet_mode" \
-	    '{schema:"frost-coverage-scope/v1",host_target:$$host,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,features:"all-features",ignore_filename_regex:$$ignore,portable_floor:{lines:$(COVERAGE_MIN_LINES),functions:$(COVERAGE_MIN_FUNCTIONS),regions:$(COVERAGE_MIN_REGIONS)},ratchet_mode:$$mode,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
+	    --arg src_rev "$$src_rev" \
+	    --argjson src_dirty "$$src_dirty" \
+	    --argjson command_argv "$$argv_json" \
+	    --argjson raw_sha "$$raw_sha_json" \
+	    --argjson tool_exit "$$cov_rc" \
+	    '{schema:"frost-coverage-scope/v1",host_target:$$host,host_triple:$$host_triple,toolchain_version:$$toolchain,rustc_commit:$$rustc_commit,rustc_override:$$rustc_override,rustup_toolchain_override:$$rustup_toolchain,tool_version:$$llvm_cov,llvm_pair_scope:$$llvm_pair_scope,llvm_cov_version:$$llvm_cov_version,llvm_profdata_version:$$llvm_profdata_version,source_revision:$$src_rev,source_dirty:$$src_dirty,features:"all-features",ignore_filename_regex:$$ignore,command_argv:$$command_argv,raw_summary_sha256:$$raw_sha,tool_exit_code:$$tool_exit,portable_floor:{lines:$(COVERAGE_MIN_LINES),functions:$(COVERAGE_MIN_FUNCTIONS),regions:$(COVERAGE_MIN_REGIONS)},ratchet_mode:$$mode,baseline_reference:"verification/crate-standards-validation/baseline-coverage.json",baseline_target:"aarch64-apple-darwin"}' \
 	    >"$(COVERAGE_OUTPUT_DIR)/scope-metadata.json"; \
-	  $(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
-	    "$(CARGO)" llvm-cov --workspace --all-features --locked --json --summary-only \
-	      --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
-	      --fail-under-lines "$(COVERAGE_MIN_LINES)" \
-	      --fail-under-functions "$(COVERAGE_MIN_FUNCTIONS)" \
-	      --fail-under-regions "$(COVERAGE_MIN_REGIONS)" \
-	      --output-path "$(COVERAGE_OUTPUT_DIR)/source-summary.json"; \
+	  if ((cov_rc != 0)); then exit "$$cov_rc"; fi; \
 	  if [[ $$ratchet_mode == scoped_exact_ratchet_enforced ]]; then \
 	    JQ="$(JQ)" "$(SHELL)" scripts/coverage-observe.sh check-ratchet \
 	      --baseline verification/crate-standards-validation/baseline-coverage.json \
@@ -1275,7 +1359,7 @@ catalog:
 	"$(CARGO)" test --locked --manifest-path verification/catalog/Cargo.toml \
 	  --target-dir "$(CATALOG_TARGET_DIR)"
 	"$(CARGO)" run --locked --manifest-path verification/catalog/Cargo.toml \
-	  --target-dir "$(CATALOG_TARGET_DIR)" -- check --root . --require-curated
+	  --target-dir "$(CATALOG_TARGET_DIR)" -- check --root . --require-curated --require-obligations
 
 # Each package with benchmark targets keeps its inventory under its own
 # verification/metadata, with target names relative to the package.

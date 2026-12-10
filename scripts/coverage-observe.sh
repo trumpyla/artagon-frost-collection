@@ -18,8 +18,10 @@ usage() {
   cat >&2 <<'EOF'
 Usage:
   scripts/coverage-observe.sh list-profiles
+  scripts/coverage-observe.sh sanitize-raw --raw <path> --output <path> [--root <dir>]
+  scripts/coverage-observe.sh verify-archive --raw <path>
   scripts/coverage-observe.sh check-ratchet --baseline <path> --raw <path> [--policy <path>] [--root <dir>]
-  scripts/coverage-observe.sh validate-workspace --raw <path> --output <path> [options]
+  scripts/coverage-observe.sh validate-workspace --raw <path> --producer-receipt <path> --output <path> [options]
   scripts/coverage-observe.sh validate-branch --raw <path> --output <path> [options]
   scripts/coverage-observe.sh branch [--output-dir <dir>] [--target-dir <dir>]
   scripts/coverage-observe.sh profile <name> [--output-dir <dir>] [--target-dir <dir>]
@@ -65,7 +67,7 @@ sha256_stdin() {
   fi
 }
 
-validate_llvm_pair() {
+check_llvm_pair_env() {
   local cov_set=0 prof_set=0
   if [[ -n ${LLVM_COV:-} ]]; then cov_set=1; fi
   if [[ -n ${LLVM_PROFDATA:-} ]]; then prof_set=1; fi
@@ -82,13 +84,43 @@ validate_llvm_pair() {
       printf 'error: LLVM_PROFDATA is not executable: %s\n' "$LLVM_PROFDATA" >&2
       exit 2
     fi
+  fi
+}
+
+validate_llvm_pair() {
+  local toolchain_arg=${1:-}
+  check_llvm_pair_env
+  if [[ -n ${LLVM_COV:-} ]]; then
     llvm_pair_scope="external_llvm_pair"
     llvm_cov_version=$("$LLVM_COV" --version 2>&1 | sed -n '1p' || printf 'unknown')
     llvm_profdata_version=$("$LLVM_PROFDATA" --version 2>&1 | sed -n '1p' || printf 'unknown')
+    [[ -n $llvm_cov_version ]] || llvm_cov_version="unknown"
+    [[ -n $llvm_profdata_version ]] || llvm_profdata_version="unknown"
   else
     llvm_pair_scope="bundled_llvm_tools"
-    llvm_cov_version="bundled"
-    llvm_profdata_version="bundled"
+    local sysroot="" bundled_cov="" bundled_prof=""
+    if [[ -n $toolchain_arg && -z ${RUSTC:-} ]]; then
+      sysroot=$("$rustc_bin" "+$toolchain_arg" --print sysroot 2>/dev/null || true)
+    else
+      sysroot=$("$rustc_bin" --print sysroot 2>/dev/null || true)
+    fi
+    bundled_cov="$sysroot/lib/rustlib/${host_triple:-}/bin/llvm-cov"
+    bundled_prof="$sysroot/lib/rustlib/${host_triple:-}/bin/llvm-profdata"
+    if [[ -n $sysroot && -n ${host_triple:-} && ${host_triple:-} != unknown && -x $bundled_cov && -x $bundled_prof ]]; then
+      llvm_cov_version=$("$bundled_cov" --version 2>&1 | sed -n '1p' || printf 'unknown')
+      llvm_profdata_version=$("$bundled_prof" --version 2>&1 | sed -n '1p' || printf 'unknown')
+      [[ -n $llvm_cov_version ]] || llvm_cov_version="unknown"
+      [[ -n $llvm_profdata_version ]] || llvm_profdata_version="unknown"
+    elif [[ -n ${rustc_llvm_version:-} && ${rustc_llvm_version:-} != unknown ]]; then
+      llvm_cov_version="bundled:LLVM ${rustc_llvm_version}"
+      llvm_profdata_version="bundled:LLVM ${rustc_llvm_version}"
+    elif [[ -n ${rustc_commit:-} && ${rustc_commit:-} != unknown ]]; then
+      llvm_cov_version="bundled:rustc-${rustc_commit}"
+      llvm_profdata_version="bundled:rustc-${rustc_commit}"
+    else
+      llvm_cov_version="unknown"
+      llvm_profdata_version="unknown"
+    fi
   fi
 }
 
@@ -123,10 +155,22 @@ collect_env_metadata() {
   [[ -n $rustc_release ]] || rustc_release="unknown"
   rustc_commit=$(printf '%s\n' "$rustc_verbose" | "$jq_bin" -rR 'select(startswith("commit-hash: ")) | sub("^commit-hash: "; "")' | sed -n '1p')
   [[ -n $rustc_commit ]] || rustc_commit="unknown"
+  rustc_llvm_version=$(printf '%s\n' "$rustc_verbose" | "$jq_bin" -rR 'select(startswith("LLVM version: ")) | sub("^LLVM version: "; "")' | sed -n '1p')
+  [[ -n $rustc_llvm_version ]] || rustc_llvm_version="unknown"
   effective_target=${CARGO_BUILD_TARGET:-$host_triple}
 
   cargo_version=$("$cargo_bin" --version 2>/dev/null | sed -n '1p' || printf 'cargo unknown')
   cargo_llvm_cov_version=$("$cargo_bin" llvm-cov --version 2>/dev/null | sed -n '1p' || printf 'cargo-llvm-cov unknown')
+}
+
+relativize_artifact_path() {
+  local raw_path=$1
+  local prefix=${root%/}
+  if [[ -n $prefix && $raw_path == "$prefix/"* ]]; then
+    printf '%s\n' "${raw_path#"$prefix"/}"
+  else
+    printf '%s\n' "$raw_path"
+  fi
 }
 
 json_array_from_args() {
@@ -233,11 +277,38 @@ normalize_raw_summary() {
 parse_cargo_tree_graph() {
   local label=$1
   local tree_output=$2
+  local root_prefix=${3:-$root}
+  root_prefix=${root_prefix%/}
 
   # shellcheck disable=SC2016
   printf '%s\n' "$tree_output" | "$jq_bin" -Rs \
-    --arg label "$label" '
+    --arg label "$label" \
+    --arg root_prefix "$root_prefix" '
     def trim: sub("^\\s+"; "") | sub("\\s+$"; "");
+    def norm_source($raw):
+      ($raw | gsub("\\\\"; "/")) as $s |
+      if ($s | test("^(https?://|git\\+|ssh://|registry\\+)")) then
+        $s
+      elif ($root_prefix != "" and $s == $root_prefix) then
+        "path:."
+      elif ($root_prefix != "" and ($s | startswith($root_prefix + "/"))) then
+        "path:" + ($s | ltrimstr($root_prefix + "/"))
+      elif ($s | test("/crates/[^/]+$")) then
+        "path:crates/" + ($s | capture("/crates/(?<pkg>[^/]+)$").pkg)
+      elif ($s | startswith("/")) or ($s | test("^[A-Za-z]:/")) then
+        "path:" + $s
+      else
+        $s
+      end;
+    def extract_source($parens):
+      ([ ($parens // "") | scan("\\(([^()]+)\\)") | .[0] | select(. != "proc-macro") ]) as $srcs |
+      if ($srcs | length) == 0 then
+        "registry"
+      else
+        norm_source($srcs[0])
+      end;
+    def node_key($n):
+      $n.pkg + "@" + $n.version + "(" + $n.source + ")[" + ($n.features | join(",")) + "]";
     (split("\n") | map(gsub("\r$"; "") | trim) | map(select(length > 0))) as $lines |
     if ($lines | length) == 0 then
       error("cargo tree returned empty feature graph for " + $label)
@@ -245,24 +316,240 @@ parse_cargo_tree_graph() {
       ([ $lines[]
          | sub(" \\(\\*\\)$"; "")
          | . as $line
-         | if test("^(?<pkg>[A-Za-z0-9_-]+) (?<ver>v?[0-9][^ ]*)(?: \\([^()]+\\))* \\[(?<feats>[^\\]]*)\\]$") then
-             capture("^(?<pkg>[A-Za-z0-9_-]+) (?<ver>v?[0-9][^ ]*)(?: \\([^()]+\\))* \\[(?<feats>[^\\]]*)\\]$")
+         | if test("^(?<depth>[0-9]+)?(?<pkg>[A-Za-z0-9_-]+) (?<ver>v?[0-9][^ ]*)(?<parens>(?: \\([^()]+\\))*) \\[(?<feats>[^\\]]*)\\]$") then
+             capture("^(?<depth>[0-9]+)?(?<pkg>[A-Za-z0-9_-]+) (?<ver>v?[0-9][^ ]*)(?<parens>(?: \\([^()]+\\))*) \\[(?<feats>[^\\]]*)\\]$")
              | {
+                 depth: (if (.depth != null and (.depth | length) > 0) then (.depth | tonumber) else null end),
                  pkg: .pkg,
                  version: .ver,
+                 source: extract_source(.parens),
                  features: (.feats | split(",") | map(trim) | map(select(length > 0)) | unique | sort)
                }
            else
              error("malformed cargo tree line for " + $label + ": " + $line)
            end
-      ]) as $nodes |
-      if ($nodes | length) != ($lines | length) then
+      ]) as $parsed |
+      if ($parsed | length) != ($lines | length) then
         error("parsed node count mismatch for " + $label)
+      elif (any($parsed[]; .depth != null) and any($parsed[]; .depth == null)) then
+        error("mixed depth-prefixed and flat cargo tree lines for " + $label)
       else
-        $nodes | unique | sort_by(.pkg, .version, (.features | join(",")))
+        (
+          reduce $parsed[] as $row (
+            {stack: [], edges: []};
+            node_key($row) as $k |
+            if $row.depth == null then
+              .
+            elif $row.depth == 0 then
+              .stack = [$k]
+            elif $row.depth <= (.stack | length) then
+              .edges += [{from: .stack[$row.depth - 1], to: $k}]
+              | .stack = (.stack[0:$row.depth] + [$k])
+            else
+              error("unexpected cargo tree depth jump for " + $label + ": " + $row.pkg)
+            end
+          )
+        ) as $walk |
+        (
+          reduce $walk.edges[] as $e (
+            {};
+            .[$e.from] = (((.[$e.from] // []) + [$e.to]) | unique | sort)
+          )
+        ) as $deps_by_key |
+        [ $parsed[]
+          | {
+              pkg: .pkg,
+              version: .version,
+              source: .source,
+              features: .features,
+              deps: ($deps_by_key[node_key(.)] // [])
+            }
+        ] | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
       end
     end
   '
+}
+
+cmd_sanitize_raw() {
+  require_tool "$jq_bin"
+  local raw_path="" out_path="" check_root="$root"
+  while (($# > 0)); do
+    case $1 in
+      --raw)
+        (($# >= 2)) || {
+          printf 'error: --raw requires a value\n' >&2
+          exit 2
+        }
+        raw_path=$2
+        shift 2
+        ;;
+      --output)
+        (($# >= 2)) || {
+          printf 'error: --output requires a value\n' >&2
+          exit 2
+        }
+        out_path=$2
+        shift 2
+        ;;
+      --root)
+        (($# >= 2)) || {
+          printf 'error: --root requires a value\n' >&2
+          exit 2
+        }
+        check_root=$2
+        shift 2
+        ;;
+      *)
+        printf 'error: unknown sanitize-raw option: %s\n' "$1" >&2
+        exit 2
+        ;;
+    esac
+  done
+
+  if [[ -z $raw_path || -z $out_path ]]; then
+    printf 'error: sanitize-raw requires --raw and --output\n' >&2
+    exit 2
+  fi
+  if [[ ! -f $raw_path ]]; then
+    printf 'error: raw coverage summary not found: %s\n' "$raw_path" >&2
+    exit 2
+  fi
+
+  local abs_root=""
+  if [[ -d $check_root ]]; then
+    abs_root=$(cd "$check_root" && pwd -P)
+  else
+    abs_root=${check_root%/}
+  fi
+
+  local sanitized=""
+  # shellcheck disable=SC2016
+  if ! sanitized=$("$jq_bin" -e --arg root_prefix "$abs_root" '
+    def norm_file_path($p):
+      ($p | gsub("\\\\"; "/")) as $s |
+      if ($root_prefix != "" and ($s | startswith($root_prefix + "/"))) then
+        $s | ltrimstr($root_prefix + "/")
+      elif ($s | test("(^|/)crates/[^/]+/src/")) then
+        $s | sub("^.*?/(crates/[^/]+/src/)"; "crates/" + (capture("crates/(?<pkg>[^/]+)/src/").pkg) + "/src/")
+      else
+        $s
+      end;
+    def norm_manifest_path($p):
+      ($p | gsub("\\\\"; "/")) as $s |
+      if ($root_prefix != "" and ($s | startswith($root_prefix + "/"))) then
+        $s | ltrimstr($root_prefix + "/")
+      elif ($s | test("/Cargo\\.toml$")) then
+        "Cargo.toml"
+      else
+        $s
+      end;
+    (
+      if (.cargo_llvm_cov | type) == "object" and (.cargo_llvm_cov.manifest_path | type) == "string" then
+        .cargo_llvm_cov.manifest_path |= norm_manifest_path(.)
+      else . end
+      | if (.data | type) == "array" then
+          .data |= map(
+            if (.files | type) == "array" then
+              .files |= map(
+                (if (.filename | type) == "string" then .filename |= norm_file_path(.) else . end)
+                | (if (.path | type) == "string" then .path |= norm_file_path(.) else . end)
+              )
+            else . end
+          )
+        else . end
+    ) as $out |
+    ([ $out | .. | strings | select(test("(^/|/Users/|/home/|\\.ntm/worktrees|^[A-Za-z]:[/\\\\])")) ]) as $leaks |
+    if ($leaks | length) > 0 then
+      error("sanitized coverage export still contains forbidden absolute or host/worktree path: " + $leaks[0])
+    else
+      $out
+    end
+  ' "$raw_path"); then
+    exit 4
+  fi
+
+  local tmp_out="${out_path}.tmp.$$"
+  mkdir -p "$(dirname "$out_path")"
+  printf '%s\n' "$sanitized" >"$tmp_out"
+  if ! cmd_verify_archive --raw "$tmp_out"; then
+    rm -f "$tmp_out"
+    exit 4
+  fi
+  mv "$tmp_out" "$out_path"
+}
+
+cmd_verify_archive() {
+  require_tool "$jq_bin"
+  local raw_path=""
+  while (($# > 0)); do
+    case $1 in
+      --raw)
+        (($# >= 2)) || {
+          printf 'error: --raw requires a value\n' >&2
+          exit 2
+        }
+        raw_path=$2
+        shift 2
+        ;;
+      *)
+        printf 'error: unknown verify-archive option: %s\n' "$1" >&2
+        exit 2
+        ;;
+    esac
+  done
+
+  if [[ -z $raw_path ]]; then
+    printf 'error: verify-archive requires --raw\n' >&2
+    exit 2
+  fi
+  if [[ ! -f $raw_path ]]; then
+    printf 'error: archived coverage summary not found: %s\n' "$raw_path" >&2
+    exit 2
+  fi
+
+  # Reject any absolute, home, or worktree paths anywhere in the archived JSON.
+  # shellcheck disable=SC2016
+  if ! "$jq_bin" -e '
+    ([ .. | strings | select(test("(^/|/Users/|/home/|\\.ntm/worktrees|^[A-Za-z]:[/\\\\])")) ]) as $leaks |
+    if ($leaks | length) > 0 then
+      error("archived coverage export contains forbidden absolute or host/worktree path: " + $leaks[0])
+    else true end
+  ' "$raw_path" >/dev/null; then
+    exit 4
+  fi
+
+  local normalized=""
+  if ! normalized=$(normalize_raw_summary "$raw_path" ""); then
+    printf 'error: malformed archived coverage summary: %s\n' "$raw_path" >&2
+    exit 2
+  fi
+
+  # Verify unique normalized file paths and exact per-file sum reconciliation.
+  # shellcheck disable=SC2016
+  if ! printf '%s\n' "$normalized" | "$jq_bin" -e '
+    ([.files[].path]) as $paths |
+    if ($paths | length) != ($paths | unique | length) then
+      error("archived coverage export contains duplicate file paths")
+    elif any($paths[]; (test("^crates/[^/]+/src/.+\\.rs$") | not) or contains("..")) then
+      error("archived coverage export contains non-repo-relative source path")
+    else
+      ([.files[].summary.lines.covered] | add // 0) as $fl_cov |
+      ([.files[].summary.lines.count] | add // 0) as $fl_cnt |
+      ([.files[].summary.regions.covered] | add // 0) as $fr_cov |
+      ([.files[].summary.regions.count] | add // 0) as $fr_cnt |
+      ([.files[].summary.functions.covered] | add // 0) as $ff_cov |
+      ([.files[].summary.functions.count] | add // 0) as $ff_cnt |
+      if ($fl_cov != .totals.lines.covered) or ($fl_cnt != .totals.lines.count) then
+        error("archived coverage lines totals disagree with file sums")
+      elif ($fr_cov != .totals.regions.covered) or ($fr_cnt != .totals.regions.count) then
+        error("archived coverage regions totals disagree with file sums")
+      elif ($ff_cov != .totals.functions.covered) or ($ff_cnt != .totals.functions.count) then
+        error("archived coverage functions totals disagree with file sums")
+      else true end
+    end
+  ' >/dev/null; then
+    exit 4
+  fi
 }
 
 cmd_list_profiles() {
@@ -426,6 +713,28 @@ cmd_check_ratchet() {
         ["new library file " + $f.path + " below " + $name + " threshold ("
          + ($m.covered|tostring) + "/" + ($m.count|tostring) + ", require >= " + ($pm|tostring) + "/1000)"]
       else [] end;
+    def check_reconciled($obj; $label):
+      ([$obj.files[].path]) as $paths |
+      if ($paths | length) != ($paths | unique | length) then
+        error($label + " contains duplicate normalized file paths")
+      else
+        ([ $obj.files[].summary.lines.covered ] | add // 0) as $fl_cov |
+        ([ $obj.files[].summary.lines.count ] | add // 0) as $fl_cnt |
+        ([ $obj.files[].summary.regions.covered ] | add // 0) as $fr_cov |
+        ([ $obj.files[].summary.regions.count ] | add // 0) as $fr_cnt |
+        ([ $obj.files[].summary.functions.covered ] | add // 0) as $ff_cov |
+        ([ $obj.files[].summary.functions.count ] | add // 0) as $ff_cnt |
+        if ($fl_cov != $obj.totals.lines.covered) or ($fl_cnt != $obj.totals.lines.count) then
+          error($label + " aggregate lines (" + ($obj.totals.lines.covered|tostring) + "/" + ($obj.totals.lines.count|tostring)
+                + ") disagree with sum of file rows (" + ($fl_cov|tostring) + "/" + ($fl_cnt|tostring) + ")")
+        elif ($fr_cov != $obj.totals.regions.covered) or ($fr_cnt != $obj.totals.regions.count) then
+          error($label + " aggregate regions (" + ($obj.totals.regions.covered|tostring) + "/" + ($obj.totals.regions.count|tostring)
+                + ") disagree with sum of file rows (" + ($fr_cov|tostring) + "/" + ($fr_cnt|tostring) + ")")
+        elif ($ff_cov != $obj.totals.functions.covered) or ($ff_cnt != $obj.totals.functions.count) then
+          error($label + " aggregate functions (" + ($obj.totals.functions.covered|tostring) + "/" + ($obj.totals.functions.count|tostring)
+                + ") disagree with sum of file rows (" + ($ff_cov|tostring) + "/" + ($ff_cnt|tostring) + ")")
+        else true end
+      end;
     if ($base.totals | type) != "object" then
       error("baseline missing .totals")
     elif ($base.files | type) != "array" then
@@ -434,6 +743,8 @@ cmd_check_ratchet() {
           and check_base_metric($base.totals.regions; "regions")
           and check_base_metric($base.totals.functions; "functions")) | not then
       error("invalid baseline totals")
+    elif (check_reconciled($base; "baseline") and check_reconciled($cand; "candidate")) | not then
+      error("file rows disagree with aggregate totals")
     else
       ([$base.files[].path] | unique | sort) as $base_paths |
       ([$cand.files[].path] | unique | sort) as $cand_paths |
@@ -469,13 +780,31 @@ cmd_check_ratchet() {
   ' >/dev/null; then
     exit 1
   fi
+
+  local archive_rel="" archive_sha_expected="" archive_abs="" archive_sha_actual=""
+  archive_rel=$("$jq_bin" -r '.raw_summary_location // ""' "$base_path")
+  archive_sha_expected=$("$jq_bin" -r '.raw_summary_sha256 // ""' "$base_path")
+  if [[ -n $archive_rel && -f "$check_root/$archive_rel" ]]; then
+    archive_abs="$check_root/$archive_rel"
+    if ! cmd_verify_archive --raw "$archive_abs"; then
+      exit 1
+    fi
+    if [[ -n $archive_sha_expected ]]; then
+      archive_sha_actual=$(sha256_file "$archive_abs")
+      if [[ $archive_sha_actual != "$archive_sha_expected" ]]; then
+        printf 'error: archived baseline %s sha256 (%s) disagrees with baseline-coverage.json (%s)\n' \
+          "$archive_rel" "$archive_sha_actual" "$archive_sha_expected" >&2
+        exit 1
+      fi
+    fi
+  fi
   return 0
 }
 
 cmd_validate_workspace() {
   require_tool "$jq_bin"
-  local raw_path="" out_path="" target_override="" toolchain_override=""
-  local tool_exit=0 argv_json="[]" tree_file="" graph_json_arg="" require_clean=0
+  local raw_path="" receipt_path="" out_path="" target_override="" toolchain_override=""
+  local tool_exit="" tool_exit_set=0 argv_json="" argv_set=0 tree_file="" graph_json_arg="" require_clean=0
   while (($# > 0)); do
     case $1 in
       --raw)
@@ -484,6 +813,14 @@ cmd_validate_workspace() {
           exit 2
         }
         raw_path=$2
+        shift 2
+        ;;
+      --producer-receipt)
+        (($# >= 2)) || {
+          printf 'error: --producer-receipt requires a value\n' >&2
+          exit 2
+        }
+        receipt_path=$2
         shift 2
         ;;
       --output)
@@ -516,6 +853,7 @@ cmd_validate_workspace() {
           exit 2
         }
         tool_exit=$2
+        tool_exit_set=1
         shift 2
         ;;
       --argv-json)
@@ -524,6 +862,7 @@ cmd_validate_workspace() {
           exit 2
         }
         argv_json=$2
+        argv_set=1
         shift 2
         ;;
       --tree-file)
@@ -553,24 +892,188 @@ cmd_validate_workspace() {
     esac
   done
 
-  if [[ -z $raw_path || -z $out_path ]]; then
-    printf 'error: validate-workspace requires --raw and --output\n' >&2
+  if [[ -z $raw_path || -z $out_path || -z $receipt_path ]]; then
+    printf 'error: validate-workspace requires --raw, --producer-receipt, and --output\n' >&2
     exit 2
   fi
   if [[ ! -f $raw_path ]]; then
     printf 'error: raw workspace summary not found: %s\n' "$raw_path" >&2
     exit 2
   fi
-
-  validate_llvm_pair
-  collect_env_metadata "$toolchain_override"
-  if [[ -n $target_override ]]; then
-    effective_target=$target_override
+  if [[ ! -f $receipt_path ]]; then
+    printf 'error: producer receipt not found: %s\n' "$receipt_path" >&2
+    exit 2
+  fi
+  if ((tool_exit_set == 1)) && [[ ! $tool_exit =~ ^[0-9]+$ ]]; then
+    printf 'error: --tool-exit must be a non-negative integer (got: %q)\n' "$tool_exit" >&2
+    exit 2
+  fi
+  if ((argv_set == 1)); then
+    if ! argv_json=$(printf '%s\n' "$argv_json" | "$jq_bin" -ec '
+      if type == "array" and all(.[]; type == "string") then . else error("argv-json must be an array of strings") end
+    '); then
+      printf 'error: invalid --argv-json\n' >&2
+      exit 2
+    fi
   fi
 
-  if ((require_clean == 1)) && [[ $source_dirty == true ]]; then
-    printf 'error: workspace observation promotion requires a clean source tree\n' >&2
+  local raw_sha="" rel_raw_path=""
+  raw_sha=$(sha256_file "$raw_path")
+  rel_raw_path=$(relativize_artifact_path "$raw_path")
+  observed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+  local receipt_checked=""
+  # shellcheck disable=SC2016
+  if ! receipt_checked=$("$jq_bin" -e \
+    --arg raw_sha "$raw_sha" \
+    --arg target_override "$target_override" \
+    --arg toolchain_override "$toolchain_override" \
+    --arg ignore_expected "$ignore_regex" \
+    --argjson tool_exit_set "$tool_exit_set" \
+    --arg tool_exit_str "${tool_exit:-0}" \
+    --argjson argv_set "$argv_set" \
+    --argjson argv_override "${argv_json:-[]}" \
+    --argjson require_clean "$require_clean" '
+    def non_empty_str($v): (($v | type) == "string") and (($v | length) > 0);
+    def known_str($v): non_empty_str($v) and ($v != "unknown") and (($v | test("(^|[:\\s])unknown($|[:\\s])"; "i")) | not);
+    def is_nonneg_int($v): (($v | type) == "number") and (($v | floor) == $v) and ($v >= 0);
+    if .schema != "frost-coverage-scope/v1" then
+      error("producer receipt schema must be frost-coverage-scope/v1")
+    elif non_empty_str(.raw_summary_sha256) | not then
+      error("producer receipt missing raw_summary_sha256")
+    elif .raw_summary_sha256 != $raw_sha then
+      error("raw summary SHA-256 (" + $raw_sha + ") disagrees with producer receipt (" + .raw_summary_sha256 + ")")
+    elif known_str(.host_target) | not then
+      error("producer receipt missing known host_target")
+    elif ($target_override != "" and .host_target != $target_override) then
+      error("--target (" + $target_override + ") disagrees with producer receipt host_target (" + .host_target + ")")
+    elif known_str(.toolchain_version) | not then
+      error("producer receipt missing known toolchain_version")
+    elif ($toolchain_override != "" and .toolchain_version != $toolchain_override) then
+      error("--toolchain (" + $toolchain_override + ") disagrees with producer receipt toolchain_version (" + .toolchain_version + ")")
+    elif (known_str(.rustc_commit) | not)
+      or (known_str(.tool_version) | not)
+      or (known_str(.llvm_pair_scope) | not)
+      or (known_str(.llvm_cov_version) | not)
+      or (known_str(.llvm_profdata_version) | not) then
+      error("producer receipt missing known compiler or LLVM tool identities")
+    elif .features != "all-features" then
+      error("producer receipt features must be all-features")
+    elif .ignore_filename_regex != $ignore_expected then
+      error("producer receipt ignore_filename_regex disagrees with expected regex")
+    elif ((.command_argv | type) != "array") or ((.command_argv | length) == 0) or (all(.command_argv[]; type == "string") | not) then
+      error("producer receipt missing non-empty command_argv")
+    elif ($argv_set == 1 and ($argv_override | length) > 0 and .command_argv != $argv_override) then
+      error("--argv-json disagrees with producer receipt command_argv")
+    elif (non_empty_str(.source_revision) | not) or ((.source_dirty | type) != "boolean") then
+      error("producer receipt missing source_revision or boolean source_dirty")
+    elif ($require_clean == 1 and (.source_dirty != false or .source_revision == "unknown")) then
+      error("workspace observation promotion requires a clean known source revision in producer receipt")
+    elif (is_nonneg_int(.tool_exit_code) | not) then
+      error("producer receipt missing non-negative integer tool_exit_code")
+    elif ($tool_exit_set == 1 and (.tool_exit_code != ($tool_exit_str | tonumber))) then
+      error("--tool-exit (" + $tool_exit_str + ") disagrees with producer receipt tool_exit_code (" + (.tool_exit_code | tostring) + ")")
+    else
+      {
+        host_triple: (.host_triple // .host_target),
+        target: .host_target,
+        rustc_release: .toolchain_version,
+        rustc_commit: .rustc_commit,
+        cargo_llvm_cov_version: .tool_version,
+        llvm_pair_scope: .llvm_pair_scope,
+        llvm_cov_version: .llvm_cov_version,
+        llvm_profdata_version: .llvm_profdata_version,
+        source_revision: .source_revision,
+        source_dirty: .source_dirty,
+        ignore_filename_regex: .ignore_filename_regex,
+        argv: .command_argv,
+        tool_exit_code: .tool_exit_code
+      }
+    end
+  ' "$receipt_path"); then
     exit 4
+  fi
+
+  local rec_host="" rec_target="" rec_release="" rec_commit="" rec_llvm_tool=""
+  local rec_pair_scope="" rec_llvm_cov="" rec_llvm_prof="" rec_rev="" rec_dirty=""
+  local rec_ignore="" rec_argv="" rec_exit=0
+  rec_host=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.host_triple')
+  rec_target=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.target')
+  rec_release=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.rustc_release')
+  rec_commit=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.rustc_commit')
+  rec_llvm_tool=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.cargo_llvm_cov_version')
+  rec_pair_scope=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.llvm_pair_scope')
+  rec_llvm_cov=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.llvm_cov_version')
+  rec_llvm_prof=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.llvm_profdata_version')
+  rec_rev=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.source_revision')
+  rec_dirty=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.source_dirty')
+  rec_ignore=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.ignore_filename_regex')
+  rec_argv=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -c '.argv')
+  rec_exit=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.tool_exit_code')
+  local rec_cargo_ver="cargo ${rec_release}"
+  local rec_rustc_verbose="rustc ${rec_release} (${rec_commit})"$'\n'"host: ${rec_host}"$'\n'"release: ${rec_release}"$'\n'"commit-hash: ${rec_commit}"
+
+  if ((rec_exit != 0)); then
+    mkdir -p "$(dirname "$out_path")"
+    # shellcheck disable=SC2016
+    "$jq_bin" -n \
+      --arg schema "frost-coverage-observation/v2" \
+      --arg kind "workspace" \
+      --arg rev "$rec_rev" \
+      --argjson dirty "$rec_dirty" \
+      --arg observed_at "$observed_at" \
+      --arg host "$rec_host" \
+      --arg target "$rec_target" \
+      --arg rustc_verbose "$rec_rustc_verbose" \
+      --arg rustc_release "$rec_release" \
+      --arg rustc_commit "$rec_commit" \
+      --arg cargo_version "$rec_cargo_ver" \
+      --arg cargo_llvm_cov_version "$rec_llvm_tool" \
+      --arg llvm_pair_scope "$rec_pair_scope" \
+      --arg llvm_cov_version "$rec_llvm_cov" \
+      --arg llvm_profdata_version "$rec_llvm_prof" \
+      --argjson argv "$rec_argv" \
+      --arg ignore "$rec_ignore" \
+      --arg raw_path "$rel_raw_path" \
+      --arg raw_sha "$raw_sha" \
+      --argjson tool_exit "$rec_exit" \
+      '{
+        schema: $schema,
+        kind: $kind,
+        profile: "workspace-all-features",
+        status: "tool_failed",
+        reason: "cargo_llvm_cov_failed",
+        source_revision: $rev,
+        source_dirty: $dirty,
+        observed_at: $observed_at,
+        host: $host,
+        target: $target,
+        rustc_verbose: $rustc_verbose,
+        rustc_release: $rustc_release,
+        rustc_commit: $rustc_commit,
+        cargo_version: $cargo_version,
+        cargo_llvm_cov_version: $cargo_llvm_cov_version,
+        llvm_pair_scope: $llvm_pair_scope,
+        llvm_cov_version: $llvm_cov_version,
+        llvm_profdata_version: $llvm_profdata_version,
+        argv: $argv,
+        effective_features: ["all-features"],
+        executed_test_selector: "workspace-default",
+        executed_test_count: null,
+        report_packages: ["workspace-library-crates"],
+        ignore_filename_regex: $ignore,
+        resolved_feature_graph: null,
+        denominator_fingerprint: null,
+        totals: null,
+        files: [],
+        raw_artifact: {
+          path: $raw_path,
+          sha256: $raw_sha
+        },
+        tool_exit_code: $tool_exit
+      }' >"$out_path"
+    printf 'error: workspace coverage producer exited with status %s; recorded tool_failed observation\n' "$rec_exit" >&2
+    return "$rec_exit"
   fi
 
   local normalized=""
@@ -579,12 +1082,23 @@ cmd_validate_workspace() {
     exit 2
   fi
 
-  # Workspace observations require positive lines, regions, and functions denominators.
+  # Workspace observations require positive lines/regions/functions denominators
+  # and exact per-file sum reconciliation.
   # shellcheck disable=SC2016
   if ! printf '%s\n' "$normalized" | "$jq_bin" -e '
-    (.totals.lines.count > 0) and (.totals.regions.count > 0) and (.totals.functions.count > 0)
+    if (.totals.lines.count <= 0) or (.totals.regions.count <= 0) or (.totals.functions.count <= 0) then
+      error("workspace coverage summary has zero lines, regions, or functions denominator")
+    elif ([.files[].path] | length) != ([.files[].path] | unique | length) then
+      error("workspace coverage summary contains duplicate normalized file paths")
+    elif (([.files[].summary.lines.covered] | add // 0) != .totals.lines.covered)
+      or (([.files[].summary.lines.count] | add // 0) != .totals.lines.count)
+      or (([.files[].summary.regions.covered] | add // 0) != .totals.regions.covered)
+      or (([.files[].summary.regions.count] | add // 0) != .totals.regions.count)
+      or (([.files[].summary.functions.covered] | add // 0) != .totals.functions.covered)
+      or (([.files[].summary.functions.count] | add // 0) != .totals.functions.count) then
+      error("workspace coverage aggregate totals disagree with per-file sums")
+    else true end
   ' >/dev/null; then
-    printf 'error: workspace coverage summary has zero lines, regions, or functions denominator\n' >&2
     exit 3
   fi
 
@@ -592,8 +1106,14 @@ cmd_validate_workspace() {
   if [[ -n $graph_json_arg ]]; then
     if ! graph_json=$(printf '%s\n' "$graph_json_arg" | "$jq_bin" -e '
       if (type == "array" and length > 0) then
-        map({pkg: .pkg, version: .version, features: ((.features // []) | unique | sort)})
-        | unique | sort_by(.pkg, .version, (.features | join(",")))
+        map({
+          pkg: .pkg,
+          version: .version,
+          source: (.source // "registry"),
+          features: ((.features // []) | unique | sort),
+          deps: ((.deps // []) | unique | sort)
+        })
+        | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
       else error("resolved_feature_graph must be a non-empty array") end
     '); then
       printf 'error: invalid --resolved-graph-json\n' >&2
@@ -606,7 +1126,7 @@ cmd_validate_workspace() {
     fi
     local tree_raw=""
     tree_raw=$(cat "$tree_file")
-    if ! graph_json=$(parse_cargo_tree_graph "workspace" "$tree_raw"); then
+    if ! graph_json=$(parse_cargo_tree_graph "workspace" "$tree_raw" "$root"); then
       printf 'error: failed to parse workspace cargo tree file: %s\n' "$tree_file" >&2
       exit 4
     fi
@@ -614,19 +1134,18 @@ cmd_validate_workspace() {
     require_tool "$cargo_bin"
     local tree_out=""
     if ! tree_out=$(cd "$root" && CARGO_TERM_COLOR=never "$cargo_bin" tree \
-      --workspace --all-features --locked --target "$effective_target" \
-      -e normal --prefix none -f '{p} [{f}]'); then
+      --workspace --all-features --locked --target "$rec_target" \
+      -e normal --prefix depth -f '{p} [{f}]'); then
       printf 'error: cargo tree failed while normalizing workspace coverage\n' >&2
       exit 4
     fi
-    if ! graph_json=$(parse_cargo_tree_graph "workspace" "$tree_out"); then
+    if ! graph_json=$(parse_cargo_tree_graph "workspace" "$tree_out" "$root"); then
       printf 'error: failed to parse workspace cargo tree output\n' >&2
       exit 4
     fi
   fi
 
-  local raw_sha="" files_json="" denom_fp=""
-  raw_sha=$(sha256_file "$raw_path")
+  local files_json="" denom_fp=""
   files_json=$(printf '%s\n' "$normalized" | "$jq_bin" -c '.files')
   denom_fp=$(compute_denominator_fingerprint "$files_json")
 
@@ -635,27 +1154,27 @@ cmd_validate_workspace() {
   printf '%s\n' "$normalized" | "$jq_bin" \
     --arg schema "frost-coverage-observation/v2" \
     --arg kind "workspace" \
-    --arg rev "$source_revision" \
-    --argjson dirty "$source_dirty" \
+    --arg rev "$rec_rev" \
+    --argjson dirty "$rec_dirty" \
     --arg observed_at "$observed_at" \
-    --arg host "$host_triple" \
-    --arg target "$effective_target" \
-    --arg rustc_verbose "$rustc_verbose" \
-    --arg rustc_release "$rustc_release" \
-    --arg rustc_commit "$rustc_commit" \
-    --arg cargo_version "$cargo_version" \
-    --arg cargo_llvm_cov_version "$cargo_llvm_cov_version" \
-    --arg llvm_pair_scope "$llvm_pair_scope" \
-    --arg llvm_cov_version "$llvm_cov_version" \
-    --arg llvm_profdata_version "$llvm_profdata_version" \
-    --argjson argv "$argv_json" \
-    --arg ignore "$ignore_regex" \
+    --arg host "$rec_host" \
+    --arg target "$rec_target" \
+    --arg rustc_verbose "$rec_rustc_verbose" \
+    --arg rustc_release "$rec_release" \
+    --arg rustc_commit "$rec_commit" \
+    --arg cargo_version "$rec_cargo_ver" \
+    --arg cargo_llvm_cov_version "$rec_llvm_tool" \
+    --arg llvm_pair_scope "$rec_pair_scope" \
+    --arg llvm_cov_version "$rec_llvm_cov" \
+    --arg llvm_profdata_version "$rec_llvm_prof" \
+    --argjson argv "$rec_argv" \
+    --arg ignore "$rec_ignore" \
     --argjson graph "$graph_json" \
     --arg denom_fp "$denom_fp" \
-    --arg raw_path "$raw_path" \
+    --arg raw_path "$rel_raw_path" \
     --arg raw_sha "$raw_sha" \
     --arg imm_name "source-summary-${raw_sha}.json" \
-    --argjson tool_exit "$tool_exit" \
+    --argjson tool_exit "$rec_exit" \
     '{
       schema: $schema,
       kind: $kind,
@@ -781,10 +1300,81 @@ cmd_validate_branch() {
     exit 2
   fi
 
-  validate_llvm_pair
+  check_llvm_pair_env
   collect_env_metadata "${toolchain_override:-$nightly_toolchain}"
+  validate_llvm_pair "${toolchain_override:-$nightly_toolchain}"
   if [[ -n $target_override ]]; then
     effective_target=$target_override
+  fi
+
+  local raw_sha="" rel_raw_path=""
+  raw_sha=$(sha256_file "$raw_path")
+  rel_raw_path=$(relativize_artifact_path "$raw_path")
+  if [[ ! $tool_exit =~ ^[0-9]+$ ]]; then
+    printf 'error: --tool-exit must be a non-negative integer (got: %q)\n' "$tool_exit" >&2
+    exit 2
+  fi
+  if ((tool_exit != 0)); then
+    mkdir -p "$(dirname "$out_path")"
+    # shellcheck disable=SC2016
+    "$jq_bin" -n \
+      --arg schema "frost-coverage-observation/v2" \
+      --arg kind "branch" \
+      --arg rev "$source_revision" \
+      --argjson dirty "$source_dirty" \
+      --arg observed_at "$observed_at" \
+      --arg host "$host_triple" \
+      --arg target "$effective_target" \
+      --arg rustc_verbose "$rustc_verbose" \
+      --arg rustc_release "$rustc_release" \
+      --arg rustc_commit "$rustc_commit" \
+      --arg cargo_version "$cargo_version" \
+      --arg cargo_llvm_cov_version "$cargo_llvm_cov_version" \
+      --arg llvm_pair_scope "$llvm_pair_scope" \
+      --arg llvm_cov_version "$llvm_cov_version" \
+      --arg llvm_profdata_version "$llvm_profdata_version" \
+      --argjson argv "$argv_json" \
+      --arg ignore "$ignore_regex" \
+      --arg raw_path "$rel_raw_path" \
+      --arg raw_sha "$raw_sha" \
+      --argjson tool_exit "$tool_exit" \
+      '{
+        schema: $schema,
+        kind: $kind,
+        profile: "all-features-branch",
+        status: "tool_failed",
+        reason: "cargo_llvm_cov_failed",
+        source_revision: $rev,
+        source_dirty: $dirty,
+        observed_at: $observed_at,
+        host: $host,
+        target: $target,
+        rustc_verbose: $rustc_verbose,
+        rustc_release: $rustc_release,
+        rustc_commit: $rustc_commit,
+        cargo_version: $cargo_version,
+        cargo_llvm_cov_version: $cargo_llvm_cov_version,
+        llvm_pair_scope: $llvm_pair_scope,
+        llvm_cov_version: $llvm_cov_version,
+        llvm_profdata_version: $llvm_profdata_version,
+        argv: $argv,
+        effective_features: ["all-features"],
+        executed_test_selector: "workspace-default",
+        executed_test_count: null,
+        report_packages: ["workspace-library-crates"],
+        ignore_filename_regex: $ignore,
+        resolved_feature_graph: null,
+        denominator_fingerprint: null,
+        totals: null,
+        files: [],
+        raw_artifact: {
+          path: $raw_path,
+          sha256: $raw_sha
+        },
+        tool_exit_code: $tool_exit
+      }' >"$out_path"
+    printf 'error: branch coverage producer exited with status %s; recorded tool_failed observation\n' "$tool_exit" >&2
+    return "$tool_exit"
   fi
 
   local normalized=""
@@ -793,8 +1383,7 @@ cmd_validate_branch() {
     exit 2
   fi
 
-  local raw_sha="" branch_count=0 status="measured" reason_json="null" rc=0
-  raw_sha=$(sha256_file "$raw_path")
+  local branch_count=0 status="measured" reason_json="null" rc=0
   branch_count=$(printf '%s\n' "$normalized" | "$jq_bin" -r '.totals.branches.count')
   if ((branch_count == 0)); then
     status="unmeasured"
@@ -806,8 +1395,14 @@ cmd_validate_branch() {
   if [[ -n $graph_json_arg ]]; then
     if ! graph_json=$(printf '%s\n' "$graph_json_arg" | "$jq_bin" -e '
       if (type == "array" and length > 0) then
-        map({pkg: .pkg, version: .version, features: ((.features // []) | unique | sort)})
-        | unique | sort_by(.pkg, .version, (.features | join(",")))
+        map({
+          pkg: .pkg,
+          version: .version,
+          source: (.source // "registry"),
+          features: ((.features // []) | unique | sort),
+          deps: ((.deps // []) | unique | sort)
+        })
+        | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
       else error("resolved_feature_graph must be a non-empty array") end
     '); then
       printf 'error: invalid --resolved-graph-json\n' >&2
@@ -820,7 +1415,7 @@ cmd_validate_branch() {
     fi
     local tree_raw=""
     tree_raw=$(cat "$tree_file")
-    if ! graph_json=$(parse_cargo_tree_graph "branch" "$tree_raw"); then
+    if ! graph_json=$(parse_cargo_tree_graph "branch" "$tree_raw" "$root"); then
       printf 'error: failed to parse branch cargo tree file: %s\n' "$tree_file" >&2
       exit 4
     fi
@@ -854,7 +1449,7 @@ cmd_validate_branch() {
     --arg ignore "$ignore_regex" \
     --argjson graph "$graph_json" \
     --arg denom_fp "$denom_fp" \
-    --arg raw_path "$raw_path" \
+    --arg raw_path "$rel_raw_path" \
     --arg raw_sha "$raw_sha" \
     --arg imm_name "branch-summary-${raw_sha}.json" \
     --argjson tool_exit "$tool_exit" \
@@ -931,8 +1526,9 @@ cmd_branch() {
     esac
   done
 
-  validate_llvm_pair
+  check_llvm_pair_env
   collect_env_metadata "$nightly_toolchain"
+  validate_llvm_pair "$nightly_toolchain"
   mkdir -p "$out_dir" "$target_dir"
 
   local raw_out="$out_dir/branch-summary.json"
@@ -1031,7 +1627,7 @@ cmd_branch() {
   local tree_file="$out_dir/branch-cargo-tree.txt"
   if (cd "$root" && CARGO_TERM_COLOR=never "$cargo_bin" tree \
     --workspace --all-features --locked --target "$effective_target" \
-    -e normal --prefix none -f '{p} [{f}]' >"$tree_file"); then
+    -e normal --prefix depth -f '{p} [{f}]' >"$tree_file"); then
     cmd_validate_branch \
       --raw "$raw_out" \
       --output "$obs_out" \
@@ -1162,8 +1758,9 @@ cmd_profile() {
     exit 2
   fi
 
-  validate_llvm_pair
+  check_llvm_pair_env
   collect_env_metadata ""
+  validate_llvm_pair ""
 
   local facade_feature="" probe_filter="" report_pkgs_json="" req_engines_json="" exercised_engines_json="" forbid_feats_json=""
   facade_feature=$(printf '%s\n' "$row_json" | "$jq_bin" -r '.facade_feature // ""')
@@ -1183,7 +1780,7 @@ cmd_profile() {
     --target "$effective_target"
     --no-default-features
     -e "normal,build,dev"
-    --prefix none
+    --prefix depth
     -f '{p} [{f}]'
   )
   if [[ -n $facade_feature ]]; then
@@ -1399,8 +1996,9 @@ cmd_profile() {
     exit 6
   fi
 
-  local raw_sha="" files_json="" denom_fp=""
+  local raw_sha="" files_json="" denom_fp="" rel_raw_out=""
   raw_sha=$(sha256_file "$raw_out")
+  rel_raw_out=$(relativize_artifact_path "$raw_out")
   files_json=$(printf '%s\n' "$normalized" | "$jq_bin" -c '.files')
   denom_fp=$(compute_denominator_fingerprint "$files_json")
 
@@ -1430,7 +2028,7 @@ cmd_profile() {
     --arg ignore "$ignore_regex" \
     --argjson graph "$graph_json" \
     --arg denom_fp "$denom_fp" \
-    --arg raw_path "$raw_out" \
+    --arg raw_path "$rel_raw_out" \
     --arg raw_sha "$raw_sha" \
     '{
       schema: $schema,
@@ -1564,6 +2162,10 @@ cmd_compare() {
     ($b[0]) as $base | ($c[0]) as $cand |
     def is_int($v): (($v | type) == "number") and (($v | floor) == $v);
     def non_empty_str($v): (($v | type) == "string") and (($v | length) > 0);
+    def known_identity_str($v):
+      non_empty_str($v)
+      and ($v != "unknown")
+      and (($v | test("(^|[:\\s])unknown($|[:\\s])"; "i")) | not);
     def ratio_ok($bm; $cm):
       (($bm | type) == "object") and (($cm | type) == "object")
       and is_int($bm.count) and is_int($bm.covered)
@@ -1572,14 +2174,31 @@ cmd_compare() {
       and ($bm.covered >= 0) and ($bm.covered <= $bm.count)
       and ($cm.covered >= 0) and ($cm.covered <= $cm.count)
       and (($cm.covered * $bm.count) >= ($bm.covered * $cm.count));
+    def workspace_reconciled($rec):
+      if $rec.kind != "workspace" then
+        true
+      elif (($rec.files | type) != "array") or (($rec.files | length) == 0) then
+        false
+      elif ([$rec.files[].path] | length) != ([$rec.files[].path] | unique | length) then
+        false
+      else
+        (([ $rec.files[].summary.lines.covered ] | add // 0) == $rec.totals.lines.covered)
+        and (([ $rec.files[].summary.lines.count ] | add // 0) == $rec.totals.lines.count)
+        and (([ $rec.files[].summary.regions.covered ] | add // 0) == $rec.totals.regions.covered)
+        and (([ $rec.files[].summary.regions.count ] | add // 0) == $rec.totals.regions.count)
+        and (([ $rec.files[].summary.functions.covered ] | add // 0) == $rec.totals.functions.covered)
+        and (([ $rec.files[].summary.functions.count ] | add // 0) == $rec.totals.functions.count)
+      end;
     def canonical_graph($g):
       if ($g | type) == "array" and ($g | length) > 0
          and all($g[]; (type == "object") and non_empty_str(.pkg) and non_empty_str(.version)) then
         ($g | map({
           pkg: .pkg,
           version: .version,
-          features: ((.features // []) | unique | sort)
-        }) | unique | sort_by(.pkg, .version, (.features | join(","))))
+          source: (.source // "registry"),
+          features: ((.features // []) | unique | sort),
+          deps: ((.deps // []) | unique | sort)
+        }) | unique | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(","))))
       else
         null
       end;
@@ -1593,12 +2212,16 @@ cmd_compare() {
       {status: "invalid_schema", exit_code: 2}
     elif ($base.status != "measured") or ($cand.status != "measured") then
       {status: "unmeasured_input", exit_code: 3}
+    elif (($base.tool_exit_code // 0) != 0) or (($cand.tool_exit_code // 0) != 0) then
+      {status: "tool_failed_input", exit_code: 3}
+    elif (workspace_reconciled($base) | not) or (workspace_reconciled($cand) | not) then
+      {status: "inconsistent_totals", exit_code: 2}
     elif (
-      (non_empty_str($base.rustc_commit) | not) or (non_empty_str($cand.rustc_commit) | not) or
-      (non_empty_str($base.cargo_llvm_cov_version) | not) or (non_empty_str($cand.cargo_llvm_cov_version) | not) or
-      (non_empty_str($base.llvm_pair_scope) | not) or (non_empty_str($cand.llvm_pair_scope) | not) or
-      (non_empty_str($base.llvm_cov_version) | not) or (non_empty_str($cand.llvm_cov_version) | not) or
-      (non_empty_str($base.llvm_profdata_version) | not) or (non_empty_str($cand.llvm_profdata_version) | not) or
+      (known_identity_str($base.rustc_commit) | not) or (known_identity_str($cand.rustc_commit) | not) or
+      (known_identity_str($base.cargo_llvm_cov_version) | not) or (known_identity_str($cand.cargo_llvm_cov_version) | not) or
+      (known_identity_str($base.llvm_pair_scope) | not) or (known_identity_str($cand.llvm_pair_scope) | not) or
+      (known_identity_str($base.llvm_cov_version) | not) or (known_identity_str($cand.llvm_cov_version) | not) or
+      (known_identity_str($base.llvm_profdata_version) | not) or (known_identity_str($cand.llvm_profdata_version) | not) or
       (canonical_graph($base.resolved_feature_graph) == null) or
       (canonical_graph($cand.resolved_feature_graph) == null) or
       ($base.kind != $cand.kind) or
@@ -1664,6 +2287,8 @@ subcmd=$1
 shift
 case $subcmd in
   list-profiles) cmd_list_profiles "$@" ;;
+  sanitize-raw) cmd_sanitize_raw "$@" ;;
+  verify-archive) cmd_verify_archive "$@" ;;
   check-ratchet) cmd_check_ratchet "$@" ;;
   validate-workspace) cmd_validate_workspace "$@" ;;
   validate-branch) cmd_validate_branch "$@" ;;
