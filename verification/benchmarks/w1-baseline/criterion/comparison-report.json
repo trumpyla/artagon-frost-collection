@@ -1,0 +1,212 @@
+{
+  "schema": "frost-criterion-pilot-report/v1",
+  "observed_at": "2026-12-10T02:50:42Z",
+  "source_revision": "c0517ab221c7f66ae57c143a1813311a78117027",
+  "source_dirty": "true",
+  "root_cargo_lock_sha256": "701801cd29c76a7e998b91aab6a8181051597a32145ed5a3d997940f0003dde5",
+  "pilot_cargo_lock_sha256": "c0dc87f69447fc3a86f8a39825a593f03b95d1ab0b83e1566af76286d5153d19",
+  "host": {
+    "os": "Darwin 27.2.0 arm64",
+    "cpu_model": "Apple M2 Pro",
+    "rustc_verbose": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)"
+  },
+  "matched_kernel": {
+    "case": "ordered.balanced_65536.frost_count",
+    "shared_source": "crates/frost-stored/benches/support/ordered_set_pilot.rs",
+    "exact_btree_oracle": 21846
+  },
+  "inventory_parity": {
+    "frost_list_matches_criterion_terse": "verified",
+    "catalog_inventory": "verified"
+  },
+  "build_overhead": {
+    "cold_rounds": 3,
+    "pilot_cold_seconds": 15.656185,
+    "pilot_warm_seconds": 0.410294,
+    "native_cold_seconds": 10.745041,
+    "native_warm_seconds": 0.477643,
+    "build_rounds": [
+      {
+        "round": 1,
+        "order": "pilot_then_native",
+        "pilot_cold_seconds": 16.224387,
+        "pilot_warm_seconds": 0.427319,
+        "native_cold_seconds": 10.850862,
+        "native_warm_seconds": 0.477643
+      },
+      {
+        "round": 2,
+        "order": "native_then_pilot",
+        "pilot_cold_seconds": 14.243115,
+        "pilot_warm_seconds": 0.351082,
+        "native_cold_seconds": 10.326485,
+        "native_warm_seconds": 0.594328
+      },
+      {
+        "round": 3,
+        "order": "pilot_then_native",
+        "pilot_cold_seconds": 15.656185,
+        "pilot_warm_seconds": 0.410294,
+        "native_cold_seconds": 10.745041,
+        "native_warm_seconds": 0.440851
+      }
+    ],
+    "pilot_binary_bytes": 2588000,
+    "native_binary_bytes": 579968,
+    "pilot_binary_case_count": 1,
+    "native_binary_case_count": 129,
+    "binary_size_note": "pilot binary contains 1 benchmark case while native ordered_sets binary contains all listed ordered_sets cases"
+  },
+  "summary": {
+    "rounds": 5,
+    "native_round_median_ns": 64255.859,
+    "native_round_min_ns": 64080.078,
+    "native_round_max_ns": 64633.469,
+    "criterion_round_median_ns": 83988.97362372141,
+    "criterion_round_min_ns": 82423.97654085045,
+    "criterion_round_max_ns": 84542.92242723494,
+    "paired_diff_median_ns": 19908.895623721408,
+    "samples_csv_sha256": "c39ff5cbd9a6d4fe7f85226bbcec385ce6c651d3c942c0003624b06bb630c534",
+    "sample_native_row": "ordered.balanced_65536.frost_count,64,64255.859,63479.172,64772.781,63854.156,64194.016,64440.766,64283.844,64255.859,63479.172,64772.781"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "order": "native_then_criterion",
+      "native": {
+        "process_seconds": 0.096536,
+        "iterations": 64,
+        "median_ns": 64080.078,
+        "min_ns": 63878.906,
+        "max_ns": 65085.938,
+        "raw_csv_sha256": "7cbcfeb90b2a6fdb8690169758983756094be6c7803dd82904e5a9ac4090e7e2"
+      },
+      "criterion": {
+        "process_seconds": 5.118553,
+        "sampling_mode": "Linear",
+        "sample_count": 20,
+        "sample_median_ns": 83988.97362372141,
+        "sample_min_ns": 82072.88495575222,
+        "sample_max_ns": 94748.58554572272,
+        "estimate_median_ns": 83988.97362372141,
+        "estimate_mean_ns": 85005.70549089802,
+        "raw_sample_sha256": "5b22bccc02191de9e33d05839f35af33cefa2cbe9cf3c30eb05f32dcd042198d",
+        "raw_estimates_sha256": "f27e2cadacf1d6335bf820ae991e82c758bf1f61f234bc4584117b36f5c55371"
+      },
+      "paired_diff_ns": 19908.895623721408,
+      "paired_ratio": 1.3106877557752257,
+      "process_time_ratio": 53.022219690063814
+    },
+    {
+      "round": 2,
+      "order": "criterion_then_native",
+      "native": {
+        "process_seconds": 0.103814,
+        "iterations": 64,
+        "median_ns": 64457.688,
+        "min_ns": 64091.797,
+        "max_ns": 65341.156,
+        "raw_csv_sha256": "e5b67150f276d6cba3fb3d4bb81fb33318af3b6beb6303bcbf4131def98f34ce"
+      },
+      "criterion": {
+        "process_seconds": 5.157816,
+        "sampling_mode": "Linear",
+        "sample_count": 20,
+        "sample_median_ns": 84470.12270114943,
+        "sample_min_ns": 83010.31403940887,
+        "sample_max_ns": 86348.77586206897,
+        "estimate_median_ns": 84470.12270114943,
+        "estimate_mean_ns": 84480.12608802321,
+        "raw_sample_sha256": "748c1eefec1d077bdb03bff9e95eaecab349d432012b7a0a605274e4f9c8cc80",
+        "raw_estimates_sha256": "03cfeb953d640771cb4befd8fac89adfe8e51727554484c4e58256a2c2874e14"
+      },
+      "paired_diff_ns": 20012.434701149432,
+      "paired_ratio": 1.3104739763726776,
+      "process_time_ratio": 49.68324118134356
+    },
+    {
+      "round": 3,
+      "order": "native_then_criterion",
+      "native": {
+        "process_seconds": 0.085047,
+        "iterations": 64,
+        "median_ns": 64633.469,
+        "min_ns": 63949.859,
+        "max_ns": 66478.516,
+        "raw_csv_sha256": "407b138fce185ff642373d2073beb53e66a72723ec6dcc18ad7c4ff6e0879979"
+      },
+      "criterion": {
+        "process_seconds": 4.991161,
+        "sampling_mode": "Linear",
+        "sample_count": 20,
+        "sample_median_ns": 82971.82122406484,
+        "sample_min_ns": 81789.50929203539,
+        "sample_max_ns": 86143.80530973451,
+        "estimate_median_ns": 82971.82122406484,
+        "estimate_mean_ns": 83126.00303935297,
+        "raw_sample_sha256": "890cad009633b1ea76ada925aee1e2b43453828738b9602d927b04bf4ec20830",
+        "raw_estimates_sha256": "f483dd29cda03b9c7c0a5ba74a5df976f651143a1c958b031a34f1d33e51fe18"
+      },
+      "paired_diff_ns": 18338.352224064845,
+      "paired_ratio": 1.2837284228712038,
+      "process_time_ratio": 58.68709066751326
+    },
+    {
+      "round": 4,
+      "order": "criterion_then_native",
+      "native": {
+        "process_seconds": 0.089206,
+        "iterations": 64,
+        "median_ns": 64197.922,
+        "min_ns": 63793.625,
+        "max_ns": 67069.000,
+        "raw_csv_sha256": "ec3062241729dacc4f7704b7609b3aeca8b5f4748f061510f7e6bcb0f3ec26b6"
+      },
+      "criterion": {
+        "process_seconds": 5.000043,
+        "sampling_mode": "Linear",
+        "sample_count": 20,
+        "sample_median_ns": 82423.97654085045,
+        "sample_min_ns": 80590.94130434783,
+        "sample_max_ns": 84973.73043478261,
+        "estimate_median_ns": 82423.97654085045,
+        "estimate_mean_ns": 82774.91176512536,
+        "raw_sample_sha256": "3db4a515c8b8de866e1dd5dca93c400471a3f8b41eae670e6a94c8c9382cad37",
+        "raw_estimates_sha256": "12b3ce24adc132b8943d644bfb0b6084b82faaa780e76f3776930948b61f2ab2"
+      },
+      "paired_diff_ns": 18226.054540850448,
+      "paired_ratio": 1.2839041198381849,
+      "process_time_ratio": 56.050523507387396
+    },
+    {
+      "round": 5,
+      "order": "native_then_criterion",
+      "native": {
+        "process_seconds": 0.122689,
+        "iterations": 64,
+        "median_ns": 64255.859,
+        "min_ns": 63479.172,
+        "max_ns": 64772.781,
+        "raw_csv_sha256": "12981b9af43929761cd9dd8be5e18b4954288f4806a14e5b9994f527a4c2f083"
+      },
+      "criterion": {
+        "process_seconds": 5.040161,
+        "sampling_mode": "Linear",
+        "sample_count": 20,
+        "sample_median_ns": 84542.92242723494,
+        "sample_min_ns": 82425.3001422475,
+        "sample_max_ns": 91308.68318318318,
+        "estimate_median_ns": 84542.92242723494,
+        "estimate_mean_ns": 84999.8891917348,
+        "raw_sample_sha256": "7c4eabc496d6bfe09664c4a4e72a0f78a725d27c4fcab55acfad666b90bbace3",
+        "raw_estimates_sha256": "2d2e34703a3bde728234261c4928d318fd2a33f10ef0ee58ff553e241aab639a"
+      },
+      "paired_diff_ns": 20287.06342723494,
+      "paired_ratio": 1.3157231689523432,
+      "process_time_ratio": 41.08078963884293
+    }
+  ],
+  "recommendation_kind": "fixed_maintainer_disposition",
+  "recommendation": "keep_native_default_pending_review"
+}

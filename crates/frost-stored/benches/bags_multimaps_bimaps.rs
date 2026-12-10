@@ -397,9 +397,17 @@ fn bench_hash_bag(n: usize) {
             )
         },
     );
-    support::measure_with_setup_output(
+    let freeze_batch_k = if n <= 64 {
+        256
+    } else if n <= 4_096 {
+        64
+    } else {
+        16
+    };
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.freeze"),
         fx.total_count,
+        freeze_batch_k,
         || {
             MutableHashBag::try_from_counts_with_hasher(fx.contributions.clone(), hasher.clone())
                 .expect("mutable hash bag fits u64")
@@ -475,9 +483,10 @@ fn bench_hash_bag(n: usize) {
         }
         acc
     });
-    support::measure_with_setup_output(
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.thaw"),
         fx.total_count,
+        freeze_batch_k,
         || frozen.clone(),
         FrozenHashBag::thaw,
         |thawed| {
@@ -992,12 +1001,8 @@ fn bench_bimap(n: usize) {
         expected_len,
         || pairs.clone(),
         |owned| {
-            let mut forward = BTreeMap::new();
-            let mut reverse = BTreeMap::new();
-            for (l, r) in owned {
-                forward.insert(l, r);
-                reverse.insert(r, l);
-            }
+            let forward: BTreeMap<u64, u64> = owned.iter().copied().collect();
+            let reverse: BTreeMap<u64, u64> = owned.into_iter().map(|(l, r)| (r, l)).collect();
             (forward, reverse)
         },
         |(forward, reverse)| {

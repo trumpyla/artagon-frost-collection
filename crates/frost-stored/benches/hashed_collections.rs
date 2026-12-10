@@ -166,9 +166,17 @@ fn bench_hash_set(n: usize) {
             support::as_u64(built.len())
         },
     );
-    support::measure_with_setup_output(
+    let move_batch_k = if n <= 64 {
+        256
+    } else if n <= 4_096 {
+        64
+    } else {
+        16
+    };
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.freeze"),
         expected_len,
+        move_batch_k,
         || MutableHashSet::from_iter_with_hasher(keys.iter().copied(), hasher.clone()),
         MutableHashSet::freeze,
         |built| {
@@ -235,9 +243,10 @@ fn bench_hash_set(n: usize) {
         }
         acc
     });
-    support::measure_with_setup_output(
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.thaw"),
         expected_len,
+        move_batch_k,
         || frozen.clone(),
         FrozenHashSet::thaw,
         |thawed| {
@@ -333,9 +342,17 @@ fn bench_hash_map(n: usize) {
             support::as_u64(built.len())
         },
     );
-    support::measure_with_setup_output(
+    let move_batch_k = if n <= 64 {
+        256
+    } else if n <= 4_096 {
+        64
+    } else {
+        16
+    };
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.freeze"),
         expected_len,
+        move_batch_k,
         || MutableHashMap::from_iter_with_hasher(entries.iter().copied(), hasher.clone()),
         MutableHashMap::freeze,
         |built| {
@@ -413,9 +430,10 @@ fn bench_hash_map(n: usize) {
         }
         acc
     });
-    support::measure_with_setup_output(
+    support::measure_batched_setup_output(
         &format!("{prefix}.frost.thaw"),
         expected_len,
+        move_batch_k,
         || frozen.clone(),
         FrozenHashMap::thaw,
         |thawed| {

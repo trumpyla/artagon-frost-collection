@@ -1,0 +1,138 @@
+{
+  "native": [
+    {
+      "target": "frost-collections.set_operations",
+      "run_id": "run-20261210T010844Z.FKfEm6kk",
+      "rows": 12,
+      "csv": "native/frost-collections.set_operations.csv",
+      "csv_sha256": "8f715594341df4f463026091f5f58a7c91da3bb8d6879911707957895ba49790",
+      "host_json": "native/frost-collections.set_operations.host.json",
+      "host_sha256": "30669952fac77b3e58199a77a95706fc70cf2fb39f7941671687c029e9c0b8a6"
+    },
+    {
+      "target": "frost-concurrent.snapshots",
+      "run_id": "run-20261210T010846Z.j7XNEbci",
+      "rows": 8,
+      "csv": "native/frost-concurrent.snapshots.csv",
+      "csv_sha256": "bc0779bd1c21733b966ab1e2ee4f2e767ecacfa7e0bfc2bf64be63e1a2149500",
+      "host_json": "native/frost-concurrent.snapshots.host.json",
+      "host_sha256": "352bda42cd2267c427a9a3863def385845aafcd9c5a4899f94463c3b2a401afc"
+    },
+    {
+      "target": "frost-filter.exotic_filters",
+      "run_id": "run-20261210T010859Z.yMfWgDIW",
+      "rows": 196,
+      "csv": "native/frost-filter.exotic_filters.csv",
+      "csv_sha256": "02e0c455e886b58ea231932ae5588f273ec4e3c2d2413bc18e7d2af267d55ac7",
+      "host_json": "native/frost-filter.exotic_filters.host.json",
+      "host_sha256": "9e16f83b46b834114273ce3f2a2b3e501a81473aa2da869ed75c7d1c76b669b7"
+    },
+    {
+      "target": "frost-integer.exotic_elias_fano",
+      "run_id": "run-20261210T011024Z.aLBBKW8P",
+      "rows": 75,
+      "csv": "native/frost-integer.exotic_elias_fano.csv",
+      "csv_sha256": "7d41d4ff64c14f8f407894d0b013fe4f9500f88c3cf85c4110707ffd478188d6",
+      "host_json": "native/frost-integer.exotic_elias_fano.host.json",
+      "host_sha256": "3d8ebab50e6a7d0586f3d9a22c376dcc215d931529acfa949412c565e0df0091"
+    },
+    {
+      "target": "frost-integer.integer_sets",
+      "run_id": "run-20261210T011034Z.24rcx1RJ",
+      "rows": 502,
+      "csv": "native/frost-integer.integer_sets.csv",
+      "csv_sha256": "7bc31a0487833c0c079095756e298c8494de241bc992d759b82dcfc62c9bd89f",
+      "host_json": "native/frost-integer.integer_sets.host.json",
+      "host_sha256": "fc86e7a279f9ca3dfdacfca1f59755f59cf840e1400351a3d2e000bbdb3a18cb"
+    },
+    {
+      "target": "frost-interval.exotic_lpm",
+      "run_id": "run-20261210T024826Z.fkmQ91JQ",
+      "rows": 163,
+      "csv": "native/frost-interval.exotic_lpm.csv",
+      "csv_sha256": "40366f83f2b951839dff3a126d05e3dd433e5bc31577861cbd2b1828de729012",
+      "host_json": "native/frost-interval.exotic_lpm.host.json",
+      "host_sha256": "6cafcb4282e2f588d404c181089f1c414e6ca75c44739f8025097bdb3013ce8d"
+    },
+    {
+      "target": "frost-interval.interval_indexes",
+      "run_id": "run-20261210T011156Z.lR5ZQRdU",
+      "rows": 234,
+      "csv": "native/frost-interval.interval_indexes.csv",
+      "csv_sha256": "b4951b98ed0c60a1941b8eee83bbdc150f9fed303096d1990e3a554f52fc3969",
+      "host_json": "native/frost-interval.interval_indexes.host.json",
+      "host_sha256": "70c56ec7bc189685b66f19f196008a48d87e17efc12bc514a90a4ea176216ce3"
+    },
+    {
+      "target": "frost-mphf.exotic_mphf",
+      "run_id": "run-20261210T010921Z.zC0adHzf",
+      "rows": 193,
+      "csv": "native/frost-mphf.exotic_mphf.csv",
+      "csv_sha256": "294cbd1d5be53f6a051a9d5db5df083f80fe406441c93b468d749b620a2af678",
+      "host_json": "native/frost-mphf.exotic_mphf.host.json",
+      "host_sha256": "ae73681155ca1dd7db527fe024150e7d147a8668142801ee78e06ed33c819207"
+    },
+    {
+      "target": "frost-stored.adaptive_maps",
+      "run_id": "run-20261210T010841Z.p5TegQbb",
+      "rows": 8,
+      "csv": "native/frost-stored.adaptive_maps.csv",
+      "csv_sha256": "48beba8be62d1ca79b2565b3a9cd5ef9d377d754451499a1c9b1d3c659dbf649",
+      "host_json": "native/frost-stored.adaptive_maps.host.json",
+      "host_sha256": "9b16580eb37722b46e2b52bca1ea7395db394193a35bad9215370a2ceff68cf2"
+    },
+    {
+      "target": "frost-stored.bags_multimaps_bimaps",
+      "run_id": "run-20261210T024755Z.jcdMROHb",
+      "rows": 180,
+      "csv": "native/frost-stored.bags_multimaps_bimaps.csv",
+      "csv_sha256": "8f44bf88d59c37b3051c8cbb32626c3c769a53bc1241a19450ea2844ad85ae84",
+      "host_json": "native/frost-stored.bags_multimaps_bimaps.host.json",
+      "host_sha256": "f2c832c9bb96d96923a2e671f744b4280b2d96482e3092fb779c0f9ea1796fc2"
+    },
+    {
+      "target": "frost-stored.hashed_collections",
+      "run_id": "run-20261210T024725Z.X8vQcgEB",
+      "rows": 108,
+      "csv": "native/frost-stored.hashed_collections.csv",
+      "csv_sha256": "50654ca90f65c82180d634e5324db7acb32f36bb72b97be6319b61a5ce57a0cb",
+      "host_json": "native/frost-stored.hashed_collections.host.json",
+      "host_sha256": "e0c4e03388227edce58c4deb23cc44461ea67f79bca5efbedabc05de80bd4ddf"
+    },
+    {
+      "target": "frost-stored.ordered_sets",
+      "run_id": "run-20261210T010826Z.Y3P17TMf",
+      "rows": 129,
+      "csv": "native/frost-stored.ordered_sets.csv",
+      "csv_sha256": "c27ec10b427059f3eafe0b8d644943708120f11b9fc9fe18d6897af185be0930",
+      "host_json": "native/frost-stored.ordered_sets.host.json",
+      "host_sha256": "d52ea866f102e2d4141239ea32e5511b5d6c55ffc293a632251b528b17156bd8"
+    },
+    {
+      "target": "frost-trie.exotic_prefix",
+      "run_id": "run-20261210T011015Z.TUm3oJvO",
+      "rows": 66,
+      "csv": "native/frost-trie.exotic_prefix.csv",
+      "csv_sha256": "4bf9aab2e9ae866dcce457fe02b05ec9d8e2ac902e7ee354781e251954d801c4",
+      "host_json": "native/frost-trie.exotic_prefix.host.json",
+      "host_sha256": "160633b83d1ace57e15c1eee9cca3ef3a7b45d9c740c7dc5e057c0d6cef78e15"
+    }
+  ],
+  "criterion": {
+    "comparison-report.json": {
+      "run_id": "pilot-20261210T024848Z.OWTLTGx7",
+      "path": "criterion/comparison-report.json",
+      "sha256": "e62fc996e437a847c0283f541b65060921a05e58382fca611fedd1ac147adc5c"
+    },
+    "samples.csv": {
+      "run_id": "pilot-20261210T024848Z.OWTLTGx7",
+      "path": "criterion/samples.csv",
+      "sha256": "c39ff5cbd9a6d4fe7f85226bbcec385ce6c651d3c942c0003624b06bb630c534"
+    }
+  },
+  "sota": {
+    "path": "sota-comparisons.csv",
+    "command": "make bench-sota AB_ROUNDS=3",
+    "sha256": "95920113479ae3b1aeec8b894f3fc152fbd8700ce9aff947b85b21151fa85fda"
+  }
+}

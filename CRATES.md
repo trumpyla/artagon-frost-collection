@@ -23,7 +23,7 @@ or test metadata, this file wins; fix the other document in the same change.
 | Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm` | **Implemented in Phase E5 (`T51`, `T53`, `T55`).** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
-| Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.659%`/`97.368%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/advisory gates | **Implemented in Wave W1** (`1,293/1,293` curated catalog cases, `0` scaffolds; `135` API obligations with `0` uncovered; `make deny`, `make coverage-profiles`, `make bench`, `make bench-criterion`). Nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
+| Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.659%`/`97.368%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/ban/source plus advisory gates | **Implemented in Wave W1** (`1,298/1,298` curated catalog cases, `0` scaffolds; `137` API obligations across all 13 packages / `131` public-library obligations with `0` uncovered; offline `make deny` checking `licenses bans sources`, explicit `make deny-advisories` for RustSec advisories, `make coverage-profiles`, `make bench`, `make bench-criterion`). RustSec `make deny-advisories` (requires network or pre-provisioned DB with `DENY_OFFLINE=1`), nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
 | Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) and adaptive package decision (`frost-adp`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). **`frost-adp` closed as `KEEP`**: adaptive engines remain in `frost-stored` (`12 + 1` packages unchanged). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADRs: [decisions](docs/design/decisions.md), [ADR-0021](docs/design/adr/0021-retain-adaptive-engines-in-frost-stored.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
@@ -567,12 +567,14 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Wave W1 catalog reports 1,219 discovered test functions, 22 benchmark
-  targets, and 1,293 catalog cases (1,293 curated, 0 scaffolded) across 22
-  isolated harnesses. It tracks 52 contracts, with 0 contracts without a
+  The Wave W1 catalog reports 1,224 discovered test functions, 22 benchmark
+  targets, and 1,298 catalog cases (1,298 curated, 0 scaffolded) across 22
+  isolated harnesses. It tracks 53 contracts, with 0 contracts without a
   curated case. Public API obligations are inventoried across all 13 packages
-  (`135` obligations: `128` `covered`, `6` `partial`, `0` `uncovered`, `0`
-  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; see
+  (`137` obligations total: `130` `covered`, `6` `partial`, `0` `uncovered`, `0`
+  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `131` across
+  the 12 public-library packages: `125` `covered`, `6` `partial`, `0`
+  `uncovered`; see
   [api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json)).
   Historical baselines: Phase E6 had 1,048 discovered test functions, 19
   benchmark targets, 1,119 cases (442 curated, 677 scaffolded), and 29
@@ -590,16 +592,16 @@ specification and seed, so a name replays its input.
   | `frost-buf` | 19 | 19 | 0 | 0 |
   | `frost-collections` | 118 | 118 | 0 | 3 |
   | `frost-concurrent` | 44 | 44 | 0 | 2 |
-  | `frost-core` | 142 | 142 | 0 | 6 |
+  | `frost-core` | 143 | 143 | 0 | 7 |
   | `frost-domain` | 48 | 48 | 0 | 4 |
   | `frost-filter` | 63 | 63 | 0 | 1 |
   | `frost-integer` | 238 | 238 | 0 | 4 |
   | `frost-interval` | 141 | 141 | 0 | 5 |
   | `frost-mphf` | 28 | 28 | 0 | 2 |
   | `frost-stored` | 297 | 297 | 0 | 14 |
-  | `frost-test-support` | 27 | 27 | 0 | 3 |
+  | `frost-test-support` | 29 | 29 | 0 | 3 |
   | `frost-trie` | 33 | 33 | 0 | 3 |
-  | Root tooling | 23 | 23 | 0 | 2 |
+  | Root tooling | 25 | 25 | 0 | 2 |
 
   The Wave W1 harness roster spans 22 isolated Cargo harnesses (21 registered
   through E6 plus `frost-criterion-pilot` added in Wave W1): the catalog tool
@@ -618,8 +620,12 @@ specification and seed, so a name replays its input.
   2/152, `frost-integer` 8/3,109, `frost-interval` 3/1,266, `frost-concurrent`
   1/16, `frost-trie` 1/66, `frost-mphf` 1/205, `frost-filter` 1/196, and root
   `verification/metadata/bench-inventory.json` 1/1 for `frost-criterion-pilot`),
-  of which 645 entries are `curated` (all Wave W1 additions) and 4,791 legacy
-  entries remain `unreviewed`. Historical benchmark baselines: Phase E6 had 19
+  of which 645 entries are `curated` (`411` Wave W1 additions — including `33`
+  in `exotic_mphf` split across `25` `static_func` and `8` build rows — plus
+  `234` pre-existing curated `exotic_lpm` entries) and 4,791 legacy entries
+  remain `unreviewed`. Normal hash-family fixtures use fixed-seed keys paired
+  with a cloned per-pair `RandomState::new()` (`fixed` input seed, random
+  per-pair hash state). Historical benchmark baselines: Phase E6 had 19
   targets / 5,025 names across eight inventories; Phase E5 had 18 targets /
   4,885 names across seven inventories; Phase E4 had 14 targets / 4,338 names
   across five inventories; Phase E3 had 9 targets / 3,030 names across five

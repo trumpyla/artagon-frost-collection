@@ -593,6 +593,52 @@
       "cost": "fast",
       "target": "verification/criterion-pilot/tests/pilot_contract.rs",
       "cfg": "none"
+    },
+    {
+      "id": "T-MAIN-017",
+      "file": "verification/catalog/src/main.rs",
+      "selector": "test:tests::require_curated_rejects_reopened_scaffold_and_uncurated_contract",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "catalog",
+        "root-contract"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "verification/catalog/README.md",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "CLI check --require-curated exits 1 naming reopened unreviewed case IDs and owners while plain check preserves scaffold authoring",
+      "scenario": "Run frost-catalog check with and without --require-curated on a workspace fixture with reopened scaffolds and after curation",
+      "seed": "none",
+      "cost": "fast",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)"
+    },
+    {
+      "id": "T-MAIN-018",
+      "file": "verification/catalog/src/main.rs",
+      "selector": "test:tests::api_obligations_validator_enforces_unified_schema_and_aggregates",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "catalog",
+        "root-contract"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "verification/crate-standards-validation/api-obligations/index.json",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "API obligation validator accepts unified frost-api-obligations/v1 files and rejects legacy keys, unknown dispositions, missing packages, and stale aggregates",
+      "scenario": "Run frost-catalog check against valid and mutated api-obligations fixtures covering schema drift, unknown status, missing workspace package, and stale index totals",
+      "seed": "none",
+      "cost": "fast",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)"
     }
   ]
 }

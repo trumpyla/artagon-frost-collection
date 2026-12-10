@@ -368,4 +368,5 @@ fn main() {
             0xB17D,
         );
     }
+    support::finish();
 }

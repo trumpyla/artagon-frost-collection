@@ -144,7 +144,13 @@ pub fn run_reclaim<Raw, Sealed, Obs, Fresh, Seal, Reclaim, ObsRaw, ObsSealed, Id
         "{}: observation changed across first seal",
         scope.label(expected_drops, "reclaim", "seal_1")
     );
-    if let (Some(before), Some(during)) = (baseline_id, identity_sealed(&sealed1)) {
+    if let Some(before) = baseline_id {
+        let during = identity_sealed(&sealed1).unwrap_or_else(|| {
+            panic!(
+                "{}: backing allocation identity disappeared on first seal",
+                scope.label(expected_drops, "reclaim", "seal_1_id")
+            )
+        });
         assert_eq!(
             during,
             before,
@@ -161,7 +167,13 @@ pub fn run_reclaim<Raw, Sealed, Obs, Fresh, Seal, Reclaim, ObsRaw, ObsSealed, Id
         "{}: observation changed across first reclaim",
         scope.label(expected_drops, "reclaim", "reclaim_1")
     );
-    if let (Some(before), Some(after)) = (baseline_id, identity_raw(&raw1)) {
+    if let Some(before) = baseline_id {
+        let after = identity_raw(&raw1).unwrap_or_else(|| {
+            panic!(
+                "{}: backing allocation identity disappeared on first reclaim",
+                scope.label(expected_drops, "reclaim", "reclaim_1_id")
+            )
+        });
         assert_eq!(
             after,
             before,
@@ -179,6 +191,20 @@ pub fn run_reclaim<Raw, Sealed, Obs, Fresh, Seal, Reclaim, ObsRaw, ObsSealed, Id
         "{}: observation changed across second seal",
         scope.label(expected_drops, "reclaim", "seal_2")
     );
+    if let Some(before) = baseline_id {
+        let during2 = identity_sealed(&sealed2).unwrap_or_else(|| {
+            panic!(
+                "{}: backing allocation identity disappeared on second seal",
+                scope.label(expected_drops, "reclaim", "seal_2_id")
+            )
+        });
+        assert_eq!(
+            during2,
+            before,
+            "{}: backing allocation identity changed on second seal",
+            scope.label(expected_drops, "reclaim", "seal_2_id")
+        );
+    }
     let raw2 = reclaim(sealed2);
     tracker.assert_counts(expected_drops, 0);
     assert_eq!(
@@ -187,7 +213,13 @@ pub fn run_reclaim<Raw, Sealed, Obs, Fresh, Seal, Reclaim, ObsRaw, ObsSealed, Id
         "{}: observation changed across second reclaim",
         scope.label(expected_drops, "reclaim", "reclaim_2")
     );
-    if let (Some(before), Some(after)) = (baseline_id, identity_raw(&raw2)) {
+    if let Some(before) = baseline_id {
+        let after = identity_raw(&raw2).unwrap_or_else(|| {
+            panic!(
+                "{}: backing allocation identity disappeared on second reclaim",
+                scope.label(expected_drops, "reclaim", "reclaim_2_id")
+            )
+        });
         assert_eq!(
             after,
             before,

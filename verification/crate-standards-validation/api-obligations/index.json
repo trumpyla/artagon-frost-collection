@@ -7,8 +7,8 @@
   "contract_harness_id": "C-CONTRACT-HARNESS",
   "root_catalog_path": "verification/metadata/catalog.json",
   "root_catalog_summary": {
-    "total_cases": 23,
-    "curated": 23,
+    "total_cases": 25,
+    "curated": 25,
     "unreviewed": 0,
     "public_library_credit": false,
     "note": "Root verification tools (verification/catalog, verification/sota-comparisons, verification/criterion-pilot) carry zero automatic public-library denominator credit."
@@ -28,6 +28,27 @@
     "loom",
     "embedded-build"
   ],
+  "all_packages_summary": {
+    "total_packages": 13,
+    "total_obligations": 137,
+    "covered": 130,
+    "partial": 6,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 1
+  },
+  "public_library_summary": {
+    "total_packages": 12,
+    "excluded_packages": [
+      "frost-test-support"
+    ],
+    "total_obligations": 131,
+    "covered": 125,
+    "partial": 6,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
   "packages": [
     {
       "package": "frost-collections",
@@ -63,8 +84,7 @@
         "assert_prefix!",
         "assert_snapshot_store!",
         "assert_bimap_pair_conformance!"
-      ],
-      "owner_slice": "W1-B Slice 4 (w1b-facade-root-inv)"
+      ]
     },
     {
       "package": "frost-domain",
@@ -80,8 +100,7 @@
         "assert_frost_domain!",
         "assert_frost_value!",
         "assert_frost_batch!"
-      ],
-      "owner_slice": "W1-B Slice 1 (w1b-domain-core-buf)"
+      ]
     },
     {
       "package": "frost-buf",
@@ -98,8 +117,7 @@
         "assert_frost_rejected!",
         "assert_frost_unwind!",
         "assert_frost_iter!"
-      ],
-      "owner_slice": "W1-B Slice 1 (w1b-domain-core-buf)"
+      ]
     },
     {
       "package": "frost-core",
@@ -118,8 +136,7 @@
         "assert_frost_rejected!",
         "assert_frost_batch!",
         "assert_frost_domain!"
-      ],
-      "owner_slice": "W1-B Slice 1 (w1b-domain-core-buf)"
+      ]
     },
     {
       "package": "frost-stored",
@@ -148,8 +165,7 @@
         "assert_bimap_pair_conformance!",
         "assert_policy_plan_matches_build!",
         "assert_policy_crossovers!"
-      ],
-      "owner_slice": "W1-B Slice 2 (w1b-stored-adapt-conc)"
+      ]
     },
     {
       "package": "frost-adapters",
@@ -166,8 +182,7 @@
         "assert_backend_differential_parity!",
         "assert_frost_read!",
         "assert_frost_batch!"
-      ],
-      "owner_slice": "W1-B Slice 2 (w1b-stored-adapt-conc)"
+      ]
     },
     {
       "package": "frost-concurrent",
@@ -182,8 +197,7 @@
       "harness_macros": [
         "assert_snapshot_store!",
         "assert_frost_publication!"
-      ],
-      "owner_slice": "W1-B Slice 2 (w1b-stored-adapt-conc)"
+      ]
     },
     {
       "package": "frost-integer",
@@ -207,8 +221,7 @@
         "assert_policy_plan_matches_build!",
         "assert_policy_crossovers!",
         "assert_policy_rejected_recovery!"
-      ],
-      "owner_slice": "W1-B Slice 3 (w1b-int-interval-exotic)"
+      ]
     },
     {
       "package": "frost-interval",
@@ -229,8 +242,7 @@
         "assert_frost_rejected!",
         "assert_frost_unwind!",
         "assert_frost_queries!"
-      ],
-      "owner_slice": "W1-B Slice 3 (w1b-int-interval-exotic)"
+      ]
     },
     {
       "package": "frost-trie",
@@ -247,8 +259,7 @@
         "assert_frost_value!",
         "assert_frost_batch!",
         "assert_frost_rejected!"
-      ],
-      "owner_slice": "W1-B Slice 3 (w1b-int-interval-exotic)"
+      ]
     },
     {
       "package": "frost-mphf",
@@ -267,8 +278,7 @@
         "assert_frost_batch!",
         "assert_static_fn!",
         "assert_frost_rejected!"
-      ],
-      "owner_slice": "W1-B Slice 3 (w1b-int-interval-exotic)"
+      ]
     },
     {
       "package": "frost-filter",
@@ -287,8 +297,7 @@
         "assert_frost_reclaim!",
         "assert_policy_plan_matches_build!",
         "assert_policy_crossovers!"
-      ],
-      "owner_slice": "W1-B Slice 3 (w1b-int-interval-exotic)"
+      ]
     },
     {
       "package": "frost-test-support",
@@ -305,13 +314,12 @@
       ],
       "harness_macros": [
         "all 29 C-CONTRACT-HARNESS runners/macros self-tested with positive and negative controls"
-      ],
-      "owner_slice": "W1-B Slice 4 (w1b-facade-root-inv)"
+      ]
     }
   ],
   "integration_notes": [
-    "All 13 workspace packages under Layout F1a + ADR-0020 are indexed by exact relative filename under verification/crate-standards-validation/api-obligations/.",
-    "Slices 1-3 author the 11 internal library crate obligation files in parallel; Slice 4 authors frost-collections.json, frost-test-support.json, index.json, and api-contracts.md.",
-    "Workspace-wide aggregate obligation totals are computed after all four W1-B slices merge without folding waived or not-applicable rows into covered."
+    "All 13 workspace packages under Layout F1a + ADR-0020 are indexed by exact relative filename under verification/crate-standards-validation/api-obligations/ and share the single frost-api-obligations/v1 schema.",
+    "all_packages_summary sums all 13 packages (including dev-only frost-test-support); public_library_summary sums only the 12 public_library_credit library packages without folding waived or not-applicable rows into covered.",
+    "frost-catalog check validates all 13 package inventories, vocabulary membership, catalog case/contract resolution, and materialized index aggregates mechanically on every CI run."
   ]
 }

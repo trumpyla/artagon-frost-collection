@@ -275,9 +275,11 @@ fn check_batch_mismatch<C, Q, Slot, Snap, BatchFn, FreshSlots, SnapFn, QCount>(
         .err()
         .unwrap_or_else(|| panic!("{ctx}: expected length-mismatch panic for ({q_len}, {o_len})"));
     let msg = panic_payload_message(payload.as_ref());
+    let expected_clause =
+        format!("queries.len() is {q_len} but out.len() is {o_len}; the lengths must be equal");
     assert!(
-        msg.contains(&q_len.to_string()) && msg.contains(&o_len.to_string()),
-        "{ctx}: mismatch panic message must mention both lengths ({q_len}, {o_len}), got {msg:?}"
+        msg.contains(&expected_clause),
+        "{ctx}: mismatch panic message must contain {expected_clause:?}, got {msg:?}"
     );
     assert_eq!(
         after_q,
@@ -320,35 +322,6 @@ macro_rules! assert_frost_batch {
             $scalar,
             $batch,
             $trait_batch,
-            $oracle,
-            $fresh_slots,
-            $snap,
-            $proj,
-            $qcount,
-        );
-    }};
-    (
-        receiver: $recv:expr,
-        queries: $queries:expr,
-        scalar: $scalar:expr,
-        batch: $batch:expr,
-        oracle: $oracle:expr,
-        fresh_slots: $fresh_slots:expr,
-        snapshot_slot: $snap:expr,
-        project_out: $proj:expr,
-        query_count: $qcount:expr $(,)?
-    ) => {{
-        let __scope = $crate::contracts::ContractScope::new("batch", "default");
-        let __batch_i = $batch;
-        let __batch_t = $batch;
-        $crate::contracts::batch::run_batch_contract(
-            &__scope,
-            "batch",
-            $recv,
-            $queries,
-            $scalar,
-            __batch_i,
-            __batch_t,
             $oracle,
             $fresh_slots,
             $snap,

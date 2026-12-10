@@ -1,9 +1,18 @@
 {
   "schema": "frost-api-obligations/v1",
   "package": "frost-trie",
-  "reviewed_base": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
-  "summary": {
-    "total": 8,
+  "crate_name": "frost_trie",
+  "tier": "tier-2",
+  "role": "frozen prefix sets, maps, and bimap sides over text and byte keys; #![no_std] + alloc #![forbid(unsafe_code)]",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-trie/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "catalog_summary": {
+    "total_cases": 33,
+    "curated": 33,
+    "unreviewed": 0
+  },
+  "status_counts": {
     "covered": 8,
     "partial": 0,
     "uncovered": 0,
@@ -20,52 +29,56 @@
       "contract_id": "C-PREFIX-COMMON",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-001",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_set_read_and_value_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeSet byte-order model and frost_test_support read/value contract runners across sizes 0, 1, 2, 3, and 17",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet byte-order model and frost_test_support read/value contract runners across sizes 0, 1, 2, 3, and 17",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-PREFIX-001",
           "package": "frost-trie",
-          "cargo_target": "tests/prefix.rs",
+          "target": "tests/prefix.rs",
           "selector": "test:empty_set_and_empty_key",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/prefix.rs",
-          "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-PREFIX-003",
           "package": "frost-trie",
-          "cargo_target": "tests/prefix.rs",
+          "target": "tests/prefix.rs",
           "selector": "test:binary_keys_keep_every_byte",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/prefix.rs",
-          "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-PREFIX-004",
           "package": "frost-trie",
-          "cargo_target": "tests/prefix.rs",
+          "target": "tests/prefix.rs",
           "selector": "test:generated_byte_sets_match_the_oracle",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/prefix.rs",
-          "oracle": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet<Vec<u8>> / BTreeMap byte-prefix oracle",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -80,63 +93,68 @@
       "contract_id": "C-PREFIX-COMMON",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-002",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_set_iter_query_and_batch_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeSet prefix, common_prefixes, longest_prefix, rank/select, exact-size/fused iterator, and BatchContains scalar oracles",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet prefix, common_prefixes, longest_prefix, rank/select, exact-size/fused iterator, and BatchContains scalar oracles",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-PREFIX-002",
           "package": "frost-trie",
-          "cargo_target": "tests/prefix.rs",
+          "target": "tests/prefix.rs",
           "selector": "test:in_edge_prefixes_and_strict_prefix_misses",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/prefix.rs",
-          "oracle": "hand-computed answers",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "hand-computed answers",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-LIB-128",
           "package": "frost-trie",
-          "cargo_target": "fuzz/src/lib.rs",
+          "target": "fuzz/src/lib.rs",
           "selector": "test:prefix_trie::replay_prefix_trie_corpus",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/fuzz/src/lib.rs",
-          "oracle": "BTreeSet and BTreeMap byte-ordered membership, prefix scans, common-prefix, and longest-prefix oracles",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet and BTreeMap byte-ordered membership, prefix scans, common-prefix, and longest-prefix oracles",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-trie/fuzz/Cargo.toml --locked --lib -- --exact prefix_trie::replay_prefix_trie_corpus (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-129",
           "package": "frost-trie",
-          "cargo_target": "verification/kani/src/lib.rs",
+          "target": "verification/kani/src/lib.rs",
           "selector": "test:checks::native_binary_prefix_controls",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/verification/kani/src/lib.rs",
-          "oracle": "Small-universe exhaustive binary key and prefix set agreement with BTreeSet reference",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "Small-universe exhaustive binary key and prefix set agreement with BTreeSet reference",
+          "features": [],
+          "cfg": "cfg (any (kani , test))",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-trie/verification/kani/Cargo.toml --locked --lib -- --exact checks::native_binary_prefix_controls (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-130",
           "package": "frost-trie",
-          "cargo_target": "verification/kani/src/lib.rs",
+          "target": "verification/kani/src/lib.rs",
           "selector": "test:checks::native_utf8_boundary_controls",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/verification/kani/src/lib.rs",
-          "oracle": "Valid UTF-8 character-boundary prefix invariants and longest-prefix exact match reference",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "Valid UTF-8 character-boundary prefix invariants and longest-prefix exact match reference",
+          "features": [],
+          "cfg": "cfg (any (kani , test))",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-trie/verification/kani/Cargo.toml --locked --lib -- --exact checks::native_utf8_boundary_controls (1 passed; 0 failed; 0 ignored)"
         }
       ],
       "gap": null,
@@ -151,19 +169,20 @@
       "contract_id": "C-PREFIX-COMMON",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-002",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_set_iter_query_and_batch_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeSet prefix, common_prefixes, longest_prefix, rank/select, exact-size/fused iterator, and BatchContains scalar oracles",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet prefix, common_prefixes, longest_prefix, rank/select, exact-size/fused iterator, and BatchContains scalar oracles",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -178,30 +197,32 @@
       "contract_id": "C-PREFIX-COMMON",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-003",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_map_read_iter_value_prefix_and_batch_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeMap last-value-wins model, keys_set shared-trie check, iterator fusion, and BatchValueRef scalar parity",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeMap last-value-wins model, keys_set shared-trie check, iterator fusion, and BatchValueRef scalar parity",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-TRIE_LIB-001",
           "package": "frost-trie",
-          "cargo_target": "src/lib.rs",
+          "target": "src/lib.rs",
           "selector": "target",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/src/lib.rs",
-          "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -216,19 +237,20 @@
       "contract_id": "C-PREFIX-OWNERSHIP-SPACE",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/error.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-004",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_rejected_recovery_and_error_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "DropTracker exact live/drop counts for !Clone values on CapacityExceeded rejection and error Display/Error contracts",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "DropTracker exact live/drop counts for !Clone values on CapacityExceeded rejection and error Display/Error contracts",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -243,19 +265,20 @@
       "contract_id": "C-PREFIX-OWNERSHIP-SPACE",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/error.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-ZERO_ALLOC-001",
           "package": "frost-trie",
-          "cargo_target": "tests/zero_alloc.rs",
+          "target": "tests/zero_alloc.rs",
           "selector": "target",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/zero_alloc.rs",
-          "oracle": "stats_alloc region deltas with positive allocation and reallocation controls",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "stats_alloc region deltas with positive allocation and reallocation controls",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -270,63 +293,68 @@
       "contract_id": "C-PREFIX-BIMAP-SIDE",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/bimap.rs; crates/frost-core/src/bimap.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-005",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_bimap_side_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "Bijection pair-set model across sizes 0, 1, 2, 3, and 17 plus earliest-duplicate witness checks",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "Bijection pair-set model across sizes 0, 1, 2, 3, and 17 plus earliest-duplicate witness checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-BIMAP-001",
           "package": "frost-trie",
-          "cargo_target": "tests/bimap.rs",
+          "target": "tests/bimap.rs",
           "selector": "test:pairs_round_trip_in_any_input_order",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/bimap.rs",
-          "oracle": "input pairs and sorted left keys",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "input pairs and sorted left keys",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-BIMAP-002",
           "package": "frost-trie",
-          "cargo_target": "tests/bimap.rs",
+          "target": "tests/bimap.rs",
           "selector": "test:conflicts_return_every_pair_intact",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/bimap.rs",
-          "oracle": "hand-computed witnesses",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "hand-computed witnesses",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-BIMAP-003",
           "package": "frost-trie",
-          "cargo_target": "tests/bimap.rs",
+          "target": "tests/bimap.rs",
           "selector": "test:union_keeps_left_pairs_and_detects_conflicts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/bimap.rs",
-          "oracle": "hand-computed answers",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "hand-computed answers",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-BIMAP-004",
           "package": "frost-trie",
-          "cargo_target": "tests/bimap.rs",
+          "target": "tests/bimap.rs",
           "selector": "test:empty_and_single_sides",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/bimap.rs",
-          "oracle": "hand-computed answers",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "hand-computed answers",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -341,41 +369,44 @@
       "contract_id": "C-PREFIX-COMMON",
       "contract_source": "docs/design/adr/0020-exotic-frozen-structures-activation.md; crates/frost-trie/src/set.rs; crates/frost-trie/src/map.rs; crates/frost-trie/src/trie.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_PREFIX-001",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_set_read_and_value_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeSet byte-order model and frost_test_support read/value contract runners across sizes 0, 1, 2, 3, and 17",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet byte-order model and frost_test_support read/value contract runners across sizes 0, 1, 2, 3, and 17",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-P0_PREFIX-003",
           "package": "frost-trie",
-          "cargo_target": "tests/contracts_prefix.rs",
+          "target": "tests/contracts_prefix.rs",
           "selector": "test:prefix_map_read_iter_value_prefix_and_batch_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/tests/contracts_prefix.rs",
-          "oracle": "BTreeMap last-value-wins model, keys_set shared-trie check, iterator fusion, and BatchValueRef scalar parity",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeMap last-value-wins model, keys_set shared-trie check, iterator fusion, and BatchValueRef scalar parity",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         },
         {
           "case_id": "T-TRIE_LIB-001",
           "package": "frost-trie",
-          "cargo_target": "src/lib.rs",
+          "target": "src/lib.rs",
           "selector": "target",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-trie/src/lib.rs",
-          "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-trie --all-features --locked (passed)"
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cargo test -p frost-trie --all-features --locked (passed)"
         }
       ],
       "gap": null,

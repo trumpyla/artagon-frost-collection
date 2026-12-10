@@ -1186,7 +1186,7 @@
           "oracle_and_bound": "Scalar bit oracle over boundary words and all 64x64 six-bit masks with dirty high padding bits",
           "features": [],
           "cfg": "cfg (test)",
-          "run_receipt": "cataloged native execution of Kani dense-padding helper"
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked --lib -- --exact tests::dense_padding_helper_executes_against_production_code (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-023",

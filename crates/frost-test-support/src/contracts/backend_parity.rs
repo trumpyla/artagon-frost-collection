@@ -1,4 +1,4 @@
-//! Differential backend parity (`ADR-0033` / `ADR-0034` Round D4) runners and
+//! Differential backend parity (`ADR-0033` / `ADR-0034`) runners and
 //! macros.
 //!
 //! Compares an opt-in external/accelerated backend against BOTH a lawful native

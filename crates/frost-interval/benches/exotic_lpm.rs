@@ -221,12 +221,13 @@ fn run_matrix<V: BenchPayload>(
                 .collect()
         };
         if filter.matches(&build_name) {
-            support::measure_with_setup(&build_name, support::as_u64(n), input, |rules| {
-                support::as_u64(
-                    black_box(FrozenLpmMap::try_from_entries(core::mem::take(rules)).unwrap())
-                        .len(),
-                )
-            });
+            support::measure_with_setup_output(
+                &build_name,
+                support::as_u64(n),
+                input,
+                |rules| FrozenLpmMap::try_from_entries(rules).unwrap(),
+                |built| support::as_u64(built.len()),
+            );
         }
         if !wanted {
             continue;

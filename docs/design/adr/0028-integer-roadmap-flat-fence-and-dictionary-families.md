@@ -19,7 +19,8 @@ zero-copy `FrozenIntSetView<'a, K>`), `#4a` (`FrozenFencedIntSet`), and `#8`
 (pure-Rust `Dictionary<T>` and `FrozenDictSet<T>`) inside `crates/frost-integer`
 behind three independent additive Cargo features (`flat = []`, `fence = []`,
 `dict = []`), all resolving zero `roaring` dependencies while preserving
-`FrozenIntSet`'s fixed four-variant `Storage<W>` and default policies. Workspace
+`FrozenIntSet`'s fixed four-variant `Repr<W>` (inside `Storage<W>`) and default
+policies. Workspace
 layout follows [CRATES.md](../../../CRATES.md) and
 [ADR-0015](0015-unified-option-a-profiles-layout-f1a-and-intervals.md).
 
@@ -30,11 +31,13 @@ layout follows [CRATES.md](../../../CRATES.md) and
   candidates (`#1` flat immutable Roaring blob, `#4a` fence index over sorted
   keys, `#7` borrowed `FrozenIntSetView<'a, K>`, and `#8` dictionary-compressed
   sets) tracked in `frost-zh8.1`.
-- `[verified]` `crates/frost-integer` fixes `Storage<W>` at four variants
-  (`Sorted`, `Dense`, `Roaring`, `Chunked`) and gates `roaring` solely behind
-  `int-set` (`roaring-0_12`). Adding a fifth `Storage<W>` variant or coupling
-  new families to `roaring` would violate `CR-DEP-1` and bloat zero-`roaring`
-  profiles.
+- `[verified]` `crates/frost-integer` fixes `Repr<W>` (inside `Storage<W>`) at
+  four variants (`Sorted`, `Dense`, `Roaring`, `Chunked`) and gates `roaring`
+  only behind `int-set` (`["dep:roaring"]`, plus Wave W2 `persistent-int-set`
+  under [ADR-0024](0024-persistent-int-set-admission.md) and
+  [ADR-0034](0034-additive-features-and-adaptive-policy-builders.md)). Adding a
+  fifth `Repr<W>` variant or coupling new families (`flat`/`fence`/`dict`) to
+  `roaring` would violate `CR-DEP-1` and bloat zero-`roaring` profiles.
 - `[verified]` A flat byte-slice set over `u64` keys can declare cardinalities
   exceeding `usize::MAX` on 32-bit targets (such as `thumbv6m-none-eabi`),
   making an infallible `Len::len(&self) -> usize` unsound on 32-bit builds.
@@ -56,7 +59,7 @@ layout follows [CRATES.md](../../../CRATES.md) and
    - Interop bridges with `FrozenIntSet` compile strictly under
      `all(feature = "flat", feature = "int-set")` and
      `all(feature = "dict", feature = "int-set")`.
-   - `Storage<W>` stays at four variants and `IntSetPolicy::auto()` does not
+   - `Repr<W>` stays at four variants and `IntSetPolicy::auto()` does not
      change.
 2. **`#1` / `#7` — Flat immutable Roaring blob (`FrozenFlatIntSet<K>`) and zero-copy view (`FrozenIntSetView<'a, K>`):**
    - **Normative portable little-endian v1 wire format (`0` `unsafe`, `0` transmute, no input alignment requirement):**

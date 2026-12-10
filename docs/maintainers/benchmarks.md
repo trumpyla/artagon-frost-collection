@@ -150,8 +150,21 @@ tests when they express the intended algorithmic complexity.
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),
   Miri, or Loom, and never run benchmarks concurrently with `make check`,
   `make coverage`, `make mutants`, or `make fuzz-smoke`.
-- Keep answer validation outside the timed loop using `measure` and
-  `measure_with_setup` in [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
+- Keep answer validation outside the timed loop using `measure`,
+  `measure_with_setup`, `measure_with_setup_output`, and
+  `measure_batched_setup_output` in
+  [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
+  `measure_with_setup_output` drops produced outputs outside the timed region;
+  `measure_batched_setup_output` prepares `batch_k` inputs outside timing, times
+  one loop over `batch_k` fast O(1) consuming calls, and drops all `batch_k`
+  outputs after the clock stops so sub-100 ns moves are not dominated by
+  single-call timer quantization. Every shared-harness target reads
+  `FROST_BENCH_LIST` (active only on exact `"1"`, taking precedence over quick
+  mode), `FROST_BENCH_QUICK` (active only on exact `"1"`, emitting an in-band
+  `# frost-bench mode=quick publishable=false` first line before the CSV
+  header), and `FROST_BENCH_FILTER` (via `BenchFilter::from_env()`), and MUST
+  call `support::finish()` at exit so an unmatched filter exits with status `2`
+  (pinned by `crates/frost-test-support/tests/bench_harness.rs`).
   State explicitly whether input construction, clone/thaw staging, result
   destruction, and worker-thread lifecycle are inside or outside the timed
   region.

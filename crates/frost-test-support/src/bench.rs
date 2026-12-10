@@ -30,7 +30,14 @@ const QUICK_MAX_SETUP_ITERATIONS: u32 = 16;
 static EXECUTED_CASES: AtomicUsize = AtomicUsize::new(0);
 
 /// Print the CSV header row for the timing output.
+///
+/// In quick smoke mode (`FROST_BENCH_QUICK=1`), emits an in-band comment marker
+/// on the first line so quick output can never be mistaken for publishable full
+/// benchmark data.
 pub fn header() {
+    if quick_mode() {
+        println!("# frost-bench mode=quick publishable=false");
+    }
     println!(
         "case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns"
     );
@@ -289,4 +296,88 @@ pub fn measure_with_setup_output<T, O>(
             / f64::from(iterations);
     }
     report(name, iterations, samples);
+}
+
+fn elapsed_batched_setup_output<T, O>(
+    outer_iters: u32,
+    batch_k: usize,
+    setup: &mut impl FnMut() -> T,
+    kernel: &mut impl FnMut(T) -> O,
+) -> Duration {
+    let mut elapsed = Duration::ZERO;
+    for _ in 0..outer_iters {
+        let mut inputs = Vec::with_capacity(batch_k);
+        for _ in 0..batch_k {
+            inputs.push(setup());
+        }
+        let mut outputs = Vec::with_capacity(batch_k);
+        let started = Instant::now();
+        for item in inputs {
+            outputs.push(black_box(kernel(black_box(item))));
+        }
+        elapsed += started.elapsed();
+        black_box(&outputs);
+        // Destruction of all `batch_k` outputs stays outside timing.
+        drop(outputs);
+    }
+    elapsed
+}
+
+/// Measure a fast O(1) consuming operation by preparing `batch_k` inputs
+/// outside timing, timing one loop over all `batch_k` consuming calls into a
+/// pre-allocated output vector, and dropping all `batch_k` outputs after the
+/// clock stops.
+///
+/// This prevents single-call timer-tick quantization (for example ~41.7 ns
+/// ticks on Apple Silicon) from dominating sub-100 ns consuming moves.
+pub fn measure_batched_setup_output<T, O>(
+    name: &str,
+    expected: u64,
+    batch_k: usize,
+    mut setup: impl FnMut() -> T,
+    mut kernel: impl FnMut(T) -> O,
+    mut verify: impl FnMut(&O) -> u64,
+) {
+    assert!(
+        batch_k > 0,
+        "measure_batched_setup_output requires batch_k > 0"
+    );
+    if !listing() && !BenchFilter::from_env().matches(name) {
+        return;
+    }
+    let preflight_output = black_box(kernel(black_box(setup())));
+    assert_eq!(
+        verify(&preflight_output),
+        expected,
+        "benchmark answer: {name}"
+    );
+    drop(preflight_output);
+    if list_case(name, "destructive-with-setup") {
+        return;
+    }
+    let effective_k = if quick_mode() {
+        batch_k.min(8)
+    } else {
+        batch_k
+    };
+    let (min_batch, max_outer) = if quick_mode() {
+        (QUICK_MIN_BATCH, 4_u32)
+    } else {
+        (MIN_BATCH, 32_u32)
+    };
+    let mut outer = 1_u32;
+    while elapsed_batched_setup_output(outer, effective_k, &mut setup, &mut kernel) < min_batch
+        && outer < max_outer
+    {
+        outer *= 2;
+    }
+    let total_calls = outer.saturating_mul(u32::try_from(effective_k).unwrap_or(u32::MAX));
+    let mut samples = [0.0; SAMPLE_COUNT];
+    for sample in &mut samples {
+        *sample = elapsed_batched_setup_output(outer, effective_k, &mut setup, &mut kernel)
+            .as_secs_f64()
+            * 1e9
+            / f64::from(total_calls);
+    }
+    report(name, total_calls, samples);
 }

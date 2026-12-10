@@ -16,6 +16,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 
 use frost_test_support::contracts::exotic::RANK_SELECT_BOUNDARY_LENS;
+use frost_test_support::contracts::ownership::panic_payload_message;
 use frost_test_support::contracts::policy::{
     ObservedLayout, PolicyDecision, assert_invalid_fpr_targets_rejected,
 };
@@ -39,11 +40,15 @@ use frost_test_support::{
     assert_snapshot_store, assert_static_fn,
 };
 
-fn assert_fails(label: &str, f: impl FnOnce()) {
+fn assert_fails(label: &str, needle: &str, f: impl FnOnce()) {
     let outcome = catch_unwind(AssertUnwindSafe(f));
+    let payload = outcome
+        .err()
+        .unwrap_or_else(|| panic!("negative control {label:?} unexpectedly passed"));
+    let msg = panic_payload_message(payload.as_ref());
     assert!(
-        outcome.is_err(),
-        "negative control {label:?} unexpectedly passed"
+        msg.contains(needle),
+        "negative control {label:?} panicked with unexpected message {msg:?} (expected substring {needle:?})"
     );
 }
 
@@ -137,19 +142,8 @@ fn read_contract_passes_clean_and_catches_off_by_one_and_trait_divergence() {
         normalize: |v| v,
     );
 
-    // Clean pass (concise positional 7-arg form).
-    assert_frost_read!(
-        &fixtures,
-        |xs| MockSet::from_slice(xs),
-        oracle,
-        MockSet::len,
-        MockSet::is_empty,
-        MockSet::observe,
-        |v| v,
-    );
-
     // Negative control 1: off-by-one len.
-    assert_fails("off_by_one_len", || {
+    assert_fails("off_by_one_len", "len mismatch vs oracle", || {
         assert_frost_read!(
             scope: ContractScope::new("mock_ordered_set", "default"),
             fixtures: &fixtures,
@@ -169,7 +163,7 @@ fn read_contract_passes_clean_and_catches_off_by_one_and_trait_divergence() {
     });
 
     // Negative control 2: inherent vs UFCS trait divergence.
-    assert_fails("trait_len_divergence", || {
+    assert_fails("trait_len_divergence", "inherent vs UFCS", || {
         assert_frost_read!(
             scope: ContractScope::new("mock_ordered_set", "default"),
             fixtures: &fixtures,
@@ -189,7 +183,7 @@ fn read_contract_passes_clean_and_catches_off_by_one_and_trait_divergence() {
     });
 
     // Negative control 3: ordered family returning reversed order (normalize is identity!).
-    assert_fails("ordered_wrong_order", || {
+    assert_fails("ordered_wrong_order", "projected elements differ", || {
         assert_frost_read!(
             scope: ContractScope::new("mock_ordered_set", "default"),
             fixtures: &fixtures,
@@ -362,7 +356,7 @@ fn iter_contract_passes_all_flags_and_catches_bad_hint_unfused_and_leak() {
     );
 
     // Negative control 1: falsely claiming FusedIterator.
-    assert_fails("unfused_after_none", || {
+    assert_fails("unfused_after_none", "FusedIterator yielded Some", || {
         let model = vec![1_u64, 2];
         assert_frost_iter!(
             scope: scope.clone(),
@@ -378,7 +372,7 @@ fn iter_contract_passes_all_flags_and_catches_bad_hint_unfused_and_leak() {
     });
 
     // Negative control 2: invalid size_hint lower bound.
-    assert_fails("bad_size_hint", || {
+    assert_fails("bad_size_hint", "size_hint lower bound", || {
         let model = vec![1_u64, 2, 3];
         assert_frost_iter!(
             scope: scope.clone(),
@@ -392,22 +386,26 @@ fn iter_contract_passes_all_flags_and_catches_bad_hint_unfused_and_leak() {
     });
 
     // Negative control 3: owned iterator holding extra tracked item alive unexpectedly.
-    assert_fails("owned_iter_count_mismatch", || {
-        assert_frost_iter!(
-            scope: scope.clone(),
-            sizes: &[3],
-            make_owned_iter: |n, tracker| {
-                let mut items: Vec<DropTracked<usize>> =
-                    (0..n).map(|i| tracker.track(i)).collect();
-                let extra = items.pop().expect("nonempty");
-                LeakingOwnedIter {
-                    inner: items.into_iter(),
-                    _leaked: vec![extra],
-                }
-            },
-            flags: [owned_drop],
-        );
-    });
+    assert_fails(
+        "owned_iter_count_mismatch",
+        "exhausted early at 2/3",
+        || {
+            assert_frost_iter!(
+                scope: scope.clone(),
+                sizes: &[3],
+                make_owned_iter: |n, tracker| {
+                    let mut items: Vec<DropTracked<usize>> =
+                        (0..n).map(|i| tracker.track(i)).collect();
+                    let extra = items.pop().expect("nonempty");
+                    LeakingOwnedIter {
+                        inner: items.into_iter(),
+                        _leaked: vec![extra],
+                    }
+                },
+                flags: [owned_drop],
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -511,24 +509,28 @@ fn value_contract_passes_all_flags_and_catches_hash_order_clone_violations() {
     );
 
     // Negative control 1: equal values with different layout hash differently.
-    assert_fails("layout_dependent_hash", || {
-        let x = BadHashVal {
-            logical: 7,
-            layout_tag: 0,
-        };
-        let y = BadHashVal {
-            logical: 7,
-            layout_tag: 1,
-        };
-        let z = BadHashVal {
-            logical: 8,
-            layout_tag: 0,
-        };
-        assert_frost_value!(scope: scope.clone(), a: &x, equal: &y, different: &z, flags: [eq, hash]);
-    });
+    assert_fails(
+        "layout_dependent_hash",
+        "equal logical values hashed differently",
+        || {
+            let x = BadHashVal {
+                logical: 7,
+                layout_tag: 0,
+            };
+            let y = BadHashVal {
+                logical: 7,
+                layout_tag: 1,
+            };
+            let z = BadHashVal {
+                logical: 8,
+                layout_tag: 0,
+            };
+            assert_frost_value!(scope: scope.clone(), a: &x, equal: &y, different: &z, flags: [eq, hash]);
+        },
+    );
 
     // Negative control 2: clone shares interior mutable state with original.
-    assert_fails("shared_mutable_clone", || {
+    assert_fails("shared_mutable_clone", "mutating clone", || {
         let orig = SharedBugClone(Arc::new(Mutex::new(vec![1, 2])));
         assert_frost_value!(
             scope: scope.clone(),
@@ -564,7 +566,7 @@ fn freeze_thaw_and_reclaim_pass_clean_and_catch_mutation_or_identity_drift() {
     );
 
     // Negative control: thaw loses an element.
-    assert_fails("thaw_drops_element", || {
+    assert_fails("thaw_drops_element", "thaw", || {
         assert_frost_round_trip!(
             scope: scope.clone(),
             fresh: || vec![1_u64, 2, 3],
@@ -597,23 +599,27 @@ fn freeze_thaw_and_reclaim_pass_clean_and_catch_mutation_or_identity_drift() {
     );
 
     // Negative control: reclaim reallocates to a different heap pointer.
-    assert_fails("reclaim_changes_allocation_identity", || {
-        assert_frost_reclaim!(
-            scope: scope.clone(),
-            fresh: |tracker: &DropTracker| vec![tracker.track(10_u64), tracker.track(20)],
-            seal: SealedVec,
-            reclaim: |s: SealedVec<DropTracked<u64>>| {
-                let mut moved = Vec::with_capacity(s.0.len() + 64);
-                moved.extend(s.0);
-                moved
-            },
-            observe_raw: |v: &Vec<DropTracked<u64>>| v.iter().map(|d| *d.value()).collect::<Vec<_>>(),
-            observe_sealed: |s: &SealedVec<DropTracked<u64>>| s.0.iter().map(|d| *d.value()).collect::<Vec<_>>(),
-            identity_raw: |v: &Vec<DropTracked<u64>>| Some(v.as_ptr() as usize),
-            identity_sealed: |s: &SealedVec<DropTracked<u64>>| Some(s.0.as_ptr() as usize),
-            expected_drops: 2,
-        );
-    });
+    assert_fails(
+        "reclaim_changes_allocation_identity",
+        "backing allocation identity changed on first reclaim",
+        || {
+            assert_frost_reclaim!(
+                scope: scope.clone(),
+                fresh: |tracker: &DropTracker| vec![tracker.track(10_u64), tracker.track(20)],
+                seal: SealedVec,
+                reclaim: |s: SealedVec<DropTracked<u64>>| {
+                    let mut moved = Vec::with_capacity(s.0.len() + 64);
+                    moved.extend(s.0);
+                    moved
+                },
+                observe_raw: |v: &Vec<DropTracked<u64>>| v.iter().map(|d| *d.value()).collect::<Vec<_>>(),
+                observe_sealed: |s: &SealedVec<DropTracked<u64>>| s.0.iter().map(|d| *d.value()).collect::<Vec<_>>(),
+                identity_raw: |v: &Vec<DropTracked<u64>>| Some(v.as_ptr() as usize),
+                identity_sealed: |s: &SealedVec<DropTracked<u64>>| Some(s.0.as_ptr() as usize),
+                expected_drops: 2,
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -648,6 +654,7 @@ fn mock_try_build_unique(
     Ok(input)
 }
 
+#[allow(clippy::too_many_lines)]
 fn check_rejected_controls(scope: &ContractScope) {
     // Clean !Clone Rejected 0-drop recovery and repaired retry.
     assert_frost_rejected!(
@@ -667,60 +674,121 @@ fn check_rejected_controls(scope: &ContractScope) {
         identities: |recovered: &Vec<TrackedKeyPair>| {
             recovered.iter().map(|d| d.value().1).collect()
         },
-        retry: |mut recovered, tracker| {
+        retry: |mut recovered, tracker| -> Result<Vec<TrackedKeyPair>, &'static str> {
             let removed = recovered.remove(2);
             drop(removed);
             tracker.assert_counts(2, 1);
-            let built = mock_try_build_unique(recovered, false, false).expect("repaired succeeds");
+            let built = mock_try_build_unique(recovered, false, false)
+                .map_err(|_| "repaired_failed")?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok(built)
         },
     );
 
     // Negative control 1: builder drops an item before returning Err.
-    assert_fails("rejected_premature_drop", || {
-        assert_frost_rejected!(
-            scope: scope.clone(),
-            step: "premature_drop",
-            fresh: |tracker: &DropTracker| {
-                let items = vec![
-                    tracker.track((10_u64, 1_usize)),
-                    tracker.track((10, 2)),
-                ];
-                (items, vec![1_usize, 2])
-            },
-            try_build: |input| mock_try_build_unique(input, true, false),
-            split_error: |rej| rej,
-            expect_error: |err: &MockBuildError| assert_eq!(*err, MockBuildError::Duplicate(1)),
-            identities: |recovered: &Vec<TrackedKeyPair>| {
-                recovered.iter().map(|d| d.value().1).collect()
-            },
-            retry: |recovered, _tracker| drop(recovered),
-        );
-    });
+    assert_fails(
+        "rejected_premature_drop",
+        "try_build dropped or leaked a tracked value inside Rejected",
+        || {
+            assert_frost_rejected!(
+                scope: scope.clone(),
+                step: "premature_drop",
+                fresh: |tracker: &DropTracker| {
+                    let items = vec![
+                        tracker.track((10_u64, 1_usize)),
+                        tracker.track((10, 2)),
+                    ];
+                    (items, vec![1_usize, 2])
+                },
+                try_build: |input| mock_try_build_unique(input, true, false),
+                split_error: |rej| rej,
+                expect_error: |err: &MockBuildError| assert_eq!(*err, MockBuildError::Duplicate(1)),
+                identities: |recovered: &Vec<TrackedKeyPair>| {
+                    recovered.iter().map(|d| d.value().1).collect()
+                },
+                retry: |recovered, _tracker| -> Result<Vec<TrackedKeyPair>, &'static str> {
+                    Ok(recovered)
+                },
+            );
+        },
+    );
 
     // Negative control 2: builder reorders recovered tokens.
-    assert_fails("rejected_reordered_ids", || {
-        assert_frost_rejected!(
-            scope: scope.clone(),
-            step: "reordered",
-            fresh: |tracker: &DropTracker| {
-                let items = vec![
-                    tracker.track((10_u64, 1_usize)),
-                    tracker.track((20, 2)),
-                    tracker.track((10, 3)),
-                ];
-                (items, vec![1_usize, 2, 3])
-            },
-            try_build: |input| mock_try_build_unique(input, false, true),
-            split_error: |rej| rej,
-            expect_error: |err: &MockBuildError| assert_eq!(*err, MockBuildError::Duplicate(2)),
-            identities: |recovered: &Vec<TrackedKeyPair>| {
-                recovered.iter().map(|d| d.value().1).collect()
-            },
-            retry: |recovered, _tracker| drop(recovered),
-        );
-    });
+    assert_fails(
+        "rejected_reordered_ids",
+        "recovered input identities/order differ from original input",
+        || {
+            assert_frost_rejected!(
+                scope: scope.clone(),
+                step: "reordered",
+                fresh: |tracker: &DropTracker| {
+                    let items = vec![
+                        tracker.track((10_u64, 1_usize)),
+                        tracker.track((20, 2)),
+                        tracker.track((10, 3)),
+                    ];
+                    (items, vec![1_usize, 2, 3])
+                },
+                try_build: |input| mock_try_build_unique(input, false, true),
+                split_error: |rej| rej,
+                expect_error: |err: &MockBuildError| assert_eq!(*err, MockBuildError::Duplicate(2)),
+                identities: |recovered: &Vec<TrackedKeyPair>| {
+                    recovered.iter().map(|d| d.value().1).collect()
+                },
+                retry: |recovered, _tracker| -> Result<Vec<TrackedKeyPair>, &'static str> {
+                    Ok(recovered)
+                },
+            );
+        },
+    );
+
+    // Negative control 2b: fixture tracks zero DropTracked values -> fails instead of passing vacuously.
+    assert_fails(
+        "rejected_zero_tracked_owners",
+        "fixture must track at least one live DropTracked owner",
+        || {
+            assert_frost_rejected!(
+                scope: scope.clone(),
+                step: "zero_tracked",
+                fresh: |_tracker: &DropTracker| (vec![1_u64, 1], vec![1_u64, 1]),
+                try_build: |v: Vec<u64>| -> Result<Vec<u64>, (&'static str, Vec<u64>)> {
+                    Err(("dup", v))
+                },
+                split_error: |rej| rej,
+                expect_error: |err: &&'static str| assert_eq!(*err, "dup"),
+                identities: Clone::clone,
+                retry: |v, _| -> Result<Vec<u64>, &'static str> { Ok(v) },
+            );
+        },
+    );
+
+    // Negative control 2c: recovery retry returns Err -> fails instead of succeeding.
+    assert_fails(
+        "rejected_retry_returns_err",
+        "recovery retry unexpectedly failed",
+        || {
+            assert_frost_rejected!(
+                scope: scope.clone(),
+                step: "failed_retry",
+                fresh: |tracker: &DropTracker| {
+                    let items = vec![
+                        tracker.track((10_u64, 1_usize)),
+                        tracker.track((10, 2)),
+                    ];
+                    (items, vec![1_usize, 2])
+                },
+                try_build: |input| mock_try_build_unique(input, false, false),
+                split_error: |rej| rej,
+                expect_error: |err: &MockBuildError| assert_eq!(*err, MockBuildError::Duplicate(1)),
+                identities: |recovered: &Vec<TrackedKeyPair>| {
+                    recovered.iter().map(|d| d.value().1).collect()
+                },
+                retry: |_recovered, _tracker| -> Result<Vec<TrackedKeyPair>, &'static str> {
+                    Err("retry_broken")
+                },
+            );
+        },
+    );
 }
 
 #[test]
@@ -768,17 +836,40 @@ fn ownership_rejected_and_unwind_pass_clean_and_catch_premature_drop_and_leaks()
     );
 
     // Negative control 3: fixture never exercises the armed operation -> must fail!
-    assert_fails("unwind_never_reached_operation", || {
-        assert_frost_unwind!(
-            scope: scope.clone(),
-            step: "noop_act",
-            operation: Operation::Hash,
-            trigger_calls: &[1],
-            fresh: |probe: &PanicProbe, tracker: &DropTracker| vec![probe.wrap(tracker.track(1_u64))],
-            act: |_items: &mut Vec<_>| {},
-            check_after: |_items: &Vec<_>, _tracker: &DropTracker| {},
-        );
-    });
+    assert_fails(
+        "unwind_never_reached_operation",
+        "unarmed control never exercised Hash",
+        || {
+            assert_frost_unwind!(
+                scope: scope.clone(),
+                step: "noop_act",
+                operation: Operation::Hash,
+                trigger_calls: &[1],
+                fresh: |probe: &PanicProbe, tracker: &DropTracker| vec![probe.wrap(tracker.track(1_u64))],
+                act: |_items: &mut Vec<_>| {},
+                check_after: |_items: &Vec<_>, _tracker: &DropTracker| {},
+            );
+        },
+    );
+
+    // Negative control 4: unwind fixture tracks zero DropTracked values -> fails!
+    assert_fails(
+        "unwind_zero_tracked_owners",
+        "unwind fixture must track at least one live DropTracked owner",
+        || {
+            assert_frost_unwind!(
+                scope: scope.clone(),
+                step: "untracked_unwind",
+                operation: Operation::Compare,
+                trigger_calls: &[1],
+                fresh: |probe: &PanicProbe, _tracker: &DropTracker| {
+                    vec![probe.wrap(2_u64), probe.wrap(1_u64)]
+                },
+                act: |items: &mut Vec<_>| items.sort(),
+                check_after: |_items: &Vec<_>, _tracker: &DropTracker| {},
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -817,7 +908,7 @@ impl MockBatchSet {
         assert_eq!(
             queries.len(),
             out.len(),
-            "contains_batch length mismatch: queries={} out={}",
+            "contains_batch: queries.len() is {} but out.len() is {}; the lengths must be equal",
             queries.len(),
             out.len()
         );
@@ -837,6 +928,7 @@ impl LocalBatchContains<CountedKey<u64>> for MockBatchSet {
 }
 
 #[test]
+#[allow(clippy::too_many_lines)]
 fn batch_contract_passes_clean_and_catches_precheck_write_and_query_before_panic() {
     let scope = ContractScope::new("mock_batch", "default");
     let counters = QueryCounters::default();
@@ -869,55 +961,63 @@ fn batch_contract_passes_clean_and_catches_precheck_write_and_query_before_panic
     );
 
     // Negative control 1: mutates output slot before panicking on mismatch.
-    assert_fails("batch_write_before_panic", || {
-        let buggy = MockBatchSet {
-            keys: expected_set.clone(),
-            bug_write_before_panic: true,
-            bug_query_before_panic: false,
-            bug_trait_mismatch: false,
-        };
-        assert_frost_batch!(
-            scope: scope.clone(),
-            method: "contains_batch",
-            receiver: &buggy,
-            queries: &queries,
-            scalar: MockBatchSet::contains_scalar,
-            batch: MockBatchSet::contains_batch,
-            trait_batch: <MockBatchSet as LocalBatchContains<CountedKey<u64>>>::contains_batch_trait,
-            oracle: |_idx, q: &CountedKey<u64>| expected_set.contains(q.value()),
-            fresh_slots: |len, pass| vec![pass != 0; len],
-            snapshot_slot: |b: &bool| *b,
-            project_out: |b: &bool| *b,
-            query_count: || counters.total(),
-        );
-    });
+    assert_fails(
+        "batch_write_before_panic",
+        "mismatch must not write any output or canary slot",
+        || {
+            let buggy = MockBatchSet {
+                keys: expected_set.clone(),
+                bug_write_before_panic: true,
+                bug_query_before_panic: false,
+                bug_trait_mismatch: false,
+            };
+            assert_frost_batch!(
+                scope: scope.clone(),
+                method: "contains_batch",
+                receiver: &buggy,
+                queries: &queries,
+                scalar: MockBatchSet::contains_scalar,
+                batch: MockBatchSet::contains_batch,
+                trait_batch: <MockBatchSet as LocalBatchContains<CountedKey<u64>>>::contains_batch_trait,
+                oracle: |_idx, q: &CountedKey<u64>| expected_set.contains(q.value()),
+                fresh_slots: |len, pass| vec![pass != 0; len],
+                snapshot_slot: |b: &bool| *b,
+                project_out: |b: &bool| *b,
+                query_count: || counters.total(),
+            );
+        },
+    );
 
     // Negative control 2: performs a query before panicking on length mismatch.
-    assert_fails("batch_query_before_panic", || {
-        let buggy = MockBatchSet {
-            keys: expected_set.clone(),
-            bug_write_before_panic: false,
-            bug_query_before_panic: true,
-            bug_trait_mismatch: false,
-        };
-        assert_frost_batch!(
-            scope: scope.clone(),
-            method: "contains_batch",
-            receiver: &buggy,
-            queries: &queries,
-            scalar: MockBatchSet::contains_scalar,
-            batch: MockBatchSet::contains_batch,
-            trait_batch: <MockBatchSet as LocalBatchContains<CountedKey<u64>>>::contains_batch_trait,
-            oracle: |_idx, q: &CountedKey<u64>| expected_set.contains(q.value()),
-            fresh_slots: |len, pass| vec![pass != 0; len],
-            snapshot_slot: |b: &bool| *b,
-            project_out: |b: &bool| *b,
-            query_count: || counters.total(),
-        );
-    });
+    assert_fails(
+        "batch_query_before_panic",
+        "mismatch must panic BEFORE executing any query",
+        || {
+            let buggy = MockBatchSet {
+                keys: expected_set.clone(),
+                bug_write_before_panic: false,
+                bug_query_before_panic: true,
+                bug_trait_mismatch: false,
+            };
+            assert_frost_batch!(
+                scope: scope.clone(),
+                method: "contains_batch",
+                receiver: &buggy,
+                queries: &queries,
+                scalar: MockBatchSet::contains_scalar,
+                batch: MockBatchSet::contains_batch,
+                trait_batch: <MockBatchSet as LocalBatchContains<CountedKey<u64>>>::contains_batch_trait,
+                oracle: |_idx, q: &CountedKey<u64>| expected_set.contains(q.value()),
+                fresh_slots: |len, pass| vec![pass != 0; len],
+                snapshot_slot: |b: &bool| *b,
+                project_out: |b: &bool| *b,
+                query_count: || counters.total(),
+            );
+        },
+    );
 
     // Negative control 3: UFCS trait batch diverges from inherent batch.
-    assert_fails("batch_trait_divergence", || {
+    assert_fails("batch_trait_divergence", "inherent vs UFCS", || {
         let buggy = MockBatchSet {
             keys: expected_set.clone(),
             bug_write_before_panic: false,
@@ -1035,29 +1135,33 @@ fn check_set_laws_controls(scope: &ContractScope) {
     );
 
     // Negative control: wrong intersection_count breaks inclusion-exclusion & oracle.
-    assert_fails("set_laws_wrong_intersection_count", || {
-        assert_frost_set_laws!(
-            scope: scope.clone(),
-            universe: &[0, 1],
-            build: |xs: &[u64]| xs.iter().copied().collect::<BTreeSet<u64>>(),
-            project: |s: &BTreeSet<u64>| s.iter().copied().collect(),
-            union: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.union(b).copied().collect(),
-            intersection: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.intersection(b).copied().collect(),
-            difference: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.difference(b).copied().collect(),
-            symmetric_difference: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| {
-                a.symmetric_difference(b).copied().collect()
-            },
-            union_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.union(b).count(),
-            intersection_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.intersection(b).count() + 1,
-            difference_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.difference(b).count(),
-            symmetric_difference_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| {
-                a.symmetric_difference(b).count()
-            },
-            is_subset: BTreeSet::is_subset,
-            is_superset: BTreeSet::is_superset,
-            is_disjoint: BTreeSet::is_disjoint,
-        );
-    });
+    assert_fails(
+        "set_laws_wrong_intersection_count",
+        "intersection_count mismatch",
+        || {
+            assert_frost_set_laws!(
+                scope: scope.clone(),
+                universe: &[0, 1],
+                build: |xs: &[u64]| xs.iter().copied().collect::<BTreeSet<u64>>(),
+                project: |s: &BTreeSet<u64>| s.iter().copied().collect(),
+                union: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.union(b).copied().collect(),
+                intersection: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.intersection(b).copied().collect(),
+                difference: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.difference(b).copied().collect(),
+                symmetric_difference: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| {
+                    a.symmetric_difference(b).copied().collect()
+                },
+                union_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.union(b).count(),
+                intersection_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.intersection(b).count() + 1,
+                difference_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| a.difference(b).count(),
+                symmetric_difference_count: |a: &BTreeSet<u64>, b: &BTreeSet<u64>| {
+                    a.symmetric_difference(b).count()
+                },
+                is_subset: BTreeSet::is_subset,
+                is_superset: BTreeSet::is_superset,
+                is_disjoint: BTreeSet::is_disjoint,
+            );
+        },
+    );
 }
 
 fn check_rep_and_bimap_controls(scope: &ContractScope) {
@@ -1121,27 +1225,31 @@ fn check_rep_and_bimap_controls(scope: &ContractScope) {
         probe: |m: &BTreeMap<u64, &'static str>, k: &u64| m.get(k).copied(),
     );
 
-    assert_fails("discarded_left_representative", || {
-        assert_frost_rep!(
-            scope: scope.clone(),
-            step: "bug_right_overwrites_left",
-            cases: &rep_cases,
-            unique_classes: true,
-            build: |(l, r): &RepPair| -> BTreeMap<u64, &'static str> {
-                let mut out = BTreeMap::new();
-                for tk in l {
-                    out.insert(*tk.key(), *tk.tag());
-                }
-                for tk in r {
-                    out.insert(*tk.key(), *tk.tag());
-                }
-                out
-            },
-            project_tags: |m: &BTreeMap<u64, &'static str>| m.iter().map(|(&k, &t)| (k, t)).collect(),
-            expected_tags: expected_left_tags,
-            probe: |m: &BTreeMap<u64, &'static str>, k: &u64| m.get(k).copied(),
-        );
-    });
+    assert_fails(
+        "discarded_left_representative",
+        "retained representative tags differ from contract",
+        || {
+            assert_frost_rep!(
+                scope: scope.clone(),
+                step: "bug_right_overwrites_left",
+                cases: &rep_cases,
+                unique_classes: true,
+                build: |(l, r): &RepPair| -> BTreeMap<u64, &'static str> {
+                    let mut out = BTreeMap::new();
+                    for tk in l {
+                        out.insert(*tk.key(), *tk.tag());
+                    }
+                    for tk in r {
+                        out.insert(*tk.key(), *tk.tag());
+                    }
+                    out
+                },
+                project_tags: |m: &BTreeMap<u64, &'static str>| m.iter().map(|(&k, &t)| (k, t)).collect(),
+                expected_tags: expected_left_tags,
+                probe: |m: &BTreeMap<u64, &'static str>, k: &u64| m.get(k).copied(),
+            );
+        },
+    );
 
     assert_bimap_pair_conformance!(
         [(1_u16, 10_u32), (2, 20), (3, 30)],
@@ -1252,7 +1360,7 @@ fn check_exotic_queries_amq_prefilter_static() {
         may_contain: BTreeSet::contains,
         trait_may_contain: BTreeSet::contains,
     );
-    assert_fails("amq_false_negative", || {
+    assert_fails("amq_false_negative", "[FILTER-NO-FN] violated", || {
         assert_amq!(
             scope: ContractScope::new("mock_amq", "filter"),
             members: &amq_members,
@@ -1304,32 +1412,36 @@ fn check_exotic_prefiltered() {
             }
         },
     );
-    assert_fails("prefiltered_admits_incomplete", || {
-        assert_prefiltered!(
-            scope: ContractScope::new("mock_prefiltered", "filter"),
-            members: &pf_members,
-            absent: &pf_absent,
-            build_always_positive: |xs: &[(u64, u64)]| MockPrefiltered {
-                always_yes: true,
-                inner: xs.iter().copied().collect(),
-            },
-            build_real: |xs: &[(u64, u64)]| MockPrefiltered {
-                always_yes: false,
-                inner: xs.iter().copied().collect(),
-            },
-            lookup: |pf: &MockPrefiltered, k: &u64| pf.inner.get(k).copied(),
-            trait_lookup: |pf: &MockPrefiltered, k: &u64| pf.inner.get(k).copied(),
-            make_incomplete_pair: |tracker: &DropTracker| {
-                (tracker.track(false), tracker.track(vec![1_u64]))
-            },
-            try_from_incomplete: |_f, _inner| -> IncompletePrefilterResult {
-                Ok(MockPrefiltered {
+    assert_fails(
+        "prefiltered_admits_incomplete",
+        "incomplete filter with false negatives must be rejected",
+        || {
+            assert_prefiltered!(
+                scope: ContractScope::new("mock_prefiltered", "filter"),
+                members: &pf_members,
+                absent: &pf_absent,
+                build_always_positive: |xs: &[(u64, u64)]| MockPrefiltered {
                     always_yes: true,
-                    inner: BTreeMap::new(),
-                })
-            },
-        );
-    });
+                    inner: xs.iter().copied().collect(),
+                },
+                build_real: |xs: &[(u64, u64)]| MockPrefiltered {
+                    always_yes: false,
+                    inner: xs.iter().copied().collect(),
+                },
+                lookup: |pf: &MockPrefiltered, k: &u64| pf.inner.get(k).copied(),
+                trait_lookup: |pf: &MockPrefiltered, k: &u64| pf.inner.get(k).copied(),
+                make_incomplete_pair: |tracker: &DropTracker| {
+                    (tracker.track(false), tracker.track(vec![1_u64]))
+                },
+                try_from_incomplete: |_f, _inner| -> IncompletePrefilterResult {
+                    Ok(MockPrefiltered {
+                        always_yes: true,
+                        inner: BTreeMap::new(),
+                    })
+                },
+            );
+        },
+    );
 }
 
 fn check_exotic_static_rank_select_and_lpm() {
@@ -1355,19 +1467,23 @@ fn check_exotic_static_rank_select_and_lpm() {
             }
         },
     );
-    assert_fails("static_fn_nonmember_out_of_domain", || {
-        assert_static_fn!(
-            scope: ContractScope::new("mock_static_fn", "mphf"),
-            entries: &sf_entries,
-            nonmembers: &sf_nonmembers,
-            build: |xs: &[(u64, u64)]| xs.iter().copied().collect::<BTreeMap<u64, u64>>(),
-            eval: |m: &BTreeMap<u64, u64>, k: &u64| m.get(k).copied().unwrap_or(999_999),
-            trait_eval: |m: &BTreeMap<u64, u64>, k: &u64| m.get(k).copied().unwrap_or(999_999),
-            eval_if_nonempty: |m: &BTreeMap<u64, u64>, k: &u64| {
-                if m.is_empty() { None } else { Some(m.get(k).copied().unwrap_or(999_999)) }
-            },
-        );
-    });
+    assert_fails(
+        "static_fn_nonmember_out_of_domain",
+        "is not in the stored value set",
+        || {
+            assert_static_fn!(
+                scope: ContractScope::new("mock_static_fn", "mphf"),
+                entries: &sf_entries,
+                nonmembers: &sf_nonmembers,
+                build: |xs: &[(u64, u64)]| xs.iter().copied().collect::<BTreeMap<u64, u64>>(),
+                eval: |m: &BTreeMap<u64, u64>, k: &u64| m.get(k).copied().unwrap_or(999_999),
+                trait_eval: |m: &BTreeMap<u64, u64>, k: &u64| m.get(k).copied().unwrap_or(999_999),
+                eval_if_nonempty: |m: &BTreeMap<u64, u64>, k: &u64| {
+                    if m.is_empty() { None } else { Some(m.get(k).copied().unwrap_or(999_999)) }
+                },
+            );
+        },
+    );
 
     // 8e. Rank/Select (`assert_rank_select!`)
     let rs_fixtures: Vec<(&str, Vec<bool>)> = RANK_SELECT_BOUNDARY_LENS
@@ -1402,7 +1518,7 @@ fn check_exotic_static_rank_select_and_lpm() {
             b.iter().enumerate().filter(|&(_, &x)| !x).nth(k).map(|(i, _)| i)
         },
     );
-    assert_fails("rank_select_off_by_one_select1", || {
+    assert_fails("rank_select_off_by_one_select1", "select1(", || {
         assert_rank_select!(
             scope: ContractScope::new("mock_rank_select", "succinct"),
             fixtures: &[("u65", (0..65).map(|i| i % 2 == 0).collect())],
@@ -1460,27 +1576,31 @@ fn check_exotic_lpm() {
         trait_longest_match: lpm_lookup,
         get_exact: |tbl: &BTreeMap<(u32, u8), u32>, p: &(u32, u8)| tbl.get(p).copied(),
     );
-    assert_fails("lpm_returns_shortest_instead_of_longest", || {
-        let buggy_lpm = |tbl: &BTreeMap<(u32, u8), u32>, addr: &u32| {
-            tbl.iter()
-                .filter(|&(&(net, plen), _)| mask_v4(*addr, plen) == net)
-                .min_by_key(|&(&(_, plen), _)| plen)
-                .map(|(&p, &v)| (p, v))
-        };
-        assert_lpm!(
-            scope: ContractScope::new("mock_lpm", "lpm"),
-            step: "buggy_min_prefix",
-            rules: &lpm_rules,
-            probe_addrs: &lpm_addrs,
-            exact_probes: &lpm_exact,
-            build: |rs: &[((u32, u8), u32)]| rs.iter().copied().collect::<BTreeMap<(u32, u8), u32>>(),
-            prefix_matches: |&(net, plen): &(u32, u8), &addr: &u32| mask_v4(addr, plen) == net,
-            prefix_len: |&(_, plen): &(u32, u8)| plen,
-            longest_match: buggy_lpm,
-            trait_longest_match: buggy_lpm,
-            get_exact: |tbl: &BTreeMap<(u32, u8), u32>, p: &(u32, u8)| tbl.get(p).copied(),
-        );
-    });
+    assert_fails(
+        "lpm_returns_shortest_instead_of_longest",
+        "longest_match",
+        || {
+            let buggy_lpm = |tbl: &BTreeMap<(u32, u8), u32>, addr: &u32| {
+                tbl.iter()
+                    .filter(|&(&(net, plen), _)| mask_v4(*addr, plen) == net)
+                    .min_by_key(|&(&(_, plen), _)| plen)
+                    .map(|(&p, &v)| (p, v))
+            };
+            assert_lpm!(
+                scope: ContractScope::new("mock_lpm", "lpm"),
+                step: "buggy_min_prefix",
+                rules: &lpm_rules,
+                probe_addrs: &lpm_addrs,
+                exact_probes: &lpm_exact,
+                build: |rs: &[((u32, u8), u32)]| rs.iter().copied().collect::<BTreeMap<(u32, u8), u32>>(),
+                prefix_matches: |&(net, plen): &(u32, u8), &addr: &u32| mask_v4(addr, plen) == net,
+                prefix_len: |&(_, plen): &(u32, u8)| plen,
+                longest_match: buggy_lpm,
+                trait_longest_match: buggy_lpm,
+                get_exact: |tbl: &BTreeMap<(u32, u8), u32>, p: &(u32, u8)| tbl.get(p).copied(),
+            );
+        },
+    );
 }
 
 #[test]
@@ -1501,7 +1621,7 @@ fn exotic_contracts_pass_clean_and_catch_fn_leaks_domain_and_lpm_defects() {
         oracle_point: |&p: &i32| (1..=3).contains(&p) || (6..=8).contains(&p),
         segment_count: Vec::len,
     );
-    assert_fails("interval_wrong_segment_count", || {
+    assert_fails("interval_wrong_segment_count", "segment count", || {
         assert_interval!(
             scope: ContractScope::new("mock_interval", "interval"),
             step: "uncoalesced",
@@ -1557,7 +1677,7 @@ fn exotic_contracts_pass_clean_and_catch_fn_leaks_domain_and_lpm_defects() {
             m.keys().filter(|k| k.starts_with(p)).count()
         },
     );
-    assert_fails("prefix_drops_empty_ancestor", || {
+    assert_fails("prefix_drops_empty_ancestor", "prefix", || {
         assert_prefix!(
             scope: ContractScope::new("mock_prefix", "prefix"),
             step: "missing_empty_ancestor",
@@ -1646,6 +1766,12 @@ impl MockSnapStore {
             }
         }
     }
+    fn update_skip_callback(
+        &self,
+        _derive: &dyn Fn(&SnapHandle) -> DropTracked<i64>,
+    ) -> SnapHandle {
+        self.load()
+    }
 }
 
 #[test]
@@ -1681,38 +1807,67 @@ fn concurrent_snapshot_contract_passes_clean_and_catches_value_cas_and_lost_upda
     );
 
     // Negative control 1: value-equality CAS instead of allocation identity fails!
-    assert_fails("snapshot_value_cas", || {
-        assert_snapshot_store!(
-            scope: scope.clone(),
-            make_gen: |val, tracker: &DropTracker| tracker.track(val),
-            new_store: |g| MockSnapStore::new(g, true, false),
-            load_owned: MockSnapStore::load,
-            load_guard: MockSnapStore::load,
-            publish: MockSnapStore::publish,
-            publish_if_current: MockSnapStore::publish_if_current,
-            update: MockSnapStore::update,
-            observe_owned: |h: &Arc<DropTracked<i64>>| *h.value(),
-            observe_guard: |g: &Arc<DropTracked<i64>>| *g.value(),
-            same_version: Arc::ptr_eq,
-        );
-    });
+    assert_fails(
+        "snapshot_value_cas",
+        "stale publish_if_current succeeded despite distinct allocation",
+        || {
+            assert_snapshot_store!(
+                scope: scope.clone(),
+                make_gen: |val, tracker: &DropTracker| tracker.track(val),
+                new_store: |g| MockSnapStore::new(g, true, false),
+                load_owned: MockSnapStore::load,
+                load_guard: MockSnapStore::load,
+                publish: MockSnapStore::publish,
+                publish_if_current: MockSnapStore::publish_if_current,
+                update: MockSnapStore::update,
+                observe_owned: |h: &Arc<DropTracked<i64>>| *h.value(),
+                observe_guard: |g: &Arc<DropTracked<i64>>| *g.value(),
+                same_version: Arc::ptr_eq,
+            );
+        },
+    );
 
     // Negative control 2: update overwrites without retrying -> loses competing publish!
-    assert_fails("snapshot_lost_update", || {
-        assert_snapshot_store!(
-            scope: scope.clone(),
-            make_gen: |val, tracker: &DropTracker| tracker.track(val),
-            new_store: |g| MockSnapStore::new(g, false, true),
-            load_owned: MockSnapStore::load,
-            load_guard: MockSnapStore::load,
-            publish: MockSnapStore::publish,
-            publish_if_current: MockSnapStore::publish_if_current,
-            update: MockSnapStore::update,
-            observe_owned: |h: &Arc<DropTracked<i64>>| *h.value(),
-            observe_guard: |g: &Arc<DropTracked<i64>>| *g.value(),
-            same_version: Arc::ptr_eq,
-        );
-    });
+    assert_fails(
+        "snapshot_lost_update",
+        "must trigger at least one update retry",
+        || {
+            assert_snapshot_store!(
+                scope: scope.clone(),
+                make_gen: |val, tracker: &DropTracker| tracker.track(val),
+                new_store: |g| MockSnapStore::new(g, false, true),
+                load_owned: MockSnapStore::load,
+                load_guard: MockSnapStore::load,
+                publish: MockSnapStore::publish,
+                publish_if_current: MockSnapStore::publish_if_current,
+                update: MockSnapStore::update,
+                observe_owned: |h: &Arc<DropTracked<i64>>| *h.value(),
+                observe_guard: |g: &Arc<DropTracked<i64>>| *g.value(),
+                same_version: Arc::ptr_eq,
+            );
+        },
+    );
+
+    // Negative control 3: update skips invoking callback -> fails fast via channel disconnect (no hang!).
+    assert_fails(
+        "snapshot_skipped_update_callback_no_hang",
+        "update thread exited or panicked before entering update callback",
+        || {
+            assert_snapshot_store!(
+                scope: scope.clone(),
+                make_gen: |val, tracker: &DropTracker| tracker.track(val),
+                new_store: |g| MockSnapStore::new(g, false, false),
+                load_owned: MockSnapStore::load,
+                load_guard: MockSnapStore::load,
+                publish: MockSnapStore::publish,
+                publish_if_current: MockSnapStore::publish_if_current,
+                update: MockSnapStore::update_skip_callback,
+                observe_owned: |h: &Arc<DropTracked<i64>>| *h.value(),
+                observe_guard: |g: &Arc<DropTracked<i64>>| *g.value(),
+                same_version: Arc::ptr_eq,
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -1744,18 +1899,22 @@ fn adapters_and_domain_contracts_pass_clean_and_catch_malformed_and_order_bugs()
             Ok(body.to_vec())
         },
     );
-    assert_fails("adapter_accepts_malformed", || {
-        assert_frost_adapter!(
-            scope: ContractScope::new("mock_adapter", "serde"),
-            step: "buggy_decode",
-            valid_fixtures: &valid_fix,
-            malformed_inputs: &bad_wire,
-            adapt: Clone::clone,
-            operation: Clone::clone,
-            model: Clone::clone,
-            decode_malformed: |raw: &Vec<u8>| -> Result<Vec<u8>, &'static str> { Ok(raw.clone()) },
-        );
-    });
+    assert_fails(
+        "adapter_accepts_malformed",
+        "malformed input unexpectedly succeeded",
+        || {
+            assert_frost_adapter!(
+                scope: ContractScope::new("mock_adapter", "serde"),
+                step: "buggy_decode",
+                valid_fixtures: &valid_fix,
+                malformed_inputs: &bad_wire,
+                adapt: Clone::clone,
+                operation: Clone::clone,
+                model: Clone::clone,
+                decode_malformed: |raw: &Vec<u8>| -> Result<Vec<u8>, &'static str> { Ok(raw.clone()) },
+            );
+        },
+    );
 
     // 10b. Domain (`D`): discrete NonZero-like domain `1..=10` encoded to `0..=9` (`10, 11, 255` invalid).
     let samples = [1_u8, 2, 5, 9, 10];
@@ -1774,7 +1933,7 @@ fn adapters_and_domain_contracts_pass_clean_and_catch_malformed_and_order_bugs()
         expected_pred: |&v: &u8| (v > 1).then_some(v - 1),
         expected_succ: |&v: &u8| (v < 10).then_some(v + 1),
     );
-    assert_fails("domain_decodes_invalid_gap", || {
+    assert_fails("domain_decodes_invalid_gap", "unexpectedly decoded", || {
         assert_frost_domain!(
             scope: ContractScope::new("mock_domain", "default"),
             step: "buggy_decode_gap",
@@ -1790,26 +1949,30 @@ fn adapters_and_domain_contracts_pass_clean_and_catch_malformed_and_order_bugs()
             expected_succ: |&v: &u8| (v < 10).then_some(v + 1),
         );
     });
-    assert_fails("domain_inverted_word_order", || {
-        assert_frost_domain!(
-            scope: ContractScope::new("mock_domain", "default"),
-            step: "buggy_inverted_word_order",
-            samples: &samples,
-            invalid_words: &invalid,
-            encode: |&v: &u8| 10 - v,
-            decode: |&w: &u8| if w < 10 { Ok(10 - w) } else { Err("out of range") },
-            compare_val: u8::cmp,
-            compare_word: u8::cmp,
-            pred: |&v: &u8| (v > 1).then_some(v - 1),
-            succ: |&v: &u8| (v < 10).then_some(v + 1),
-            expected_pred: |&v: &u8| (v > 1).then_some(v - 1),
-            expected_succ: |&v: &u8| (v < 10).then_some(v + 1),
-        );
-    });
+    assert_fails(
+        "domain_inverted_word_order",
+        "encoded word order disagrees with value order",
+        || {
+            assert_frost_domain!(
+                scope: ContractScope::new("mock_domain", "default"),
+                step: "buggy_inverted_word_order",
+                samples: &samples,
+                invalid_words: &invalid,
+                encode: |&v: &u8| 10 - v,
+                decode: |&w: &u8| if w < 10 { Ok(10 - w) } else { Err("out of range") },
+                compare_val: u8::cmp,
+                compare_word: u8::cmp,
+                pred: |&v: &u8| (v > 1).then_some(v - 1),
+                succ: |&v: &u8| (v < 10).then_some(v + 1),
+                expected_pred: |&v: &u8| (v > 1).then_some(v - 1),
+                expected_succ: |&v: &u8| (v < 10).then_some(v + 1),
+            );
+        },
+    );
 }
 
 // ---------------------------------------------------------------------------
-// 11. Round D4 Policy Contracts (`ADR-0034`)
+// 11. Adaptive Policy Contracts (`ADR-0034`)
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1906,34 +2069,38 @@ fn check_policy_plan_and_fpr(scope: &ContractScope) {
     );
 
     // Negative control: built layout disagrees with planned strategy!
-    assert_fails("policy_built_layout_drift", || {
-        assert_policy_plan_matches_build!(
-            scope: scope.clone(),
-            cases: &cases,
-            fresh: Clone::clone,
-            permutations: |xs: &Vec<u64>| canonical_permutations(xs),
-            plan_ref: |_case: &Vec<u64>, input: &Vec<u64>| {
-                let distinct: BTreeSet<u64> = input.iter().copied().collect();
-                mock_plan(distinct.len(), &default_axis, false).expect("feasible")
-            },
-            explain_ref: |_case: &Vec<u64>, _input: &Vec<u64>| "ok".to_string(),
-            build_owned: |_case: &Vec<u64>, input: Vec<u64>| MockBuiltPolicy {
-                strategy: MockStrategy::Sorted, // BUG: always builds Sorted!
-                data: input.into_iter().collect(),
-            },
-            observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
-                backend: "native",
-                strategy: built.strategy,
-                observed_bytes: None,
-                fallback_reason: None,
-            },
-            observe_queries: |_case: &Vec<u64>, _built: &MockBuiltPolicy| {},
-            expected: |case: &Vec<u64>| {
-                let distinct: BTreeSet<u64> = case.iter().copied().collect();
-                mock_plan(distinct.len(), &default_axis, false).expect("feasible")
-            },
-        );
-    });
+    assert_fails(
+        "policy_built_layout_drift",
+        "built strategy disagrees with planned strategy",
+        || {
+            assert_policy_plan_matches_build!(
+                scope: scope.clone(),
+                cases: &cases,
+                fresh: Clone::clone,
+                permutations: |xs: &Vec<u64>| canonical_permutations(xs),
+                plan_ref: |_case: &Vec<u64>, input: &Vec<u64>| {
+                    let distinct: BTreeSet<u64> = input.iter().copied().collect();
+                    mock_plan(distinct.len(), &default_axis, false).expect("feasible")
+                },
+                explain_ref: |_case: &Vec<u64>, _input: &Vec<u64>| "ok".to_string(),
+                build_owned: |_case: &Vec<u64>, input: Vec<u64>| MockBuiltPolicy {
+                    strategy: MockStrategy::Sorted, // BUG: always builds Sorted!
+                    data: input.into_iter().collect(),
+                },
+                observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
+                    backend: "native",
+                    strategy: built.strategy,
+                    observed_bytes: None,
+                    fallback_reason: None,
+                },
+                observe_queries: |_case: &Vec<u64>, _built: &MockBuiltPolicy| {},
+                expected: |case: &Vec<u64>| {
+                    let distinct: BTreeSet<u64> = case.iter().copied().collect();
+                    mock_plan(distinct.len(), &default_axis, false).expect("feasible")
+                },
+            );
+        },
+    );
 
     // 11d. `assert_invalid_fpr_targets_rejected` clean + NaN-accepting bug catch.
     let valid_fpr = |p: f64| -> Result<f64, &'static str> {
@@ -1944,17 +2111,22 @@ fn check_policy_plan_and_fpr(scope: &ContractScope) {
         }
     };
     assert_invalid_fpr_targets_rejected(scope, valid_fpr);
-    assert_fails("fpr_accepts_nan_via_negated_cmp", || {
-        assert_invalid_fpr_targets_rejected(scope, |p: f64| {
-            if p.is_nan() || (p > 0.0 && p < 1.0) {
-                Ok(p) // BUG: NaN passes negated comparisons!
-            } else {
-                Err("invalid_fpr")
-            }
-        });
-    });
+    assert_fails(
+        "fpr_accepts_nan_via_negated_cmp",
+        "invalid TargetFpr NaN was unexpectedly accepted",
+        || {
+            assert_invalid_fpr_targets_rejected(scope, |p: f64| {
+                if p.is_nan() || (p > 0.0 && p < 1.0) {
+                    Ok(p) // BUG: NaN passes negated comparisons!
+                } else {
+                    Err("invalid_fpr")
+                }
+            });
+        },
+    );
 }
 
+#[allow(clippy::too_many_lines)]
 fn check_policy_crossovers_controls(scope: &ContractScope) {
     let sweep_axes = vec![
         MockAxis {
@@ -1971,6 +2143,7 @@ fn check_policy_crossovers_controls(scope: &ContractScope) {
         thresholds: &[4, 16],
         axes: &sweep_axes,
         required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
+        auto_axis: |_ax: &MockAxis| true,
         make_case: |n, ax: &MockAxis| (n, *ax),
         estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
         predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
@@ -1991,62 +2164,104 @@ fn check_policy_crossovers_controls(scope: &ContractScope) {
     );
 
     // Negative control: inverted cutoff (`n < 4` vs `n <= 4`) caught at `t = 4`!
-    assert_fails("policy_inverted_cutoff", || {
-        assert_policy_crossovers!(
-            scope: scope.clone(),
-            thresholds: &[4, 16],
-            axes: &sweep_axes,
-            required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
-            make_case: |n, ax: &MockAxis| (n, *ax),
-            estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
-            predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
-            plan_ref: |&(n, ax): &(usize, MockAxis)| mock_plan(n, &ax, true),
-            build_owned: |(n, ax): (usize, MockAxis)| {
-                let dec = mock_plan(n, &ax, true)?;
-                Ok(MockBuiltPolicy {
-                    strategy: dec.selected_strategy,
-                    data: (0..n as u64).collect(),
-                })
-            },
-            observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
-                backend: "native",
-                strategy: built.strategy,
-                observed_bytes: None,
-                fallback_reason: None,
-            },
-        );
-    });
+    assert_fails(
+        "policy_inverted_cutoff",
+        "planned decision/ledger disagrees with independent crossover model",
+        || {
+            assert_policy_crossovers!(
+                scope: scope.clone(),
+                thresholds: &[4, 16],
+                axes: &sweep_axes,
+                required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
+                auto_axis: |_ax: &MockAxis| true,
+                make_case: |n, ax: &MockAxis| (n, *ax),
+                estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
+                predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
+                plan_ref: |&(n, ax): &(usize, MockAxis)| mock_plan(n, &ax, true),
+                build_owned: |(n, ax): (usize, MockAxis)| {
+                    let dec = mock_plan(n, &ax, true)?;
+                    Ok(MockBuiltPolicy {
+                        strategy: dec.selected_strategy,
+                        data: (0..n as u64).collect(),
+                    })
+                },
+                observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
+                    backend: "native",
+                    strategy: built.strategy,
+                    observed_bytes: None,
+                    fallback_reason: None,
+                },
+            );
+        },
+    );
 
     // Negative control: advertised candidate `Dense` never selected when `prefer_dense = false`!
-    assert_fails("policy_dead_advertised_winner", || {
-        let no_dense_axes = vec![MockAxis {
-            budget: 1024,
-            prefer_dense: false,
-        }];
-        assert_policy_crossovers!(
-            scope: scope.clone(),
-            thresholds: &[4, 16],
-            axes: &no_dense_axes,
-            required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
-            make_case: |n, ax: &MockAxis| (n, *ax),
-            estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
-            predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
-            plan_ref: |&(n, ax): &(usize, MockAxis)| mock_plan(n, &ax, false),
-            build_owned: |(n, ax): (usize, MockAxis)| {
-                let dec = mock_plan(n, &ax, false)?;
-                Ok(MockBuiltPolicy {
-                    strategy: dec.selected_strategy,
-                    data: (0..n as u64).collect(),
-                })
-            },
-            observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
-                backend: "native",
-                strategy: built.strategy,
-                observed_bytes: None,
-                fallback_reason: None,
-            },
-        );
-    });
+    assert_fails(
+        "policy_dead_advertised_winner",
+        "was never selected by an auto axis across crossover sweep",
+        || {
+            let no_dense_axes = vec![MockAxis {
+                budget: 1024,
+                prefer_dense: false,
+            }];
+            assert_policy_crossovers!(
+                scope: scope.clone(),
+                thresholds: &[4, 16],
+                axes: &no_dense_axes,
+                required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
+                auto_axis: |_ax: &MockAxis| true,
+                make_case: |n, ax: &MockAxis| (n, *ax),
+                estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
+                predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
+                plan_ref: |&(n, ax): &(usize, MockAxis)| mock_plan(n, &ax, false),
+                build_owned: |(n, ax): (usize, MockAxis)| {
+                    let dec = mock_plan(n, &ax, false)?;
+                    Ok(MockBuiltPolicy {
+                        strategy: dec.selected_strategy,
+                        data: (0..n as u64).collect(),
+                    })
+                },
+                observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
+                    backend: "native",
+                    strategy: built.strategy,
+                    observed_bytes: None,
+                    fallback_reason: None,
+                },
+            );
+        },
+    );
+
+    // Negative control: non-auto forced axis selects `Dense`, but auto axes do not -> fails!
+    assert_fails(
+        "policy_forced_axis_cannot_satisfy_auto_winner_coverage",
+        "was never selected by an auto axis across crossover sweep",
+        || {
+            assert_policy_crossovers!(
+                scope: scope.clone(),
+                thresholds: &[4, 16],
+                axes: &sweep_axes,
+                required_winners: &[MockStrategy::Inline, MockStrategy::Sorted, MockStrategy::Dense],
+                auto_axis: |ax: &MockAxis| !ax.prefer_dense,
+                make_case: |n, ax: &MockAxis| (n, *ax),
+                estimate_model: |n, _ax: &MockAxis| (n as u64) * 8,
+                predict: |n, ax: &MockAxis, _est: &u64| mock_plan(n, ax, false),
+                plan_ref: |&(n, ax): &(usize, MockAxis)| mock_plan(n, &ax, false),
+                build_owned: |(n, ax): (usize, MockAxis)| {
+                    let dec = mock_plan(n, &ax, false)?;
+                    Ok(MockBuiltPolicy {
+                        strategy: dec.selected_strategy,
+                        data: (0..n as u64).collect(),
+                    })
+                },
+                observe_layout: |built: &MockBuiltPolicy| ObservedLayout {
+                    backend: "native",
+                    strategy: built.strategy,
+                    observed_bytes: None,
+                    fallback_reason: None,
+                },
+            );
+        },
+    );
 }
 
 #[test]
@@ -2071,9 +2286,9 @@ fn policy_contracts_pass_clean_and_catch_drift_inverted_cutoff_dead_winner_and_b
         split_rejected: |rej| rej,
         project_ids: |recovered: &Vec<DropTracked<usize>>| recovered.iter().map(|d| *d.value()).collect(),
         expected_error: |_n: &usize, err: &&'static str| assert_eq!(*err, "budget_exceeded"),
-        retry_owned: |_n: &usize, recovered: Vec<DropTracked<usize>>, tracker: &DropTracker| {
+        retry_owned: |_n: &usize, recovered: Vec<DropTracked<usize>>, tracker: &DropTracker| -> Result<Vec<DropTracked<usize>>, &'static str> {
             tracker.assert_counts(recovered.len(), 0);
-            drop(recovered);
+            Ok(recovered)
         },
         unwind_operation: Operation::Compare,
         unwind_triggers: &[1],
@@ -2093,7 +2308,7 @@ fn policy_contracts_pass_clean_and_catch_drift_inverted_cutoff_dead_winner_and_b
 }
 
 // ---------------------------------------------------------------------------
-// 12. Round D4 Backend Differential Parity (`ADR-0033` / `ADR-0034`)
+// 12. Backend Differential Parity (`ADR-0033` / `ADR-0034`)
 // ---------------------------------------------------------------------------
 
 trait LocalLookup {
@@ -2158,33 +2373,37 @@ fn backend_differential_parity_passes_clean_and_catches_divergence_and_ufcs_drif
     );
 
     // Negative control 1: external backend disagrees with native and model.
-    assert_fails("backend_parity_wrong_answer", || {
-        assert_backend_differential_parity!(
-            scope: scope.clone(),
-            cases: &cases,
-            materialize: Clone::clone,
-            build_native: |xs: Vec<u64>| xs.into_iter().collect::<BTreeSet<u64>>(),
-            build_external: |xs: Vec<u64>| MockExtBackend {
-                keys: xs.into_iter().collect(),
-                bug_wrong_key: Some(20),
-                bug_ufcs_flip: false,
-            },
-            make_model: |xs: &Vec<u64>| xs.iter().copied().collect::<BTreeSet<u64>>(),
-            operations: |_xs: &Vec<u64>| vec![10_u64, 20],
-            observe_inherent: |b: &MockExtBackend, &k: &u64| b.contains(k),
-            observe_ufcs: |b: &MockExtBackend, &k: &u64| <MockExtBackend as LocalLookup>::contains_ufcs(b, k),
-            compare_relation: |op: &u64, model: &BTreeSet<u64>, native: &BTreeSet<u64>, ext_i: &bool, _ext_t: &bool| {
-                if *ext_i == model.contains(op) && *ext_i == native.contains(op) {
-                    Ok(())
-                } else {
-                    Err("divergence".to_string())
-                }
-            },
-        );
-    });
+    assert_fails(
+        "backend_parity_wrong_answer",
+        "parity violation: divergence",
+        || {
+            assert_backend_differential_parity!(
+                scope: scope.clone(),
+                cases: &cases,
+                materialize: Clone::clone,
+                build_native: |xs: Vec<u64>| xs.into_iter().collect::<BTreeSet<u64>>(),
+                build_external: |xs: Vec<u64>| MockExtBackend {
+                    keys: xs.into_iter().collect(),
+                    bug_wrong_key: Some(20),
+                    bug_ufcs_flip: false,
+                },
+                make_model: |xs: &Vec<u64>| xs.iter().copied().collect::<BTreeSet<u64>>(),
+                operations: |_xs: &Vec<u64>| vec![10_u64, 20],
+                observe_inherent: |b: &MockExtBackend, &k: &u64| b.contains(k),
+                observe_ufcs: |b: &MockExtBackend, &k: &u64| <MockExtBackend as LocalLookup>::contains_ufcs(b, k),
+                compare_relation: |op: &u64, model: &BTreeSet<u64>, native: &BTreeSet<u64>, ext_i: &bool, _ext_t: &bool| {
+                    if *ext_i == model.contains(op) && *ext_i == native.contains(op) {
+                        Ok(())
+                    } else {
+                        Err("divergence".to_string())
+                    }
+                },
+            );
+        },
+    );
 
     // Negative control 2: inherent vs UFCS trait dispatch disagrees!
-    assert_fails("backend_parity_ufcs_drift", || {
+    assert_fails("backend_parity_ufcs_drift", "inherent vs UFCS", || {
         assert_backend_differential_parity!(
             scope: scope.clone(),
             cases: &cases,

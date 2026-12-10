@@ -381,31 +381,20 @@ fn elias_fano_set_map_bimap_and_error_contracts() {
         query_count: || q_count.load(Ordering::Relaxed),
     );
 
-    // Rejection recovery + `EliasFanoError` all 4 variants Display & source().
-    assert_frost_rejected!(
-        scope: set_scope,
-        step: "ef_set_unsorted",
-        fresh: |_tracker| {
-            let ks = vec![10_u64, 20, 15];
-            (ks.clone(), ks)
-        },
-        try_build: FrozenEliasFanoSet::<u64>::try_from_sorted_unique,
-        split_error: |rej| {
-            let (input, err) = rej.into_parts();
-            (err, input)
-        },
-        expect_error: |err: &EliasFanoError| {
-            assert_eq!(*err, EliasFanoError::NotSortedUnique { index: 2 });
-            assert_ne!(err.to_string(), "");
-            assert!(err.source().is_none());
-        },
-        identities: |v: &Vec<u64>| v.clone(),
-        retry: |mut recovered: Vec<u64>, _tracker| {
-            recovered.sort_unstable();
-            let built = FrozenEliasFanoSet::try_from_sorted_unique(recovered).expect("retry");
-            assert_eq!(built.len(), 3);
-        },
-    );
+    // Copy-key set rejection recovery + `EliasFanoError` all 4 variants Display & source().
+    {
+        let ks = vec![10_u64, 20, 15];
+        let rej =
+            FrozenEliasFanoSet::<u64>::try_from_sorted_unique(ks.clone()).expect_err("unsorted");
+        let (mut recovered, err) = rej.into_parts();
+        assert_eq!(recovered, ks);
+        assert_eq!(err, EliasFanoError::NotSortedUnique { index: 2 });
+        assert_ne!(err.to_string(), "");
+        assert!(err.source().is_none());
+        recovered.sort_unstable();
+        let built = FrozenEliasFanoSet::try_from_sorted_unique(recovered).expect("retry");
+        assert_eq!(built.len(), 3);
+    }
 
     assert_eq!(
         FrozenEliasFanoSet::try_from_iter([FaultyKey(1), FaultyKey(999)]),
@@ -530,9 +519,9 @@ fn elias_fano_set_map_bimap_and_error_contracts() {
         identities: |v: &Vec<(u32, DropTracked<u32>)>| v.iter().map(|(k, v)| (*k, *v.value())).collect(),
         retry: |mut recovered: Vec<(u32, DropTracked<u32>)>, _tracker| {
             recovered.sort_by_key(|(k, _)| *k);
-            let built = FrozenEliasFanoMap::try_from_sorted_unique(recovered).expect("retry");
+            let built = FrozenEliasFanoMap::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, EliasFanoError>>(built)
         },
     );
 

@@ -168,9 +168,9 @@ fn ordered_set_rep_value_and_rejected_contracts() {
         identities: |v| v.iter().map(|t| *t.value()).collect(),
         retry: |mut recovered, _tracker| {
             recovered.sort();
-            let built = FrozenOrderedSet::try_from_sorted_unique(recovered)
-                .expect("sorted unique succeeds");
+            let built = FrozenOrderedSet::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 3);
+            Ok::<_, frost_core::Rejected<_, frost_core::NotSortedUnique>>(built)
         },
     );
 }
@@ -457,8 +457,9 @@ fn ordered_map_batch_rejected_and_unwind_contracts() {
         identities: |v| v.iter().map(|(k, t)| (*k, *t.value())).collect(),
         retry: |mut recovered, _tracker| {
             recovered.sort_by_key(|(k, _)| *k);
-            let built = FrozenOrderedMap::try_from_sorted_unique(recovered).expect("sorted");
+            let built = FrozenOrderedMap::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 2);
+            Ok::<_, frost_core::Rejected<_, frost_core::NotSortedUnique>>(built)
         },
     );
 
@@ -752,17 +753,19 @@ fn ordered_bimap_round_trip_and_conflict_recovery_contract() {
             let (input, err) = rej.into_parts();
             (err, input)
         },
-        expect_error: |err| assert!(format!("{err}").contains("duplicate") || !format!("{err:?}").is_empty()),
+        expect_error: |err: &frost_core::bimap::BimapError| {
+            assert_eq!(*err, frost_core::bimap::BimapError::RightConflict { first: 0, second: 1 });
+        },
         identities: |v| v.iter().map(|(l, r)| (*l.value(), *r.value())).collect(),
         retry: |mut recovered, _tracker| {
             let _ = recovered.pop();
-            let bm = FrozenBimap::<DropTracked<i32>, DropTracked<i32>>::try_from_pairs(recovered)
-                .expect("unique pairs succeed");
+            let bm = FrozenBimap::<DropTracked<i32>, DropTracked<i32>>::try_from_pairs(recovered)?;
             assert_eq!(bm.len(), 1);
             let mut thawed: MutableOrderedBimap<_, _> = bm.thaw();
             assert_eq!(thawed.len(), 1);
             let probe = DropTracker::default();
             assert!(thawed.remove_left(&probe.track(1)).is_some());
+            Ok::<_, frost_core::Rejected<_, frost_core::bimap::BimapError>>(thawed)
         },
     );
 
@@ -1271,6 +1274,8 @@ mod hashed_family_contracts {
         assert_eq!(thawed.remove_left(&1), Some((1, "a")));
         assert_eq!(thawed.remove_right("b"), Some((2, "b")));
         assert!(thawed.is_empty());
-        let _ = LookupRef::get_key_value(&FrozenHashMap::from(HashMap::from([(1, 2)])), &1);
+        let fhm = FrozenHashMap::from(HashMap::from([(1, 2)]));
+        assert_eq!(LookupRef::get_key_value(&fhm, &1), Some((&1, &2)));
+        assert_eq!(LookupRef::get_key_value(&fhm, &99), None);
     }
 }

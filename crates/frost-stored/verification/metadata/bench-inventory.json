@@ -5858,7 +5858,7 @@
           "native-control"
         ],
         "features": "inherit",
-        "scenario": "Normal family bimap n64 std (dual std::collections::BTreeMap<u64, u64>) build (setup and output drop outside timing)",
+        "scenario": "Normal family bimap n64 std (dual std::collections::BTreeMap<u64, u64> bulk collect()) build (setup and output drop outside timing)",
         "control": "none",
         "area": "family",
         "provenance": "crates/frost-stored/benches",
@@ -7115,7 +7115,7 @@
           "native-control"
         ],
         "features": "inherit",
-        "scenario": "Normal family bimap n4096 std (dual std::collections::BTreeMap<u64, u64>) build (setup and output drop outside timing)",
+        "scenario": "Normal family bimap n4096 std (dual std::collections::BTreeMap<u64, u64> bulk collect()) build (setup and output drop outside timing)",
         "control": "none",
         "area": "family",
         "provenance": "crates/frost-stored/benches",
@@ -8372,7 +8372,7 @@
           "native-control"
         ],
         "features": "inherit",
-        "scenario": "Normal family bimap n65536 std (dual std::collections::BTreeMap<u64, u64>) build (setup and output drop outside timing)",
+        "scenario": "Normal family bimap n65536 std (dual std::collections::BTreeMap<u64, u64> bulk collect()) build (setup and output drop outside timing)",
         "control": "none",
         "area": "family",
         "provenance": "crates/frost-stored/benches",

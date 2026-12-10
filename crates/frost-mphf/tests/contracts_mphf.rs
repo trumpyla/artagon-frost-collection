@@ -319,10 +319,10 @@ fn mphf_set_read_iter_value_batch_and_rejected_contracts() {
             let removed = recovered.remove(2);
             drop(removed);
             assert_eq!(tracker.snapshot(), (3, 1));
-            let built = FrozenMphfSet::try_from_unique(recovered).expect("dedup retry");
+            let built = FrozenMphfSet::try_from_unique(recovered)?;
             assert_eq!(built.len(), 3);
             assert_eq!(tracker.snapshot(), (3, 1));
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, MphfError>>(built)
         },
     );
 }
@@ -504,9 +504,9 @@ fn mphf_map_read_iter_value_batch_and_rejected_contracts() {
             let dup = recovered.remove(2);
             drop(dup);
             assert_eq!(tracker.snapshot(), (4, 2));
-            let built = FrozenMphfMap::try_from_unique_entries(recovered).expect("retry");
+            let built = FrozenMphfMap::try_from_unique_entries(recovered)?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, MphfError>>(built)
         },
     );
 }
@@ -629,7 +629,7 @@ fn mphf_static_func_domain_batch_value_and_rejected_contracts() {
             let dup = recovered.remove(1);
             drop(dup);
             assert_eq!(tracker.snapshot(), (2, 2));
-            let built = FrozenStaticFunc::try_from_entries(recovered).expect("retry");
+            let built = FrozenStaticFunc::try_from_entries(recovered)?;
             // Keys were dropped during build; only the 1 value remains alive!
             assert_eq!(tracker.snapshot(), (1, 3));
             let probe_tracker = frost_test_support::trackers::DropTracker::default();
@@ -637,7 +637,7 @@ fn mphf_static_func_domain_batch_value_and_rejected_contracts() {
                 *built.eval_unchecked_member(&probe_tracker.track(5_u64)).value(),
                 50
             );
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, MphfError>>(built)
         },
     );
 }

@@ -1,4 +1,4 @@
-//! Adaptive policy builder conformance runners and macros (`ADR-0034` Round D4).
+//! Adaptive policy builder conformance runners and macros (`ADR-0034`).
 //!
 //! Verifies:
 //! - `[PLAN-PURE]` and `[PLAN-COMMIT]` via [`run_policy_plan_matches_build`]
@@ -20,7 +20,7 @@ use crate::contracts::{ContractScope, threshold_neighbors};
 use crate::trackers::{DropTracker, Operation, PanicProbe};
 
 /// Invalid floating-point false-positive-rate targets that every `TargetFpr`
-/// parser/constructor must reject (`ADR-0034` / `d4-contracts-astra.md:31`).
+/// parser/constructor must reject (`ADR-0034` §2, `TargetFpr` validation).
 pub const INVALID_FPR_TARGETS: [f64; 8] = [
     0.0,
     -0.0,
@@ -187,6 +187,12 @@ pub fn run_policy_plan_matches_build<
             observed.fallback_reason, plan1.fallback_reason,
             "{ctx}: built fallback reason disagrees with planned fallback reason"
         );
+        if let Some(obs_bytes) = observed.observed_bytes {
+            assert_eq!(
+                obs_bytes, plan1.estimated_retained_bytes,
+                "{ctx}: observed retained bytes disagree with planned retained bytes"
+            );
+        }
         observe_queries(case, &built);
 
         // Replay permutations and verify permutation-invariant planning & built parity.
@@ -219,6 +225,12 @@ pub fn run_policy_plan_matches_build<
                 perm_obs.strategy, perm_plan.selected_strategy,
                 "{pctx}: permuted built strategy disagrees with plan"
             );
+            if let Some(obs_bytes) = perm_obs.observed_bytes {
+                assert_eq!(
+                    obs_bytes, perm_plan.estimated_retained_bytes,
+                    "{pctx}: permuted observed retained bytes disagree with plan"
+                );
+            }
             observe_queries(case, &perm_built);
         }
     }
@@ -233,14 +245,14 @@ pub fn run_policy_plan_matches_build<
 /// 3. For every feasible point, runs `build_owned` and asserts `observe_layout`
 ///    matches both the plan and the independent prediction.
 /// 4. Asserts every distinct advertised winner in `required_winners` was
-///    actually selected and constructed in at least one sweep witness (no dead
-///    candidates or inverted cutoffs!).
+///    actually selected and constructed by an automatic (`is_auto_axis`) axis
+///    in at least one sweep witness (no dead candidates or inverted cutoffs!).
 ///
 /// # Panics
 ///
 /// Panics if any point disagrees on feasibility, eligible/rejected candidates,
 /// winning tie-break, byte budget, built layout, or if any required winner is
-/// never observed.
+/// never observed on an automatic axis.
 #[allow(clippy::too_many_arguments)]
 #[track_caller]
 pub fn run_policy_crossovers<
@@ -250,6 +262,7 @@ pub fn run_policy_crossovers<
     Built,
     B,
     S,
+    AutoAxis,
     MakeCase,
     Estimate,
     Predict,
@@ -261,6 +274,7 @@ pub fn run_policy_crossovers<
     thresholds: &[usize],
     axes: &[Axis],
     required_winners: &[S],
+    mut is_auto_axis: AutoAxis,
     mut make_case: MakeCase,
     mut estimate_model: Estimate,
     mut predict: Predict,
@@ -271,6 +285,7 @@ pub fn run_policy_crossovers<
     Axis: Debug,
     B: PartialEq + Debug,
     S: Ord + Clone + Debug,
+    AutoAxis: FnMut(&Axis) -> bool,
     MakeCase: FnMut(usize, &Axis) -> Case,
     Estimate: FnMut(usize, &Axis) -> Est,
     Predict: FnMut(usize, &Axis, &Est) -> Result<PolicyDecision<B, S>, String>,
@@ -307,7 +322,15 @@ pub fn run_policy_crossovers<
                         obs.strategy, act_dec.selected_strategy,
                         "{ctx}: built strategy disagrees with crossover plan"
                     );
-                    observed_winners.insert(obs.strategy);
+                    if let Some(obs_bytes) = obs.observed_bytes {
+                        assert_eq!(
+                            obs_bytes, act_dec.estimated_retained_bytes,
+                            "{ctx}: observed retained bytes disagree with crossover plan"
+                        );
+                    }
+                    if is_auto_axis(axis) {
+                        observed_winners.insert(obs.strategy);
+                    }
                 }
                 (Err(exp_err), Err(act_err)) => {
                     assert_eq!(
@@ -336,7 +359,7 @@ pub fn run_policy_crossovers<
     for winner in required_winners {
         assert!(
             observed_winners.contains(winner),
-            "{}: advertised candidate {winner:?} was never selected across crossover sweep (observed: {observed_winners:?})",
+            "{}: advertised candidate {winner:?} was never selected by an auto axis across crossover sweep (observed auto winners: {observed_winners:?})",
             scope.label(sweep_sizes.len(), "policy_crossover", "winner_coverage")
         );
     }
@@ -358,6 +381,8 @@ pub fn run_policy_rejected_recovery<
     Rej,
     ErrKind,
     Id,
+    RetryOut,
+    RetryErr,
     UState,
     MkIn,
     FailOwned,
@@ -385,12 +410,13 @@ pub fn run_policy_rejected_recovery<
 ) where
     Out: Debug,
     Id: PartialEq + Debug,
+    RetryErr: Debug,
     MkIn: FnMut(&Case, &DropTracker) -> (In, Vec<Id>),
     FailOwned: FnMut(&Case, In) -> Result<Out, Rej>,
     SplitRej: FnMut(Rej) -> (ErrKind, In),
     ProjIds: FnMut(&In) -> Vec<Id>,
     ExpErr: FnMut(&Case, &ErrKind),
-    RetryOwned: FnMut(&Case, In, &DropTracker),
+    RetryOwned: FnMut(&Case, In, &DropTracker) -> Result<RetryOut, RetryErr>,
     UFresh: FnMut(&PanicProbe, &DropTracker) -> UState,
     UAct: FnMut(&mut UState),
     UCheck: FnMut(&UState, &DropTracker),
@@ -461,6 +487,7 @@ macro_rules! assert_policy_crossovers {
         thresholds: $thresholds:expr,
         axes: $axes:expr,
         required_winners: $winners:expr,
+        auto_axis: $auto_axis:expr,
         make_case: $make_case:expr,
         estimate_model: $estimate:expr,
         predict: $predict:expr,
@@ -474,6 +501,7 @@ macro_rules! assert_policy_crossovers {
             $thresholds,
             $axes,
             $winners,
+            $auto_axis,
             $make_case,
             $estimate,
             $predict,

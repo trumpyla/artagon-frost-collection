@@ -329,6 +329,29 @@ fn adaptive_ordered_map_read_thresholds_ranges_and_batch_contracts() {
         })
         .collect();
 
+    // Sweep default AdaptiveOrdered::default() (`sorted_max = 32`) across {31, 32, 33}.
+    for n in threshold_neighbors(&[32]) {
+        let mut m = AdaptiveOrderedMap::default();
+        assert_eq!(m.policy(), AdaptiveOrdered::default());
+        assert_eq!(m.policy(), AdaptiveOrdered::sorted_up_to(32));
+        for i in (0..n).rev() {
+            let k = i32::try_from(i).expect("small");
+            let _ = MapInsert::insert(&mut m, k, k * 10);
+        }
+        let expect_repr = if n <= 32 {
+            OrderedRepr::Sorted
+        } else {
+            OrderedRepr::Tree
+        };
+        assert_eq!(m.len(), n);
+        assert_eq!(m.representation(), expect_repr);
+        assert_eq!(m.policy(), AdaptiveOrdered::default());
+        for i in 0..n {
+            let k = i32::try_from(i).expect("small");
+            assert_eq!(m.get(&k), Some(&(k * 10)));
+        }
+    }
+
     assert_frost_read!(
         scope: ContractScope::new("adaptive_ordered_map", "alloc"),
         fixtures: &fixtures,
@@ -702,6 +725,32 @@ mod adaptive_hash_contracts {
             })
             .collect();
 
+        // Sweep default AdaptiveHash::default() (`linear_max = 8`) across {7, 8, 9}.
+        for n in threshold_neighbors(&[8]) {
+            let mut m = AdaptiveHashMap::with_hasher_and_policy(
+                DeterministicBuildHasher::new(11),
+                AdaptiveHash::default(),
+            );
+            assert_eq!(m.policy(), AdaptiveHash::default());
+            assert_eq!(m.policy(), AdaptiveHash::linear_up_to(8));
+            for i in 0..n {
+                let k = i32::try_from(i).expect("small");
+                let _ = MapInsert::insert(&mut m, k, k * 10);
+            }
+            let expect = if n <= 8 {
+                HashRepr::Linear
+            } else {
+                HashRepr::Table
+            };
+            assert_eq!(m.len(), n);
+            assert_eq!(m.representation(), expect);
+            assert_eq!(m.policy(), AdaptiveHash::default());
+            for i in 0..n {
+                let k = i32::try_from(i).expect("small");
+                assert_eq!(m.get(&k), Some(&(k * 10)));
+            }
+        }
+
         assert_frost_read!(
             scope: ContractScope::new("adaptive_hash_map", "std"),
             fixtures: &fixtures,
@@ -1028,15 +1077,15 @@ mod adaptive_hash_contracts {
             flags: [owned_drop],
         );
 
-        // Profile markers (`profile.rs`): Hashed & AdaptiveHashProfile traits.
+        // Profile markers (`profile.rs`): Hashed & AdaptiveHashProfile Debug format.
         let h1 = Hashed::<DeterministicBuildHasher>::new();
         let h2 = Hashed::<DeterministicBuildHasher>::default();
-        assert_eq!(h1, h2);
-        assert!(format!("{h1:?}").contains("Hashed"));
+        assert_eq!(format!("{h1:?}"), format!("{h2:?}"));
+        assert_eq!(format!("{h1:?}"), "Hashed");
         let ah1 = AdaptiveHashProfile::<DeterministicBuildHasher>::new();
         let ah2 = AdaptiveHashProfile::<DeterministicBuildHasher>::default();
-        assert_eq!(ah1, ah2);
-        assert!(format!("{ah1:?}").contains("AdaptiveHashProfile"));
+        assert_eq!(format!("{ah1:?}"), format!("{ah2:?}"));
+        assert_eq!(format!("{ah1:?}"), "AdaptiveHashProfile");
     }
 
     #[test]
@@ -1118,8 +1167,11 @@ mod adaptive_hash_contracts {
 fn stored_compact_and_sorted_plans_cover_all_stdlib_backends() {
     use std::collections::BTreeSet;
 
-    assert_eq!(Stored, Stored);
-    assert_eq!(AdaptiveOrderedProfile, AdaptiveOrderedProfile);
+    assert_eq!(format!("{Stored:?}"), "Stored");
+    assert_eq!(
+        format!("{AdaptiveOrderedProfile:?}"),
+        "AdaptiveOrderedProfile"
+    );
 
     let from_vec = vec![3_i32, 1, 2].compact();
     assert_eq!(from_vec.as_slice(), &[3, 1, 2]);

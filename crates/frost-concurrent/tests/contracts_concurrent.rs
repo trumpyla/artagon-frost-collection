@@ -330,12 +330,12 @@ mod snapshot_contracts {
             retry: |recovered, _tracker| {
                 let displaced = tracked_store
                     .publish_if_current(&tracked_current, recovered)
-                    .expect("retry with observed current handle must succeed");
+                    .map_err(|_| "cas_retry_failed")?;
                 assert!(Arc::ptr_eq(&displaced, &tracked_current));
                 assert_eq!(tracked_store.load().len(), 5);
                 let committed = tracked_store.publish(Vec::new().seal());
                 assert_eq!(committed.len(), 5);
-                drop(committed);
+                Ok::<_, &'static str>(committed)
             },
         );
     }

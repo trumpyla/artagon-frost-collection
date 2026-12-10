@@ -640,4 +640,5 @@ fn main() {
             group();
         }
     }
+    support::finish();
 }

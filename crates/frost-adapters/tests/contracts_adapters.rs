@@ -1283,10 +1283,9 @@ fn arrayvec_and_arraystring_adapter_ref_exact_len_and_overflow_contracts() {
         },
         identities: |v| Elements::elements(v).map(|t| *t.value()).collect(),
         retry: |recovered, _tracker| {
-            let frozen = recovered
-                .try_freeze_with(ExactLen::<2>)
-                .expect("ExactLen<2> succeeds on recovered input");
+            let frozen = recovered.try_freeze_with(ExactLen::<2>)?;
             assert_eq!(frozen.len(), 2);
+            Ok::<_, frost_core::Rejected<_, frost_core::LengthMismatch>>(frozen)
         },
     );
 

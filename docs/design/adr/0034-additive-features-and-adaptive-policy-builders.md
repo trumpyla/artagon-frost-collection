@@ -123,12 +123,12 @@ workspace seals, preserving the `22`-trait `ADR-0020 D5-5` inventory):
 
 | Facade feature | Owning crate & feature RHS | Bare / default bleed | Notes |
 | --- | --- | --- | --- |
-| `int-set` | `frost-integer/int-set = ["roaring-0_12"]` | None | Existing; `frost-integer` internal `default = ["std"]`; weak forward `frost-interval?/int-set`. |
+| `int-set` | `frost-integer/int-set = ["dep:roaring"]` (planned rename to `roaring-0_12` requires forwarding co-updates) | None | Existing (`crates/frost-integer/Cargo.toml`); `frost-integer` internal `default = ["std"]`; weak forward `frost-interval?/int-set`. |
 | `succinct` | `frost-integer/succinct = []` | None | Existing; zero `roaring`. |
 | `flat` | `frost-integer/flat = []` | None | Wave W3 `#1/#7` `FROSTFI\0` view; zero `roaring`; `all(flat, int-set)` adds `flat/expr_leaf.rs`. |
 | `fence` | `frost-integer/fence = []` | None | Wave W3 `#4a` fence index; zero `roaring`. |
 | `dict` | `frost-integer/dict = []` | None | Wave W3 `#8` dictionary sets; zero `roaring`; `all(dict, int-set)` adds `FrozenIntSet<u32>` bridge. |
-| `persistent-int-set` | `frost-integer/persistent-int-set = ["roaring-0_12"]` | None | Wave W2 `frost-6am.1` upon [ADR-0024](0024-persistent-int-set-admission.md) export admission; does not activate `int-set` exports implicitly. |
+| `persistent-int-set` | `frost-integer/persistent-int-set = ["dep:roaring"]` (planned rename to `roaring-0_12` with `int-set` co-update) | None | Wave W2 `frost-6am.1` upon [ADR-0024](0024-persistent-int-set-admission.md) export admission; does not activate `int-set` exports implicitly. |
 | `interval` | `frost-interval/interval = []` | None | Existing. |
 | `lpm` | `frost-interval/lpm = []` | None | Existing compact Patricia LPM. |
 | `lpm-fast-ipv4` | `frost-interval/lpm-fast-ipv4 = ["lpm"]` | None | Wave W3 [ADR-0032](0032-lpm-fast-ipv4-stride-table-acceleration.md) `16-8-8` stride index; fixed `BitPrefix::Accel` layout. |
@@ -139,11 +139,12 @@ workspace seals, preserving the `22`-trait `ADR-0020 D5-5` inventory):
 
 #### 3.2 External crate backend features (`ADR-0033` alignment)
 
-All `15` new/updated opt-in external features from
-[ADR-0033](0033-high-performance-external-crate-backends.md) (`hashbrown-0_17`,
-`rapidhash-4`, `foldhash-0_2`, `xorf-0_13`, `fastbloom-0_17`, `ph-0_11`,
-`prefix-trie-0_10`, `superintervals-1`, `vers-vecs-1`, `rstar-0_14`,
-`rust_decimal-1`, `patricia_tree-0_10`, `crawdad-0_4`, `daachorse-5`, `rpds-1`)
+All `15` opt-in external features from
+[ADR-0033](0033-high-performance-external-crate-backends.md) (`1` updated in
+§3.1: `hashbrown-0_17`; `14` new in §3.2: `rapidhash-4`, `foldhash-0_2`,
+`xorf-0_13`, `fastbloom-0_17`, `ph-0_11`, `prefix-trie-0_10`,
+`superintervals-1`, `vers-vecs-1`, `rstar-0_14`, `rust_decimal-1`,
+`patricia_tree-0_10`, `crawdad-0_4`, `daachorse-5`, `rpds-1`)
 are independent, off-by-default additive features registered in
 `verification/backend-features.json` and verified by `make feature-isolation`,
 `make feature-forwarding`, `make embedded` (Tier A), and

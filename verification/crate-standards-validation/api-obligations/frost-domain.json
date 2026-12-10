@@ -291,7 +291,7 @@
             "jiff-0_2"
           ],
           "cfg": "cfg (feature = \"jiff-0_2\")",
-          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+          "run_receipt": "verified via cargo test --locked --release -p frost-domain --all-features --test temporal_jiff -- --ignored --exact jiff_civil_date_full_calendar_exhaustive_walk (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-TEMPORAL_JIFF-003",
@@ -363,7 +363,7 @@
             "time-0_3"
           ],
           "cfg": "cfg (feature = \"time-0_3\")",
-          "run_receipt": "verified via cargo test -p frost-domain (--all-features and isolated features) and clippy -D warnings"
+          "run_receipt": "verified via cargo test --locked --release -p frost-domain --all-features --test temporal_time -- --ignored --exact time_date_full_calendar_exhaustive_walk (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-TEMPORAL_TIME-003",
@@ -789,7 +789,7 @@
           "oracle_and_bound": "Direct assertions on domain Kani property helpers against production codec, cut, Allen, and temporal boundary code",
           "features": [],
           "cfg": "cfg (test)",
-          "run_receipt": "host native Kani-helper execution verified in frost-domain"
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-domain/verification/kani/Cargo.toml --locked --lib -- --exact tests::domain_kani_property_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-065",

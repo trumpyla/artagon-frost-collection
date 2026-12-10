@@ -458,4 +458,5 @@ fn main() {
     run_primary_sweep(&mut ctx);
     run_policy_and_regime_sweep(&mut ctx);
     run_payload_and_cold_sweeps(&mut ctx);
+    support::finish();
 }

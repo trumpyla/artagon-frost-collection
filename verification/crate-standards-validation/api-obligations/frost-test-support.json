@@ -8,8 +8,8 @@
   "catalog_path": "crates/frost-test-support/verification/metadata/catalog.json",
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "catalog_summary": {
-    "total_cases": 27,
-    "curated": 27,
+    "total_cases": 29,
+    "curated": 29,
     "unreviewed": 0
   },
   "status_counts": {
@@ -167,6 +167,30 @@
           "features": [],
           "cfg": "none",
           "run_receipt": "curated self-test in frost-test-support"
+        },
+        {
+          "case_id": "T-BENCH_HARNESS-001",
+          "package": "frost-test-support",
+          "target": "tests/bench_harness.rs",
+          "selector": "test:bench_harness_env_modes_and_zero_match_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-test-support/tests/bench_harness.rs",
+          "oracle_and_bound": "Subprocess probe verifying FROST_BENCH_LIST parsing, listing-over-quick precedence, in-band quick CSV marker, and finish() exit code 2 on zero matches",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-test-support --test bench_harness --locked"
+        },
+        {
+          "case_id": "T-BENCH_HARNESS-002",
+          "package": "frost-test-support",
+          "target": "tests/bench_harness.rs",
+          "selector": "test:all_workspace_benches_using_shared_harness_call_finish",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-test-support/tests/bench_harness.rs",
+          "oracle_and_bound": "Workspace scan asserting every bench target using frost_test_support calls finish() or process::exit(2)",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-test-support --test bench_harness --locked"
         }
       ],
       "gap": null,

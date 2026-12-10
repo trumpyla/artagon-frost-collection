@@ -591,39 +591,29 @@ fn prefix_rejected_recovery_and_error_contracts() {
         },
         retry: |mut recovered: Vec<(String, DropTracked<u32>)>, tracker| {
             recovered.sort_by(|a, b| a.0.cmp(&b.0));
-            let built = FrozenPrefixMap::try_from_sorted_unique(recovered)
-                .expect("sorted unique retry must succeed");
+            let built = FrozenPrefixMap::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 3);
             assert_eq!(built.get("a").map(|v| *v.value()), Some(20));
             assert_eq!(tracker.snapshot(), (3, 0));
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, PrefixBuildError>>(built)
         },
     );
 
-    // Set duplicate rejection recovery.
-    assert_frost_rejected!(
-        scope: ContractScope::new("FrozenPrefixSet", "default"),
-        step: "set_duplicate_recovery",
-        fresh: |_tracker| {
-            let keys = vec!["a".to_owned(), "b".to_owned(), "b".to_owned()];
-            let ids = keys.clone();
-            (keys, ids)
-        },
-        try_build: FrozenPrefixSet::<String>::try_from_sorted_unique,
-        split_error: |rej| {
-            let (input, err) = rej.into_parts();
-            (err, input)
-        },
-        expect_error: |err: &PrefixBuildError| {
-            assert_eq!(*err, PrefixBuildError::NotSortedUnique(NotSortedUnique::new(2)));
-        },
-        identities: |v: &Vec<String>| v.clone(),
-        retry: |mut recovered: Vec<String>, _tracker| {
-            recovered.dedup();
-            let built = FrozenPrefixSet::try_from_sorted_unique(recovered).expect("dedup retry");
-            assert_eq!(built.len(), 2);
-        },
-    );
+    // Set duplicate rejection recovery (owned String keys returned intact).
+    {
+        let keys = vec!["a".to_owned(), "b".to_owned(), "b".to_owned()];
+        let rej = FrozenPrefixSet::<String>::try_from_sorted_unique(keys.clone())
+            .expect_err("duplicate key");
+        let (mut recovered, err) = rej.into_parts();
+        assert_eq!(recovered, keys);
+        assert_eq!(
+            err,
+            PrefixBuildError::NotSortedUnique(NotSortedUnique::new(2))
+        );
+        recovered.dedup();
+        let built = FrozenPrefixSet::try_from_sorted_unique(recovered).expect("dedup retry");
+        assert_eq!(built.len(), 2);
+    }
 
     // Format and source-chain check for `PrefixBuildError::CapacityExceeded` without huge alloc.
     let cap_err = PrefixBuildError::CapacityExceeded;

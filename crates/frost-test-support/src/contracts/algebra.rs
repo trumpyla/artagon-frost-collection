@@ -81,13 +81,15 @@ impl<B, P, U, I, D, SD, UC, IC, DC, SDC, Sub, Sup, Disj> Debug
     }
 }
 
-/// Verify complete Boolean set-algebra laws against [`SetOracle`] across both
-/// canonical pairs (`empty`, `singleton`, `skew 1 vs 17`, duplicates) and all
-/// `2^u * 2^u` ordered subset pairs of `small_universe` (for example `&[0, 1, 2, 3]`).
+/// Verify Boolean set-algebra laws against [`SetOracle`] across both
+/// canonical pairs (`empty`, `singleton`, `skew 1 vs 17`, duplicates), all
+/// `2^u * 2^u` ordered subset pairs of `small_universe` (for example
+/// `&[0, 1, 2, 3]`), and representative triples for associativity of union,
+/// intersection, and symmetric difference.
 ///
 /// Checks materialized results, count-only operations, predicates, commutativity
-/// of union/intersection/symmetric difference, and inclusion-exclusion
-/// `|A ∪ B| + |A ∩ B| == |A| + |B|`.
+/// and associativity of union/intersection/symmetric difference, and
+/// inclusion-exclusion `|A ∪ B| + |A ∩ B| == |A| + |B|`.
 ///
 /// # Panics
 ///
@@ -151,6 +153,50 @@ pub fn run_set_laws<
         .enumerate()
     {
         check_set_law_pair(scope, &format!("exhaustive_{idx}"), &left, &right, &mut ops);
+    }
+
+    // Representative triple associativity for union, intersection, and symmetric difference.
+    let triples: [(&[u64], &[u64], &[u64]); 4] = [
+        (&[], &[1], &[1, 2]),
+        (&[0, 1], &[1, 2], &[2, 3]),
+        (&[0, 2, 4], &[1, 2, 3], &[0, 3, 5]),
+        (&[1, 2, 3], &[1, 2, 3], &[2, 4]),
+    ];
+    for (idx, (a_in, b_in, c_in)) in triples.into_iter().enumerate() {
+        let a = (ops.build)(a_in);
+        let b = (ops.build)(b_in);
+        let c = (ops.build)(c_in);
+        let ctx = scope.label(idx, "associativity", "triple");
+
+        let u_ab = (ops.union)(&a, &b);
+        let u_ab_c = (ops.union)(&u_ab, &c);
+        let u_bc = (ops.union)(&b, &c);
+        let u_a_bc = (ops.union)(&a, &u_bc);
+        assert_eq!(
+            (ops.project)(&u_ab_c),
+            (ops.project)(&u_a_bc),
+            "{ctx}: union associativity violated"
+        );
+
+        let i_ab = (ops.intersection)(&a, &b);
+        let i_ab_c = (ops.intersection)(&i_ab, &c);
+        let i_bc = (ops.intersection)(&b, &c);
+        let i_a_bc = (ops.intersection)(&a, &i_bc);
+        assert_eq!(
+            (ops.project)(&i_ab_c),
+            (ops.project)(&i_a_bc),
+            "{ctx}: intersection associativity violated"
+        );
+
+        let sd_ab = (ops.symmetric_difference)(&a, &b);
+        let sd_ab_c = (ops.symmetric_difference)(&sd_ab, &c);
+        let sd_bc = (ops.symmetric_difference)(&b, &c);
+        let sd_a_bc = (ops.symmetric_difference)(&a, &sd_bc);
+        assert_eq!(
+            (ops.project)(&sd_ab_c),
+            (ops.project)(&sd_a_bc),
+            "{ctx}: symmetric_difference associativity violated"
+        );
     }
 }
 

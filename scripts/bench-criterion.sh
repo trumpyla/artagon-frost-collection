@@ -176,11 +176,18 @@ main() {
   fi
 
   local rounds=${CRITERION_ROUNDS:-5}
-  local rounds_re='^[0-9]+$'
-  if [[ ! $rounds =~ $rounds_re || $rounds -lt 5 ]]; then
-    printf 'error: CRITERION_ROUNDS must be an integer >= 5 (got: %q)\n' "$rounds" >&2
+  local cold_rounds=${CRITERION_COLD_ROUNDS:-3}
+  local rounds_re='^[1-9][0-9]*$'
+  if [[ ! $rounds =~ $rounds_re ]] || ((10#$rounds < 5)); then
+    printf 'error: CRITERION_ROUNDS must be a base-10 integer >= 5 without leading zeroes (got: %q)\n' "$rounds" >&2
     exit 2
   fi
+  if [[ ! $cold_rounds =~ $rounds_re ]] || ((10#$cold_rounds < 3)); then
+    printf 'error: CRITERION_COLD_ROUNDS must be a base-10 integer >= 3 without leading zeroes (got: %q)\n' "$cold_rounds" >&2
+    exit 2
+  fi
+  rounds=$((10#$rounds))
+  cold_rounds=$((10#$cold_rounds))
 
   local script_dir=''
   script_dir=$(cd "$(dirname "$0")" && pwd -P)
@@ -227,10 +234,10 @@ main() {
       >"$run_dir/fetch.stdout" 2>"$run_dir/fetch.stderr"
   fi
 
-  # Cold and warm isolated builds with compiler caching and incremental builds disabled.
-  local pilot_target="$run_dir/target-pilot"
-  local native_target="$run_dir/target-native"
-  mkdir -p "$pilot_target" "$native_target"
+  # Alternating cold and warm isolated builds (`>= 3` rounds) with compiler
+  # caching and incremental builds disabled, removing build-order bias.
+  local build_rounds_jsonl="$run_dir/build-rounds.jsonl"
+  : >"$build_rounds_jsonl"
 
   local t0=''
   local t1=''
@@ -240,48 +247,148 @@ main() {
   local native_warm_s=''
   local pilot_exe=''
   local native_exe=''
+  local pilot_target=''
+  local native_target=''
+  local br=1
+  local build_order=''
 
-  t0=$(now_secs)
-  (
-    export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-    export CARGO_TARGET_DIR="$pilot_target"
-    "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-      --bench ordered_set --no-run --message-format=json-render-diagnostics
-  ) >"$run_dir/pilot-cold-artifacts.jsonl" 2>"$run_dir/pilot-cold.stderr"
-  t1=$(now_secs)
-  pilot_cold_s=$(elapsed_secs "$t0" "$t1")
-  pilot_exe=$(extract_bench_executable "$run_dir/pilot-cold-artifacts.jsonl" 'ordered_set')
+  for ((br = 1; br <= cold_rounds; br++)); do
+    pilot_target="$run_dir/target-pilot-$br"
+    native_target="$run_dir/target-native-$br"
+    mkdir -p "$pilot_target" "$native_target"
 
-  t0=$(now_secs)
-  (
-    export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-    export CARGO_TARGET_DIR="$pilot_target"
-    "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
-      --bench ordered_set --no-run --message-format=json-render-diagnostics
-  ) >"$run_dir/pilot-warm-artifacts.jsonl" 2>"$run_dir/pilot-warm.stderr"
-  t1=$(now_secs)
-  pilot_warm_s=$(elapsed_secs "$t0" "$t1")
+    if [[ $((br % 2)) -eq 1 ]]; then
+      build_order='pilot_then_native'
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$pilot_target"
+        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+          --bench ordered_set --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
+      t1=$(now_secs)
+      pilot_cold_s=$(elapsed_secs "$t0" "$t1")
+      pilot_exe=$(extract_bench_executable "$run_dir/pilot-cold-$br.jsonl" 'ordered_set')
 
-  t0=$(now_secs)
-  (
-    export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-    export CARGO_TARGET_DIR="$native_target"
-    "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-      --bench ordered_sets --no-run --message-format=json-render-diagnostics
-  ) >"$run_dir/native-cold-artifacts.jsonl" 2>"$run_dir/native-cold.stderr"
-  t1=$(now_secs)
-  native_cold_s=$(elapsed_secs "$t0" "$t1")
-  native_exe=$(extract_bench_executable "$run_dir/native-cold-artifacts.jsonl" 'ordered_sets')
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$pilot_target"
+        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+          --bench ordered_set --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
+      t1=$(now_secs)
+      pilot_warm_s=$(elapsed_secs "$t0" "$t1")
 
-  t0=$(now_secs)
-  (
-    export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
-    export CARGO_TARGET_DIR="$native_target"
-    "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
-      --bench ordered_sets --no-run --message-format=json-render-diagnostics
-  ) >"$run_dir/native-warm-artifacts.jsonl" 2>"$run_dir/native-warm.stderr"
-  t1=$(now_secs)
-  native_warm_s=$(elapsed_secs "$t0" "$t1")
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$native_target"
+        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
+          --bench ordered_sets --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
+      t1=$(now_secs)
+      native_cold_s=$(elapsed_secs "$t0" "$t1")
+      native_exe=$(extract_bench_executable "$run_dir/native-cold-$br.jsonl" 'ordered_sets')
+
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$native_target"
+        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
+          --bench ordered_sets --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
+      t1=$(now_secs)
+      native_warm_s=$(elapsed_secs "$t0" "$t1")
+    else
+      build_order='native_then_pilot'
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$native_target"
+        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
+          --bench ordered_sets --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/native-cold-$br.jsonl" 2>"$run_dir/native-cold-$br.stderr"
+      t1=$(now_secs)
+      native_cold_s=$(elapsed_secs "$t0" "$t1")
+      native_exe=$(extract_bench_executable "$run_dir/native-cold-$br.jsonl" 'ordered_sets')
+
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$native_target"
+        "$cargo_bin" bench --offline --locked --profile bench -p frost-stored --features std \
+          --bench ordered_sets --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/native-warm-$br.jsonl" 2>"$run_dir/native-warm-$br.stderr"
+      t1=$(now_secs)
+      native_warm_s=$(elapsed_secs "$t0" "$t1")
+
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$pilot_target"
+        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+          --bench ordered_set --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/pilot-cold-$br.jsonl" 2>"$run_dir/pilot-cold-$br.stderr"
+      t1=$(now_secs)
+      pilot_cold_s=$(elapsed_secs "$t0" "$t1")
+      pilot_exe=$(extract_bench_executable "$run_dir/pilot-cold-$br.jsonl" 'ordered_set')
+
+      t0=$(now_secs)
+      (
+        export CARGO_INCREMENTAL=0 RUSTC_WRAPPER='' RUSTC_WORKSPACE_WRAPPER='' KACHE_DISABLED=1
+        export CARGO_TARGET_DIR="$pilot_target"
+        "$cargo_bin" bench --offline --locked --profile bench --manifest-path "$PILOT_MANIFEST" \
+          --bench ordered_set --no-run --message-format=json-render-diagnostics
+      ) >"$run_dir/pilot-warm-$br.jsonl" 2>"$run_dir/pilot-warm-$br.stderr"
+      t1=$(now_secs)
+      pilot_warm_s=$(elapsed_secs "$t0" "$t1")
+    fi
+
+    # shellcheck disable=SC2016 # jq variables are intentional.
+    "$jq_bin" -nc \
+      --argjson round "$br" \
+      --arg order "$build_order" \
+      --argjson pilot_cold_s "$pilot_cold_s" \
+      --argjson pilot_warm_s "$pilot_warm_s" \
+      --argjson native_cold_s "$native_cold_s" \
+      --argjson native_warm_s "$native_warm_s" \
+      '{
+        round: $round,
+        order: $order,
+        pilot_cold_seconds: $pilot_cold_s,
+        pilot_warm_seconds: $pilot_warm_s,
+        native_cold_seconds: $native_cold_s,
+        native_warm_seconds: $native_warm_s
+      }' >>"$build_rounds_jsonl"
+
+    # Reclaim intermediate cold-build target dirs immediately to keep disk low;
+    # retain only the final round's compiled binaries for timed execution.
+    if [[ $br -lt $cold_rounds ]]; then
+      rm -rf "$pilot_target" "$native_target"
+    fi
+  done
+
+  local build_medians=''
+  # shellcheck disable=SC2016 # jq variables are intentional.
+  build_medians=$("$jq_bin" -s '
+    def med($arr):
+      ($arr | sort) as $s |
+      ($s | length) as $n |
+      if $n == 0 then null
+      elif ($n % 2) == 1 then $s[($n - 1) / 2]
+      else ($s[$n / 2 - 1] + $s[$n / 2]) / 2 end;
+    {
+      pilot_cold_s: med(map(.pilot_cold_seconds)),
+      pilot_warm_s: med(map(.pilot_warm_seconds)),
+      native_cold_s: med(map(.native_cold_seconds)),
+      native_warm_s: med(map(.native_warm_seconds))
+    }
+  ' "$build_rounds_jsonl")
+  pilot_cold_s=$(printf '%s\n' "$build_medians" | "$jq_bin" -r '.pilot_cold_s')
+  pilot_warm_s=$(printf '%s\n' "$build_medians" | "$jq_bin" -r '.pilot_warm_s')
+  native_cold_s=$(printf '%s\n' "$build_medians" | "$jq_bin" -r '.native_cold_s')
+  native_warm_s=$(printf '%s\n' "$build_medians" | "$jq_bin" -r '.native_warm_s')
 
   # Verify exact listing parity across Frost adapter, Criterion terse list, and native control.
   local pilot_frost_list="$run_dir/pilot.frost.list"
@@ -478,9 +585,13 @@ main() {
     *) ;;
   esac
 
+  local native_case_count=0
+  native_case_count=$(grep -c $'^case\t' "$native_list" || printf '0')
+
   local report_path="$run_dir/comparison-report.json"
   # shellcheck disable=SC2016 # jq variables are intentional.
   "$jq_bin" -s \
+    --slurpfile build_rounds "$build_rounds_jsonl" \
     --arg schema 'frost-criterion-pilot-report/v1' \
     --arg observed_at "$utc_now" \
     --arg git_sha "$git_sha" \
@@ -502,6 +613,7 @@ main() {
     --argjson native_warm_s "$native_warm_s" \
     --argjson pilot_bin_bytes "$pilot_bin_bytes" \
     --argjson native_bin_bytes "$native_bin_bytes" \
+    --argjson native_case_count "$native_case_count" \
     --arg samples_csv_sha "$(sha256_file "$samples_csv")" \
     --arg last_native_row "$native_row_csv" \
     '
@@ -538,12 +650,17 @@ main() {
           catalog_inventory: $catalog_inventory_status
         },
         build_overhead: {
+          cold_rounds: ($build_rounds | length),
           pilot_cold_seconds: $pilot_cold_s,
           pilot_warm_seconds: $pilot_warm_s,
           native_cold_seconds: $native_cold_s,
           native_warm_seconds: $native_warm_s,
+          build_rounds: $build_rounds,
           pilot_binary_bytes: $pilot_bin_bytes,
-          native_binary_bytes: $native_bin_bytes
+          native_binary_bytes: $native_bin_bytes,
+          pilot_binary_case_count: 1,
+          native_binary_case_count: $native_case_count,
+          binary_size_note: "pilot binary contains 1 benchmark case while native ordered_sets binary contains all listed ordered_sets cases"
         },
         summary: {
           rounds: $rounds_count,
@@ -558,6 +675,7 @@ main() {
           sample_native_row: $last_native_row
         },
         rounds: $rounds,
+        recommendation_kind: "fixed_maintainer_disposition",
         recommendation: "keep_native_default_pending_review"
       }
     ' "$rounds_jsonl" >"$report_path"

@@ -60,8 +60,9 @@ Workspace layout follows [CRATES.md](../../../CRATES.md),
 2. **Leaf-pushed `16-8-8` stride index and `ResumeRoot` fallback (zero `unsafe`):**
    - Build a private `16-8-8` stride index (`root: Box<[u32]>` of `65,536`
      entries = `256 KiB`, plus on-demand `256`-entry `1 KiB` child blocks) over
-     the unchanged Patricia node array using `for_each_owner_run` factored out
-     of `bridge.rs` (un-gated from `interval`).
+     the unchanged Patricia node array by factoring a private
+     `for_each_owner_run` helper out of the owner-run traversal in
+     `crates/frost-interval/src/lpm/bridge.rs` (un-gated from `interval`).
    - Encode each `u32` entry with 2-bit tags (`Leaf` rule node or empty,
      `Child` block index, `Resume` Patricia node index, plus explicit
      **`ResumeRoot`** fallback when budget or `2^30` node-index limits prevent

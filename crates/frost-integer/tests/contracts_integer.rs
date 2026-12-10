@@ -24,9 +24,9 @@ use frost_test_support::contracts::{ContractScope, canonical_permutations};
 use frost_test_support::trackers::{DropTracked, Operation, PanicSentinel};
 use frost_test_support::{
     assert_backend_differential_parity, assert_bimap_pair_conformance, assert_frost_algebra,
-    assert_frost_batch, assert_frost_iter, assert_frost_read, assert_frost_rejected,
-    assert_frost_set_laws, assert_frost_value, assert_policy_crossovers,
-    assert_policy_plan_matches_build, assert_policy_rejected_recovery,
+    assert_frost_batch, assert_frost_iter, assert_frost_read, assert_frost_set_laws,
+    assert_frost_value, assert_policy_crossovers, assert_policy_plan_matches_build,
+    assert_policy_rejected_recovery,
 };
 
 const ALL_SET_POLICIES: [(&str, IntSetPolicy, IntSetRepr); 4] = [
@@ -41,6 +41,7 @@ type UnwindSlot = Option<Vec<(u32, PanicSentinel<DropTracked<u32>>)>>;
 
 #[derive(Clone, Debug)]
 struct PlanCase {
+    name: &'static str,
     keys: Vec<u32>,
     policy: IntRankedPolicy,
 }
@@ -54,7 +55,8 @@ enum StrategyTag {
 
 #[derive(Clone, Copy, Debug)]
 enum PolicyAxis {
-    Auto,
+    AutoContiguous,
+    AutoTwoChunk,
     ForceSorted,
     ForceDense,
     ForceChunked,
@@ -400,10 +402,26 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
         }
         let sel = prices.selected();
         let sel_price = prices.price(sel);
+        assert!(
+            prices.ledger().peak() >= sel_price.total_bytes(),
+            "staging peak must be at least the selected layout bytes"
+        );
         let sel_backend = match sel {
             IntRankRepr::SortedZeroCost => IntSetRepr::Sorted,
             IntRankRepr::DenseSuperblocks => IntSetRepr::Dense,
             IntRankRepr::ChunkedDirectory => IntSetRepr::Chunked,
+            _ => unreachable!(),
+        };
+        let retained = match sel {
+            IntRankRepr::SortedZeroCost | IntRankRepr::DenseSuperblocks => {
+                u64::try_from(sel_price.total_bytes()).unwrap_or(u64::MAX)
+            }
+            // Chunked total_bytes includes crate-private Arc<Container> struct overhead;
+            // verify positivity here and compare public layout/eligibility independently.
+            IntRankRepr::ChunkedDirectory => {
+                assert!(sel_price.total_bytes() > 0 || prices.distinct_keys() == 0);
+                0
+            }
             _ => unreachable!(),
         };
         PolicyDecision {
@@ -432,18 +450,33 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
                     )
                 })
                 .collect(),
-            estimated_retained_bytes: u64::try_from(sel_price.total_bytes()).unwrap_or(u64::MAX),
-            estimated_staging_bytes: u64::try_from(prices.ledger().peak()).unwrap_or(u64::MAX),
+            estimated_retained_bytes: retained,
+            estimated_staging_bytes: 0,
             fallback_reason: None,
         }
     };
 
+    // Independent spec oracle for u32 dense retained bytes (storage + 512-bit superblocks).
+    let dense_retained_u32 = |low: u32, high: u32| -> u64 {
+        let base = u64::from(low) & !63;
+        let words = (u64::from(high) - base) / 64 + 1;
+        let superblocks = words.div_ceil(8);
+        words * 8 + superblocks * 4
+    };
+    let all_three_eligible = vec![IntSetRepr::Sorted, IntSetRepr::Dense, IntSetRepr::Chunked];
+    let dense_rejected_only = vec![(IntSetRepr::Dense, "budget_exceeded".to_owned())];
+    let sorted_and_chunked = vec![IntSetRepr::Sorted, IntSetRepr::Chunked];
+
     let dense_keys: Vec<u32> = (0_u32..512).collect();
     let sparse_keys: Vec<u32> = (0_u32..17).map(|i| i * 100_000).collect();
+    let two_chunk_bitmap_keys: Vec<u32> = (0_u32..4_097)
+        .chain((0_u32..4_097).map(|i| (10_000_u32 << 16) + i))
+        .collect();
     let cases: Vec<(&str, PlanCase)> = vec![
         (
             "auto_sparse_sorted",
             PlanCase {
+                name: "auto_sparse_sorted",
                 keys: sparse_keys.clone(),
                 policy: IntRankedPolicy::auto(),
             },
@@ -451,13 +484,23 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
         (
             "auto_dense_window",
             PlanCase {
+                name: "auto_dense_window",
                 keys: dense_keys.clone(),
+                policy: IntRankedPolicy::auto(),
+            },
+        ),
+        (
+            "auto_two_chunk_bitmap",
+            PlanCase {
+                name: "auto_two_chunk_bitmap",
+                keys: two_chunk_bitmap_keys.clone(),
                 policy: IntRankedPolicy::auto(),
             },
         ),
         (
             "forced_chunked",
             PlanCase {
+                name: "forced_chunked",
                 keys: dense_keys.clone(),
                 policy: IntRankedPolicy::chunked(),
             },
@@ -483,7 +526,8 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
         observe_layout: |built: &IntRankedKeys<u32>| ObservedLayout {
             backend: built.representation(),
             strategy: to_tag(built.rank_repr()),
-            observed_bytes: Some(built.payload_bytes() + built.rank_bytes() as u64),
+            observed_bytes: (built.rank_repr() != IntRankRepr::ChunkedDirectory)
+                .then_some(built.payload_bytes() + built.rank_bytes() as u64),
             fallback_reason: None,
         },
         observe_queries: |c: &PlanCase, built: &IntRankedKeys<u32>| {
@@ -495,17 +539,56 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
                 assert_eq!(built.rank(k), Some(rank));
             }
         },
-        expected: |c: &PlanCase| {
-            let prices = IntRankedKeys::price_keys(&c.keys, c.policy).expect("expected");
-            make_decision(prices)
+        // Hand-derived independent oracle (zero calls to `IntRankedKeys::price_keys`).
+        expected: |c: &PlanCase| match c.name {
+            "auto_sparse_sorted" => PolicyDecision {
+                selected_backend: IntSetRepr::Sorted,
+                selected_strategy: StrategyTag::Sorted,
+                eligible_candidates: all_three_eligible.clone(),
+                rejected_candidates: vec![],
+                estimated_retained_bytes: 17 * 4,
+                estimated_staging_bytes: 0,
+                fallback_reason: None,
+            },
+            "auto_dense_window" => PolicyDecision {
+                selected_backend: IntSetRepr::Dense,
+                selected_strategy: StrategyTag::Dense,
+                eligible_candidates: all_three_eligible.clone(),
+                rejected_candidates: vec![],
+                estimated_retained_bytes: dense_retained_u32(0, 511),
+                estimated_staging_bytes: 0,
+                fallback_reason: None,
+            },
+            "auto_two_chunk_bitmap" => PolicyDecision {
+                selected_backend: IntSetRepr::Chunked,
+                selected_strategy: StrategyTag::Chunked,
+                eligible_candidates: sorted_and_chunked.clone(),
+                rejected_candidates: dense_rejected_only.clone(),
+                estimated_retained_bytes: 0,
+                estimated_staging_bytes: 0,
+                fallback_reason: None,
+            },
+            "forced_chunked" => PolicyDecision {
+                selected_backend: IntSetRepr::Chunked,
+                selected_strategy: StrategyTag::Chunked,
+                eligible_candidates: all_three_eligible.clone(),
+                rejected_candidates: vec![],
+                estimated_retained_bytes: 0,
+                estimated_staging_bytes: 0,
+                fallback_reason: None,
+            },
+            other => panic!("unexpected plan case {other}"),
         },
     );
 
-    // Policy crossovers (`assert_policy_crossovers!`): sweep forced & auto layouts so ALL 3
-    // advertised winners (`SortedZeroCost`, `DenseSuperblocks`, `ChunkedDirectory`) are observed,
-    // plus tight-budget rejection boundary `c - 1` vs `c`!
+    // Policy crossovers (`assert_policy_crossovers!`): sweep real Auto crossovers:
+    // - `n = 2 -> 3` on `AutoContiguous` (`Sorted` -> `Dense` when `dense 12B <= sorted 12B`)
+    // - `n = 4096 -> 4097` per chunk on `AutoTwoChunk` (`Sorted` -> `Chunked` when chunks
+    //   transition from array to bitmap containers while `Dense` exceeds the 8 MiB dense cap)
+    // All 3 winners (`Sorted`, `Dense`, `Chunked`) are satisfied strictly by `Auto` axes!
     let axes = [
-        PolicyAxis::Auto,
+        PolicyAxis::AutoContiguous,
+        PolicyAxis::AutoTwoChunk,
         PolicyAxis::ForceSorted,
         PolicyAxis::ForceDense,
         PolicyAxis::ForceChunked,
@@ -518,13 +601,23 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
     ];
     assert_policy_crossovers!(
         scope: scope.clone(),
-        thresholds: &[64, 512],
+        thresholds: &[2, 4_096],
         axes: &axes,
         required_winners: &winners,
+        auto_axis: |axis: &PolicyAxis| {
+            matches!(axis, PolicyAxis::AutoContiguous | PolicyAxis::AutoTwoChunk)
+        },
         make_case: |n: usize, axis: &PolicyAxis| {
-            let keys: Vec<u32> = (0..n).map(|i| u32::try_from(i).expect("small")).collect();
+            let keys: Vec<u32> = match axis {
+                PolicyAxis::AutoTwoChunk => {
+                    let lo = (0..n).map(|i| u32::try_from(i).expect("small"));
+                    let hi = (0..n).map(|i| (10_000_u32 << 16) + u32::try_from(i).expect("small"));
+                    lo.chain(hi).collect()
+                }
+                _ => (0..n).map(|i| u32::try_from(i).expect("small")).collect(),
+            };
             let policy = match axis {
-                PolicyAxis::Auto => IntRankedPolicy::auto(),
+                PolicyAxis::AutoContiguous | PolicyAxis::AutoTwoChunk => IntRankedPolicy::auto(),
                 PolicyAxis::ForceSorted => IntRankedPolicy::sorted(),
                 PolicyAxis::ForceDense => IntRankedPolicy::dense(),
                 PolicyAxis::ForceChunked => IntRankedPolicy::chunked(),
@@ -532,22 +625,120 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
             };
             (keys, policy)
         },
-        estimate_model: |n: usize, axis: &PolicyAxis| (n, *axis),
-        predict: |n: usize, axis: &PolicyAxis, _: &(usize, PolicyAxis)| {
-            let keys: Vec<u32> = (0..n).map(|i| u32::try_from(i).expect("small")).collect();
-            let policy = match axis {
-                PolicyAxis::Auto => IntRankedPolicy::auto(),
-                PolicyAxis::ForceSorted => IntRankedPolicy::sorted(),
-                PolicyAxis::ForceDense => IntRankedPolicy::dense(),
-                PolicyAxis::ForceChunked => IntRankedPolicy::chunked(),
-                PolicyAxis::TightReject => IntRankedPolicy::sorted().with_total_budget(0),
+        estimate_model: |n: usize, axis: &PolicyAxis| {
+            let sorted_bytes = match axis {
+                PolicyAxis::AutoTwoChunk => (n as u64) * 2 * 4,
+                _ => (n as u64) * 4,
             };
-            if matches!(axis, PolicyAxis::TightReject) && n > 0 {
-                return Err("budget_exceeded".to_owned());
+            let dense_bytes = if n == 0 {
+                0
+            } else {
+                dense_retained_u32(0, u32::try_from(n - 1).expect("small"))
+            };
+            (sorted_bytes, dense_bytes)
+        },
+        // Independent hand-derived crossover oracle (ZERO calls to `price_keys`!).
+        predict: |n: usize, axis: &PolicyAxis, &(sorted_bytes, dense_bytes): &(u64, u64)| {
+            match axis {
+                PolicyAxis::TightReject => {
+                    if n > 0 {
+                        Err("budget_exceeded".to_owned())
+                    } else {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Sorted,
+                            selected_strategy: StrategyTag::Sorted,
+                            eligible_candidates: all_three_eligible.clone(),
+                            rejected_candidates: vec![],
+                            estimated_retained_bytes: 0,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    }
+                }
+                PolicyAxis::AutoContiguous => {
+                    if n <= 2 {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Sorted,
+                            selected_strategy: StrategyTag::Sorted,
+                            eligible_candidates: all_three_eligible.clone(),
+                            rejected_candidates: vec![],
+                            estimated_retained_bytes: sorted_bytes,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    } else {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Dense,
+                            selected_strategy: StrategyTag::Dense,
+                            eligible_candidates: all_three_eligible.clone(),
+                            rejected_candidates: vec![],
+                            estimated_retained_bytes: dense_bytes,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    }
+                }
+                PolicyAxis::AutoTwoChunk => {
+                    if n == 0 {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Sorted,
+                            selected_strategy: StrategyTag::Sorted,
+                            eligible_candidates: all_three_eligible.clone(),
+                            rejected_candidates: vec![],
+                            estimated_retained_bytes: 0,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    } else if n <= 4_096 {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Sorted,
+                            selected_strategy: StrategyTag::Sorted,
+                            eligible_candidates: sorted_and_chunked.clone(),
+                            rejected_candidates: dense_rejected_only.clone(),
+                            estimated_retained_bytes: sorted_bytes,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    } else {
+                        Ok(PolicyDecision {
+                            selected_backend: IntSetRepr::Chunked,
+                            selected_strategy: StrategyTag::Chunked,
+                            eligible_candidates: sorted_and_chunked.clone(),
+                            rejected_candidates: dense_rejected_only.clone(),
+                            estimated_retained_bytes: 0,
+                            estimated_staging_bytes: 0,
+                            fallback_reason: None,
+                        })
+                    }
+                }
+                PolicyAxis::ForceSorted => Ok(PolicyDecision {
+                    selected_backend: IntSetRepr::Sorted,
+                    selected_strategy: StrategyTag::Sorted,
+                    eligible_candidates: all_three_eligible.clone(),
+                    rejected_candidates: vec![],
+                    estimated_retained_bytes: sorted_bytes,
+                    estimated_staging_bytes: 0,
+                    fallback_reason: None,
+                }),
+                PolicyAxis::ForceDense => Ok(PolicyDecision {
+                    selected_backend: IntSetRepr::Dense,
+                    selected_strategy: StrategyTag::Dense,
+                    eligible_candidates: all_three_eligible.clone(),
+                    rejected_candidates: vec![],
+                    estimated_retained_bytes: dense_bytes,
+                    estimated_staging_bytes: 0,
+                    fallback_reason: None,
+                }),
+                PolicyAxis::ForceChunked => Ok(PolicyDecision {
+                    selected_backend: IntSetRepr::Chunked,
+                    selected_strategy: StrategyTag::Chunked,
+                    eligible_candidates: all_three_eligible.clone(),
+                    rejected_candidates: vec![],
+                    estimated_retained_bytes: 0,
+                    estimated_staging_bytes: 0,
+                    fallback_reason: None,
+                }),
             }
-            IntRankedKeys::price_keys(&keys, policy)
-                .map(make_decision)
-                .map_err(|_| "budget_exceeded".to_owned())
         },
         plan_ref: |(keys, policy): &(Vec<u32>, IntRankedPolicy)| {
             IntRankedKeys::price_keys(keys, *policy)
@@ -560,7 +751,8 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
         observe_layout: |built: &IntRankedKeys<u32>| ObservedLayout {
             backend: built.representation(),
             strategy: to_tag(built.rank_repr()),
-            observed_bytes: None,
+            observed_bytes: (built.rank_repr() != IntRankRepr::ChunkedDirectory)
+                .then_some(built.payload_bytes() + built.rank_bytes() as u64),
             fallback_reason: None,
         },
     );
@@ -605,10 +797,10 @@ fn int_ranked_policy_plan_crossovers_and_rejected_recovery() {
             }
         },
         retry_owned: |_policy: &IntRankedPolicy, recovered: Vec<(u32, DropTracked<u32>)>, _tracker| {
-            let built = FrozenIntMap::try_from_entries(recovered).expect("auto retry");
+            let built = FrozenIntMap::try_from_entries(recovered)?;
             assert_eq!(built.len(), 3);
             assert_eq!(built.get(&500_000).map(|v| *v.value()), Some(200));
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, IntSetError>>(built)
         },
         unwind_operation: Operation::Compare,
         unwind_triggers: &[1, 2],
@@ -841,34 +1033,23 @@ fn int_map_bag_multimap_and_bimap_contracts() {
         },
     );
 
-    assert_frost_rejected!(
-        scope: bag_scope.clone(),
-        step: "bag_count_overflow",
-        fresh: |_tracker| {
-            let input = vec![(1_u32, u64::MAX), (1, 1)];
-            (input.clone(), input)
-        },
-        try_build: FrozenIntBag::<u32>::try_from_counts,
-        split_error: |rej| {
-            let (input, err) = rej.into_parts();
-            (err, input)
-        },
-        expect_error: |err: &IntBagBuildError| {
-            use std::error::Error as _;
-            assert!(matches!(err, IntBagBuildError::Count(_)));
-            assert_ne!(err.to_string(), "");
-            assert!(err.source().is_some());
-            let key_err: IntBagBuildError = IntSetError::CardinalityOverflow.into();
-            assert_ne!(key_err.to_string(), "");
-            assert!(key_err.source().is_some());
-        },
-        identities: |v: &Vec<(u32, u64)>| v.clone(),
-        retry: |mut recovered: Vec<(u32, u64)>, _tracker| {
-            recovered[1].1 = 0;
-            let built = FrozenIntBag::try_from_counts(recovered).expect("retry");
-            assert_eq!(built.count(&1), u64::MAX);
-        },
-    );
+    // Copy-key bag overflow rejection returns the full input unchanged and repairs cleanly.
+    {
+        use std::error::Error as _;
+        let input = vec![(1_u32, u64::MAX), (1, 1)];
+        let rej = FrozenIntBag::<u32>::try_from_counts(input.clone()).expect_err("count overflow");
+        let (mut recovered, err) = rej.into_parts();
+        assert_eq!(recovered, input);
+        assert!(matches!(err, IntBagBuildError::Count(_)));
+        assert_ne!(err.to_string(), "");
+        assert!(err.source().is_some());
+        let key_err: IntBagBuildError = IntSetError::CardinalityOverflow.into();
+        assert_ne!(key_err.to_string(), "");
+        assert!(key_err.source().is_some());
+        recovered[1].1 = 0;
+        let built = FrozenIntBag::try_from_counts(recovered).expect("retry");
+        assert_eq!(built.count(&1), u64::MAX);
+    }
 
     let bag_qs = vec![0_u32, 1, 2, 3, 1];
     assert_frost_batch!(

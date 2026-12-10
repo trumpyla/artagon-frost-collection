@@ -9,12 +9,12 @@
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "baseline_instrumented_lines": 2510,
   "catalog_summary": {
-    "total_cases": 142,
-    "curated": 142,
+    "total_cases": 143,
+    "curated": 143,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 14,
+    "covered": 16,
     "partial": 0,
     "uncovered": 0,
     "waived": 0,
@@ -886,6 +886,175 @@
           ],
           "cfg": "cfg (feature = \"std\")",
           "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-015",
+      "item_path": "frost_core::profile::{SetProfile, MutableSetProfile, MapProfile, MutableMapProfile, BagProfile, MutableBagProfile, MultimapProfile, MutableMultimapProfile, BimapSideProfile, SeqProfile}",
+      "implementation_path": "crates/frost-core/src/profile.rs",
+      "promise": "Sealed profile projection traits map (profile marker, K) to concrete frozen/mutable set, map (GAT Frozen<V>/Mutable<V>), bag, multimap (Frozen<V>/FrozenSet<V>), bimap-side (Side: BimapSideInspect<Key = K>), and sequence engines while preventing external impl forgery.",
+      "category": "profile-algebra",
+      "contract_id": "C-CORE-PROFILE-ALGEBRA",
+      "contract_source": "crates/frost-core/src/profile.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-019",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_profile_projection_and_reverse_engine_bounds_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Compile-pass and TypeId proofs for all 10 sealed profile traits, supertrait inheritance, MapProfile::Frozen<V> GAT re-projection, and BimapSideProfile::Side key bound",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) --test contracts_core -- --exact core_profile_projection_and_reverse_engine_bounds_contract (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:concrete_profiles_are_covariant",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Concrete facade profile aliases preserve lifetime covariance across stored/hashed projections",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-006",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_aliases_resolve_to_concrete_engines",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Stored profile aliases project directly to concrete frozen and mutable set, map, bag, multimap, bimap-side, and seq engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-009",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_collection_aliases_resolve_to_concrete_engines",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "BagProfile, MultimapProfile, BimapSideProfile, and SeqProfile aliases resolve to exact Stored concrete engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-074",
+          "package": "frost-collections",
+          "target": "verification/profile-downstream/src/lib.rs",
+          "selector": "test:tests::alloc_profile_siblings_and_covariance_compile",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
+          "oracle_and_bound": "External downstream consumer compiles against facade profile aliases without naming internal seals",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (test); cfg (feature = \"alloc\")",
+          "run_receipt": "verified via make isolated-harnesses (frost-profile-downstream)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-016",
+      "item_path": "frost_core::profile::{FrozenSetEngine, FrozenMapEngine}",
+      "implementation_path": "crates/frost-core/src/profile.rs",
+      "promise": "Reverse engine traits injectively recover canonical Profile and Key/Value types via Profile: SetProfile<Key, Frozen = Self> and Profile: MapProfile<Key, Frozen<Value> = Self>, enabling generic GAT value re-projection <E::Profile as MapProfile<E::Key>>::Frozen<V2> without extra profile bounds.",
+      "category": "profile-algebra",
+      "contract_id": "C-CORE-PROFILE-ALGEBRA",
+      "contract_source": "crates/frost-core/src/profile.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-019",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_profile_projection_and_reverse_engine_bounds_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Generic SameType and TypeId proof that FrozenSetEngine recovers Profile::Frozen == Self and FrozenMapEngine recovers Profile::Frozen<Value> == Self plus re-projects Frozen<V2> with zero extra profile bounds",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) --test contracts_core -- --exact core_profile_projection_and_reverse_engine_bounds_contract (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-005",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:inference_freeze_thaw_and_canonical_profile",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "TypeId recovery of canonical FrozenSetEngine::Profile and FrozenMapEngine::Profile across concrete engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-007",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_gat_heterogeneous_map_join",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Generic heterogeneous map join over E: FrozenMapEngine projecting <E::Profile as MapProfile<E::Key>>::Frozen<(V1, V2)>",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-ENCODED_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/encoded_gat_join.rs",
+          "selector": "test:heterogeneous_join_preserves_encoded_and_stored_profiles",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/encoded_gat_join.rs",
+          "oracle_and_bound": "Generic FrozenMapEngine GAT join preserves Encoded and Stored profiles across value types",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-INTERVAL_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/interval_gat_join.rs",
+          "selector": "test:interval_gat_heterogeneous_map_join",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/interval_gat_join.rs",
+          "oracle_and_bound": "Generic FrozenMapEngine and FrozenSetEngine projections preserve Intervals profile",
+          "features": [
+            "alloc",
+            "interval"
+          ],
+          "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
         }
       ],
       "gap": null,

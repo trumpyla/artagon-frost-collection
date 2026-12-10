@@ -4799,8 +4799,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm a mutable bag keeps its stored representative on add",
+      "oracle": "Exact tagged-representative and summed multiplicity assertions on MutableOrderedBag::try_add and MutableHashBag::try_add",
+      "scenario": "Verify adding an equivalent key to a mutable ordered or hash bag preserves the first stored key representative",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4822,8 +4822,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm empty bags are equal and report nothing",
+      "oracle": "Exact equality, is_empty, total_count, distinct_len, and empty-iterator assertions across all four bag types",
+      "scenario": "Verify default and zero-count-constructed ordered and hash bags are equal, empty, and yield zero entries",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4846,8 +4846,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm hash bag equality ignores insertion order",
+      "oracle": "Exact PartialEq equality and inequality assertions for FrozenHashBag built from reordered and split-count inputs",
+      "scenario": "Verify FrozenHashBag equality depends solely on key multiplicities and ignores insertion order",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4869,8 +4869,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm lookup takes a borrowed form of the key",
+      "oracle": "Exact borrowed &str count, contains, remove, and remove_all assertions on String-keyed ordered and hash bags",
+      "scenario": "Verify lookup and removal on frozen and mutable ordered and hash bags accept borrowed &str queries for String keys",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4892,8 +4892,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm occurrences collect into multiplicities",
+      "oracle": "Exact multiplicity slice, double-ended/exact-size/owned iterators, Debug output, and freeze/thaw round-trip assertions",
+      "scenario": "Verify collecting repeated occurrences into ordered and hash bags aggregates multiplicities and round-trips through freeze and thaw",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4915,8 +4915,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm overflow is refused per key and in aggregate",
+      "oracle": "Exact BagCountOverflow rejection, intact-input return, u64::MAX boundary acceptance, and operand-immutability assertions across all four bag types",
+      "scenario": "Verify per-key and aggregate multiplicity overflow is rejected without mutating operands while exact u64::MAX totals succeed",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -4984,8 +4984,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm the five operations match the oracle on every pair of a small universe",
+      "oracle": "Exhaustive u128 wide-integer model oracle over all 25x25 small-universe bag pairs plus commutativity, partition, inclusion-exclusion, and idempotence laws",
+      "scenario": "Verify all five bag operations match the exact u128 oracle and algebraic laws across every pair in the 2-key boundary universe for all four bag types",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5007,8 +5007,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm the overflow error is a plain error value",
+      "oracle": "Exact Display, Debug, and std::error::Error::source assertions on BagCountOverflow",
+      "scenario": "Verify BagCountOverflow formats its documented message, formats Debug, and implements std::error::Error with no source",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5727,8 +5727,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm frozen hash bag keeps first and left representatives",
+      "oracle": "Exact tagged-representative retention assertions on FrozenOrderedBag construction and all five binary operations",
+      "scenario": "Verify FrozenOrderedBag keeps the first representative on construction (even after zero-count entries) and the left representative on shared keys in binary operations",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5752,8 +5752,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm frozen hash bag returns rejected input intact",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on error) and original-order Rejected::input recovery assertions on FrozenOrderedBag",
+      "scenario": "Verify rejected FrozenOrderedBag::try_from_counts returns every non-Clone key in original order without dropping any key and builds after repair",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5776,8 +5776,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm frozen ordered bag keeps first and left representatives",
+      "oracle": "Exact tagged-representative retention assertions on FrozenHashBag construction and all five binary operations",
+      "scenario": "Verify FrozenHashBag keeps the first representative on construction (even after zero-count entries) and the left representative on shared keys in binary operations",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5801,8 +5801,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm frozen ordered bag returns rejected input intact",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on error) and original-order Rejected::input recovery assertions on FrozenHashBag",
+      "scenario": "Verify rejected FrozenHashBag::try_from_counts returns every non-Clone key in original order without dropping any key and builds after repair",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5825,8 +5825,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable hash bag keeps first and left representatives",
+      "oracle": "Exact tagged-representative retention assertions on MutableHashBag construction and all five binary operations",
+      "scenario": "Verify MutableHashBag keeps the first representative on construction (even after zero-count entries) and the left representative on shared keys in binary operations",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5874,8 +5874,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable hash bag returns a rejected key",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on refusal) and Rejected::input identity assertions on MutableHashBag::try_add and try_insert",
+      "scenario": "Verify overflowing MutableHashBag::try_add and try_insert return the rejected non-Clone key without dropping it and leave the bag unchanged",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5899,8 +5899,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable hash bag returns rejected input intact",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on error) and original-order Rejected::input recovery assertions on MutableHashBag",
+      "scenario": "Verify rejected MutableHashBag::try_from_counts returns every non-Clone key in original order without dropping any key and builds after repair",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5923,8 +5923,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable ordered bag keeps first and left representatives",
+      "oracle": "Exact tagged-representative retention assertions on MutableOrderedBag construction and all five binary operations",
+      "scenario": "Verify MutableOrderedBag keeps the first representative on construction (even after zero-count entries) and the left representative on shared keys in binary operations",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5972,8 +5972,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable ordered bag returns a rejected key",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on refusal) and Rejected::input identity assertions on MutableOrderedBag::try_add and try_insert",
+      "scenario": "Verify overflowing MutableOrderedBag::try_add and try_insert return the rejected non-Clone key without dropping it and leave the bag unchanged",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -5997,8 +5997,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable ordered bag returns rejected input intact",
+      "oracle": "Exact Tracked non-Clone drop-count (zero drops on error) and original-order Rejected::input recovery assertions on MutableOrderedBag",
+      "scenario": "Verify rejected MutableOrderedBag::try_from_counts returns every non-Clone key in original order without dropping any key and builds after repair",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -6168,8 +6168,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable hash bag removal survives a panicking hash or equality",
+      "oracle": "Exhaustive callback-panic sweep (every Hash/Eq call via Fuse + catch_unwind) asserting unchanged BTreeMap model on unwind and exact removal on completion",
+      "scenario": "Verify MutableHashBag::remove and remove_all leave multiplicities, total_count, and freeze consistency unchanged when any key Hash or Eq call panics",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -6193,8 +6193,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable hash bag removal survives a panicking key drop",
+      "oracle": "Injected key-Drop panic via Fuse + catch_unwind asserting detached key, consistent BTreeMap model, and post-clear reuse on MutableHashBag",
+      "scenario": "Verify MutableHashBag::remove, remove_all, and clear leave a valid bag with updated totals when the removed key panics during Drop",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -6218,8 +6218,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable ordered bag removal survives a panicking comparison",
+      "oracle": "Exhaustive callback-panic sweep (every Ord comparison via Fuse + catch_unwind) asserting unchanged BTreeMap model on unwind and exact removal on completion",
+      "scenario": "Verify MutableOrderedBag::remove and remove_all leave multiplicities, total_count, and freeze consistency unchanged when any key comparison panics",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",
@@ -6243,8 +6243,8 @@
       "contracts": [
         "C-STORED-BAG-ALGEBRA"
       ],
-      "oracle": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
-      "scenario": "Bag operations verification: confirm mutable ordered bag removal survives a panicking key drop",
+      "oracle": "Injected key-Drop panic via Fuse + catch_unwind asserting detached key, consistent BTreeMap model, and post-clear reuse on MutableOrderedBag",
+      "scenario": "Verify MutableOrderedBag::remove, remove_all, and clear leave a valid bag with updated totals when the removed key panics during Drop",
       "seed": "none",
       "target": "tests/bag_ops.rs",
       "cfg": "cfg (feature = \"std\")",

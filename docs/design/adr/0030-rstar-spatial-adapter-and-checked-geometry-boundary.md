@@ -78,10 +78,10 @@ three-way embedded verification. Workspace layout follows
      payload immutability is proven (`T: SnapshotValue` required on any
      admitted payload wrapper). Keep `RealF32`/`RealF64` withheld as ordered
      domains.
-3. **Three-way `thumbv6m-none-eabi` embedded rule (`ADR-0033` Rule `A6`):**
+3. **Three-target embedded + host verification rule (`ADR-0033` Rule `A6`):**
    - Test a real compiled and linked consumer calling public spatial operations
-     on both `thumbv6m-none-eabi` and `thumbv7em-none-eabihf` via
-     `make embedded` with zero `portable_atomic_unsafe_*` flags.
+     on `thumbv6m-none-eabi`, `thumbv7em-none-eabihf` (via `make embedded`),
+     and host targets with zero `portable_atomic_unsafe_*` flags.
    - If `rstar`/`heapless`/`smallvec` fails to compile or link cleanly on
      `thumbv6m-none-eabi`, stage `rstar-0_14` to Tier B (`std`) and record the
      exact target outcome rather than shipping a broken embedded lane.

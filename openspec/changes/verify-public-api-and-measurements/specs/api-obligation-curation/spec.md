@@ -21,9 +21,9 @@ The workspace SHALL retain all adaptive engines (`InlineVec`, `InlineFrozenVec`,
 - THEN each run exits with status `1`, reports the offending owner and field/ID/selector, and leaves fixture files unmodified
 
 ### Requirement: All registered verification cases are curated with zero unreviewed scaffolds
-Every one of the `1,119` existing stable case IDs across the `13` package catalogs and root `verification/metadata/catalog.json` SHALL remain intact (`CR-META-1`) and reach `status: "curated"` with reviewed contracts, independent oracles, non-trivial scenarios, and verified provenance, backed by per-crate public API obligation files under `verification/crate-standards-validation/api-obligations/`.
+Every one of the `1,120` existing stable case IDs at the pinned review base (`d3074018`) across the `13` package catalogs and root `verification/metadata/catalog.json` SHALL remain intact (`CR-META-1`) and reach `status: "curated"` with reviewed contracts, independent oracles, non-trivial scenarios, and verified provenance, backed by per-crate public API obligation files under `verification/crate-standards-validation/api-obligations/`.
 
 #### Scenario: Workspace catalog curation reaches zero unreviewed cases without ID churn
 - GIVEN all `14` `verification/metadata/catalog.json` files and per-crate obligation files under `verification/crate-standards-validation/api-obligations/`
 - WHEN `make catalog` and `make catalog-inventory` execute
-- THEN all `1,119` legacy IDs remain present, the count of `status: "unreviewed"` cases is `0`, and all `8` benchmark owner packages (including `frost-filter`) reconcile cleanly
+- THEN all `1,120` legacy IDs remain present, the count of `status: "unreviewed"` cases is `0`, and all `8` benchmark owner packages (including `frost-filter`) reconcile cleanly

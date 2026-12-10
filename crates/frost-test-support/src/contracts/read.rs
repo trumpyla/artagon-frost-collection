@@ -506,26 +506,6 @@ macro_rules! assert_frost_read {
             $normalize,
         );
     }};
-    (
-        $fixtures:expr,
-        $build:expr,
-        $oracle:expr,
-        $len:expr,
-        $is_empty:expr,
-        $observe:expr,
-        $normalize:expr $(,)?
-    ) => {{
-        let __scope = $crate::contracts::ContractScope::new("read", "default");
-        let __fixtures = $fixtures;
-        let __len_i = $len;
-        let __len_t = $len;
-        let __emp_i = $is_empty;
-        let __emp_t = $is_empty;
-        $crate::contracts::read::run_read_contract(
-            &__scope, __fixtures, $build, $oracle, __len_i, __len_t, __emp_i, __emp_t, $observe,
-            $normalize,
-        );
-    }};
 }
 
 /// Expression-position contract macro verifying iterator laws (`I`) with

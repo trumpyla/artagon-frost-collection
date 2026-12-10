@@ -96,8 +96,9 @@ make deny             # audit licenses, crate bans, and sources offline via deny
 ```
 
 Wave W1 adds the zero-dependency parameterized contract conformance harness,
-100% curated catalog (`1,293/1,293` cases, `0` scaffolds, `52` contracts),
-13-package public API obligation inventories (`135` obligations, `0` uncovered),
+100% curated catalog (`1,298/1,298` cases, `0` scaffolds, `53` contracts),
+13-package public API obligation inventories (`137` obligations total / `131`
+public-library obligations, `0` uncovered),
 and live benchmark suites ([docs/benchmarks.md](docs/benchmarks.md)).
 [CRATES.md](CRATES.md) records the canonical counts and verification scope.
 

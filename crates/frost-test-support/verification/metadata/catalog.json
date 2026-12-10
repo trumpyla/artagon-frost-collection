@@ -85,6 +85,11 @@
       "path": "tests/contract_runner_controls.rs",
       "kind": "test",
       "features": []
+    },
+    {
+      "path": "tests/bench_harness.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -741,6 +746,54 @@
       "scenario": "Verify shared contract utilities and tracker extensions behave deterministically without overflow across boundary and edge inputs.",
       "seed": "none",
       "target": "tests/contract_runner_controls.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BENCH_HARNESS-001",
+      "file": "tests/bench_harness.rs",
+      "selector": "test:bench_harness_env_contract_subprocess_probe",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "factory",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/bench.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Clean subprocess executions assert exact FROST_BENCH_LIST==1, listing-over-quick precedence, in-band quick-mode CSV comment marker, exit code 2 on zero-match filter, and exit code 0 on matched filter",
+      "scenario": "Pin the shared benchmark harness environment contract (listing, quick mode, in-band non-publishable marker, and finish() zero-match exit 2) via subprocesses.",
+      "seed": "none",
+      "target": "tests/bench_harness.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BENCH_HARNESS-002",
+      "file": "tests/bench_harness.rs",
+      "selector": "test:every_workspace_bench_target_using_shared_harness_calls_finish",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "catalog",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "support",
+      "provenance": "src/bench.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-WORKLOAD-FACTORY"
+      ],
+      "oracle": "Workspace scan across all 21 crates/*/benches/*.rs files using frost_test_support verifies every target invokes finish() or process::exit(2)",
+      "scenario": "Prevent any shared-harness benchmark target from silently exiting 0 on a zero-match FROST_BENCH_FILTER.",
+      "seed": "none",
+      "target": "tests/bench_harness.rs",
       "cfg": "none",
       "cost": "fast"
     }

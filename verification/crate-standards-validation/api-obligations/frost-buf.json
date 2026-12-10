@@ -305,7 +305,7 @@
           "oracle_and_bound": "Native execution of the shared Kani InlineBuf helper assertions against production code",
           "features": [],
           "cfg": "cfg (test)",
-          "run_receipt": "host native Kani-helper execution verified in frost-buf"
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked --lib -- --exact tests::inline_property_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-024",

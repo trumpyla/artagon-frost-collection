@@ -57,8 +57,10 @@ renaming public `FrozenIntervalMap::merge_with` to `align_with` under
        `merge_right(&self, other: &Self) -> Self`.
      - `union_with(&self, other: &Self, f: impl FnMut(&K, &V, &V) -> V) -> Self`
        (collision-only, matching existing `FrozenIntervalMap::union_with`).
-     - `align_with<U, W>(&self, other: &..., f: impl FnMut(&K, Aligned<&V, &U>) -> Option<W>) -> ...`
-       (invoked once per union key; left key representative retained on `Both`).
+     - `align_with<U, W>(&self, other: &FrozenOrderedMap<K, U>, f: impl FnMut(&K, Aligned<&V, &U>) -> Option<W>) -> FrozenOrderedMap<K, W>`
+       (and the corresponding `FrozenHashMap<K, U, S> -> FrozenHashMap<K, W, S>`
+       method on `FrozenHashMap`; invoked once per union key; left key
+       representative retained on `Both`).
    - Satisfy `[MAP-LIFT]`; forbid planner reassociation of arbitrary resolvers
      and add no `Associative` marker trait.
    - Lazy joins (`inner_join`, `left_join`, `full_join`, `intersection_by_key`,

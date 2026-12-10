@@ -940,8 +940,7 @@ fn core_write_push_rejected_and_map_remove_default_contract() {
                 tracker: &DropTracker| {
             drop(slot.0.take());
             tracker.assert_counts(1, 1);
-            assert!(slot.try_push(recovered).is_ok());
-            drop(slot);
+            slot.try_push(recovered).map(|()| slot)
         },
     );
 
@@ -964,6 +963,263 @@ fn core_write_push_rejected_and_map_remove_default_contract() {
     assert_eq!(sm.remove(&9), None);
     assert_eq!(sm.remove(&5), Some(50));
     assert_eq!(sm.remove(&5), None);
+}
+
+#[test]
+fn core_profile_projection_and_reverse_engine_bounds_contract() {
+    use core::any::TypeId;
+    use core::marker::PhantomData;
+    use frost_core::__private::sealed;
+    use frost_core::bimap::BimapSideInspect;
+    use frost_core::profile::{
+        BagProfile, BimapSideProfile, FrozenMapEngine, FrozenSetEngine, MapProfile,
+        MultimapProfile, MutableBagProfile, MutableMapProfile, MutableMultimapProfile,
+        MutableSetProfile, SeqProfile, SetProfile,
+    };
+
+    struct ProbeProfile;
+    struct ProbeSet<K>(PhantomData<K>);
+    struct ProbeMutSet<K>(PhantomData<K>);
+    struct ProbeMap<K, V>(PhantomData<(K, V)>);
+    struct ProbeMutMap<K, V>(PhantomData<(K, V)>);
+    struct ProbeBag<K>(PhantomData<K>);
+    struct ProbeMutBag<K>(PhantomData<K>);
+    struct ProbeMultimap<K, V>(PhantomData<(K, V)>);
+    struct ProbeSetMultimap<K, V>(PhantomData<(K, V)>);
+    struct ProbeMutMultimap<K, V>(PhantomData<(K, V)>);
+    struct ProbeMutSetMultimap<K, V>(PhantomData<(K, V)>);
+    struct ProbeBimapSide<K>(PhantomData<K>);
+    struct ProbeSeq<T>(PhantomData<T>);
+    struct ProbeMutSeq<T>(PhantomData<T>);
+
+    impl<K> sealed::BimapSideInspect for ProbeBimapSide<K> {}
+    impl<K: 'static> BimapSideInspect for ProbeBimapSide<K> {
+        type Key = K;
+        type KeyView<'a>
+            = &'a K
+        where
+            Self: 'a;
+        fn side_len(&self) -> usize {
+            0
+        }
+        fn key_view_at(&self, _index: usize) -> Self::KeyView<'_> {
+            unreachable!("empty probe side")
+        }
+    }
+
+    impl<K> sealed::SetProfile<K> for ProbeProfile {}
+    impl<K> SetProfile<K> for ProbeProfile {
+        type Frozen = ProbeSet<K>;
+    }
+    impl<K> sealed::MutableSetProfile<K> for ProbeProfile {}
+    impl<K> MutableSetProfile<K> for ProbeProfile {
+        type Mutable = ProbeMutSet<K>;
+    }
+    impl<K> sealed::MapProfile<K> for ProbeProfile {}
+    impl<K> MapProfile<K> for ProbeProfile {
+        type Frozen<V> = ProbeMap<K, V>;
+    }
+    impl<K> sealed::MutableMapProfile<K> for ProbeProfile {}
+    impl<K> MutableMapProfile<K> for ProbeProfile {
+        type Mutable<V> = ProbeMutMap<K, V>;
+    }
+    impl<K> sealed::BagProfile<K> for ProbeProfile {}
+    impl<K> BagProfile<K> for ProbeProfile {
+        type Frozen = ProbeBag<K>;
+    }
+    impl<K> sealed::MutableBagProfile<K> for ProbeProfile {}
+    impl<K> MutableBagProfile<K> for ProbeProfile {
+        type Mutable = ProbeMutBag<K>;
+    }
+    impl<K> sealed::MultimapProfile<K> for ProbeProfile {}
+    impl<K> MultimapProfile<K> for ProbeProfile {
+        type Frozen<V> = ProbeMultimap<K, V>;
+        type FrozenSet<V> = ProbeSetMultimap<K, V>;
+    }
+    impl<K> sealed::MutableMultimapProfile<K> for ProbeProfile {}
+    impl<K> MutableMultimapProfile<K> for ProbeProfile {
+        type Mutable<V> = ProbeMutMultimap<K, V>;
+        type MutableSet<V> = ProbeMutSetMultimap<K, V>;
+    }
+    impl<K: 'static> sealed::BimapSideProfile<K> for ProbeProfile {}
+    impl<K: 'static> BimapSideProfile<K> for ProbeProfile {
+        type Side = ProbeBimapSide<K>;
+    }
+    impl<T> sealed::SeqProfile<T> for ProbeProfile {}
+    impl<T> SeqProfile<T> for ProbeProfile {
+        type Frozen = ProbeSeq<T>;
+        type Mutable = ProbeMutSeq<T>;
+    }
+
+    impl<K> FrozenSetEngine for ProbeSet<K> {
+        type Key = K;
+        type Profile = ProbeProfile;
+    }
+    impl<K, V> FrozenMapEngine for ProbeMap<K, V> {
+        type Key = K;
+        type Value = V;
+        type Profile = ProbeProfile;
+    }
+
+    trait SameType<T> {}
+    impl<T> SameType<T> for T {}
+
+    fn assert_same<A, B>()
+    where
+        A: SameType<B>,
+    {
+    }
+
+    // Injective reverse set-engine projection: `E: FrozenSetEngine` recovers
+    // `<E::Profile as SetProfile<E::Key>>::Frozen == E` without extra bounds.
+    fn check_set_engine_injective<E: FrozenSetEngine + 'static>() -> TypeId
+    where
+        E::Profile: 'static,
+    {
+        assert_same::<<E::Profile as SetProfile<E::Key>>::Frozen, E>();
+        TypeId::of::<E::Profile>()
+    }
+
+    // Injective reverse map-engine projection + GAT value re-projection:
+    // `E: FrozenMapEngine` recovers `Profile::Frozen<E::Value> == E` and can
+    // project `Profile::Frozen<V2>` for any value type `V2` without extra bounds.
+    fn check_map_engine_injective_and_gat<E: FrozenMapEngine + 'static, V2: 'static>() -> TypeId
+    where
+        <E::Profile as MapProfile<E::Key>>::Frozen<V2>: 'static,
+    {
+        assert_same::<<E::Profile as MapProfile<E::Key>>::Frozen<E::Value>, E>();
+        TypeId::of::<<E::Profile as MapProfile<E::Key>>::Frozen<V2>>()
+    }
+
+    // Supertrait and projection relationships for every sealed profile family.
+    fn check_mutable_set_extends_set<K: 'static, P: MutableSetProfile<K>>() -> (TypeId, TypeId)
+    where
+        P::Frozen: 'static,
+        P::Mutable: 'static,
+    {
+        fn require_set<K, S: SetProfile<K>>() {}
+        require_set::<K, P>();
+        (TypeId::of::<P::Frozen>(), TypeId::of::<P::Mutable>())
+    }
+
+    fn check_mutable_map_extends_map<
+        K: 'static,
+        V1: 'static,
+        V2: 'static,
+        P: MutableMapProfile<K>,
+    >() -> (TypeId, TypeId, TypeId)
+    where
+        P::Frozen<V1>: 'static,
+        P::Frozen<V2>: 'static,
+        P::Mutable<V1>: 'static,
+    {
+        fn require_map<K, M: MapProfile<K>>() {}
+        require_map::<K, P>();
+        (
+            TypeId::of::<P::Frozen<V1>>(),
+            TypeId::of::<P::Frozen<V2>>(),
+            TypeId::of::<P::Mutable<V1>>(),
+        )
+    }
+
+    fn check_mutable_bag_extends_bag<K: 'static, P: MutableBagProfile<K>>() -> (TypeId, TypeId)
+    where
+        P::Frozen: 'static,
+        P::Mutable: 'static,
+    {
+        fn require_bag<K, B: BagProfile<K>>() {}
+        require_bag::<K, P>();
+        (TypeId::of::<P::Frozen>(), TypeId::of::<P::Mutable>())
+    }
+
+    fn check_mutable_multimap_extends_multimap<
+        K: 'static,
+        V: 'static,
+        P: MutableMultimapProfile<K>,
+    >() -> (TypeId, TypeId, TypeId, TypeId)
+    where
+        P::Frozen<V>: 'static,
+        P::FrozenSet<V>: 'static,
+        P::Mutable<V>: 'static,
+        P::MutableSet<V>: 'static,
+    {
+        fn require_mm<K, M: MultimapProfile<K>>() {}
+        require_mm::<K, P>();
+        (
+            TypeId::of::<P::Frozen<V>>(),
+            TypeId::of::<P::FrozenSet<V>>(),
+            TypeId::of::<P::Mutable<V>>(),
+            TypeId::of::<P::MutableSet<V>>(),
+        )
+    }
+
+    fn check_bimap_side_key_bound<K: 'static, P: BimapSideProfile<K>>() -> TypeId
+    where
+        P::Side: 'static,
+    {
+        fn require_inspect<K, S: BimapSideInspect<Key = K>>() {}
+        require_inspect::<K, P::Side>();
+        TypeId::of::<P::Side>()
+    }
+
+    fn check_seq_profile_projections<T: 'static, P: SeqProfile<T>>() -> (TypeId, TypeId)
+    where
+        P::Frozen: 'static,
+        P::Mutable: 'static,
+    {
+        (TypeId::of::<P::Frozen>(), TypeId::of::<P::Mutable>())
+    }
+
+    assert_eq!(
+        check_set_engine_injective::<ProbeSet<u8>>(),
+        TypeId::of::<ProbeProfile>()
+    );
+    assert_eq!(
+        check_map_engine_injective_and_gat::<ProbeMap<u8, u16>, u64>(),
+        TypeId::of::<ProbeMap<u8, u64>>()
+    );
+    assert_eq!(
+        check_mutable_set_extends_set::<u8, ProbeProfile>(),
+        (
+            TypeId::of::<ProbeSet<u8>>(),
+            TypeId::of::<ProbeMutSet<u8>>()
+        )
+    );
+    assert_eq!(
+        check_mutable_map_extends_map::<u8, u16, u32, ProbeProfile>(),
+        (
+            TypeId::of::<ProbeMap<u8, u16>>(),
+            TypeId::of::<ProbeMap<u8, u32>>(),
+            TypeId::of::<ProbeMutMap<u8, u16>>(),
+        )
+    );
+    assert_eq!(
+        check_mutable_bag_extends_bag::<u8, ProbeProfile>(),
+        (
+            TypeId::of::<ProbeBag<u8>>(),
+            TypeId::of::<ProbeMutBag<u8>>()
+        )
+    );
+    assert_eq!(
+        check_mutable_multimap_extends_multimap::<u8, u16, ProbeProfile>(),
+        (
+            TypeId::of::<ProbeMultimap<u8, u16>>(),
+            TypeId::of::<ProbeSetMultimap<u8, u16>>(),
+            TypeId::of::<ProbeMutMultimap<u8, u16>>(),
+            TypeId::of::<ProbeMutSetMultimap<u8, u16>>(),
+        )
+    );
+    assert_eq!(
+        check_bimap_side_key_bound::<u8, ProbeProfile>(),
+        TypeId::of::<ProbeBimapSide<u8>>()
+    );
+    assert_eq!(
+        check_seq_profile_projections::<u8, ProbeProfile>(),
+        (
+            TypeId::of::<ProbeSeq<u8>>(),
+            TypeId::of::<ProbeMutSeq<u8>>()
+        )
+    );
 }
 
 // ============================================================================
@@ -1399,9 +1655,9 @@ mod alloc_contracts {
                 drop(recovered.pop());
                 tracker.assert_counts(3, 1);
                 let frozen_arr: Frozen<[DropTracked<usize>; 3]> =
-                    recovered.try_freeze_with(ExactLen::<3>).unwrap();
+                    recovered.try_freeze_with(ExactLen::<3>)?;
                 assert_eq!(frozen_arr.len(), 3);
-                drop(frozen_arr);
+                Ok::<_, frost_core::Rejected<Vec<DropTracked<usize>>, LengthMismatch>>(frozen_arr)
             },
         );
 
@@ -1912,9 +2168,9 @@ mod alloc_contracts {
                     tracker: &DropTracker| {
                 drop(recovered.pop());
                 tracker.assert_counts(4, 2);
-                let built = OrdBimap::try_from_pairs(recovered).unwrap();
+                let built = OrdBimap::try_from_pairs(recovered)?;
                 assert_eq!(built.len(), 2);
-                drop(built);
+                Ok::<_, frost_core::Rejected<_, BimapError>>(built)
             },
         );
 

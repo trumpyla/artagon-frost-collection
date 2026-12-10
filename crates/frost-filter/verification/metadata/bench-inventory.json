@@ -372,8 +372,8 @@
           "filter"
         ],
         "features": "inherit",
-        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map at n0 (setup and output drop outside timing)",
-        "control": "filter.random_u64.4b.n0.std_hash_map.build",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n0 (setup and output drop outside timing)",
+        "control": "none",
         "area": "filter",
         "provenance": "crates/frost-filter/benches/exotic_filters.rs",
         "seed": "fixed",
@@ -1552,8 +1552,8 @@
           "filter"
         ],
         "features": "inherit",
-        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map at n1024 (setup and output drop outside timing)",
-        "control": "filter.random_u64.4b.n1024.std_hash_map.build",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n1024 (setup and output drop outside timing)",
+        "control": "none",
         "area": "filter",
         "provenance": "crates/frost-filter/benches/exotic_filters.rs",
         "seed": "fixed",
@@ -2732,8 +2732,8 @@
           "filter"
         ],
         "features": "inherit",
-        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map at n16384 (setup and output drop outside timing)",
-        "control": "filter.random_u64.4b.n16384.std_hash_map.build",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n16384 (setup and output drop outside timing)",
+        "control": "none",
         "area": "filter",
         "provenance": "crates/frost-filter/benches/exotic_filters.rs",
         "seed": "fixed",
@@ -3912,8 +3912,8 @@
           "filter"
         ],
         "features": "inherit",
-        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map at n262144 (setup and output drop outside timing)",
-        "control": "filter.random_u64.4b.n262144.std_hash_map.build",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n262144 (setup and output drop outside timing)",
+        "control": "none",
         "area": "filter",
         "provenance": "crates/frost-filter/benches/exotic_filters.rs",
         "seed": "fixed",

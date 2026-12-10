@@ -880,4 +880,5 @@ fn main() {
     run_disjoint_primary_sweep(&mut ctx);
     run_overlap_tree_sweep(&mut ctx);
     run_cyclic_and_cold_sweeps(&mut ctx);
+    support::finish();
 }

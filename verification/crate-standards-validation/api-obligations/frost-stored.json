@@ -1616,7 +1616,7 @@
           "oracle_and_bound": "Bitwise 4-bit mask oracle executed natively across all mask pairs and strict-constructor cases",
           "features": [],
           "cfg": "cfg (test)",
-          "run_receipt": "cataloged native execution of Kani helpers"
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked --lib -- --exact tests::property_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-041",
@@ -1628,7 +1628,7 @@
           "oracle_and_bound": "Reference left-representative rule with fixed distinct labels per operand",
           "features": [],
           "cfg": "cfg (any (kani , test)); cfg (test)",
-          "run_receipt": "cataloged native execution of SET-REP helpers"
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked --lib -- --exact set_laws::tests::representative_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-027",
@@ -1671,7 +1671,7 @@
           "package": "frost-stored",
           "target": "tests/inline_safety.rs",
           "selector": "test:inline_vec_ops_drop_exactly_once",
-          "evidence_type": "miri",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-stored/tests/inline_safety.rs",
           "oracle_and_bound": "Exact per-element drop counters (live == 0, dropped == created) and alignment/panic invariants for inline vec ops drop exactly once",
           "features": [

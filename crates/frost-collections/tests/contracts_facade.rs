@@ -272,9 +272,9 @@ fn facade_ordered_set_map_and_vec_contracts() {
         nonempty: &a,
         check_debug: |is_empty: bool, compact: &str, _pretty: &str| {
             if is_empty {
-                assert!(compact.contains("{}") || compact.contains("[]"));
+                assert_eq!(compact, "{}");
             } else {
-                assert!(compact.contains('1') && compact.contains('2') && compact.contains('3'));
+                assert_eq!(compact, "{1, 2, 3}");
             }
         },
         flags: [debug],
@@ -420,9 +420,9 @@ fn facade_ordered_set_map_and_vec_contracts() {
             let removed = recovered.pop().expect("duplicate element");
             drop(removed);
             tracker.assert_counts(2, 1);
-            let built = FrozenOrderedSet::try_from_sorted_unique(recovered).unwrap();
+            let built = FrozenOrderedSet::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok::<_, Rejected<Vec<DropTracked<u32>>, NotSortedUnique>>(built)
         },
     );
 
@@ -557,10 +557,10 @@ fn facade_ordered_set_map_and_vec_contracts() {
         },
         identities: |v: &Vec<DropTracked<u32>>| v.iter().map(|t| *t.value()).collect(),
         retry: |recovered: Vec<DropTracked<u32>>, _tracker: &DropTracker| {
-            let built = recovered.try_freeze_with(ExactLen::<2>).unwrap();
+            let built = recovered.try_freeze_with(ExactLen::<2>)?;
             assert_eq!(built.as_array().len(), 2);
             let _ = DuplicateElement::new(0_u8);
-            drop(built);
+            Ok::<_, Rejected<Vec<DropTracked<u32>>, LengthMismatch>>(built)
         },
     );
 
@@ -1011,9 +1011,9 @@ fn facade_int_collections_contracts() {
             entries.iter().map(|(k, v)| (*k, *v.value())).collect()
         },
         retry: |recovered: Vec<(u32, DropTracked<u32>)>, _tracker: &DropTracker| {
-            let built = FrozenIntMap::try_from_entries(recovered).unwrap();
+            let built = FrozenIntMap::try_from_entries(recovered)?;
             assert_eq!(built.get(&2).map(|t| *t.value()), Some(20));
-            drop(built);
+            Ok::<_, Rejected<Vec<(u32, DropTracked<u32>)>, IntSetError>>(built)
         },
     );
 
@@ -1172,9 +1172,9 @@ fn facade_succinct_elias_fano_and_rank_select_contracts() {
         },
         retry: |mut recovered: Vec<(u64, DropTracked<u32>)>, _tracker: &DropTracker| {
             recovered.sort_by_key(|(k, _)| *k);
-            let built = FrozenEliasFanoMap::try_from_sorted_unique(recovered).unwrap();
+            let built = FrozenEliasFanoMap::try_from_sorted_unique(recovered)?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok::<_, Rejected<Vec<(u64, DropTracked<u32>)>, EliasFanoError>>(built)
         },
     );
 
@@ -1357,9 +1357,9 @@ fn facade_interval_set_map_and_tree_contracts() {
         },
         retry: |mut recovered: Vec<(Interval<u8>, DropTracked<u32>)>, _tracker: &DropTracker| {
             recovered[1].0 = Interval::closed(6_u8, 8);
-            let built = FrozenIntervalMap::try_from_disjoint(recovered).unwrap();
+            let built = FrozenIntervalMap::try_from_disjoint(recovered)?;
             assert_eq!(built.get(&7).map(|t| *t.value()), Some(20));
-            drop(built);
+            Ok::<_, DisjointError<u8, DropTracked<u32>>>(built)
         },
     );
 
@@ -1656,9 +1656,9 @@ fn facade_prefix_trie_contracts() {
         },
         retry: |mut recovered: Vec<(String, DropTracked<u32>)>, _tracker: &DropTracker| {
             recovered.sort_by(|a, b| a.0.cmp(&b.0));
-            let built = FrozenPrefixMap::try_from_sorted_unique(recovered).unwrap();
+            let built = FrozenPrefixMap::try_from_sorted_unique(recovered)?;
             assert_eq!(built.get("a").map(|t| *t.value()), Some(1));
-            drop(built);
+            Ok::<_, Rejected<Vec<(String, DropTracked<u32>)>, PrefixBuildError>>(built)
         },
     );
 }
@@ -1791,9 +1791,9 @@ fn facade_mphf_and_static_func_contracts() {
         },
         retry: |mut recovered: Vec<(u64, DropTracked<u32>)>, _tracker: &DropTracker| {
             recovered[1].0 = 2;
-            let built = FrozenStaticFunc::try_from_entries(recovered).unwrap();
+            let built = FrozenStaticFunc::try_from_entries(recovered)?;
             assert_eq!(built.eval_unchecked_member(&2).value(), &20);
-            drop(built);
+            Ok::<_, Rejected<Vec<(u64, DropTracked<u32>)>, MphfError>>(built)
         },
     );
 }

@@ -29,11 +29,11 @@ and `not-applicable`).
 | `frost-trie` | Tier 2 exact byte/UTF-8 prefix tries | `api-obligations/frost-trie.json` | `assert_prefix!`, `assert_frost_value!`, `assert_frost_batch!`, `assert_frost_rejected!` | Yes |
 | `frost-mphf` | Tier 2 exact MPHF & keyless `FrozenStaticFunc` | `api-obligations/frost-mphf.json` | `assert_frost_read!`, `assert_frost_iter!`, `assert_frost_value!`, `assert_frost_batch!`, `assert_static_fn!`, `assert_frost_rejected!` | Yes |
 | `frost-filter` | Tier 2 five AMQ filters & `Prefiltered<F, C>` | `api-obligations/frost-filter.json` | `assert_amq!`, `assert_prefiltered!`, `assert_frost_batch!`, `assert_frost_reclaim!`, `assert_policy_plan_matches_build!`, `assert_policy_crossovers!` | Yes |
-| `frost-test-support` | Dev-only harness, trackers, & workload factories | [frost-test-support.json](api-obligations/frost-test-support.json) | Self-tested positive & negative controls for all 29 runners/macros in [contracts/mod.rs](../../crates/frost-test-support/src/contracts/mod.rs) | No (`5 covered`, `1 not-applicable`, `0 uncovered`; `27/27` curated; zero public-library denominator credit) |
+| `frost-test-support` | Dev-only harness, trackers, & workload factories | [frost-test-support.json](api-obligations/frost-test-support.json) | Self-tested positive & negative controls for all 29 runners/macros in [contracts/mod.rs](../../crates/frost-test-support/src/contracts/mod.rs) | No (`5 covered`, `1 not-applicable`, `0 uncovered`; `29/29` curated; zero public-library denominator credit) |
 
 Root verification tooling ([catalog.json](../../verification/metadata/catalog.json):
 `verification/catalog`, `verification/sota-comparisons`, and
-`verification/criterion-pilot`) has `23/23` curated cases (`0` scaffolds) and
+`verification/criterion-pilot`) has `25/25` curated cases (`0` scaffolds) and
 receives zero automatic public-library obligation credit.
 
 ## Parameterized Contract Harness Mapping (`C-CONTRACT-HARNESS`)

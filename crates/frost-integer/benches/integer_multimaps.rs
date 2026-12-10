@@ -583,4 +583,5 @@ fn main() {
     run_primary_sweep(&mut ctx);
     run_compose_sweep(&ctx);
     run_payload_and_cold_sweeps(&mut ctx);
+    support::finish();
 }

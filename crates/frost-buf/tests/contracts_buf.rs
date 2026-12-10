@@ -267,16 +267,16 @@ fn inline_buf_rejected_try_push_non_clone_contract() {
             let mut buf: InlineBuf<DropTracked<usize>, 0> = InlineBuf::new();
             buf.try_push(item).map(|()| buf)
         },
-        split_error: |returned: DropTracked<usize>| ("full_n0", returned),
-        expect_error: |err: &&str| assert_eq!(*err, "full_n0"),
+        split_error: |returned: DropTracked<usize>| (*returned.value(), returned),
+        expect_error: |rejected_val: &usize| assert_eq!(*rejected_val, 99),
         identities: |item: &DropTracked<usize>| vec![*item.value()],
         retry: |recovered: DropTracked<usize>, tracker: &DropTracker| {
             let mut larger: InlineBuf<DropTracked<usize>, 1> = InlineBuf::new();
-            assert!(larger.try_push(recovered).is_ok());
+            larger.try_push(recovered)?;
             assert_eq!(larger.len(), 1);
             assert_eq!(*larger.as_slice()[0].value(), 99);
             tracker.assert_counts(1, 0);
-            drop(larger);
+            Ok::<_, DropTracked<usize>>(larger)
         },
     );
 
@@ -301,8 +301,13 @@ fn inline_buf_rejected_try_push_non_clone_contract() {
                 Err(returned) => Err((buf, returned)),
             }
         },
-        split_error: |pair| ("full_n3", pair),
-        expect_error: |err: &&str| assert_eq!(*err, "full_n3"),
+        split_error: |(buf, returned): (TrackedBuf3, DropTracked<usize>)| {
+            ((buf.len(), *returned.value()), (buf, returned))
+        },
+        expect_error: |&(buf_len, rejected_val): &(usize, usize)| {
+            assert_eq!(buf_len, 3);
+            assert_eq!(rejected_val, 42);
+        },
         identities: |(buf, extra): &(TrackedBuf3, DropTracked<usize>)| {
             let mut ids: Vec<usize> = buf.as_slice().iter().map(|t| *t.value()).collect();
             ids.push(*extra.value());
@@ -314,12 +319,12 @@ fn inline_buf_rejected_try_push_non_clone_contract() {
             assert_eq!(*popped.value(), 2);
             drop(popped);
             tracker.assert_counts(3, 1);
-            assert!(buf.try_push(recovered).is_ok());
+            buf.try_push(recovered)?;
             assert_eq!(
                 buf.as_slice().iter().map(|t| *t.value()).collect::<Vec<_>>(),
                 vec![0, 1, 42]
             );
-            drop(buf);
+            Ok::<_, DropTracked<usize>>(buf)
         },
     );
 }

@@ -438,8 +438,9 @@ fn filter_blocked_bloom_amq_invalid_fpr_unattainable_and_hash_primitives() {
         },
         identities: |v: &Vec<DropTracked<u64>>| v.iter().map(|t| *t.value()).collect(),
         retry: |recovered: Vec<DropTracked<u64>>, _tracker| {
-            let built = FrozenBlockedBloom::try_from_keys(recovered, cfg10).expect("retry");
+            let built = FrozenBlockedBloom::try_from_keys(recovered, cfg10)?;
             assert_eq!(built.exact_len(), 3);
+            Ok::<_, frost_core::Rejected<_, FilterError>>(built)
         },
     );
 

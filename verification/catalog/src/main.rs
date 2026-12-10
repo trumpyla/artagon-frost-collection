@@ -28,7 +28,7 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use syn::{Expr, ImplItem, Item, Stmt, TraitItem};
+use syn::{Attribute, Expr, ImplItem, Item, Meta, Stmt, TraitItem};
 
 const SCHEMA: &str = "frost-verification-catalog/1";
 const CATALOG_PATH: &str = "verification/metadata/catalog.json";
@@ -155,6 +155,7 @@ struct Report {
     cases: usize,
     curated: usize,
     scaffolded: usize,
+    unreviewed_cases: Vec<(String, String)>,
     /// Measured benchmark cases registered in the inventory sidecar.
     measured_cases: usize,
     contracts: usize,
@@ -167,13 +168,17 @@ fn main() -> ExitCode {
 }
 
 fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
-    let (command, root, extra) = match parse_args(args) {
+    let (command, root, require_curated, extra) = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => {
             let _ = writeln!(stderr, "{message}");
             return ExitCode::from(2);
         }
     };
+    if require_curated && command != "check" {
+        let _ = writeln!(stderr, "--require-curated is only valid with `check`");
+        return ExitCode::from(2);
+    }
     match command.as_str() {
         "inventory" => {
             let [target, file] = extra.as_slice() else {
@@ -231,7 +236,26 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
             }
         }
         "check" => {
-            let report = check(&root);
+            if !extra.is_empty() {
+                let _ = writeln!(
+                    stderr,
+                    "usage: frost-catalog check [--root DIR] [--require-curated]"
+                );
+                return ExitCode::from(2);
+            }
+            let mut report = check(&root);
+            if require_curated {
+                for (id, owner) in &report.unreviewed_cases {
+                    report.errors.push(format!(
+                        "unreviewed case {id} in {owner} (--require-curated forbids unreviewed scaffolds)"
+                    ));
+                }
+                for contract_id in &report.contracts_without_curated_cases {
+                    report.errors.push(format!(
+                        "contract {contract_id} has no curated case (--require-curated requires curated coverage)"
+                    ));
+                }
+            }
             write_report(&report, stdout);
             if report.errors.is_empty() {
                 ExitCode::SUCCESS
@@ -252,28 +276,36 @@ fn run_cli(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> E
         _ => {
             let _ = writeln!(
                 stderr,
-                "usage: frost-catalog <check|scaffold|inventory <target> <file>|inventory-scaffold <target> <file>> [--root DIR]"
+                "usage: frost-catalog <check [--require-curated]|scaffold|inventory <target> <file>|inventory-scaffold <target> <file>> [--root DIR]"
             );
             ExitCode::from(2)
         }
     }
 }
 
-fn parse_args(args: &[String]) -> Result<(String, PathBuf, Vec<String>), String> {
+fn parse_args(args: &[String]) -> Result<(String, PathBuf, bool, Vec<String>), String> {
     let mut command = None;
     let mut root = PathBuf::from(".");
+    let mut require_curated = false;
     let mut extra = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         if arg == "--root" {
             root = PathBuf::from(iter.next().ok_or("--root needs a directory")?);
+        } else if arg == "--require-curated" {
+            require_curated = true;
         } else if command.is_none() {
             command = Some(arg.clone());
         } else {
             extra.push(arg.clone());
         }
     }
-    Ok((command.unwrap_or_else(|| "check".to_string()), root, extra))
+    Ok((
+        command.unwrap_or_else(|| "check".to_string()),
+        root,
+        require_curated,
+        extra,
+    ))
 }
 
 /// Read and parse a `FROST_BENCH_LIST=1` listing file.
@@ -668,80 +700,642 @@ fn check(root: &Path) -> Report {
             }
         }
     }
+    let workspace_packages: BTreeSet<String> = workspace
+        .bases
+        .iter()
+        .filter(|b| !b.is_empty())
+        .filter_map(|b| b.rsplit('/').next().map(str::to_string))
+        .collect();
+    validate_api_obligations(root, catalog, &workspace_packages, &mut report.errors);
     report
 }
 
+const API_OBLIGATIONS_DIR: &str = "verification/crate-standards-validation/api-obligations";
+const API_OBLIGATIONS_INDEX_SCHEMA: &str = "frost-api-obligations-index/v1";
+const API_OBLIGATIONS_PKG_SCHEMA: &str = "frost-api-obligations/v1";
+
+fn json_usize(value: Option<&Json>) -> Option<usize> {
+    match value {
+        Some(Json::Int(n)) if *n >= 0 => usize::try_from(*n).ok(),
+        _ => None,
+    }
+}
+
+fn json_bool(value: Option<&Json>) -> Option<bool> {
+    match value {
+        Some(Json::Bool(b)) => Some(*b),
+        _ => None,
+    }
+}
+
+fn validate_api_obligations(
+    root: &Path,
+    catalog: &Json,
+    workspace_packages: &BTreeSet<String>,
+    errors: &mut Vec<String>,
+) {
+    let ob_dir = root.join(API_OBLIGATIONS_DIR);
+    let idx_path = ob_dir.join("index.json");
+    if !idx_path.exists() {
+        return;
+    }
+    let idx_rel = format!("{API_OBLIGATIONS_DIR}/index.json");
+    let idx_text = match fs::read_to_string(&idx_path) {
+        Ok(text) => text,
+        Err(e) => {
+            errors.push(format!("{idx_rel}: {e}"));
+            return;
+        }
+    };
+    let idx = match Json::parse(&idx_text) {
+        Ok(json) => json,
+        Err(e) => {
+            errors.push(format!("{idx_rel}: {e}"));
+            return;
+        }
+    };
+    if idx.get("schema").and_then(Json::as_str) != Some(API_OBLIGATIONS_INDEX_SCHEMA) {
+        errors.push(format!(
+            "{idx_rel}: schema must be {API_OBLIGATIONS_INDEX_SCHEMA:?}"
+        ));
+    }
+    let status_vocab: BTreeSet<&str> = idx
+        .get("status_vocabulary")
+        .and_then(Json::as_array)
+        .map(|arr| arr.iter().filter_map(Json::as_str).collect())
+        .unwrap_or_default();
+    if status_vocab.is_empty() {
+        errors.push(format!(
+            "{idx_rel}: status_vocabulary must be a non-empty array"
+        ));
+    }
+    let evidence_vocab: BTreeSet<&str> = idx
+        .get("evidence_types")
+        .and_then(Json::as_array)
+        .map(|arr| arr.iter().filter_map(Json::as_str).collect())
+        .unwrap_or_default();
+    if evidence_vocab.is_empty() {
+        errors.push(format!(
+            "{idx_rel}: evidence_types must be a non-empty array"
+        ));
+    }
+    let Some(packages) = idx.get("packages").and_then(Json::as_array) else {
+        errors.push(format!("{idx_rel}: packages must be an array"));
+        return;
+    };
+
+    let contract_ids: BTreeSet<&str> = catalog
+        .get("contracts")
+        .and_then(Json::as_array)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|c| c.get("id").and_then(Json::as_str))
+        .collect();
+    let case_ids: BTreeSet<&str> = catalog
+        .get("cases")
+        .and_then(Json::as_array)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|c| c.get("id").and_then(Json::as_str))
+        .collect();
+
+    let mut indexed_packages: BTreeSet<String> = BTreeSet::new();
+    let mut seen_ob_ids: BTreeSet<String> = BTreeSet::new();
+    let mut all_pkgs = 0usize;
+    let mut all_obs = 0usize;
+    let mut all_counts = [0usize; 5]; // covered, partial, uncovered, waived, not_applicable
+    let mut pub_pkgs = 0usize;
+    let mut pub_obs = 0usize;
+    let mut pub_counts = [0usize; 5];
+
+    for entry in packages {
+        let Some(pkg) = entry.get("package").and_then(Json::as_str) else {
+            errors.push(format!(
+                "{idx_rel}: package entry missing string field \"package\""
+            ));
+            continue;
+        };
+        if !indexed_packages.insert(pkg.to_string()) {
+            errors.push(format!("{idx_rel}: duplicate package {pkg:?}"));
+            continue;
+        }
+        let Some(file) = entry
+            .get("file")
+            .and_then(Json::as_str)
+            .filter(|f| safe_relative(f))
+        else {
+            errors.push(format!(
+                "{idx_rel}: package {pkg} missing safe relative \"file\""
+            ));
+            continue;
+        };
+        let Some(pub_credit) = json_bool(entry.get("public_library_credit")) else {
+            errors.push(format!(
+                "{idx_rel}: package {pkg} missing boolean \"public_library_credit\""
+            ));
+            continue;
+        };
+        let pkg_rel = format!("{API_OBLIGATIONS_DIR}/{file}");
+        let pkg_text = match fs::read_to_string(ob_dir.join(file)) {
+            Ok(text) => text,
+            Err(e) => {
+                errors.push(format!("{pkg_rel}: {e}"));
+                continue;
+            }
+        };
+        let pkg_json = match Json::parse(&pkg_text) {
+            Ok(json) => json,
+            Err(e) => {
+                errors.push(format!("{pkg_rel}: {e}"));
+                continue;
+            }
+        };
+        if pkg_json.get("schema").and_then(Json::as_str) != Some(API_OBLIGATIONS_PKG_SCHEMA) {
+            errors.push(format!(
+                "{pkg_rel}: schema must be {API_OBLIGATIONS_PKG_SCHEMA:?}"
+            ));
+        }
+        if pkg_json.get("package").and_then(Json::as_str) != Some(pkg) {
+            errors.push(format!("{pkg_rel}: package field must match {pkg:?}"));
+        }
+        if json_bool(pkg_json.get("public_library_credit")) != Some(pub_credit) {
+            errors.push(format!(
+                "{pkg_rel}: public_library_credit must match index entry ({pub_credit})"
+            ));
+        }
+        for forbidden in ["summary", "reviewed_base"] {
+            if pkg_json.get(forbidden).is_some() {
+                errors.push(format!(
+                    "{pkg_rel}: legacy top-level field {forbidden:?} is forbidden in {API_OBLIGATIONS_PKG_SCHEMA}"
+                ));
+            }
+        }
+        for req in [
+            "crate_name",
+            "tier",
+            "role",
+            "catalog_path",
+            "baseline_pin",
+            "catalog_summary",
+            "status_counts",
+            "obligations",
+        ] {
+            if pkg_json.get(req).is_none() {
+                errors.push(format!("{pkg_rel}: missing required field {req:?}"));
+            }
+        }
+        let Some(obs) = pkg_json.get("obligations").and_then(Json::as_array) else {
+            errors.push(format!("{pkg_rel}: obligations must be an array"));
+            continue;
+        };
+        let mut pkg_counts = [0usize; 5];
+        for ob in obs {
+            let ob_id = ob
+                .get("obligation_id")
+                .and_then(Json::as_str)
+                .unwrap_or("<missing>");
+            if ob_id == "<missing>" || !seen_ob_ids.insert(ob_id.to_string()) {
+                errors.push(format!(
+                    "{pkg_rel}: missing or duplicate obligation_id {ob_id:?}"
+                ));
+            }
+            for req in [
+                "item_path",
+                "implementation_path",
+                "promise",
+                "category",
+                "contract_id",
+                "contract_source",
+                "profile",
+                "target",
+                "status",
+                "evidence",
+            ] {
+                if ob.get(req).is_none() {
+                    errors.push(format!(
+                        "{pkg_rel}: obligation {ob_id} missing required field {req:?}"
+                    ));
+                }
+            }
+            if let Some(cid) = ob.get("contract_id").and_then(Json::as_str) {
+                if !contract_ids.contains(cid) {
+                    errors.push(format!(
+                        "{pkg_rel}: obligation {ob_id} references unknown contract_id {cid:?}"
+                    ));
+                }
+            }
+            let status = ob.get("status").and_then(Json::as_str).unwrap_or("");
+            if status_vocab.contains(status) {
+                match status {
+                    "covered" => pkg_counts[0] += 1,
+                    "partial" => pkg_counts[1] += 1,
+                    "uncovered" => pkg_counts[2] += 1,
+                    "waived" => pkg_counts[3] += 1,
+                    "not-applicable" => pkg_counts[4] += 1,
+                    _ => {}
+                }
+            } else {
+                errors.push(format!(
+                    "{pkg_rel}: obligation {ob_id} has unknown status {status:?}"
+                ));
+            }
+            if let Some(evidence) = ob.get("evidence").and_then(Json::as_array) {
+                for ev in evidence {
+                    for forbidden in [
+                        "cargo_target",
+                        "evidence_kind",
+                        "observed_run",
+                        "oracle",
+                        "required_features",
+                    ] {
+                        if ev.get(forbidden).is_some() {
+                            errors.push(format!(
+                                "{pkg_rel}: obligation {ob_id} evidence uses forbidden legacy field {forbidden:?}"
+                            ));
+                        }
+                    }
+                    for req in [
+                        "case_id",
+                        "package",
+                        "target",
+                        "selector",
+                        "evidence_type",
+                        "assertion_location",
+                        "oracle_and_bound",
+                        "features",
+                        "cfg",
+                        "run_receipt",
+                    ] {
+                        if ev.get(req).is_none() {
+                            errors.push(format!(
+                                "{pkg_rel}: obligation {ob_id} evidence missing required field {req:?}"
+                            ));
+                        }
+                    }
+                    if let Some(et) = ev.get("evidence_type").and_then(Json::as_str) {
+                        if !evidence_vocab.contains(et) {
+                            errors.push(format!(
+                                "{pkg_rel}: obligation {ob_id} has unknown evidence_type {et:?}"
+                            ));
+                        }
+                    }
+                    if let Some(cid) = ev.get("case_id").and_then(Json::as_str) {
+                        if !case_ids.contains(cid) {
+                            errors.push(format!(
+                                "{pkg_rel}: obligation {ob_id} references unknown case_id {cid:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(declared) = pkg_json.get("status_counts") {
+            let names = [
+                "covered",
+                "partial",
+                "uncovered",
+                "waived",
+                "not_applicable",
+            ];
+            for (slot, name) in names.iter().enumerate() {
+                if json_usize(declared.get(name)) != Some(pkg_counts[slot]) {
+                    errors.push(format!(
+                        "{pkg_rel}: status_counts.{name} is {:?}, expected {}",
+                        declared.get(name),
+                        pkg_counts[slot]
+                    ));
+                }
+            }
+        }
+        all_pkgs += 1;
+        all_obs += obs.len();
+        for i in 0..5 {
+            all_counts[i] += pkg_counts[i];
+        }
+        if pub_credit {
+            pub_pkgs += 1;
+            pub_obs += obs.len();
+            for i in 0..5 {
+                pub_counts[i] += pkg_counts[i];
+            }
+        }
+    }
+
+    for ws_pkg in workspace_packages {
+        if !indexed_packages.contains(ws_pkg) {
+            errors.push(format!(
+                "{idx_rel}: missing workspace package {ws_pkg:?} in api-obligations index"
+            ));
+        }
+    }
+
+    let check_summary = |field: &str,
+                         exp_pkgs: usize,
+                         exp_obs: usize,
+                         exp_counts: [usize; 5],
+                         errors: &mut Vec<String>| {
+        let Some(summary) = idx.get(field) else {
+            errors.push(format!("{idx_rel}: missing materialized summary {field:?}"));
+            return;
+        };
+        let checks = [
+            ("total_packages", exp_pkgs),
+            ("total_obligations", exp_obs),
+            ("covered", exp_counts[0]),
+            ("partial", exp_counts[1]),
+            ("uncovered", exp_counts[2]),
+            ("waived", exp_counts[3]),
+            ("not_applicable", exp_counts[4]),
+        ];
+        for (k, expected) in checks {
+            if json_usize(summary.get(k)) != Some(expected) {
+                errors.push(format!(
+                    "{idx_rel}: {field}.{k} is {:?}, expected {expected}",
+                    summary.get(k)
+                ));
+            }
+        }
+    };
+    check_summary(
+        "all_packages_summary",
+        all_pkgs,
+        all_obs,
+        all_counts,
+        errors,
+    );
+    check_summary(
+        "public_library_summary",
+        pub_pkgs,
+        pub_obs,
+        pub_counts,
+        errors,
+    );
+}
+
 struct ParsedSource {
-    fn_names: BTreeSet<String>,
-    str_literals: BTreeSet<String>,
+    /// Maps each resolvable `fn:` name (qualified or bare) to every enclosing
+    /// structural `cfg` string (`""` means unconditional).
+    fn_cfgs: BTreeMap<String, Vec<String>>,
+    /// Number of distinct definitions per bare function name (count > 1 is ambiguous).
+    fn_bare_counts: BTreeMap<String, usize>,
+    /// Maps each code string literal to every enclosing structural `cfg` string.
+    str_literals: BTreeMap<String, Vec<String>>,
 }
 
 impl ParsedSource {
     fn parse(text: &str) -> Option<Self> {
         let parsed = syn::parse_file(text).ok()?;
-        let mut fn_names = BTreeSet::new();
-        let mut str_literals = BTreeSet::new();
-        collect_fn_names(&parsed.items, &[], &mut fn_names);
-        collect_code_str_literals(&parsed.items, &mut str_literals);
+        let mut fn_cfgs = BTreeMap::new();
+        let mut fn_bare_counts = BTreeMap::new();
+        let mut str_literals = BTreeMap::new();
+        collect_fn_names(&parsed.items, &[], &[], &mut fn_cfgs, &mut fn_bare_counts);
+        collect_code_str_literals(&parsed.items, &[], &mut str_literals);
         Some(Self {
-            fn_names,
+            fn_cfgs,
+            fn_bare_counts,
             str_literals,
         })
     }
 }
 
-fn collect_fn_names(items: &[Item], modules: &[String], out: &mut BTreeSet<String>) {
+fn cfg_tokens_definitely_false(tokens: TokenStream) -> bool {
+    let trimmed = tokens.to_string();
+    if trimmed == "false" {
+        return true;
+    }
+    if let Ok(meta) = syn::parse2::<Meta>(tokens) {
+        return cfg_meta_definitely_false(&meta);
+    }
+    false
+}
+
+fn cfg_meta_definitely_false(meta: &Meta) -> bool {
+    match meta {
+        Meta::Path(p) => p.is_ident("false"),
+        Meta::List(list) if list.path.is_ident("any") => {
+            let inner = list.tokens.to_string();
+            if inner.trim().is_empty() || inner.trim() == "false" {
+                return true;
+            }
+            let Ok(nested) = list.parse_args_with(
+                syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated,
+            ) else {
+                return false;
+            };
+            nested.is_empty() || nested.iter().all(cfg_meta_definitely_false)
+        }
+        Meta::List(list) if list.path.is_ident("all") => {
+            if list
+                .tokens
+                .to_string()
+                .split(',')
+                .any(|part| part.trim() == "false")
+            {
+                return true;
+            }
+            let Ok(nested) = list.parse_args_with(
+                syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated,
+            ) else {
+                return false;
+            };
+            nested.iter().any(cfg_meta_definitely_false)
+        }
+        Meta::List(list) if list.path.is_ident("not") => {
+            let inner = list.tokens.to_string();
+            if inner.trim() == "true" {
+                return true;
+            }
+            let Ok(nested) = list.parse_args_with(
+                syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated,
+            ) else {
+                return false;
+            };
+            nested.len() == 1
+                && nested.first().is_some_and(|inner| match inner {
+                    Meta::Path(p) => p.is_ident("true"),
+                    Meta::List(l) if l.path.is_ident("all") => l
+                        .parse_args_with(
+                            syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated,
+                        )
+                        .is_ok_and(|n| n.is_empty()),
+                    _ => false,
+                })
+        }
+        _ => false,
+    }
+}
+
+fn has_disabled_cfg(attrs: &[Attribute]) -> bool {
+    attrs.iter().any(|attr| {
+        if !attr.path().is_ident("cfg") {
+            return false;
+        }
+        match &attr.meta {
+            Meta::List(list) => cfg_tokens_definitely_false(list.tokens.clone()),
+            _ => false,
+        }
+    })
+}
+
+fn token_group_is_disabled_cfg(group: &proc_macro2::Group) -> bool {
+    let Ok(meta) = syn::parse2::<Meta>(group.stream()) else {
+        return false;
+    };
+    let Meta::List(list) = meta else {
+        return false;
+    };
+    if !list.path.is_ident("cfg") {
+        return false;
+    }
+    cfg_tokens_definitely_false(list.tokens)
+}
+
+fn extend_cfgs(enclosing: &[String], attrs: &[Attribute]) -> Vec<String> {
+    let mut combined = enclosing.to_vec();
+    for attr in attrs {
+        if attr.path().is_ident("cfg") {
+            combined.push(attr.meta.to_token_stream().to_string());
+        }
+    }
+    combined
+}
+
+fn join_cfgs(cfgs: &[String]) -> String {
+    cfgs.join("; ")
+}
+
+fn record_fn_name(
+    ident: &str,
+    modules: &[String],
+    cfgs: &[String],
+    fn_cfgs: &mut BTreeMap<String, Vec<String>>,
+    fn_bare_counts: &mut BTreeMap<String, usize>,
+) {
+    let cfg_label = join_cfgs(cfgs);
+    if !modules.is_empty() {
+        fn_cfgs
+            .entry(format!("{}::{ident}", modules.join("::")))
+            .or_default()
+            .push(cfg_label.clone());
+    }
+    fn_cfgs
+        .entry(ident.to_string())
+        .or_default()
+        .push(cfg_label);
+    *fn_bare_counts.entry(ident.to_string()).or_insert(0) += 1;
+}
+
+fn collect_fn_names(
+    items: &[Item],
+    modules: &[String],
+    enclosing_cfgs: &[String],
+    out: &mut BTreeMap<String, Vec<String>>,
+    bare_counts: &mut BTreeMap<String, usize>,
+) {
     for item in items {
         match item {
             Item::Fn(f) => {
-                let ident = f.sig.ident.to_string();
-                if !modules.is_empty() {
-                    out.insert(format!("{}::{ident}", modules.join("::")));
+                if has_disabled_cfg(&f.attrs) {
+                    continue;
                 }
-                out.insert(ident);
-                collect_fn_names_from_stmts(&f.block.stmts, modules, out);
+                let cfgs = extend_cfgs(enclosing_cfgs, &f.attrs);
+                let ident = f.sig.ident.to_string();
+                record_fn_name(&ident, modules, &cfgs, out, bare_counts);
+                collect_fn_names_from_stmts(&f.block.stmts, modules, &cfgs, out, bare_counts);
             }
             Item::Mod(m) => {
+                if has_disabled_cfg(&m.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &m.attrs);
                 if let Some((_, nested)) = &m.content {
                     let mut next = modules.to_vec();
                     next.push(m.ident.to_string());
-                    collect_fn_names(nested, &next, out);
+                    collect_fn_names(nested, &next, &cfgs, out, bare_counts);
                 }
             }
             Item::Impl(imp) => {
+                if has_disabled_cfg(&imp.attrs) {
+                    continue;
+                }
+                let imp_cfgs = extend_cfgs(enclosing_cfgs, &imp.attrs);
                 for impl_item in &imp.items {
                     if let ImplItem::Fn(f) = impl_item {
-                        let ident = f.sig.ident.to_string();
-                        if !modules.is_empty() {
-                            out.insert(format!("{}::{ident}", modules.join("::")));
+                        if has_disabled_cfg(&f.attrs) {
+                            continue;
                         }
-                        out.insert(ident);
-                        collect_fn_names_from_stmts(&f.block.stmts, modules, out);
+                        let cfgs = extend_cfgs(&imp_cfgs, &f.attrs);
+                        let ident = f.sig.ident.to_string();
+                        record_fn_name(&ident, modules, &cfgs, out, bare_counts);
+                        collect_fn_names_from_stmts(
+                            &f.block.stmts,
+                            modules,
+                            &cfgs,
+                            out,
+                            bare_counts,
+                        );
                     }
                 }
             }
             Item::Trait(tr) => {
+                if has_disabled_cfg(&tr.attrs) {
+                    continue;
+                }
+                let tr_cfgs = extend_cfgs(enclosing_cfgs, &tr.attrs);
                 for trait_item in &tr.items {
                     if let TraitItem::Fn(f) = trait_item {
-                        let ident = f.sig.ident.to_string();
-                        if !modules.is_empty() {
-                            out.insert(format!("{}::{ident}", modules.join("::")));
+                        if has_disabled_cfg(&f.attrs) {
+                            continue;
                         }
-                        out.insert(ident);
+                        let cfgs = extend_cfgs(&tr_cfgs, &f.attrs);
+                        let ident = f.sig.ident.to_string();
+                        record_fn_name(&ident, modules, &cfgs, out, bare_counts);
                         if let Some(block) = &f.default {
-                            collect_fn_names_from_stmts(&block.stmts, modules, out);
+                            collect_fn_names_from_stmts(
+                                &block.stmts,
+                                modules,
+                                &cfgs,
+                                out,
+                                bare_counts,
+                            );
                         }
                     }
                 }
             }
             Item::Const(c) => {
+                if has_disabled_cfg(&c.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &c.attrs);
                 if let Expr::Block(b) = &*c.expr {
-                    collect_fn_names_from_stmts(&b.block.stmts, modules, out);
+                    if !has_disabled_cfg(&b.attrs) {
+                        let b_cfgs = extend_cfgs(&cfgs, &b.attrs);
+                        collect_fn_names_from_stmts(
+                            &b.block.stmts,
+                            modules,
+                            &b_cfgs,
+                            out,
+                            bare_counts,
+                        );
+                    }
                 }
             }
             Item::Static(s) => {
+                if has_disabled_cfg(&s.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &s.attrs);
                 if let Expr::Block(b) = &*s.expr {
-                    collect_fn_names_from_stmts(&b.block.stmts, modules, out);
+                    if !has_disabled_cfg(&b.attrs) {
+                        let b_cfgs = extend_cfgs(&cfgs, &b.attrs);
+                        collect_fn_names_from_stmts(
+                            &b.block.stmts,
+                            modules,
+                            &b_cfgs,
+                            out,
+                            bare_counts,
+                        );
+                    }
                 }
             }
             _ => {}
@@ -749,49 +1343,119 @@ fn collect_fn_names(items: &[Item], modules: &[String], out: &mut BTreeSet<Strin
     }
 }
 
-fn collect_fn_names_from_stmts(stmts: &[Stmt], modules: &[String], out: &mut BTreeSet<String>) {
+fn collect_fn_names_from_stmts(
+    stmts: &[Stmt],
+    modules: &[String],
+    enclosing_cfgs: &[String],
+    out: &mut BTreeMap<String, Vec<String>>,
+    bare_counts: &mut BTreeMap<String, usize>,
+) {
     for stmt in stmts {
         if let Stmt::Item(item) = stmt {
-            collect_fn_names(std::slice::from_ref(item), modules, out);
+            collect_fn_names(
+                std::slice::from_ref(item),
+                modules,
+                enclosing_cfgs,
+                out,
+                bare_counts,
+            );
         }
     }
 }
 
-fn collect_code_str_literals(items: &[Item], out: &mut BTreeSet<String>) {
+fn collect_code_str_literals(
+    items: &[Item],
+    enclosing_cfgs: &[String],
+    out: &mut BTreeMap<String, Vec<String>>,
+) {
     for item in items {
         match item {
-            Item::Fn(f) => collect_str_literals_from_tokens(f.block.to_token_stream(), out),
-            Item::Const(c) => collect_str_literals_from_tokens(c.expr.to_token_stream(), out),
-            Item::Static(s) => collect_str_literals_from_tokens(s.expr.to_token_stream(), out),
+            Item::Fn(f) => {
+                if has_disabled_cfg(&f.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &f.attrs);
+                collect_str_literals_from_stmts(&f.block.stmts, &cfgs, out);
+            }
+            Item::Const(c) => {
+                if has_disabled_cfg(&c.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &c.attrs);
+                collect_str_literals_from_tokens(c.expr.to_token_stream(), &join_cfgs(&cfgs), out);
+            }
+            Item::Static(s) => {
+                if has_disabled_cfg(&s.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &s.attrs);
+                collect_str_literals_from_tokens(s.expr.to_token_stream(), &join_cfgs(&cfgs), out);
+            }
             Item::Mod(m) => {
+                if has_disabled_cfg(&m.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &m.attrs);
                 if let Some((_, nested)) = &m.content {
-                    collect_code_str_literals(nested, out);
+                    collect_code_str_literals(nested, &cfgs, out);
                 }
             }
             Item::Impl(imp) => {
+                if has_disabled_cfg(&imp.attrs) {
+                    continue;
+                }
+                let imp_cfgs = extend_cfgs(enclosing_cfgs, &imp.attrs);
                 for impl_item in &imp.items {
                     match impl_item {
                         ImplItem::Fn(f) => {
-                            collect_str_literals_from_tokens(f.block.to_token_stream(), out);
+                            if has_disabled_cfg(&f.attrs) {
+                                continue;
+                            }
+                            let cfgs = extend_cfgs(&imp_cfgs, &f.attrs);
+                            collect_str_literals_from_stmts(&f.block.stmts, &cfgs, out);
                         }
                         ImplItem::Const(c) => {
-                            collect_str_literals_from_tokens(c.expr.to_token_stream(), out);
+                            if has_disabled_cfg(&c.attrs) {
+                                continue;
+                            }
+                            let cfgs = extend_cfgs(&imp_cfgs, &c.attrs);
+                            collect_str_literals_from_tokens(
+                                c.expr.to_token_stream(),
+                                &join_cfgs(&cfgs),
+                                out,
+                            );
                         }
                         _ => {}
                     }
                 }
             }
             Item::Trait(tr) => {
+                if has_disabled_cfg(&tr.attrs) {
+                    continue;
+                }
+                let tr_cfgs = extend_cfgs(enclosing_cfgs, &tr.attrs);
                 for trait_item in &tr.items {
                     match trait_item {
                         TraitItem::Fn(f) => {
+                            if has_disabled_cfg(&f.attrs) {
+                                continue;
+                            }
+                            let cfgs = extend_cfgs(&tr_cfgs, &f.attrs);
                             if let Some(block) = &f.default {
-                                collect_str_literals_from_tokens(block.to_token_stream(), out);
+                                collect_str_literals_from_stmts(&block.stmts, &cfgs, out);
                             }
                         }
                         TraitItem::Const(c) => {
+                            if has_disabled_cfg(&c.attrs) {
+                                continue;
+                            }
+                            let cfgs = extend_cfgs(&tr_cfgs, &c.attrs);
                             if let Some((_, expr)) = &c.default {
-                                collect_str_literals_from_tokens(expr.to_token_stream(), out);
+                                collect_str_literals_from_tokens(
+                                    expr.to_token_stream(),
+                                    &join_cfgs(&cfgs),
+                                    out,
+                                );
                             }
                         }
                         _ => {}
@@ -799,19 +1463,102 @@ fn collect_code_str_literals(items: &[Item], out: &mut BTreeSet<String>) {
                 }
             }
             Item::Macro(m) if !m.mac.path.is_ident("macro_rules") => {
-                collect_str_literals_from_tokens(m.mac.tokens.clone(), out);
+                if has_disabled_cfg(&m.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &m.attrs);
+                collect_str_literals_from_tokens(m.mac.tokens.clone(), &join_cfgs(&cfgs), out);
             }
             _ => {}
         }
     }
 }
 
-fn collect_str_literals_from_tokens(tokens: TokenStream, out: &mut BTreeSet<String>) {
+fn collect_str_literals_from_stmts(
+    stmts: &[Stmt],
+    enclosing_cfgs: &[String],
+    out: &mut BTreeMap<String, Vec<String>>,
+) {
+    for stmt in stmts {
+        match stmt {
+            Stmt::Item(item) => {
+                collect_code_str_literals(std::slice::from_ref(item), enclosing_cfgs, out);
+            }
+            Stmt::Local(local) => {
+                if has_disabled_cfg(&local.attrs) {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &local.attrs);
+                if let Some(init) = &local.init {
+                    collect_str_literals_from_tokens(
+                        init.expr.to_token_stream(),
+                        &join_cfgs(&cfgs),
+                        out,
+                    );
+                    if let Some((_, diverge)) = &init.diverge {
+                        collect_str_literals_from_tokens(
+                            diverge.to_token_stream(),
+                            &join_cfgs(&cfgs),
+                            out,
+                        );
+                    }
+                }
+            }
+            Stmt::Expr(expr, _) => {
+                if let Expr::Block(b) = expr {
+                    if has_disabled_cfg(&b.attrs) {
+                        continue;
+                    }
+                    let cfgs = extend_cfgs(enclosing_cfgs, &b.attrs);
+                    collect_str_literals_from_stmts(&b.block.stmts, &cfgs, out);
+                } else {
+                    collect_str_literals_from_tokens(
+                        expr.to_token_stream(),
+                        &join_cfgs(enclosing_cfgs),
+                        out,
+                    );
+                }
+            }
+            Stmt::Macro(m) => {
+                if has_disabled_cfg(&m.attrs) || m.mac.path.is_ident("macro_rules") {
+                    continue;
+                }
+                let cfgs = extend_cfgs(enclosing_cfgs, &m.attrs);
+                collect_str_literals_from_tokens(m.mac.tokens.clone(), &join_cfgs(&cfgs), out);
+            }
+        }
+    }
+}
+
+fn collect_str_literals_from_tokens(
+    tokens: TokenStream,
+    cfg_label: &str,
+    out: &mut BTreeMap<String, Vec<String>>,
+) {
     let trees: Vec<TokenTree> = tokens.into_iter().collect();
     let mut i = 0;
     while i < trees.len() {
+        // Skip local `macro_rules! name { ... }` templates at EVERY nesting depth so
+        // macro-definition bodies never satisfy `literal:` selectors.
+        if matches!(&trees[i], TokenTree::Ident(id) if id == "macro_rules")
+            && matches!(trees.get(i + 1), Some(TokenTree::Punct(p)) if p.as_char() == '!')
+        {
+            i += 2;
+            if matches!(trees.get(i), Some(TokenTree::Ident(_))) {
+                i += 1;
+            }
+            if matches!(trees.get(i), Some(TokenTree::Group(_))) {
+                i += 1;
+            }
+            if matches!(trees.get(i), Some(TokenTree::Punct(p)) if p.as_char() == ';') {
+                i += 1;
+            }
+            continue;
+        }
         // Skip outer/inner attributes (`#[...]` / `#![...]`), including `#[doc = "..."]`
         // and `#[cfg(feature = "...")]`, so attribute strings never satisfy `literal:`.
+        // When an outer attribute is a definitely-disabled `#[cfg(any())]` / `#[cfg(false)]`,
+        // skip the immediately following statement/item/block as well.
         if matches!(&trees[i], TokenTree::Punct(p) if p.as_char() == '#') {
             if matches!(trees.get(i + 1), Some(TokenTree::Punct(p)) if p.as_char() == '!')
                 && matches!(trees.get(i + 2), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
@@ -819,17 +1566,38 @@ fn collect_str_literals_from_tokens(tokens: TokenStream, out: &mut BTreeSet<Stri
                 i += 3;
                 continue;
             }
-            if matches!(trees.get(i + 1), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
-            {
-                i += 2;
-                continue;
+            if let Some(TokenTree::Group(g)) = trees.get(i + 1) {
+                if g.delimiter() == Delimiter::Bracket {
+                    let disabled = token_group_is_disabled_cfg(g);
+                    i += 2;
+                    if disabled {
+                        while i < trees.len() {
+                            match &trees[i] {
+                                TokenTree::Punct(p) if p.as_char() == ';' => {
+                                    i += 1;
+                                    break;
+                                }
+                                TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
+                                    i += 1;
+                                    break;
+                                }
+                                _ => i += 1,
+                            }
+                        }
+                    }
+                    continue;
+                }
             }
         }
         match &trees[i] {
-            TokenTree::Group(group) => collect_str_literals_from_tokens(group.stream(), out),
+            TokenTree::Group(group) => {
+                collect_str_literals_from_tokens(group.stream(), cfg_label, out);
+            }
             TokenTree::Literal(lit) => {
                 if let Ok(parsed) = syn::parse_str::<syn::LitStr>(&lit.to_string()) {
-                    out.insert(parsed.value());
+                    out.entry(parsed.value())
+                        .or_default()
+                        .push(cfg_label.to_string());
                 }
             }
             _ => {}
@@ -1062,7 +1830,12 @@ fn validate(
         }
         match status {
             "curated" => report.curated += 1,
-            "unreviewed" => report.scaffolded += 1,
+            "unreviewed" => {
+                report.scaffolded += 1;
+                report
+                    .unreviewed_cases
+                    .push((id.clone(), case_owner.to_string()));
+            }
             _ => {}
         }
         let kind = case.get("kind").and_then(Json::as_str).unwrap_or("");
@@ -1297,40 +2070,103 @@ fn validate(
                 "case {id}: duplicate selector {selector:?} in {file}"
             ));
         }
-        let resolved = match selector.split_once(':') {
+        let case_cfg = case.get("cfg").and_then(Json::as_str).unwrap_or("");
+        match selector.split_once(':') {
             Some(("test", name)) => {
-                discovered
+                let ok = discovered
                     .iter()
                     .any(|d| d.file == file && d.selector == selector)
-                    && !name.is_empty()
+                    && !name.is_empty();
+                if !ok {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                }
             }
             Some(("fn", name)) => {
                 let parsed = parsed_cache
                     .entry(file.clone())
                     .or_insert_with(|| ParsedSource::parse(&text));
-                !name.is_empty() && parsed.as_ref().is_some_and(|p| p.fn_names.contains(name))
+                if name.is_empty() {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                } else if let Some(p) = parsed.as_ref() {
+                    if !name.contains("::") && p.fn_bare_counts.get(name).copied().unwrap_or(0) > 1
+                    {
+                        errors.push(format!(
+                            "case {id}: selector {selector:?} in {file} is ambiguous (use a module-qualified name) (catalog {case_owner})"
+                        ));
+                    } else if let Some(cfgs) = p.fn_cfgs.get(name) {
+                        if case_cfg == "none" && !cfgs.iter().any(String::is_empty) {
+                            errors.push(format!(
+                                "case {id}: selector {selector:?} in {file} is cfg-gated ({}) and cannot use cfg \"none\" (catalog {case_owner})",
+                                cfgs.join(" | ")
+                            ));
+                        }
+                    } else {
+                        errors.push(format!(
+                            "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                        ));
+                    }
+                } else {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                }
             }
             Some(("literal", literal)) => {
                 let parsed = parsed_cache
                     .entry(file.clone())
                     .or_insert_with(|| ParsedSource::parse(&text));
-                !literal.is_empty()
-                    && parsed
-                        .as_ref()
-                        .is_some_and(|p| p.str_literals.contains(literal))
+                if literal.is_empty() {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                } else if let Some(p) = parsed.as_ref() {
+                    if let Some(cfgs) = p.str_literals.get(literal) {
+                        if case_cfg == "none" && !cfgs.iter().any(String::is_empty) {
+                            errors.push(format!(
+                                "case {id}: selector {selector:?} in {file} is cfg-gated ({}) and cannot use cfg \"none\" (catalog {case_owner})",
+                                cfgs.join(" | ")
+                            ));
+                        }
+                    } else {
+                        errors.push(format!(
+                            "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                        ));
+                    }
+                } else {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                }
             }
-            Some(("fuzz" | "macro", _)) => discovered
-                .iter()
-                .any(|d| d.file == file && d.selector == selector),
-            _ if selector == "bench" || selector == "target" => discovered
-                .iter()
-                .any(|d| d.file == file && d.selector == selector),
-            _ => false,
-        };
-        if !resolved {
-            errors.push(format!(
-                "case {id}: selector {selector:?} not found in {file}"
-            ));
+            Some(("fuzz" | "macro", _)) => {
+                if !discovered
+                    .iter()
+                    .any(|d| d.file == file && d.selector == selector)
+                {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                }
+            }
+            _ if selector == "bench" || selector == "target" => {
+                if !discovered
+                    .iter()
+                    .any(|d| d.file == file && d.selector == selector)
+                {
+                    errors.push(format!(
+                        "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                    ));
+                }
+            }
+            _ => {
+                errors.push(format!(
+                    "case {id}: selector {selector:?} not found in {file} (catalog {case_owner})"
+                ));
+            }
         }
     }
 
@@ -2437,16 +3273,52 @@ mod tests {
             macro_rules! decoy_macro {
                 () => {
                     fn decoy_inside_macro() {}
+                    const _: &str = "decoy_top_macro_literal";
                 };
+            }
+            #[cfg(any())]
+            mod disabled_mod {
+                pub fn decoy_disabled_fn() {
+                    let _ = "decoy_disabled_literal";
+                }
+            }
+            #[cfg(false)]
+            fn decoy_cfg_false_fn() {}
+            #[cfg(feature = "extra")]
+            fn gated_feature_fn() {
+                let _ = "gated_feature_literal";
             }
             mod inner {
                 pub fn nested_helper() {}
+                pub fn same_name_helper() {}
+            }
+            mod other_inner {
+                pub fn same_name_helper() {}
             }
             fn case(name: &str) {
                 let _ = name;
                 inner::nested_helper();
+                inner::same_name_helper();
+                other_inner::same_name_helper();
             }
             fn main() {
+                macro_rules! nested_decoy_macro {
+                    () => {
+                        let _ = "decoy_nested_macro_literal";
+                    };
+                }
+                if false {
+                    macro_rules! deep_decoy_macro {
+                        () => {
+                            "decoy_deep_macro_literal"
+                        };
+                    }
+                    let _ = deep_decoy_macro!();
+                }
+                #[cfg(any())]
+                {
+                    let _ = "decoy_disabled_block_literal";
+                }
                 // "decoy_comment_literal"
                 /* "decoy_block_literal" */
                 let _ = format!("u32.factory_chunks_{}", 1);
@@ -2459,11 +3331,14 @@ mod tests {
         let catalog_path = fixture.root.join(CATALOG_PATH);
 
         // Positive syntax-aware checks: real `fn:case`, `fn:inner::nested_helper`,
-        // `fn:nested_helper`, `literal:balanced`, `literal:u32.factory_chunks_{}`.
+        // `fn:nested_helper`, qualified `fn:inner::same_name_helper`,
+        // `fn:other_inner::same_name_helper`, `literal:balanced`, `literal:u32.factory_chunks_{}`.
         for valid_sel in [
             "fn:case",
             "fn:nested_helper",
             "fn:inner::nested_helper",
+            "fn:inner::same_name_helper",
+            "fn:other_inner::same_name_helper",
             "literal:balanced",
             "literal:u32.factory_chunks_{}",
         ] {
@@ -2478,20 +3353,29 @@ mod tests {
             assert!(stderr.is_empty(), "{stderr}");
         }
 
-        // Negative decoy checks via CLI: every decoy fails with exit 1, stdout
-        // error, empty stderr, and byte-identical catalog file.
+        // Negative decoy checks via CLI: every decoy fails with exit 1, exact stdout
+        // error naming case, selector, file, and catalog owner, empty stderr, and
+        // byte-identical catalog file.
         for decoy in [
             "fn:decoy_line_comment",
             "fn:decoy_block_comment",
             "fn:decoy_doc_comment",
             "fn:decoy_in_string",
             "fn:decoy_inside_macro",
+            "fn:decoy_disabled_fn",
+            "fn:disabled_mod::decoy_disabled_fn",
+            "fn:decoy_cfg_false_fn",
             "fn:",
             "literal:decoy_comment_literal",
             "literal:decoy_block_literal",
             "literal:decoy_doc_literal",
             "literal:decoy_attr_literal",
             "literal:decoy_raw_literal",
+            "literal:decoy_top_macro_literal",
+            "literal:decoy_nested_macro_literal",
+            "literal:decoy_deep_macro_literal",
+            "literal:decoy_disabled_literal",
+            "literal:decoy_disabled_block_literal",
             "literal:",
         ] {
             let cat = valid_catalog().replace("literal:balanced", decoy);
@@ -2504,11 +3388,43 @@ mod tests {
                 "decoy selector {decoy:?} must fail: {stdout}"
             );
             assert!(stderr.is_empty(), "expected empty stderr: {stderr}");
+            let expected_line = format!(
+                "error: case B-B-002: selector {decoy:?} not found in benches/b.rs (catalog {CATALOG_PATH})"
+            );
             assert!(
-                stdout.contains(&format!("selector {decoy:?} not found")),
-                "stdout must report missing selector {decoy:?}: {stdout}"
+                stdout.lines().any(|line| line == expected_line),
+                "stdout must report exact line {expected_line:?}: {stdout}"
             );
             assert_eq!(fs::read(&catalog_path).unwrap(), before_bytes);
+        }
+
+        // Ambiguous bare `fn:same_name_helper` (defined in two modules) must fail
+        // and demand qualification.
+        let cat = valid_catalog().replace("literal:balanced", "fn:same_name_helper");
+        fixture.write_catalog(&cat);
+        let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+        assert_eq!(code, ExitCode::from(1), "{stdout}");
+        assert!(stderr.is_empty(), "{stderr}");
+        assert!(
+            stdout.contains(
+                "error: case B-B-002: selector \"fn:same_name_helper\" in benches/b.rs is ambiguous (use a module-qualified name) (catalog verification/metadata/catalog.json)"
+            ),
+            "ambiguous bare fn must report qualification error: {stdout}"
+        );
+
+        // Unconditional `cfg: "none"` claim targeting cfg-gated `fn:` or `literal:` must fail.
+        for gated in ["fn:gated_feature_fn", "literal:gated_feature_literal"] {
+            let cat = valid_catalog().replace("literal:balanced", gated);
+            fixture.write_catalog(&cat);
+            let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+            assert_eq!(code, ExitCode::from(1), "gated {gated} must fail: {stdout}");
+            assert!(stderr.is_empty(), "{stderr}");
+            assert!(
+                stdout.contains(&format!(
+                    "error: case B-B-002: selector {gated:?} in benches/b.rs is cfg-gated"
+                )) && stdout.contains("cannot use cfg \"none\""),
+                "gated selector {gated} must explain cfg mismatch: {stdout}"
+            );
         }
     }
 
@@ -2792,13 +3708,254 @@ mod tests {
             run_cli_capture(&["check", "--root", ws.root.to_str().unwrap()]);
         assert_eq!(code, ExitCode::from(1), "{stdout}");
         assert!(stderr.is_empty(), "expected empty stderr: {stderr}");
+        let expected_collision = "error: duplicate id \"C-API-001\": collides between contract in verification/metadata/catalog.json and case in crates/member/verification/metadata/catalog.json";
         assert!(
-            stdout.contains("C-API-001")
-                && stdout.contains("verification/metadata/catalog.json")
-                && stdout.contains("crates/member/verification/metadata/catalog.json"),
-            "cross-kind collision must name ID and both owners: {stdout}"
+            stdout.lines().any(|line| line == expected_collision),
+            "cross-kind collision must match exact full diagnostic line {expected_collision:?}: {stdout}"
         );
         assert_eq!(fs::read(&root_path).unwrap(), root_before);
         assert_eq!(fs::read(&member_path).unwrap(), member_before);
+
+        // A6-L1 package stale-selector fixture: assert exact catalog owner, case ID,
+        // selector, and source path while preserving file bytes.
+        let ws2 = workspace_fixture();
+        assert_eq!(scaffold(&ws2.root).unwrap(), 1);
+        let mpath = ws2.root.join("crates/member").join(CATALOG_PATH);
+        let mtext = fs::read_to_string(&mpath)
+            .unwrap()
+            .replace("test:second", "test:vanished_case");
+        fs::write(&mpath, mtext).unwrap();
+        let mbefore = fs::read(&mpath).unwrap();
+        let (code, stdout, stderr) =
+            run_cli_capture(&["check", "--root", ws2.root.to_str().unwrap()]);
+        assert_eq!(code, ExitCode::from(1), "{stdout}");
+        assert!(stderr.is_empty(), "{stderr}");
+        let expected_stale = "error: case T-A-002: selector \"test:vanished_case\" not found in crates/member/tests/a.rs (catalog crates/member/verification/metadata/catalog.json)";
+        assert!(
+            stdout.lines().any(|line| line == expected_stale),
+            "stale package selector must match {expected_stale:?}: {stdout}"
+        );
+        assert_eq!(fs::read(&mpath).unwrap(), mbefore);
+    }
+
+    #[test]
+    fn require_curated_rejects_reopened_scaffold_and_uncurated_contract() {
+        let ws = workspace_fixture();
+        assert_eq!(scaffold(&ws.root).unwrap(), 1);
+        let root_str = ws.root.to_str().unwrap();
+
+        // Plain `check` allows the valid scaffold authoring fixture (2 unreviewed cases).
+        let (code, stdout, stderr) = run_cli_capture(&["check", "--root", root_str]);
+        assert_eq!(code, ExitCode::SUCCESS, "{stdout}");
+        assert!(stderr.is_empty(), "{stderr}");
+        assert!(stdout.contains("scaffolded 2"), "{stdout}");
+
+        // `--require-curated` rejects the unreviewed cases naming their IDs & owner.
+        let (code, stdout, stderr) =
+            run_cli_capture(&["check", "--root", root_str, "--require-curated"]);
+        assert_eq!(code, ExitCode::from(1), "{stdout}");
+        assert!(stderr.is_empty(), "{stderr}");
+        assert!(
+            stdout.contains(
+                "error: unreviewed case T-A-002 in crates/member/verification/metadata/catalog.json"
+            ) && stdout.contains(
+                "error: unreviewed case T-LIB-001 in crates/member/verification/metadata/catalog.json"
+            ),
+            "must name unreviewed case IDs and owner: {stdout}"
+        );
+
+        // Curating both reopened cases makes `--require-curated` pass.
+        let mpath = ws.root.join("crates/member").join(CATALOG_PATH);
+        let curated = fs::read_to_string(&mpath)
+            .unwrap()
+            .replace("\"status\": \"unreviewed\"", "\"status\": \"curated\"")
+            .replace("\"kind\": \"unreviewed\"", "\"kind\": \"contract\"")
+            .replace(
+                "\"tags\": [\"unreviewed\", \"integration\"]",
+                "\"tags\": [\"integration\"]",
+            )
+            .replace(
+                "\"tags\": [\n        \"unreviewed\",\n        \"integration\"\n      ]",
+                "\"tags\": [\"integration\"]",
+            )
+            .replace("\"cost\": \"unreviewed\"", "\"cost\": \"fast\"")
+            .replace("\"seed\": \"unreviewed\"", "\"seed\": \"none\"")
+            .replace(
+                "\"contracts\": [],\n      \"oracle\": \"unreviewed\"",
+                "\"contracts\": [\"C-THING\"],\n      \"oracle\": \"hand-expected\"",
+            )
+            .replace(
+                "\"contracts\": [], \"oracle\": \"unreviewed\"",
+                "\"contracts\": [\"C-THING\"], \"oracle\": \"hand-expected\"",
+            );
+        fs::write(&mpath, curated).unwrap();
+        let (code, stdout, stderr) =
+            run_cli_capture(&["check", "--root", root_str, "--require-curated"]);
+        assert_eq!(code, ExitCode::SUCCESS, "{stdout}");
+        assert!(stderr.is_empty(), "{stderr}");
+
+        // `--require-curated` on non-`check` subcommand exits 2 with usage error.
+        let (code, _stdout, stderr) =
+            run_cli_capture(&["scaffold", "--root", root_str, "--require-curated"]);
+        assert_eq!(code, ExitCode::from(2));
+        assert!(stderr.contains("--require-curated"), "{stderr}");
+    }
+
+    #[test]
+    fn api_obligations_validator_enforces_unified_schema_and_aggregates() {
+        let ws = workspace_fixture();
+        assert_eq!(scaffold(&ws.root).unwrap(), 1);
+        let ob_dir = ws.root.join(API_OBLIGATIONS_DIR);
+        fs::create_dir_all(&ob_dir).unwrap();
+
+        let write_valid_obligations = |dir: &Path| {
+            fs::write(
+                dir.join("index.json"),
+                r#"{
+                  "schema": "frost-api-obligations-index/v1",
+                  "status_vocabulary": ["covered", "partial", "uncovered", "waived", "not-applicable"],
+                  "evidence_types": ["compile-pass", "compile-fail", "host-runtime", "miri", "loom", "embedded-build"],
+                  "all_packages_summary": {
+                    "total_packages": 1,
+                    "total_obligations": 1,
+                    "covered": 1,
+                    "partial": 0,
+                    "uncovered": 0,
+                    "waived": 0,
+                    "not_applicable": 0
+                  },
+                  "public_library_summary": {
+                    "total_packages": 1,
+                    "total_obligations": 1,
+                    "covered": 1,
+                    "partial": 0,
+                    "uncovered": 0,
+                    "waived": 0,
+                    "not_applicable": 0
+                  },
+                  "packages": [
+                    {
+                      "package": "member",
+                      "crate_name": "member",
+                      "tier": "tier-2",
+                      "public_library_credit": true,
+                      "file": "member.json",
+                      "catalog": "crates/member/verification/metadata/catalog.json"
+                    }
+                  ]
+                }"#,
+            )
+            .unwrap();
+            fs::write(
+                dir.join("member.json"),
+                r#"{
+                  "schema": "frost-api-obligations/v1",
+                  "package": "member",
+                  "crate_name": "member",
+                  "tier": "tier-2",
+                  "role": "test member",
+                  "public_library_credit": true,
+                  "catalog_path": "crates/member/verification/metadata/catalog.json",
+                  "baseline_pin": "deadbeef",
+                  "catalog_summary": { "total_cases": 2, "curated": 1, "unreviewed": 1 },
+                  "status_counts": { "covered": 1, "partial": 0, "uncovered": 0, "waived": 0, "not_applicable": 0 },
+                  "obligations": [
+                    {
+                      "obligation_id": "OBL-MEM-001",
+                      "item_path": "member::first",
+                      "implementation_path": "crates/member/src/lib.rs",
+                      "promise": "first works",
+                      "category": "core",
+                      "contract_id": "C-THING",
+                      "contract_source": "docs/x.md",
+                      "profile": "default",
+                      "target": "host-tests",
+                      "status": "covered",
+                      "evidence": [
+                        {
+                          "case_id": "T-A-001",
+                          "package": "member",
+                          "target": "tests/a.rs",
+                          "selector": "test:first",
+                          "evidence_type": "host-runtime",
+                          "assertion_location": "crates/member/tests/a.rs",
+                          "oracle_and_bound": "hand-expected",
+                          "features": [],
+                          "cfg": "none",
+                          "run_receipt": "passed"
+                        }
+                      ],
+                      "gap": null,
+                      "waiver": null
+                    }
+                  ]
+                }"#,
+            )
+            .unwrap();
+        };
+
+        // Valid unified obligations pass.
+        write_valid_obligations(&ob_dir);
+        let report = check(&ws.root);
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+
+        // 1. Legacy `evidence_kind` / `"host-test"` rejected.
+        let legacy = fs::read_to_string(ob_dir.join("member.json"))
+            .unwrap()
+            .replace(
+                "\"evidence_type\": \"host-runtime\"",
+                "\"evidence_kind\": \"host-test\"",
+            );
+        fs::write(ob_dir.join("member.json"), legacy).unwrap();
+        let errs = check(&ws.root).errors;
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("forbidden legacy field \"evidence_kind\"")),
+            "{errs:?}"
+        );
+
+        // 2. Unknown disposition rejected.
+        write_valid_obligations(&ob_dir);
+        let bad_status = fs::read_to_string(ob_dir.join("member.json"))
+            .unwrap()
+            .replace("\"status\": \"covered\"", "\"status\": \"deferred\"");
+        fs::write(ob_dir.join("member.json"), bad_status).unwrap();
+        let errs = check(&ws.root).errors;
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("unknown status \"deferred\"")),
+            "{errs:?}"
+        );
+
+        // 3. Stale materialized count in index.json rejected.
+        write_valid_obligations(&ob_dir);
+        let stale = fs::read_to_string(ob_dir.join("index.json"))
+            .unwrap()
+            .replace("\"covered\": 1", "\"covered\": 99");
+        fs::write(ob_dir.join("index.json"), stale).unwrap();
+        let errs = check(&ws.root).errors;
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("all_packages_summary.covered")),
+            "{errs:?}"
+        );
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("public_library_summary.covered")),
+            "{errs:?}"
+        );
+
+        // 4. Missing workspace package rejected.
+        write_valid_obligations(&ob_dir);
+        let missing_pkg = fs::read_to_string(ob_dir.join("index.json"))
+            .unwrap()
+            .replace("\"package\": \"member\"", "\"package\": \"ghost\"");
+        fs::write(ob_dir.join("index.json"), missing_pkg).unwrap();
+        let errs = check(&ws.root).errors;
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("missing workspace package \"member\"")),
+            "{errs:?}"
+        );
     }
 }

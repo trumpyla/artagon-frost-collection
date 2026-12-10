@@ -1,9 +1,18 @@
 {
   "schema": "frost-api-obligations/v1",
   "package": "frost-mphf",
-  "reviewed_base": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
-  "summary": {
-    "total": 6,
+  "crate_name": "frost_mphf",
+  "tier": "tier-2",
+  "role": "exact minimal perfect hash sets, maps, bimap sides, and keyless static functions; #![no_std] + alloc #![forbid(unsafe_code)]",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-mphf/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "catalog_summary": {
+    "total_cases": 28,
+    "curated": 28,
+    "unreviewed": 0
+  },
+  "status_counts": {
     "covered": 6,
     "partial": 0,
     "uncovered": 0,
@@ -20,74 +29,80 @@
       "contract_id": "C-MPHF-EXACT",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-001",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_index_bijection_and_policy_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "Exact 0..len bijection across sizes 0, 1, 2, 3, 17, 256, 2048, duplicate/retry/budget error contracts, and DropTracker recovery",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Exact 0..len bijection across sizes 0, 1, 2, 3, 17, 256, 2048, duplicate/retry/budget error contracts, and DropTracker recovery",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_CONFORMANCE-001",
           "package": "frost-mphf",
-          "cargo_target": "tests/mphf_conformance.rs",
+          "target": "tests/mphf_conformance.rs",
           "selector": "test:mphf_exact_small_and_boundary_sizes",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/mphf_conformance.rs",
-          "oracle": "std::collections::HashSet and HashMap differential parity plus exact 0..n slot bijection check",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "std::collections::HashSet and HashMap differential parity plus exact 0..n slot bijection check",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_CONFORMANCE-002",
           "package": "frost-mphf",
-          "cargo_target": "tests/mphf_conformance.rs",
+          "target": "tests/mphf_conformance.rs",
           "selector": "test:mphf_normative_1k_space_and_zero_false_positives",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/mphf_conformance.rs",
-          "oracle": "HashSet/HashMap exact parity on random_u64_1k (10,000 absent queries) and normative <= 4.5 bits/key index bound",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "HashSet/HashMap exact parity on random_u64_1k (10,000 absent queries) and normative <= 4.5 bits/key index bound",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_CONFORMANCE-003",
           "package": "frost-mphf",
-          "cargo_target": "tests/mphf_conformance.rs",
+          "target": "tests/mphf_conformance.rs",
           "selector": "test:mphf_normative_100k_space_and_zero_false_positives",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/mphf_conformance.rs",
-          "oracle": "HashSet/HashMap exact parity on random_u64_100k (100,000 absent queries) and normative <= 3.8 bits/key index bound",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "HashSet/HashMap exact parity on random_u64_100k (100,000 absent queries) and normative <= 3.8 bits/key index bound",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-LIB-126",
           "package": "frost-mphf",
-          "cargo_target": "fuzz/src/lib.rs",
+          "target": "fuzz/src/lib.rs",
           "selector": "test:mphf_exact::replay_mphf_exact_corpus",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/fuzz/src/lib.rs",
-          "oracle": "Exact slot bijection, zero-false-positive lookup, and build-key evaluation oracles",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Exact slot bijection, zero-false-positive lookup, and build-key evaluation oracles",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-mphf/fuzz/Cargo.toml --locked --lib -- --exact mphf_exact::replay_mphf_exact_corpus (1 passed; 0 failed; 0 ignored)"
         },
         {
           "case_id": "T-LIB-127",
           "package": "frost-mphf",
-          "cargo_target": "verification/kani/src/lib.rs",
+          "target": "verification/kani/src/lib.rs",
           "selector": "test:checks::native_three_key_controls",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/verification/kani/src/lib.rs",
-          "oracle": "Bounded 3-key bijection placement, exact confirmation, and lossless rejection recovery checks",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Bounded 3-key bijection placement, exact confirmation, and lossless rejection recovery checks",
+          "features": [],
+          "cfg": "cfg (any (kani , test))",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-mphf/verification/kani/Cargo.toml --locked --lib -- --exact checks::native_three_key_controls (1 passed; 0 failed; 0 ignored)"
         }
       ],
       "gap": null,
@@ -102,19 +117,20 @@
       "contract_id": "C-MPHF-EXACT",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-001",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_index_bijection_and_policy_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "Exact 0..len bijection across sizes 0, 1, 2, 3, 17, 256, 2048, duplicate/retry/budget error contracts, and DropTracker recovery",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Exact 0..len bijection across sizes 0, 1, 2, 3, 17, 256, 2048, duplicate/retry/budget error contracts, and DropTracker recovery",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -129,30 +145,32 @@
       "contract_id": "C-MPHF-EXACT",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-002",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_set_read_iter_value_batch_and_rejected_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "BTreeSet exact membership model, frost_test_support read/iter/value/batch/rejected runners, and DropTracker",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeSet exact membership model, frost_test_support read/iter/value/batch/rejected runners, and DropTracker",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_CONFORMANCE-001",
           "package": "frost-mphf",
-          "cargo_target": "tests/mphf_conformance.rs",
+          "target": "tests/mphf_conformance.rs",
           "selector": "test:mphf_exact_small_and_boundary_sizes",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/mphf_conformance.rs",
-          "oracle": "std::collections::HashSet and HashMap differential parity plus exact 0..n slot bijection check",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "std::collections::HashSet and HashMap differential parity plus exact 0..n slot bijection check",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -167,30 +185,32 @@
       "contract_id": "C-MPHF-EXACT",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-003",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_map_read_iter_value_batch_and_rejected_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "BTreeMap exact value lookup model, zero-copy keys_set sharing, BatchValueRef scalar parity, and DropTracker recovery",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "BTreeMap exact value lookup model, zero-copy keys_set sharing, BatchValueRef scalar parity, and DropTracker recovery",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_LIB-001",
           "package": "frost-mphf",
-          "cargo_target": "src/lib.rs",
+          "target": "src/lib.rs",
           "selector": "target",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/src/lib.rs",
-          "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -205,52 +225,56 @@
       "contract_id": "C-STATIC-FUNC-DOMAIN",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/specs/mphf-and-static-functions/spec.md; openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; crates/frost-mphf/src/static_func.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-004",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_static_func_domain_batch_value_and_rejected_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "Exact build-key evaluation oracle, empty-domain None check, non-panicking non-empty miss check, batch eval parity, and DropTracker recovery",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Exact build-key evaluation oracle, empty-domain None check, non-panicking non-empty miss check, batch eval parity, and DropTracker recovery",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-STATIC_FUNC-001",
           "package": "frost-mphf",
-          "cargo_target": "tests/static_func.rs",
+          "target": "tests/static_func.rs",
           "selector": "test:empty_static_func_eval_and_batch_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/static_func.rs",
-          "oracle": "Empty FrozenStaticFunc returns None on eval_if_nonempty, panics on eval_unchecked_member and non-empty batches without writing out, allows empty/empty batches, and reports 0 key bytes and 0.0 bits/key",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Empty FrozenStaticFunc returns None on eval_if_nonempty, panics on eval_unchecked_member and non-empty batches without writing out, allows empty/empty batches, and reports 0 key bytes and 0.0 bits/key",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-STATIC_FUNC-002",
           "package": "frost-mphf",
-          "cargo_target": "tests/static_func.rs",
+          "target": "tests/static_func.rs",
           "selector": "test:singleton_and_boundary_sizes_exact_build_keys_and_nonempty_misses",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/static_func.rs",
-          "oracle": "HashMap exact value match on every build key and non-panicking stored-slice value reference on non-empty misses across N in {0, 1, 2, 3, 5, 16, 63, 64, 65, 255, 512}",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "HashMap exact value match on every build key and non-panicking stored-slice value reference on non-empty misses across N in {0, 1, 2, 3, 5, 16, 63, 64, 65, 255, 512}",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-STATIC_FUNC-003",
           "package": "frost-mphf",
-          "cargo_target": "tests/static_func.rs",
+          "target": "tests/static_func.rs",
           "selector": "test:borrowed_str_and_bytes_dyn_static_function_and_batch_preflight",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/static_func.rs",
-          "oracle": "Borrowed &str and &[u8] dyn StaticFunction evaluation matches build entries and pre-write length mismatch panics leave out sentinel pointers untouched",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Borrowed &str and &[u8] dyn StaticFunction evaluation matches build entries and pre-write length mismatch panics leave out sentinel pointers untouched",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -265,30 +289,32 @@
       "contract_id": "C-MPHF-EXACT",
       "contract_source": "openspec/changes/unify-profiles-domains-intervals/design/04-exotic-structures.md; openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md; crates/frost-mphf/src/index.rs",
       "profile": "no_std+alloc",
-      "target": "host-test",
+      "target": "host-tests",
       "status": "covered",
       "evidence": [
         {
           "case_id": "T-P0_MPHF-005",
           "package": "frost-mphf",
-          "cargo_target": "tests/contracts_mphf.rs",
+          "target": "tests/contracts_mphf.rs",
           "selector": "test:mphf_bimap_side_contracts",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/tests/contracts_mphf.rs",
-          "oracle": "frost_test_support assert_bimap_pair_conformance bijection model across sizes 0, 1, 2, 3, and 17 plus duplicate witness checks",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "frost_test_support assert_bimap_pair_conformance bijection model across sizes 0, 1, 2, 3, and 17 plus duplicate witness checks",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         },
         {
           "case_id": "T-MPHF_LIB-001",
           "package": "frost-mphf",
-          "cargo_target": "src/lib.rs",
+          "target": "src/lib.rs",
           "selector": "target",
+          "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-mphf/src/lib.rs",
-          "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "required_features": [],
-          "evidence_kind": "host-test",
-          "observed_run": "cargo test -p frost-mphf --all-features --locked (passed)"
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,

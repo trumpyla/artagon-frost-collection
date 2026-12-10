@@ -55,7 +55,12 @@ fn interval_set_read_value_round_trip_algebra_batch_and_tree_splits() {
         },
         oracle: |xs: &Vec<u8>| xs.iter().copied().collect::<BTreeSet<_>>().into_iter().collect(),
         len: |s: &FrozenIntervalSet<u8>| usize::try_from(s.count()).expect("u8 fits usize"),
-        trait_len: |s: &FrozenIntervalSet<u8>| usize::try_from(s.count()).expect("u8 fits usize"),
+        // `Region` exposes `is_empty` (checked below via UFCS) but intentionally has no
+        // `len`/`count` trait method because unbounded/128-bit regions can exceed `usize`.
+        // Cross-check inherent `count()` against `checked_count()` here instead of repeating `s.count()`.
+        trait_len: |s: &FrozenIntervalSet<u8>| {
+            usize::try_from(s.checked_count().expect("u8 fits u128")).expect("u8 fits usize")
+        },
         is_empty: FrozenIntervalSet::is_empty,
         trait_is_empty: <FrozenIntervalSet<u8> as Region>::is_empty,
         observe: |s: &FrozenIntervalSet<u8>| s.iter().collect(),
@@ -481,9 +486,9 @@ fn interval_map_read_iter_value_representatives_batch_rejected_and_multibranch()
         },
         retry: |mut recovered: Vec<(Interval<u8>, DropTracked<u32>)>, _tracker| {
             recovered[1].0 = Interval::closed(6_u8, 8);
-            let built = FrozenIntervalMap::try_from_disjoint(recovered).expect("disjoint retry");
+            let built = FrozenIntervalMap::try_from_disjoint(recovered)?;
             assert_eq!(built.entry_count(), 2);
-            drop(built);
+            Ok::<_, frost_interval::DisjointError<u8, DropTracked<u32>>>(built)
         },
     );
 
@@ -716,10 +721,9 @@ fn interval_tree_read_iter_round_trip_queries_and_rejected_contracts() {
         retry: |mut recovered: Vec<(Interval<u16>, DropTracked<u32>)>, _tracker| {
             let second = recovered.pop().unwrap();
             drop(second);
-            let built = FrozenIntervalTree::try_from_entries_with_limits(recovered, tight_records)
-                .expect("retry within limit");
+            let built = FrozenIntervalTree::try_from_entries_with_limits(recovered, tight_records)?;
             assert_eq!(built.len(), 1);
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, TreeError>>(built)
         },
     );
 
@@ -747,9 +751,9 @@ fn interval_tree_read_iter_round_trip_queries_and_rejected_contracts() {
             v.iter().map(|(_, t)| *t.value()).collect()
         },
         retry: |recovered: Vec<(Interval<u16>, DropTracked<u32>)>, _tracker| {
-            let built = FrozenIntervalTree::try_from_entries(recovered).expect("default limits");
+            let built = FrozenIntervalTree::try_from_entries(recovered)?;
             assert_eq!(built.len(), 2);
-            drop(built);
+            Ok::<_, frost_core::Rejected<_, TreeError>>(built)
         },
     );
 

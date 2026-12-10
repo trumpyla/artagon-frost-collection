@@ -1351,8 +1351,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `a_decoder_that_changes_after_construction_causes_a_checked_panic` across sorted, dense, roaring, and chunked representations",
+      "oracle": "catch_unwind panic check on unstable WordCodec::decode plus recovery once decoding is re-enabled",
+      "scenario": "Verify a WordCodec whose decode returns None after construction causes a checked panic on iteration without corrupting the set",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1376,8 +1376,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `all_backend_pairs_align_distinct_dense_windows_and_signed_zero` across sorted, dense, roaring, and chunked representations",
+      "oracle": "BTreeSet set-algebra reference oracle across all 4x4 forced FrozenIntSet backend pairs on signed-zero and shifted dense windows",
+      "scenario": "Verify every pair of Sorted, Dense, Roaring, and Chunked backends aligns distinct dense windows and signed-zero boundaries identically",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1425,8 +1425,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `auto_planner_respects_local_span_and_scattered_upper_prefixes` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr and statistics().high32_partitions assertions for IntSetPolicy::auto() planner decisions",
+      "scenario": "Verify IntSetPolicy::auto() selects a compressed backend for local dense spans and stays Sorted when scattered upper 32-bit partitions exceed the partition cap",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1449,8 +1449,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `broken_codec_laws_are_checked_without_unsafe_value_construction` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetError variant matches (CodecRoundTrip, NonMonotonicEncoding, NonCanonicalCode) across all four forced policies plus catch_unwind on Collect",
+      "scenario": "Verify broken WordCodec implementations are rejected with typed IntSetError variants across Sorted, Dense, Roaring, and Chunked policies and panic safely on collect",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1474,8 +1474,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `budgets_are_inherited_by_results` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr and policy().max_dense_bytes() inheritance assertions on union results across matching and mixed dense budgets",
+      "scenario": "Verify union results inherit the stricter operand dense budget and fall back from Dense to Roaring when the tighter budget is exceeded",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1498,8 +1498,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `builtin_codecs_preserve_width_boundaries_order_and_round_trips` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Hand-derived exact WordCodec::into_word and decode round-trip tables for i32, i64, u32, and u64 width boundaries",
+      "scenario": "Verify builtin signed and unsigned WordCodec implementations preserve order, width extremes, and exact decode round-trips",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1522,8 +1522,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `bulk_algebra_and_replanning_do_not_reencode_or_decode_keys` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact ENCODE_CALLS and DECODE_CALLS counter assertions (zero encode/decode calls) during algebra and with_policy across all 4x4 backend pairs",
+      "scenario": "Verify bulk set algebra, cardinalities, predicates, and replanning operate solely on stored words without calling key encode or decode",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1546,8 +1546,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `capability_traits_expose_reconstructed_values_and_wide_cardinality` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact capability-trait return values (Cardinality, SetContains, reconstructed iter, default statistics) plus compile-time Send + Sync check",
+      "scenario": "Verify FrozenIntSet capability traits expose reconstructed values, wide cardinality, and Send + Sync bounds",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1573,8 +1573,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `chunked_results_share_untouched_containers` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact chunk_count, shared_chunks, shares_storage_with, payload_bytes, and BTreeSet member assertions on Chunked storage",
+      "scenario": "Verify Chunked union and difference share untouched 16-bit containers, preserve member equality across 64 updates, and keep Full containers payload-free",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1599,8 +1599,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `cloning_and_identity_results_share_storage` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact shares_storage_with identity assertions on clone, empty-operand, self-operand, subset, and disjoint operations across all four forced policies",
+      "scenario": "Verify cloning and identity-preserving union, intersection, and difference results reuse existing operand storage across Sorted, Dense, Roaring, and Chunked policies",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1650,8 +1650,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `dense_full_u64_span_is_rejected_before_narrowing_or_allocating` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact statistics().span (2^64) and Dense rejection assertions on {0, u64::MAX} without narrowing or allocating",
+      "scenario": "Verify a full 64-bit span {0, u64::MAX} reports span 2^64 in Sorted storage and is rejected by IntSetPolicy::dense()",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1675,8 +1675,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `dense_windows_near_u64_max_align_without_overflow` across sorted, dense, roaring, and chunked representations",
+      "oracle": "BTreeSet set-algebra reference oracle on Dense windows near u64::MAX across all four backend pairs",
+      "scenario": "Verify Dense windows abutting u64::MAX align and execute set algebra without offset or word-shift overflow",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1699,8 +1699,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `empty_and_duplicate_inputs_have_set_semantics_in_every_backend` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact deduplicated member and empty-set algebra identity assertions across all four forced policies",
+      "scenario": "Verify empty and duplicate inputs normalize to set semantics and satisfy empty-operand identities across Sorted, Dense, Roaring, and Chunked policies",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1724,8 +1724,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `explicit_budget_and_partition_limits_are_enforced` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetError rejection and acceptance assertions at explicit dense-byte budget and partition-count limits",
+      "scenario": "Verify explicit with_dense_budget and partition caps reject out-of-budget inputs and accept inputs fitting within the stated limit",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1749,8 +1749,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `far_apart_dense_operands_do_not_allocate_the_gap` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr::Sorted fallback and member-set assertions on far-apart {0, 1} and {u64::MAX - 1, u64::MAX} Dense operands",
+      "scenario": "Verify algebra between far-apart Dense operands falls back to Sorted without allocating the intervening 64-bit gap",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1773,8 +1773,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `finite_five_member_domains_exhaust_all_representation_pairs` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exhaustive BTreeSet set-algebra oracle over all 32x32 five-member subsets across all 4x4 forced backend pairs",
+      "scenario": "Verify all 1,024 pairs of five-member sets agree with BTreeSet across every Sorted, Dense, Roaring, and Chunked representation pair",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1798,8 +1798,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `forced_backends_and_iterators_preserve_typed_value_order` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr, forward/reverse cursor, encoded_values, and IntoIterator equality assertions across all four forced policies",
+      "scenario": "Verify forced Sorted, Dense, Roaring, and Chunked policies produce the requested representation and iterate typed keys in ascending order",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1824,8 +1824,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `freeze_plan_preserves_failed_sources_and_ordinary_pairings` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact Rejected::input recovery and FreezeWith/TryFreezeWith parity assertions across forced policies",
+      "scenario": "Verify fallible freeze plans return rejected sources intact on policy failure and build matching FrozenIntSet values on eligible inputs",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1848,8 +1848,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `full_containers_take_part_in_every_representation_pair` across sorted, dense, roaring, and chunked representations",
+      "oracle": "BTreeSet set-algebra oracle across all 4x4 forced backend pairs involving full 65,536-element Chunked::Full containers plus payload_bytes bound",
+      "scenario": "Verify full 16-bit containers participate accurately in every representation pair and keep Chunked full-container payload within 64 bytes",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1872,8 +1872,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `logical_equality_order_and_hash_ignore_representation` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact PartialEq, Ord::Equal, and DefaultHasher equality across all four forced representations of the same member set",
+      "scenario": "Verify logical equality, total ordering, and hashing depend solely on logical members and ignore Sorted, Dense, Roaring, and Chunked representation",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1896,8 +1896,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `mixed_backend_dispatch_preserves_algebra_at_balanced_and_skewed_sizes` across sorted, dense, roaring, and chunked representations",
+      "oracle": "BTreeSet set-algebra oracle across Sorted paired with Dense, Roaring, and Chunked at balanced and skewed cardinalities",
+      "scenario": "Verify mixed Sorted-vs-compressed dispatch preserves exact set algebra for both balanced and heavily skewed operand sizes",
       "seed": "fixed",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1920,8 +1920,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `mixed_results_keep_the_compact_operand_representation` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr, cardinality, BTreeSet parity, and payload_bytes compactness assertions on mixed-representation updates",
+      "scenario": "Verify mixed-backend union, difference, intersection, and snapshot update loops preserve compact operand representations and payload bounds",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1944,8 +1944,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `narrow_and_address_sized_keys_round_trip_and_reject_foreign_codes` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact round-trip member assertions and try_from_encoded rejection assertions for bool, u8, i8, u16, i16, char, usize, isize, NonZeroU8, and NonZeroU16",
+      "scenario": "Verify narrow, char, NonZero, and address-sized WordCodec keys round-trip across policies and reject out-of-domain encoded words",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -1968,8 +1968,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `restricted_domains_reject_imported_gaps_and_algebra_only_selects_members` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact try_from_encoded error checks on invalid gap codes (Sparse, NonZeroU32, NonZeroU64) plus BTreeSet algebra parity on valid members",
+      "scenario": "Verify restricted-domain codecs reject out-of-domain codes on import across all four policies and never synthesize invalid gap values during algebra",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2065,8 +2065,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `public_iterator_folds_resume_after_partial_consumption` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact remaining-element fold/try_fold assertions after every prefix consumption offset across all four representations including Chunked Array, Bitmap, and Full boundaries",
+      "scenario": "Verify partially consumed FrozenIntSet public iterators fold exactly their remaining elements across every backend and chunk boundary",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2089,8 +2089,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `construction_normalizes_every_arrival_order_identically` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact BTreeSet member equality and error parity between try_from_iter and try_from_encoded across arrival orders, bitmap/comparison sort thresholds, and all five policies",
+      "scenario": "Verify ascending, reversed, rotated, and shuffled inputs normalize identically across comparison-sort and bitmap-sort thresholds for u32, i64, and u64",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2114,8 +2114,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `construction_reports_contract_errors_on_every_path` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact parity against two-pass reference_construction oracle (error variant and exact index) across 4,000 generated fault cases under auto and sorted policies",
+      "scenario": "Verify ascending, unsorted sparse, and unsorted dense construction paths report the exact same IntSetError variant and index as the two-pass contract",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2140,8 +2140,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `empty_results_share_an_eligible_empty_operand` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact shares_storage_with(&empty) identity assertions plus forced-policy empty representation/limits checks across all four policies",
+      "scenario": "Verify empty intersection, difference, and symmetric-difference results share an eligible empty operand without allocating a new storage header",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2166,8 +2166,8 @@
         "C-INT-SET-ALGEBRA",
         "C-INT-SET-POLICY-LIMITS"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `scattered_sorted_results_share_an_equal_operand` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact IntSetRepr::Sorted check, shares_storage_with identity assertions, and set equality on a 4,097-partition scattered Sorted operand",
+      "scenario": "Verify direct-merge union on a 4,097-partition scattered Sorted FrozenIntSet<u64> shares an equal eligible operand and allocates fresh storage when grown",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",
@@ -2336,8 +2336,8 @@
       "contracts": [
         "C-INT-SET-ALGEBRA"
       ],
-      "oracle": "BTreeSet member-set, codec-law, and representation-parity oracle across FrozenIntSet backends",
-      "scenario": "Verify FrozenIntSet contract `word_runs_u64_max_singleton_and_trailing_bitmap_runs_across_all_variants` across sorted, dense, roaring, and chunked representations",
+      "oracle": "Exact __private::word_runs output assertions for empty, u64::MAX/u32::MAX singletons, word edges, Chunked Bitmap/Full trailing runs, and 2^32 seams across all four forced policies",
+      "scenario": "Verify internal word_runs emits exact closed code intervals without overflow at u32::MAX, u64::MAX, chunk boundaries, and 32-bit partition seams across all four backends",
       "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "none",

@@ -1,7 +1,7 @@
 //! Concurrent snapshot publication (`S`) conformance runners and macros.
 //!
-//! Uses deterministic [`std::sync::Barrier`] scheduling (zero sleeps, zero
-//! timing assertions) to verify:
+//! Uses deterministic channel handshakes with bounded deadlock-guard timeouts
+//! (zero sleeps, zero timing assertions) to verify:
 //! - unconditional `publish` vs allocation-identity `publish_if_current`,
 //! - stale equal-content CAS rejection returning the exact move-only candidate
 //!   and currently observed generation without cloning or dropping,
@@ -11,11 +11,14 @@
 //!   guard and handle drop.
 
 use std::fmt::Debug;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Barrier};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
+use std::time::Duration;
 
 use crate::contracts::ContractScope;
+use crate::contracts::ownership::panic_payload_message;
 use crate::trackers::DropTracker;
 
 /// Capabilities supplied by a snapshot store family for [`run_snapshot_publication`].
@@ -257,42 +260,96 @@ fn run_coordinated_retry<Store, Gen, Owned, MakeGen, LoadOwned, Publish, Update,
     Update: Fn(&Store, &dyn Fn(&Owned) -> Gen) -> Owned + Sync,
     ObserveOwned: Fn(&Owned) -> i64 + Sync,
 {
-    let entered = Arc::new(Barrier::new(2));
-    let published = Arc::new(Barrier::new(2));
+    const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+
+    struct ReleaseOnDrop(Mutex<Option<mpsc::SyncSender<()>>>);
+    impl ReleaseOnDrop {
+        fn new(tx: mpsc::SyncSender<()>) -> Self {
+            Self(Mutex::new(Some(tx)))
+        }
+        fn signal(&self) {
+            if let Ok(mut slot) = self.0.lock()
+                && let Some(tx) = slot.take()
+            {
+                let _ = tx.send(());
+            }
+        }
+    }
+    impl Drop for ReleaseOnDrop {
+        fn drop(&mut self) {
+            // Dropping without sending disconnects the receiver immediately so
+            // a skipped callback or early panic wakes the peer instead of hanging.
+            if let Ok(mut slot) = self.0.lock() {
+                drop(slot.take());
+            }
+        }
+    }
+
+    let (entered_tx, entered_rx) = mpsc::sync_channel::<()>(1);
+    let (published_tx, published_rx) = mpsc::sync_channel::<()>(1);
     let first_attempt = AtomicBool::new(true);
     let callback_calls = AtomicUsize::new(0);
 
     thread::scope(|s| {
-        let entered_a = Arc::clone(&entered);
-        let published_a = Arc::clone(&published);
         let first_ref = &first_attempt;
         let calls_ref = &callback_calls;
 
         let handle_a = s.spawn(move || {
+            let entered_guard = ReleaseOnDrop::new(entered_tx);
             let displaced = update(store, &|cur| {
                 calls_ref.fetch_add(1, Ordering::AcqRel);
                 let cur_val = observe_owned(cur);
                 if first_ref.swap(false, Ordering::AcqRel) {
-                    entered_a.wait();
-                    published_a.wait();
+                    entered_guard.signal();
+                    match published_rx.recv_timeout(HANDSHAKE_TIMEOUT) {
+                        Ok(()) => {}
+                        Err(RecvTimeoutError::Disconnected) => {
+                            panic!("{ctx}: competing publisher disconnected before signaling");
+                        }
+                        Err(RecvTimeoutError::Timeout) => {
+                            panic!("{ctx}: timed out waiting for competing publisher handshake");
+                        }
+                    }
                 }
                 make_gen(cur_val + 10, tracker)
             });
+            drop(entered_guard);
             observe_owned(&displaced)
         });
 
         let handle_b = s.spawn(move || {
-            entered.wait();
+            let published_guard = ReleaseOnDrop::new(published_tx);
+            match entered_rx.recv_timeout(HANDSHAKE_TIMEOUT) {
+                Ok(()) => {}
+                Err(RecvTimeoutError::Disconnected) => {
+                    panic!(
+                        "{ctx}: update thread exited or panicked before entering update callback"
+                    );
+                }
+                Err(RecvTimeoutError::Timeout) => {
+                    panic!("{ctx}: timed out waiting for update thread to enter callback");
+                }
+            }
             let cur_val = observe_owned(&load_owned(store));
             let bumped = make_gen(cur_val + 1, tracker);
             let _displaced = publish(store, bumped);
-            published.wait();
+            published_guard.signal();
         });
 
-        handle_b
-            .join()
-            .expect("competing publisher thread panicked");
-        let displaced_by_retry = handle_a.join().expect("update retry thread panicked");
+        let res_a = handle_a.join();
+        let res_b = handle_b.join();
+        let displaced_by_retry = res_a.unwrap_or_else(|payload| {
+            panic!(
+                "{ctx}: update retry thread panicked: {}",
+                panic_payload_message(payload.as_ref())
+            )
+        });
+        res_b.unwrap_or_else(|payload| {
+            panic!(
+                "{ctx}: competing publisher thread panicked: {}",
+                panic_payload_message(payload.as_ref())
+            )
+        });
         assert_eq!(
             displaced_by_retry, 100,
             "{ctx}: retried update must displace the competing generation (100)"

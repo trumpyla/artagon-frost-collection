@@ -133,7 +133,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "BTreeSet/BTreeMap/Vec oracles, 256 subset pairs, TaggedKey [SET-REP], DropTracker reclaim/rejection, and CountedKey batch guards",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (feature = \"alloc\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --no-default-features --features alloc --locked and --all-features"
         },
@@ -145,7 +147,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
           "oracle_and_bound": "Lifetime covariance coercion checks across concrete profile aliases",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (feature = \"alloc\")",
           "run_receipt": "cataloged curated case"
         },
@@ -157,7 +161,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
           "oracle_and_bound": "Default Stored profile inference across freeze and thaw",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (feature = \"alloc\")",
           "run_receipt": "cataloged curated case"
         },
@@ -169,7 +175,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
           "oracle_and_bound": "Exact type identity between Stored aliases and concrete ordered/vec engines",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (feature = \"alloc\")",
           "run_receipt": "cataloged curated case"
         },
@@ -181,7 +189,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
           "oracle_and_bound": "Stored bag/multimap/set-multimap/bimap concrete engine identity and freeze",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (feature = \"alloc\")",
           "run_receipt": "cataloged curated case"
         },
@@ -193,7 +203,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
           "oracle_and_bound": "External downstream compilation of alloc profile siblings and covariance",
-          "features": ["alloc"],
+          "features": [
+            "alloc"
+          ],
           "cfg": "cfg (test); cfg (feature = \"alloc\")",
           "run_receipt": "cataloged curated case"
         }
@@ -221,7 +233,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "DeterministicBuildHasher value/set/rep/round-trip/batch oracles across FrozenHash*, Hashed, AdaptiveHashMap, and AdaptiveOrderedMap",
-          "features": ["std"],
+          "features": [
+            "std"
+          ],
           "cfg": "cfg (feature = \"std\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -233,7 +247,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/stored_e2_contracts.rs",
           "oracle_and_bound": "Pre-check length guard and zero evaluation/write across core sets, bags, and regions",
-          "features": ["std"],
+          "features": [
+            "std"
+          ],
           "cfg": "cfg (feature = \"std\")",
           "run_receipt": "cataloged curated case"
         },
@@ -245,7 +261,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/stored_e2_contracts.rs",
           "oracle_and_bound": "Pre-check length guard across ordered, hashed, and adaptive map get_batch",
-          "features": ["std"],
+          "features": [
+            "std"
+          ],
           "cfg": "cfg (feature = \"std\")",
           "run_receipt": "cataloged curated case"
         },
@@ -257,7 +275,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
           "oracle_and_bound": "All ten Stored and Hashed frozen aliases fit unbounded generic holders",
-          "features": ["alloc", "std"],
+          "features": [
+            "alloc",
+            "std"
+          ],
           "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
           "run_receipt": "cataloged curated case"
         },
@@ -269,7 +290,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
           "oracle_and_bound": "Downstream std Hashed and concurrent public sibling compilation",
-          "features": ["std"],
+          "features": [
+            "std"
+          ],
           "cfg": "cfg (test); cfg (feature = \"std\")",
           "run_receipt": "cataloged curated case"
         }
@@ -297,7 +320,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Cross-policy sorted/dense/chunked/roaring invariance, signed i64 extremes, 256 subset-pair set laws, batch guards, and non-Clone budget rejection recovery",
-          "features": ["int-set"],
+          "features": [
+            "int-set"
+          ],
           "cfg": "cfg (feature = \"int-set\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -309,7 +334,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/coverage_profiles.rs",
           "oracle_and_bound": "Isolated int-set facade probe",
-          "features": ["int-set"],
+          "features": [
+            "int-set"
+          ],
           "cfg": "cfg (feature = \"int-set\")",
           "run_receipt": "cataloged curated case"
         },
@@ -321,7 +348,11 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Dense cap exactness below/at/above threshold",
-          "features": ["std", "int-set", "interval"],
+          "features": [
+            "std",
+            "int-set",
+            "interval"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
           "run_receipt": "cataloged curated case"
         },
@@ -333,7 +364,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/verification/int-key-downstream/src/lib.rs",
           "oracle_and_bound": "Downstream custom IntKey parity across forced backends",
-          "features": ["int-set"],
+          "features": [
+            "int-set"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated case"
         },
@@ -345,7 +378,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
           "oracle_and_bound": "Isolated int-set downstream compilation without facade alloc",
-          "features": ["int-set"],
+          "features": [
+            "int-set"
+          ],
           "cfg": "cfg (test); cfg (feature = \"int-set\")",
           "run_receipt": "cataloged curated case"
         }
@@ -373,7 +408,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Sorted-Vec rank/pred/succ oracle, RANK_SELECT_BOUNDARY_LENS Vec<bool> oracle, batch guards, and non-Clone rejection recovery",
-          "features": ["succinct"],
+          "features": [
+            "succinct"
+          ],
           "cfg": "cfg (feature = \"succinct\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -385,7 +422,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/coverage_profiles.rs",
           "oracle_and_bound": "Isolated succinct facade probe",
-          "features": ["succinct"],
+          "features": [
+            "succinct"
+          ],
           "cfg": "cfg (feature = \"succinct\")",
           "run_receipt": "cataloged curated case"
         },
@@ -397,7 +436,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Calibrated Elias-Fano bits/key bounds",
-          "features": ["std", "int-set", "interval", "succinct"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "succinct"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
           "run_receipt": "cataloged curated case"
         },
@@ -409,7 +453,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "RankSelect footprint and worst-case probe ceilings",
-          "features": ["std", "int-set", "interval", "succinct"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "succinct"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
           "run_receipt": "cataloged curated case"
         }
@@ -437,7 +486,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Discrete u8 point-set oracle, round-trip freeze/thaw, batch guards, non-Clone DisjointError recovery, and brute-force IntervalTree stabbing oracle",
-          "features": ["interval"],
+          "features": [
+            "interval"
+          ],
           "cfg": "cfg (feature = \"interval\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -449,7 +500,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/interval_zero_alloc.rs",
           "oracle_and_bound": "Zero allocations/bytes with positive allocation controls across disjoint and tree queries",
-          "features": ["interval"],
+          "features": [
+            "interval"
+          ],
           "cfg": "cfg (feature = \"interval\")",
           "run_receipt": "cataloged curated case"
         },
@@ -461,7 +514,11 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Retained buffer slack ceiling below/at/above boundary",
-          "features": ["std", "int-set", "interval"],
+          "features": [
+            "std",
+            "int-set",
+            "interval"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
           "run_receipt": "cataloged curated case"
         },
@@ -473,7 +530,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
           "oracle_and_bound": "Isolated interval downstream compilation without facade alloc",
-          "features": ["interval"],
+          "features": [
+            "interval"
+          ],
           "cfg": "cfg (test); cfg (feature = \"interval\")",
           "run_receipt": "cataloged curated case"
         }
@@ -501,7 +560,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Max-prefix brute-force LPM oracle, duplicate last-value-wins, and BatchLpm mismatch guards",
-          "features": ["lpm"],
+          "features": [
+            "lpm"
+          ],
           "cfg": "cfg (feature = \"lpm\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -513,7 +574,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/coverage_profiles.rs",
           "oracle_and_bound": "Isolated lpm facade probe",
-          "features": ["lpm"],
+          "features": [
+            "lpm"
+          ],
           "cfg": "cfg (feature = \"lpm\")",
           "run_receipt": "cataloged curated case"
         },
@@ -525,7 +588,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "BGP routing fixture footprint bound",
-          "features": ["std", "int-set", "interval", "lpm"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "lpm"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"lpm\")",
           "run_receipt": "cataloged curated case"
         }
@@ -553,7 +621,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Byte-ordered prefix/ancestor/count oracle including empty/NUL/0xff keys, value equality/hash, batch guards, and non-Clone rejection recovery",
-          "features": ["prefix"],
+          "features": [
+            "prefix"
+          ],
           "cfg": "cfg (feature = \"prefix\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -565,7 +635,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/coverage_profiles.rs",
           "oracle_and_bound": "Isolated prefix facade probe",
-          "features": ["prefix"],
+          "features": [
+            "prefix"
+          ],
           "cfg": "cfg (feature = \"prefix\")",
           "run_receipt": "cataloged curated case"
         },
@@ -577,7 +649,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Hierarchical URN space ceiling vs sorted strings",
-          "features": ["std", "int-set", "interval", "prefix"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "prefix"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"prefix\")",
           "run_receipt": "cataloged curated case"
         }
@@ -605,7 +682,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "Exact BTreeSet/BTreeMap oracles, keyless [STATIC-FUNC-DOMAIN] + key_retained_bytes == 0, batch guards, and non-Clone duplicate rejection recovery",
-          "features": ["mphf"],
+          "features": [
+            "mphf"
+          ],
           "cfg": "cfg (feature = \"mphf\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -617,7 +696,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Normative MPHF bits/key ceiling at 1k and 100k keys",
-          "features": ["std", "int-set", "interval", "mphf"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "mphf"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
           "run_receipt": "cataloged curated case"
         },
@@ -629,7 +713,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Zero retained key bytes and index budget at 1k and 100k keys",
-          "features": ["std", "int-set", "interval", "mphf"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "mphf"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
           "run_receipt": "cataloged curated case"
         }
@@ -657,7 +746,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "assert_amq! across all five filters, invalid TargetFpr rejection, and batch mismatch guards",
-          "features": ["filter"],
+          "features": [
+            "filter"
+          ],
           "cfg": "cfg (feature = \"filter\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --no-default-features --features filter --locked and --all-features"
         },
@@ -669,7 +760,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "assert_prefiltered! exact map parity + non-Clone incomplete filter rejection recovery, reclaim, and BatchContains guards",
-          "features": ["alloc", "filter"],
+          "features": [
+            "alloc",
+            "filter"
+          ],
           "cfg": "cfg (all (feature = \"alloc\" , feature = \"filter\"))",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -681,7 +775,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/footprint_bounds.rs",
           "oracle_and_bound": "Normative two-sided FprBounds and space ceilings across all five filters",
-          "features": ["std", "int-set", "interval", "filter"],
+          "features": [
+            "std",
+            "int-set",
+            "interval",
+            "filter"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"filter\")",
           "run_receipt": "cataloged curated case"
         },
@@ -693,7 +792,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/examples/filters.rs",
           "oracle_and_bound": "Verified prefiltered service registry example",
-          "features": ["filter", "mphf"],
+          "features": [
+            "filter",
+            "mphf"
+          ],
           "cfg": "none",
           "run_receipt": "cataloged curated example test"
         }
@@ -721,7 +823,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/zero_alloc_queries.rs",
           "oracle_and_bound": "Zero allocations/bytes with positive allocation controls across borrowed reads, ranked batches, and nine core bimap pairs",
-          "features": ["std", "domain"],
+          "features": [
+            "std",
+            "domain"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"domain\"))",
           "run_receipt": "cataloged curated case"
         },
@@ -733,7 +838,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/verification/domain-downstream/src/lib.rs",
           "oracle_and_bound": "Downstream Lex, Singleton, FullU128, and pair domain laws",
-          "features": ["domain"],
+          "features": [
+            "domain"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated case"
         },
@@ -745,7 +852,9 @@
           "evidence_type": "compile-pass",
           "assertion_location": "crates/frost-collections/verification/domain-downstream/src/lib.rs",
           "oracle_and_bound": "Renamed-crate no_std no_implicit_prelude macro hygiene for newtype_codec! and newtype_domain!",
-          "features": ["domain"],
+          "features": [
+            "domain"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated case"
         },
@@ -757,7 +866,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/verification/domain-downstream/src/lib.rs",
           "oracle_and_bound": "Scoped mismatch rejection before empty shortcuts",
-          "features": ["domain"],
+          "features": [
+            "domain"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated case"
         }
@@ -785,7 +896,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "assert_snapshot_store! pointer-identity CAS, concurrent update retry, guard liveness after store drop, and DropTracker release",
-          "features": ["arc-swap-1"],
+          "features": [
+            "arc-swap-1"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\")",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -797,7 +910,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "Competing publish retry and displaced Arc identity",
-          "features": ["arc-swap-1"],
+          "features": [
+            "arc-swap-1"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\")",
           "run_receipt": "cataloged curated case"
         },
@@ -809,7 +924,9 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "Pointer-identity CAS rejection with zero drops of move-only candidate",
-          "features": ["arc-swap-1"],
+          "features": [
+            "arc-swap-1"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\")",
           "run_receipt": "cataloged curated case"
         },
@@ -821,7 +938,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "FrozenStaticFunc snapshot publication",
-          "features": ["arc-swap-1", "mphf"],
+          "features": [
+            "arc-swap-1",
+            "mphf"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"mphf\")",
           "run_receipt": "cataloged curated case"
         },
@@ -833,7 +953,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "Filter and Prefiltered snapshot publication",
-          "features": ["arc-swap-1", "filter"],
+          "features": [
+            "arc-swap-1",
+            "filter"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"filter\")",
           "run_receipt": "cataloged curated case"
         }
@@ -861,7 +984,14 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "Map adapter snapshot publication across indexmap/hashbrown/slotmap/phf/fst",
-          "features": ["arc-swap-1", "indexmap-2", "hashbrown-0_17", "slotmap-1", "phf-0_14", "fst-0_4"],
+          "features": [
+            "arc-swap-1",
+            "indexmap-2",
+            "hashbrown-0_17",
+            "slotmap-1",
+            "phf-0_14",
+            "fst-0_4"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"indexmap-2\" , feature = \"hashbrown-0_17\" , feature = \"slotmap-1\" , feature = \"phf-0_14\" , feature = \"fst-0_4\"))",
           "run_receipt": "cataloged curated case"
         },
@@ -873,7 +1003,14 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/snapshots.rs",
           "oracle_and_bound": "Sequence/bitset adapter snapshot publication across arrayvec/smallvec/imbl/fixedbitset/roaring",
-          "features": ["arc-swap-1", "arrayvec-0_7", "smallvec-1", "imbl-7", "fixedbitset-0_5", "roaring-0_12"],
+          "features": [
+            "arc-swap-1",
+            "arrayvec-0_7",
+            "smallvec-1",
+            "imbl-7",
+            "fixedbitset-0_5",
+            "roaring-0_12"
+          ],
           "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"arrayvec-0_7\" , feature = \"smallvec-1\" , feature = \"imbl-7\" , feature = \"fixedbitset-0_5\" , feature = \"roaring-0_12\"))",
           "run_receipt": "cataloged curated case"
         },
@@ -885,7 +1022,12 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/examples/advanced.rs",
           "oracle_and_bound": "imbl, roaring, fixedbitset, and slotmap facade example checks",
-          "features": ["imbl-7", "roaring-0_12", "fixedbitset-0_5", "slotmap-1"],
+          "features": [
+            "imbl-7",
+            "roaring-0_12",
+            "fixedbitset-0_5",
+            "slotmap-1"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated example test"
         },
@@ -897,7 +1039,13 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/examples/frameworks.rs",
           "oracle_and_bound": "serde, rayon, arbitrary, borsh, and schemars framework scenarios",
-          "features": ["serde-1", "rayon-1", "arbitrary-1", "borsh-1", "schemars-1"],
+          "features": [
+            "serde-1",
+            "rayon-1",
+            "arbitrary-1",
+            "borsh-1",
+            "schemars-1"
+          ],
           "cfg": "cfg (test)",
           "run_receipt": "cataloged curated example test"
         },
@@ -909,7 +1057,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/examples/static_maps.rs",
           "oracle_and_bound": "phf and fst static adapter facade checks",
-          "features": ["phf-0_14", "fst-0_4"],
+          "features": [
+            "phf-0_14",
+            "fst-0_4"
+          ],
           "cfg": "none",
           "run_receipt": "cataloged curated example test"
         }
@@ -937,7 +1088,13 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
           "oracle_and_bound": "assert_bimap_pair_conformance! across Encoded+Mphf, EliasFano+Hashed, and Prefix+Stored profiles",
-          "features": ["std", "int-set", "prefix", "mphf", "succinct"],
+          "features": [
+            "std",
+            "int-set",
+            "prefix",
+            "mphf",
+            "succinct"
+          ],
           "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"prefix\" , feature = \"mphf\" , feature = \"succinct\"))",
           "run_receipt": "verified on host via cargo test -p frost-collections --test contracts_facade --all-features --locked"
         },
@@ -949,7 +1106,13 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/exotic_bimap_conformance.rs",
           "oracle_and_bound": "Complete 6x6 bimap side profile matrix conformance",
-          "features": ["std", "int-set", "prefix", "mphf", "succinct"],
+          "features": [
+            "std",
+            "int-set",
+            "prefix",
+            "mphf",
+            "succinct"
+          ],
           "cfg": "none",
           "run_receipt": "cataloged curated case"
         },
@@ -961,7 +1124,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/encoded_bimap_conformance.rs",
           "oracle_and_bound": "Move-only rejection input preservation across mixed bimap sides",
-          "features": ["std", "int-set"],
+          "features": [
+            "std",
+            "int-set"
+          ],
           "cfg": "none",
           "run_receipt": "cataloged curated case"
         },
@@ -973,7 +1139,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/encoded_gat_join.rs",
           "oracle_and_bound": "Profile-generic GAT heterogeneous map join across Encoded and Stored",
-          "features": ["alloc", "int-set"],
+          "features": [
+            "alloc",
+            "int-set"
+          ],
           "cfg": "none",
           "run_receipt": "cataloged curated case"
         },
@@ -985,7 +1154,10 @@
           "evidence_type": "host-runtime",
           "assertion_location": "crates/frost-collections/tests/interval_gat_join.rs",
           "oracle_and_bound": "Profile-generic GAT heterogeneous map join across Intervals",
-          "features": ["alloc", "interval"],
+          "features": [
+            "alloc",
+            "interval"
+          ],
           "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
           "run_receipt": "cataloged curated case"
         }

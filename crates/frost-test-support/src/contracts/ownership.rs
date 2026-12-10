@@ -27,7 +27,21 @@ use crate::trackers::{DropTracker, Operation, PanicProbe};
 /// identity order/serials change, or any tracked value leaks.
 #[allow(clippy::too_many_arguments)]
 #[track_caller]
-pub fn run_rejected_recovery<In, Out, Rej, ErrKind, Id, Mk, TryB, Split, ExpErr, Ids, Retry>(
+pub fn run_rejected_recovery<
+    In,
+    Out,
+    Rej,
+    ErrKind,
+    Id,
+    RetryOut,
+    RetryErr,
+    Mk,
+    TryB,
+    Split,
+    ExpErr,
+    Ids,
+    Retry,
+>(
     scope: &ContractScope,
     step: &str,
     mut make_input: Mk,
@@ -39,17 +53,22 @@ pub fn run_rejected_recovery<In, Out, Rej, ErrKind, Id, Mk, TryB, Split, ExpErr,
 ) where
     Out: Debug,
     Id: PartialEq + Debug,
+    RetryErr: Debug,
     Mk: FnMut(&DropTracker) -> (In, Vec<Id>),
     TryB: FnMut(In) -> Result<Out, Rej>,
     Split: FnMut(Rej) -> (ErrKind, In),
     ExpErr: FnMut(&ErrKind),
     Ids: FnMut(&In) -> Vec<Id>,
-    Retry: FnMut(In, &DropTracker),
+    Retry: FnMut(In, &DropTracker) -> Result<RetryOut, RetryErr>,
 {
     let tracker = DropTracker::default();
     let (input, original_ids) = make_input(&tracker);
     let n = tracker.live();
     let ctx = scope.label(n, step, "rejected");
+    assert!(
+        n > 0,
+        "{ctx}: fixture must track at least one live DropTracked owner"
+    );
 
     assert_eq!(
         tracker.dropped(),
@@ -85,7 +104,9 @@ pub fn run_rejected_recovery<In, Out, Rej, ErrKind, Id, Mk, TryB, Split, ExpErr,
         "{ctx}: recovered input identities/order differ from original input"
     );
 
-    retry(recovered, &tracker);
+    let recovered_out = retry(recovered, &tracker)
+        .unwrap_or_else(|e| panic!("{ctx}: recovery retry unexpectedly failed: {e:?}"));
+    drop(recovered_out);
     assert_eq!(
         tracker.snapshot(),
         (0, n),
@@ -147,6 +168,10 @@ pub fn run_unwind_safety<State, Fresh, Act, CheckAfter>(
         let mut state = fresh(&probe, &tracker);
         let initial_live = tracker.live();
         let ctx = scope.label(initial_live, step, "unwind_control");
+        assert!(
+            initial_live > 0,
+            "{ctx}: unwind fixture must track at least one live DropTracked owner"
+        );
         probe.arm(operation, 0);
         let control_result = catch_unwind(AssertUnwindSafe(|| act(&mut state)));
         probe.disarm_all();
@@ -181,6 +206,10 @@ pub fn run_unwind_safety<State, Fresh, Act, CheckAfter>(
             initial_live,
             step,
             &format!("unwind_{operation:?}_call_{nth}"),
+        );
+        assert!(
+            initial_live > 0,
+            "{ctx}: unwind fixture must track at least one live DropTracked owner"
         );
 
         // Arm strictly AFTER setup completes.

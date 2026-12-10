@@ -83,6 +83,17 @@
         "Frozen<B> schemars JsonSchema name/id/inline/schema equality with B",
         "Frozen<B> arbitrary Arbitrary/size_hint and rayon IntoParallelIterator/FromParallelIterator parity"
       ]
+    },
+    {
+      "id": "C-CORE-PROFILE-ALGEBRA",
+      "title": "Sealed profile projection traits and injective reverse set/map engine traits",
+      "source": "src/profile.rs",
+      "obligations": [
+        "SetProfile/MutableSetProfile/MapProfile/MutableMapProfile/BagProfile/MutableBagProfile/MultimapProfile/MutableMultimapProfile/BimapSideProfile/SeqProfile projection supertraits and seals",
+        "MapProfile::Frozen<V> GAT value re-projection without extra profile bounds",
+        "FrozenSetEngine injective Profile::Frozen = Self projection",
+        "FrozenMapEngine injective Profile::Frozen<Value> = Self projection"
+      ]
     }
   ],
   "targets": [
@@ -3504,6 +3515,29 @@
       "seed": "none",
       "target": "tests/contracts_core.rs",
       "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-019",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_profile_projection_and_reverse_engine_bounds_contract",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/profile.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-PROFILE-ALGEBRA"
+      ],
+      "oracle": "Compile-pass generic type-equality and supertrait proofs for all 10 sealed profile projection traits and injective FrozenSetEngine/FrozenMapEngine reverse projections",
+      "scenario": "Verify MapProfile::Frozen<V> GAT re-projection, injective Profile::Frozen == Self bounds, and mutable/bimap-side/seq profile supertrait projections in frost-core",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
       "cost": "fast"
     }
   ]

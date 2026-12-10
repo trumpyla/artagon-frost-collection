@@ -21,15 +21,19 @@
   and dev-only inbound edges in `make feature-isolation` (`CR-BOUND-1`), and
   wired per-crate contract conformance suites across all 13 workspace packages.
 - **Catalog hardening, 100% curation, and API obligation inventories (`frost-wou.6`):**
-  Closed three static validation holes in `verification/catalog/src/main.rs`
-  (strict array shapes, cross-kind case/contract ID uniqueness, and
-  `syn`-backed `fn:`/`literal:` selector verification); curated all 1,293
-  catalog cases to **0 scaffolds** across 52 contracts (preserving every
-  existing stable ID under `CR-META-1`); and populated the 13-package public
-  API obligation inventory under
+  Closed static validation holes in `verification/catalog/src/main.rs`
+  (strict array shapes, cross-kind case/contract ID uniqueness, `syn`-backed
+  `fn:`/`literal:` verification skipping nested `macro_rules!`, disabled
+  `#[cfg(any())]`/`#[cfg(false)]`, ambiguous bare names, and cfg-gated
+  unconditional claims, `--require-curated` zero-scaffold enforcement, and
+  mechanical API obligation schema/aggregate checks); curated all 1,298
+  catalog cases to **0 scaffolds** across 53 contracts (preserving every
+  existing stable ID under `CR-META-1`); and populated the unified 13-package
+  public API obligation inventory under
   [verification/crate-standards-validation/api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json)
-  (`135` obligations: `128` `covered`, `6` `partial`, `0` `uncovered`, `0`
-  `waived`, `1` `not-applicable` on dev-only `frost-test-support`).
+  (`137` obligations total: `130` `covered`, `6` `partial`, `0` `uncovered`, `0`
+  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `131` across
+  the 12 public-library packages).
 - **Matched-scope coverage baseline & observation tooling (`frost-wou.7`, `frost-wou.9`):**
   Expanded semantic API and boundary tests across all crates and froze the
   Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`a228a200`, Rust
