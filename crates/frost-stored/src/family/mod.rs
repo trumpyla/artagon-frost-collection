@@ -29,6 +29,7 @@
 //! Their duplicate policies are the ones those modules state.
 
 pub mod bag;
+pub mod bag_multimap;
 pub mod bimap;
 #[cfg(feature = "std")]
 pub mod hash_set;
@@ -44,6 +45,15 @@ pub mod hash_map;
 pub use bag::{BagCountOverflow, FrozenOrderedBag, MutableOrderedBag};
 #[cfg(feature = "std")]
 pub use bag::{FrozenHashBag, MutableHashBag};
+pub use bag_multimap::{
+    BagFibers, ClosureError, ClosureStop, FrozenOrderedBagMultimap, MutableBagFiber,
+    MutableOrderedBagMultimap, MutableOrderedBagMultimapIter, OrderedBagMultimapIter,
+    RejectedCounts,
+};
+#[cfg(feature = "std")]
+pub use bag_multimap::{
+    FrozenHashBagMultimap, HashBagMultimapIter, MutableHashBagMultimap, MutableHashBagMultimapIter,
+};
 #[cfg(feature = "std")]
 pub use hash_set::{FrozenHashSet, MutableHashSet};
 #[cfg(feature = "std")]

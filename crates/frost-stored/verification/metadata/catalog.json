@@ -195,6 +195,36 @@
         "ordered_search::candidate_ref_and_index",
         "ordered_search::rank_by"
       ]
+    },
+    {
+      "id": "C-STORED-SEQ-VIEW",
+      "title": "Borrowed SeqView preserves positional order, duplicates, free-monoid concatenation [SEQ-MONOID], checked slicing, reversal, zip/zip_exact, and key-sorted stable merge [SEQ-EFFECT] without cloning",
+      "source": "docs/design/algebra/sequences.md; docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md; src/seq_view.rs",
+      "obligations": [
+        "SeqSource",
+        "SeqView",
+        "seq_view",
+        "empty_seq",
+        "SliceOutOfBounds",
+        "Zip",
+        "ZipExact",
+        "StableMerge"
+      ]
+    },
+    {
+      "id": "C-STORED-BAG-MULTIMAP-CLOSURE",
+      "title": "Ordered and hashed bag-fiber multimaps enforce empty-fiber absence [MM-SUPPORT], checked u64 multiplicities with u128 wide totals, 0-drop rejection, left-representative retention, weighted composition [BAGREL-COMP], and admitted terminating closures [CLOSURE-STABLE]",
+      "source": "docs/design/algebra/multimaps.md; docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md; src/family/bag_multimap.rs",
+      "obligations": [
+        "FrozenOrderedBagMultimap",
+        "MutableOrderedBagMultimap",
+        "FrozenHashBagMultimap",
+        "MutableHashBagMultimap",
+        "BagFibers",
+        "ClosureError",
+        "ClosureStop",
+        "FrozenOrderedSetMultimap::transitive_closure"
+      ]
     }
   ],
   "targets": [
@@ -412,6 +442,18 @@
         "rayon-1",
         "arbitrary-1"
       ]
+    },
+    {
+      "path": "benches/bag_multimaps.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_seq_bag_multimap.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -7831,6 +7873,284 @@
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
+    },
+    {
+      "id": "B-BAG_MULTIMAPS-001",
+      "file": "benches/bag_multimaps.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "std BTreeMap<u64, BTreeMap<u64, u64>> and HashMap<u64, HashMap<u64, u64>> exact counts, sums, and compositions validated outside timing loops",
+      "scenario": "Normal ordered and hash bag-fiber multimap build, freeze, lookup (0/50/100% hits), iter, thaw, pointwise sum, and weighted composition benchmarks with std controls",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std BTreeMap/HashMap nested count maps",
+      "target": "benches/bag_multimaps.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-001",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:closure_admitted_forms_and_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "Independent iterative capped fixed-point expansion, Boolean transitive closure idempotence, and DAG path-sum oracle across 32 seeded graphs plus adversarial cycle and overflow cases",
+      "scenario": "Verify admitted terminating closure forms (Boolean transitive_closure, DAG try_closure_acyclic with cycle witness and overflow detection, budget-checked try_closure_checked, and Kleene closure_capped including cap=0, cap=1, and cap=u64::MAX on cycles)",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-002",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_algebra_composition_and_ordered_parity_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "Exact differential parity between FrozenHashBagMultimap and FrozenOrderedBagMultimap across 32 seeded pairs for all 5 pointwise ops, try_compose, support, and overflow detection",
+      "scenario": "Verify hash bag-fiber multimap pointwise sum, max_union, intersection, difference (monus), absolute_difference, weighted composition, support relation interop, and u64/u128 overflow handling",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-003",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_boundary_oracle_and_mutations_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-STORED-BATCH-QUERIES"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> truth oracle across boundary sizes {0, 1, 2, 3, 17}, ConstantBuildHasher collisions, assert_frost_batch!, assert_frost_round_trip!, and assert_frost_value!",
+      "scenario": "Verify MutableHashBagMultimap and FrozenHashBagMultimap CRUD, zero-deletion [MM-SUPPORT], free-slot reuse, BatchMultimapSliceRef parity, freeze/thaw round-trips, SnapshotValue, and order-independent equality",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-004",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_representatives_and_rejection_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DropTracker 0-drop rejection recovery via assert_frost_rejected! on non-Clone DropTracked inputs and TaggedKey provenance retention",
+      "scenario": "Verify hash bag-fiber multimap preserves input intact with zero drops on multiplicity overflow in try_from_counts/try_add/try_insert and retains first/left key and value representatives",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-005",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_algebra_and_composition_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> pointwise and weighted double-sum composition oracle across 48 seeded instances plus algebraic law identities and overflow checks",
+      "scenario": "Verify FrozenOrderedBagMultimap try_sum, max_union, intersection, difference (monus), absolute_difference, try_compose associativity/distributivity, support MultimapSliceRef interop, and checked overflow refusal",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-006",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_boundary_oracle_and_mutations_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> truth oracle across boundary sizes {0, 1, 2, 3, 17}, assert_frost_iter!, assert_frost_batch!, assert_frost_round_trip!, and assert_frost_value!",
+      "scenario": "Verify MutableOrderedBagMultimap and FrozenOrderedBagMultimap CRUD, zero-count omission [MM-SUPPORT], double-ended fiber iterators, BatchMultimapSliceRef parity, wide u128 totals exceeding u64::MAX, freeze/thaw round-trips, and SnapshotValue",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-007",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_representatives_ownership_and_rejection_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DropTracker 0-drop rejection recovery via assert_frost_rejected! on non-Clone DropTracked inputs and assert_frost_rep! TaggedKey provenance verification",
+      "scenario": "Verify ordered bag-fiber multimap preserves input intact with zero drops on overflow in try_from_counts/try_add/try_insert, maintains exact drop counts across non-Clone freeze/thaw, and retains first/left representatives across build, algebra, and composition",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-008",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:seq_view_sources_monoid_slice_and_reverse_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "vec",
+        "inline",
+        "list-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "contracts": [
+        "C-STORED-SEQ-VIEW",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "Positional Vec<T> model across boundary sizes {0, 1, 2, 3, 17}, all 10 built-in SeqSource types, assert_frost_iter!, and bag/set homomorphism checks",
+      "scenario": "Verify SeqView across slices, arrays, Vec, Box<[T]>, VecDeque, Frozen, FrozenVec, MutableVec, InlineFrozenVec, and InlineVec for [SEQ-MONOID] identity/associativity, reverse anti-homomorphism, validated nested try_slice bounds, and bag/set projection homomorphisms",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-009",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:seq_view_zip_stable_merge_non_clone_and_effect_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "vec",
+        "inline",
+        "list-algebra",
+        "ownership",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "contracts": [
+        "C-STORED-SEQ-VIEW",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "TaggedKey tie-order model, Cell callback frequency probe [SEQ-EFFECT], DropTracker non-Clone conservation, and custom SeqSource boundary probes",
+      "scenario": "Verify SeqView zip misalignment counterexample, try_zip_exact LengthMismatch, left-biased key-sorted stable_merge_by_key callback count and early-exit laziness, non-Clone DropTracked preservation, and wide/dishonest SeqSource boundary handling",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
     }
   ],
   "isolated": [
