@@ -1534,6 +1534,73 @@
       "target": "tests/contracts_filter.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_LIB-006",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::word_fast_paths_preserve_golden_le_digests_across_all_widths",
+      "status": "curated",
+      "tags": [
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "src/hash.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Byte-by-byte little-endian reference SipHasher13 stream digest across all aligned and unaligned primitive integer widths",
+      "scenario": "Verify 64-bit and 128-bit SipHasher13 word fast paths and buffered sub-word writes match the canonical little-endian byte stream",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-FILTER_LIB-007",
+      "file": "src/bloom.rs",
+      "selector": "test:bloom::tests::lemire_rejection_retry_seams_and_swar_collision_lanes_are_exact",
+      "status": "curated",
+      "tags": [
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "src/bloom.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Deterministic unmix64(0) Lemire retry completion, exact 8-lane SWAR match over 0..512, and per-bit uniformity histogram across all 512 block bit offsets",
+      "scenario": "Verify BlockedBloom Lemire rejection-retry backedges, 2-register u64 SWAR duplicate lane detection, and uniform 0..512 bit selection",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-BLOOM-011",
+      "file": "tests/bloom.rs",
+      "selector": "test:blocked_bloom_multi_seed_calibration_and_pipelined_batch_tails",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/bloom.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BLOCKED_BLOOM_10_BOUNDS across 8 seeds plus element-wise batch/scalar agreement across 0..=13 batch tails, empty-filter clearing, and k>9 fallback",
+      "scenario": "Verify 8-seed 100k-key BlockedBloom FPR calibration and 4-way pipelined batch query parity across all tail lengths and probe regimes",
+      "seed": "fixed",
+      "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "bounded"
     }
   ]
 }
