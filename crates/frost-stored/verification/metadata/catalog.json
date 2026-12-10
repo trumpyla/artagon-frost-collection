@@ -255,6 +255,20 @@
       ]
     },
     {
+      "path": "benches/hashed_collections.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "benches/bags_multimaps_bimaps.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
@@ -5773,6 +5787,71 @@
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (kani)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "B-HASHED_COLLECTIONS-001",
+      "file": "benches/hashed_collections.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "hash",
+        "ordered",
+        "freeze-thaw",
+        "iterator",
+        "map-entry",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/evaluate-build-and-bench-tooling/specs/normal-collection-benchmarks/spec.md",
+      "contracts": [
+        "C-FIRST-KEY-LAST-VALUE",
+        "C-MAP-ENTRY-REPRESENTATIVES",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "std HashSet, HashMap, and BTreeMap answers checked outside timing loops",
+      "scenario": "Normal hashed and ordered map build, freeze, lookup, iter, and thaw benchmarks with std controls",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std HashSet/HashMap/BTreeMap",
+      "target": "benches/hashed_collections.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "B-BAGS_MULTIMAPS_BIMAPS-001",
+      "file": "benches/bags_multimaps_bimaps.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/evaluate-build-and-bench-tooling/specs/normal-collection-benchmarks/spec.md",
+      "contracts": [
+        "C-STORED-BIMAP",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "std BTreeMap and HashMap multiplicity, group, and bijection answers checked outside timing loops",
+      "scenario": "Normal bag, multimap, and bimap build, freeze, lookup, iter, and thaw benchmarks with std controls",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std BTreeMap/HashMap",
+      "target": "benches/bags_multimaps_bimaps.rs",
+      "cfg": "none"
     }
   ],
   "isolated": [

@@ -10,6 +10,23 @@
         "Keyless index footprint",
         "Snapshot publication and verified exact reads"
       ]
+    },
+    {
+      "id": "C-FACADE-PROFILE-ISOLATION",
+      "title": "Facade isolated profile coverage probes exercise each feature profile without dev-dependency std leakage",
+      "source": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md; verification/coverage/coverage-policy.json",
+      "obligations": [
+        "core-only profile probe",
+        "alloc profile probe",
+        "int-set profile probe",
+        "succinct profile probe",
+        "interval profile probe",
+        "lpm profile probe",
+        "prefix profile probe",
+        "mphf profile probe",
+        "filter profile probe",
+        "concurrent profile probe"
+      ]
     }
   ],
   "targets": [
@@ -268,6 +285,11 @@
         "filter",
         "mphf"
       ]
+    },
+    {
+      "path": "tests/coverage_profiles.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -2355,6 +2377,260 @@
       "seed": "none",
       "target": "examples/filters.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-001",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_core_only_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION"
+      ],
+      "oracle": "Core slice, Sealed, Elements, and BatchContains answers match fixed array inputs",
+      "scenario": "Exercise the no_std core-only facade profile without alloc or std features",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-002",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_alloc_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Ordered set, ordered map, inline vec, ExactLen, and Interval probes preserve values across freeze and thaw",
+      "scenario": "Exercise the isolated alloc facade profile without std feature leakage",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-003",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_int_set_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "integer",
+        "roaring",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "FrozenIntSet membership, intersection, union, and difference match exact integer sets",
+      "scenario": "Exercise the isolated int-set facade profile under auto and roaring policies",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-004",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_succinct_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "succinct",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenEliasFanoSet and FrozenRankSelectBitSet rank, select, and membership match exact positions",
+      "scenario": "Exercise the isolated succinct facade profile without int-set or roaring activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"succinct\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-005",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_interval_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "interval",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "FrozenIntervalSet, FrozenIntervalMap, and IntervalTree stabbing match exact interval boundaries",
+      "scenario": "Exercise the isolated interval facade profile without lpm activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-006",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_lpm_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "lpm",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "FrozenLpmMap and FrozenLpmSet select longest matching IPv4 CIDR prefix or None",
+      "scenario": "Exercise the isolated lpm facade profile without interval feature activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"lpm\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-007",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_prefix_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "FrozenPrefixSet and FrozenPrefixMap membership, prefix count, and longest-prefix match exact keys",
+      "scenario": "Exercise the isolated prefix facade profile over frost-trie",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"prefix\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-008",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_mphf_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "mphf",
+        "static-func",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "FrozenMphfSet, FrozenMphfMap, and FrozenStaticFunc return exact member lookup and evaluation results",
+      "scenario": "Exercise the isolated mphf facade profile over frost-mphf",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"mphf\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-009",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_filter_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "All five filters have zero false negatives on keys and Prefiltered answers exact membership",
+      "scenario": "Exercise the isolated filter facade profile over frost-filter",
+      "seed": "fixed",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"filter\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-010",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_concurrent_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "concurrent",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "SnapshotStore load, guard, publish, peek, and update preserve displaced snapshots and latest values",
+      "scenario": "Exercise the isolated concurrent facade profile over frost-concurrent",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
       "cost": "fast"
     }
   ],

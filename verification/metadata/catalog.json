@@ -2,6 +2,7 @@
   "schema": "frost-verification-catalog/1",
   "isolated": [
     "verification/catalog/Cargo.toml",
+    "verification/criterion-pilot/Cargo.toml",
     "verification/sota-comparisons/Cargo.toml"
   ],
   "contracts": [],
@@ -9,6 +10,16 @@
     {
       "path": "verification/catalog/src/main.rs",
       "kind": "bin",
+      "features": []
+    },
+    {
+      "path": "verification/criterion-pilot/benches/ordered_set.rs",
+      "kind": "bench",
+      "features": []
+    },
+    {
+      "path": "verification/criterion-pilot/tests/pilot_contract.rs",
+      "kind": "test",
       "features": []
     },
     {
@@ -458,6 +469,57 @@
       "target": "verification/sota-comparisons/src/main.rs",
       "cfg": "cfg (test)",
       "cost": "unreviewed"
+    },
+    {
+      "id": "B-ORDERED_SET-001",
+      "file": "verification/criterion-pilot/benches/ordered_set.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "openspec/changes/evaluate-build-and-bench-tooling/specs/criterion-benchmark-pilot/spec.md",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact BTreeSet intersection cardinality 21,846 verified outside Criterion timing loop",
+      "scenario": "Isolated Criterion 0.5.1 pilot measuring ordered.balanced_65536.frost_count against native ordered_sets",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "native ordered_sets ordered.balanced_65536.frost_count",
+      "target": "verification/criterion-pilot/benches/ordered_set.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-PILOT_CONTRACT-001",
+      "file": "verification/criterion-pilot/tests/pilot_contract.rs",
+      "selector": "test:pilot_fixture_matches_exact_btree_oracle",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "openspec/changes/evaluate-build-and-bench-tooling/specs/criterion-benchmark-pilot/spec.md",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Shared pilot fixture returns exact BTreeSet intersection count 21,846 and case name",
+      "scenario": "Verify isolated Criterion pilot shares the exact ordered_sets fixture and oracle answer",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "verification/criterion-pilot/tests/pilot_contract.rs",
+      "cfg": "none"
     }
   ]
 }

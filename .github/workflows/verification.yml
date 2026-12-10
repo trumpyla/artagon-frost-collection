@@ -118,23 +118,67 @@ jobs:
           PROPTEST_CASES=1024 make test
           make bounded
           make loom
-      - name: Upload nightly branch coverage summary
+      - name: Upload nightly branch coverage summary and observation
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nightly-branch-coverage
-          path: target/coverage/branch-summary.json
+          path: |
+            target/coverage/branch-summary.json
+            target/coverage/branch-observation.json
+          if-no-files-found: warn
+
+  # Tier 2 (Opt-in Manual Nightly/Release Gate): Authoritative Linux x86_64
+  # workspace and 10-profile isolated facade coverage baseline observations.
+  linux-coverage-baselines:
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust 1.99.1 with llvm-tools
+        run: rustup toolchain install 1.99.1 --profile minimal --component llvm-tools-preview
+      - name: Assert Linux x86_64 host triple
+        run: |
+          host_triple=$(rustc -vV | awk '/^host: / { print $2 }')
+          test "${host_triple}" = "x86_64-unknown-linux-gnu"
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --locked --version 0.9.3
+      - name: Measure Linux source coverage gate and 10-profile isolated baselines
+        run: |
+          make coverage-gate
+          make coverage-profiles
+      - name: Upload Linux coverage baselines
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-coverage-baselines-${{ github.sha }}-x86_64-unknown-linux-gnu
+          path: |
+            target/coverage/source-summary.json
+            target/coverage/scope-metadata.json
+            target/coverage-profiles/
           if-no-files-found: warn
 
   # Tier 2 (Opt-in Manual Nightly Gate; automatic schedule removed by
-  # 2026-12-09 maintainer decision): Focused 5-file mutation suite over
-  # priority algorithmic modules and frost-m8d targets. This nightly subset
-  # does not replace full `make mutants` coverage over the complete
-  # `.config/mutants.toml` scope.
+  # 2026-12-09 maintainer decision): Deterministic 5-shard priority mutation
+  # suite over priority algorithmic modules. This nightly subset does not
+  # replace full `make mutants` coverage over the complete `.config/mutants.toml` scope.
   nightly-mutation:
     if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard:
+          - buf
+          - publication
+          - set-ops
+          - plan
+          - integer-policy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -143,22 +187,47 @@ jobs:
         run: rustup toolchain install 1.99.1 --profile minimal
       - name: Install cargo-mutants
         run: cargo install cargo-mutants --locked --version 25.3.1
-      - name: Run mutation suite over priority algorithmic modules
+      - name: Run priority mutation shard
+        env:
+          MUTATION_SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p target/mutants
-          cargo mutants --config .config/mutants.toml \
-            --file crates/frost-buf/src/buf.rs \
-            --file crates/frost-concurrent/src/concurrent/publication.rs \
-            --file crates/frost-core/src/set_ops.rs \
-            --file crates/frost-core/src/plan.rs \
-            --file crates/frost-integer/src/integer/policy.rs \
-            --output target/mutants
-      - name: Upload cargo-mutants results
+          bash scripts/mutation-baseline.sh run-shard "${MUTATION_SHARD}" --output-dir target/mutants
+      - name: Upload priority mutation shard results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: nightly-mutation-results
-          path: target/mutants/
+          name: nightly-mutation-shard-${{ matrix.shard }}
+          path: target/mutants/${{ matrix.shard }}/
+          if-no-files-found: warn
+
+  nightly-mutation-aggregate:
+    needs: nightly-mutation
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (inputs.tier == 'nightly' || inputs.tier == 'release') && (needs.nightly-mutation.result == 'success' || needs.nightly-mutation.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download priority mutation shard artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: nightly-mutation-shard-*
+          path: target/mutants
+          merge-multiple: false
+      - name: Aggregate priority mutation observations
+        run: |
+          bash scripts/mutation-baseline.sh aggregate \
+            --output target/mutants/baseline-mutation.json \
+            --triage verification/mutation/survivor-triage.json \
+            target/mutants/nightly-mutation-shard-*/shard-observation.json
+      - name: Upload aggregated mutation observation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nightly-mutation-baseline-${{ github.sha }}
+          path: target/mutants/baseline-mutation.json
           if-no-files-found: warn
 
   # Tier 2 (Opt-in Manual Nightly Gate; automatic schedule removed by

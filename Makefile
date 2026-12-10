@@ -36,7 +36,6 @@ FUZZ_TOOLCHAIN ?= $(MIRI_TOOLCHAIN)
 EMBEDDED_TARGET ?= thumbv7em-none-eabihf
 EMBEDDED_NO_ATOMICS_TARGET ?= thumbv6m-none-eabi
 NEXTEST_PROFILE ?= default
-BENCH ?= ordered_sets
 COVERAGE_TARGET_DIR ?= target/coverage
 COVERAGE_OUTPUT_DIR ?= target/coverage
 COVERAGE_IGNORE_REGEX ?= (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/
@@ -63,7 +62,6 @@ AB_HARNESS_DIR := verification/integer-optimizations/ab-harness
 SOTA_MANIFEST := verification/sota-comparisons/Cargo.toml
 SOTA_TARGET_DIR ?= target/sota-comparisons
 VALGRIND ?= valgrind
-CALLGRIND_BENCH ?= $(BENCH)
 CALLGRIND_OUTPUT_DIR ?= target/callgrind
 # The facade package. Recipes name a package with -p; none relies on feature
 # unification across workspace members.
@@ -88,11 +86,23 @@ FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
 
-# Preserve the Kani selector literally before any $(shell ...) evaluates
+# Preserve user-supplied selectors literally before any $(shell ...) evaluates
 # exported command-line or environment variables (GNU Make 4.4+ exports them
 # into $(shell ...)).
 override KANI_CRATE := $(value KANI_CRATE)
-export KANI_CRATE
+override BENCH := $(value BENCH)
+override BENCH_PKG := $(value BENCH_PKG)
+override BENCH_FILTER := $(value BENCH_FILTER)
+override BENCH_PROFILE := $(if $(filter undefined,$(origin BENCH_PROFILE)),bench,$(value BENCH_PROFILE))
+override CALLGRIND_BENCH := $(if $(filter undefined,$(origin CALLGRIND_BENCH)),$(if $(value BENCH),$(value BENCH),ordered_sets),$(value CALLGRIND_BENCH))
+override CHECK_CRITERION_PILOT := $(value CHECK_CRITERION_PILOT)
+override COVERAGE_PROFILE := $(value COVERAGE_PROFILE)
+override MUTATION_SHARD := $(value MUTATION_SHARD)
+override BENCH_RUNS_DIR := $(value BENCH_RUNS_DIR)
+override CRITERION_RUNS_DIR := $(value CRITERION_RUNS_DIR)
+override CRITERION_ROUNDS := $(value CRITERION_ROUNDS)
+override CRITERION_OFFLINE := $(value CRITERION_OFFLINE)
+export KANI_CRATE BENCH BENCH_PKG BENCH_FILTER BENCH_PROFILE CALLGRIND_BENCH CHECK_CRITERION_PILOT COVERAGE_PROFILE MUTATION_SHARD BENCH_RUNS_DIR CRITERION_RUNS_DIR CRITERION_ROUNDS CRITERION_OFFLINE
 
 ifeq ($(FROST_KACHE),0)
   FROST_KACHE_MODE := off
@@ -140,10 +150,10 @@ endif
 .PHONY: all build help check verify fmt fmt-check doc-links doc-check receipt receipt-check clippy docs test \
 	test-examples zero-alloc compile-fail-check temporal profiles dep-isolation feature-isolation feature-forwarding isolated-harnesses features integers examples package embedded miri \
 	doctest-codes \
-	bounded loom kani verus nextest coverage coverage-gate coverage-branch mutants \
+	bounded loom kani verus nextest coverage coverage-gate coverage-branch coverage-profiles mutants mutants-priority deny \
 	fuzz-check fuzz-smoke catalog catalog-inventory shell-check shell-test \
 	tools-check search-index semantic-index integer-ab miri-survey $(MIRI_SURVEY_SHARDS) clean \
-	build-cached bench-build-cache test-group-list test-group bench-profile bench-footprint bench-sota perf-ab bench-callgrind
+	build-cached bench-build-cache test-group-list test-group bench bench-list bench-quick bench-criterion bench-profile bench-footprint bench-sota perf-ab bench-callgrind
 
 all: build
 
@@ -163,7 +173,18 @@ test-group-list:
 test-group:
 	"$(SHELL)" scripts/test-group.sh run
 
-bench-profile: export BENCH := $(BENCH)
+bench:
+	@"$(SHELL)" scripts/bench-native.sh run
+
+bench-list:
+	@"$(SHELL)" scripts/bench-native.sh list
+
+bench-quick:
+	@"$(SHELL)" scripts/bench-native.sh quick
+
+bench-criterion:
+	@"$(SHELL)" scripts/bench-criterion.sh
+
 bench-profile:
 	"$(SHELL)" scripts/bench-profile.sh
 
@@ -173,6 +194,10 @@ help:
 	  '  FROST_KACHE=auto|1|0  Auto-use kache when installed (default), require, or disable' \
 	  'make build-cached  Build the facade (int-set) or catalog via shared host kache' \
 	  'make bench-build-cache Measure fresh builds and cache restores with Hyperfine' \
+	  'make bench [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...]  Run native workspace benchmarks' \
+	  'make bench-list [BENCH_PKG=...] [BENCH=...] [BENCH_FILTER=...]  Verify and list native benchmark cases' \
+	  'make bench-quick  Run the fixed 7-target non-publishable benchmark smoke roster' \
+	  'make bench-criterion  Run the isolated Criterion 0.5.1 paired pilot comparison' \
 	  'make bench-profile BENCH=ordered_sets   Record a benchmark with samply' \
 	  'make test-group-list TEST_TAG=ordered   List matching catalog cases' \
 	  'make test-group TEST_TAG=ordered        Execute the matching cases' \
@@ -206,8 +231,11 @@ help:
 	  'make nextest      Run test suite with cargo-nextest (.config/nextest.toml)' \
 	  'make coverage     Export source-only cargo-llvm-cov JSON summary and scope' \
 	  'make coverage-gate Enforce portable floor (77/70/77) and scoped ratchet' \
-	  'make coverage-branch Export nightly branch-coverage JSON summary' \
+	  'make coverage-branch Export normalized nightly branch-coverage observation' \
+	  'make coverage-profiles [COVERAGE_PROFILE=<name>]  Measure isolated facade profile coverage' \
 	  'make mutants      Run cargo-mutants with .config/mutants.toml' \
+	  'make mutants-priority MUTATION_SHARD=<shard>  Run one deterministic priority mutation shard' \
+	  'make deny         Audit licenses, crate bans, and sources offline via deny.toml' \
 	  'make fuzz-check   Run deterministic fuzz-oracle regressions on stable' \
 	  'make fuzz-smoke   Run bounded libFuzzer smoke with FUZZ_TOOLCHAIN (FUZZ_DIR, FUZZ_TARGET)' \
 	  'make catalog      Run verification/catalog obligation inventory checks' \
@@ -335,7 +363,8 @@ feature-isolation:
 	     "frost-catalog", "frost-fuzz", "frost-interval-fuzz", "frost-trie-fuzz", "frost-mphf-fuzz", "frost-filter-fuzz", "frost-loom", \
 	     "frost-domain-kani", "frost-buf-kani", "frost-stored-kani", "frost-adapters-kani", "frost-integer-kani", \
 	     "frost-interval-kani", "frost-trie-kani", "frost-mphf-kani", "frost-filter-kani", \
-	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-exotic-downstream", "frost-integer-optimizations-ab", "frost-sota-comparisons" \
+	     "frost-int-downstream", "frost-domain-downstream", "frost-profile-downstream", "frost-exotic-downstream", "frost-integer-optimizations-ab", "frost-sota-comparisons", \
+	     "criterion", "frost-criterion-pilot" \
 	   ]; \
 	   def forbidden_normal: [ \
 	     "chrono", "boomphf", "pthash", "qp-trie", "clubcard", "rart", \
@@ -347,7 +376,7 @@ feature-isolation:
 	     "frost-collections-test-support", "frost-test-support", \
 	     "proptest", "proptest-state-machine", "quickcheck", "quickcheck_macros", \
 	     "exhaust", "itertools", \
-	     "criterion", "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
+	     "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
 	   ] + forbidden_isolated; \
 	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf", "filter"]; \
 	   def feature_closure($$pkg; $$start): \
@@ -376,6 +405,8 @@ feature-isolation:
 	         "\($$pkg.name) has ungated normal third-party dependency \($$dep.name) (CR-DEP-1)" \
 	       elif $$pkg.name == "frost-test-support" and (($$ws_names | index($$dep.name)) != null) then \
 	         "frost-test-support must not depend on workspace package \($$dep.name) (CR-BOUND-1)" \
+	       elif $$pkg.name == "frost-test-support" and (($$dep.kind // null) == null) then \
+	         "frost-test-support must have empty [dependencies] (found \($$dep.name); CR-BOUND-1)" \
 	       else empty end] \
 	      + [$$libs[] | select(.name != "frost-test-support") | . as $$pkg | \
 	         baseline_features[] | . as $$feat | \
@@ -386,7 +417,7 @@ feature-isolation:
 	   end'); \
 	meta_result=$${meta_result%$$'\r'}; \
 	[[ $$meta_result == ok ]]; \
-	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-trie-fuzz frost-mphf-fuzz frost-filter-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-integer-kani frost-interval-kani frost-trie-kani frost-mphf-kani frost-filter-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-exotic-downstream frost-integer-optimizations-ab frost-sota-comparisons'; \
+	forbidden_roster='chrono boomphf pthash qp-trie clubcard rart sbbf-rs-safe sbbf-rs bitvec iptrie ptr_hash ph sux vers-vecs sucds sbits prefix-trie ip_network_table ip_network_table-deps-treebitmap patricia_tree fast_radix_trie blart crawdad xorf fastbloom qfilter bloomfilter kiddo epserde qwt daachorse frost-collections-test-support frost-test-support proptest proptest-state-machine quickcheck quickcheck_macros exhaust itertools criterion divan gungraun rstest linkme trybuild stats_alloc libfuzzer-sys afl honggfuzz bolero bolero-generator loom kani kani-verifier kani_macros vstd verus_builtin verus_builtin_macros mutants frost-catalog frost-fuzz frost-interval-fuzz frost-trie-fuzz frost-mphf-fuzz frost-filter-fuzz frost-loom frost-domain-kani frost-buf-kani frost-stored-kani frost-adapters-kani frost-integer-kani frost-interval-kani frost-trie-kani frost-mphf-kani frost-filter-kani frost-int-downstream frost-domain-downstream frost-profile-downstream frost-exotic-downstream frost-integer-optimizations-ab frost-sota-comparisons frost-criterion-pilot'; \
 	check_pkg_profile() { \
 	  target_pkg=$$1; required_pkgs=$$2; allowed_pkgs=$$3; forbidden_pkgs=$$4; forbidden_feats=$$5; shift 5; \
 	  if [[ $$# -gt 0 ]]; then \
@@ -639,6 +670,12 @@ feature-forwarding:
 # cleanly across all targets (CRATES.md CR-DEP-3, CR-DEP-6, CR-LAYOUT-6).
 isolated-harnesses:
 	@set -euo pipefail; \
+	case "$$CHECK_CRITERION_PILOT" in \
+	  '' | 0 | 1) ;; \
+	  *) \
+	    printf 'error: CHECK_CRITERION_PILOT must be empty, 0, or 1 (got: %q)\n' "$$CHECK_CRITERION_PILOT" >&2; \
+	    exit 2 ;; \
+	esac; \
 	root_meta=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked); \
 	root_ws_raw=$$(printf '%s\n' "$$root_meta" | "$(JQ)" -er '.workspace_root | split("\\") | join("/") | rtrimstr("/")'); \
 	root_ws_raw=$${root_ws_raw%$$'\r'}; \
@@ -691,7 +728,13 @@ isolated-harnesses:
 	      printf 'error: isolated harness lockfile missing or empty: %s\n' "$$harness_lock" >&2; \
 	      exit 1; \
 	    fi; \
-	    harness_meta=$$("$(CARGO)" metadata --format-version 1 --locked --manifest-path "$$manifest"); \
+	    if [[ $$canon_manifest == "$$root_ws/verification/criterion-pilot/Cargo.toml" && $$CHECK_CRITERION_PILOT != 1 ]]; then \
+	      harness_meta=$$("$(CARGO)" metadata --format-version 1 --no-deps --locked --manifest-path "$$manifest"); \
+	      structural_only=1; \
+	    else \
+	      harness_meta=$$("$(CARGO)" metadata --format-version 1 --locked --manifest-path "$$manifest"); \
+	      structural_only=0; \
+	    fi; \
 	    harness_ws_raw=$$(printf '%s\n' "$$harness_meta" | "$(JQ)" -er '.workspace_root | split("\\") | join("/") | rtrimstr("/")'); \
 	    harness_ws_raw=$${harness_ws_raw%$$'\r'}; \
 	    if [[ -d $$harness_ws_raw ]]; then \
@@ -713,6 +756,7 @@ isolated-harnesses:
 	      --arg manifest_raw "$$harness_raw_dir/$$(basename "$$manifest")" \
 	      --arg root_ws_canon "$$root_ws" \
 	      --arg root_ws_raw "$$root_ws_raw" \
+	      --argjson structural "$$structural_only" \
 	      --argjson ws_members "$$ws_members_json" \
 	      --argjson ws_all_deps "$$ws_all_deps_json" \
 	      'def slashes: split("\\") | join("/"); \
@@ -725,17 +769,30 @@ isolated-harnesses:
 	         $$hmatches[0] as $$hpkg | \
 	         ([if ($$ws_norm | has($$hpkg.name)) then "isolated harness package \($$hpkg.name) is a root workspace member" else empty end] \
 	          + [if ($$ws_all_deps | index($$hpkg.name)) != null then "isolated harness package \($$hpkg.name) is depended on by a root workspace package" else empty end] \
-	          + [.packages[] | . as $$p | select(($$p.name != $$hpkg.name or norm($$p.manifest_path) != norm($$hpkg.manifest_path)) and ($$ws_norm | has($$p.name))) | \
-	             if $$p.source != null then \
-	               "isolated harness \($$hpkg.name) resolves workspace package \($$p.name) from external source \($$p.source)" \
-	             elif norm($$p.manifest_path) != $$ws_norm[$$p.name] then \
-	               "isolated harness \($$hpkg.name) resolves \($$p.name) at \($$p.manifest_path) instead of production manifest \($$ws_norm[$$p.name])" \
-	             else empty end]) as $$errs | \
-	         if ($$errs | length) > 0 then error($$errs | join("; ")) else "verified isolated harness: \($$hpkg.name)" end \
+	          + (if $$structural == 1 then \
+	               [($$hpkg.dependencies // [])[] | . as $$d | select($$ws_norm | has($$d.name)) | \
+	                 if $$d.source != null then \
+	                   "isolated harness \($$hpkg.name) resolves workspace package \($$d.name) from external source \($$d.source)" \
+	                 elif ($$d.path == null) or (norm(($$d.path | slashes | rtrimstr("/")) + "/Cargo.toml") != $$ws_norm[$$d.name]) then \
+	                   "isolated harness \($$hpkg.name) resolves \($$d.name) at \($$d.path // "<none>") instead of production manifest \($$ws_norm[$$d.name])" \
+	                 else empty end] \
+	             else \
+	               [.packages[] | . as $$p | select(($$p.name != $$hpkg.name or norm($$p.manifest_path) != norm($$hpkg.manifest_path)) and ($$ws_norm | has($$p.name))) | \
+	                 if $$p.source != null then \
+	                   "isolated harness \($$hpkg.name) resolves workspace package \($$p.name) from external source \($$p.source)" \
+	                 elif norm($$p.manifest_path) != $$ws_norm[$$p.name] then \
+	                   "isolated harness \($$hpkg.name) resolves \($$p.name) at \($$p.manifest_path) instead of production manifest \($$ws_norm[$$p.name])" \
+	                 else empty end] \
+	             end)) as $$errs | \
+	         if ($$errs | length) > 0 then error($$errs | join("; ")) \
+	         elif $$structural == 1 then "verified isolated harness: \($$hpkg.name) (structural)" \
+	         else "verified isolated harness: \($$hpkg.name)" end \
 	       end'); \
 	    harness_summary=$${harness_summary%$$'\r'}; \
 	    printf '%s\n' "$$harness_summary"; \
-	    "$(CARGO)" check --locked --manifest-path "$$manifest" --target-dir "$(ISOLATED_TARGET_DIR)" --all-targets; \
+	    if [[ $$structural_only -eq 0 ]]; then \
+	      "$(CARGO)" check --locked --manifest-path "$$manifest" --target-dir "$(ISOLATED_TARGET_DIR)" --all-targets; \
+	    fi; \
 	  done <<< "$$rel_list"; \
 	done <<< "$$catalog_bases"; \
 	if [[ $$harness_count -eq 0 ]]; then \
@@ -1086,17 +1143,34 @@ coverage-gate:
 	  fi
 
 coverage-branch:
-	"$(CARGO)" llvm-cov --version
-	mkdir -p "$(COVERAGE_OUTPUT_DIR)"
-	$(NO_KACHE_ENV) CARGO_TARGET_DIR="$(COVERAGE_TARGET_DIR)" \
-	  "$(CARGO)" "+$(MIRI_TOOLCHAIN)" llvm-cov --branch --workspace --all-features --locked --json --summary-only \
-	    --ignore-filename-regex "$(COVERAGE_IGNORE_REGEX)" \
-	    --output-path "$(COVERAGE_OUTPUT_DIR)/branch-summary.json"
+	MIRI_TOOLCHAIN="$(MIRI_TOOLCHAIN)" COVERAGE_IGNORE_REGEX="$(COVERAGE_IGNORE_REGEX)" \
+	  CARGO="$(CARGO)" JQ="$(JQ)" GIT="$(GIT)" \
+	  "$(SHELL)" scripts/coverage-observe.sh branch \
+	    --output-dir "$(COVERAGE_OUTPUT_DIR)" \
+	    --target-dir "$(COVERAGE_TARGET_DIR)-branch"
+
+coverage-profiles:
+	COVERAGE_IGNORE_REGEX="$(COVERAGE_IGNORE_REGEX)" \
+	  CARGO="$(CARGO)" JQ="$(JQ)" GIT="$(GIT)" \
+	  "$(SHELL)" scripts/coverage-observe.sh profiles
 
 mutants:
 	"$(CARGO)" mutants --version
 	mkdir -p "$(MUTANTS_OUTPUT_DIR)"
 	"$(CARGO)" mutants --config "$(MUTANTS_CONFIG)" --output "$(MUTANTS_OUTPUT_DIR)"
+
+mutants-priority:
+	@set -euo pipefail; \
+	if [[ -z $$MUTATION_SHARD ]]; then \
+	  printf 'error: MUTATION_SHARD is required (e.g., MUTATION_SHARD=buf)\n' >&2; \
+	  exit 2; \
+	fi; \
+	MUTANTS_CONFIG="$(MUTANTS_CONFIG)" CARGO="$(CARGO)" JQ="$(JQ)" GIT="$(GIT)" \
+	  "$(SHELL)" scripts/mutation-baseline.sh run-shard "$$MUTATION_SHARD" \
+	    --output-dir "$(MUTANTS_OUTPUT_DIR)"
+
+deny:
+	"$(CARGO)" deny --offline check licenses bans sources
 
 fuzz-check:
 	"$(CARGO)" test --manifest-path crates/frost-integer/fuzz/Cargo.toml \
@@ -1200,10 +1274,13 @@ perf-ab:
 	exec "$$exe"
 
 bench-callgrind: export VALGRIND := $(VALGRIND)
-bench-callgrind: export CALLGRIND_BENCH := $(CALLGRIND_BENCH)
 bench-callgrind: export CALLGRIND_OUTPUT_DIR := $(CALLGRIND_OUTPUT_DIR)
 bench-callgrind:
 	@set -euo pipefail; \
+	if [[ ! $$CALLGRIND_BENCH =~ ^[A-Za-z0-9_][A-Za-z0-9_-]*$$ ]]; then \
+	  printf 'error: invalid CALLGRIND_BENCH: %q\n' "$$CALLGRIND_BENCH" >&2; \
+	  exit 2; \
+	fi; \
 	if ! command -v "$$VALGRIND" >/dev/null 2>&1; then \
 	  printf 'error: bench-callgrind requires Valgrind (VALGRIND=%s not found)\n' "$$VALGRIND" >&2; \
 	  exit 2; \
