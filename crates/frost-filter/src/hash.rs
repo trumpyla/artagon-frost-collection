@@ -259,6 +259,7 @@ impl Hasher for SipHasher13 {
 }
 
 /// Computes a deterministic 64-bit SipHash-1-3 digest for `key` under `seed`.
+#[cfg(test)]
 #[inline]
 pub(crate) fn hash_key_64<Q: Hash + ?Sized>(seed: u64, key: &Q) -> u64 {
     let mut hasher = SipHasher13::from_key(SipKey::new(seed));

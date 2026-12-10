@@ -5,7 +5,7 @@ use core::{error::Error, fmt};
 use frost_core::__private::{rejected, sealed};
 use frost_core::read::{
     BatchContains, BatchValueRef, ElementType, Elements, Entries, Len, LookupRef, MapTypes,
-    MayContain, SetContains, SetGet, ValueRef,
+    MayContain, SetContains, SetGet, ValueRef, check_batch_len,
 };
 use frost_core::{Rejected, SnapshotValue};
 
@@ -107,16 +107,19 @@ pub struct Prefiltered<F, C> {
 
 impl<F, C> Prefiltered<F, C> {
     /// Borrow the membership filter.
+    #[inline]
     pub fn filter(&self) -> &F {
         &self.filter
     }
 
     /// Borrow the exact collection.
+    #[inline]
     pub fn inner(&self) -> &C {
         &self.inner
     }
 
     /// Recover both original parts by consuming the pair.
+    #[inline]
     pub fn into_inner(self) -> (F, C) {
         (self.filter, self.inner)
     }
@@ -264,9 +267,11 @@ impl<F: SnapshotValue, C: SnapshotValue> sealed::SnapshotValue for Prefiltered<F
 impl<F: SnapshotValue, C: SnapshotValue> SnapshotValue for Prefiltered<F, C> {}
 
 impl<F, C: Len + SnapshotValue> Len for Prefiltered<F, C> {
+    #[inline]
     fn len(&self) -> usize {
         self.inner.len()
     }
+    #[inline]
     fn is_empty(&self) -> bool {
         self.inner.is_empty()
     }
@@ -281,6 +286,7 @@ impl<F, C: Elements + SnapshotValue> Elements for Prefiltered<F, C> {
         = C::Iter<'a>
     where
         Self: 'a;
+    #[inline]
     fn elements(&self) -> Self::Iter<'_> {
         self.inner.elements()
     }
@@ -296,14 +302,18 @@ impl<F, C: Entries + SnapshotValue> Entries for Prefiltered<F, C> {
         = C::Iter<'a>
     where
         Self: 'a;
+    #[inline]
     fn entries(&self) -> Self::Iter<'_> {
         self.inner.entries()
     }
 }
 
+const PREFILTER_BATCH_CHUNK: usize = 64;
+
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + SetContains<Q>> SetContains<Q>
     for Prefiltered<F, C>
 {
+    #[inline]
     fn contains(&self, query: &Q) -> bool {
         self.filter.may_contain(query) && self.inner.contains(query)
     }
@@ -312,9 +322,50 @@ impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + SetContains<Q>> SetContains
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + BatchContains<Q>> BatchContains<Q>
     for Prefiltered<F, C>
 {
+    #[track_caller]
+    fn contains_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("contains_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let mut mask = [false; PREFILTER_BATCH_CHUNK];
+        for (q_chunk, o_chunk) in queries
+            .chunks(PREFILTER_BATCH_CHUNK)
+            .zip(out.chunks_mut(PREFILTER_BATCH_CHUNK))
+        {
+            let slice = &mut mask[..q_chunk.len()];
+            self.filter.may_contain_ref_batch(q_chunk, slice);
+            for (slot, (&maybe, &q)) in o_chunk.iter_mut().zip(slice.iter().zip(q_chunk)) {
+                *slot = maybe && self.inner.contains(q);
+            }
+        }
+    }
+
+    #[track_caller]
+    fn contains_batch(&self, queries: &[Q], out: &mut [bool])
+    where
+        Q: Sized,
+    {
+        check_batch_len("contains_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let mut mask = [false; PREFILTER_BATCH_CHUNK];
+        for (q_chunk, o_chunk) in queries
+            .chunks(PREFILTER_BATCH_CHUNK)
+            .zip(out.chunks_mut(PREFILTER_BATCH_CHUNK))
+        {
+            let slice = &mut mask[..q_chunk.len()];
+            self.filter.may_contain_batch(q_chunk, slice);
+            for (slot, (&maybe, q)) in o_chunk.iter_mut().zip(slice.iter().zip(q_chunk)) {
+                *slot = maybe && self.inner.contains(q);
+            }
+        }
+    }
 }
 
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + SetGet<Q>> SetGet<Q> for Prefiltered<F, C> {
+    #[inline]
     fn get(&self, query: &Q) -> Option<&Self::Item> {
         if self.filter.may_contain(query) {
             self.inner.get(query)
@@ -328,6 +379,7 @@ impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + ValueRef<Q>> ValueRef<Q>
     for Prefiltered<F, C>
 {
     type Value = C::Value;
+    #[inline]
     fn get_ref(&self, query: &Q) -> Option<&Self::Value> {
         if self.filter.may_contain(query) {
             self.inner.get_ref(query)
@@ -340,11 +392,52 @@ impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + ValueRef<Q>> ValueRef<Q>
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + BatchValueRef<Q>> BatchValueRef<Q>
     for Prefiltered<F, C>
 {
+    #[track_caller]
+    fn get_ref_batch<'a>(&'a self, queries: &[&Q], out: &mut [Option<&'a Self::Value>]) {
+        check_batch_len("get_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let mut mask = [false; PREFILTER_BATCH_CHUNK];
+        for (q_chunk, o_chunk) in queries
+            .chunks(PREFILTER_BATCH_CHUNK)
+            .zip(out.chunks_mut(PREFILTER_BATCH_CHUNK))
+        {
+            let slice = &mut mask[..q_chunk.len()];
+            self.filter.may_contain_ref_batch(q_chunk, slice);
+            for (slot, (&maybe, &q)) in o_chunk.iter_mut().zip(slice.iter().zip(q_chunk)) {
+                *slot = if maybe { self.inner.get_ref(q) } else { None };
+            }
+        }
+    }
+
+    #[track_caller]
+    fn get_batch<'a>(&'a self, queries: &[Q], out: &mut [Option<&'a Self::Value>])
+    where
+        Q: Sized,
+    {
+        check_batch_len("get_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let mut mask = [false; PREFILTER_BATCH_CHUNK];
+        for (q_chunk, o_chunk) in queries
+            .chunks(PREFILTER_BATCH_CHUNK)
+            .zip(out.chunks_mut(PREFILTER_BATCH_CHUNK))
+        {
+            let slice = &mut mask[..q_chunk.len()];
+            self.filter.may_contain_batch(q_chunk, slice);
+            for (slot, (&maybe, q)) in o_chunk.iter_mut().zip(slice.iter().zip(q_chunk)) {
+                *slot = if maybe { self.inner.get_ref(q) } else { None };
+            }
+        }
+    }
 }
 
 impl<Q: ?Sized, F: MayContain<Q>, C: SnapshotValue + LookupRef<Q>> LookupRef<Q>
     for Prefiltered<F, C>
 {
+    #[inline]
     fn get_key_value(&self, query: &Q) -> Option<(&Self::Key, &Self::Value)> {
         if self.filter.may_contain(query) {
             self.inner.get_key_value(query)

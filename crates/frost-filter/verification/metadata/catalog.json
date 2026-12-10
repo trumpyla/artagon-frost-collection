@@ -1601,6 +1601,29 @@
       "target": "tests/bloom.rs",
       "cfg": "none",
       "cost": "bounded"
+    },
+    {
+      "id": "T-PREFILTERED-006",
+      "file": "tests/prefiltered.rs",
+      "selector": "test:pipelined_batch_chunks_tails_sentinels_and_exact_probe_counts",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact backing-store probe counts equal filter positives only, sentinel values clear on negatives, and multi-chunk batch answers match scalar lookups",
+      "scenario": "Verify Prefiltered 64-item chunked batching with 4-way pipelined Fuse8/Xor8 filters across chunk boundaries and tail lengths 0..=135",
+      "seed": "fixed",
+      "target": "tests/prefiltered.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ]
 }

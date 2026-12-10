@@ -15,20 +15,13 @@ use core::hash::Hash;
 use core::mem::size_of;
 use core::ops::BitXor;
 
-use crate::hash::{attempt_seed, hash_key_64, mix64};
-use crate::policy::{FilterError, FilterPolicy};
+use frost_core::read::check_batch_len;
 
-/// Domain-separation salt for slot positions (`"FLTLAYOT"`).
-const LAYOUT_SALT: u64 = 0x464c_544c_4159_4f54;
+use crate::hash::{SipKey, attempt_seed, hash_key_64_with_key, mix64};
+use crate::policy::{FilterError, FilterPolicy};
 
 /// Domain-separation salt for fingerprints (`"FLTFNGPR"`).
 const FINGERPRINT_SALT: u64 = 0x464c_5446_4e47_5052;
-
-/// Hash word from which a layout derives the three slot positions of a digest.
-#[inline]
-pub(crate) const fn layout_hash(digest: u64) -> u64 {
-    mix64(digest ^ LAYOUT_SALT)
-}
 
 /// Maps `hash` uniformly onto `0..range` with a 128-bit multiply-high.
 #[inline]
@@ -79,7 +72,7 @@ pub(crate) trait Layout: Copy + fmt::Debug {
     fn array_len(&self) -> usize;
 
     /// Three distinct slot positions below [`array_len`](Self::array_len) for a
-    /// [`layout_hash`] word.
+    /// 64-bit SipHash-1-3 `digest`.
     fn positions(&self, hash: u64) -> [usize; 3];
 }
 
@@ -120,8 +113,8 @@ impl Layout for XorLayout {
 pub(crate) struct Core<F, L> {
     /// `None` for an empty filter, which stores no table.
     layout: Option<L>,
-    /// Seed of the successful construction attempt.
-    seed: u64,
+    /// Precomputed SipHash-1-3 key of the successful construction attempt.
+    sip_key: SipKey,
     table: Box<[F]>,
     exact_len: usize,
 }
@@ -131,7 +124,7 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
     pub(crate) fn empty(policy: FilterPolicy) -> Self {
         Self {
             layout: None,
-            seed: policy.seed(),
+            sip_key: SipKey::new(policy.seed()),
             table: Box::default(),
             exact_len: 0,
         }
@@ -146,19 +139,24 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
         if keys.is_empty() {
             return Ok(Self::empty(policy));
         }
-        let exact_len = count_distinct_keys(keys, policy.seed())?;
+        let base_sip_key = SipKey::new(policy.seed());
+        let exact_len = count_distinct_keys(keys, &base_sip_key)?;
         let mut digests = try_with_capacity::<u64>(keys.len())?;
         for attempt in 0..=policy.max_retries() {
-            let seed = attempt_seed(policy.seed(), attempt);
+            let sip_key = if attempt == 0 {
+                base_sip_key
+            } else {
+                SipKey::new(attempt_seed(policy.seed(), attempt))
+            };
             digests.clear();
-            digests.extend(keys.iter().map(|key| hash_key_64(seed, key)));
+            digests.extend(keys.iter().map(|key| hash_key_64_with_key(&sip_key, key)));
             digests.sort_unstable();
             digests.dedup();
             let layout = L::plan(digests.len()).ok_or(FilterError::CapacityExceeded)?;
             if let Some(table) = peel::<F, L>(&digests, &layout)? {
                 return Ok(Self {
                     layout: Some(layout),
-                    seed,
+                    sip_key,
                     table,
                     exact_len,
                 });
@@ -175,9 +173,94 @@ impl<F: Fingerprint, L: Layout> Core<F, L> {
         let Some(layout) = &self.layout else {
             return false;
         };
-        let digest = hash_key_64(self.seed, query);
-        let [a, b, c] = layout.positions(layout_hash(digest));
-        F::of_digest(digest) == self.table[a] ^ self.table[b] ^ self.table[c]
+        let digest = hash_key_64_with_key(&self.sip_key, query);
+        let [a, b, c] = layout.positions(digest);
+        let table = &*self.table;
+        F::of_digest(digest) == table[a] ^ table[b] ^ table[c]
+    }
+
+    #[track_caller]
+    pub(crate) fn contains_ref_batch<Q: Hash + ?Sized>(&self, queries: &[&Q], out: &mut [bool]) {
+        check_batch_len("may_contain_ref_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let Some(layout) = &self.layout else {
+            out.fill(false);
+            return;
+        };
+        let sip_key = &self.sip_key;
+        let table = &*self.table;
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for (&[q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let d0 = hash_key_64_with_key(sip_key, q0);
+            let d1 = hash_key_64_with_key(sip_key, q1);
+            let d2 = hash_key_64_with_key(sip_key, q2);
+            let d3 = hash_key_64_with_key(sip_key, q3);
+
+            let [a0, b0, c0] = layout.positions(d0);
+            let [a1, b1, c1] = layout.positions(d1);
+            let [a2, b2, c2] = layout.positions(d2);
+            let [a3, b3, c3] = layout.positions(d3);
+
+            let x0 = table[a0] ^ table[b0] ^ table[c0];
+            let x1 = table[a1] ^ table[b1] ^ table[c1];
+            let x2 = table[a2] ^ table[b2] ^ table[c2];
+            let x3 = table[a3] ^ table[b3] ^ table[c3];
+
+            out_chunk[0] = F::of_digest(d0) == x0;
+            out_chunk[1] = F::of_digest(d1) == x1;
+            out_chunk[2] = F::of_digest(d2) == x2;
+            out_chunk[3] = F::of_digest(d3) == x3;
+        }
+        for (slot, &q) in o_rem.iter_mut().zip(q_rem) {
+            let d = hash_key_64_with_key(sip_key, q);
+            let [a, b, c] = layout.positions(d);
+            *slot = F::of_digest(d) == table[a] ^ table[b] ^ table[c];
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn contains_batch<Q: Hash>(&self, queries: &[Q], out: &mut [bool]) {
+        check_batch_len("may_contain_batch", queries.len(), out.len());
+        if queries.is_empty() {
+            return;
+        }
+        let Some(layout) = &self.layout else {
+            out.fill(false);
+            return;
+        };
+        let sip_key = &self.sip_key;
+        let table = &*self.table;
+        let (q_chunks, q_rem) = queries.as_chunks::<4>();
+        let (o_chunks, o_rem) = out.as_chunks_mut::<4>();
+        for ([q0, q1, q2, q3], out_chunk) in q_chunks.iter().zip(o_chunks) {
+            let d0 = hash_key_64_with_key(sip_key, q0);
+            let d1 = hash_key_64_with_key(sip_key, q1);
+            let d2 = hash_key_64_with_key(sip_key, q2);
+            let d3 = hash_key_64_with_key(sip_key, q3);
+
+            let [a0, b0, c0] = layout.positions(d0);
+            let [a1, b1, c1] = layout.positions(d1);
+            let [a2, b2, c2] = layout.positions(d2);
+            let [a3, b3, c3] = layout.positions(d3);
+
+            let x0 = table[a0] ^ table[b0] ^ table[c0];
+            let x1 = table[a1] ^ table[b1] ^ table[c1];
+            let x2 = table[a2] ^ table[b2] ^ table[c2];
+            let x3 = table[a3] ^ table[b3] ^ table[c3];
+
+            out_chunk[0] = F::of_digest(d0) == x0;
+            out_chunk[1] = F::of_digest(d1) == x1;
+            out_chunk[2] = F::of_digest(d2) == x2;
+            out_chunk[3] = F::of_digest(d3) == x3;
+        }
+        for (slot, q) in o_rem.iter_mut().zip(q_rem) {
+            let d = hash_key_64_with_key(sip_key, q);
+            let [a, b, c] = layout.positions(d);
+            *slot = F::of_digest(d) == table[a] ^ table[b] ^ table[c];
+        }
     }
 
     /// Number of distinct build keys by `Eq`, counted before digest dedup.
@@ -223,7 +306,7 @@ impl<F: Clone, L: Clone> Clone for Core<F, L> {
     fn clone(&self) -> Self {
         Self {
             layout: self.layout.clone(),
-            seed: self.seed,
+            sip_key: self.sip_key,
             table: self.table.clone(),
             exact_len: self.exact_len,
         }
@@ -233,12 +316,12 @@ impl<F: Clone, L: Clone> Clone for Core<F, L> {
 /// Counts distinct keys by `Eq`. Equal keys have equal digests, so the
 /// equality search only runs within groups of equal digests. Unequal keys with
 /// colliding digests count separately.
-fn count_distinct_keys<K: Eq + Hash>(keys: &[K], seed: u64) -> Result<usize, FilterError> {
+fn count_distinct_keys<K: Eq + Hash>(keys: &[K], sip_key: &SipKey) -> Result<usize, FilterError> {
     let mut order = try_with_capacity::<(u64, usize)>(keys.len())?;
     order.extend(
         keys.iter()
             .enumerate()
-            .map(|(index, key)| (hash_key_64(seed, key), index)),
+            .map(|(index, key)| (hash_key_64_with_key(sip_key, key), index)),
     );
     order.sort_unstable();
     let mut distinct = 0_usize;
@@ -271,7 +354,7 @@ fn peel<F: Fingerprint, L: Layout>(
     let mut degree = try_filled(len, 0_u32)?;
     let mut xor_digest = try_filled(len, 0_u64)?;
     for &digest in digests {
-        for slot in layout.positions(layout_hash(digest)) {
+        for slot in layout.positions(digest) {
             degree[slot] += 1;
             xor_digest[slot] ^= digest;
         }
@@ -292,7 +375,7 @@ fn peel<F: Fingerprint, L: Layout>(
         }
         let digest = xor_digest[slot];
         stack.push((digest, slot));
-        for other in layout.positions(layout_hash(digest)) {
+        for other in layout.positions(digest) {
             degree[other] -= 1;
             xor_digest[other] ^= digest;
             if degree[other] == 1 {
@@ -309,7 +392,7 @@ fn peel<F: Fingerprint, L: Layout>(
 
     let mut table = try_filled(len, F::default())?;
     for &(digest, slot) in stack.iter().rev() {
-        let [a, b, c] = layout.positions(layout_hash(digest));
+        let [a, b, c] = layout.positions(digest);
         // `table[slot]` is still zero and is one of `a`, `b` and `c`.
         table[slot] = F::of_digest(digest) ^ table[a] ^ table[b] ^ table[c];
     }
@@ -515,6 +598,19 @@ macro_rules! peeling_filter {
             #[inline]
             fn may_contain(&self, query: &Q) -> bool {
                 self.core.contains(query)
+            }
+
+            #[track_caller]
+            fn may_contain_ref_batch(&self, queries: &[&Q], out: &mut [bool]) {
+                self.core.contains_ref_batch(queries, out);
+            }
+
+            #[track_caller]
+            fn may_contain_batch(&self, queries: &[Q], out: &mut [bool])
+            where
+                Q: Sized,
+            {
+                self.core.contains_batch(queries, out);
             }
 
             #[inline]

@@ -329,3 +329,103 @@ fn sealed_standard_sets_and_maps_support_borrowed_lookups() {
     assert_eq!(pair.get("alpha"), Some(&17));
     assert_eq!(pair.get("alias"), None);
 }
+
+#[test]
+fn pipelined_batch_chunks_tails_sentinels_and_exact_probe_counts() {
+    use frost_filter::{FrozenBinaryFuse8, FrozenXor8};
+
+    let present_names: Vec<String> = (0..32).map(|i| format!("key-{i}")).collect();
+    let present_refs: Vec<&str> = present_names.iter().map(String::as_str).collect();
+    let pair = Pair::try_from_map_parts_checked(
+        Probe::new(present_names.clone()),
+        Exact::new(&present_refs),
+    )
+    .unwrap();
+
+    // Build a 135-query sequence spanning >2 64-item Prefiltered chunks and 0..=3 4-way tails,
+    // mixing hits, "alias" false positives, and definite negatives.
+    let queries: Vec<String> = (0..135)
+        .map(|i| match i % 5 {
+            0 => format!("key-{}", i % 32),
+            1 => "alias".to_owned(),
+            _ => format!("absent-{i}"),
+        })
+        .collect();
+    let query_refs: Vec<&str> = queries.iter().map(String::as_str).collect();
+    let sentinel_val: u16 = 9_999;
+
+    for batch_len in [0_usize, 1, 2, 3, 4, 5, 63, 64, 65, 128, 135] {
+        let owned_slice = &queries[..batch_len];
+        let borrowed_slice = &query_refs[..batch_len];
+        let expected_filter_positives = owned_slice
+            .iter()
+            .filter(|q| pair.filter().keys.contains(q) || q.as_str() == "alias")
+            .count();
+        let expected_bools: Vec<bool> = owned_slice
+            .iter()
+            .map(|q| pair.inner().data.contains_key(q))
+            .collect();
+        let expected_vals: Vec<Option<&u16>> = owned_slice
+            .iter()
+            .map(|q| pair.inner().data.get(q))
+            .collect();
+
+        let f0 = pair.filter().counts.reads.get();
+        let e0 = pair.inner().counts.reads.get();
+        let mut found_owned = vec![true; batch_len];
+        pair.contains_batch(owned_slice, &mut found_owned);
+        assert_eq!(found_owned, expected_bools);
+        assert_eq!(pair.filter().counts.reads.get() - f0, batch_len);
+        assert_eq!(
+            pair.inner().counts.reads.get() - e0,
+            expected_filter_positives
+        );
+
+        let f1 = pair.filter().counts.reads.get();
+        let e1 = pair.inner().counts.reads.get();
+        let mut found_borrowed = vec![true; batch_len];
+        pair.contains_ref_batch(borrowed_slice, &mut found_borrowed);
+        assert_eq!(found_borrowed, expected_bools);
+        assert_eq!(pair.filter().counts.reads.get() - f1, batch_len);
+        assert_eq!(
+            pair.inner().counts.reads.get() - e1,
+            expected_filter_positives
+        );
+
+        let f2 = pair.filter().counts.reads.get();
+        let e2 = pair.inner().counts.reads.get();
+        let mut vals_owned = vec![Some(&sentinel_val); batch_len];
+        pair.get_batch(owned_slice, &mut vals_owned);
+        assert_eq!(vals_owned, expected_vals);
+        assert_eq!(pair.filter().counts.reads.get() - f2, batch_len);
+        assert_eq!(
+            pair.inner().counts.reads.get() - e2,
+            expected_filter_positives
+        );
+
+        let f3 = pair.filter().counts.reads.get();
+        let e3 = pair.inner().counts.reads.get();
+        let mut vals_borrowed = vec![Some(&sentinel_val); batch_len];
+        pair.get_ref_batch(borrowed_slice, &mut vals_borrowed);
+        assert_eq!(vals_borrowed, expected_vals);
+        assert_eq!(pair.filter().counts.reads.get() - f3, batch_len);
+        assert_eq!(
+            pair.inner().counts.reads.get() - e3,
+            expected_filter_positives
+        );
+    }
+
+    // Exercise real FrozenBinaryFuse8 and FrozenXor8 4-way pipelined filters inside Prefiltered.
+    let fuse_pair =
+        Prefiltered::try_build_map(Exact::new(&present_refs), FrozenBinaryFuse8::try_from_keys)
+            .unwrap();
+    let xor_pair =
+        Prefiltered::try_build_map(Exact::new(&present_refs), FrozenXor8::try_from_keys).unwrap();
+    let mut fuse_out = vec![true; queries.len()];
+    let mut xor_out = vec![true; queries.len()];
+    fuse_pair.contains_ref_batch(&query_refs, &mut fuse_out);
+    xor_pair.contains_ref_batch(&query_refs, &mut xor_out);
+    assert_eq!(fuse_out, xor_out);
+    assert!(fuse_pair.inner().counts.reads.get() < queries.len());
+    assert!(xor_pair.inner().counts.reads.get() < queries.len());
+}
