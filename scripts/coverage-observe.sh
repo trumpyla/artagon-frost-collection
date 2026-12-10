@@ -200,6 +200,25 @@ compute_denominator_fingerprint() {
   printf '%s' "$canonical" | sha256_stdin
 }
 
+compute_resolved_graph_sha256() {
+  local graph_json=$1
+  local canonical=""
+  # shellcheck disable=SC2016
+  canonical=$(printf '%s\n' "$graph_json" | "$jq_bin" -Sc '
+    map({
+      pkg: .pkg,
+      version: .version,
+      source: .source,
+      features: (.features | unique | sort),
+      deps: (.deps | unique | sort),
+      topology_verified: .topology_verified
+    })
+    | unique
+    | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))
+  ')
+  printf '%s' "$canonical" | sha256_stdin
+}
+
 normalize_raw_summary() {
   local raw_path=$1
   local root_prefix=$2
@@ -728,6 +747,7 @@ cmd_check_ratchet() {
         and valid_file_metric(.summary.lines)
         and valid_file_metric(.summary.regions)
         and valid_file_metric(.summary.functions)
+        and ((.summary | has("branches") | not) or valid_file_metric(.summary.branches))
       ) | not) then
         error($label + " contains invalid per-file coverage counters")
       else
@@ -1001,6 +1021,9 @@ cmd_validate_workspace() {
       error("producer receipt missing non-negative integer tool_exit_code")
     elif ($tool_exit_set == 1 and (.tool_exit_code != ($tool_exit_str | tonumber))) then
       error("--tool-exit (" + $tool_exit_str + ") disagrees with producer receipt tool_exit_code (" + (.tool_exit_code | tostring) + ")")
+    elif (.resolved_graph_sha256 != null)
+      and (((.resolved_graph_sha256 | type) != "string") or ((.resolved_graph_sha256 | test("^[0-9a-f]{64}$")) | not)) then
+      error("producer receipt resolved_graph_sha256 must be a 64-hex lowercase SHA-256 when present")
     else
       {
         host_triple: (.host_triple // .host_target),
@@ -1015,6 +1038,7 @@ cmd_validate_workspace() {
         source_dirty: .source_dirty,
         ignore_filename_regex: .ignore_filename_regex,
         argv: .command_argv,
+        resolved_graph_sha256: (.resolved_graph_sha256 // null),
         tool_exit_code: .tool_exit_code
       }
     end
@@ -1024,7 +1048,7 @@ cmd_validate_workspace() {
 
   local rec_host="" rec_target="" rec_release="" rec_commit="" rec_llvm_tool=""
   local rec_pair_scope="" rec_llvm_cov="" rec_llvm_prof="" rec_rev="" rec_dirty=""
-  local rec_ignore="" rec_argv="" rec_exit=0
+  local rec_ignore="" rec_argv="" rec_graph_sha="" rec_exit=0
   rec_host=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.host_triple')
   rec_target=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.target')
   rec_release=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.rustc_release')
@@ -1037,6 +1061,7 @@ cmd_validate_workspace() {
   rec_dirty=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.source_dirty')
   rec_ignore=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.ignore_filename_regex')
   rec_argv=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -c '.argv')
+  rec_graph_sha=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.resolved_graph_sha256 // ""')
   rec_exit=$(printf '%s\n' "$receipt_checked" | "$jq_bin" -r '.tool_exit_code')
   local rec_cargo_ver="cargo ${rec_release}"
   local rec_rustc_verbose="rustc ${rec_release} (${rec_commit})"$'\n'"host: ${rec_host}"$'\n'"release: ${rec_release}"$'\n'"commit-hash: ${rec_commit}"
@@ -1130,8 +1155,9 @@ cmd_validate_workspace() {
     exit 3
   fi
 
-  local graph_json=""
+  local graph_json="" graph_mode="live"
   if [[ -n $graph_json_arg ]]; then
+    graph_mode="imported"
     if ! graph_json=$(printf '%s\n' "$graph_json_arg" | "$jq_bin" -e '
       if (type == "array" and length > 0)
          and all(.[]; (type == "object")
@@ -1156,6 +1182,7 @@ cmd_validate_workspace() {
       exit 2
     fi
   elif [[ -n $tree_file ]]; then
+    graph_mode="imported"
     if [[ ! -f $tree_file ]]; then
       printf 'error: tree file not found: %s\n' "$tree_file" >&2
       exit 2
@@ -1203,6 +1230,33 @@ cmd_validate_workspace() {
     fi
   fi
 
+  local graph_sha="" graph_provenance="" graph_provenance_verified=false
+  graph_sha=$(compute_resolved_graph_sha256 "$graph_json")
+  if [[ $graph_mode == live ]]; then
+    if [[ -n $rec_graph_sha && $graph_sha != "$rec_graph_sha" ]]; then
+      printf 'error: live resolved feature graph sha256 (%s) disagrees with producer receipt resolved_graph_sha256 (%s)\n' \
+        "$graph_sha" "$rec_graph_sha" >&2
+      exit 4
+    fi
+    graph_provenance="live_checkout_verified"
+    graph_provenance_verified=true
+  elif [[ -n $rec_graph_sha ]]; then
+    if [[ $graph_sha != "$rec_graph_sha" ]]; then
+      printf 'error: imported resolved feature graph sha256 (%s) disagrees with producer receipt resolved_graph_sha256 (%s)\n' \
+        "$graph_sha" "$rec_graph_sha" >&2
+      exit 4
+    fi
+    graph_provenance="receipt_digest_verified"
+    graph_provenance_verified=true
+  else
+    if ((require_clean == 1)); then
+      printf 'error: --require-clean refuses unbound offline graph import without producer receipt resolved_graph_sha256\n' >&2
+      exit 4
+    fi
+    graph_provenance="unbound_offline_import"
+    graph_provenance_verified=false
+  fi
+
   local files_json="" denom_fp=""
   files_json=$(printf '%s\n' "$normalized" | "$jq_bin" -c '.files')
   denom_fp=$(compute_denominator_fingerprint "$files_json")
@@ -1228,6 +1282,9 @@ cmd_validate_workspace() {
     --argjson argv "$rec_argv" \
     --arg ignore "$rec_ignore" \
     --argjson graph "$graph_json" \
+    --arg graph_sha "$graph_sha" \
+    --arg graph_provenance "$graph_provenance" \
+    --argjson graph_provenance_verified "$graph_provenance_verified" \
     --arg denom_fp "$denom_fp" \
     --arg raw_path "$rel_raw_path" \
     --arg raw_sha "$raw_sha" \
@@ -1259,6 +1316,9 @@ cmd_validate_workspace() {
       report_packages: ["workspace-library-crates"],
       ignore_filename_regex: $ignore,
       resolved_feature_graph: $graph,
+      resolved_graph_sha256: $graph_sha,
+      resolved_graph_provenance: $graph_provenance,
+      resolved_graph_provenance_verified: $graph_provenance_verified,
       denominator_fingerprint: $denom_fp,
       totals: .totals,
       files: .files,
@@ -2258,7 +2318,10 @@ cmd_compare() {
         and valid_file_metric(.summary.lines)
         and valid_file_metric(.summary.regions)
         and valid_file_metric(.summary.functions)
+        and ((.summary | has("branches") | not) or valid_file_metric(.summary.branches))
       ) | not) then
+        false
+      elif (($rec.totals | has("branches")) and (valid_file_metric($rec.totals.branches) | not)) then
         false
       elif ([$rec.files[].path] | length) != ([$rec.files[].path] | unique | length) then
         false
@@ -2269,6 +2332,24 @@ cmd_compare() {
         and (([ $rec.files[].summary.regions.count ] | add // 0) == $rec.totals.regions.count)
         and (([ $rec.files[].summary.functions.covered ] | add // 0) == $rec.totals.functions.covered)
         and (([ $rec.files[].summary.functions.count ] | add // 0) == $rec.totals.functions.count)
+        and (
+          if ($rec.totals | has("branches")) and all($rec.files[]; .summary | has("branches")) then
+            (([ $rec.files[].summary.branches.covered ] | add // 0) == $rec.totals.branches.covered)
+            and (([ $rec.files[].summary.branches.count ] | add // 0) == $rec.totals.branches.count)
+          else
+            true
+          end
+        )
+      end;
+    def graph_provenance_ok($rec):
+      if $rec.kind != "workspace" then
+        true
+      else
+        ($rec.resolved_graph_provenance_verified == true)
+        and (($rec.resolved_graph_provenance == "live_checkout_verified")
+             or ($rec.resolved_graph_provenance == "receipt_digest_verified"))
+        and non_empty_str($rec.resolved_graph_sha256)
+        and ($rec.resolved_graph_sha256 | test("^[0-9a-f]{64}$"))
       end;
     def canonical_graph($g):
       if ($g | type) == "array" and ($g | length) > 0
@@ -2315,6 +2396,8 @@ cmd_compare() {
       (known_identity_str($base.llvm_profdata_version) | not) or (known_identity_str($cand.llvm_profdata_version) | not) or
       (canonical_graph($base.resolved_feature_graph) == null) or
       (canonical_graph($cand.resolved_feature_graph) == null) or
+      (graph_provenance_ok($base) | not) or
+      (graph_provenance_ok($cand) | not) or
       ($base.kind != $cand.kind) or
       ($base.profile != $cand.profile) or
       ($base.target != $cand.target) or
@@ -2327,6 +2410,7 @@ cmd_compare() {
       ($base.effective_features != $cand.effective_features) or
       ($base.executed_test_selector != $cand.executed_test_selector) or
       ($base.report_packages != $cand.report_packages) or
+      (($base.kind == "workspace") and ($base.resolved_graph_sha256 != $cand.resolved_graph_sha256)) or
       (canonical_graph($base.resolved_feature_graph) != canonical_graph($cand.resolved_feature_graph))
     ) then
       {status: "scope_mismatch", exit_code: 4}

@@ -791,7 +791,23 @@ JSON
   raw_sha=${raw_sha%% *}
   apple_sha=${apple_sha%% *}
 
-  jq -n --arg sha "$raw_sha" '{
+  printf '%s\n' \
+    '0frost-collections v0.4.0 [default,std]' \
+    '1frost-core v0.4.0 [alloc,domain,std]' >"$tree"
+
+  local tree_canonical_graph tree_graph_sha=""
+  tree_canonical_graph=$(jq -Sc -n '[
+    {"pkg":"frost-collections","version":"v0.4.0","source":"registry","features":["default","std"],"deps":["frost-core@v0.4.0(registry)[alloc,domain,std]"],"topology_verified":true},
+    {"pkg":"frost-core","version":"v0.4.0","source":"registry","features":["alloc","domain","std"],"deps":[],"topology_verified":true}
+  ] | sort_by(.pkg, .version, .source, (.features | join(",")), (.deps | join(",")))')
+  if command -v sha256sum >/dev/null 2>&1; then
+    tree_graph_sha=$(printf '%s' "$tree_canonical_graph" | sha256sum)
+  else
+    tree_graph_sha=$(printf '%s' "$tree_canonical_graph" | shasum -a 256)
+  fi
+  tree_graph_sha=${tree_graph_sha%% *}
+
+  jq -n --arg sha "$raw_sha" --arg graph_sha "$tree_graph_sha" '{
     schema: "frost-coverage-scope/v1",
     host_target: "x86_64-unknown-linux-gnu",
     host_triple: "x86_64-unknown-linux-gnu",
@@ -807,6 +823,7 @@ JSON
     ignore_filename_regex: "(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/",
     command_argv: ["cargo", "llvm-cov", "--workspace", "--all-features", "--locked"],
     raw_summary_sha256: $sha,
+    resolved_graph_sha256: $graph_sha,
     tool_exit_code: 0
   }' >"$linux_receipt"
 
@@ -815,10 +832,6 @@ JSON
     .host_triple = "aarch64-apple-darwin" |
     .raw_summary_sha256 = $sha
   ' "$linux_receipt" >"$apple_receipt"
-
-  printf '%s\n' \
-    '0frost-collections v0.4.0 [default,std]' \
-    '1frost-core v0.4.0 [alloc,domain,std]' >"$tree"
 
   # Omitting --producer-receipt fails closed with exit 2.
   FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
@@ -852,11 +865,11 @@ JSON
   [ "$status" -eq 42 ]
   jq -e '.status == "tool_failed" and .tool_exit_code == 42 and .totals == null' "$failed_ws"
 
-  # Genuine Linux receipt produces valid measured v2 observation bound to receipt provenance.
+  # Genuine Linux receipt with matching resolved_graph_sha256 produces a verified offline v2 observation.
   FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
     run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
     validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
-    --output "$linux_ws" --target x86_64-unknown-linux-gnu --tree-file "$tree"
+    --output "$linux_ws" --target x86_64-unknown-linux-gnu --tree-file "$tree" --require-clean
   [ "$status" -eq 0 ]
   jq -e '
     .schema == "frost-coverage-observation/v2" and
@@ -868,9 +881,62 @@ JSON
     .source_dirty == false and
     (.argv | length == 5) and
     (.resolved_feature_graph | length == 2) and
+    .resolved_graph_provenance == "receipt_digest_verified" and
+    .resolved_graph_provenance_verified == true and
+    (.resolved_graph_sha256 | length == 64) and
     (.raw_artifact.sha256 | length == 64) and
     (.raw_artifact.immutable_archive_name == ("source-summary-" + .raw_artifact.sha256 + ".json"))
   ' "$linux_ws"
+
+  # Verified offline positive control with valid unmeasured 0/0 branches passes self-comparison.
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$linux_ws"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"status": "passed"'* ]]
+
+  # Changing one dependency edge while holding raw export and producer receipt fixed fails closed (exit 4).
+  local mutated_tree="$observe_root/mutated-tree.txt"
+  printf '%s\n' \
+    '0frost-collections v0.4.0 [default,std]' \
+    '0frost-core v0.4.0 [alloc,domain,std]' >"$mutated_tree"
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/mutated-tree-ws.json" --tree-file "$mutated_tree"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'disagrees with producer receipt resolved_graph_sha256'* ]]
+
+  local mutated_graph_json
+  mutated_graph_json=$(jq -c '.[0].deps = []' <<<"$tree_canonical_graph")
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    --output "$observe_root/mutated-json-ws.json" --resolved-graph-json "$mutated_graph_json"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'disagrees with producer receipt resolved_graph_sha256'* ]]
+
+  # Unbound offline import without resolved_graph_sha256 is refused by --require-clean and rejected by compare.
+  local unbound_receipt="$observe_root/unbound-receipt.json"
+  local unbound_ws="$observe_root/unbound-ws.json"
+  jq 'del(.resolved_graph_sha256)' "$linux_receipt" >"$unbound_receipt"
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$unbound_receipt" \
+    --output "$unbound_ws" --tree-file "$mutated_tree" --require-clean
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'refuses unbound offline graph import'* ]]
+
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw" --producer-receipt "$unbound_receipt" \
+    --output "$unbound_ws" --tree-file "$mutated_tree"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .resolved_graph_provenance == "unbound_offline_import" and
+    .resolved_graph_provenance_verified == false
+  ' "$unbound_ws"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$unbound_ws" "$unbound_ws"
+  [ "$status" -eq 4 ]
+  [[ "$output" == *'"status": "scope_mismatch"'* ]]
 
   # Forged measured record carrying non-zero, missing, null, or non-numeric tool_exit_code is rejected by compare (exit 3).
   local forged_exit="$observe_root/forged-exit.json"
@@ -979,11 +1045,27 @@ STUB
   STUB_GIT_HEAD="1ab66156d7f5298ddf8b853662ca2c51c6fb5d39" STUB_GIT_STATUS_OUT="" \
     FROST_REPO_ROOT="$observe_root" CARGO="$live_cargo" GIT="$live_git" \
     run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
-    validate-workspace --raw "$raw" --producer-receipt "$linux_receipt" \
+    validate-workspace --raw "$raw" --producer-receipt "$unbound_receipt" \
     --output "$observe_root/live-ok.json"
   [ "$status" -eq 0 ]
-  jq -e '.resolved_feature_graph | length == 2 and all(.[]; .topology_verified == true)' \
-    "$observe_root/live-ok.json"
+  jq -e '
+    .resolved_feature_graph | length == 2 and all(.[]; .topology_verified == true)
+  ' "$observe_root/live-ok.json"
+  jq -e '
+    .resolved_graph_provenance == "live_checkout_verified" and
+    .resolved_graph_provenance_verified == true
+  ' "$observe_root/live-ok.json"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$observe_root/live-ok.json" "$observe_root/live-ok.json"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"status": "passed"'* ]]
+
+  # Impossible per-file branch counter (-1/0) fails workspace compare (exit 2).
+  local bad_branch_ws="$observe_root/linux-ws-bad-branch.json"
+  jq '.files[0].summary.branches = {count: 0, covered: -1, percent: null, status: "unmeasured"}' \
+    "$linux_ws" >"$bad_branch_ws"
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$linux_ws" "$bad_branch_ws"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'"status": "inconsistent_totals"'* ]]
 
   # Compensating negative and overflow per-file counters with unchanged sum fail compare (exit 2).
   local comp_ws="$observe_root/linux-ws-compensating.json"
@@ -1341,6 +1423,35 @@ JSON
     run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
     validate-workspace --raw "$raw_tree_ws" --producer-receipt "$tree_receipt" --tree-file "$tree_edge" --output "$obs_edge"
   [ "$status" -eq 0 ]
+
+  # Bind each tree's own producer receipt digest so compare tests source and topology drift directly.
+  local reg_sha git_sha edge_sha
+  reg_sha=$(jq -r '.resolved_graph_sha256' "$obs_reg")
+  git_sha=$(jq -r '.resolved_graph_sha256' "$obs_git")
+  edge_sha=$(jq -r '.resolved_graph_sha256' "$obs_edge")
+  local reg_receipt="$observe_root/tree-receipt-reg.json"
+  local git_receipt="$observe_root/tree-receipt-git.json"
+  local edge_receipt="$observe_root/tree-receipt-edge.json"
+  jq --arg g "$reg_sha" '.resolved_graph_sha256 = $g' "$tree_receipt" >"$reg_receipt"
+  jq --arg g "$git_sha" '.resolved_graph_sha256 = $g' "$tree_receipt" >"$git_receipt"
+  jq --arg g "$edge_sha" '.resolved_graph_sha256 = $g' "$tree_receipt" >"$edge_receipt"
+
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw_tree_ws" --producer-receipt "$reg_receipt" --tree-file "$tree_reg" --output "$obs_reg"
+  [ "$status" -eq 0 ]
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw_tree_ws" --producer-receipt "$git_receipt" --tree-file "$tree_git" --output "$obs_git"
+  [ "$status" -eq 0 ]
+  FROST_REPO_ROOT="$observe_root" CARGO="$frost_cargo" \
+    run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" \
+    validate-workspace --raw "$raw_tree_ws" --producer-receipt "$edge_receipt" --tree-file "$tree_edge" --output "$obs_edge"
+  [ "$status" -eq 0 ]
+
+  run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$obs_reg" "$obs_reg"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"status": "passed"'* ]]
 
   run "$frost_bash" "$observe_root/scripts/coverage-observe.sh" compare "$obs_reg" "$obs_git"
   [ "$status" -eq 4 ]

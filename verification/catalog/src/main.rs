@@ -1826,6 +1826,108 @@ fn collect_str_literals_from_macro_tokens(
     collect_str_literals_from_tokens(tokens, enclosing_cfgs, out);
 }
 
+fn consume_disabled_prefix_len(trees: &[TokenTree]) -> Option<usize> {
+    if trees.is_empty() {
+        return None;
+    }
+    let total = trees.len();
+    let stream: TokenStream = trees.iter().cloned().collect();
+    let try_stmt = |input: syn::parse::ParseStream<'_>| -> syn::Result<usize> {
+        let _stmt: syn::Stmt = input.parse()?;
+        let rest: TokenStream = input.parse()?;
+        Ok(total.saturating_sub(rest.into_iter().count()))
+    };
+    if let Ok(consumed) = syn::parse::Parser::parse2(try_stmt, stream.clone()) {
+        if consumed > 0 {
+            return Some(consumed);
+        }
+    }
+    let try_arm = |input: syn::parse::ParseStream<'_>| -> syn::Result<usize> {
+        let _arm: syn::Arm = input.parse()?;
+        let rest: TokenStream = input.parse()?;
+        Ok(total.saturating_sub(rest.into_iter().count()))
+    };
+    if let Ok(consumed) = syn::parse::Parser::parse2(try_arm, stream.clone()) {
+        if consumed > 0 {
+            return Some(consumed);
+        }
+    }
+    let try_expr = |input: syn::parse::ParseStream<'_>| -> syn::Result<usize> {
+        let _expr: Expr = input.parse()?;
+        let rest: TokenStream = input.parse()?;
+        Ok(total.saturating_sub(rest.into_iter().count()))
+    };
+    if let Ok(consumed) = syn::parse::Parser::parse2(try_expr, stream) {
+        if consumed > 0 {
+            return Some(consumed);
+        }
+    }
+    None
+}
+
+fn skip_disabled_token_target(trees: &[TokenTree], mut i: usize) -> usize {
+    if let Some(consumed) = consume_disabled_prefix_len(&trees[i..]) {
+        return i + consumed;
+    }
+    while matches!(trees.get(i), Some(TokenTree::Punct(p)) if p.as_char() == '#')
+        && matches!(trees.get(i + 1), Some(TokenTree::Group(g)) if g.delimiter() == Delimiter::Bracket)
+    {
+        i += 2;
+    }
+    let is_ctrl = matches!(
+        trees.get(i),
+        Some(TokenTree::Ident(id))
+            if matches!(id.to_string().as_str(), "if" | "while" | "for" | "match")
+    );
+    let mut ended_with_brace = false;
+    while i < trees.len() {
+        match &trees[i] {
+            TokenTree::Punct(p) if p.as_char() == ';' => {
+                i += 1;
+                break;
+            }
+            TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
+                i += 1;
+                ended_with_brace = true;
+                break;
+            }
+            _ => i += 1,
+        }
+    }
+    if is_ctrl
+        && ended_with_brace
+        && matches!(trees.get(i), Some(TokenTree::Group(bg)) if bg.delimiter() == Delimiter::Brace)
+    {
+        i += 1;
+    }
+    while ended_with_brace && matches!(trees.get(i), Some(TokenTree::Ident(id)) if id == "else") {
+        i += 1;
+        let else_if = matches!(trees.get(i), Some(TokenTree::Ident(id)) if id == "if");
+        ended_with_brace = false;
+        while i < trees.len() {
+            match &trees[i] {
+                TokenTree::Punct(p) if p.as_char() == ';' => {
+                    i += 1;
+                    break;
+                }
+                TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
+                    i += 1;
+                    ended_with_brace = true;
+                    break;
+                }
+                _ => i += 1,
+            }
+        }
+        if else_if
+            && ended_with_brace
+            && matches!(trees.get(i), Some(TokenTree::Group(bg)) if bg.delimiter() == Delimiter::Brace)
+        {
+            i += 1;
+        }
+    }
+    i
+}
+
 fn collect_str_literals_from_tokens(
     tokens: TokenStream,
     enclosing_cfgs: &[String],
@@ -1867,41 +1969,7 @@ fn collect_str_literals_from_tokens(
                     let disabled = token_group_is_disabled_cfg(g);
                     i += 2;
                     if disabled {
-                        let mut ended_with_brace = false;
-                        while i < trees.len() {
-                            match &trees[i] {
-                                TokenTree::Punct(p) if p.as_char() == ';' => {
-                                    i += 1;
-                                    break;
-                                }
-                                TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
-                                    i += 1;
-                                    ended_with_brace = true;
-                                    break;
-                                }
-                                _ => i += 1,
-                            }
-                        }
-                        while ended_with_brace
-                            && matches!(trees.get(i), Some(TokenTree::Ident(id)) if id == "else")
-                        {
-                            i += 1;
-                            ended_with_brace = false;
-                            while i < trees.len() {
-                                match &trees[i] {
-                                    TokenTree::Punct(p) if p.as_char() == ';' => {
-                                        i += 1;
-                                        break;
-                                    }
-                                    TokenTree::Group(bg) if bg.delimiter() == Delimiter::Brace => {
-                                        i += 1;
-                                        ended_with_brace = true;
-                                        break;
-                                    }
-                                    _ => i += 1,
-                                }
-                            }
-                        }
+                        i = skip_disabled_token_target(&trees, i);
                     }
                     continue;
                 }
@@ -3711,6 +3779,34 @@ mod tests {
                     }
                     => raw_token_tail
                 );
+                custom_raw_mac!(
+                    #[cfg(any())]
+                    if { flag() } {
+                        case("decoy_braced_cond_then");
+                    } else {
+                        case("decoy_braced_cond_else");
+                    }
+                    => case("enabled_after_braced_cond_dsl")
+                );
+                custom_raw_mac!(
+                    #[cfg(any())]
+                    if { flag() } {
+                        case("decoy_braced_chain_then");
+                    } else if { other() } {
+                        case("decoy_braced_chain_elseif");
+                    } else {
+                        case("decoy_braced_chain_else");
+                    }
+                    => raw_token_tail
+                );
+                custom_raw_mac!(
+                    if { flag() } {
+                        case("enabled_braced_cond_then");
+                    } else {
+                        case("enabled_braced_cond_else");
+                    }
+                    => raw_token_tail
+                );
                 // "decoy_comment_literal"
                 /* "decoy_block_literal" */
                 let _ = format!("u32.factory_chunks_{}", 1);
@@ -3738,6 +3834,9 @@ mod tests {
             "literal:enabled_rep_if_then",
             "literal:enabled_rep_if_else",
             "literal:enabled_raw_block_live",
+            "literal:enabled_after_braced_cond_dsl",
+            "literal:enabled_braced_cond_then",
+            "literal:enabled_braced_cond_else",
             "literal:u32.factory_chunks_{}",
         ] {
             let cat = valid_catalog().replace("literal:balanced", valid_sel);
@@ -3785,6 +3884,11 @@ mod tests {
             "literal:decoy_raw_mac_else_ghost",
             "literal:decoy_raw_block_then",
             "literal:decoy_raw_block_ghost",
+            "literal:decoy_braced_cond_then",
+            "literal:decoy_braced_cond_else",
+            "literal:decoy_braced_chain_then",
+            "literal:decoy_braced_chain_elseif",
+            "literal:decoy_braced_chain_else",
             "literal:",
         ] {
             let cat = valid_catalog().replace("literal:balanced", decoy);
