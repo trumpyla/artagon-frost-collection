@@ -42,6 +42,9 @@ use core::cmp::Ordering;
 use crate::read::MultimapSliceRef;
 
 #[cfg(feature = "std")]
+#[doc(hidden)]
+pub use hash::exercise_hash_multimap_seams;
+#[cfg(feature = "std")]
 pub use hash::{
     FrozenHashMultimap, FrozenHashSetMultimap, HashFibers, MutableHashMultimap,
     MutableHashSetMultimap,
@@ -107,6 +110,12 @@ impl<V> Csr<V> {
             .windows(2)
             .map(|window| values.by_ref().take(window[1] - window[0]).collect())
             .collect()
+    }
+
+    /// Consume into raw `(offsets, values)` slices without copying values.
+    #[cfg(feature = "std")]
+    pub(crate) fn into_parts(self) -> (Box<[usize]>, Box<[V]>) {
+        (self.offsets, self.values)
     }
 }
 

@@ -6375,6 +6375,31 @@
       "cost": "fast"
     },
     {
+      "id": "T-MULTIMAP_OPS-025",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:hash_multimap_bulk_builder_preserves_move_only_reps_cycles_and_fiber_boundaries",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "multimap-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/multimap_ops.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Move-only key/value representative checks across cycle-swap permutation lengths >= 3, bounded cross-fiber deduplication, remove_key on inline fibers, and compose-then-thaw fallback",
+      "scenario": "Verify FrozenHashMultimap and FrozenHashSetMultimap direct bulk builders preserve move-only first representatives, cycle-swap order, fiber isolation, and thaw round trips",
+      "seed": "none",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
       "id": "T-ORDERED_RANGE_PARITY-015",
       "file": "tests/ordered_range_parity.rs",
       "selector": "test:a_binary_search_seek_over_string_keys_meets_the_normative_comparison_ceiling",

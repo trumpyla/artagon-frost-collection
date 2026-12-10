@@ -659,16 +659,16 @@ fn case_algebra_interval_set_union() -> Stats {
 // Iteration-0 baseline-plus-small-headroom ceilings measured identically in
 // debug and `--release` on PERF_COMMON_BASE_SHA (tightened as Phase 2 lands).
 const CASES: &[CaseSpec] = &[
-    // Iter-0: (1037, 8, 155_668)
+    // Post H-N1+H-N2a: (4, 0, 86_024) [Iter-0: (1037, 8, 155_668)]
     CaseSpec {
         name: "build.hash_multimap",
-        budget: budget(1_100, 12, 185_000),
+        budget: budget(6, 0, 104_000),
         run: case_build_hash_multimap,
     },
-    // Iter-0: (1037, 8, 155_668)
+    // Post H-N1+H-N2a: (4, 0, 86_024) [Iter-0: (1037, 8, 155_668)]
     CaseSpec {
         name: "build.hash_set_multimap",
-        budget: budget(1_100, 12, 185_000),
+        budget: budget(6, 0, 104_000),
         run: case_build_hash_set_multimap,
     },
     // Iter-0: (4, 19, 86_016)
@@ -737,10 +737,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(4, 0, 24_576),
         run: case_freeze_hash_bimap,
     },
-    // Iter-0: (2, 0, 28_680)
+    // Post H-N1+H-N2a: (1, 0, 20_480) [Iter-0: (2, 0, 28_680)]
     CaseSpec {
         name: "freeze.hash_multimap",
-        budget: budget(4, 2, 40_000),
+        budget: budget(2, 0, 28_000),
         run: case_freeze_hash_multimap,
     },
     // Iter-0: (1, 0, 16_384)
@@ -779,10 +779,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(0, 0, 0),
         run: case_thaw_hash_bag,
     },
-    // Iter-0: (1025, 0, 45_056)
+    // Post H-N1+H-N2a: (513, 0, 36_864) [Iter-0: (1025, 0, 45_056)]
     CaseSpec {
         name: "thaw.hash_multimap",
-        budget: budget(1_080, 2, 60_000),
+        budget: budget(540, 0, 48_000),
         run: case_thaw_hash_multimap,
     },
     // Iter-0: (1, 0, 16_384)
