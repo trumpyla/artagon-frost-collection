@@ -105,7 +105,25 @@ impl Host {
                 .collect();
             writeln!(out, "meta\t{key}\t{escaped}")?;
         }
-        writeln!(out, "meta\trounds\t{rounds}")
+        writeln!(out, "meta\trounds\t{rounds}")?;
+        for (env_var, key) in [
+            ("FROST_SOTA_SOURCE_REVISION", "source_revision"),
+            ("FROST_SOTA_SOURCE_DIRTY", "source_dirty"),
+            ("FROST_SOTA_RUSTC", "rustc"),
+            ("FROST_SOTA_COMMAND", "command"),
+        ] {
+            if let Ok(raw) = std::env::var(env_var) {
+                let trimmed = raw.trim();
+                if !trimmed.is_empty() {
+                    let escaped: String = trimmed
+                        .chars()
+                        .map(|c| if c.is_control() { ' ' } else { c })
+                        .collect();
+                    writeln!(out, "meta\t{key}\t{escaped}")?;
+                }
+            }
+        }
+        Ok(())
     }
 }
 

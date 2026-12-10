@@ -86,6 +86,8 @@ ROUND ?=
 FROST_RECEIPT_BASE_REF ?=
 # Fails a lane whose test selection matched nothing.
 REQUIRE_TESTS := "$(SHELL)" scripts/require-tests.sh
+# Verifies allocation-accounting roster completeness, ceilings, and CLI flags.
+CHECK_ALLOC_ROSTER := "$(SHELL)" scripts/check-alloc-roster.sh
 
 # Preserve user-supplied selectors literally before any $(shell ...) evaluates
 # exported command-line or environment variables (GNU Make 4.4+ exports them
@@ -327,10 +329,10 @@ zero-alloc:
 	"$(CARGO)" test -p "$(FACADE)" --test zero_alloc_queries --all-features --release --locked
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --locked
 	"$(CARGO)" test -p "$(FACADE)" --test interval_zero_alloc --all-features --release --locked
-	"$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --locked
-	"$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --release --locked
-	"$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --locked
-	"$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --release --locked
+	$(CHECK_ALLOC_ROSTER) --check-cli allocation_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --locked
+	$(CHECK_ALLOC_ROSTER) allocation_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,interval --test allocation_accounting --release --locked
+	$(CHECK_ALLOC_ROSTER) --check-cli exotic_alloc_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --locked
+	$(CHECK_ALLOC_ROSTER) exotic_alloc_accounting --cargo-build -- "$(CARGO)" test -p "$(FACADE)" --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --release --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --locked
 	"$(CARGO)" test -p "$(INTERVAL)" --test int_bridge --all-features --release --locked
 	"$(CARGO)" test -p "$(TRIE)" --test zero_alloc --all-features --locked
@@ -1398,7 +1400,7 @@ catalog-inventory:
 	while IFS=$$'\t' read -r package manifest bench source; do \
 	  source=$${source%$$'\r'}; \
 	  list_file="$(CATALOG_INVENTORY_DIR)/$$bench.list"; \
-	  FROST_BENCH_LIST=1 "$(CARGO)" bench -p "$$package" --locked --all-features --bench "$$bench" >"$$list_file"; \
+	  FROST_BENCH_LIST=1 FROST_BENCH_LIST_META=1 FROST_BENCH_PKG="$$package" "$(CARGO)" bench -p "$$package" --locked --all-features --bench "$$bench" >"$$list_file"; \
 	  "$(CARGO)" run --locked --manifest-path verification/catalog/Cargo.toml \
 	    --target-dir "$(CATALOG_TARGET_DIR)" -- inventory "$$source" "$$list_file" \
 	    --root "$$(dirname "$$manifest")"; \

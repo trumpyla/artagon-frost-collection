@@ -554,7 +554,11 @@ pub fn derive_case_meta(crate_hint: Option<&str>, name: &str) -> BenchCaseMeta {
             .or_else(|| last.strip_prefix("raw_"))
             .filter(|s| !s.is_empty())
             .unwrap_or(last);
-        stripped.to_string()
+        let normalized = stripped
+            .strip_prefix("extend_interleaved_")
+            .filter(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+            .map_or(stripped, |_| "extend_interleaved");
+        normalized.to_string()
     };
 
     let size = parse_size_from_segments(&segs);
@@ -833,6 +837,59 @@ pub fn measure_with_setup_output_tagged<T, O>(
     measure_with_setup_output(name, expected, setup, kernel, verify);
 }
 
+/// Opt-in metadata emission during `FROST_BENCH_LIST=1` so the catalog
+/// validator can compare effective runtime typed metadata against checked-in
+/// `bench-tags.json` while keeping the default 3-column listing unchanged.
+pub fn listing_meta() -> bool {
+    listing() && std::env::var_os("FROST_BENCH_LIST_META").is_some_and(|value| value == "1")
+}
+
+fn json_escape_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// Serialize `meta` to a compact single-line JSON object without external crates.
+pub fn format_case_meta_json(meta: &BenchCaseMeta) -> String {
+    let size = meta
+        .size
+        .map_or_else(|| "null".to_string(), |n| n.to_string());
+    let hit_rate = meta
+        .hit_rate
+        .map_or_else(|| "null".to_string(), |h| h.to_string());
+    let mut tags = String::from("[");
+    for (idx, tag) in meta.tags.iter().enumerate() {
+        if idx > 0 {
+            tags.push(',');
+        }
+        tags.push('"');
+        tags.push_str(&json_escape_str(tag));
+        tags.push('"');
+    }
+    tags.push(']');
+    format!(
+        "{{\"family\":\"{}\",\"crate\":\"{}\",\"op\":\"{}\",\"size\":{},\"role\":\"{}\",\"hit_rate\":{},\"tier\":\"{}\",\"tags\":{}}}",
+        json_escape_str(&meta.family),
+        json_escape_str(&meta.crate_name),
+        json_escape_str(&meta.op),
+        size,
+        json_escape_str(&meta.role),
+        hit_rate,
+        json_escape_str(&meta.tier),
+        tags,
+    )
+}
+
 /// Print the inventory line for `name` when listing; returns whether timing
 /// must be skipped (either because listing mode is active or because
 /// `FROST_BENCH_FILTER` does not match `name`).
@@ -841,7 +898,12 @@ pub fn measure_with_setup_output_tagged<T, O>(
 /// timing loops.
 pub fn list_case(name: &str, timing: &str) -> bool {
     if listing() {
-        println!("case\t{name}\t{timing}");
+        if listing_meta() {
+            let meta = case_meta(name);
+            println!("case\t{name}\t{timing}\t{}", format_case_meta_json(&meta));
+        } else {
+            println!("case\t{name}\t{timing}");
+        }
         EXECUTED_CASES.fetch_add(1, Ordering::Relaxed);
         return true;
     }

@@ -314,3 +314,25 @@ fn every_workspace_bench_target_using_shared_harness_calls_finish() {
         "shared-harness benchmark targets missing finish() / exit(2) guard: {missing:?}"
     );
 }
+
+#[test]
+fn paired_adaptive_extend_interleaved_selector_matches_both_frost_and_control() {
+    let filter = bench::BenchTagFilter::parse("family=adaptive;size=4096;op=extend_interleaved")
+        .expect("valid selector");
+    let frost_meta = bench::derive_case_meta(
+        Some("frost-stored"),
+        "adaptive.sorted_threshold_8192.extend_interleaved_4096",
+    );
+    let ctrl_meta = bench::derive_case_meta(Some("frost-stored"), "btree.4096.extend_interleaved");
+    assert_eq!(frost_meta.op, "extend_interleaved");
+    assert_eq!(ctrl_meta.op, "extend_interleaved");
+    assert_eq!(frost_meta.size, Some(4_096));
+    assert_eq!(ctrl_meta.size, Some(4_096));
+    assert!(filter.matches(&frost_meta));
+    assert!(filter.matches(&ctrl_meta));
+
+    let json = bench::format_case_meta_json(&frost_meta);
+    assert!(json.contains("\"op\":\"extend_interleaved\""));
+    assert!(json.contains("\"size\":4096"));
+    assert!(json.contains("\"role\":\"frost\""));
+}

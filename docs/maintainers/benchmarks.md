@@ -93,28 +93,60 @@ ranked and prefilter crossover measurements remain open. [Dated waiver](../desig
 
 Use `make bench-profile BENCH_PKG=frost-stored BENCH=ordered_sets [BENCH_FILTER=...] [BENCH_TAGS=...]`
 to record an optimized single-target benchmark with line tables. This optional
-target requires samply and jq. It builds only the selected package and benchmark
-target (not `--workspace`), forwards `BENCH_FILTER`, `BENCH_TAGS`, and
-`BENCH_SCALING`, starts the profiler after compilation, validates the CSV header,
-and saves the profile, benchmark output, and a sanitized `top-symbols.tsv`
-hotspot summary (stripped of host paths and usernames) in a new directory under
-`target/bench-profiles/`.
+target requires samply and jq. It resolves the expected case set from package
+`bench-tags.json`/`bench-inventory.json` before Cargo, builds only the selected
+package and benchmark target (not `--workspace`), forwards `BENCH_FILTER`,
+`BENCH_TAGS`, and `BENCH_SCALING`, serializes through the shared host lock,
+starts the profiler after compilation, validates exact 12-column CSV headers
+and emitted case-ID set equality against the requested selectors, propagates
+`jq` symbol-extraction errors (emitting explicit `not_available` when `samply`
+is absent and `unsymbolicated` when no symbols resolve), and saves raw profile
+files alongside an allowlisted `observation.json` and sanitized
+`top-symbols.tsv` (redacting host paths, usernames, hostnames, and non-symbol
+tokens) under `target/bench-profiles/`.
 
-Structured benchmark tags (`BENCH_TAGS` / `FROST_BENCH_TAGS`) use an ASCII
-selector grammar (`;` AND, `+` OR within a key, `no:` negation, repeated `tag=`
-clauses ANDed, ANDed with `BENCH_FILTER`) over keys `family`, `crate`, `op`,
-`size`, `role`, `hit_rate`, `tier`, and `tag`. Invalid syntax, unknown keys,
-unmatched selectors, or raw `FROST_BENCH_FILTER`/`FROST_BENCH_TAGS` mismatches
-exit with status `2`. Opt-in multi-size scaling sweeps (`tier=scaling`) are
-enabled with `BENCH_SCALING=1` (or `FROST_BENCH_SCALING=1`) so default
-`make bench` and `make bench-quick` runtimes remain stable.
+Structured benchmark tags use an ASCII selector grammar (`;` AND, `+` OR within
+a key, `no:` negation, repeated `tag=` clauses ANDed, ANDed with `BENCH_FILTER`)
+over keys `family`, `crate`, `op`, `size`, `role`, `hit_rate`, `tier`, and `tag`.
+Through the root `Makefile` (`make bench`, `make bench-list`, `make bench-profile`),
+pass `BENCH_TAGS=...` (passing raw `FROST_BENCH_TAGS` without `BENCH_TAGS`,
+interior empty `+` alternatives, CRLF bytes, oversized `> u64` sizes, unknown
+keys, or unmatched selectors exits with status `2` before Cargo). Opt-in
+multi-size scaling sweeps (`tier=scaling`) are enabled with `BENCH_SCALING=1`
+(or `FROST_BENCH_SCALING=1`), and filtered `make bench-list` uses the same
+selector and scaling tier rules as timed `make bench` while unfiltered
+`make bench-list` preserves full inventory listing.
 
-For paired revision-to-revision timing on a shared host, serialize runs through
-`scripts/bench-lock.sh` (atomic `mkdir` lock) and interleave pinned native
-executables in `before -> after -> after -> before` (`BAAB`) order via
-`scripts/bench-baab.sh`. Generate deterministic offline SVGs under
-`docs/benchmark-assets/` and an interactive offline HTML explorer under
-`target/bench-viz/index.html` with `make bench-viz`.
+For quiet-host serialization across competing benchmark and profiling entry
+points, `make bench`, `make bench-quick`, `make bench-profile`, and
+`scripts/bench-baab.sh` participate in the shared host lock via
+`scripts/bench-lock.sh` (atomic `mkdir` with serialized compare-and-reclaim and
+owner-verified cleanup; stable user-scoped default
+`/tmp/frost-bench-host-$(id -u).lock.d`, overridable via
+`FROST_BENCH_LOCK_DIR` / `FROST_BENCH_LOCK_PATH` or explicitly bypassed with
+`FROST_BENCH_LOCK_BYPASS=1` only when desired). Paired revision-to-revision
+timing interleaves pinned native executables in `before -> after -> after -> before`
+(`BAAB`) order via `scripts/bench-baab.sh`, requiring an explicit paired
+`--control-case`, enforcing per-pair control drift against the measured A/A
+noise band, rejecting missing/duplicate guardrail rows (`BLOCKED`), and
+supporting verified allocation-JSON diffs (`--alloc-json-before` /
+`--alloc-json-after`). Allocation accounting harnesses (`allocation_accounting`
+and `exotic_alloc_accounting`) are verified in `make zero-alloc` via
+`scripts/check-alloc-roster.sh` against
+[`allocation-rosters.json`](../../crates/frost-collections/verification/metadata/allocation-rosters.json)
+(full `--list`/`--json` case-set completeness, configured ceilings, and exit-2
+malformed-selector checks).
+
+Raw `host.json` receipts emitted under `target/bench-runs/` stay off-Git;
+committed benchmark archives under `verification/benchmarks/` store only
+allowlisted `*.provenance.json` (`frost-bench-provenance/v1`, omitting capture
+timestamps and raw `RUSTFLAGS`). Generate deterministic offline SVGs under
+`docs/benchmark-assets/` (with byte-stable provenance footers) and an
+interactive offline HTML explorer (over the union of baseline and candidate
+cases, with control-shift flagging) under `target/bench-viz/index.html` with
+`make bench-viz`. Verify shell portability locally across all four Make/Bash
+combinations (`gmake` 4.4.1 and `/usr/bin/make` 3.81 × Bash 5.x and `/bin/bash`
+3.2) via `make SHELL=... SHELL_TEST_BASH=... shell-check`.
 
 Run `make bench-sota` for standard-library comparisons and `make perf-ab`
 for paired same-executable calibration. Supply at least three `AB_ROUNDS`.

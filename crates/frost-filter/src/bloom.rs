@@ -842,25 +842,91 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::cast_possible_truncation)]
     fn lemire_rejection_retry_seams_and_swar_collision_lanes_are_exact() {
         let zero_preimage = unmix64(0);
         assert_eq!(mix64(zero_preimage), 0);
 
         // 1. Force `block_index_fast` through its `product < threshold` retry backedge:
-        // count = 3 -> threshold = (-3_u64) % 3 = 1 > 0, while first `mix64` outputs 0.
+        // count = 3 -> threshold = (-3_u64) % 3 = 1 > 0, while first `mix64` outputs 0
+        // (rejected because product_lo = 0 < 1). The accepted value MUST come from the
+        // second stream word `mix64(zero_preimage + STREAM_STEP)`, NOT the rejected 0.
         let thresh3 = compute_block_threshold(3);
         assert_eq!(thresh3, 1);
         let blk_digest = zero_preimage ^ BLOCK_STREAM;
-        let chosen_blk = block_index_fast(blk_digest, 3, thresh3);
-        assert!(chosen_blk < 3);
+        let second_blk_word = mix64(zero_preimage.wrapping_add(STREAM_STEP));
+        let second_blk_prod = u128::from(second_blk_word) * 3_u128;
+        assert!(
+            (second_blk_prod as u64) >= thresh3,
+            "second stream word must satisfy threshold"
+        );
+        let expected_blk = (second_blk_prod >> 64) as usize;
+        assert_ne!(
+            expected_blk, 0,
+            "accepted second-draw block index must distinguish rejection from naive 0"
+        );
+        assert_eq!(block_index_fast(blk_digest, 3, thresh3), expected_blk);
         assert_eq!(block_index_fast(blk_digest, 1, 0), 0);
 
+        // Threshold boundary check: count = 5 -> threshold = (-5_u64) % 5 = 1.
+        // Verify product_lo == threshold - 1 is rejected while product_lo == threshold is accepted.
+        let thresh5 = compute_block_threshold(5);
+        assert_eq!(thresh5, 1);
+        // `r = 0` gives product = 0 < 1 (rejected); `r = 0x3333_3333_3333_3334` gives
+        // `(r * 5) mod 2^64 = 4 >= 1` (accepted directly on first draw, upper word = 1).
+        let direct_r = 0x3333_3333_3333_3334_u64;
+        assert_eq!(((u128::from(direct_r) * 5_u128) as u64), 4);
+        let direct_digest = unmix64(direct_r) ^ BLOCK_STREAM;
+        assert_eq!(block_index_fast(direct_digest, 5, thresh5), 1);
+
         // 2. Force `FloydRng::draw_below_u32` through BOTH low-32 and high-32
-        // rejection-retry iterations (`limit = 506` -> `threshold = 236 > 0`, `rnd = 0`).
+        // rejection-retry iterations (`limit = 506` -> `threshold = (-506_u32) % 506 = 334 > 0`, first
+        // `mix64` outputs `0`, so both halves are `0` and rejected).
+        // Verify exact rejected-word consumption, exact accepted value from the second
+        // `mix64` word, exact RNG state advancement, and exact next draw from `spare`.
+        let thresh506 = FLOYD_THRESHOLDS_U32[506];
+        assert_eq!(thresh506, 334);
         let probe_digest = zero_preimage ^ PROBE_STREAM;
+        let second_probe_word = mix64(zero_preimage.wrapping_add(STREAM_STEP));
+        let low32 = second_probe_word as u32;
+        let high32 = (second_probe_word >> 32) as u32;
+        let low_prod = u64::from(low32) * 506_u64;
+        assert!((low_prod as u32) >= thresh506);
+        let expected_first_draw = (low_prod >> 32) as usize;
+        assert_ne!(
+            expected_first_draw, 0,
+            "accepted draw must prove rejected 0 words were skipped"
+        );
         let mut rng = FloydRng::new(probe_digest);
         let drawn = rng.draw_below_u32(506);
-        assert!(drawn < 506);
+        assert_eq!(drawn, expected_first_draw);
+        assert_eq!(
+            rng.state,
+            zero_preimage.wrapping_add(STREAM_STEP.wrapping_mul(2))
+        );
+        assert!(rng.has_spare);
+        assert_eq!(rng.spare, high32);
+        // Next draw at limit = 512 (threshold = 0) MUST consume `spare` without advancing `state`.
+        let next_draw = rng.draw_below_u32(512);
+        assert_eq!(next_draw, ((u64::from(high32) * 512_u64) >> 32) as usize);
+        assert!(!rng.has_spare);
+        assert_eq!(
+            rng.state,
+            zero_preimage.wrapping_add(STREAM_STEP.wrapping_mul(2))
+        );
+
+        // Exact u32 threshold boundary at limit = 3 (`threshold = (-3_u32) % 3 = 1`):
+        // low32 = 0 -> product_lo = 0 == threshold - 1 (rejected);
+        // high32 = 0x5555_5556 -> product_lo = 2 >= threshold (accepted -> upper word 1).
+        let boundary_word = 0x5555_5556_u64 << 32;
+        assert_eq!((0x5555_5556_u64 * 3) as u32, 2);
+        let mut boundary_rng = FloydRng::new(unmix64(boundary_word) ^ PROBE_STREAM);
+        assert_eq!(boundary_rng.draw_below_u32(3), 1);
+        assert!(!boundary_rng.has_spare);
+        assert_eq!(
+            boundary_rng.state,
+            unmix64(boundary_word).wrapping_add(STREAM_STEP)
+        );
 
         // 3. Exhaustively verify `swar_has_lane` across all 8 lane positions and all 0..512 candidates.
         for lane in 0..8 {

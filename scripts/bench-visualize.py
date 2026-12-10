@@ -2,13 +2,16 @@
 """Offline deterministic benchmark visualizer for Frost.
 
 Uses Python 3 standard library only (`python3 -I` safe). Emits:
-  1. Sanitized, byte-deterministic relative SVGs under `--svg-dir`:
-     - scaling-curves.svg  (log-X multi-size ns/op with within-run min-max, n=7 bands)
-     - speedup-ratios.svg  (symmetric log-ratio std/frost showing wins, losses, and REVERTs)
+  1. Sanitized, byte-deterministic relative SVGs under `--svg-dir`, each with a
+     byte-stable provenance footer (short revision, dirty flag, rustc, CPU):
+     - scaling-curves.svg  (same-revision log-X multi-size ns/op with min-max, n=7 bands)
+     - speedup-ratios.svg  (same-revision symmetric log-ratio Control/Frost, wins & losses)
      - alloc-scaling.svg   (allocation-count & bytes-allocated bars from stats_alloc)
-     - opt-deltas.svg      (before-vs-after optimization deltas and Karpathy TSV ledger)
+     - opt-deltas.svg      (before-vs-after optimization deltas, KEEP/REVERT & untimed rows)
   2. Self-contained offline HTML dashboard under `--html-dir/index.html`
-     (zero external URLs, strict allowlist PII/path/timestamp stripping, HTML-escaped).
+     (zero external URLs, strict allowlist PII/path/hostname/UUID/timestamp stripping,
+     safe local staged profile summaries, union explorer over baseline+candidate keys,
+     and control-shift warnings).
 """
 
 from __future__ import annotations
@@ -20,7 +23,9 @@ import json
 import math
 import os
 import re
+import socket
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -29,16 +34,70 @@ from typing import Any
 ALLOWED_TAG_FIELDS = frozenset(
     {"name", "family", "crate", "op", "size", "role", "hit_rate", "tier", "tags"}
 )
+ALLOWED_DECISIONS = frozenset({"KEEP", "KEEP_ALLOC_UNVERIFIED", "REVERT", "BLOCKED"})
+NATIVE_CSV_HEADER = (
+    "case",
+    "iterations",
+    "median_ns",
+    "min_ns",
+    "max_ns",
+    "sample_1_ns",
+    "sample_2_ns",
+    "sample_3_ns",
+    "sample_4_ns",
+    "sample_5_ns",
+    "sample_6_ns",
+    "sample_7_ns",
+)
 
-# Regexes used to scrub accidental PII, paths, hostnames, or timestamps from any
-# free-text label (notes, symbol names, case names, etc.).
-_RE_UNIX_HOME = re.compile(r"/(?:Users|home|private/var|tmp|var/folders)/[^\s\"'<>|,;()]+")
-_RE_WIN_HOME = re.compile(r"[A-Za-z]:\\Users\\[^\s\"'<>|,;()]+")
+# Strict structural identifier patterns.
+_RE_CASE_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:;=+-]{0,255}$")
+_RE_IDENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,63}$")
+_RE_HYP_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]{0,47}$")
+_RE_BEAD_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$")
+_RE_ALLOC_CASE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,119}$")
+_RE_SAFE_LOCAL_HREF = re.compile(r"^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$")
+_RE_SAFE_SYMBOL_SIMPLE = re.compile(
+    r"^[_A-Za-z][_A-Za-z0-9]*(::([_A-Za-z][_A-Za-z0-9]*|\{\{closure\}\}|\{\{vtable\}\}))*$"
+)
+_RE_SAFE_SYMBOL_GENERIC = re.compile(r"^[<]?[_A-Za-z][_A-Za-z0-9:<>(), *&\[\]{}+>-]{0,179}$")
+_RE_LLVM_SUFFIX = re.compile(r"\.llvm\.[0-9]+$")
+_RE_HEX_ADDR = re.compile(r"^0x[0-9a-fA-F]+$")
+_RE_REV_HEX = re.compile(r"^[0-9a-f]{7,40}$")
+_RE_RUSTC_VER = re.compile(r"\brustc\s+([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?)")
+_RE_RUSTC_REL = re.compile(r"(?m)^release:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?)\s*$")
+_RE_CPU_MODEL = re.compile(r"^[A-Za-z0-9_()@., +-]{1,64}$")
+
+# Redaction patterns for free-text fields (notes, symbols, guardrail strings, labels).
+_RE_URL = re.compile(r"(?:https?|file|ftp)://[^\s\"'<>]+", re.IGNORECASE)
+_RE_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_RE_UUID = re.compile(
+    r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
+)
 _RE_ISO_TS = re.compile(
     r"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b"
 )
 _RE_RUN_ID = re.compile(r"\brun-\d{8}T\d{6}Z\.[A-Za-z0-9_-]+\b")
-_RE_URL = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
+_RE_WIN_PATH = re.compile(r"\b[A-Za-z]:\\[^\s\"'<>|,;()]+")
+_RE_UNIX_SYS_PATH = re.compile(
+    r"(?<![A-Za-z0-9_.:-])/(?:Users|home|private|tmp|var|opt|etc|root|srv|mnt|Volumes|usr|Library)(?:/[^\s\"'<>|,;()]*)*"
+)
+_RE_UNIX_MULTI_PATH = re.compile(
+    r"(?:^|(?<=[\s(\[=:,\"']))/(?:[^/\s\"'<>|,;()]+/)+[^/\s\"'<>|,;()]*"
+)
+_RE_IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_RE_COMPILER_FLAGS = re.compile(
+    r"(?:\b(?:RUSTFLAGS|CARGO_ENCODED_RUSTFLAGS)=\S+|"
+    r"--remap-path-prefix(?:=\S+|\s+\S+)|"
+    r"--target-cpu=\S+|"
+    r"(?:^|(?<=\s))-[CZLWD]\s*[A-Za-z0-9_.-]+=\S+)"
+)
+_RE_FQDN = re.compile(
+    r"\b[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9-]{1,63})+\."
+    r"(?:local|lan|home|internal|corp|arpa|com|net|org|io|dev|edu|gov|cloud|host|box|mac|localdomain|example|"
+    r"int|prod|stage|staging|svc|cluster|private|office|vpn|compute)\b",
+    re.IGNORECASE,
+)
 _RE_SIZE_TOK = re.compile(r"^n(\d+)$")
 _RE_HIT_TOK = re.compile(r"^hit_(\d+)$")
 
@@ -68,25 +127,143 @@ PALETTE = (
 )
 
 
+class InputValidationError(ValueError):
+    """Raised when a required or explicitly supplied input file is malformed or non-publishable."""
+
+
+def _redact_env_segments(text: str) -> str:
+    """Redact HOME/USER env values strictly as whole path segments, never inside ordinary identifiers."""
+    home_val = os.environ.get("HOME", "").rstrip("/\\")
+    if home_val and len(home_val) >= 2:
+        # Match HOME only as a full path prefix bounded by non-path chars or path separator.
+        home_re = re.compile(
+            r"(?:^|(?<=[\s(\[=:,\"']))" + re.escape(home_val) + r"(?=$|[/\\\s\"'<>|,;()])"
+        )
+        text = home_re.sub("[redacted-path]", text)
+    for env_key in ("USER", "LOGNAME", "USERNAME"):
+        user_val = os.environ.get(env_key, "")
+        if not user_val or len(user_val) < 2:
+            continue
+        esc_u = re.escape(user_val)
+        # Only redact when appearing as a path segment (/user/, \user\, ~user/) so usernames
+        # like "frost" or "std" never corrupt benchmark identifiers across hosts.
+        seg_re = re.compile(r"([/\\~])" + esc_u + r"(?=[/\\]|$|[\s\"'<>|,;()])")
+        text = seg_re.sub(r"\1[redacted-user]", text)
+    return text
+
+
+def _redact_local_hostname(text: str) -> str:
+    """Redact the local machine hostname when it appears as a standalone host token."""
+    try:
+        host_full = socket.gethostname().strip()
+    except OSError:
+        return text
+    candidates = []
+    if host_full:
+        candidates.append(host_full)
+        short = host_full.split(".", 1)[0]
+        # Only redact short hostnames that look like machine names (contain -/. or >= 6 chars)
+        # and never match ordinary Frost collection names.
+        if short and short != host_full and ("-" in short or len(short) >= 6):
+            candidates.append(short)
+    for host in candidates:
+        if len(host) < 3:
+            continue
+        if host.lower() in {"localhost", "frost", "ordered", "hashed", "bimap", "interval", "filter", "prefix"}:
+            continue
+        host_re = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(host) + r"(?![A-Za-z0-9_])")
+        text = host_re.sub("[redacted-host]", text)
+    return text
+
+
 def sanitize_text(raw: Any, max_len: int = 160) -> str:
-    """Strip paths, timestamps, URLs, control chars, and env user/home values."""
+    """Strip paths, hostnames, UUIDs, timestamps, URLs, flags, control chars, and env path segments."""
     if raw is None:
         return ""
     text = str(raw)
     text = "".join(ch if (ch == " " or ch >= "\x20") else " " for ch in text)
     text = _RE_URL.sub("[redacted-url]", text)
-    text = _RE_UNIX_HOME.sub("[redacted-path]", text)
-    text = _RE_WIN_HOME.sub("[redacted-path]", text)
+    text = _RE_EMAIL.sub("[redacted-email]", text)
+    text = _redact_env_segments(text)
+    text = _RE_WIN_PATH.sub("[redacted-path]", text)
+    text = _RE_UNIX_SYS_PATH.sub("[redacted-path]", text)
+    text = _RE_UNIX_MULTI_PATH.sub("[redacted-path]", text)
+    text = _RE_UUID.sub("[redacted-id]", text)
     text = _RE_ISO_TS.sub("[redacted-ts]", text)
     text = _RE_RUN_ID.sub("[redacted-run]", text)
-    for env_key in ("HOME", "USER", "LOGNAME", "USERNAME"):
-        val = os.environ.get(env_key, "")
-        if val and len(val) >= 3 and val in text:
-            text = text.replace(val, "[redacted]")
+    text = _RE_COMPILER_FLAGS.sub("[redacted-flag]", text)
+    text = _RE_FQDN.sub("[redacted-host]", text)
+    text = _RE_IPV4.sub("[redacted-ip]", text)
+    text = _redact_local_hostname(text)
     text = " ".join(text.split())
     if len(text) > max_len:
         text = text[: max_len - 3] + "..."
     return text
+
+
+def sanitize_ident(raw: Any, pattern: re.Pattern[str], fallback: str, max_len: int = 64) -> str:
+    """Validate an identifier strictly against an allowlist regex."""
+    if not isinstance(raw, str):
+        return fallback
+    val = raw.strip()
+    if not val or len(val) > max_len:
+        return fallback
+    if _RE_UUID.search(val) or _RE_ISO_TS.search(val) or _RE_FQDN.search(val):
+        return fallback
+    if pattern.match(val):
+        return val
+    return fallback
+
+
+def sanitize_symbol(raw: Any) -> str:
+    """Conservatively allowlist Rust/C symbol names; bucket paths/hostnames/UUIDs wholesale."""
+    if not isinstance(raw, str):
+        return "<unresolved>"
+    val = raw.strip()
+    if not val or val == "unknown" or _RE_HEX_ADDR.match(val):
+        return "<unresolved>"
+    home_val = os.environ.get("HOME", "").rstrip("/\\")
+    if home_val and len(home_val) >= 2 and home_val in val:
+        return "<redacted>"
+    if (
+        "/" in val
+        or "\\" in val
+        or "@" in val
+        or any(ord(c) < 0x20 for c in val)
+        or _RE_URL.search(val)
+        or _RE_UUID.search(val)
+        or _RE_ISO_TS.search(val)
+        or _RE_FQDN.search(val)
+        or _RE_IPV4.search(val)
+    ):
+        return "<redacted>"
+    clean = _RE_LLVM_SUFFIX.sub("", val)
+    if len(clean) > 180:
+        return "<unresolved>"
+    if _RE_SAFE_SYMBOL_SIMPLE.match(clean):
+        return clean
+    if (
+        "::" in clean
+        and "." not in clean
+        and _RE_SAFE_SYMBOL_GENERIC.match(clean)
+        and not re.search(r"-(?!>)", clean)
+    ):
+        return clean
+    if "." in clean or "-" in clean:
+        return "<redacted>"
+    return "<unresolved>"
+
+
+def validate_safe_local_href(href: str) -> str:
+    """Validate a local relative link href separately from HTML escaping."""
+    if not href or href.startswith("/") or "\\" in href or ":" in href:
+        raise InputValidationError(f"disallowed href destination: {href!r}")
+    parts = href.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        raise InputValidationError(f"disallowed path traversal in href: {href!r}")
+    if not _RE_SAFE_LOCAL_HREF.match(href):
+        raise InputValidationError(f"href contains disallowed characters: {href!r}")
+    return href
 
 
 def esc(text: Any) -> str:
@@ -128,6 +305,8 @@ def format_ratio(r: float) -> str:
         return f"{r:.0f}x"
     if r >= 10.0:
         return f"{r:.1f}x"
+    if r < 0.01:
+        return f"{r:.3f}x"
     return f"{r:.2f}x"
 
 
@@ -137,24 +316,29 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
     tier = "scaling" if parts and parts[0] == "scaling" else "default"
     role = "frost"
     for p in parts:
-        if p in (
-            "std",
-            "std_hash_set",
-            "std_hash_map",
-            "std_hash_by_len",
-            "btree",
-            "btree_set",
-            "btree_map",
-            "btree_interval_set",
-            "btree_interval_map",
-            "btree_cyclic_control",
-            "sorted_spans_control",
-            "sorted_vec",
-            "std_count",
-            "control_count",
-            "native_count",
-            "control",
-        ) or p.endswith("_control") or p.startswith("std_"):
+        if (
+            p
+            in (
+                "std",
+                "std_hash_set",
+                "std_hash_map",
+                "std_hash_by_len",
+                "btree",
+                "btree_set",
+                "btree_map",
+                "btree_interval_set",
+                "btree_interval_map",
+                "btree_cyclic_control",
+                "sorted_spans_control",
+                "sorted_vec",
+                "std_count",
+                "control_count",
+                "native_count",
+                "control",
+            )
+            or p.endswith("_control")
+            or p.startswith("std_")
+        ):
             role = "control"
             break
     size: int | None = None
@@ -166,7 +350,11 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
         h = _RE_HIT_TOK.match(p)
         if h and hit_rate is None:
             hit_rate = int(h.group(1))
-    family = parts[1] if len(parts) > 1 and parts[0] in ("normal", "scaling") else (parts[0] if parts else "unknown")
+    family = (
+        parts[1]
+        if len(parts) > 1 and parts[0] in ("normal", "scaling")
+        else (parts[0] if parts else "unknown")
+    )
     op = parts[-1] if parts else "run"
     if hit_rate is not None and len(parts) >= 2 and parts[-1].startswith("hit_"):
         op = parts[-2]
@@ -184,14 +372,16 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
     }
 
 
-def load_bench_tags(tags_root: Path | None) -> dict[str, dict[str, Any]]:
-    """Load crates/*/verification/metadata/bench-tags.json via strict allowlist."""
+def load_bench_tags(tags_root: Path | None) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """Load bench-tags.json and bench-inventory.json control links via strict allowlist."""
     meta_by_case: dict[str, dict[str, Any]] = {}
+    controls_by_case: dict[str, str] = {}
     if tags_root is None or not tags_root.is_dir():
-        return meta_by_case
+        return meta_by_case, controls_by_case
     crates_dir = tags_root / "crates"
     if not crates_dir.is_dir():
-        return meta_by_case
+        return meta_by_case, controls_by_case
+
     for tag_file in sorted(crates_dir.glob("*/verification/metadata/bench-tags.json")):
         try:
             payload = json.loads(tag_file.read_text(encoding="utf-8"))
@@ -199,7 +389,58 @@ def load_bench_tags(tags_root: Path | None) -> dict[str, dict[str, Any]]:
             continue
         if not isinstance(payload, dict) or payload.get("schema") != "frost-bench-tags/1":
             continue
-        pkg = sanitize_text(payload.get("package", ""), max_len=64)
+        pkg = sanitize_ident(payload.get("package", ""), _RE_IDENT, "unknown")
+        targets = payload.get("targets")
+        if not isinstance(targets, dict):
+            continue
+        for target_name in sorted(targets.keys()):
+            entries = targets[target_name]
+            if not isinstance(entries, list):
+                continue
+            target_stem = Path(target_name).stem
+            target_clean = sanitize_ident(target_stem, _RE_IDENT, "default")
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                name = sanitize_ident(entry.get("name"), _RE_CASE_ID, "", max_len=256)
+                if not name:
+                    continue
+                clean: dict[str, Any] = {}
+                for k in ALLOWED_TAG_FIELDS:
+                    if k in entry:
+                        clean[k] = entry[k]
+                clean["name"] = name
+                clean["family"] = sanitize_ident(clean.get("family"), _RE_IDENT, "unknown")
+                clean["crate"] = sanitize_ident(clean.get("crate"), _RE_IDENT, pkg)
+                clean["target"] = target_clean
+                clean["op"] = sanitize_ident(clean.get("op"), _RE_IDENT, "run")
+                clean["role"] = sanitize_ident(clean.get("role"), _RE_IDENT, "frost", max_len=32)
+                clean["tier"] = sanitize_ident(clean.get("tier"), _RE_IDENT, "default", max_len=32)
+                sz = clean.get("size")
+                clean["size"] = int(sz) if isinstance(sz, int) and not isinstance(sz, bool) else None
+                hr = clean.get("hit_rate")
+                clean["hit_rate"] = int(hr) if isinstance(hr, int) and not isinstance(hr, bool) else None
+                raw_tags = clean.get("tags")
+                if isinstance(raw_tags, list):
+                    clean["tags"] = sorted(
+                        {
+                            t_clean
+                            for t in raw_tags
+                            for t_clean in (sanitize_ident(t, _RE_IDENT, ""),)
+                            if t_clean
+                        }
+                    )
+                else:
+                    clean["tags"] = []
+                meta_by_case[name] = clean
+
+    for inv_file in sorted(crates_dir.glob("*/verification/metadata/bench-inventory.json")):
+        try:
+            payload = json.loads(inv_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict) or payload.get("schema") != "frost-bench-inventory/1":
+            continue
         targets = payload.get("targets")
         if not isinstance(targets, dict):
             continue
@@ -210,109 +451,265 @@ def load_bench_tags(tags_root: Path | None) -> dict[str, dict[str, Any]]:
             for entry in entries:
                 if not isinstance(entry, dict):
                     continue
-                name = entry.get("name")
-                if not isinstance(name, str) or not name:
+                name = sanitize_ident(entry.get("name"), _RE_CASE_ID, "", max_len=256)
+                ctrl = entry.get("control")
+                if not name or not isinstance(ctrl, str) or ctrl in ("", "none", name):
                     continue
-                clean: dict[str, Any] = {}
-                for k in ALLOWED_TAG_FIELDS:
-                    if k in entry:
-                        clean[k] = entry[k]
-                clean["name"] = sanitize_text(name, max_len=160)
-                clean["family"] = sanitize_text(clean.get("family", "unknown"), max_len=64)
-                clean["crate"] = sanitize_text(clean.get("crate", pkg or "unknown"), max_len=64)
-                clean["op"] = sanitize_text(clean.get("op", "run"), max_len=64)
-                clean["role"] = sanitize_text(clean.get("role", "frost"), max_len=32)
-                clean["tier"] = sanitize_text(clean.get("tier", "default"), max_len=32)
-                sz = clean.get("size")
-                clean["size"] = int(sz) if isinstance(sz, int) else None
-                hr = clean.get("hit_rate")
-                clean["hit_rate"] = int(hr) if isinstance(hr, int) else None
-                raw_tags = clean.get("tags")
-                if isinstance(raw_tags, list):
-                    clean["tags"] = sorted(
-                        {sanitize_text(t, max_len=64) for t in raw_tags if isinstance(t, str) and t}
-                    )
-                else:
-                    clean["tags"] = []
-                meta_by_case[clean["name"]] = clean
-    return meta_by_case
+                ctrl_clean = sanitize_ident(ctrl, _RE_CASE_ID, "", max_len=256)
+                if ctrl_clean:
+                    controls_by_case[name] = ctrl_clean
+
+    return meta_by_case, controls_by_case
 
 
-def _crate_hint_from_filename(path: Path) -> str:
+def load_provenance(source_path: Path) -> dict[str, str]:
+    """Load strictly allowlisted provenance metadata (short_sha, dirty, rustc, cpu_model).
+
+    Reads either allowlisted `*.provenance.json` / `provenance.json` sidecars or
+    private `*.host.json` / `host.json` sidecars, never emitting timestamps,
+    host paths, or raw RUSTFLAGS.
+    """
+    search_root = source_path.parent if source_path.is_file() else source_path
+    dirs: list[Path] = []
+    if (search_root / "native").is_dir():
+        dirs.append(search_root / "native")
+    dirs.append(search_root)
+
+    candidates: list[Path] = []
+    for d in dirs:
+        candidates.extend(sorted(d.glob("*.provenance.json")))
+        if (d / "provenance.json").is_file():
+            candidates.append(d / "provenance.json")
+    if not candidates:
+        for d in dirs:
+            candidates.extend(sorted(d.glob("*.host.json")))
+            if (d / "host.json").is_file():
+                candidates.append(d / "host.json")
+
+    revs: set[str] = set()
+    dirty_vals: set[str] = set()
+    rustcs: set[str] = set()
+    cpus: set[str] = set()
+
+    for fp in sorted({p.resolve() for p in candidates}):
+        try:
+            doc = json.loads(fp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(doc, dict):
+            continue
+
+        raw_rev = doc.get("source_revision")
+        if isinstance(raw_rev, str):
+            rev_s = raw_rev.strip().lower()
+            if _RE_REV_HEX.match(rev_s):
+                revs.add(rev_s[:8])
+
+        raw_dirty = doc.get("source_dirty")
+        if isinstance(raw_dirty, bool):
+            dirty_vals.add("true" if raw_dirty else "false")
+        elif isinstance(raw_dirty, str) and raw_dirty.strip().lower() in ("true", "false"):
+            dirty_vals.add(raw_dirty.strip().lower())
+
+        raw_rustc = doc.get("rustc") or doc.get("rustc_verbose") or doc.get("rustc_version") or ""
+        if isinstance(raw_rustc, str):
+            m = _RE_RUSTC_VER.search(raw_rustc) or _RE_RUSTC_REL.search(raw_rustc)
+            if m:
+                rustcs.add(f"rustc {m.group(1)}")
+
+        raw_cpu = doc.get("cpu_model") or ""
+        if isinstance(raw_cpu, str):
+            cpu_clean = sanitize_text(raw_cpu, max_len=64)
+            if (
+                cpu_clean
+                and cpu_clean != "unknown"
+                and "[redacted" not in cpu_clean
+                and _RE_CPU_MODEL.match(cpu_clean)
+            ):
+                cpus.add(cpu_clean)
+
+    if len(revs) == 1:
+        short_sha = next(iter(revs))
+    elif len(revs) > 1:
+        short_sha = "mixed"
+    else:
+        short_sha = "unknown"
+
+    if "true" in dirty_vals:
+        dirty_str = "true"
+    elif "false" in dirty_vals:
+        dirty_str = "false"
+    else:
+        dirty_str = "unknown"
+
+    rustc_str = sorted(rustcs)[0] if len(rustcs) == 1 else ("mixed" if rustcs else "rustc unknown")
+    cpu_str = sorted(cpus)[0] if len(cpus) == 1 else ("mixed" if cpus else "cpu unknown")
+
+    return {
+        "short_sha": short_sha,
+        "source_dirty": dirty_str,
+        "rustc": rustc_str,
+        "cpu_model": cpu_str,
+        "footer": f"Provenance: rev={short_sha} dirty={dirty_str} | {rustc_str} | {cpu_str}",
+    }
+
+
+def _pkg_and_target_from_filename(path: Path) -> tuple[str, str]:
     stem = path.stem
     if "." in stem:
-        prefix = stem.split(".", 1)[0]
+        prefix, target = stem.split(".", 1)
         if prefix.startswith("frost-"):
-            return prefix
-    return ""
+            return (
+                sanitize_ident(prefix, _RE_IDENT, "unknown"),
+                sanitize_ident(target, _RE_IDENT, "default"),
+            )
+    return "", ""
 
 
 def load_native_csv_dir(
     root: Path, tags_index: dict[str, dict[str, Any]]
-) -> dict[str, dict[str, Any]]:
-    """Load all 12-column native benchmark CSVs under root and root/native."""
-    rows: dict[str, dict[str, Any]] = {}
+) -> tuple[dict[tuple[str, str, str], dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Strictly load all 12-column publishable native benchmark CSVs under root.
+
+    Rejects quick-mode / commented CSVs, malformed headers, wrong column counts,
+    invalid case identifiers, non-positive timings, and duplicate rows before
+    any output is written.
+    """
     csv_files: list[Path] = []
-    if root.is_file() and root.suffix == ".csv":
+    if root.is_file():
         csv_files = [root]
     elif root.is_dir():
-        candidates = list(root.glob("*.csv"))
         native_dir = root / "native"
         if native_dir.is_dir():
-            candidates.extend(native_dir.glob("*.csv"))
-        csv_files = sorted({p.resolve() for p in candidates})
+            csv_files = sorted(p.resolve() for p in native_dir.glob("*.csv"))
+        else:
+            csv_files = sorted(
+                p.resolve() for p in root.glob("*.csv") if p.name != "sota-comparisons.csv"
+            )
+    else:
+        raise InputValidationError(f"benchmark input path not found: {root}")
+
+    if not csv_files:
+        raise InputValidationError(f"no native benchmark CSV files found under {root}")
+
+    keyed_rows: dict[tuple[str, str, str], dict[str, Any]] = {}
+    by_case: dict[str, dict[str, Any]] = {}
 
     for csv_path in csv_files:
         try:
-            lines = csv_path.read_text(encoding="utf-8").splitlines()
-        except OSError:
-            continue
-        data_lines = [ln for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
-        if not data_lines:
-            continue
-        header = [h.strip() for h in data_lines[0].split(",")]
-        if len(header) < 5 or header[0] != "case" or header[2] != "median_ns":
-            continue
-        crate_hint = _crate_hint_from_filename(csv_path)
-        reader = csv.DictReader(data_lines)
-        for rec in reader:
-            case_raw = (rec.get("case") or "").strip()
-            if not case_raw:
-                continue
+            raw_text = csv_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise InputValidationError(f"cannot read CSV {csv_path.name}: {exc}") from exc
+
+        lines = [ln.rstrip("\r") for ln in raw_text.splitlines()]
+        non_empty = [(idx, ln) for idx, ln in enumerate(lines, start=1) if ln.strip()]
+        if not non_empty:
+            raise InputValidationError(f"empty benchmark CSV: {csv_path.name}")
+
+        for line_no, ln in non_empty:
+            if ln.lstrip().startswith("#"):
+                raise InputValidationError(
+                    f"non-publishable or comment line rejected in {csv_path.name}:{line_no}"
+                )
+            if ln.startswith("case\t"):
+                raise InputValidationError(
+                    f"inventory TSV line rejected in native CSV {csv_path.name}:{line_no}"
+                )
+
+        hdr_cols = tuple(h.strip() for h in non_empty[0][1].split(","))
+        if hdr_cols != NATIVE_CSV_HEADER:
+            raise InputValidationError(
+                f"invalid native 12-column CSV header in {csv_path.name}: {non_empty[0][1][:80]}"
+            )
+        if len(non_empty) < 2:
+            raise InputValidationError(f"zero timed CSV rows in {csv_path.name}")
+
+        file_pkg, file_target = _pkg_and_target_from_filename(csv_path)
+        seen_in_file: set[str] = set()
+
+        for line_no, ln in non_empty[1:]:
+            cols = ln.split(",")
+            if len(cols) != 12:
+                raise InputValidationError(
+                    f"malformed CSV row in {csv_path.name}:{line_no} (expected 12 columns, got {len(cols)})"
+                )
+            case_raw = cols[0].strip()
+            case_name = sanitize_ident(case_raw, _RE_CASE_ID, "", max_len=256)
+            if not case_name or case_name != case_raw:
+                raise InputValidationError(
+                    f"invalid case identifier in {csv_path.name}:{line_no}: {case_raw!r}"
+                )
+            if case_name in seen_in_file:
+                raise InputValidationError(
+                    f"duplicate case identifier in {csv_path.name}:{line_no}: {case_name}"
+                )
+            seen_in_file.add(case_name)
+
             try:
-                median_ns = float(rec["median_ns"])
-                min_ns = float(rec["min_ns"])
-                max_ns = float(rec["max_ns"])
-                iterations = int(float(rec["iterations"]))
-            except (KeyError, TypeError, ValueError):
-                continue
-            if not (math.isfinite(median_ns) and math.isfinite(min_ns) and math.isfinite(max_ns)):
-                continue
-            case_name = sanitize_text(case_raw, max_len=160)
+                iterations = int(cols[1].strip())
+                nums = [float(c.strip()) for c in cols[2:]]
+            except ValueError as exc:
+                raise InputValidationError(
+                    f"invalid numeric field in {csv_path.name}:{line_no}"
+                ) from exc
+
+            median_ns, min_ns, max_ns = nums[0], nums[1], nums[2]
+            if iterations <= 0 or not all(math.isfinite(x) for x in nums):
+                raise InputValidationError(
+                    f"non-finite or non-positive iteration/timing in {csv_path.name}:{line_no}"
+                )
+            if median_ns <= 0.0 or min_ns < 0.0 or max_ns <= 0.0 or any(x < 0.0 for x in nums[3:]):
+                raise InputValidationError(
+                    f"invalid timing field in {csv_path.name}:{line_no}"
+                )
+
             meta = tags_index.get(case_name)
             if meta is None:
-                meta = infer_meta_from_case(case_name, crate_hint=crate_hint)
+                meta = infer_meta_from_case(case_name, crate_hint=file_pkg)
             else:
                 meta = dict(meta)
-                if crate_hint and meta.get("crate") in ("", "unknown"):
-                    meta["crate"] = crate_hint
-            rows[case_name] = {
+                if file_pkg and meta.get("crate") in ("", "unknown"):
+                    meta["crate"] = file_pkg
+
+            pkg = file_pkg or meta["crate"] or "unknown"
+            target = file_target or meta.get("target") or "default"
+            row_key = (pkg, target, case_name)
+            if row_key in keyed_rows:
+                raise InputValidationError(
+                    f"duplicate benchmark row key {row_key} across CSVs in {root}"
+                )
+            record = {
                 "case": case_name,
+                "package": pkg,
+                "target": target,
                 "iterations": iterations,
                 "median_ns": median_ns,
                 "min_ns": min_ns,
                 "max_ns": max_ns,
                 "family": meta["family"],
-                "crate": meta["crate"],
+                "crate": pkg,
                 "op": meta["op"],
                 "size": meta["size"],
                 "role": meta["role"],
                 "hit_rate": meta["hit_rate"],
                 "tier": meta["tier"],
                 "tags": list(meta["tags"]),
-                "source": sanitize_text(csv_path.name, max_len=96),
             }
-    return rows
+            keyed_rows[row_key] = record
+            by_case[case_name] = record
+
+    return keyed_rows, by_case
+
+
+def _opt_int(val: Any) -> int | None:
+    if val is None or val == "":
+        return None
+    if isinstance(val, bool):
+        return None
+    try:
+        return int(float(val))
+    except (TypeError, ValueError):
+        return None
 
 
 def load_alloc_inputs(paths: list[str]) -> list[dict[str, Any]]:
@@ -324,6 +721,8 @@ def load_alloc_inputs(paths: list[str]) -> list[dict[str, Any]]:
             if not part:
                 continue
             p = Path(part)
+            if not p.exists():
+                raise InputValidationError(f"allocation input path not found: {p}")
             if p.is_dir():
                 files.extend(sorted(p.glob("*.json")))
                 files.extend(sorted(p.glob("*.csv")))
@@ -333,26 +732,33 @@ def load_alloc_inputs(paths: list[str]) -> list[dict[str, Any]]:
     for fp in sorted({f.resolve() for f in files}):
         try:
             text = fp.read_text(encoding="utf-8")
-        except OSError:
-            continue
+        except OSError as exc:
+            raise InputValidationError(f"cannot read allocation input {fp.name}: {exc}") from exc
         if fp.suffix.lower() == ".json":
             try:
                 data = json.loads(text)
-            except json.JSONDecodeError:
-                continue
-            items = data.get("cases", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+            except json.JSONDecodeError as exc:
+                raise InputValidationError(f"malformed allocation JSON {fp.name}: {exc}") from exc
+            items = (
+                data.get("cases", [])
+                if isinstance(data, dict)
+                else (data if isinstance(data, list) else None)
+            )
+            if items is None:
+                raise InputValidationError(f"unsupported allocation JSON schema in {fp.name}")
             for item in items:
                 if not isinstance(item, dict):
-                    continue
-                name = sanitize_text(item.get("case") or item.get("name") or "", max_len=120)
+                    raise InputValidationError(f"malformed allocation item in {fp.name}")
+                raw_name = item.get("case") or item.get("name") or ""
+                name = sanitize_ident(raw_name, _RE_ALLOC_CASE, "", max_len=120)
                 if not name:
-                    continue
+                    raise InputValidationError(f"invalid allocation case name in {fp.name}: {raw_name!r}")
                 try:
                     allocs = int(item.get("allocs", item.get("allocations", 0)))
                     reallocs = int(item.get("reallocs", item.get("reallocations", 0)))
                     nbytes = int(item.get("bytes", item.get("bytes_allocated", 0)))
-                except (TypeError, ValueError):
-                    continue
+                except (TypeError, ValueError) as exc:
+                    raise InputValidationError(f"invalid allocation numbers in {fp.name}") from exc
                 entries[name] = {
                     "case": name,
                     "allocs": max(0, allocs),
@@ -363,20 +769,21 @@ def load_alloc_inputs(paths: list[str]) -> list[dict[str, Any]]:
                     "max_bytes": _opt_int(item.get("max_bytes")),
                 }
         else:
-            lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+            lines = [ln.rstrip("\r") for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
             if len(lines) < 2:
-                continue
+                raise InputValidationError(f"empty allocation CSV: {fp.name}")
             reader = csv.DictReader(lines)
             for rec in reader:
-                name = sanitize_text(rec.get("case") or rec.get("name") or "", max_len=120)
+                raw_name = rec.get("case") or rec.get("name") or ""
+                name = sanitize_ident(raw_name, _RE_ALLOC_CASE, "", max_len=120)
                 if not name:
-                    continue
+                    raise InputValidationError(f"invalid allocation case name in {fp.name}: {raw_name!r}")
                 try:
                     allocs = int(float(rec.get("allocs") or rec.get("allocations") or 0))
                     reallocs = int(float(rec.get("reallocs") or rec.get("reallocations") or 0))
                     nbytes = int(float(rec.get("bytes") or rec.get("bytes_allocated") or 0))
-                except (TypeError, ValueError):
-                    continue
+                except (TypeError, ValueError) as exc:
+                    raise InputValidationError(f"invalid allocation CSV numbers in {fp.name}") from exc
                 entries[name] = {
                     "case": name,
                     "allocs": max(0, allocs),
@@ -389,17 +796,23 @@ def load_alloc_inputs(paths: list[str]) -> list[dict[str, Any]]:
     return [entries[k] for k in sorted(entries.keys())]
 
 
-def _opt_int(val: Any) -> int | None:
-    if val is None or val == "":
+def _parse_opt_positive_float(raw: str | None) -> float | None:
+    if raw is None:
+        return None
+    s = raw.strip()
+    if not s or s.upper() == "NA":
         return None
     try:
-        return int(float(val))
-    except (TypeError, ValueError):
+        val = float(s)
+    except ValueError:
         return None
+    if not math.isfinite(val) or val <= 0.0:
+        return None
+    return val
 
 
 def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
-    """Load unified Karpathy TSV ledger rows (preserving KEEP, REVERT, BLOCKED)."""
+    """Load unified optimization TSV ledger rows (preserving KEEP, REVERT, BLOCKED, untimed)."""
     files: list[Path] = []
     for raw in paths:
         for part in raw.split(","):
@@ -407,6 +820,8 @@ def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
             if not part:
                 continue
             p = Path(part)
+            if not p.exists():
+                raise InputValidationError(f"results TSV path not found: {p}")
             if p.is_file():
                 files.append(p)
             elif p.is_dir():
@@ -415,81 +830,172 @@ def load_results_tsvs(paths: list[str]) -> list[dict[str, Any]]:
     for fp in sorted({f.resolve() for f in files}):
         try:
             text = fp.read_text(encoding="utf-8")
-        except OSError:
-            continue
-        lines = [ln for ln in text.splitlines() if ln.strip()]
+        except OSError as exc:
+            raise InputValidationError(f"cannot read results TSV {fp.name}: {exc}") from exc
+        lines = [ln.rstrip("\r") for ln in text.splitlines() if ln.strip()]
         if len(lines) < 2:
-            continue
+            raise InputValidationError(f"empty results TSV: {fp.name}")
         reader = csv.DictReader(lines, delimiter="\t")
-        for rec in reader:
-            hyp_id = sanitize_text(rec.get("hyp_id") or "", max_len=48)
-            decision = sanitize_text(rec.get("decision") or "", max_len=24).upper()
-            primary_case = sanitize_text(rec.get("primary_case") or "", max_len=120)
-            if not hyp_id and not primary_case:
+        for idx, rec in enumerate(reader):
+            raw_hyp = (rec.get("hyp_id") or "").strip()
+            raw_case = (rec.get("primary_case") or "").strip()
+            if not raw_hyp and not raw_case:
                 continue
-            try:
-                before_ns = float(rec.get("before_ns") or 0.0)
-                after_ns = float(rec.get("after_ns") or 0.0)
-            except ValueError:
-                before_ns, after_ns = 0.0, 0.0
-            try:
-                speedup = float(rec.get("speedup_ratio") or 0.0)
-            except ValueError:
-                speedup = (before_ns / after_ns) if after_ns > 0 and before_ns > 0 else 1.0
-            if speedup <= 0.0 and before_ns > 0.0 and after_ns > 0.0:
+            hyp_id = sanitize_ident(raw_hyp, _RE_HYP_ID, "unknown", max_len=48)
+            bead_id = sanitize_ident(rec.get("bead_id") or "", _RE_BEAD_ID, "UNSET", max_len=32)
+            raw_dec = (rec.get("decision") or "").strip().upper()
+            decision = raw_dec if raw_dec in ALLOWED_DECISIONS else "UNKNOWN"
+            bench_target = sanitize_ident(rec.get("bench_target") or "", _RE_IDENT, "unknown")
+            primary_case = sanitize_ident(raw_case, _RE_CASE_ID, sanitize_text(raw_case, 120), max_len=120)
+            iter_val = sanitize_ident(rec.get("iter") or "", _RE_IDENT, str(idx + 1), max_len=16)
+
+            before_ns = _parse_opt_positive_float(rec.get("before_ns"))
+            after_ns = _parse_opt_positive_float(rec.get("after_ns"))
+            speedup = _parse_opt_positive_float(rec.get("speedup_ratio"))
+
+            # Untimed rows (after_ns missing/0/NA or speedup_ratio missing/0/NA) must NEVER
+            # be silently turned into 1.00x.
+            untimed = after_ns is None or (speedup is None and before_ns is None)
+            if not untimed and speedup is None and before_ns is not None and after_ns is not None:
                 speedup = before_ns / after_ns
-            if not math.isfinite(speedup) or speedup <= 0.0:
-                speedup = 1.0
+            if untimed:
+                speedup = None
+
+            allocs_raw = (rec.get("allocs_before_after") or "NA").strip()
+            bytes_raw = (rec.get("bytes_before_after") or "NA").strip()
+            allocs_ba = (
+                allocs_raw
+                if re.match(r"^(?:[0-9]+(?:/|->)[0-9]+|NA|n/a)$", allocs_raw)
+                else "NA"
+            )
+            bytes_ba = (
+                bytes_raw
+                if re.match(r"^(?:[0-9]+(?:/|->)[0-9]+|NA|n/a)$", bytes_raw)
+                else "NA"
+            )
+            guard_clean = sanitize_text(rec.get("worst_guardrail_and_delta") or "none", max_len=96)
+            notes_clean = sanitize_text(rec.get("notes") or "", max_len=140)
+
             rows.append(
                 {
-                    "iter": sanitize_text(rec.get("iter") or "", max_len=16),
-                    "hyp_id": hyp_id or "unknown",
-                    "bead_id": sanitize_text(rec.get("bead_id") or "", max_len=32),
-                    "decision": decision or "UNKNOWN",
-                    "bench_target": sanitize_text(rec.get("bench_target") or "", max_len=64),
+                    "seq": idx,
+                    "iter": iter_val,
+                    "hyp_id": hyp_id,
+                    "bead_id": bead_id,
+                    "decision": decision,
+                    "bench_target": bench_target,
                     "primary_case": primary_case,
                     "before_ns": before_ns,
                     "after_ns": after_ns,
                     "speedup_ratio": speedup,
-                    "allocs_before_after": sanitize_text(
-                        rec.get("allocs_before_after") or "n/a", max_len=32
-                    ),
-                    "bytes_before_after": sanitize_text(
-                        rec.get("bytes_before_after") or "n/a", max_len=40
-                    ),
-                    "worst_guardrail_and_delta": sanitize_text(
-                        rec.get("worst_guardrail_and_delta") or "none", max_len=96
-                    ),
-                    "notes": sanitize_text(rec.get("notes") or "", max_len=140),
+                    "untimed": untimed,
+                    "allocs_before_after": allocs_ba,
+                    "bytes_before_after": bytes_ba,
+                    "worst_guardrail_and_delta": guard_clean,
+                    "notes": notes_clean,
                 }
             )
-    rows.sort(key=lambda r: (r["iter"], r["hyp_id"], r["primary_case"], r["decision"]))
+    rows.sort(
+        key=lambda r: (
+            int(r["iter"]) if r["iter"].isdigit() else 999999,
+            r["seq"],
+            r["hyp_id"],
+            r["primary_case"],
+            r["decision"],
+        )
+    )
     return rows
 
 
-def discover_profile_summaries(profile_dir: Path | None, html_dir: Path) -> list[dict[str, Any]]:
-    """Find sanitized profiler top-symbols.tsv files for relative HTML links."""
-    out: list[dict[str, Any]] = []
-    if profile_dir is None or not profile_dir.is_dir():
-        return out
-    for tsv in sorted(profile_dir.rglob("top-symbols.tsv")):
-        try:
-            rel = os.path.relpath(tsv.resolve(), html_dir.resolve()).replace(os.sep, "/")
-        except ValueError:
+def discover_and_stage_profile_summaries(
+    profile_dir: Path | None,
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """Discover top-symbols.tsv strictly inside profile_dir and build safe local copies.
+
+    Returns (profile_entries, staged_local_files_rel_to_html_dir).
+    Never emits external relative paths or raw unsanitized symbols.
+    """
+    entries: list[dict[str, Any]] = []
+    staged_files: dict[str, str] = {}
+    if profile_dir is None:
+        return entries, staged_files
+    if not profile_dir.is_dir():
+        raise InputValidationError(f"profile directory not found: {profile_dir}")
+
+    root_resolved = profile_dir.resolve()
+    idx = 0
+    for tsv in sorted(root_resolved.rglob("top-symbols.tsv")):
+        resolved_tsv = tsv.resolve()
+        # Strict parent-directory containment check (blocks symlinks escaping profile_dir).
+        if not resolved_tsv.is_relative_to(root_resolved):
             continue
-        if rel.startswith("/") or ".." in rel.split("/")[:1] and False:
-            continue
-        top_syms: list[str] = []
         try:
-            for ln in tsv.read_text(encoding="utf-8").splitlines()[1:6]:
-                cols = ln.split("\t")
-                if len(cols) >= 3:
-                    top_syms.append(f"{sanitize_text(cols[2], 72)} ({sanitize_text(cols[1], 16)})")
+            raw_lines = resolved_tsv.read_text(encoding="utf-8").splitlines()
         except OSError:
-            pass
-        label = sanitize_text(tsv.parent.name, max_len=64)
-        out.append({"label": label, "rel_path": rel, "top_symbols": top_syms})
-    return out
+            continue
+
+        sanitized_rows: list[tuple[str, str, str]] = []
+        for ln in raw_lines[1:]:
+            if not ln.strip() or ln.lstrip().startswith("#"):
+                continue
+            cols = ln.split("\t")
+            if len(cols) < 3:
+                continue
+            samples_s = cols[0].strip()
+            pct_s = cols[1].strip()
+            if not re.match(r"^[0-9]+$", samples_s) or not re.match(r"^[0-9]+(?:\.[0-9]+)?%?$", pct_s):
+                continue
+            sym = sanitize_symbol(cols[2])
+            sanitized_rows.append((samples_s, pct_s, sym))
+
+        idx += 1
+        local_rel = validate_safe_local_href(f"profiles/profile-{idx:02d}-top-symbols.tsv")
+        out_lines = ["samples\tpct\tsymbol"] + [f"{s}\t{p}\t{sym}" for s, p, sym in sanitized_rows]
+        staged_files[local_rel] = "\n".join(out_lines) + "\n"
+
+        raw_label = sanitize_text(tsv.parent.name, max_len=48)
+        label = sanitize_ident(raw_label, _RE_IDENT, f"profile-{idx:02d}", max_len=48)
+        top_syms = [f"{sym} ({pct})" for _, pct, sym in sanitized_rows[:5]]
+        entries.append({"label": label, "local_href": local_rel, "top_symbols": top_syms})
+
+    return entries, staged_files
+
+
+def detect_control_shifts(
+    baseline_keyed: dict[tuple[str, str, str], dict[str, Any]],
+    candidate_keyed: dict[tuple[str, str, str], dict[str, Any]],
+    threshold_pct: float,
+) -> list[dict[str, Any]]:
+    """Flag native control cases whose median shifted beyond threshold_pct between archives."""
+    if not candidate_keyed:
+        return []
+    shifts: list[dict[str, Any]] = []
+    for key in sorted(set(baseline_keyed.keys()) & set(candidate_keyed.keys())):
+        b = baseline_keyed[key]
+        c = candidate_keyed[key]
+        if b.get("role") != "control" and c.get("role") != "control":
+            continue
+        b_ns = b["median_ns"]
+        c_ns = c["median_ns"]
+        if b_ns <= 0.0 or c_ns <= 0.0:
+            continue
+        shift_pct = abs(c_ns - b_ns) / b_ns * 100.0
+        if shift_pct > threshold_pct:
+            shifts.append(
+                {
+                    "case": b["case"],
+                    "package": b["package"],
+                    "target": b["target"],
+                    "family": b["family"],
+                    "baseline_ns": round(b_ns, 3),
+                    "candidate_ns": round(c_ns, 3),
+                    "factor": round(c_ns / b_ns, 3),
+                    "shift_pct": round(shift_pct, 2),
+                    "direction": "slower" if c_ns > b_ns else "faster",
+                }
+            )
+    shifts.sort(key=lambda s: (-s["shift_pct"], s["case"]))
+    return shifts
 
 
 def lookup_divisor(family: str) -> float:
@@ -499,7 +1005,7 @@ def lookup_divisor(family: str) -> float:
 def extract_normal_scaling_series(
     rows: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, list[dict[str, float]]], dict[str, list[dict[str, float]]]]:
-    """Collect (N, ns/op median/min/max) points for normal/scaling hit_50 lookups."""
+    """Collect (N, ns/op median/min/max) points for normal/scaling hit_50 lookups in ONE dataset."""
     frost_pts: dict[str, dict[int, dict[str, float]]] = {}
     std_pts: dict[str, dict[int, dict[str, float]]] = {}
     for case_name in sorted(rows.keys()):
@@ -528,7 +1034,6 @@ def extract_normal_scaling_series(
         target_map = frost_pts if role_tok == "frost" else (std_pts if role_tok == "std" else None)
         if target_map is None:
             continue
-        # Prefer `normal.` over `scaling.` if both define the exact same size.
         fam_bucket = target_map.setdefault(fam, {})
         if size not in fam_bucket or parts[0] == "normal":
             fam_bucket[size] = pt
@@ -539,79 +1044,131 @@ def extract_normal_scaling_series(
     return _to_sorted(frost_pts), _to_sorted(std_pts)
 
 
-def pair_speedup_cases(rows: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-    """Pair Frost vs Control cases cleanly for symmetric log-ratio visualization."""
-    pairs: list[dict[str, Any]] = []
-    seen_labels: set[str] = set()
+def _fallback_control_for_case(case_name: str, rows: dict[str, dict[str, Any]]) -> str | None:
+    """Structural Frost->control pairing fallback when bench-inventory.json is absent."""
+    if ".frost." in case_name:
+        ctrl = case_name.replace(".frost.", ".std.", 1)
+        if ctrl in rows:
+            return ctrl
+    if case_name.endswith(".frost_count"):
+        prefix = case_name[: -len(".frost_count")]
+        for suffix in (".std_count", ".control_count", ".native_count"):
+            ctrl = prefix + suffix
+            if ctrl in rows:
+                return ctrl
+    exotic_swaps = (
+        (".mphf_map.", ".std_hash_map."),
+        (".mphf_set.", ".std_hash_set."),
+        (".fuse8.may_contain", ".std_hash_set.contains"),
+        (".fuse16.may_contain", ".std_hash_set.contains"),
+        (".xor8.may_contain", ".std_hash_set.contains"),
+        (".xor16.may_contain", ".std_hash_set.contains"),
+        (".blocked_bloom_b10.may_contain", ".std_hash_set.contains"),
+        (".fuse8.build", ".std_hash_set.build"),
+        (".fuse16.build", ".std_hash_set.build"),
+        (".xor8.build", ".std_hash_set.build"),
+        (".xor16.build", ".std_hash_set.build"),
+        (".interval_tree.", ".sorted_spans_control."),
+        (".interval_set.", ".btree_interval_set."),
+        (".interval_map.", ".btree_interval_map."),
+        (".frozen_prefix_set.", ".btree_set."),
+    )
+    for src, dst in exotic_swaps:
+        if src in case_name:
+            ctrl = case_name.replace(src, dst, 1)
+            if ctrl in rows:
+                return ctrl
+    if case_name.startswith("ef."):
+        for pref in ("sorted_vec.", "btree."):
+            ctrl = pref + case_name[3:]
+            if ctrl in rows:
+                return ctrl
+    return None
 
-    def add_pair(label: str, group: str, frost_key: str, ctrl_key: str) -> None:
-        if label in seen_labels:
-            return
-        fr = rows.get(frost_key)
-        ct = rows.get(ctrl_key)
-        if not fr or not ct or fr["median_ns"] <= 0.0 or ct["median_ns"] <= 0.0:
-            return
-        seen_labels.add(label)
-        ratio = ct["median_ns"] / fr["median_ns"]
-        pairs.append(
+
+def _short_case_label(case_name: str, family: str) -> str:
+    """Build a compact readable bar label from a validated benchmark case ID."""
+    lbl = case_name
+    for prefix in ("normal.", "scaling.", "interval_idx."):
+        if lbl.startswith(prefix):
+            lbl = lbl[len(prefix) :]
+            break
+    lbl = lbl.replace(".frost.", " ").replace(".frozen_prefix_set.", " ")
+    # Collapse verbose factory parameter strings while preserving family + layout + op.
+    if "factory_" in lbl and ";" in lbl:
+        head = lbl.split(";", 1)[0]
+        tail_parts = lbl.rsplit(".", 2)[-2:]
+        lbl = f"{head}..{'.'.join(tail_parts)}"
+    if len(lbl) > 48:
+        lbl = f"{family}: {lbl[-(45 - len(family)) :]}" if len(family) < 18 else lbl[:45] + "..."
+    return sanitize_text(lbl, max_len=50)
+
+
+def pair_speedup_cases(
+    rows: dict[str, dict[str, Any]],
+    inventory_controls: dict[str, str],
+) -> tuple[list[dict[str, Any]], int]:
+    """Pair same-revision Frost vs Control cases by a deterministic per-family rule.
+
+    Selects the largest win (highest Control/Frost ratio) and largest loss (lowest
+    Control/Frost ratio) per family among non-empty (N > 0) cases in ONE dataset.
+    Returns (selected_pairs, unmatched_frost_count).
+    """
+    all_pairs: list[dict[str, Any]] = []
+    unmatched_frost = 0
+
+    for case_name in sorted(rows.keys()):
+        fr = rows[case_name]
+        if fr.get("role") == "control":
+            continue
+        ctrl_key = inventory_controls.get(case_name)
+        if ctrl_key is None:
+            ctrl_key = _fallback_control_for_case(case_name, rows)
+        if not ctrl_key or ctrl_key not in rows:
+            unmatched_frost += 1
+            continue
+        ct = rows[ctrl_key]
+        if fr["median_ns"] <= 0.0 or ct["median_ns"] <= 0.0:
+            unmatched_frost += 1
+            continue
+        all_pairs.append(
             {
-                "label": sanitize_text(label, 52),
-                "group": group,
-                "frost_case": frost_key,
+                "label": _short_case_label(case_name, fr["family"]),
+                "family": fr["family"],
+                "size": fr.get("size"),
+                "frost_case": case_name,
                 "control_case": ctrl_key,
                 "frost_ns": fr["median_ns"],
                 "control_ns": ct["median_ns"],
-                "ratio": ratio,
-                "kind": "baseline",
+                "ratio": ct["median_ns"] / fr["median_ns"],
             }
         )
 
-    # 1. Curated representative pairs for full W1 datasets (showing wins AND losses honestly).
-    curated = [
-        ("OrderedMap n65536 iter", "Normal", "normal.ordered_map.n65536.frost.iter", "normal.ordered_map.n65536.std.iter"),
-        ("OrderedMap n65536 lookup", "Normal", "normal.ordered_map.n65536.frost.lookup.hit_50", "normal.ordered_map.n65536.std.lookup.hit_50"),
-        ("OrderedMap n4096 lookup", "Normal", "normal.ordered_map.n4096.frost.lookup.hit_50", "normal.ordered_map.n4096.std.lookup.hit_50"),
-        ("OrderedBag n65536 build", "Normal", "normal.ordered_bag.n65536.frost.build", "normal.ordered_bag.n65536.std.build"),
-        ("OrderedBag n65536 lookup", "Normal", "normal.ordered_bag.n65536.frost.lookup.hit_50", "normal.ordered_bag.n65536.std.lookup.hit_50"),
-        ("OrderedMultimap n65536 build", "Normal", "normal.ordered_multimap.n65536.frost.build", "normal.ordered_multimap.n65536.std.build"),
-        ("OrderedMultimap n65536 lookup", "Normal", "normal.ordered_multimap.n65536.frost.lookup.hit_50", "normal.ordered_multimap.n65536.std.lookup.hit_50"),
-        ("HashMultimap n65536 build", "Normal", "normal.hash_multimap.n65536.frost.build", "normal.hash_multimap.n65536.std.build"),
-        ("HashMultimap n65536 lookup", "Normal", "normal.hash_multimap.n65536.frost.lookup.hit_50", "normal.hash_multimap.n65536.std.lookup.hit_50"),
-        ("Bimap n65536 iter", "Normal", "normal.bimap.n65536.frost.iter", "normal.bimap.n65536.std.iter"),
-        ("Bimap n65536 lookup", "Normal", "normal.bimap.n65536.frost.lookup.hit_50", "normal.bimap.n65536.std.lookup.hit_50"),
-        ("HashMap n65536 lookup", "Normal", "normal.hash_map.n65536.frost.lookup.hit_50", "normal.hash_map.n65536.std.lookup.hit_50"),
-        ("HashSet n4096 iter", "Normal", "normal.hash_set.n4096.frost.iter", "normal.hash_set.n4096.std.iter"),
-        ("OrderedSet n65536 intersect", "SetOps", "ordered.65536.frost_count", "ordered.65536.std_count"),
-        ("Roaring intersect", "SetOps", "roaring.frost_count", "roaring.native_count"),
-        ("IntervalMap 256B n262k get", "Interval", "interval_idx.payload.256b.n262144.hit_50.interval_map.get", "interval_idx.payload.256b.n262144.hit_50.btree_interval_map.get"),
-        ("IntervalSet n16k contains", "Interval", "interval_idx.disjoint.4b.n16384.hit_50.interval_set.contains", "interval_idx.disjoint.4b.n16384.hit_50.btree_interval_set.contains"),
-        ("IntervalTree n16k stab", "Interval", "interval_idx.tree.4b.n16384.hit_50.interval_tree.stab", "interval_idx.tree.4b.n16384.hit_50.sorted_spans_control.stab"),
-        ("PrefixSet urn n16k longest", "Exotic", "prefix.urn.n16384.frozen_prefix_set.longest_prefix", "prefix.urn.n16384.btree_set.longest_prefix"),
-        ("LPM ipv4_bgp 10k get", "Exotic", "lpm.ipv4_bgp.4b.n10000.patricia.get", "lpm.ipv4_bgp.4b.n10000.std_hash_by_len.get"),
-        ("MPHF map n16k hit_100", "Exotic", "mphf.random_u64.64b.n16384.hit_100.mphf_map.get", "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get"),
-        ("BinaryFuse8 n262k hit_0", "Exotic", "filter.random_u64.n262144.hit_0.fuse8.may_contain", "filter.random_u64.n262144.hit_0.std_hash_set.contains"),
-        ("BlockedBloom n262k hit_0", "Exotic", "filter.random_u64.n262144.hit_0.blocked_bloom_b10.may_contain", "filter.random_u64.n262144.hit_0.std_hash_set.contains"),
-        ("EliasFano gap16 contains", "Exotic", "ef.gap16.contains", "sorted_vec.gap16.contains"),
+    if not all_pairs:
+        return [], unmatched_frost
+
+    # Exclude trivial empty-container cases (n0 / empty) when non-empty cases exist.
+    non_empty = [
+        p
+        for p in all_pairs
+        if p["size"] != 0 and ".n0." not in p["frost_case"] and ".empty." not in p["frost_case"]
     ]
-    for label, grp, fk, ck in curated:
-        add_pair(label, grp, fk, ck)
+    pool = non_empty if non_empty else all_pairs
 
-    # 2. Fallback automatic pairing for minimal test fixtures where curated names aren't present.
-    if not pairs:
-        for case_name in sorted(rows.keys()):
-            if ".frost." in case_name:
-                ctrl = case_name.replace(".frost.", ".std.", 1)
-                if ctrl in rows:
-                    short = case_name.replace("normal.", "").replace("scaling.", "").replace(".frost.", " ")
-                    add_pair(short, "Paired", case_name, ctrl)
-            elif case_name.endswith(".frost_count"):
-                for suffix in (".std_count", ".control_count", ".native_count"):
-                    ctrl = case_name[: -len(".frost_count")] + suffix
-                    if ctrl in rows:
-                        add_pair(case_name[: -len(".frost_count")], "Paired", case_name, ctrl)
-                        break
+    by_family: dict[str, list[dict[str, Any]]] = {}
+    for p in pool:
+        by_family.setdefault(p["family"], []).append(p)
 
-    return pairs
+    selected_by_case: dict[str, dict[str, Any]] = {}
+    for fam in sorted(by_family.keys()):
+        fam_items = sorted(by_family[fam], key=lambda x: (x["ratio"], x["frost_case"]))
+        worst = fam_items[0]
+        best = fam_items[-1]
+        selected_by_case[best["frost_case"]] = best
+        selected_by_case[worst["frost_case"]] = worst
+
+    selected = sorted(selected_by_case.values(), key=lambda x: (-x["ratio"], x["frost_case"]))
+    return selected, unmatched_frost
 
 
 def _svg_header(width: int, height: int, title: str) -> list[str]:
@@ -622,6 +1179,7 @@ def _svg_header(width: int, height: int, title: str) -> list[str]:
         "    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }",
         "    .title { font-size: 16px; font-weight: 700; }",
         "    .subtitle { font-size: 11px; fill: #475569; }",
+        "    .provenance { font-size: 10px; fill: #64748b; }",
         "    .panel-title { font-size: 13px; font-weight: 600; fill: #1e293b; }",
         "    .axis-label { font-size: 11px; fill: #334155; font-weight: 600; }",
         "    .tick { font-size: 10px; fill: #475569; }",
@@ -635,9 +1193,16 @@ def _svg_header(width: int, height: int, title: str) -> list[str]:
     ]
 
 
-def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
-    """Render scaling-curves.svg with log-X sizes and within-run min-max, n=7 bands."""
-    width, height = 1040, 470
+def _append_provenance_footer(out: list[str], height: int, provenance: dict[str, str]) -> None:
+    out.append(f'  <text x="24" y="{height - 10}" class="provenance">{esc(provenance["footer"])}</text>')
+
+
+def render_scaling_curves_svg(
+    rows: dict[str, dict[str, Any]],
+    provenance: dict[str, str],
+) -> str:
+    """Render scaling-curves.svg from ONE dataset (log-X sizes, within-run min-max, n=7)."""
+    width, height = 1040, 488
     frost_pts, std_pts = extract_normal_scaling_series(rows)
 
     out = _svg_header(width, height, "Frost Multi-Size Lookup Scaling Curves (ns/op)")
@@ -645,10 +1210,9 @@ def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
         '  <text x="24" y="30" class="title">Multi-Size 50%-Hit Lookup Scaling (ns/op, Log-X N)</text>'
     )
     out.append(
-        '  <text x="24" y="48" class="subtitle">Solid: Frost median with shaded band &amp; whiskers (within-run min&#x2013;max, n=7). Dashed: std::collections control.</text>'
+        '  <text x="24" y="48" class="subtitle">Solid: Frost median with shaded band &amp; whiskers (within-run min&#x2013;max, n=7). Dashed: same-revision std::collections control.</text>'
     )
 
-    # Fallback if fixture has generic sized rows without normal.lookup.hit_50
     has_normal = any(frost_pts.get(f) for f, _, _ in NORMAL_FAMILIES_ORDERED + NORMAL_FAMILIES_HASHED)
     if not has_normal:
         generic: dict[str, list[dict[str, float]]] = {}
@@ -669,8 +1233,9 @@ def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
             pts.sort(key=lambda p: p["n"])
         if not generic:
             out.append(
-                '  <text x="520" y="240" text-anchor="middle" class="panel-title">No multi-size benchmark series found in input CSVs.</text>'
+                '  <text x="520" y="240" text-anchor="middle" class="panel-title">No multi-size benchmark series found in active dataset.</text>'
             )
+            _append_provenance_footer(out, height, provenance)
             out.append("</svg>\n")
             return "\n".join(out)
         _draw_scaling_panel(
@@ -678,14 +1243,17 @@ def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
             x0=72,
             y0=78,
             pw=920,
-            ph=310,
+            ph=300,
             title="Sized Benchmark Series (ns, within-run min-max, n=7)",
-            series=[(k, k, PALETTE[i % len(PALETTE)], pts, False) for i, (k, pts) in enumerate(sorted(generic.items()))],
+            series=[
+                (k, k, PALETTE[i % len(PALETTE)], pts, False)
+                for i, (k, pts) in enumerate(sorted(generic.items()))
+            ],
         )
+        _append_provenance_footer(out, height, provenance)
         out.append("</svg>\n")
         return "\n".join(out)
 
-    # Panel 1: Ordered families vs BTreeMap control
     ordered_series: list[tuple[str, str, str, list[dict[str, float]], bool]] = []
     for fam, label, color in NORMAL_FAMILIES_ORDERED:
         if fam in frost_pts:
@@ -693,7 +1261,6 @@ def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
     if "ordered_map" in std_pts:
         ordered_series.append(("std_btree", "std::BTreeMap (ref)", "#475569", std_pts["ordered_map"], True))
 
-    # Panel 2: Hashed families vs HashMap control
     hashed_series: list[tuple[str, str, str, list[dict[str, float]], bool]] = []
     for fam, label, color in NORMAL_FAMILIES_HASHED:
         if fam in frost_pts:
@@ -723,6 +1290,7 @@ def render_scaling_curves_svg(rows: dict[str, dict[str, Any]]) -> str:
     out.append(
         '  <text x="24" y="454" class="subtitle">Note: Normal single-direction lookups divide batch median by 256; FrozenBimap divides 512-query batch by 512. Error bands show within-run min&#x2013;max, n=7.</text>'
     )
+    _append_provenance_footer(out, height, provenance)
     out.append("</svg>\n")
     return "\n".join(out)
 
@@ -754,7 +1322,6 @@ def _draw_scaling_panel(
 
     y_max_raw = max(p["max"] for p in all_pts)
     y_max = max(y_max_raw * 1.12, 1.0)
-    # Round y_max nicely
     step_base = 10.0 ** math.floor(math.log10(y_max / 4.0)) if y_max > 0 else 1.0
     nice_step = step_base
     for mult in (1.0, 2.0, 2.5, 5.0, 10.0):
@@ -770,7 +1337,6 @@ def _draw_scaling_panel(
         clamped = max(0.0, min(y_top, y_val))
         return y0 + ph - (clamped / y_top) * ph
 
-    # Horizontal grid + Y ticks
     tick_val = 0.0
     while tick_val <= y_top + 1e-9:
         yy = sy(tick_val)
@@ -779,7 +1345,6 @@ def _draw_scaling_panel(
         out.append(f'  <text x="{x0 - 8}" y="{yy + 3.5:.1f}" text-anchor="end" class="tick">{label}</text>')
         tick_val += nice_step
 
-    # Vertical grid + X ticks (present N values, thinned if crowded)
     unique_ns = sorted({int(round(p["n"])) for p in all_pts})
     chosen_ticks: list[int] = []
     last_x = -999.0
@@ -794,7 +1359,6 @@ def _draw_scaling_panel(
         lbl = f"{n_int // 1000}k" if n_int >= 10000 and n_int % 1000 == 0 else str(n_int)
         out.append(f'  <text x="{xx:.1f}" y="{y0 + ph + 15}" text-anchor="middle" class="tick">{lbl}</text>')
 
-    # Axes
     out.append(f'  <line x1="{x0}" y1="{y0 + ph}" x2="{x0 + pw}" y2="{y0 + ph}" class="axis" />')
     out.append(f'  <line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0 + ph}" class="axis" />')
     out.append(
@@ -804,7 +1368,6 @@ def _draw_scaling_panel(
         f'  <text x="{x0 - 46}" y="{y0 + ph / 2:.1f}" text-anchor="middle" class="axis-label" transform="rotate(-90 {x0 - 46} {y0 + ph / 2:.1f})">ns / op</text>'
     )
 
-    # Shaded within-run min-max bands first
     for _, _, color, pts, is_dashed in series:
         if is_dashed or len(pts) < 2:
             continue
@@ -813,7 +1376,6 @@ def _draw_scaling_panel(
         poly = " ".join(upper + lower)
         out.append(f'  <polygon points="{poly}" fill="{color}" fill-opacity="0.12" />')
 
-    # Series lines, error whiskers, and point markers
     for _, _, color, pts, is_dashed in series:
         if len(pts) >= 2:
             line_pts = " ".join(f"{sx(p['n']):.1f},{sy(p['median']):.1f}" for p in pts)
@@ -845,7 +1407,6 @@ def _draw_scaling_panel(
                     f'  <rect x="{xx - 2.8:.1f}" y="{ym - 2.8:.1f}" width="5.6" height="5.6" fill="#ffffff" stroke="{color}" stroke-width="1.5" />'
                 )
 
-    # Compact two-column legend below X axis
     leg_y0 = y0 + ph + 48
     for idx, (_, label, color, _, is_dashed) in enumerate(series):
         col = idx % 2
@@ -860,54 +1421,50 @@ def _draw_scaling_panel(
 
 
 def render_speedup_ratios_svg(
-    rows: dict[str, dict[str, Any]], results_rows: list[dict[str, Any]]
+    rows: dict[str, dict[str, Any]],
+    inventory_controls: dict[str, str],
+    provenance: dict[str, str],
+    dataset_label: str,
 ) -> str:
-    """Render symmetric log-ratio speedup chart (std / frost), including losses & REVERTs."""
-    pairs = pair_speedup_cases(rows)
-    revert_rows = [r for r in results_rows if r["decision"] == "REVERT"]
+    """Render same-revision symmetric log-ratio speedup chart (Control / Frost).
 
-    display_items: list[dict[str, Any]] = []
-    # Sort baseline pairs from highest ratio down to lowest so both wins & losses are clear
-    for p in sorted(pairs, key=lambda x: (-x["ratio"], x["label"])):
-        display_items.append(p)
-    for r in revert_rows:
-        display_items.append(
-            {
-                "label": sanitize_text(f"{r['hyp_id']} ({r['primary_case']})", 52),
-                "group": "REVERT",
-                "ratio": r["speedup_ratio"],
-                "kind": "revert",
-            }
-        )
+    Selects the highest and lowest Control/Frost ratio per family (N > 0) strictly
+    within ONE dataset. Never mixes baseline and candidate rows; REVERT rows are
+    rendered exclusively in opt-deltas.svg.
+    """
+    pairs, unmatched_count = pair_speedup_cases(rows, inventory_controls)
 
     row_h = 24
-    top_pad = 86
-    bot_pad = 64
-    height = max(240, top_pad + len(display_items) * row_h + bot_pad)
-    width = 980
-    label_w = 275
+    top_pad = 92
+    bot_pad = 80
+    height = max(250, top_pad + len(pairs) * row_h + bot_pad)
+    width = 1000
+    label_w = 305
     chart_x0 = label_w + 16
-    chart_w = 570
+    chart_w = 550
     val_x = chart_x0 + chart_w + 14
 
-    out = _svg_header(width, height, "Symmetric Log-Ratio Speedup Chart (std / frost)")
+    out = _svg_header(width, height, "Symmetric Log-Ratio Speedup Chart (Control / Frost)")
     out.append(
-        '  <text x="24" y="30" class="title">Symmetric Log-Ratio Speedup (Control / Frost, 1.0x Parity Centerline)</text>'
+        f'  <text x="24" y="30" class="title">Same-Revision Control / Frost Ratio ({esc(dataset_label)}, 1.0x Parity Centerline)</text>'
     )
     out.append(
-        '  <text x="24" y="48" class="subtitle">Right of 1.0x (&gt; 1.0x): Frost faster. Left of 1.0x (&lt; 1.0x): Control faster. Wins, losses, and REVERT rows shown on equal log scale.</text>'
+        '  <text x="24" y="48" class="subtitle">Rule: highest and lowest Control/Frost ratio per family (N &gt; 0, same revision only). Right (&gt;1x): Frost faster; left (&lt;1x): Control faster.</text>'
     )
-
-    if not display_items:
+    if unmatched_count > 0:
         out.append(
-            '  <text x="490" y="140" text-anchor="middle" class="panel-title">No Frost-vs-Control pairs found in input CSVs.</text>'
+            f'  <text x="24" y="64" class="subtitle">Note: {unmatched_count} Frost case(s) without a same-revision control were omitted (never paired across revisions).</text>'
         )
+
+    if not pairs:
+        out.append(
+            '  <text x="500" y="150" text-anchor="middle" class="panel-title">No same-revision Frost-vs-Control pairs found in active dataset.</text>'
+        )
+        _append_provenance_footer(out, height, provenance)
         out.append("</svg>\n")
         return "\n".join(out)
 
-    # Symmetric log2 range capped at +/- 4 (1/16x .. 16x) so normal deltas stay readable,
-    # while still honestly labeling extreme wins/losses (e.g. 100x) with a cap marker.
-    max_abs_log = max(abs(math.log2(max(it["ratio"], 1e-6))) for it in display_items)
+    max_abs_log = max(abs(math.log2(max(it["ratio"], 1e-6))) for it in pairs)
     domain_exp = min(4.0, max(2.0, math.ceil(max_abs_log)))
 
     def rx(ratio: float) -> tuple[float, bool]:
@@ -923,9 +1480,8 @@ def render_speedup_ratios_svg(
         return pos, clamped
 
     center_x = chart_x0 + chart_w / 2.0
-    chart_h = len(display_items) * row_h
+    chart_h = len(pairs) * row_h
 
-    # Shaded left/right regions
     out.append(
         f'  <rect x="{chart_x0}" y="{top_pad - 6}" width="{chart_w / 2.0:.1f}" height="{chart_h + 12}" fill="#fff7ed" />'
     )
@@ -933,19 +1489,19 @@ def render_speedup_ratios_svg(
         f'  <rect x="{center_x:.1f}" y="{top_pad - 6}" width="{chart_w / 2.0:.1f}" height="{chart_h + 12}" fill="#f0fdfa" />'
     )
 
-    # Symmetric tick grid
     exp_int = int(domain_exp)
     for e in range(-exp_int, exp_int + 1):
         val = 2.0**e
         xx, _ = rx(val)
         cls = "axis" if e == 0 else "grid"
-        out.append(f'  <line x1="{xx:.1f}" y1="{top_pad - 6}" x2="{xx:.1f}" y2="{top_pad + chart_h + 6}" class="{cls}" />')
-        if e < 0:
-            lbl = f"1/{int(2**(-e))}x"
-        else:
-            lbl = f"{int(val)}x" if e > 0 else "1.0x"
+        out.append(
+            f'  <line x1="{xx:.1f}" y1="{top_pad - 6}" x2="{xx:.1f}" y2="{top_pad + chart_h + 6}" class="{cls}" />'
+        )
+        lbl = f"1/{int(2 ** (-e))}x" if e < 0 else (f"{int(val)}x" if e > 0 else "1.0x")
         out.append(f'  <text x="{xx:.1f}" y="{top_pad - 12}" text-anchor="middle" class="tick">{lbl}</text>')
-        out.append(f'  <text x="{xx:.1f}" y="{top_pad + chart_h + 22}" text-anchor="middle" class="tick">{lbl}</text>')
+        out.append(
+            f'  <text x="{xx:.1f}" y="{top_pad + chart_h + 22}" text-anchor="middle" class="tick">{lbl}</text>'
+        )
 
     out.append(
         f'  <text x="{chart_x0 + 8}" y="{top_pad + chart_h + 42}" class="subtitle">&lt;&#x2014; Control faster (&lt; 1.0x)</text>'
@@ -954,50 +1510,45 @@ def render_speedup_ratios_svg(
         f'  <text x="{chart_x0 + chart_w - 8}" y="{top_pad + chart_h + 42}" text-anchor="end" class="subtitle">Frost faster (&gt; 1.0x) &#x2014;&gt;</text>'
     )
 
-    for idx, item in enumerate(display_items):
+    for idx, item in enumerate(pairs):
         cy = top_pad + idx * row_h + row_h / 2.0
         ratio = item["ratio"]
         tx, clamped = rx(ratio)
-        is_revert = item["kind"] == "revert"
         is_win = ratio >= 1.0
 
         out.append(
             f'  <text x="{label_w}" y="{cy + 3.5:.1f}" text-anchor="end" class="tick">{esc(item["label"])}</text>'
         )
-
         bx = min(center_x, tx)
         bw = max(abs(tx - center_x), 2.0)
-        if is_revert:
-            out.append(
-                f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />'
-            )
-            badge = f"{format_ratio(ratio)} [REVERT]"
-            val_color = "#b91c1c"
-        elif is_win:
+        if is_win:
             out.append(
                 f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#0d9488" rx="2" />'
             )
-            badge = f"{format_ratio(ratio)}" + (" (capped)" if clamped else "")
             val_color = "#0f766e"
         else:
             out.append(
                 f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#d97706" rx="2" />'
             )
-            badge = f"{format_ratio(ratio)}" + (" (capped)" if clamped else "")
             val_color = "#b45309"
+        badge = f"{format_ratio(ratio)}" + (" (capped)" if clamped else "")
         out.append(
             f'  <text x="{val_x}" y="{cy + 3.5:.1f}" class="val" style="fill:{val_color}">{esc(badge)}</text>'
         )
 
+    _append_provenance_footer(out, height, provenance)
     out.append("</svg>\n")
     return "\n".join(out)
 
 
-def render_alloc_scaling_svg(alloc_rows: list[dict[str, Any]]) -> str:
+def render_alloc_scaling_svg(
+    alloc_rows: list[dict[str, Any]],
+    provenance: dict[str, str],
+) -> str:
     """Render allocation-count and bytes-allocated scaling bars from stats_alloc."""
     width = 980
     if not alloc_rows:
-        height = 240
+        height = 258
         out = _svg_header(width, height, "Allocation Count and Bytes Allocated (stats_alloc)")
         out.append(
             '  <text x="24" y="32" class="title">Allocation Count &amp; Bytes Allocated (stats_alloc)</text>'
@@ -1017,18 +1568,17 @@ def render_alloc_scaling_svg(alloc_rows: list[dict[str, Any]]) -> str:
         out.append(
             '  <text x="490" y="172" text-anchor="middle" class="subtitle">Accepts CSV or JSON output emitted by allocation_accounting --json and exotic_alloc_accounting --json.</text>'
         )
+        _append_provenance_footer(out, height, provenance)
         out.append("</svg>\n")
         return "\n".join(out)
 
-    # Sort deterministically by bytes descending, then allocs descending, then case name
     sorted_rows = sorted(alloc_rows, key=lambda r: (-r["bytes"], -r["allocs"], r["case"]))
-    # Cap at 28 rows for clean SVG readability (all rows remain in interactive HTML)
     display = sorted_rows[:28]
 
     row_h = 24
     top_pad = 86
-    bot_pad = 44
-    height = max(240, top_pad + len(display) * row_h + bot_pad)
+    bot_pad = 58
+    height = max(258, top_pad + len(display) * row_h + bot_pad)
 
     out = _svg_header(width, height, "Allocation Count and Bytes Allocated (stats_alloc)")
     out.append(
@@ -1055,7 +1605,6 @@ def render_alloc_scaling_svg(alloc_rows: list[dict[str, Any]]) -> str:
         out.append(
             f'  <text x="{label_w}" y="{cy + 3.5:.1f}" text-anchor="end" class="tick">{esc(r["case"][:44])}</text>'
         )
-        # Left bar: allocations
         aw = (r["allocs"] / max_allocs) * p1_w if r["allocs"] > 0 else 2.0
         acolor = "#0d9488" if r["allocs"] == 0 else "#2563eb"
         out.append(
@@ -1065,7 +1614,6 @@ def render_alloc_scaling_svg(alloc_rows: list[dict[str, Any]]) -> str:
         out.append(
             f'  <text x="{p1_x + aw + 6:.1f}" y="{cy + 3.5:.1f}" class="val">{esc(albl)}</text>'
         )
-        # Right bar: bytes
         bw = (r["bytes"] / max_bytes) * p2_w if r["bytes"] > 0 else 2.0
         bcolor = "#0d9488" if r["bytes"] == 0 else "#7c3aed"
         out.append(
@@ -1075,6 +1623,7 @@ def render_alloc_scaling_svg(alloc_rows: list[dict[str, Any]]) -> str:
             f'  <text x="{p2_x + bw + 6:.1f}" y="{cy + 3.5:.1f}" class="val">{esc(format_bytes(float(r["bytes"])))}</text>'
         )
 
+    _append_provenance_footer(out, height, provenance)
     out.append("</svg>\n")
     return "\n".join(out)
 
@@ -1083,20 +1632,26 @@ def render_opt_deltas_svg(
     baseline_rows: dict[str, dict[str, Any]],
     candidate_rows: dict[str, dict[str, Any]],
     results_rows: list[dict[str, Any]],
+    inventory_controls: dict[str, str],
+    provenance: dict[str, str],
 ) -> str:
-    """Render before-vs-after optimization deltas from results TSV and/or candidate CSVs."""
+    """Render before-vs-after optimization deltas from results TSV and/or candidate CSVs.
+
+    REVERT rows appear strictly here (not in speedup-ratios.svg). Untimed rows render
+    as `not timed` instead of `1.00x`.
+    """
     items: list[dict[str, Any]] = []
     mode_subtitle = ""
 
     if results_rows:
-        mode_subtitle = "Karpathy BAAB optimization ledger (KEEP solid, REVERT hollow dashed, symmetric log2 ratio)."
+        mode_subtitle = "Paired BAAB optimization ledger (KEEP solid, REVERT hollow dashed, untimed labeled explicitly; symmetric log2 ratio)."
         for r in results_rows:
             items.append(
                 {
                     "label": sanitize_text(f"{r['hyp_id']}: {r['primary_case']}", 54),
                     "ratio": r["speedup_ratio"],
+                    "untimed": bool(r["untimed"]),
                     "decision": r["decision"],
-                    "meta": f"{r['allocs_before_after']} allocs",
                 }
             )
     elif candidate_rows:
@@ -1110,38 +1665,37 @@ def render_opt_deltas_svg(
                     {
                         "label": sanitize_text(case_name, 54),
                         "ratio": b / c,
+                        "untimed": False,
                         "decision": "CANDIDATE",
-                        "meta": f"{format_ns(b)} -> {format_ns(c)}",
                     }
                 )
-        # Show biggest movers (both improvements and regressions honestly!)
         matched.sort(key=lambda x: (-abs(math.log2(max(x["ratio"], 1e-6))), x["label"]))
         top_movers = matched[:24]
         top_movers.sort(key=lambda x: (-x["ratio"], x["label"]))
         items = top_movers
     else:
-        # Wave W1 baseline-only mode: honestly list baseline latency gaps awaiting Phase 2.
-        mode_subtitle = "Wave W1 Baseline — Pending Phase 2 Candidate Runs (current std/frost < 1.0x optimization targets)."
-        pairs = [p for p in pair_speedup_cases(baseline_rows) if p["ratio"] < 1.0]
-        pairs.sort(key=lambda p: (p["ratio"], p["label"]))
-        for p in pairs[:18]:
+        mode_subtitle = "Baseline-only mode: current Control/Frost < 1.0x optimization targets."
+        pairs, _ = pair_speedup_cases(baseline_rows, inventory_controls)
+        losses = [p for p in pairs if p["ratio"] < 1.0]
+        losses.sort(key=lambda p: (p["ratio"], p["label"]))
+        for p in losses[:18]:
             items.append(
                 {
                     "label": sanitize_text(p["label"], 54),
                     "ratio": p["ratio"],
+                    "untimed": False,
                     "decision": "BASELINE",
-                    "meta": f"{format_ns(p['frost_ns'])} vs {format_ns(p['control_ns'])}",
                 }
             )
 
     row_h = 25
     top_pad = 86
-    bot_pad = 64
-    height = max(240, top_pad + len(items) * row_h + bot_pad)
-    width = 980
-    label_w = 290
+    bot_pad = 80
+    height = max(258, top_pad + len(items) * row_h + bot_pad)
+    width = 1000
+    label_w = 305
     chart_x0 = label_w + 16
-    chart_w = 480
+    chart_w = 470
     val_x = chart_x0 + chart_w + 14
 
     out = _svg_header(width, height, "Optimization Before-vs-After Deltas")
@@ -1150,12 +1704,14 @@ def render_opt_deltas_svg(
 
     if not items:
         out.append(
-            '  <text x="490" y="140" text-anchor="middle" class="panel-title">No candidate delta rows or baseline gaps to plot.</text>'
+            '  <text x="500" y="150" text-anchor="middle" class="panel-title">No candidate delta rows or baseline gaps to plot.</text>'
         )
+        _append_provenance_footer(out, height, provenance)
         out.append("</svg>\n")
         return "\n".join(out)
 
-    max_abs_log = max(abs(math.log2(max(it["ratio"], 1e-6))) for it in items)
+    timed_ratios = [it["ratio"] for it in items if not it["untimed"] and it["ratio"] is not None]
+    max_abs_log = max((abs(math.log2(max(r, 1e-6))) for r in timed_ratios), default=1.0)
     domain_exp = min(4.0, max(1.0, math.ceil(max_abs_log)))
 
     def rx(ratio: float) -> float:
@@ -1176,42 +1732,53 @@ def render_opt_deltas_svg(
         val = 2.0**e
         xx = rx(val)
         cls = "axis" if e == 0 else "grid"
-        out.append(f'  <line x1="{xx:.1f}" y1="{top_pad - 6}" x2="{xx:.1f}" y2="{top_pad + chart_h + 6}" class="{cls}" />')
-        lbl = f"1/{int(2**(-e))}x" if e < 0 else (f"{int(val)}x" if e > 0 else "1.0x")
+        out.append(
+            f'  <line x1="{xx:.1f}" y1="{top_pad - 6}" x2="{xx:.1f}" y2="{top_pad + chart_h + 6}" class="{cls}" />'
+        )
+        lbl = f"1/{int(2 ** (-e))}x" if e < 0 else (f"{int(val)}x" if e > 0 else "1.0x")
         out.append(f'  <text x="{xx:.1f}" y="{top_pad - 12}" text-anchor="middle" class="tick">{lbl}</text>')
-        out.append(f'  <text x="{xx:.1f}" y="{top_pad + chart_h + 22}" text-anchor="middle" class="tick">{lbl}</text>')
+        out.append(
+            f'  <text x="{xx:.1f}" y="{top_pad + chart_h + 22}" text-anchor="middle" class="tick">{lbl}</text>'
+        )
 
     for idx, it in enumerate(items):
         cy = top_pad + idx * row_h + row_h / 2.0
-        ratio = it["ratio"]
-        tx = rx(ratio)
-        bx = min(center_x, tx)
-        bw = max(abs(tx - center_x), 2.0)
         dec = it["decision"]
         out.append(
             f'  <text x="{label_w}" y="{cy + 3.5:.1f}" text-anchor="end" class="tick">{esc(it["label"])}</text>'
         )
-        if dec == "REVERT":
+        if it["untimed"] or it["ratio"] is None:
             out.append(
-                f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />'
+                f'  <rect x="{center_x - 5.0:.1f}" y="{cy - 5:.1f}" width="10.0" height="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2,2" rx="2" />'
             )
-            col = "#b91c1c"
-        elif dec == "BASELINE":
-            out.append(
-                f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#f59e0b" rx="2" />'
-            )
-            col = "#b45309"
-        elif ratio >= 1.0:
-            out.append(
-                f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#0d9488" rx="2" />'
-            )
-            col = "#0f766e"
+            badge = f"not timed [{dec}]"
+            col = "#475569"
         else:
-            out.append(
-                f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#dc2626" rx="2" />'
-            )
-            col = "#b91c1c"
-        badge = f"{format_ratio(ratio)} [{dec}]"
+            ratio = float(it["ratio"])
+            tx = rx(ratio)
+            bx = min(center_x, tx)
+            bw = max(abs(tx - center_x), 2.0)
+            if dec == "REVERT":
+                out.append(
+                    f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" rx="2" />'
+                )
+                col = "#b91c1c"
+            elif dec == "BASELINE":
+                out.append(
+                    f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#f59e0b" rx="2" />'
+                )
+                col = "#b45309"
+            elif ratio >= 1.0:
+                out.append(
+                    f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#0d9488" rx="2" />'
+                )
+                col = "#0f766e"
+            else:
+                out.append(
+                    f'  <rect x="{bx:.1f}" y="{cy - 6:.1f}" width="{bw:.1f}" height="12" fill="#dc2626" rx="2" />'
+                )
+                col = "#b91c1c"
+            badge = f"{format_ratio(ratio)} [{dec}]"
         out.append(f'  <text x="{val_x}" y="{cy + 3.5:.1f}" class="val" style="fill:{col}">{esc(badge)}</text>')
 
     out.append(
@@ -1220,63 +1787,97 @@ def render_opt_deltas_svg(
     out.append(
         f'  <text x="{chart_x0 + chart_w - 8}" y="{top_pad + chart_h + 42}" text-anchor="end" class="subtitle">Faster / Speedup &#x2014;&gt;</text>'
     )
+    _append_provenance_footer(out, height, provenance)
     out.append("</svg>\n")
     return "\n".join(out)
 
 
 def render_html_dashboard(
-    baseline_rows: dict[str, dict[str, Any]],
-    candidate_rows: dict[str, dict[str, Any]],
+    baseline_keyed: dict[tuple[str, str, str], dict[str, Any]],
+    candidate_keyed: dict[tuple[str, str, str], dict[str, Any]],
     alloc_rows: list[dict[str, Any]],
     results_rows: list[dict[str, Any]],
-    profile_links: list[dict[str, Any]],
+    profile_entries: list[dict[str, Any]],
+    control_shifts: list[dict[str, Any]],
+    control_shift_pct: float,
+    provenance: dict[str, str],
     svgs: dict[str, str],
 ) -> str:
-    """Render a 100% self-contained offline interactive HTML dashboard."""
+    """Render a 100% self-contained offline interactive HTML dashboard over the exact key union."""
+    shift_by_case = {s["case"]: s["shift_pct"] for s in control_shifts}
+    union_keys = sorted(set(baseline_keyed.keys()) | set(candidate_keyed.keys()))
     table_rows: list[dict[str, Any]] = []
-    for name in sorted(baseline_rows.keys()):
-        r = baseline_rows[name]
-        cand = candidate_rows.get(name)
+    for key in union_keys:
+        pkg, target, case_name = key
+        base = baseline_keyed.get(key)
+        cand = candidate_keyed.get(key)
+        meta_src = cand if cand is not None else base
+        assert meta_src is not None
         delta_ratio = (
-            round(r["median_ns"] / cand["median_ns"], 4)
-            if cand and cand["median_ns"] > 0.0
+            round(base["median_ns"] / cand["median_ns"], 4)
+            if base is not None and cand is not None and base["median_ns"] > 0.0 and cand["median_ns"] > 0.0
             else None
         )
         table_rows.append(
             {
-                "case": r["case"],
-                "crate": r["crate"],
-                "family": r["family"],
-                "op": r["op"],
-                "size": r["size"],
-                "role": r["role"],
-                "hit_rate": r["hit_rate"],
-                "tier": r["tier"],
-                "tags": r["tags"],
-                "median_ns": round(r["median_ns"], 3),
-                "min_ns": round(r["min_ns"], 3),
-                "max_ns": round(r["max_ns"], 3),
-                "candidate_ns": round(cand["median_ns"], 3) if cand else None,
+                "case": case_name,
+                "package": pkg,
+                "crate": pkg,
+                "target": target,
+                "family": meta_src["family"],
+                "op": meta_src["op"],
+                "size": meta_src["size"],
+                "role": meta_src["role"],
+                "hit_rate": meta_src["hit_rate"],
+                "tier": meta_src["tier"],
+                "tags": meta_src["tags"],
+                "baseline_ns": round(base["median_ns"], 3) if base is not None else None,
+                "candidate_ns": round(cand["median_ns"], 3) if cand is not None else None,
                 "delta_ratio": delta_ratio,
+                "control_shift_pct": shift_by_case.get(case_name),
             }
         )
 
     payload = {
+        "provenance": {
+            "short_sha": provenance["short_sha"],
+            "source_dirty": provenance["source_dirty"],
+            "rustc": provenance["rustc"],
+            "cpu_model": provenance["cpu_model"],
+        },
         "rows": table_rows,
         "allocs": alloc_rows,
-        "results": results_rows,
-        "profiles": profile_links,
+        "results": [
+            {
+                "iter": r["iter"],
+                "hyp_id": r["hyp_id"],
+                "bead_id": r["bead_id"],
+                "decision": r["decision"],
+                "bench_target": r["bench_target"],
+                "primary_case": r["primary_case"],
+                "before_ns": r["before_ns"],
+                "after_ns": r["after_ns"],
+                "speedup_ratio": r["speedup_ratio"],
+                "untimed": r["untimed"],
+                "allocs_before_after": r["allocs_before_after"],
+                "bytes_before_after": r["bytes_before_after"],
+                "worst_guardrail_and_delta": r["worst_guardrail_and_delta"],
+            }
+            for r in results_rows
+        ],
+        "profiles": profile_entries,
+        "control_shifts": control_shifts,
     }
     json_blob = safe_json_for_script(payload)
 
-    keep_count = sum(1 for r in results_rows if r["decision"] == "KEEP")
+    keep_count = sum(1 for r in results_rows if r["decision"] in ("KEEP", "KEEP_ALLOC_UNVERIFIED"))
     revert_count = sum(1 for r in results_rows if r["decision"] == "REVERT")
-    crates_count = len({r["crate"] for r in table_rows})
+    crates_count = len({r["package"] for r in table_rows})
 
     svg_blocks = []
     for key, heading in (
         ("scaling-curves.svg", "Multi-Size Scaling Curves"),
-        ("speedup-ratios.svg", "Symmetric Log-Ratio Speedups"),
+        ("speedup-ratios.svg", "Same-Revision Control / Frost Ratios"),
         ("opt-deltas.svg", "Optimization Deltas"),
         ("alloc-scaling.svg", "Allocation Accounting (stats_alloc)"),
     ):
@@ -1284,13 +1885,37 @@ def render_html_dashboard(
             f'<section class="card"><h2>{esc(heading)}</h2><div class="svg-wrap">{svgs[key]}</div></section>'
         )
 
+    control_shift_html = ""
+    if control_shifts:
+        shift_rows_html = []
+        for s in control_shifts[:50]:
+            shift_rows_html.append(
+                "<tr>"
+                f"<td>{esc(s['case'])}</td>"
+                f"<td class=\"num\">{s['baseline_ns']:.2f}</td>"
+                f"<td class=\"num\">{s['candidate_ns']:.2f}</td>"
+                f"<td class=\"num\">{s['factor']:.2f}x ({esc(s['direction'])})</td>"
+                f"<td class=\"num\">{s['shift_pct']:.1f}%</td>"
+                "</tr>"
+            )
+        control_shift_html = (
+            '<section class="card warn-card" id="control-shift-section">'
+            f"<h2>Control Shift Warnings ({len(control_shifts)} control case(s) moved &gt; {control_shift_pct:.1f}%)</h2>"
+            '<p class="muted">Native control cases shifted materially between baseline and candidate archives; ratios derived against shifted controls require re-measurement.</p>'
+            '<div class="table-wrap"><table>'
+            "<thead><tr><th>Control Case</th><th class=\"num\">Baseline (ns)</th><th class=\"num\">Candidate (ns)</th><th class=\"num\">Factor</th><th class=\"num\">Shift</th></tr></thead>"
+            f"<tbody>{''.join(shift_rows_html)}</tbody>"
+            "</table></div></section>"
+        )
+
     profile_html = ""
-    if profile_links:
+    if profile_entries:
         items_li = []
-        for p in profile_links:
+        for p in profile_entries:
+            safe_href = validate_safe_local_href(p["local_href"])
             syms = "; ".join(p["top_symbols"]) if p["top_symbols"] else "summary available"
             items_li.append(
-                f'<li><a href="{esc(p["rel_path"])}">{esc(p["label"])}</a> '
+                f'<li><a href="{esc(safe_href)}">{esc(p["label"])}</a> '
                 f'<span class="muted">({esc(syms)})</span></li>'
             )
         profile_html = (
@@ -1315,7 +1940,9 @@ def render_html_dashboard(
   .kpi {{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }}
   .kpi .num {{ font-size:22px; font-weight:700; color:var(--accent); }}
   .kpi .lbl {{ font-size:12px; color:var(--muted); }}
+  .kpi.warn .num {{ color:#b45309; }}
   .card {{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:18px; }}
+  .warn-card {{ border-color:#f59e0b; background:#fffbeb; }}
   .card h2 {{ margin:0 0 12px 0; font-size:16px; }}
   .svg-wrap {{ overflow-x:auto; }}
   .svg-wrap svg {{ max-width:100%; height:auto; display:block; }}
@@ -1330,27 +1957,30 @@ def render_html_dashboard(
   .pill {{ display:inline-block; padding:1px 6px; border-radius:10px; font-size:11px; background:#e2e8f0; margin-right:3px; }}
   .keep {{ background:#ccfbf1; color:#0f766e; font-weight:600; }}
   .revert {{ background:#fee2e2; color:#b91c1c; font-weight:600; }}
+  .shift {{ background:#fef3c7; color:#92400e; font-weight:600; }}
 </style>
 </head>
 <body>
 <header>
   <h1>Frost Offline Benchmark Dashboard</h1>
-  <p>Self-contained offline report (zero network assets; paths, hostnames, and timestamps stripped).</p>
+  <p>Self-contained offline report ({esc(provenance["footer"])}).</p>
 </header>
 <main>
   <div class="kpis">
-    <div class="kpi"><div class="num">{len(table_rows)}</div><div class="lbl">Timed Cases</div></div>
-    <div class="kpi"><div class="num">{crates_count}</div><div class="lbl">Crates</div></div>
+    <div class="kpi"><div class="num">{len(table_rows)}</div><div class="lbl">Timed Cases (Union)</div></div>
+    <div class="kpi"><div class="num">{crates_count}</div><div class="lbl">Packages</div></div>
     <div class="kpi"><div class="num">{len(alloc_rows)}</div><div class="lbl">Allocation Baselines</div></div>
     <div class="kpi"><div class="num">{keep_count} / {revert_count}</div><div class="lbl">Ledger KEEP / REVERT</div></div>
+    <div class="kpi{' warn' if control_shifts else ''}"><div class="num">{len(control_shifts)}</div><div class="lbl">Control Shifts (&gt;{control_shift_pct:.0f}%)</div></div>
   </div>
+  {control_shift_html}
   {"".join(svg_blocks)}
   {profile_html}
   <section class="card">
-    <h2>Interactive Case Explorer</h2>
+    <h2>Interactive Case Explorer (Baseline &#x222A; Candidate)</h2>
     <div class="filters">
       <input id="f-search" type="search" placeholder="Filter case substring..." aria-label="Filter case substring">
-      <select id="f-crate" aria-label="Filter crate"><option value="">All crates</option></select>
+      <select id="f-crate" aria-label="Filter package"><option value="">All packages</option></select>
       <select id="f-family" aria-label="Filter family"><option value="">All families</option></select>
       <select id="f-op" aria-label="Filter operation"><option value="">All ops</option></select>
       <select id="f-size" aria-label="Filter size"><option value="">All sizes</option></select>
@@ -1363,14 +1993,14 @@ def render_html_dashboard(
         <thead>
           <tr>
             <th data-col="case">Case</th>
-            <th data-col="crate">Crate</th>
+            <th data-col="package">Package</th>
+            <th data-col="target">Target</th>
             <th data-col="family">Family</th>
             <th data-col="op">Op</th>
             <th data-col="size" class="num">N</th>
             <th data-col="role">Role</th>
-            <th data-col="median_ns" class="num">Median (ns)</th>
-            <th data-col="min_ns" class="num">Min (ns)</th>
-            <th data-col="max_ns" class="num">Max (ns)</th>
+            <th data-col="baseline_ns" class="num">Baseline (ns)</th>
+            <th data-col="candidate_ns" class="num">Candidate (ns)</th>
             <th data-col="delta_ratio" class="num">Delta (B/C)</th>
             <th>Tags</th>
           </tr>
@@ -1380,7 +2010,7 @@ def render_html_dashboard(
     </div>
   </section>
   <section class="card" id="ledger-section" style="display:none">
-    <h2>Karpathy Optimization Ledger (KEEP &amp; REVERT)</h2>
+    <h2>Optimization Ledger (KEEP &amp; REVERT)</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Iter</th><th>Hyp</th><th>Bead</th><th>Decision</th><th>Primary Case</th><th class="num">Before (ns)</th><th class="num">After (ns)</th><th class="num">Ratio</th><th>Allocs</th><th>Guardrail</th></tr></thead>
@@ -1404,6 +2034,10 @@ def render_html_dashboard(
       .replace(/"/g, "&quot;");
   }}
 
+  function fmtNum(v) {{
+    return v != null ? Number(v).toFixed(2) : "\\u2014";
+  }}
+
   function populateSelect(id, values) {{
     const sel = document.getElementById(id);
     values.forEach(function(v) {{
@@ -1415,7 +2049,7 @@ def render_html_dashboard(
   }}
 
   const uniq = function(arr) {{ return Array.from(new Set(arr.filter(function(x) {{ return x !== null && x !== ""; }}))).sort(); }};
-  populateSelect("f-crate", uniq(rows.map(function(r) {{ return r.crate; }})));
+  populateSelect("f-crate", uniq(rows.map(function(r) {{ return r.package; }})));
   populateSelect("f-family", uniq(rows.map(function(r) {{ return r.family; }})));
   populateSelect("f-op", uniq(rows.map(function(r) {{ return r.op; }})));
   populateSelect("f-size", uniq(rows.map(function(r) {{ return r.size; }})).sort(function(a, b) {{ return Number(a) - Number(b); }}));
@@ -1433,7 +2067,7 @@ def render_html_dashboard(
 
     const filtered = rows.filter(function(r) {{
       if (q && r.case.toLowerCase().indexOf(q) === -1) return false;
-      if (fc && r.crate !== fc) return false;
+      if (fc && r.package !== fc) return false;
       if (ff && r.family !== ff) return false;
       if (fo && r.op !== fo) return false;
       if (fs && String(r.size) !== fs) return false;
@@ -1458,18 +2092,21 @@ def render_html_dashboard(
     let htmlStr = "";
     for (let i = 0; i < limit; i++) {{
       const r = filtered[i];
-      const pills = (r.tags || []).map(function(t) {{ return '<span class="pill">' + escHtml(t) + '</span>'; }}).join("");
-      const delta = r.delta_ratio != null ? r.delta_ratio.toFixed(2) + "x" : "-";
+      let pills = (r.tags || []).map(function(t) {{ return '<span class="pill">' + escHtml(t) + '</span>'; }}).join("");
+      if (r.control_shift_pct != null) {{
+        pills += '<span class="pill shift">shift ' + Number(r.control_shift_pct).toFixed(1) + '%</span>';
+      }}
+      const delta = r.delta_ratio != null ? r.delta_ratio.toFixed(2) + "x" : "\\u2014";
       htmlStr += "<tr>"
         + "<td>" + escHtml(r.case) + "</td>"
-        + "<td>" + escHtml(r.crate) + "</td>"
+        + "<td>" + escHtml(r.package) + "</td>"
+        + "<td>" + escHtml(r.target) + "</td>"
         + "<td>" + escHtml(r.family) + "</td>"
         + "<td>" + escHtml(r.op) + "</td>"
-        + '<td class="num">' + (r.size != null ? escHtml(r.size) : "-") + "</td>"
+        + '<td class="num">' + (r.size != null ? escHtml(r.size) : "\\u2014") + "</td>"
         + "<td>" + escHtml(r.role) + "</td>"
-        + '<td class="num">' + r.median_ns.toFixed(2) + "</td>"
-        + '<td class="num">' + r.min_ns.toFixed(2) + "</td>"
-        + '<td class="num">' + r.max_ns.toFixed(2) + "</td>"
+        + '<td class="num">' + fmtNum(r.baseline_ns) + "</td>"
+        + '<td class="num">' + fmtNum(r.candidate_ns) + "</td>"
         + '<td class="num">' + escHtml(delta) + "</td>"
         + "<td>" + pills + "</td>"
         + "</tr>";
@@ -1493,16 +2130,17 @@ def render_html_dashboard(
     document.getElementById("ledger-section").style.display = "block";
     let lhtml = "";
     DATA.results.forEach(function(r) {{
-      const cls = r.decision === "KEEP" ? "keep" : (r.decision === "REVERT" ? "revert" : "");
+      const cls = (r.decision === "KEEP" || r.decision === "KEEP_ALLOC_UNVERIFIED") ? "keep" : (r.decision === "REVERT" ? "revert" : "");
+      const ratioTxt = (r.untimed || r.speedup_ratio == null) ? "not timed" : (Number(r.speedup_ratio).toFixed(3) + "x");
       lhtml += "<tr>"
         + "<td>" + escHtml(r.iter) + "</td>"
         + "<td>" + escHtml(r.hyp_id) + "</td>"
         + "<td>" + escHtml(r.bead_id) + "</td>"
         + '<td><span class="pill ' + cls + '">' + escHtml(r.decision) + "</span></td>"
         + "<td>" + escHtml(r.primary_case) + "</td>"
-        + '<td class="num">' + Number(r.before_ns || 0).toFixed(2) + "</td>"
-        + '<td class="num">' + Number(r.after_ns || 0).toFixed(2) + "</td>"
-        + '<td class="num">' + Number(r.speedup_ratio || 1).toFixed(3) + "x</td>"
+        + '<td class="num">' + fmtNum(r.before_ns) + "</td>"
+        + '<td class="num">' + fmtNum(r.after_ns) + "</td>"
+        + '<td class="num">' + escHtml(ratioTxt) + "</td>"
         + "<td>" + escHtml(r.allocs_before_after) + "</td>"
         + "<td>" + escHtml(r.worst_guardrail_and_delta) + "</td>"
         + "</tr>";
@@ -1516,6 +2154,73 @@ def render_html_dashboard(
 </body>
 </html>
 """
+
+
+def publish_bundle_atomically(file_plan: list[tuple[Path, str]]) -> None:
+    """Stage every rendered artifact beside its destination and commit atomically with rollback."""
+    pid = os.getpid()
+    staged: list[tuple[Path, Path]] = []
+    backups: list[tuple[Path, Path | None]] = []
+    committed: list[tuple[Path, Path | None]] = []
+
+    try:
+        # Phase 1: create directories and stage all temp files before touching any final file.
+        for dest, content in file_plan:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = dest.parent / f".{dest.name}.tmp.{pid}"
+            with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(content)
+                fh.flush()
+            staged.append((tmp_path, dest))
+
+        # Phase 2: snapshot existing destinations so a mid-commit error restores prior bytes.
+        for _, dest in staged:
+            if dest.exists() and dest.is_file():
+                bak_path = dest.parent / f".{dest.name}.bak.{pid}"
+                bak_path.write_bytes(dest.read_bytes())
+                backups.append((dest, bak_path))
+            else:
+                backups.append((dest, None))
+
+        # Phase 3: atomically replace every destination.
+        for (tmp_path, dest), (_, bak_path) in zip(staged, backups):
+            os.replace(tmp_path, dest)
+            committed.append((dest, bak_path))
+
+    except BaseException:
+        # Roll back every committed file to its exact prior bytes.
+        for dest, bak_path in reversed(committed):
+            try:
+                if bak_path is not None and bak_path.exists():
+                    os.replace(bak_path, dest)
+                elif dest.exists() and dest.is_file():
+                    dest.unlink()
+            except OSError:
+                pass
+        # Clean up any leftover temp or backup files.
+        for tmp_path, _ in staged:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+        for _, bak_path in backups:
+            if bak_path is not None:
+                try:
+                    if bak_path.exists():
+                        bak_path.unlink()
+                except OSError:
+                    pass
+        raise
+
+    # Phase 4: commit succeeded; remove backups.
+    for _, bak_path in backups:
+        if bak_path is not None:
+            try:
+                if bak_path.exists():
+                    bak_path.unlink()
+            except OSError:
+                pass
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -1542,7 +2247,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "--results-tsv",
         action="append",
         default=[],
-        help="Optional Karpathy results-*.tsv ledger file or directory (repeatable)",
+        help="Optional optimization results-*.tsv ledger file or directory (repeatable)",
     )
     parser.add_argument(
         "--profile-dir",
@@ -1552,7 +2257,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--tags-root",
         default="",
-        help="Optional repository root for crates/*/verification/metadata/bench-tags.json",
+        help="Optional repository root for crates/*/verification/metadata/bench-{tags,inventory}.json",
+    )
+    parser.add_argument(
+        "--control-shift-pct",
+        type=float,
+        default=20.0,
+        help="Flag native controls shifting by more than this percentage between baseline and candidate (default: 20.0)",
     )
     parser.add_argument(
         "--svg-dir",
@@ -1569,6 +2280,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
+    if not math.isfinite(args.control_shift_pct) or args.control_shift_pct < 0.0:
+        sys.stderr.write("error: --control-shift-pct must be a finite non-negative number\n")
+        return 2
+
     baseline_path = Path(args.baseline)
     if not baseline_path.exists():
         sys.stderr.write(f"error: baseline path not found: {baseline_path}\n")
@@ -1580,58 +2295,98 @@ def main(argv: list[str]) -> int:
         script_root = Path(__file__).resolve().parent.parent
         tags_root = script_root if (script_root / "crates").is_dir() else None
 
-    tags_index = load_bench_tags(tags_root)
-    baseline_rows = load_native_csv_dir(baseline_path, tags_index)
-    if not baseline_rows:
-        sys.stderr.write(f"error: no native benchmark CSV rows found under {baseline_path}\n")
+    try:
+        tags_index, inventory_controls = load_bench_tags(tags_root)
+        baseline_keyed, baseline_rows = load_native_csv_dir(baseline_path, tags_index)
+
+        candidate_keyed: dict[tuple[str, str, str], dict[str, Any]] = {}
+        candidate_rows: dict[str, dict[str, Any]] = {}
+        if args.candidate:
+            cand_path = Path(args.candidate)
+            if not cand_path.exists():
+                sys.stderr.write(f"error: candidate path not found: {cand_path}\n")
+                return 2
+            candidate_keyed, candidate_rows = load_native_csv_dir(cand_path, tags_index)
+
+        alloc_rows = load_alloc_inputs(args.alloc_input)
+        results_rows = load_results_tsvs(args.results_tsv)
+
+        profile_dir = Path(args.profile_dir) if args.profile_dir else None
+        profile_entries, staged_profiles = discover_and_stage_profile_summaries(profile_dir)
+    except InputValidationError as exc:
+        sys.stderr.write(f"error: {exc}\n")
         return 2
 
-    candidate_rows: dict[str, dict[str, Any]] = {}
-    if args.candidate:
-        cand_path = Path(args.candidate)
-        if not cand_path.exists():
-            sys.stderr.write(f"error: candidate path not found: {cand_path}\n")
-            return 2
-        candidate_rows = load_native_csv_dir(cand_path, tags_index)
+    # Same-revision charts strictly use ONE dataset (candidate if supplied, else baseline).
+    if candidate_rows:
+        active_rows = candidate_rows
+        active_label = "Candidate"
+        provenance = load_provenance(Path(args.candidate))
+    else:
+        active_rows = baseline_rows
+        active_label = "Baseline"
+        provenance = load_provenance(baseline_path)
 
-    alloc_rows = load_alloc_inputs(args.alloc_input)
-    results_rows = load_results_tsvs(args.results_tsv)
+    control_shifts = detect_control_shifts(baseline_keyed, candidate_keyed, args.control_shift_pct)
+
+    # Render and XML-validate all SVGs and HTML in memory before touching output directories.
+    svgs = {
+        "scaling-curves.svg": render_scaling_curves_svg(active_rows, provenance),
+        "speedup-ratios.svg": render_speedup_ratios_svg(
+            active_rows, inventory_controls, provenance, active_label
+        ),
+        "alloc-scaling.svg": render_alloc_scaling_svg(alloc_rows, provenance),
+        "opt-deltas.svg": render_opt_deltas_svg(
+            baseline_rows, candidate_rows, results_rows, inventory_controls, provenance
+        ),
+    }
+    for filename, svg_content in sorted(svgs.items()):
+        try:
+            ET.fromstring(svg_content)
+        except ET.ParseError as exc:
+            sys.stderr.write(f"error: rendered {filename} failed XML validation: {exc}\n")
+            return 1
+
+    html_content = render_html_dashboard(
+        baseline_keyed=baseline_keyed,
+        candidate_keyed=candidate_keyed,
+        alloc_rows=alloc_rows,
+        results_rows=results_rows,
+        profile_entries=profile_entries,
+        control_shifts=control_shifts,
+        control_shift_pct=args.control_shift_pct,
+        provenance=provenance,
+        svgs=svgs,
+    )
 
     svg_dir = Path(args.svg_dir)
     html_dir = Path(args.html_dir)
-    svg_dir.mkdir(parents=True, exist_ok=True)
-    html_dir.mkdir(parents=True, exist_ok=True)
 
-    profile_dir = Path(args.profile_dir) if args.profile_dir else None
-    profile_links = discover_profile_summaries(profile_dir, html_dir)
-
-    display_rows = dict(baseline_rows)
-    display_rows.update(candidate_rows)
-
-    svgs = {
-        "scaling-curves.svg": render_scaling_curves_svg(display_rows),
-        "speedup-ratios.svg": render_speedup_ratios_svg(display_rows, results_rows),
-        "alloc-scaling.svg": render_alloc_scaling_svg(alloc_rows),
-        "opt-deltas.svg": render_opt_deltas_svg(baseline_rows, candidate_rows, results_rows),
-    }
-
+    file_plan: list[tuple[Path, str]] = []
     for filename in sorted(svgs.keys()):
-        (svg_dir / filename).write_text(svgs[filename], encoding="utf-8", newline="\n")
+        file_plan.append((svg_dir / filename, svgs[filename]))
+    for rel_profile in sorted(staged_profiles.keys()):
+        file_plan.append((html_dir / rel_profile, staged_profiles[rel_profile]))
+    file_plan.append((html_dir / "index.html", html_content))
 
-    html_content = render_html_dashboard(
-        baseline_rows=baseline_rows,
-        candidate_rows=candidate_rows,
-        alloc_rows=alloc_rows,
-        results_rows=results_rows,
-        profile_links=profile_links,
-        svgs=svgs,
-    )
-    (html_dir / "index.html").write_text(html_content, encoding="utf-8", newline="\n")
+    try:
+        publish_bundle_atomically(file_plan)
+    except OSError as exc:
+        sys.stderr.write(f"error: failed to publish visualization bundle atomically: {exc}\n")
+        return 1
+
+    if control_shifts:
+        top = control_shifts[0]
+        sys.stderr.write(
+            f"warning: {len(control_shifts)} control case(s) shifted > {args.control_shift_pct:.1f}% "
+            f"between baseline and candidate (max: {top['case']} {top['factor']:.2f}x, {top['shift_pct']:.1f}%)\n"
+        )
 
     sys.stdout.write(
         f"bench-visualize: wrote {len(svgs)} SVGs to {svg_dir} and index.html to {html_dir} "
         f"({len(baseline_rows)} baseline rows, {len(candidate_rows)} candidate rows, "
-        f"{len(alloc_rows)} alloc rows, {len(results_rows)} ledger rows)\n"
+        f"{len(alloc_rows)} alloc rows, {len(results_rows)} ledger rows, "
+        f"{len(control_shifts)} control shifts)\n"
     )
     return 0
 

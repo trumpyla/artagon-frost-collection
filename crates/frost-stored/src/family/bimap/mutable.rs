@@ -380,100 +380,102 @@ impl<L, R> From<BimapEngine<OrderedBimapSide<L>, OrderedBimapSide<R>>>
     }
 }
 
-/// Internal test seam exercising `Identity`, `U32`, and 64-bit `Usize` rank
-/// representations across `OrderedBimapSide`, `plan_with_u32_limit`, and
-/// `MutableOrderedBimap` on a small valid fixture.
-#[doc(hidden)]
-pub fn exercise_bimap_seams() {
-    use super::ordered::plan_with_u32_limit;
-    use frost_core::bimap::{BorrowedBimapSide, SortedBimapSide};
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    // 1. Identity side: ordered pairs + remove tail/penultimate/middle.
-    let mut id_map = MutableOrderedBimap::new();
-    for i in 0..6_u32 {
-        id_map.try_insert(i * 2, i * 10).unwrap();
-    }
-    assert!(matches!(id_map.left, MutableIds::Identity));
-    assert!(matches!(id_map.right, MutableIds::Identity));
-    assert_eq!(id_map.remove_left(&10), Some((10, 50)));
-    assert!(matches!(id_map.left, MutableIds::Identity));
-    assert_eq!(id_map.remove_left(&6), Some((6, 30)));
-    assert!(matches!(id_map.left, MutableIds::Identity));
-    assert_eq!(id_map.remove_left(&2), Some((2, 10)));
-    assert!(matches!(id_map.left, MutableIds::U32(_)));
-    let frozen_id = id_map.freeze();
-    assert_eq!(frozen_id.get_by_left(&8), Some(&40));
-    assert_eq!(frozen_id.get_by_left(&2), None);
-    let thawed_id = frozen_id.thaw();
-    assert_eq!(thawed_id.get_by_right(&40), Some(&8));
+    /// Unit test exercising `Identity`, `U32`, and 64-bit `Usize` rank
+    /// representations across `OrderedBimapSide`, `plan_with_u32_limit`, and
+    /// `MutableOrderedBimap` on a small valid fixture.
+    #[test]
+    fn bimap_identity_u32_and_usize_rank_seams() {
+        use super::super::ordered::plan_with_u32_limit;
+        use frost_core::bimap::{BorrowedBimapSide, SortedBimapSide};
 
-    // 2. Identity frozen side thawed directly + ascending & out-of-order inserts.
-    let asc =
-        BimapEngine::<OrderedBimapSide<u32>, OrderedBimapSide<u32>>::try_from_pairs(alloc::vec![
-            (1, 10),
-            (2, 20),
-            (3, 30),
-        ])
+        // 1. Identity side: ordered pairs + remove tail/penultimate/middle.
+        let mut id_map = MutableOrderedBimap::new();
+        for i in 0..6_u32 {
+            id_map.try_insert(i * 2, i * 10).unwrap();
+        }
+        assert!(matches!(id_map.left, MutableIds::Identity));
+        assert!(matches!(id_map.right, MutableIds::Identity));
+        assert_eq!(id_map.remove_left(&10), Some((10, 50)));
+        assert!(matches!(id_map.left, MutableIds::Identity));
+        assert_eq!(id_map.remove_left(&6), Some((6, 30)));
+        assert!(matches!(id_map.left, MutableIds::Identity));
+        assert_eq!(id_map.remove_left(&2), Some((2, 10)));
+        assert!(matches!(id_map.left, MutableIds::U32(_)));
+        let frozen_id = id_map.freeze();
+        assert_eq!(frozen_id.get_by_left(&8), Some(&40));
+        assert_eq!(frozen_id.get_by_left(&2), None);
+        let thawed_id = frozen_id.thaw();
+        assert_eq!(thawed_id.get_by_right(&40), Some(&8));
+
+        // 2. Identity frozen side thawed directly + ascending & out-of-order inserts.
+        let asc = BimapEngine::<OrderedBimapSide<u32>, OrderedBimapSide<u32>>::try_from_pairs(
+            alloc::vec![(1, 10), (2, 20), (3, 30)],
+        )
         .unwrap();
-    assert_eq!(asc.get_by_left(&2), Some(&20));
-    assert_eq!(asc.get_by_left(&9), None);
-    let mut asc_mut = asc.thaw();
-    assert!(matches!(asc_mut.left, MutableIds::Identity));
-    asc_mut.try_insert(4, 40).unwrap();
-    assert!(matches!(asc_mut.left, MutableIds::Identity));
-    asc_mut.try_insert(0, 50).unwrap();
-    assert!(matches!(asc_mut.left, MutableIds::U32(_)));
-    assert!(matches!(asc_mut.right, MutableIds::Identity));
-    assert_eq!(asc_mut.get_by_left(&0), Some(&50));
-    assert_eq!(asc_mut.get_by_right(&50), Some(&0));
+        assert_eq!(asc.get_by_left(&2), Some(&20));
+        assert_eq!(asc.get_by_left(&9), None);
+        let mut asc_mut = asc.thaw();
+        assert!(matches!(asc_mut.left, MutableIds::Identity));
+        asc_mut.try_insert(4, 40).unwrap();
+        assert!(matches!(asc_mut.left, MutableIds::Identity));
+        asc_mut.try_insert(0, 50).unwrap();
+        assert!(matches!(asc_mut.left, MutableIds::U32(_)));
+        assert!(matches!(asc_mut.right, MutableIds::Identity));
+        assert_eq!(asc_mut.get_by_left(&0), Some(&50));
+        assert_eq!(asc_mut.get_by_right(&50), Some(&0));
 
-    // 3. 64-bit Usize seam on a small fixture via `u32_limit = 2`.
-    #[cfg(target_pointer_width = "64")]
-    {
-        let items = [40_u32, 10, 30, 20];
-        let plan_wide = plan_with_u32_limit(&items, |x| x, 2).unwrap();
-        assert!(matches!(plan_wide.0, SortedIds::Usize(_)));
-        let side = OrderedBimapSide::from_parts(items.to_vec(), plan_wide.0);
-        assert_eq!(side.sorted_pair(0), 1);
-        assert_eq!(side.sorted_pair(3), 0);
-        assert_eq!(side.pair_of(&30), Some(2));
-        assert_eq!(side.pair_of(&99), None);
+        // 3. 64-bit Usize seam on a small fixture via `u32_limit = 2`.
+        #[cfg(target_pointer_width = "64")]
+        {
+            let items = [40_u32, 10, 30, 20];
+            let plan_wide = plan_with_u32_limit(&items, |x| x, 2).unwrap();
+            assert!(matches!(plan_wide.0, SortedIds::Usize(_)));
+            let side = OrderedBimapSide::from_parts(items.to_vec(), plan_wide.0);
+            assert_eq!(side.sorted_pair(0), 1);
+            assert_eq!(side.sorted_pair(3), 0);
+            assert_eq!(side.pair_of(&30), Some(2));
+            assert_eq!(side.pair_of(&99), None);
 
-        let dup_items = [20_u32, 10, 20, 10, 20];
-        let dup_err = plan_with_u32_limit(&dup_items, |x| x, 2).unwrap_err();
-        assert_eq!(
-            dup_err,
-            frost_core::bimap::SidePlanError::Duplicate {
-                first: 0,
-                second: 2
-            }
-        );
+            let dup_items = [20_u32, 10, 20, 10, 20];
+            let dup_err = plan_with_u32_limit(&dup_items, |x| x, 2).unwrap_err();
+            assert_eq!(
+                dup_err,
+                frost_core::bimap::SidePlanError::Duplicate {
+                    first: 0,
+                    second: 2
+                }
+            );
 
-        let (_, wide_sorted) = side.into_parts();
-        let mut wide_mut = MutableIds::from_sorted_ids(wide_sorted);
-        assert!(matches!(wide_mut, MutableIds::Usize(_)));
-        assert_eq!(wide_mut.get(0), 1);
-        assert_eq!(wide_mut.rank_of(&items, &30), Ok(2));
-        wide_mut.try_prepare_insert_with_limit(4, 2, 2).unwrap();
-        wide_mut.commit_insert(2, 4);
-        wide_mut.remove_pair_id_with_limit(1, 4, 2);
-        wide_mut.remove_pair_id_with_limit(3, 3, 2);
-        let back = wide_mut.into_sorted_ids();
-        assert!(matches!(back, SortedIds::Usize(_)));
+            let (_, wide_sorted) = side.into_parts();
+            let mut wide_mut = MutableIds::from_sorted_ids(wide_sorted);
+            assert!(matches!(wide_mut, MutableIds::Usize(_)));
+            assert_eq!(wide_mut.get(0), 1);
+            assert_eq!(wide_mut.rank_of(&items, &30), Ok(2));
+            wide_mut.try_prepare_insert_with_limit(4, 2, 2).unwrap();
+            wide_mut.commit_insert(2, 4);
+            wide_mut.remove_pair_id_with_limit(1, 4, 2);
+            wide_mut.remove_pair_id_with_limit(3, 3, 2);
+            let back = wide_mut.into_sorted_ids();
+            assert!(matches!(back, SortedIds::Usize(_)));
 
-        // Identity -> Usize on out-of-order insert and middle removal.
-        let mut id_ins = MutableIds::Identity;
-        id_ins.try_prepare_insert_with_limit(3, 1, 2).unwrap();
-        assert!(matches!(id_ins, MutableIds::Usize(_)));
+            // Identity -> Usize on out-of-order insert and middle removal.
+            let mut id_ins = MutableIds::Identity;
+            id_ins.try_prepare_insert_with_limit(3, 1, 2).unwrap();
+            assert!(matches!(id_ins, MutableIds::Usize(_)));
 
-        let mut id_rem = MutableIds::Identity;
-        id_rem.remove_pair_id_with_limit(0, 3, 2);
-        assert!(matches!(id_rem, MutableIds::Usize(_)));
+            let mut id_rem = MutableIds::Identity;
+            id_rem.remove_pair_id_with_limit(0, 3, 2);
+            assert!(matches!(id_rem, MutableIds::Usize(_)));
 
-        // U32 -> Usize promotion on insert at limit.
-        let mut u32_prom = MutableIds::U32(alloc::vec![1, 0]);
-        u32_prom.try_prepare_insert_with_limit(2, 1, 2).unwrap();
-        assert!(matches!(u32_prom, MutableIds::Usize(_)));
+            // U32 -> Usize promotion on insert at limit.
+            let mut u32_prom = MutableIds::U32(alloc::vec![1, 0]);
+            u32_prom.try_prepare_insert_with_limit(2, 1, 2).unwrap();
+            assert!(matches!(u32_prom, MutableIds::Usize(_)));
+        }
     }
 }
 

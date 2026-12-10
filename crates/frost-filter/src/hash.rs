@@ -332,9 +332,57 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn word_fast_paths_preserve_golden_le_digests_across_all_widths() {
         let seed = crate::policy::DEFAULT_SEED;
-        // Golden vector lock on canonical seed.
+        // Hardcoded pre-wave golden 64-bit SipHash-1-3 digest vectors (little-endian
+        // integer encoding + fixed 64-bit usize/isize encoding).
+        assert_eq!(hash_key_64(seed, &0x7a_u8), 0xb796_01c2_93b9_71c7);
+        assert_eq!(hash_key_64(seed, &-19_i8), 0xea84_d429_87d0_805d);
+        assert_eq!(hash_key_64(seed, &0x4321_u16), 0x1a61_31a1_5b61_b4ce);
+        assert_eq!(hash_key_64(seed, &-30_001_i16), 0xa313_e813_d3e6_1d74);
+        assert_eq!(hash_key_64(seed, &0xdead_beef_u32), 0x7778_a90d_d857_5aa5);
+        assert_eq!(hash_key_64(seed, &i32::MIN), 0x55cf_6c99_7b14_61e7);
+        assert_eq!(
+            hash_key_64(seed, &0x0123_4567_89ab_cdef_u64),
+            0xc1da_78de_2e5d_bc92
+        );
+        assert_eq!(
+            hash_key_64(seed, &-0x0123_4567_89ab_cdef_i64),
+            0x32cb_3728_db86_fa4f
+        );
+        assert_eq!(
+            hash_key_64(seed, &0x0011_2233_4455_6677_8899_aabb_ccdd_eeff_u128),
+            0xe7bc_6f75_fb25_c09a
+        );
+        assert_eq!(
+            hash_key_64(seed, &-0x0011_2233_4455_6677_8899_aabb_ccdd_eeff_i128),
+            0x8bac_e4b4_571f_a7b6
+        );
+        assert_eq!(hash_key_64(seed, &0x1234_5678_usize), 0x897b_a129_7627_71c8);
+        assert_eq!(hash_key_64(seed, &-42_isize), 0xf781_4acb_3b09_5f32);
+        let owned_str = String::from("frost:filter:key");
+        assert_eq!(hash_key_64(seed, owned_str.as_str()), 0xa559_38b9_dcce_27e7);
+        assert_eq!(hash_key_64(seed, &owned_str), 0xa559_38b9_dcce_27e7);
+        let owned_bytes = vec![1_u8, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        assert_eq!(
+            hash_key_64(seed, owned_bytes.as_slice()),
+            0xcb32_9687_b560_f0fe
+        );
+        assert_eq!(hash_key_64(seed, &owned_bytes), 0xcb32_9687_b560_f0fe);
+        assert_eq!(
+            hash_key_64(
+                seed,
+                &(
+                    0x5a_u8,
+                    0x0123_4567_89ab_cdef_u64,
+                    0x0011_2233_4455_6677_8899_aabb_ccdd_eeff_u128,
+                ),
+            ),
+            0xfca5_b5cd_a2e1_dc76
+        );
+
+        // Byte-stream parity checks alongside the frozen golden vectors.
         assert_eq!(
             hash_key_64(seed, &0x0123_4567_89ab_cdef_u64),
             ref_stream_bytes(seed, &0x0123_4567_89ab_cdef_u64.to_le_bytes())

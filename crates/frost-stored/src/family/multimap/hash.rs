@@ -234,8 +234,8 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenCore<K, V, S> {
             index.extend(keys.into_iter().enumerate().map(|(group, key)| {
                 let start = offsets[group];
                 let len = offsets[group + 1] - start;
-                let packed =
-                    encode_span_with_limit(FiberSpan { start, len }, inline_limit).unwrap_or(0);
+                let packed = encode_span_with_limit(FiberSpan { start, len }, inline_limit)
+                    .expect("inline span checked against inline_limit");
                 (key, packed)
             }));
             Self {
@@ -316,7 +316,7 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenCore<K, V, S> {
             write_pos[g] = cursor;
             if fits_inline {
                 *packed = encode_span_with_limit(FiberSpan { start: cursor, len }, inline_limit)
-                    .unwrap_or(0);
+                    .expect("inline span checked against inline_limit");
             } else {
                 let span_idx = wide_spans.len();
                 wide_spans.push(FiberSpan { start: cursor, len });
@@ -420,7 +420,8 @@ impl<K: Eq + Hash, V, S: BuildHasher> FrozenCore<K, V, S> {
                 len: write - new_start,
             };
             if wide_spans.is_empty() {
-                *packed = encode_span_with_limit(updated, inline_limit).unwrap_or(0);
+                *packed = encode_span_with_limit(updated, inline_limit)
+                    .expect("compacted inline span fits within inline_limit");
             } else {
                 wide_spans[index_from_u64(*packed)] = updated;
             }
@@ -651,7 +652,8 @@ impl<K: Eq + Hash, V, S: BuildHasher> MutableCore<K, V, S> {
                 len: values.len() - start,
             };
             if fits_inline {
-                *packed = encode_span_with_limit(span, inline_limit).unwrap_or(0);
+                *packed = encode_span_with_limit(span, inline_limit)
+                    .expect("inline span checked against inline_limit");
             } else {
                 let span_idx = wide_spans.len();
                 wide_spans.push(span);
@@ -1151,159 +1153,165 @@ impl<K: Eq + Hash, V: Ord, S: BuildHasher> Extend<(K, V)> for MutableHashSetMult
     }
 }
 
-/// Internal test seam exercising wide-span fallback (`inline_limit = 1`) and
-/// `SmallFiber` transitions without exposing internal types publicly.
-#[doc(hidden)]
-pub fn exercise_hash_multimap_seams() {
-    exercise_wide_span_fallback();
-    exercise_small_fiber_transitions();
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-fn exercise_wide_span_fallback() {
-    use crate::family::multimap::CsrBuilder;
+    /// Unit test exercising wide-span fallback (`inline_limit = 1`) and
+    /// `SmallFiber` transitions without exposing internal types publicly.
+    #[test]
+    fn hash_multimap_wide_span_and_small_fiber_seams() {
+        exercise_wide_span_fallback();
+        exercise_small_fiber_transitions();
+    }
 
-    #[derive(Clone, Default)]
-    struct IdentityBuildHasher;
+    fn exercise_wide_span_fallback() {
+        use crate::family::multimap::CsrBuilder;
 
-    struct IdentityHasher(u64);
+        #[derive(Clone, Default)]
+        struct IdentityBuildHasher;
 
-    impl core::hash::Hasher for IdentityHasher {
-        fn finish(&self) -> u64 {
-            self.0
-        }
-        fn write(&mut self, bytes: &[u8]) {
-            for &b in bytes {
-                self.0 = self.0.wrapping_mul(131).wrapping_add(u64::from(b));
+        struct IdentityHasher(u64);
+
+        impl core::hash::Hasher for IdentityHasher {
+            fn finish(&self) -> u64 {
+                self.0
+            }
+            fn write(&mut self, bytes: &[u8]) {
+                for &b in bytes {
+                    self.0 = self.0.wrapping_mul(131).wrapping_add(u64::from(b));
+                }
             }
         }
-    }
 
-    impl BuildHasher for IdentityBuildHasher {
-        type Hasher = IdentityHasher;
-        fn build_hasher(&self) -> Self::Hasher {
-            IdentityHasher(0)
+        impl BuildHasher for IdentityBuildHasher {
+            type Hasher = IdentityHasher;
+            fn build_hasher(&self) -> Self::Hasher {
+                IdentityHasher(0)
+            }
         }
+
+        let entries = [
+            (1_u32, 30_i32),
+            (2, 20),
+            (3, 10),
+            (1, 10),
+            (2, 20),
+            (1, 30),
+            (4, 99),
+            (3, 5),
+        ];
+
+        let seq = FrozenCore::from_iter_sequence_with_limit(entries, IdentityBuildHasher, 1);
+        assert!(!seq.wide_spans.is_empty());
+        assert_eq!(seq.get_values(&1), &[30, 10, 30]);
+        assert_eq!(seq.get_values(&2), &[20, 20]);
+        assert_eq!(seq.get_values(&3), &[10, 5]);
+        assert_eq!(seq.get_values(&4), &[99]);
+        assert_eq!(seq.get_values(&999), &[0_i32; 0]);
+
+        let mut via_next: Vec<(u32, Vec<i32>)> =
+            seq.iter().map(|(&k, f)| (k, f.to_vec())).collect();
+        via_next.sort_unstable();
+        let mut via_fold: Vec<(u32, Vec<i32>)> = Vec::new();
+        seq.iter().fold((), |(), (&k, f)| {
+            via_fold.push((k, f.to_vec()));
+        });
+        via_fold.sort_unstable();
+        assert_eq!(via_next, via_fold);
+
+        let thawed = seq.thaw();
+        let refrozen = thawed.freeze_with_limit(1);
+        assert!(!refrozen.wide_spans.is_empty());
+        assert_eq!(refrozen.get_values(&1), &[30, 10, 30]);
+        assert_eq!(refrozen.get_values(&4), &[99]);
+
+        let set_core = FrozenCore::from_iter_set_with_limit(entries, IdentityBuildHasher, 1);
+        assert!(!set_core.wide_spans.is_empty());
+        assert_eq!(set_core.get_values(&1), &[10, 30]);
+        assert_eq!(set_core.get_values(&2), &[20]);
+        assert_eq!(set_core.get_values(&3), &[5, 10]);
+        assert_eq!(set_core.get_values(&4), &[99]);
+
+        let empty_set: FrozenCore<u32, i32, IdentityBuildHasher> =
+            FrozenCore::from_iter_set_with_limit(core::iter::empty(), IdentityBuildHasher, 1);
+        assert!(empty_set.values.is_empty());
+        assert!(empty_set.thaw().slots.is_empty());
+
+        let mut builder = CsrBuilder::with_capacity(3, 5);
+        builder.values.extend([1_i32, 2]);
+        builder.close_fiber();
+        builder.values.push(3);
+        builder.close_fiber();
+        builder.values.extend([4, 5]);
+        builder.close_fiber();
+        let parts = FrozenCore::from_parts_with_limit(
+            std::vec![10_u32, 20, 30],
+            builder.finish(),
+            IdentityBuildHasher,
+            1,
+        );
+        assert!(!parts.wide_spans.is_empty());
+        let thawed_parts = parts.thaw();
+        assert_eq!(thawed_parts.get_values(&10), &[1, 2]);
+        assert_eq!(thawed_parts.get_values(&20), &[3]);
+        assert_eq!(thawed_parts.get_values(&30), &[4, 5]);
+
+        let mut m_fold_total = 0_usize;
+        thawed_parts.iter().fold((), |(), (_, f)| {
+            m_fold_total += f.len();
+        });
+        assert_eq!(m_fold_total, 5);
     }
 
-    let entries = [
-        (1_u32, 30_i32),
-        (2, 20),
-        (3, 10),
-        (1, 10),
-        (2, 20),
-        (1, 30),
-        (4, 99),
-        (3, 5),
-    ];
+    fn exercise_small_fiber_transitions() {
+        let mut f = SmallFiber::<i32>::Empty;
+        assert_eq!(f.as_slice(), &[0_i32; 0]);
+        assert_eq!(f.len(), 0);
+        assert!(f.insert_sorted(20));
+        assert!(!f.insert_sorted(20));
+        assert!(f.insert_sorted(10));
+        assert_eq!(f.as_slice(), &[10, 20]);
+        assert!(!f.insert_sorted(10));
+        assert!(!f.insert_sorted(20));
+        assert!(f.insert_sorted(15));
+        assert_eq!(f.as_slice(), &[10, 15, 20]);
 
-    let seq = FrozenCore::from_iter_sequence_with_limit(entries, IdentityBuildHasher, 1);
-    assert!(!seq.wide_spans.is_empty());
-    assert_eq!(seq.get_values(&1), &[30, 10, 30]);
-    assert_eq!(seq.get_values(&2), &[20, 20]);
-    assert_eq!(seq.get_values(&3), &[10, 5]);
-    assert_eq!(seq.get_values(&4), &[99]);
-    assert_eq!(seq.get_values(&999), &[0_i32; 0]);
+        let mut f_front = SmallFiber::Two([10, 20]);
+        assert!(f_front.insert_sorted(5));
+        assert_eq!(f_front.as_slice(), &[5, 10, 20]);
+        let mut f_back = SmallFiber::Two([10, 20]);
+        assert!(f_back.insert_sorted(25));
+        assert_eq!(f_back.as_slice(), &[10, 20, 25]);
+        assert_eq!(f_back.into_vec(), std::vec![10, 20, 25]);
 
-    let mut via_next: Vec<(u32, Vec<i32>)> = seq.iter().map(|(&k, f)| (k, f.to_vec())).collect();
-    via_next.sort_unstable();
-    let mut via_fold: Vec<(u32, Vec<i32>)> = Vec::new();
-    seq.iter().fold((), |(), (&k, f)| {
-        via_fold.push((k, f.to_vec()));
-    });
-    via_fold.sort_unstable();
-    assert_eq!(via_next, via_fold);
+        let mut f_two_norm = SmallFiber::Two([5, 5]);
+        f_two_norm.normalize();
+        assert_eq!(f_two_norm.as_slice(), &[5]);
+        assert_eq!(f_two_norm.into_vec(), std::vec![5]);
 
-    let thawed = seq.thaw();
-    let refrozen = thawed.freeze_with_limit(1);
-    assert!(!refrozen.wide_spans.is_empty());
-    assert_eq!(refrozen.get_values(&1), &[30, 10, 30]);
-    assert_eq!(refrozen.get_values(&4), &[99]);
+        let mut f_two_swap = SmallFiber::Two([9, 3]);
+        f_two_swap.normalize();
+        assert_eq!(f_two_swap.as_slice(), &[3, 9]);
+        assert_eq!(f_two_swap.remove_from_multi(0), 3);
+        assert_eq!(f_two_swap.pop_single(), Some(9));
 
-    let set_core = FrozenCore::from_iter_set_with_limit(entries, IdentityBuildHasher, 1);
-    assert!(!set_core.wide_spans.is_empty());
-    assert_eq!(set_core.get_values(&1), &[10, 30]);
-    assert_eq!(set_core.get_values(&2), &[20]);
-    assert_eq!(set_core.get_values(&3), &[5, 10]);
-    assert_eq!(set_core.get_values(&4), &[99]);
+        let mut f_two_rm1 = SmallFiber::Two([3, 9]);
+        assert_eq!(f_two_rm1.remove_from_multi(1), 9);
+        assert_eq!(f_two_rm1.as_slice(), &[3]);
 
-    let empty_set: FrozenCore<u32, i32, IdentityBuildHasher> =
-        FrozenCore::from_iter_set_with_limit(core::iter::empty(), IdentityBuildHasher, 1);
-    assert!(empty_set.values.is_empty());
-    assert!(empty_set.thaw().slots.is_empty());
+        let mut f_many_collapse = SmallFiber::Many(std::vec![7, 7, 7]);
+        f_many_collapse.normalize();
+        assert_eq!(f_many_collapse.as_slice(), &[7]);
 
-    let mut builder = CsrBuilder::with_capacity(3, 5);
-    builder.values.extend([1_i32, 2]);
-    builder.close_fiber();
-    builder.values.push(3);
-    builder.close_fiber();
-    builder.values.extend([4, 5]);
-    builder.close_fiber();
-    let parts = FrozenCore::from_parts_with_limit(
-        std::vec![10_u32, 20, 30],
-        builder.finish(),
-        IdentityBuildHasher,
-        1,
-    );
-    assert!(!parts.wide_spans.is_empty());
-    let thawed_parts = parts.thaw();
-    assert_eq!(thawed_parts.get_values(&10), &[1, 2]);
-    assert_eq!(thawed_parts.get_values(&20), &[3]);
-    assert_eq!(thawed_parts.get_values(&30), &[4, 5]);
+        let mut f_many_two = SmallFiber::Many(std::vec![8, 2, 8]);
+        f_many_two.normalize();
+        assert_eq!(f_many_two.as_slice(), &[2, 8]);
+        assert_eq!(f_many_two.into_vec(), std::vec![2, 8]);
 
-    let mut m_fold_total = 0_usize;
-    thawed_parts.iter().fold((), |(), (_, f)| {
-        m_fold_total += f.len();
-    });
-    assert_eq!(m_fold_total, 5);
-}
-
-fn exercise_small_fiber_transitions() {
-    let mut f = SmallFiber::<i32>::Empty;
-    assert_eq!(f.as_slice(), &[0_i32; 0]);
-    assert_eq!(f.len(), 0);
-    assert!(f.insert_sorted(20));
-    assert!(!f.insert_sorted(20));
-    assert!(f.insert_sorted(10));
-    assert_eq!(f.as_slice(), &[10, 20]);
-    assert!(!f.insert_sorted(10));
-    assert!(!f.insert_sorted(20));
-    assert!(f.insert_sorted(15));
-    assert_eq!(f.as_slice(), &[10, 15, 20]);
-
-    let mut f_front = SmallFiber::Two([10, 20]);
-    assert!(f_front.insert_sorted(5));
-    assert_eq!(f_front.as_slice(), &[5, 10, 20]);
-    let mut f_back = SmallFiber::Two([10, 20]);
-    assert!(f_back.insert_sorted(25));
-    assert_eq!(f_back.as_slice(), &[10, 20, 25]);
-    assert_eq!(f_back.into_vec(), std::vec![10, 20, 25]);
-
-    let mut f_two_norm = SmallFiber::Two([5, 5]);
-    f_two_norm.normalize();
-    assert_eq!(f_two_norm.as_slice(), &[5]);
-    assert_eq!(f_two_norm.into_vec(), std::vec![5]);
-
-    let mut f_two_swap = SmallFiber::Two([9, 3]);
-    f_two_swap.normalize();
-    assert_eq!(f_two_swap.as_slice(), &[3, 9]);
-    assert_eq!(f_two_swap.remove_from_multi(0), 3);
-    assert_eq!(f_two_swap.pop_single(), Some(9));
-
-    let mut f_two_rm1 = SmallFiber::Two([3, 9]);
-    assert_eq!(f_two_rm1.remove_from_multi(1), 9);
-    assert_eq!(f_two_rm1.as_slice(), &[3]);
-
-    let mut f_many_collapse = SmallFiber::Many(std::vec![7, 7, 7]);
-    f_many_collapse.normalize();
-    assert_eq!(f_many_collapse.as_slice(), &[7]);
-
-    let mut f_many_two = SmallFiber::Many(std::vec![8, 2, 8]);
-    f_many_two.normalize();
-    assert_eq!(f_many_two.as_slice(), &[2, 8]);
-    assert_eq!(f_many_two.into_vec(), std::vec![2, 8]);
-
-    assert_eq!(SmallFiber::<i32>::Empty.into_vec(), Vec::<i32>::new());
-    assert_eq!(SmallFiber::<i32>::Empty.pop_single(), None);
-    assert_eq!(SmallFiber::Two([4, 6]).pop_single(), Some(4));
-    assert_eq!(SmallFiber::Many(std::vec![4, 6]).pop_single(), Some(6));
+        assert_eq!(SmallFiber::<i32>::Empty.into_vec(), Vec::<i32>::new());
+        assert_eq!(SmallFiber::<i32>::Empty.pop_single(), None);
+        assert_eq!(SmallFiber::Two([4, 6]).pop_single(), Some(4));
+        assert_eq!(SmallFiber::Many(std::vec![4, 6]).pop_single(), Some(6));
+    }
 }

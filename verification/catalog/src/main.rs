@@ -355,13 +355,27 @@ fn read_listing(file: &Path) -> Result<Vec<bench::Executed>, String> {
     bench::parse_listing(&text, &TIMINGS).map_err(|errors| errors.join("\n"))
 }
 
+/// Return `true` only when `sidecar` is the workspace-root isolated pilot
+/// inventory (`verification/criterion-pilot/...`), which intentionally has no
+/// package-level `bench-tags.json` companion.
+fn is_isolated_pilot_only(sidecar: &Json) -> bool {
+    let Some(targets) = sidecar.get("targets").and_then(Json::as_object) else {
+        return false;
+    };
+    !targets.is_empty()
+        && targets
+            .iter()
+            .all(|(t, _)| t.starts_with("verification/criterion-pilot/"))
+}
+
 /// Exact comparison of one executed listing with the bench inventory sidecar
-/// (and companion `bench-tags.json` when present).
+/// and required companion `bench-tags.json` (except the root isolated pilot).
 fn inventory(root: &Path, target: &str, file: &Path) -> Result<Vec<String>, String> {
     let executed = read_listing(file)?;
     let sidecar = bench::load_sidecar(root)?;
     let mut errors = bench::compare(&sidecar, target, &executed);
-    if root.join(bench::TAGS_SIDECAR_PATH).exists() {
+    let tags_path = root.join(bench::TAGS_SIDECAR_PATH);
+    if !is_isolated_pilot_only(&sidecar) || tags_path.exists() {
         let tags_sidecar = bench::load_tags_sidecar(root)?;
         errors.extend(bench::compare_tags(&tags_sidecar, target, &executed));
     }
@@ -742,7 +756,11 @@ fn check_with_options(root: &Path, require_obligations: bool) -> Report {
         ));
         let tags_path = root.join(join_base(base, bench::TAGS_SIDECAR_PATH));
         if base.starts_with("crates/") || tags_path.exists() {
-            let package = base.rsplit('/').next().unwrap_or("workspace");
+            let package = base
+                .rsplit('/')
+                .next()
+                .filter(|s| !s.is_empty())
+                .unwrap_or("workspace");
             match bench::load_tags_sidecar(&root.join(base)) {
                 Ok(tags_sidecar) => {
                     report.errors.extend(bench::validate_tags_sidecar(
@@ -3031,6 +3049,7 @@ mod tests {
                 "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"benches/b.rs\": [\n  {\"name\": \"balanced.frost_count\", \"timing\": \"operation\", \"status\": \"unreviewed\", \"tags\": [\"benchmark\", \"unreviewed\"], \"features\": \"inherit\", \"scenario\": \"dataset balanced; operation frost_count\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"unreviewed\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
             )
             .unwrap();
+            bench::sync_tags_sidecar(&root, "workspace").unwrap();
             Self { root }
         }
 
@@ -3087,6 +3106,53 @@ mod tests {
     }
 
     #[test]
+    fn standalone_inventory_requires_tags_companion_except_isolated_pilot() {
+        let fixture = Fixture::new();
+        fixture.write_catalog(&valid_catalog());
+        let listing = fixture.root.join("inventory.txt");
+        fs::write(
+            &listing,
+            "case,iterations\ncase\tbalanced.frost_count\toperation\n",
+        )
+        .unwrap();
+
+        // Removing companion `bench-tags.json` on a package root MUST fail standalone `inventory`.
+        fs::remove_file(fixture.root.join(bench::TAGS_SIDECAR_PATH)).unwrap();
+        let err = inventory(&fixture.root, "benches/b.rs", &listing).unwrap_err();
+        assert!(
+            err.contains("bench-tags.json"),
+            "expected missing companion error, got: {err}"
+        );
+
+        // An isolated Criterion pilot root inventory intentionally has no companion `bench-tags.json`.
+        let pilot_root =
+            std::env::temp_dir().join(format!("frost-catalog-pilot-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&pilot_root);
+        fs::create_dir_all(pilot_root.join("verification/metadata")).unwrap();
+        fs::write(
+            pilot_root.join(bench::SIDECAR_PATH),
+            "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"verification/criterion-pilot/benches/ordered_sets_pilot.rs\": [\n  {\"name\": \"ordered.balanced_65536.frost_count\", \"timing\": \"operation\", \"status\": \"curated\", \"tags\": [\"benchmark\"], \"features\": \"inherit\", \"scenario\": \"pilot\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"none\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
+        )
+        .unwrap();
+        let pilot_list = pilot_root.join("pilot.list");
+        fs::write(
+            &pilot_list,
+            "case\tordered.balanced_65536.frost_count\toperation\n",
+        )
+        .unwrap();
+        assert_eq!(
+            inventory(
+                &pilot_root,
+                "verification/criterion-pilot/benches/ordered_sets_pilot.rs",
+                &pilot_list,
+            )
+            .unwrap(),
+            Vec::<String>::new()
+        );
+        let _ = fs::remove_dir_all(&pilot_root);
+    }
+
+    #[test]
     fn executed_benchmark_inventory_rejects_an_omitted_case() {
         let fixture = Fixture::new();
         fixture.write_catalog(&valid_catalog());
@@ -3107,8 +3173,12 @@ mod tests {
         )
         .unwrap();
         let errors = inventory(&fixture.root, "benches/b.rs", &listing).unwrap();
-        assert_eq!(errors.len(), 1, "{errors:?}");
-        assert!(errors[0].contains("balanced.new_operation is not registered"));
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("balanced.new_operation is not registered")),
+            "{errors:?}"
+        );
         // Empty and malformed listings are errors, not silent passes.
         fs::write(&listing, "case,iterations\n").unwrap();
         assert!(

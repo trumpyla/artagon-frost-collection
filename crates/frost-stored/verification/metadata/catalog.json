@@ -3694,6 +3694,9 @@
       "status": "curated",
       "tags": [
         "ordered",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
         "integration"
       ],
       "features": "inherit",
@@ -3701,10 +3704,12 @@
       "provenance": "tests/ordered_performance.rs",
       "kind": "contract",
       "contracts": [
-        "C-ORDERED-SET-ALGEBRA"
+        "C-ITERATOR-PROPERTIES",
+        "C-STORED-BAG-ALGEBRA",
+        "C-STORED-MULTIMAP-RELATIONS"
       ],
-      "oracle": "Exhaustive CopyMeasuredKey comparison ceiling (<= 16 at N=4096) with zero PartialEq::eq calls, binary_search parity across non-power-of-two checkpoints and String keys",
-      "scenario": "Verify pure-safe branchless ordered_search matches binary_search across empty, singleton, boundary, non-power-of-two, and String tables while staying within <= 16 Ord-only comparisons at N=4096",
+      "oracle": "Exhaustive CopyMeasuredKey comparison ceiling (<= 16 at N=4096) with zero PartialEq::eq calls, slice::binary_search rank parity up to 50,000, and String-key lookup parity",
+      "scenario": "Verify pure-safe branchless ordered_search matches slice::binary_search across empty, singleton, boundary, non-power-of-two (up to 50,000), and String tables while staying within <= 16 Ord-only comparisons at N=4096",
       "seed": "none",
       "target": "tests/ordered_performance.rs",
       "cfg": "none",
@@ -4579,29 +4584,25 @@
     },
     {
       "id": "T-LIB-060",
-      "file": "src/lib.rs",
-      "selector": "target",
+      "file": "src/family/bimap/mutable.rs",
+      "selector": "test:family::bimap::mutable::tests::bimap_identity_u32_and_usize_rank_seams",
       "status": "curated",
       "tags": [
         "ordered",
-        "hash",
-        "vec",
-        "adaptive",
-        "integration"
+        "bimap-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "crates/frost-stored/src/lib.rs",
+      "provenance": "crates/frost-stored/src/family/bimap/mutable.rs",
       "kind": "contract",
       "contracts": [
-        "C-FREEZE-THAW-PARTNERS",
-        "C-STORED-ADAPTIVE-PROFILES"
+        "C-STORED-BIMAP"
       ],
-      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-      "scenario": "frost-stored crate root exports and rustdoc examples across stored families, adaptive profiles, and freeze plans",
+      "oracle": "Exact round-trip bijection and ascending rank parity across identity u32/usize paths and skewed/non-identity permutation freeze paths",
+      "scenario": "Verify private bimap identity-order fast path and dense u32/usize index seams without exposing release test drivers",
       "seed": "none",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     },
     {
@@ -7773,6 +7774,52 @@
       "seed": "none",
       "target": "tests/contracts_stored_frameworks.rs",
       "cfg": "cfg (feature = \"serde-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-148",
+      "file": "src/family/multimap/hash.rs",
+      "selector": "test:family::multimap::hash::tests::hash_multimap_wide_span_and_small_fiber_seams",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "multimap-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/src/family/multimap/hash.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Exact key-value fiber parity across SmallFiber One/Two/Many transitions, wide u32/usize span offsets, and freeze/thaw round-trips",
+      "scenario": "Verify private hash multimap SmallFiber state transitions and wide-span offset encoding without exposing release test drivers",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"std\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-149",
+      "file": "src/family/ordered_search.rs",
+      "selector": "test:family::ordered_search::tests::ordered_search_seams_and_zst_rank_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-stored/src/family/ordered_search.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact parity with slice::binary_search across sizes 0..=5000, skew threshold transitions, and zero-sized-type rank computation",
+      "scenario": "Verify private ordered_search branchless/standard rank seams and ZST index fallback without exposing release test drivers",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ],

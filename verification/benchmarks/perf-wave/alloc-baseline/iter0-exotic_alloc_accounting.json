@@ -1,0 +1,190 @@
+{
+  "schema": "frost-alloc-accounting/v1",
+  "suite": "exotic_alloc_accounting",
+  "source_revision": "6aa498c8047b9f9d57fee3cc65d439e0f52a945f",
+  "source_dirty": false,
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "command": "cargo test -p frost-collections --no-default-features --features std,mphf,filter,succinct,int-set --test exotic_alloc_accounting --release --locked -- --json",
+  "cases": [
+    {
+      "case": "exotic.query.batch_zero",
+      "allocs": 0,
+      "reallocs": 0,
+      "bytes": 0,
+      "max_allocs": 0,
+      "max_reallocs": 0,
+      "max_bytes": 0
+    },
+    {
+      "case": "exotic.build.mphf_set_single_attempt",
+      "allocs": 14,
+      "reallocs": 9,
+      "bytes": 283142,
+      "max_allocs": 18,
+      "max_reallocs": 12,
+      "max_bytes": 328000
+    },
+    {
+      "case": "exotic.build.mphf_map_single_attempt",
+      "allocs": 15,
+      "reallocs": 10,
+      "bytes": 348678,
+      "max_allocs": 19,
+      "max_reallocs": 13,
+      "max_bytes": 400000
+    },
+    {
+      "case": "exotic.build.static_func_single_attempt",
+      "allocs": 13,
+      "reallocs": 9,
+      "bytes": 283038,
+      "max_allocs": 17,
+      "max_reallocs": 12,
+      "max_bytes": 328000
+    },
+    {
+      "case": "exotic.build.mphf_multi_retry",
+      "allocs": 82,
+      "reallocs": 21,
+      "bytes": 177585,
+      "max_allocs": 96,
+      "max_reallocs": 26,
+      "max_bytes": 210000
+    },
+    {
+      "case": "exotic.build.mphf_rejection_nodrop",
+      "allocs": 12,
+      "reallocs": 2,
+      "bytes": 12032,
+      "max_allocs": 16,
+      "max_reallocs": 4,
+      "max_bytes": 20000
+    },
+    {
+      "case": "exotic.build.binary_fuse8",
+      "allocs": 7,
+      "reallocs": 0,
+      "bytes": 282112,
+      "max_allocs": 10,
+      "max_reallocs": 2,
+      "max_bytes": 328000
+    },
+    {
+      "case": "exotic.build.binary_fuse16",
+      "allocs": 7,
+      "reallocs": 0,
+      "bytes": 287744,
+      "max_allocs": 10,
+      "max_reallocs": 2,
+      "max_bytes": 332000
+    },
+    {
+      "case": "exotic.build.xor8",
+      "allocs": 7,
+      "reallocs": 0,
+      "bytes": 270310,
+      "max_allocs": 10,
+      "max_reallocs": 2,
+      "max_bytes": 312000
+    },
+    {
+      "case": "exotic.build.xor16",
+      "allocs": 7,
+      "reallocs": 0,
+      "bytes": 275380,
+      "max_allocs": 10,
+      "max_reallocs": 2,
+      "max_bytes": 320000
+    },
+    {
+      "case": "exotic.build.blocked_bloom",
+      "allocs": 3,
+      "reallocs": 0,
+      "bytes": 103424,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 124000
+    },
+    {
+      "case": "exotic.build.prefiltered_set",
+      "allocs": 8,
+      "reallocs": 0,
+      "bytes": 314880,
+      "max_allocs": 11,
+      "max_reallocs": 2,
+      "max_bytes": 364000
+    },
+    {
+      "case": "exotic.build.rank_select",
+      "allocs": 6,
+      "reallocs": 0,
+      "bytes": 26128,
+      "max_allocs": 9,
+      "max_reallocs": 0,
+      "max_bytes": 36000
+    },
+    {
+      "case": "exotic.build.elias_fano_set",
+      "allocs": 8,
+      "reallocs": 0,
+      "bytes": 14816,
+      "max_allocs": 11,
+      "max_reallocs": 0,
+      "max_bytes": 24000
+    },
+    {
+      "case": "exotic.int.chunked_from_sorted",
+      "allocs": 36,
+      "reallocs": 110,
+      "bytes": 25560,
+      "max_allocs": 42,
+      "max_reallocs": 124,
+      "max_bytes": 34000
+    },
+    {
+      "case": "exotic.int.chunked_from_dense",
+      "allocs": 16,
+      "reallocs": 0,
+      "bytes": 62776,
+      "max_allocs": 20,
+      "max_reallocs": 2,
+      "max_bytes": 76000
+    },
+    {
+      "case": "exotic.int.chunked_array_intersection_disjoint",
+      "allocs": 3,
+      "reallocs": 0,
+      "bytes": 344,
+      "max_allocs": 5,
+      "max_reallocs": 0,
+      "max_bytes": 4096
+    },
+    {
+      "case": "exotic.int.chunked_array_intersection_overlap",
+      "allocs": 35,
+      "reallocs": 80,
+      "bytes": 5080,
+      "max_allocs": 40,
+      "max_reallocs": 92,
+      "max_bytes": 12288
+    },
+    {
+      "case": "exotic.int.dense_intersection_disjoint",
+      "allocs": 2,
+      "reallocs": 0,
+      "bytes": 600,
+      "max_allocs": 4,
+      "max_reallocs": 0,
+      "max_bytes": 4096
+    },
+    {
+      "case": "exotic.int.dense_intersection_trimmed",
+      "allocs": 2,
+      "reallocs": 1,
+      "bytes": 616,
+      "max_allocs": 4,
+      "max_reallocs": 2,
+      "max_bytes": 4096
+    }
+  ]
+}

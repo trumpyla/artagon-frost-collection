@@ -74,25 +74,24 @@
   "cases": [
     {
       "id": "T-MPHF_LIB-001",
-      "file": "src/lib.rs",
-      "selector": "target",
+      "file": "src/hash.rs",
+      "selector": "test:hash::tests::pre_wave_golden_128_bit_digests_across_widths_and_borrow",
       "status": "curated",
       "tags": [
-        "mphf",
-        "integration"
+        "mphf"
       ],
       "features": "inherit",
       "area": "mphf",
-      "provenance": "crates/frost-mphf/src/lib.rs",
-      "kind": "contract",
+      "provenance": "crates/frost-mphf/src/hash.rs",
+      "kind": "regression",
       "contracts": [
         "C-MPHF-EXACT"
       ],
-      "oracle": "Rustdoc doctest compilation and execution via cargo test --doc",
-      "scenario": "frost-mphf crate root exports and rustdoc examples for Mphf, MphfIndex, MphfPolicy, FrozenMphfSet, FrozenMphfMap, and MphfBimapSide",
-      "seed": "none",
+      "oracle": "Exact 128-bit (h1, h2) equality against hardcoded pre-wave SipHash-1-3 golden vectors across integer widths, slices, strings, and Borrow<str>",
+      "scenario": "Pin mphf_hash128 bit-for-bit against pre-wave SipHash-1-3 reference outputs to detect silent hash-stream drift",
+      "seed": "fixed",
       "target": "src/lib.rs",
-      "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     },
     {
@@ -840,6 +839,28 @@
       "seed": "fixed",
       "target": "tests/mphf_conformance.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-146",
+      "file": "src/index.rs",
+      "selector": "test:index::tests::placement_scratch_reuses_buffers_across_retries_and_grows_on_large_degree_or_overflow",
+      "status": "curated",
+      "tags": [
+        "mphf"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "crates/frost-mphf/src/index.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "Exact heap pointer stability across retry resets and overflow fallback growth for larger bucket degrees",
+      "scenario": "Verify PlacementScratch reuses bucket/order/occupied buffers across multi-retry builds and cleanly grows on overflow buckets",
+      "seed": "fixed",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ]

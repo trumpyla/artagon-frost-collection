@@ -458,6 +458,24 @@ fn e5_elias_fano_calibrated_footprint_bounds() {
         let retained = size_of_val(&set) + set.heap_bytes();
         check_retained(name, retained, hundredths * set.len() / 800);
     }
+
+    // Clustered 8,192-key corpus (128 tight 64-key bursts separated by 2^32 jumps):
+    // retained bytes (`size_of_val + heap_bytes`) must stay within 3.85 + l bits/key.
+    let mut clustered_keys = Vec::with_capacity(8_192);
+    for cluster in 0..128_u64 {
+        let origin = cluster * (1_u64 << 32);
+        for offset in 0..64_u64 {
+            clustered_keys.push(origin + offset * 3);
+        }
+    }
+    let clustered = FrozenEliasFanoSet::try_from_sorted_unique(clustered_keys).unwrap();
+    let clustered_hundredths = 385 + (clustered.low_bits() as usize) * 100;
+    let clustered_retained = size_of_val(&clustered) + clustered.heap_bytes();
+    check_retained(
+        "clustered",
+        clustered_retained,
+        clustered_hundredths * clustered.len() / 800,
+    );
 }
 
 /// Check all rank positions and both select polarities on the prescribed runs.

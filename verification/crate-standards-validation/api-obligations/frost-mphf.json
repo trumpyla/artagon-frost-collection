@@ -199,18 +199,6 @@
           "features": [],
           "cfg": "none",
           "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
-        },
-        {
-          "case_id": "T-MPHF_LIB-001",
-          "package": "frost-mphf",
-          "target": "src/lib.rs",
-          "selector": "target",
-          "evidence_type": "host-runtime",
-          "assertion_location": "crates/frost-mphf/src/lib.rs",
-          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "features": [],
-          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],
       "gap": null,
@@ -302,18 +290,6 @@
           "oracle_and_bound": "frost_test_support assert_bimap_pair_conformance bijection model across sizes 0, 1, 2, 3, and 17 plus duplicate witness checks",
           "features": [],
           "cfg": "none",
-          "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
-        },
-        {
-          "case_id": "T-MPHF_LIB-001",
-          "package": "frost-mphf",
-          "target": "src/lib.rs",
-          "selector": "target",
-          "evidence_type": "host-runtime",
-          "assertion_location": "crates/frost-mphf/src/lib.rs",
-          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
-          "features": [],
-          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
           "run_receipt": "cargo test -p frost-mphf --all-features --locked (passed)"
         }
       ],

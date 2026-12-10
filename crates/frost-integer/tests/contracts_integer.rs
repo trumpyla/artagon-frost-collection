@@ -887,8 +887,13 @@ fn int_map_bag_multimap_and_bimap_contracts() {
         vec![10, 20, 30]
     );
     assert_eq!(m_sorted.keys().collect::<Vec<_>>(), vec![1, 2, 3]);
-    assert_eq!(m_sorted.iter().clone().count(), 3);
-    assert!(format!("{:?}", m_sorted.iter()).contains("IntMapIter"));
+    let mut map_iter = m_sorted.iter();
+    assert_eq!(map_iter.next(), Some((1, &10)));
+    assert_eq!(
+        map_iter.clone().collect::<Vec<_>>(),
+        vec![(2, &20), (3, &30)]
+    );
+    assert_eq!(map_iter.collect::<Vec<_>>(), vec![(2, &20), (3, &30)]);
     assert!(m_sorted.contains_key(&2) && !m_sorted.contains_key(&9));
     assert_eq!(m_sorted.ranked_keys().len(), 3);
     assert_eq!(m_sorted.limits(), IntRankedPolicy::sorted().limits());

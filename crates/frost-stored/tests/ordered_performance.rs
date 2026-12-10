@@ -322,7 +322,14 @@ fn branchless_ordered_search_matches_binary_search_and_copy_key_comparison_bound
     use frost::family::{FrozenOrderedBag, FrozenOrderedMap, FrozenOrderedMultimap};
     use frost_test_support::trackers::CopyMeasuredKey;
 
-    frost::__private::exercise_ordered_search_seams();
+    // Empty and singleton public lookup/rank checks.
+    let empty_map: FrozenOrderedMap<u64, u64> = FrozenOrderedMap::default();
+    assert_eq!(empty_map.get(&1), None);
+    assert_eq!(empty_map.rank(&1), Err(0));
+    let single_map: FrozenOrderedMap<u64, u64> = [(10_u64, 1_u64)].into_iter().collect();
+    assert_eq!(single_map.rank(&5), Err(0));
+    assert_eq!(single_map.rank(&10), Ok(0));
+    assert_eq!(single_map.rank(&15), Err(1));
 
     // Exhaustively prove <= 16 comparisons and 0 PartialEq::eq calls at N = 4,096
     // using a `!needs_drop`, `size_of == 8` CopyMeasuredKey<u64>.
@@ -365,16 +372,38 @@ fn branchless_ordered_search_matches_binary_search_and_copy_key_comparison_bound
         assert_eq!(CopyMeasuredKey::<u64>::eq_calls(), 0);
     }
 
-    // Non-power-of-two checkpoints crossing SKEW_THRESHOLD and String keys.
-    for n in [1_000_usize, 4_095, 4_097, 5_000] {
-        let m: FrozenOrderedMap<u64, usize> = (0..n).map(|i| ((i as u64) * 3 + 1, i)).collect();
-        for idx in [0, 1, n / 3, n / 2, n - 2, n - 1] {
-            let k = (idx as u64) * 3 + 1;
-            assert_eq!(m.get(&k), Some(&idx));
-            assert_eq!(m.rank(&k), Ok(idx));
-            assert_eq!(m.get(&(k - 1)), None);
-            assert_eq!(m.rank(&(k - 1)), Err(idx));
+    // Balanced and non-power-of-two checkpoints crossing SKEW_THRESHOLD up to 50,000,
+    // verifying Ok(index) and Err(insertion_index) against slice::binary_search across both halves.
+    for n in [1_000_usize, 4_095, 4_096, 4_097, 5_000, 10_000, 50_000] {
+        let keys: Vec<u64> = (0..n).map(|i| (i as u64) * 3 + 1).collect();
+        let m: FrozenOrderedMap<u64, usize> =
+            keys.iter().enumerate().map(|(i, &k)| (k, i)).collect();
+        let probe_indices = [
+            0,
+            1,
+            n / 4,
+            n / 3,
+            n / 2 - 1,
+            n / 2,
+            n / 2 + 1,
+            (3 * n) / 4,
+            n - 2,
+            n - 1,
+        ];
+        for idx in probe_indices {
+            let k = keys[idx];
+            for probe in [k - 1, k, k + 1] {
+                let expected_rank = keys.binary_search(&probe);
+                assert_eq!(m.rank(&probe), expected_rank, "n={n}, probe={probe}");
+                assert_eq!(
+                    m.get(&probe).copied(),
+                    expected_rank.ok(),
+                    "n={n}, probe={probe}"
+                );
+            }
         }
+        assert_eq!(m.rank(&0), Err(0));
+        assert_eq!(m.rank(&(keys[n - 1] + 5)), Err(n));
     }
 
     let str_map: FrozenOrderedMap<String, usize> = (0..5_000_usize)

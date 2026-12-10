@@ -1,0 +1,387 @@
+{
+  "schema": "frost-alloc-rosters/v1",
+  "suites": {
+    "allocation_accounting": [
+      {
+        "case": "build.hash_multimap",
+        "max_allocs": 6,
+        "max_reallocs": 0,
+        "max_bytes": 104000
+      },
+      {
+        "case": "build.hash_set_multimap",
+        "max_allocs": 6,
+        "max_reallocs": 0,
+        "max_bytes": 104000
+      },
+      {
+        "case": "build.ordered_multimap",
+        "max_allocs": 6,
+        "max_reallocs": 0,
+        "max_bytes": 86016
+      },
+      {
+        "case": "build.ordered_map",
+        "max_allocs": 3,
+        "max_reallocs": 0,
+        "max_bytes": 24576
+      },
+      {
+        "case": "build.ordered_bag",
+        "max_allocs": 3,
+        "max_reallocs": 0,
+        "max_bytes": 24576
+      },
+      {
+        "case": "build.hash_bag",
+        "max_allocs": 3,
+        "max_reallocs": 2,
+        "max_bytes": 48000
+      },
+      {
+        "case": "build.ordered_bimap",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 28672
+      },
+      {
+        "case": "mutate.ordered_bimap_ascending",
+        "max_allocs": 2,
+        "max_reallocs": 20,
+        "max_bytes": 40960
+      },
+      {
+        "case": "build.interval_tree",
+        "max_allocs": 10,
+        "max_reallocs": 2,
+        "max_bytes": 106496
+      },
+      {
+        "case": "freeze.hash_set",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "freeze.hash_map",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "freeze.hash_bag",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "freeze.ordered_bimap",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "freeze.hash_bimap",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "freeze.hash_multimap",
+        "max_allocs": 2,
+        "max_reallocs": 0,
+        "max_bytes": 28000
+      },
+      {
+        "case": "freeze.ordered_map",
+        "max_allocs": 3,
+        "max_reallocs": 0,
+        "max_bytes": 24576
+      },
+      {
+        "case": "freeze.ordered_bag",
+        "max_allocs": 3,
+        "max_reallocs": 0,
+        "max_bytes": 24576
+      },
+      {
+        "case": "freeze.ordered_multimap",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 48000
+      },
+      {
+        "case": "thaw.hash_set",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "thaw.hash_map",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "thaw.hash_bag",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "thaw.hash_multimap",
+        "max_allocs": 540,
+        "max_reallocs": 0,
+        "max_bytes": 48000
+      },
+      {
+        "case": "thaw.ordered_bimap",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "thaw.hash_bimap",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "thaw.ordered_map",
+        "max_allocs": 112,
+        "max_reallocs": 2,
+        "max_bytes": 48000
+      },
+      {
+        "case": "thaw.ordered_bag",
+        "max_allocs": 112,
+        "max_reallocs": 2,
+        "max_bytes": 48000
+      },
+      {
+        "case": "thaw.ordered_multimap",
+        "max_allocs": 640,
+        "max_reallocs": 2,
+        "max_bytes": 128000
+      },
+      {
+        "case": "algebra.ordered_set_union",
+        "max_allocs": 4,
+        "max_reallocs": 4,
+        "max_bytes": 44000
+      },
+      {
+        "case": "algebra.ordered_set_intersection",
+        "max_allocs": 3,
+        "max_reallocs": 9,
+        "max_bytes": 12288
+      },
+      {
+        "case": "algebra.ordered_set_difference",
+        "max_allocs": 3,
+        "max_reallocs": 9,
+        "max_bytes": 12288
+      },
+      {
+        "case": "algebra.ordered_bag_sum",
+        "max_allocs": 2,
+        "max_reallocs": 2,
+        "max_bytes": 36864
+      },
+      {
+        "case": "algebra.ordered_bag_intersection",
+        "max_allocs": 2,
+        "max_reallocs": 2,
+        "max_bytes": 20480
+      },
+      {
+        "case": "algebra.ordered_bag_difference",
+        "max_allocs": 2,
+        "max_reallocs": 2,
+        "max_bytes": 16384
+      },
+      {
+        "case": "algebra.hash_bag_sum",
+        "max_allocs": 2,
+        "max_reallocs": 0,
+        "max_bytes": 78000
+      },
+      {
+        "case": "algebra.hash_bag_intersection",
+        "max_allocs": 2,
+        "max_reallocs": 0,
+        "max_bytes": 40000
+      },
+      {
+        "case": "algebra.hash_bag_difference",
+        "max_allocs": 2,
+        "max_reallocs": 0,
+        "max_bytes": 40000
+      },
+      {
+        "case": "algebra.ordered_set_multimap_compose",
+        "max_allocs": 6,
+        "max_reallocs": 4,
+        "max_bytes": 58000
+      },
+      {
+        "case": "algebra.hash_set_multimap_compose",
+        "max_allocs": 7,
+        "max_reallocs": 4,
+        "max_bytes": 96000
+      },
+      {
+        "case": "algebra.interval_tree_depth",
+        "max_allocs": 4,
+        "max_reallocs": 0,
+        "max_bytes": 96000
+      },
+      {
+        "case": "algebra.interval_set_union",
+        "max_allocs": 4,
+        "max_reallocs": 12,
+        "max_bytes": 82000
+      },
+      {
+        "case": "remove.hash_multimap_small_fiber_one",
+        "max_allocs": 1,
+        "max_reallocs": 0,
+        "max_bytes": 16
+      },
+      {
+        "case": "remove.hash_multimap_small_fiber_two",
+        "max_allocs": 1,
+        "max_reallocs": 0,
+        "max_bytes": 32
+      },
+      {
+        "case": "remove.hash_multimap_small_fiber_absent",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      }
+    ],
+    "exotic_alloc_accounting": [
+      {
+        "case": "exotic.query.batch_zero",
+        "max_allocs": 0,
+        "max_reallocs": 0,
+        "max_bytes": 0
+      },
+      {
+        "case": "exotic.build.mphf_set_single_attempt",
+        "max_allocs": 11,
+        "max_reallocs": 2,
+        "max_bytes": 260000
+      },
+      {
+        "case": "exotic.build.mphf_map_single_attempt",
+        "max_allocs": 13,
+        "max_reallocs": 2,
+        "max_bytes": 326000
+      },
+      {
+        "case": "exotic.build.static_func_single_attempt",
+        "max_allocs": 11,
+        "max_reallocs": 2,
+        "max_bytes": 292000
+      },
+      {
+        "case": "exotic.build.mphf_multi_retry",
+        "max_allocs": 10,
+        "max_reallocs": 0,
+        "max_bytes": 64000
+      },
+      {
+        "case": "exotic.build.mphf_rejection_nodrop",
+        "max_allocs": 8,
+        "max_reallocs": 0,
+        "max_bytes": 14000
+      },
+      {
+        "case": "exotic.build.binary_fuse8",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 250000
+      },
+      {
+        "case": "exotic.build.binary_fuse16",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 256000
+      },
+      {
+        "case": "exotic.build.xor8",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 240000
+      },
+      {
+        "case": "exotic.build.xor16",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 246000
+      },
+      {
+        "case": "exotic.build.blocked_bloom",
+        "max_allocs": 5,
+        "max_reallocs": 0,
+        "max_bytes": 124000
+      },
+      {
+        "case": "exotic.build.prefiltered_set",
+        "max_allocs": 6,
+        "max_reallocs": 0,
+        "max_bytes": 284000
+      },
+      {
+        "case": "exotic.build.rank_select",
+        "max_allocs": 4,
+        "max_reallocs": 0,
+        "max_bytes": 18432
+      },
+      {
+        "case": "exotic.build.elias_fano_set",
+        "max_allocs": 6,
+        "max_reallocs": 0,
+        "max_bytes": 7424
+      },
+      {
+        "case": "exotic.int.chunked_from_sorted",
+        "max_allocs": 36,
+        "max_reallocs": 0,
+        "max_bytes": 26624
+      },
+      {
+        "case": "exotic.int.chunked_from_dense",
+        "max_allocs": 11,
+        "max_reallocs": 0,
+        "max_bytes": 4864
+      },
+      {
+        "case": "exotic.int.chunked_array_intersection_disjoint",
+        "max_allocs": 1,
+        "max_reallocs": 0,
+        "max_bytes": 128
+      },
+      {
+        "case": "exotic.int.chunked_array_intersection_overlap",
+        "max_allocs": 35,
+        "max_reallocs": 0,
+        "max_bytes": 5632
+      },
+      {
+        "case": "exotic.int.dense_intersection_disjoint",
+        "max_allocs": 1,
+        "max_reallocs": 0,
+        "max_bytes": 128
+      },
+      {
+        "case": "exotic.int.dense_intersection_trimmed",
+        "max_allocs": 2,
+        "max_reallocs": 0,
+        "max_bytes": 256
+      }
+    ]
+  }
+}

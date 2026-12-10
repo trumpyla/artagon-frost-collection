@@ -663,6 +663,52 @@
       "cost": "fast",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)"
+    },
+    {
+      "id": "T-MAIN-020",
+      "file": "verification/catalog/src/bench.rs",
+      "selector": "test:bench::tests::bench_tags_rejects_non_array_target_sections_and_typed_value_drift",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "catalog",
+        "root-contract"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "verification/catalog/src/bench.rs",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "bench-tags validator rejects null/object target sections and mismatches across family/crate/op/size/role/hit_rate/tier/tags fields",
+      "scenario": "Verify frost-catalog rejects malformed non-array target sections and typed runtime metadata drift in bench-tags.json",
+      "seed": "none",
+      "cost": "fast",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)"
+    },
+    {
+      "id": "T-MAIN-021",
+      "file": "verification/catalog/src/main.rs",
+      "selector": "test:tests::standalone_inventory_requires_tags_companion_except_isolated_pilot",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "catalog",
+        "root-contract"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "verification/catalog/src/main.rs",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "Standalone inventory subcommand fails when a crate package omits bench-tags.json while permitting the isolated Criterion pilot without one",
+      "scenario": "Verify frost-catalog inventory rejects missing bench-tags.json companions on workspace crates without breaking the isolated Criterion pilot",
+      "seed": "none",
+      "cost": "fast",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)"
     }
   ]
 }

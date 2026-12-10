@@ -462,6 +462,28 @@ fn check_overflow_scenarios<B: Bag>() {
 
 #[test]
 fn overflow_is_refused_per_key_and_in_aggregate() {
+    use core::hash::{BuildHasher, Hasher};
+
+    #[derive(Clone, Copy)]
+    struct SeededState(u64);
+    struct SeededHasher(u64);
+    impl Hasher for SeededHasher {
+        fn finish(&self) -> u64 {
+            self.0
+        }
+        fn write(&mut self, bytes: &[u8]) {
+            for &b in bytes {
+                self.0 = self.0.wrapping_mul(131).wrapping_add(u64::from(b));
+            }
+        }
+    }
+    impl BuildHasher for SeededState {
+        type Hasher = SeededHasher;
+        fn build_hasher(&self) -> Self::Hasher {
+            SeededHasher(self.0)
+        }
+    }
+
     for_each_bag!(check_overflow_scenarios());
 
     let mut_ord = MutableOrderedBag::try_from_counts(vec![(1_i8, 2_u64), (3, 1)]).unwrap();
@@ -470,12 +492,14 @@ fn overflow_is_refused_per_key_and_in_aggregate() {
     let frozen_ord = frost::FreezeWith::freeze_with(mut_ord.clone(), frost::Compact);
     assert_eq!(frozen_ord.count(&1), 2);
 
-    let mut_hash: MutableHashBag<i8> =
-        MutableHashBag::try_from_counts(vec![(1_i8, 2_u64), (3, 1)]).unwrap();
+    let seed = SeededState(0x5EED_CAFE);
+    let mut_hash =
+        MutableHashBag::try_from_counts_with_hasher(vec![(1_i8, 2_u64), (3, 1)], seed).unwrap();
     assert!(format!("{mut_hash:?}").contains("1: 2"));
     assert_eq!((&mut_hash).into_iter().count(), 2);
+    assert_eq!(mut_hash.hasher().hash_one(42_u64), seed.hash_one(42_u64));
     let frozen_hash = frost::FreezeWith::freeze_with(mut_hash.clone(), frost::Compact);
-    let _ = frozen_hash.hasher();
+    assert_eq!(frozen_hash.hasher().hash_one(42_u64), seed.hash_one(42_u64));
     assert_eq!(frozen_hash.count(&3), 1);
 }
 

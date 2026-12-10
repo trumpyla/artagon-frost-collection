@@ -6154,6 +6154,30 @@
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
       "cost": "fast"
+    },
+    {
+      "id": "T-LIB-144",
+      "file": "src/succinct/elias_fano.rs",
+      "selector": "test:succinct::elias_fano::tests::ef_high_bits_scan_cap_enforces_eight_word_limit_and_select_fallback",
+      "status": "curated",
+      "tags": [
+        "succinct",
+        "integer",
+        "bitmap"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/succinct/elias_fano.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Exact 8-word scan cap enforcement with fallback probe assertion at 9-word gaps and exact parity against select0/select1 across K=8 boundaries",
+      "scenario": "Verify private EfHighBits K=8 word-scan cap probes stay within 8 words and invoke select0/select1 fallback on 9-word dense and sparse gaps",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "fast"
     }
   ]
 }

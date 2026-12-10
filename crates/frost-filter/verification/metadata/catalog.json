@@ -1624,6 +1624,28 @@
       "target": "tests/prefiltered.rs",
       "cfg": "none",
       "cost": "fast"
+    },
+    {
+      "id": "T-LIB-143",
+      "file": "src/xor.rs",
+      "selector": "test:xor::tests::peel_scratch_reuses_buffers_across_attempts_and_grows_for_larger_layout",
+      "status": "curated",
+      "tags": [
+        "filter"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "crates/frost-filter/src/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact heap-buffer pointer stability and zero extra capacity growth across same-layout peel retries, plus clean growth and zeroing on larger layouts",
+      "scenario": "Verify PeelScratch reuses backing Vec buffers across seed retries without re-allocating and cleanly resizes for larger segment layouts",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
     }
   ]
 }

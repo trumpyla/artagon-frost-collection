@@ -311,10 +311,14 @@ fn region_snapshots_accept_cyclic_sets_and_recursive_products() {
     assert!(<FrozenIntervalSet<u8> as Region>::is_all(&full_set));
     let left_set = FrozenIntervalSet::of(Interval::closed(1_u8, 4));
     let right_set = FrozenIntervalSet::of(Interval::closed(3_u8, 6));
-    assert_eq!(
-        <FrozenIntervalSet<u8> as BooleanRegion>::symmetric_difference(&left_set, &right_set),
-        left_set.symmetric_difference(&right_set)
-    );
+    let sym = <FrozenIntervalSet<u8> as BooleanRegion>::symmetric_difference(&left_set, &right_set);
+    for x in 0_u8..=8 {
+        assert_eq!(
+            sym.contains(&x),
+            matches!(x, 1 | 2 | 5 | 6),
+            "symmetric difference membership mismatch at {x}"
+        );
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

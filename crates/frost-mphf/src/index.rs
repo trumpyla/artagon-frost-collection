@@ -1008,3 +1008,132 @@ fn try_zeroed_u32(len: usize) -> Result<Vec<u32>, MphfError> {
     out.resize(len, 0_u32);
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn placement_scratch_reuses_buffers_across_retries_and_grows_on_large_degree_or_overflow() {
+        let n = 1_024_usize;
+        let keys: Vec<u64> = (0..n as u64)
+            .map(|i| i.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0xa5a5_5a5a_f0f0_0f0f)
+            .collect();
+        let n_u32 = u32::try_from(n).unwrap();
+        let num_slots = choose_num_slots(n).unwrap();
+        let num_buckets = choose_num_buckets(n).unwrap();
+        let p1_buckets = choose_p1_buckets(num_buckets);
+        let nb = usize::try_from(num_buckets).unwrap();
+        let ns = usize::try_from(num_slots).unwrap();
+
+        // Find a deterministic `(seed0, max_pilot)` that fails at least attempts 0 and 1
+        // and succeeds on attempt `k >= 2`.
+        let mut pinned = None;
+        'search: for max_pilot in [24_u32, 32, 48, 64, 96, 128, 192, 256, 384] {
+            for seed_idx in 0_u64..32 {
+                let seed0 =
+                    0x1234_5678_9abc_def0_u64.wrapping_add(seed_idx.wrapping_mul(0x9e37_79b9));
+                let fail2 = MphfPolicy::new()
+                    .with_seed(seed0)
+                    .with_max_pilot(max_pilot)
+                    .with_max_retries(1);
+                if MphfIndex::try_build(&keys, |k| k, fail2).is_err() {
+                    let ok = MphfPolicy::new()
+                        .with_seed(seed0)
+                        .with_max_pilot(max_pilot)
+                        .with_max_retries(32);
+                    if MphfIndex::try_build(&keys, |k| k, ok).is_ok() {
+                        pinned = Some((seed0, max_pilot));
+                        break 'search;
+                    }
+                }
+            }
+        }
+        let (seed0, max_pilot) = pinned.expect("deterministic >=2-retry fixture");
+
+        let mut scratch = PlacementScratch::try_new(n, nb, ns, true).expect("scratch alloc");
+        let u32_ptr = scratch.u32_arena.as_ptr();
+        let u32_cap = scratch.u32_arena.capacity();
+        let u64_ptr = scratch.u64_arena.as_ptr();
+        let u64_cap = scratch.u64_arena.capacity();
+        let pilots_ptr = scratch.pilots.as_ptr();
+        let pilots_cap = scratch.pilots.capacity();
+
+        let mut hashes = alloc::vec![(0_u64, 0_u64); n];
+        let mut succeeded_attempt = None;
+        for attempt in 0_usize..=32 {
+            let seed = derive_attempt_seed(seed0, attempt);
+            let sk = SipKey::new(seed);
+            for (slot, k) in hashes.iter_mut().zip(&keys) {
+                *slot = hash_128_with_key(sk, k);
+            }
+            let scalars = IndexScalars::new(n, sk, num_slots, num_buckets, p1_buckets);
+            let placed =
+                try_place_with_scratch(n_u32, nb, &scalars, max_pilot, &hashes, true, &mut scratch)
+                    .expect("placement does not overflow");
+            // Core arenas and pilot buffer MUST stay at exact same allocation & capacity
+            // across EVERY failed and successful retry attempt.
+            assert_eq!(scratch.u32_arena.as_ptr(), u32_ptr);
+            assert_eq!(scratch.u32_arena.capacity(), u32_cap);
+            assert_eq!(scratch.u64_arena.as_ptr(), u64_ptr);
+            assert_eq!(scratch.u64_arena.capacity(), u64_cap);
+            assert_eq!(scratch.pilots.as_ptr(), pilots_ptr);
+            assert_eq!(scratch.pilots.capacity(), pilots_cap);
+            if placed {
+                succeeded_attempt = Some(attempt);
+                break;
+            }
+        }
+        let attempt_hit = succeeded_attempt.expect("fixture succeeds within 32 retries");
+        assert!(
+            attempt_hit >= 2,
+            "fixture must exercise >= 2 failed retries before succeeding (got {attempt_hit})"
+        );
+        assert_eq!(scratch.deg_heads_heap.capacity(), 0);
+        assert_eq!(scratch.placed_slots_heap.capacity(), 0);
+
+        // Synthetic high-degree bucket (> 64 keys mapped into bucket 0 via h1 = 0)
+        // exercises controlled growth of `deg_heads_heap` and `placed_slots_heap`
+        // and subsequent reuse without reallocation.
+        let mut high_deg_hashes = hashes.clone();
+        for (i, slot) in high_deg_hashes.iter_mut().take(70).enumerate() {
+            slot.0 = 0;
+            slot.1 = (i as u64 + 1).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        }
+        let sk0 = SipKey::new(seed0);
+        let scalars0 = IndexScalars::new(n, sk0, num_slots, num_buckets, p1_buckets);
+        let _ = try_place_with_scratch(
+            n_u32,
+            nb,
+            &scalars0,
+            max_pilot,
+            &high_deg_hashes,
+            false,
+            &mut scratch,
+        )
+        .expect("high-degree attempt completes");
+        assert!(scratch.deg_heads_heap.capacity() >= 71);
+        assert!(scratch.placed_slots_heap.capacity() >= 70);
+        let deg_ptr = scratch.deg_heads_heap.as_ptr();
+        let deg_cap = scratch.deg_heads_heap.capacity();
+        let placed_ptr = scratch.placed_slots_heap.as_ptr();
+        let placed_cap = scratch.placed_slots_heap.capacity();
+
+        // Re-running with the same degree reuses both grown heap buffers with zero realloc.
+        let _ = try_place_with_scratch(
+            n_u32,
+            nb,
+            &scalars0,
+            max_pilot,
+            &high_deg_hashes,
+            false,
+            &mut scratch,
+        )
+        .expect("second high-degree attempt completes");
+        assert_eq!(scratch.deg_heads_heap.as_ptr(), deg_ptr);
+        assert_eq!(scratch.deg_heads_heap.capacity(), deg_cap);
+        assert_eq!(scratch.placed_slots_heap.as_ptr(), placed_ptr);
+        assert_eq!(scratch.placed_slots_heap.capacity(), placed_cap);
+    }
+}

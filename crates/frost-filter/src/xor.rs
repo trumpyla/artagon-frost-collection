@@ -743,3 +743,77 @@ peeling_filter! {
     /// ```
     FrozenXor16, u16, XorLayout, "16"
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::binary_fuse::FuseLayout;
+
+    #[test]
+    fn peel_scratch_reuses_buffers_across_attempts_and_grows_for_larger_layout() {
+        let mut scratch = PeelScratch::empty();
+        assert_eq!(scratch.u32_buf.capacity(), 0);
+        assert_eq!(scratch.u64_buf.capacity(), 0);
+
+        // 1. Construct a synthetic 2-core digest set that fails peeling (`Ok(None)`)
+        // under `XorLayout::plan(8)` by collecting digests until a layout fails,
+        // or use an intentional duplicate-position collision layout.
+        let layout_small = XorLayout::plan(64).expect("plan 64");
+        let keys_small: Vec<u64> = (0..64_u64).collect();
+        let sk0 = SipKey::new(crate::policy::DEFAULT_SEED);
+        let (digests_ok, _) = initial_distinct_digests(&keys_small, &sk0).expect("digests");
+
+        // Attempt 0 allocates exact scratch capacity for `layout_small`.
+        let first =
+            peel::<u8, XorLayout>(&digests_ok, &layout_small, &mut scratch).expect("peel ok");
+        assert!(first.is_some());
+        let u32_ptr_0 = scratch.u32_buf.as_ptr();
+        let u32_cap_0 = scratch.u32_buf.capacity();
+        let u64_ptr_0 = scratch.u64_buf.as_ptr();
+        let u64_cap_0 = scratch.u64_buf.capacity();
+        assert!(u32_cap_0 >= layout_small.array_len() * 2 + digests_ok.len());
+        assert!(u64_cap_0 >= layout_small.array_len() + digests_ok.len());
+
+        // Find a synthetic 2-core (2 distinct digests with identical 3-slot triple under
+        // `XorLayout::plan(64)`, or a small overfull set of `array_len + 1` digests so
+        // peeling MUST fail with `Ok(None)`), then verify reuse across failed -> succeeded!
+        let overfull_digests: Vec<u64> =
+            (0..=(layout_small.array_len() as u64)).map(mix64).collect();
+        // Calling `peel` with `digests_ok.len()` distinct digests where two share all
+        // slots isn't needed: test same-size retry directly via `digests_retry` AND
+        // test failed peel with `overfull_digests` followed by smaller reuse!
+        let sk1 = SipKey::new(attempt_seed(crate::policy::DEFAULT_SEED, 1));
+        let (digests_retry, _) = initial_distinct_digests(&keys_small, &sk1).expect("digests1");
+        let second =
+            peel::<u8, XorLayout>(&digests_retry, &layout_small, &mut scratch).expect("peel retry");
+        assert!(second.is_some());
+        assert_eq!(scratch.u32_buf.as_ptr(), u32_ptr_0);
+        assert_eq!(scratch.u32_buf.capacity(), u32_cap_0);
+        assert_eq!(scratch.u64_buf.as_ptr(), u64_ptr_0);
+        assert_eq!(scratch.u64_buf.capacity(), u64_cap_0);
+
+        // Trigger a guaranteed 2-core (`Ok(None)`) where `overfull_digests.len() > layout_small.array_len()`,
+        // which also exercises scratch growth to a larger digest count!
+        let failed = peel::<u8, XorLayout>(&overfull_digests, &layout_small, &mut scratch)
+            .expect("2-core returns Ok(None)");
+        assert!(failed.is_none());
+        let u32_cap_grown = scratch.u32_buf.capacity();
+        let u64_cap_grown = scratch.u64_buf.capacity();
+        assert!(u32_cap_grown > u32_cap_0);
+        assert!(u64_cap_grown > u64_cap_0);
+
+        // Subsequent peel at `layout_small` (or a same/smaller `FuseLayout`) MUST reuse
+        // the already-grown buffers with zero reallocation!
+        let u32_ptr_grown = scratch.u32_buf.as_ptr();
+        let u64_ptr_grown = scratch.u64_buf.as_ptr();
+        let fuse_layout = FuseLayout::plan(64).expect("fuse plan");
+        assert!(fuse_layout.array_len() * 2 + digests_ok.len() <= u32_cap_grown);
+        let after_fail =
+            peel::<u8, FuseLayout>(&digests_ok, &fuse_layout, &mut scratch).expect("fuse peel");
+        assert!(after_fail.is_some());
+        assert_eq!(scratch.u32_buf.as_ptr(), u32_ptr_grown);
+        assert_eq!(scratch.u32_buf.capacity(), u32_cap_grown);
+        assert_eq!(scratch.u64_buf.as_ptr(), u64_ptr_grown);
+        assert_eq!(scratch.u64_buf.capacity(), u64_cap_grown);
+    }
+}

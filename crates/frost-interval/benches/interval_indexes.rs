@@ -703,7 +703,7 @@ fn run_tree_overlap_and_build(
         },
     );
 
-    // Council P1-20 guardrails: contained_in (Inside) and containing (Cover) exercise cold extrema.
+    // Guardrail workloads (frost-9fn.4): contained_in (Inside) and containing (Cover) exercise cold extrema.
     let contained_windows: Vec<(u64, u64)> = fx
         .window_queries
         .iter()

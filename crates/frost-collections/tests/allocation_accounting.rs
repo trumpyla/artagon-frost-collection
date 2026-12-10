@@ -104,8 +104,14 @@ struct CliOptions {
     ignored: bool,
     exact: bool,
     format: OutputFormat,
+    explicit_cases: Vec<String>,
     filters: Vec<String>,
     skips: Vec<String>,
+}
+
+fn die_usage(msg: &str) -> ! {
+    eprintln!("error: {SUITE_NAME}: {msg}");
+    std::process::exit(2);
 }
 
 fn parse_cli() -> CliOptions {
@@ -114,6 +120,7 @@ fn parse_cli() -> CliOptions {
         ignored: false,
         exact: false,
         format: OutputFormat::Human,
+        explicit_cases: Vec::new(),
         filters: Vec::new(),
         skips: Vec::new(),
     };
@@ -122,60 +129,126 @@ fn parse_cli() -> CliOptions {
 
     while let Some(arg) = args.next() {
         if after_double_dash {
+            if arg.is_empty() {
+                die_usage("empty positional filter");
+            }
             opts.filters.push(arg);
             continue;
         }
         if let Some(skip) = arg.strip_prefix("--skip=") {
+            if skip.is_empty() {
+                die_usage("--skip= requires a non-empty value");
+            }
             opts.skips.push(skip.to_owned());
             continue;
         }
         if let Some(case) = arg.strip_prefix("--case=") {
-            opts.filters.push(case.to_owned());
+            if case.is_empty() {
+                die_usage("--case= requires a non-empty value");
+            }
+            opts.explicit_cases.push(case.to_owned());
+            continue;
+        }
+        if let Some(val) = arg
+            .strip_prefix("--format=")
+            .or_else(|| arg.strip_prefix("--color="))
+            .or_else(|| arg.strip_prefix("--test-threads="))
+            .or_else(|| arg.strip_prefix("--logfile="))
+        {
+            if val.is_empty() {
+                die_usage(&format!("empty value for option {arg:?}"));
+            }
             continue;
         }
         match arg.as_str() {
             "--" => after_double_dash = true,
             "--list" => opts.list = true,
             "--ignored" => opts.ignored = true,
+            "--include-ignored" | "--nocapture" | "--quiet" | "--show-output" => {}
             "--exact" => opts.exact = true,
             "--json" => opts.format = OutputFormat::Json,
             "--csv" => opts.format = OutputFormat::Csv,
             "--case" => {
-                if let Some(case) = args.next() {
-                    opts.filters.push(case);
+                let Some(case) = args.next() else {
+                    die_usage("--case requires a value");
+                };
+                if case.is_empty() {
+                    die_usage("--case requires a non-empty value");
                 }
+                opts.explicit_cases.push(case);
             }
             "--skip" => {
-                if let Some(skip) = args.next() {
-                    opts.skips.push(skip);
+                let Some(skip) = args.next() else {
+                    die_usage("--skip requires a value");
+                };
+                if skip.is_empty() {
+                    die_usage("--skip requires a non-empty value");
                 }
+                opts.skips.push(skip);
             }
             "--format" | "--color" | "--test-threads" | "--logfile" => {
-                let _ = args.next();
+                let Some(val) = args.next() else {
+                    die_usage(&format!("{arg} requires a value"));
+                };
+                if val.is_empty() {
+                    die_usage(&format!("{arg} requires a non-empty value"));
+                }
             }
-            flag if flag.starts_with('-') => {}
-            _ => opts.filters.push(arg),
+            flag if flag.starts_with('-') => {
+                die_usage(&format!("unknown option {flag:?}"));
+            }
+            _ => {
+                if arg.is_empty() {
+                    die_usage("empty positional filter");
+                }
+                opts.filters.push(arg);
+            }
         }
     }
     opts
 }
 
+fn pattern_matches(name: &str, pat: &str, exact: bool) -> bool {
+    if pat == SUITE_NAME {
+        return true;
+    }
+    if exact {
+        pat == name
+    } else {
+        name.contains(pat)
+    }
+}
+
 fn case_selected(name: &str, opts: &CliOptions) -> bool {
-    let matches_pat = |pat: &str| {
-        if pat == SUITE_NAME {
-            return true;
-        }
-        if opts.exact {
-            pat == name
-        } else {
-            name.contains(pat)
-        }
-    };
-    let skipped = opts.skips.iter().any(|s| matches_pat(s));
+    let skipped = opts
+        .skips
+        .iter()
+        .any(|s| pattern_matches(name, s, opts.exact));
     if skipped {
         return false;
     }
-    opts.filters.is_empty() || opts.filters.iter().any(|f| matches_pat(f))
+    if opts.explicit_cases.is_empty() && opts.filters.is_empty() {
+        return true;
+    }
+    opts.explicit_cases
+        .iter()
+        .chain(opts.filters.iter())
+        .any(|f| pattern_matches(name, f, opts.exact))
+}
+
+fn validate_explicit_cases(opts: &CliOptions) {
+    for pat in &opts.explicit_cases {
+        let matched = CASES.iter().any(|spec| {
+            let skipped = opts
+                .skips
+                .iter()
+                .any(|s| pattern_matches(spec.name, s, opts.exact));
+            !skipped && pattern_matches(spec.name, pat, opts.exact)
+        });
+        if !matched {
+            die_usage(&format!("--case {pat:?} matched no case"));
+        }
+    }
 }
 
 fn measure_once<T>(f: impl FnOnce() -> T) -> Stats {
@@ -666,6 +739,50 @@ fn case_algebra_interval_set_union() -> Stats {
     measure_once(|| a.union(&b))
 }
 
+fn make_small_fiber_multimap() -> MutableHashMultimap<u64, u64, FixedFnvBuildHasher> {
+    let mut mm = MutableHashMultimap::with_hasher(FixedFnvBuildHasher);
+    // Prime the free-slot freelist during setup so measured `remove_key`
+    // isolates `SmallFiber::into_vec()` (1 exact allocation for One/Two, 0 for absent).
+    mm.insert(0, 0x0000_u64);
+    let _ = mm.remove_key(&0);
+    // Present 1-element inline fiber (`SmallFiber::One`), 2-element inline fiber
+    // (`SmallFiber::Two`), and a background key so the table stays non-empty.
+    mm.insert(1, 0x1111_u64);
+    mm.insert(2, 0x2221_u64);
+    mm.insert(2, 0x2222_u64);
+    mm.insert(3, 0x3331_u64);
+    mm
+}
+
+fn case_remove_hash_multimap_small_fiber_one() -> Stats {
+    let mut mm = make_small_fiber_multimap();
+    let region = Region::new(GLOBAL);
+    let removed = black_box(mm.remove_key(&1));
+    let delta = region.change();
+    assert_eq!(removed, Some(vec![0x1111_u64]));
+    assert!(!mm.contains_key(&1));
+    delta
+}
+
+fn case_remove_hash_multimap_small_fiber_two() -> Stats {
+    let mut mm = make_small_fiber_multimap();
+    let region = Region::new(GLOBAL);
+    let removed = black_box(mm.remove_key(&2));
+    let delta = region.change();
+    assert_eq!(removed, Some(vec![0x2221_u64, 0x2222_u64]));
+    assert!(!mm.contains_key(&2));
+    delta
+}
+
+fn case_remove_hash_multimap_small_fiber_absent() -> Stats {
+    let mut mm = make_small_fiber_multimap();
+    let region = Region::new(GLOBAL);
+    let removed = black_box(mm.remove_key(&999));
+    let delta = region.change();
+    assert_eq!(removed, None);
+    delta
+}
+
 // Iteration-0 baseline-plus-small-headroom ceilings measured identically in
 // debug and `--release` on PERF_COMMON_BASE_SHA (tightened as Phase 2 lands).
 const CASES: &[CaseSpec] = &[
@@ -717,10 +834,12 @@ const CASES: &[CaseSpec] = &[
         budget: budget(2, 20, 40_960),
         run: case_mutate_ordered_bimap_ascending,
     },
-    // Post H-N5a: (9, 2, 102_400) [Iter-0: (9, 0, 110_592)]
+    // Post H-N5a: (9, 2, 102_400) [Iter-0: (9, 0, 110_592)].
+    // Byte ceiling is strictly below the 110_592 Iter-0 baseline so a regression
+    // back to the old scratch layout fails the gate.
     CaseSpec {
         name: "build.interval_tree",
-        budget: budget(11, 2, 116_000),
+        budget: budget(10, 2, 106_496),
         run: case_build_interval_tree,
     },
     // Iter-0: (0, 0, 0)
@@ -909,7 +1028,41 @@ const CASES: &[CaseSpec] = &[
         budget: budget(4, 12, 82_000),
         run: case_algebra_interval_set_union,
     },
+    // SmallFiber::One remove_key materializes one owned Vec<u64> with 0 reallocs.
+    CaseSpec {
+        name: "remove.hash_multimap_small_fiber_one",
+        budget: budget(1, 0, 16),
+        run: case_remove_hash_multimap_small_fiber_one,
+    },
+    // SmallFiber::Two remove_key materializes one owned Vec<u64> with 0 reallocs.
+    CaseSpec {
+        name: "remove.hash_multimap_small_fiber_two",
+        budget: budget(1, 0, 32),
+        run: case_remove_hash_multimap_small_fiber_two,
+    },
+    // Absent remove_key performs zero heap allocations.
+    CaseSpec {
+        name: "remove.hash_multimap_small_fiber_absent",
+        budget: budget(0, 0, 0),
+        run: case_remove_hash_multimap_small_fiber_absent,
+    },
 ];
+
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out
+}
 
 fn emit_results(records: &[CaseRecord], format: OutputFormat) {
     match format {
@@ -929,7 +1082,31 @@ fn emit_results(records: &[CaseRecord], format: OutputFormat) {
             }
         }
         OutputFormat::Json => {
-            println!("{{\"suite\":\"{SUITE_NAME}\",\"cases\":[");
+            use std::fmt::Write as _;
+            let mut header =
+                format!("{{\"schema\":\"frost-alloc-accounting/v1\",\"suite\":\"{SUITE_NAME}\"");
+            if let Ok(rev) = std::env::var("FROST_ALLOC_SOURCE_REVISION")
+                && !rev.is_empty()
+            {
+                let _ = write!(header, ",\"source_revision\":\"{}\"", json_escape(&rev));
+            }
+            if let Ok(dirty) = std::env::var("FROST_ALLOC_SOURCE_DIRTY")
+                && (dirty == "true" || dirty == "false")
+            {
+                let _ = write!(header, ",\"source_dirty\":{dirty}");
+            }
+            if let Ok(rustc) = std::env::var("FROST_ALLOC_RUSTC")
+                && !rustc.is_empty()
+            {
+                let _ = write!(header, ",\"rustc\":\"{}\"", json_escape(&rustc));
+            }
+            if let Ok(cmd) = std::env::var("FROST_ALLOC_COMMAND")
+                && !cmd.is_empty()
+            {
+                let _ = write!(header, ",\"command\":\"{}\"", json_escape(&cmd));
+            }
+            header.push_str(",\"cases\":[");
+            println!("{header}");
             for (idx, r) in records.iter().enumerate() {
                 let comma = if idx + 1 == records.len() { "" } else { "," };
                 println!(
@@ -957,16 +1134,22 @@ fn emit_results(records: &[CaseRecord], format: OutputFormat) {
 
 fn main() {
     let opts = parse_cli();
+    validate_explicit_cases(&opts);
     let selected: Vec<&CaseSpec> = CASES
         .iter()
         .filter(|spec| case_selected(spec.name, &opts))
         .collect();
+    let has_filter = !opts.explicit_cases.is_empty() || !opts.filters.is_empty();
 
     if opts.list {
-        if !opts.ignored {
-            for spec in &selected {
-                println!("{}: test", spec.name);
-            }
+        if opts.ignored {
+            return;
+        }
+        if has_filter && selected.is_empty() {
+            die_usage("no cases matched filter");
+        }
+        for spec in &selected {
+            println!("{}: test", spec.name);
         }
         return;
     }
@@ -976,8 +1159,7 @@ fn main() {
     }
 
     if selected.is_empty() {
-        eprintln!("error: {SUITE_NAME}: no cases matched filter");
-        std::process::exit(2);
+        die_usage("no cases matched filter");
     }
 
     verify_positive_controls();

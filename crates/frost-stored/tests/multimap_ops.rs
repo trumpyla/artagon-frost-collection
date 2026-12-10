@@ -341,12 +341,31 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
             .fold(0_usize, |acc, (_, vals)| acc + vals.len()),
         3
     );
-    assert_eq!(hashed.iter().clone().count(), 2);
-    assert!(format!("{:?}", hashed.iter()).contains("HashFibers"));
+    let mut hashed_iter = hashed.iter();
+    let first_pair = hashed_iter.next().expect("nonempty hashed multimap");
+    let mut cloned_rem: Vec<(String, Vec<u8>)> = hashed_iter
+        .clone()
+        .map(|(k, v)| (k.clone(), v.to_vec()))
+        .collect();
+    cloned_rem.sort();
+    let mut orig_rem: Vec<(String, Vec<u8>)> =
+        hashed_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
+    orig_rem.sort();
+    assert_eq!(cloned_rem, orig_rem);
+    assert_eq!(cloned_rem.len(), 1);
+    assert_ne!(cloned_rem[0].0.as_str(), first_pair.0.as_str());
+    let mut ord_iter = ordered.iter();
     assert_eq!(
-        ordered.iter().clone().next_back().map(|(k, _)| k.as_str()),
-        Some("pear")
+        ord_iter.next().map(|(k, v)| (k.as_str(), v)),
+        Some(("fig", &[9][..]))
     );
+    let ord_rem: Vec<(&str, &[u8])> = ord_iter.clone().map(|(k, v)| (k.as_str(), v)).collect();
+    assert_eq!(ord_rem, vec![("pear", &[2, 1][..])]);
+    assert_eq!(
+        ord_iter.next_back().map(|(k, v)| (k.as_str(), v)),
+        Some(("pear", &[2, 1][..]))
+    );
+    assert_eq!(ord_iter.next(), None);
     let mut_ordered_set_dbg = ordered_set.clone().thaw();
     assert_eq!(
         format!("{mut_ordered_set_dbg:?}"),
@@ -360,8 +379,19 @@ fn lookup_takes_a_borrowed_form_of_the_key() {
     assert_eq!(mutable.remove_key("pear"), Some(vec![1]));
     assert_eq!(mutable.remove_key("pear"), None);
     let mut mutable = hashed.thaw();
-    assert_eq!(mutable.iter().clone().count(), 2);
-    assert!(format!("{:?}", mutable.iter()).contains("HashFibers"));
+    let mut mut_iter = mutable.iter();
+    let mut_first = mut_iter.next().expect("nonempty mutable hashed multimap");
+    let mut mut_cloned: Vec<(String, Vec<u8>)> = mut_iter
+        .clone()
+        .map(|(k, v)| (k.clone(), v.to_vec()))
+        .collect();
+    mut_cloned.sort();
+    let mut mut_orig: Vec<(String, Vec<u8>)> =
+        mut_iter.map(|(k, v)| (k.clone(), v.to_vec())).collect();
+    mut_orig.sort();
+    assert_eq!(mut_cloned, mut_orig);
+    assert_eq!(mut_cloned.len(), 1);
+    assert_ne!(mut_cloned[0].0.as_str(), mut_first.0.as_str());
     assert_eq!(mutable.pop_value("pear"), Some(1));
     assert_eq!(mutable.remove_value("pear", &2), Some(2));
     assert!(!mutable.contains_key("pear"));
@@ -1427,8 +1457,6 @@ fn hash_multimap_bulk_builder_preserves_move_only_reps_cycles_and_fiber_boundari
     assert_eq!(joined_mut.remove_key(&1), Some(vec![100]));
     assert_eq!(joined_mut.remove_key(&2), Some(vec![200, 201]));
     assert_eq!(joined_mut.distinct_keys_len(), 2);
-
-    frost::__private::exercise_hash_multimap_seams();
 }
 
 #[test]

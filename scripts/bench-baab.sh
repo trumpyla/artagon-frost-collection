@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paired BAAB (before -> after -> after -> before) frozen-binary benchmark comparison
-# runner using the shared atomic mkdir quiet-host lock and the unified Karpathy TSV schema.
+# runner using the shared atomic mkdir quiet-host lock and the unified TSV schema.
 # Compatible with Bash 3.2+ and 5.x (no eval, mapfile, or associative arrays).
 set -euo pipefail
 export LC_ALL=C
@@ -10,12 +10,13 @@ readonly CSV_HEADER='case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_
 readonly TSV_HEADER=$'iter\thyp_id\tbead_id\tbase_sha\tcand_sha\tdecision\tbench_target\tprimary_case\trounds\taa_noise_pct\tbefore_ns\tafter_ns\tspeedup_ratio\tallocs_before_after\tbytes_before_after\tworst_guardrail_and_delta\tnotes'
 
 usage() {
-  printf 'usage: %s --before-bin PATH --after-bin PATH --primary-case NAME [options]\n' "$0" >&2
+  printf 'usage: %s --before-bin PATH --after-bin PATH --primary-case NAME --control-case NAME [options]\n' "$0" >&2
   exit 2
 }
 
 script_dir=$(cd "$(dirname "$0")" && pwd -P)
 jq_bin=${JQ:-jq}
+bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
 lock_script="$script_dir/bench-lock.sh"
 
 before_bin=''
@@ -33,12 +34,18 @@ iter_id='0'
 hyp_id='UNSET'
 bead_id='UNSET'
 base_sha='unknown'
-cand_sha='unknown'
+cand_sha=''
 bench_target='unknown'
 allocs_ba='0/0'
 bytes_ba='0/0'
+cli_allocs_set=0
+cli_bytes_set=0
+alloc_json_before=''
+alloc_json_after=''
+alloc_case=''
 notes=''
 use_lock=1
+guardrail_cases=()
 
 while (($# > 0)); do
   case $1 in
@@ -57,9 +64,14 @@ while (($# > 0)); do
       primary_case=$2
       shift 2
       ;;
-    --control-case)
+    --control-case | --control)
       (($# >= 2)) || usage
       control_case=$2
+      shift 2
+      ;;
+    --guardrail)
+      (($# >= 2)) || usage
+      guardrail_cases+=("$2")
       shift 2
       ;;
     --filter)
@@ -130,11 +142,28 @@ while (($# > 0)); do
     --allocs-before-after)
       (($# >= 2)) || usage
       allocs_ba=$2
+      cli_allocs_set=1
       shift 2
       ;;
     --bytes-before-after)
       (($# >= 2)) || usage
       bytes_ba=$2
+      cli_bytes_set=1
+      shift 2
+      ;;
+    --alloc-json-before)
+      (($# >= 2)) || usage
+      alloc_json_before=$2
+      shift 2
+      ;;
+    --alloc-json-after)
+      (($# >= 2)) || usage
+      alloc_json_after=$2
+      shift 2
+      ;;
+    --alloc-case)
+      (($# >= 2)) || usage
+      alloc_case=$2
       shift 2
       ;;
     --notes)
@@ -158,6 +187,14 @@ done
 
 if [[ -z $before_bin || -z $after_bin || -z $primary_case ]]; then
   usage
+fi
+if [[ -z $control_case ]]; then
+  printf 'error: --control-case is required for a qualifying BAAB decision\n' >&2
+  exit 2
+fi
+if [[ $control_case == "$primary_case" ]]; then
+  printf 'error: --control-case must differ from --primary-case: %q\n' "$control_case" >&2
+  exit 2
 fi
 if [[ ! -x $before_bin ]]; then
   printf 'error: --before-bin is not executable: %s\n' "$before_bin" >&2
@@ -187,6 +224,80 @@ if [[ -n $bench_scaling && $bench_scaling != 0 && $bench_scaling != 1 ]]; then
   printf 'error: --scaling must be 0 or 1: %q\n' "$bench_scaling" >&2
   exit 2
 fi
+if [[ -n $alloc_json_before && -z $alloc_json_after ]] || [[ -z $alloc_json_before && -n $alloc_json_after ]]; then
+  printf 'error: --alloc-json-before and --alloc-json-after must be provided together\n' >&2
+  exit 2
+fi
+if [[ $allocs_ba != NA && ! $allocs_ba =~ ^[0-9]+/[0-9]+$ ]]; then
+  printf 'error: invalid --allocs-before-after (expected N/M or NA): %q\n' "$allocs_ba" >&2
+  exit 2
+fi
+if [[ $bytes_ba != NA && ! $bytes_ba =~ ^[0-9]+/[0-9]+$ ]]; then
+  printf 'error: invalid --bytes-before-after (expected N/M or NA): %q\n' "$bytes_ba" >&2
+  exit 2
+fi
+
+extract_alloc_pair_from_json() {
+  local before_json=$1
+  local after_json=$2
+  local target_case=$3
+  local extracted=''
+
+  if [[ ! -f $before_json ]]; then
+    printf 'error: --alloc-json-before not found: %s\n' "$before_json" >&2
+    exit 2
+  fi
+  if [[ ! -f $after_json ]]; then
+    printf 'error: --alloc-json-after not found: %s\n' "$after_json" >&2
+    exit 2
+  fi
+  # shellcheck disable=SC2016
+  if ! extracted=$("$jq_bin" -n -r \
+    --arg target "$target_case" \
+    --slurpfile b "$before_json" \
+    --slurpfile a "$after_json" '
+    def cases_of($doc):
+      if ($doc | type) == "object" and (($doc.cases | type) == "array") then $doc.cases
+      elif ($doc | type) == "array" then $doc
+      else error("expected alloc JSON with cases array") end;
+    def pick_case($items; $want):
+      if $want != "" then
+        ([$items[] | select((.case // .name) == $want)]) as $m |
+        if ($m | length) == 1 then $m[0]
+        else error("alloc case \($want) missing or ambiguous in alloc JSON") end
+      elif ($items | length) == 1 then
+        $items[0]
+      else
+        error("alloc JSON contains multiple cases; pass --alloc-case")
+      end;
+    def req_uint($v; $lbl):
+      if ($v | type) == "number" and ($v >= 0) and (($v | floor) == $v) then ($v | floor)
+      else error("invalid \($lbl) value in alloc JSON") end;
+    (cases_of($b[0])) as $bcases |
+    (cases_of($a[0])) as $acases |
+    (pick_case($bcases; $target)) as $bo |
+    (pick_case($acases; ($bo.case // $bo.name // $target))) as $ao |
+    (req_uint(($bo.allocs // $bo.allocations); "before allocs")) as $ba |
+    (req_uint(($ao.allocs // $ao.allocations); "after allocs")) as $aa |
+    (req_uint(($bo.bytes // $bo.bytes_allocated); "before bytes")) as $bb |
+    (req_uint(($ao.bytes // $ao.bytes_allocated); "after bytes")) as $ab |
+    "\($ba)/\($aa)\t\($bb)/\($ab)"
+  '); then
+    printf 'error: failed to extract verified allocation counts from %s and %s\n' \
+      "$before_json" "$after_json" >&2
+    exit 2
+  fi
+  allocs_ba=${extracted%%$'\t'*}
+  bytes_ba=${extracted#*$'\t'}
+}
+
+alloc_evidence='none'
+if [[ -n $alloc_json_before ]]; then
+  extract_alloc_pair_from_json "$alloc_json_before" "$alloc_json_after" "$alloc_case"
+  alloc_evidence='verified_json'
+elif ((cli_allocs_set == 1 || cli_bytes_set == 1)); then
+  alloc_evidence='unverified_cli'
+fi
 
 if [[ -z $out_dir ]]; then
   mkdir -p target/bench-baab
@@ -214,23 +325,69 @@ run_one_arm() {
   ) >"$out_csv" 2>"$err_log"
 }
 
-validate_csv_file() {
+validate_and_extract_csv() {
   local path=$1
-  local first_line=''
+  local arm=$2
+  local pair_idx=$3
+  local out_jsonl=$4
+  local parsed=''
+
   if [[ ! -s $path ]]; then
     printf 'error: empty benchmark CSV: %s\n' "$path" >&2
     return 1
   fi
-  IFS= read -r first_line <"$path"
-  first_line=${first_line%$'\r'}
-  if [[ $first_line != "$CSV_HEADER" ]]; then
-    printf 'error: unexpected CSV header in %s: %s\n' "$path" "$first_line" >&2
+
+  # Strict 12-column schema, positive timing validation, and per-file duplicate rejection.
+  # shellcheck disable=SC2016
+  if ! parsed=$("$jq_bin" -Rs \
+    --arg expected_hdr "$CSV_HEADER" \
+    --arg arm "$arm" \
+    --argjson pair "$pair_idx" \
+    --arg csv_path "$path" '
+    (split("\n") | map(gsub("\r$"; "")) | map(select(length > 0))) as $lines |
+    if ($lines | length) == 0 then
+      error("empty benchmark CSV: \($csv_path)")
+    elif any($lines[]; startswith("#")) then
+      error("non-publishable or comment line in BAAB CSV: \($csv_path)")
+    elif $lines[0] != $expected_hdr then
+      error("unexpected CSV header in \($csv_path): \($lines[0])")
+    elif ($lines | length) < 2 then
+      error("zero timed rows in BAAB CSV: \($csv_path)")
+    else
+      ($lines[1:] | map(
+        . as $raw |
+        ($raw | split(",")) as $cols |
+        if ($cols | length) != 12 then
+          error("malformed 12-column row in \($csv_path) (got \($cols | length) cols): \($raw)")
+        elif ($cols[0] | test("^[A-Za-z0-9_][A-Za-z0-9_.:;=+-]*$") | not) then
+          error("invalid case name in \($csv_path): \($cols[0])")
+        elif ($cols[1] | test("^[1-9][0-9]*$") | not) then
+          error("invalid iterations in \($csv_path) for \($cols[0]): \($cols[1])")
+        elif any($cols[2:][]; (test("^[0-9]+(\\.[0-9]+)?$") | not)) then
+          error("invalid numeric timing field in \($csv_path) for \($cols[0])")
+        elif (($cols[2] | tonumber) <= 0) or (($cols[3] | tonumber) < 0) or (($cols[4] | tonumber) <= 0) then
+          error("non-positive timing in \($csv_path) for \($cols[0])")
+        else
+          {pair: $pair, arm: $arm, case_name: $cols[0], median_ns: ($cols[2] | tonumber)}
+        end
+      )) as $rows |
+      ($rows | map(.case_name)) as $names |
+      if ($names | length) != ($names | unique | length) then
+        error("duplicate case name in BAAB CSV: \($csv_path)")
+      else
+        $rows[]
+      end
+    end
+  ' -c "$path"); then
+    printf 'error: invalid BAAB CSV %s\n' "$path" >&2
     return 1
   fi
+  printf '%s\n' "$parsed" >>"$out_jsonl"
   return 0
 }
 
 run_baab_sequence() {
+  local records_jsonl=$1
   local r=1
   local step=0
   local arm=''
@@ -238,6 +395,7 @@ run_baab_sequence() {
   local csv=''
   local err=''
   local pair_idx=0
+  : >"$records_jsonl"
   for ((r = 1; r <= rounds; r++)); do
     step=0
     for arm in before after after before; do
@@ -259,63 +417,78 @@ run_baab_sequence() {
         printf 'error: %s binary failed at round %d step %d\n' "$arm" "$r" "$step" >&2
         exit 1
       fi
-      validate_csv_file "$csv"
+      if ! validate_and_extract_csv "$csv" "$arm" "$pair_idx" "$records_jsonl"; then
+        exit 1
+      fi
     done
   done
 }
 
 # Acquire quiet-host lock for the entire BAAB sequence so no concurrent runs overlap.
 if ((use_lock == 1)); then
-  "$lock_script" -- "$0" \
-    --no-lock \
-    --before-bin "$before_bin" \
-    --after-bin "$after_bin" \
-    --primary-case "$primary_case" \
-    --control-case "$control_case" \
-    --filter "$bench_filter" \
-    --tags "$bench_tags" \
-    --scaling "$bench_scaling" \
-    --rounds "$rounds" \
-    --aa-noise-pct "$aa_noise_pct" \
-    --out-dir "$out_dir" \
-    --tsv "$tsv_path" \
-    --iter "$iter_id" \
-    --hyp-id "$hyp_id" \
-    --bead-id "$bead_id" \
-    --base-sha "$base_sha" \
-    --cand-sha "$cand_sha" \
-    --bench-target "$bench_target" \
-    --allocs-before-after "$allocs_ba" \
-    --bytes-before-after "$bytes_ba" \
-    --notes "$notes"
+  reexec_args=(
+    --no-lock
+    --before-bin "$before_bin"
+    --after-bin "$after_bin"
+    --primary-case "$primary_case"
+    --control-case "$control_case"
+    --rounds "$rounds"
+    --aa-noise-pct "$aa_noise_pct"
+    --out-dir "$out_dir"
+    --iter "$iter_id"
+    --hyp-id "$hyp_id"
+    --bead-id "$bead_id"
+    --base-sha "$base_sha"
+    --bench-target "$bench_target"
+  )
+  if [[ -n $bench_filter ]]; then
+    reexec_args+=(--filter "$bench_filter")
+  fi
+  if [[ -n $bench_tags ]]; then
+    reexec_args+=(--tags "$bench_tags")
+  fi
+  if [[ -n $bench_scaling ]]; then
+    reexec_args+=(--scaling "$bench_scaling")
+  fi
+  if [[ -n $tsv_path ]]; then
+    reexec_args+=(--tsv "$tsv_path")
+  fi
+  if [[ -n $cand_sha ]]; then
+    reexec_args+=(--cand-sha "$cand_sha")
+  fi
+  if [[ -n $alloc_json_before ]]; then
+    reexec_args+=(--alloc-json-before "$alloc_json_before" --alloc-json-after "$alloc_json_after")
+    if [[ -n $alloc_case ]]; then
+      reexec_args+=(--alloc-case "$alloc_case")
+    fi
+  else
+    if ((cli_allocs_set == 1)); then
+      reexec_args+=(--allocs-before-after "$allocs_ba")
+    fi
+    if ((cli_bytes_set == 1)); then
+      reexec_args+=(--bytes-before-after "$bytes_ba")
+    fi
+  fi
+  if [[ -n $notes ]]; then
+    reexec_args+=(--notes "$notes")
+  fi
+  if ((${#guardrail_cases[@]} > 0)); then
+    for g in "${guardrail_cases[@]}"; do
+      reexec_args+=(--guardrail "$g")
+    done
+  fi
+
+  "$bash_bin" "$lock_script" -- "$bash_bin" "$0" "${reexec_args[@]}"
   exit $?
 fi
 
-run_baab_sequence
-
-# Assemble parsed rows from all BAAB CSV files into one JSON stream for deterministic jq aggregation.
 records_jsonl="$out_dir/records.jsonl"
-: >"$records_jsonl"
-for ((r = 1; r <= rounds; r++)); do
-  step=0
-  for arm in before after after before; do
-    step=$((step + 1))
-    if ((step <= 2)); then
-      pair_idx=$(((r - 1) * 2 + 1))
-    else
-      pair_idx=$(((r - 1) * 2 + 2))
-    fi
-    csv="$out_dir/r${r}_s${step}_p${pair_idx}_${arm}.csv"
-    # shellcheck disable=SC2016
-    "$jq_bin" -Rc --arg arm "$arm" --argjson pair "$pair_idx" '
-      gsub("\r$"; "") |
-      select(length > 0 and (startswith("case,") | not) and (startswith("#") | not)) |
-      split(",") |
-      select(length == 12) |
-      {pair: $pair, arm: $arm, case_name: .[0], median_ns: (.[2] | tonumber)}
-    ' "$csv" >>"$records_jsonl"
-  done
-done
+run_baab_sequence "$records_jsonl"
+
+explicit_guardrails_json='[]'
+if ((${#guardrail_cases[@]} > 0)); then
+  explicit_guardrails_json=$(printf '%s\n' "${guardrail_cases[@]}" | "$jq_bin" -R . | "$jq_bin" -sc 'unique')
+fi
 
 summary_json="$out_dir/baab-summary.json"
 # shellcheck disable=SC2016
@@ -326,6 +499,8 @@ summary_json="$out_dir/baab-summary.json"
   --argjson aa_noise "$aa_noise_pct" \
   --arg allocs_ba "$allocs_ba" \
   --arg bytes_ba "$bytes_ba" \
+  --arg alloc_evidence "$alloc_evidence" \
+  --argjson explicit_guardrails "$explicit_guardrails_json" \
   '
   def median:
     sort |
@@ -333,6 +508,9 @@ summary_json="$out_dir/baab-summary.json"
     elif (length % 2) == 1 then .[(length / 2 | floor)]
     else (.[(length / 2) - 1] + .[(length / 2)]) / 2
     end;
+  def round2: ((. * 100 | round) / 100);
+  def round3: ((. * 1000 | round) / 1000);
+  def round4: ((. * 10000 | round) / 10000);
   def pct_drop($spec):
     ($spec | split("/")) as $p |
     if ($p | length) == 2 and ($p[0] | test("^[0-9]+$")) and ($p[1] | test("^[0-9]+$")) and (($p[0] | tonumber) > 0) then
@@ -342,89 +520,226 @@ summary_json="$out_dir/baab-summary.json"
     (. | test("(^|\\.)(std|btree|sorted_spans_control|sorted_vec|sorted_positions|std_hash_|native_|raw_)"));
 
   . as $rows |
+  [range(1; ($rounds * 2) + 1)] as $expected_pairs |
+  (
+    [$rows[] | select(.arm == "before") | .case_name] | unique |
+    map(select(. != $primary and . != $control and (is_control_name | not)))
+  ) as $before_guardrails |
+  (($explicit_guardrails + $before_guardrails) | unique) as $expected_guardrails |
+  (([$primary, $control] + $expected_guardrails) | unique) as $expected_cases |
+
+  # Verify exact count == 1 positive row per (expected case, arm, expected pair).
+  ([
+    $expected_cases[] as $c |
+    $expected_pairs[] as $p |
+    ("before", "after") as $a |
+    ([$rows[] | select(.case_name == $c and .pair == $p and .arm == $a)]) as $hits |
+    if ($hits | length) == 0 then
+      {kind: "missing", case_name: $c, pair: $p, arm: $a}
+    elif ($hits | length) > 1 then
+      {kind: "duplicate", case_name: $c, pair: $p, arm: $a, count: ($hits | length)}
+    elif ($hits[0].median_ns <= 0) then
+      {kind: "non_positive", case_name: $c, pair: $p, arm: $a}
+    else empty end
+  ]) as $roster_issues |
+  (($roster_issues | length) == 0) as $roster_complete |
+
   ([$rows[] | select(.case_name == $primary and .arm == "before") | .median_ns]) as $prim_b |
   ([$rows[] | select(.case_name == $primary and .arm == "after") | .median_ns]) as $prim_a |
-  if ($prim_b | length) == 0 or ($prim_a | length) == 0 then
-    error("primary case \($primary) missing from BAAB output")
-  else
-    ($prim_b | median) as $before_med |
-    ($prim_a | median) as $after_med |
-    ($before_med / $after_med) as $ratio |
-    ([$rows[] | .pair] | unique) as $pairs |
-    ([ $pairs[] as $p |
-       ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "before") | .median_ns][0]) as $pb |
-       ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "after") | .median_ns][0]) as $pa |
-       (($pb / $pa) >= 1.0 + ($aa_noise / 100.0))
-     ] | all) as $all_pairs_faster |
-    (if $control != "" then
-      ([$rows[] | select(.case_name == $control and .arm == "before") | .median_ns] | median) as $cb |
-      ([$rows[] | select(.case_name == $control and .arm == "after") | .median_ns] | median) as $ca |
-      if $cb == null or $ca == null or $cb <= 0 then
-        {checked: true, ok: false, drift_pct: 999.0, reason: "missing_control_case"}
+  (if ($prim_b | length) > 0 then ($prim_b | median) else null end) as $before_med |
+  (if ($prim_a | length) > 0 then ($prim_a | median) else null end) as $after_med |
+  (if $before_med != null and $after_med != null and $after_med > 0 then ($before_med / $after_med) else null end) as $ratio |
+
+  ([
+    $expected_pairs[] as $p |
+    ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "before") | .median_ns]) as $pbl |
+    ([$rows[] | select(.case_name == $primary and .pair == $p and .arm == "after") | .median_ns]) as $pal |
+    if ($pbl | length) == 1 and ($pal | length) == 1 and $pbl[0] > 0 and $pal[0] > 0 then
+      (($pbl[0] / $pal[0]) >= (1.0 + ($aa_noise / 100.0)))
+    else false end
+  ] | all) as $all_pairs_faster |
+
+  # Per-pair control drift checked strictly against declared aa_noise (no 3% floor).
+  (
+    if $control == "" then
+      {
+        checked: true,
+        ok: false,
+        limit_pct: $aa_noise,
+        drift_pct: null,
+        max_pair_drift_pct: null,
+        pair_drifts: [],
+        reason: "missing_control_case"
+      }
+    else
+      ([
+        $expected_pairs[] as $p |
+        ([$rows[] | select(.case_name == $control and .pair == $p and .arm == "before") | .median_ns]) as $cbl |
+        ([$rows[] | select(.case_name == $control and .pair == $p and .arm == "after") | .median_ns]) as $cal |
+        if ($cbl | length) != 1 or ($cal | length) != 1 or $cbl[0] <= 0 or $cal[0] <= 0 then
+          {pair: $p, ok: false, before_ns: ($cbl[0] // null), after_ns: ($cal[0] // null), drift_pct: null, reason: "missing_control_case"}
+        else
+          (((($cal[0] - $cbl[0]) | fabs) / $cbl[0]) * 100.0) as $pdrift |
+          {
+            pair: $p,
+            ok: ($pdrift <= $aa_noise),
+            before_ns: ($cbl[0] | round3),
+            after_ns: ($cal[0] | round3),
+            drift_pct: ($pdrift | round2)
+          }
+        end
+      ]) as $ctrl_pairs |
+      ([$rows[] | select(.case_name == $control and .arm == "before") | .median_ns]) as $cb_all |
+      ([$rows[] | select(.case_name == $control and .arm == "after") | .median_ns]) as $ca_all |
+      (if ($cb_all | length) == ($expected_pairs | length) and ($ca_all | length) == ($expected_pairs | length) then
+        ($cb_all | median) as $cb |
+        ($ca_all | median) as $ca |
+        if $cb != null and $ca != null and $cb > 0 then
+          (((($ca - $cb) | fabs) / $cb) * 100.0) as $agg_drift |
+          ([$ctrl_pairs[] | .drift_pct | select(. != null)] | max // null) as $max_pdrift |
+          (([$ctrl_pairs[] | .ok] | all) and ($agg_drift <= $aa_noise)) as $ctrl_ok |
+          {
+            checked: true,
+            ok: $ctrl_ok,
+            limit_pct: $aa_noise,
+            drift_pct: ($agg_drift | round2),
+            max_pair_drift_pct: $max_pdrift,
+            before_ns: ($cb | round3),
+            after_ns: ($ca | round3),
+            pair_drifts: $ctrl_pairs,
+            reason: (if $ctrl_ok then null else "control_pair_drift_exceeded" end)
+          }
+        else
+          {
+            checked: true,
+            ok: false,
+            limit_pct: $aa_noise,
+            drift_pct: null,
+            max_pair_drift_pct: null,
+            pair_drifts: $ctrl_pairs,
+            reason: "missing_control_case"
+          }
+        end
       else
-        ((($ca - $cb) | fabs) / $cb * 100.0) as $drift |
         {
           checked: true,
-          ok: ($drift <= (if $aa_noise > 3.0 then $aa_noise else 3.0 end)),
-          drift_pct: (($drift * 100 | round) / 100),
-          before_ns: $cb,
-          after_ns: $ca
+          ok: false,
+          limit_pct: $aa_noise,
+          drift_pct: null,
+          max_pair_drift_pct: null,
+          pair_drifts: $ctrl_pairs,
+          reason: "missing_control_case"
         }
+      end)
+    end
+  ) as $ctrl |
+
+  # 3% floor applies exclusively to guardrails, never to controls.
+  (if $aa_noise > 3.0 then $aa_noise else 3.0 end) as $guard_limit |
+  ([
+    $expected_guardrails[] as $cname |
+    ([$rows[] | select(.case_name == $cname and .arm == "before") | .median_ns]) as $gbl_all |
+    ([$rows[] | select(.case_name == $cname and .arm == "after") | .median_ns]) as $gal_all |
+    ([
+      $expected_pairs[] as $p |
+      ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "before") | .median_ns]) as $gpb |
+      ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "after") | .median_ns]) as $gpa |
+      if ($gpb | length) == 1 and ($gpa | length) == 1 and $gpb[0] > 0 and $gpa[0] > 0 then
+        (((($gpa[0] - $gpb[0]) / $gpb[0]) * 100.0))
+      else null end
+    ]) as $raw_pair_deltas |
+    (if ($gbl_all | length) == ($expected_pairs | length) and ($gal_all | length) == ($expected_pairs | length) then
+      ($gbl_all | median) as $gb |
+      ($gal_all | median) as $ga |
+      if $gb != null and $ga != null and $gb > 0 then
+        ((($ga - $gb) / $gb) * 100.0)
+      else null end
+    else null end) as $delta_pct |
+    (
+      if any($raw_pair_deltas[]; . == null) then false
+      else ([$raw_pair_deltas[] | (. > $guard_limit)] | all)
       end
-    else
-      {checked: false, ok: true, drift_pct: 0.0}
-    end) as $ctrl |
-    (if $aa_noise > 3.0 then $aa_noise else 3.0 end) as $guard_limit |
-    ([ ([$rows[] | .case_name] | unique)[] |
-       select(. != $primary and . != $control and (is_control_name | not)) |
-       . as $cname |
-       ([$rows[] | select(.case_name == $cname and .arm == "before") | .median_ns] | median) as $gb |
-       ([$rows[] | select(.case_name == $cname and .arm == "after") | .median_ns] | median) as $ga |
-       select($gb != null and $ga != null and $gb > 0) |
-       ((($ga - $gb) / $gb) * 100.0) as $delta_pct |
-       ([ $pairs[] as $p |
-          ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "before") | .median_ns][0]) as $gpb |
-          ([$rows[] | select(.case_name == $cname and .pair == $p and .arm == "after") | .median_ns][0]) as $gpa |
-          ($gpb != null and $gpa != null and (((($gpa - $gpb) / $gpb) * 100.0) > $guard_limit))
-        ] | all) as $regressed_all_pairs |
-       {case_name: $cname, delta_pct: (($delta_pct * 100 | round) / 100), regressed_all_pairs: $regressed_all_pairs}
-     ]) as $guardrails |
-    ($guardrails | sort_by(-.delta_pct) | .[0] // null) as $worst |
-    (any($guardrails[]; .regressed_all_pairs)) as $guardrail_breach |
-    (pct_drop($allocs_ba)) as $alloc_drop_pct |
-    (pct_drop($bytes_ba)) as $bytes_drop_pct |
-    ((($ratio >= 1.05) and $all_pairs_faster) or ($alloc_drop_pct >= 20.0) or ($bytes_drop_pct >= 20.0)) as $meets_gain |
-    (if ($ctrl.ok | not) then "BLOCKED"
-     elif ($meets_gain and ($guardrail_breach | not)) then "KEEP"
-     else "REVERT" end) as $decision |
+    ) as $regressed_all_pairs |
     {
-      schema: "frost-bench-baab/v1",
-      primary_case: $primary,
-      control_case: (if $control == "" then null else $control end),
-      rounds: $rounds,
-      aa_noise_pct: $aa_noise,
-      before_median_ns: (($before_med * 1000 | round) / 1000),
-      after_median_ns: (($after_med * 1000 | round) / 1000),
-      speedup_ratio: (($ratio * 10000 | round) / 10000),
-      all_pairs_exceed_noise: $all_pairs_faster,
-      control_stability: $ctrl,
-      guardrail_limit_pct: $guard_limit,
-      guardrail_breach: $guardrail_breach,
-      worst_guardrail: $worst,
-      decision: $decision
+      case_name: $cname,
+      complete: (any($raw_pair_deltas[]; . == null) | not),
+      delta_pct: (if $delta_pct == null then null else ($delta_pct | round2) end),
+      pair_deltas_pct: ($raw_pair_deltas | map(if . == null then null else round2 end)),
+      regressed_all_pairs: $regressed_all_pairs
     }
-  end
+  ]) as $guardrails |
+
+  ([$guardrails[] | select(.delta_pct != null)] | sort_by(-.delta_pct, .case_name) | .[0] // null) as $worst |
+  (any($guardrails[]; .regressed_all_pairs)) as $guardrail_breach |
+  (pct_drop($allocs_ba)) as $alloc_drop_pct |
+  (pct_drop($bytes_ba)) as $bytes_drop_pct |
+  ($roster_complete and ($ratio != null) and ($ratio >= 1.05) and $all_pairs_faster) as $timing_keep |
+  (($alloc_drop_pct >= 20.0) or ($bytes_drop_pct >= 20.0)) as $alloc_keep |
+
+  (
+    if ($roster_complete | not) or ($ctrl.ok | not) then "BLOCKED"
+    elif $guardrail_breach then "REVERT"
+    elif $timing_keep then "KEEP"
+    elif $alloc_keep then
+      if $alloc_evidence == "verified_json" then "KEEP" else "KEEP_ALLOC_UNVERIFIED" end
+    else "REVERT"
+    end
+  ) as $decision |
+
+  {
+    schema: "frost-bench-baab/v1",
+    primary_case: $primary,
+    control_case: $control,
+    expected_guardrails: $expected_guardrails,
+    roster_complete: $roster_complete,
+    roster_issues: $roster_issues,
+    rounds: $rounds,
+    aa_noise_pct: $aa_noise,
+    before_median_ns: (if $before_med == null then null else ($before_med | round3) end),
+    after_median_ns: (if $after_med == null then null else ($after_med | round3) end),
+    speedup_ratio: (if $ratio == null then null else ($ratio | round4) end),
+    all_pairs_exceed_noise: $all_pairs_faster,
+    control_stability: $ctrl,
+    guardrail_limit_pct: $guard_limit,
+    guardrail_breach: $guardrail_breach,
+    guardrails: $guardrails,
+    worst_guardrail: $worst,
+    alloc_evidence: $alloc_evidence,
+    allocs_before_after: $allocs_ba,
+    bytes_before_after: $bytes_ba,
+    decision: $decision
+  }
   ' "$records_jsonl" >"$summary_json"
 
 decision=$("$jq_bin" -r '.decision' "$summary_json")
-before_ns=$("$jq_bin" -r '.before_median_ns' "$summary_json")
-after_ns=$("$jq_bin" -r '.after_median_ns' "$summary_json")
-speedup_ratio=$("$jq_bin" -r '.speedup_ratio' "$summary_json")
+before_ns=$("$jq_bin" -r 'if .before_median_ns == null then "NA" else (.before_median_ns | tostring) end' "$summary_json")
+after_ns=$("$jq_bin" -r 'if .after_median_ns == null then "NA" else (.after_median_ns | tostring) end' "$summary_json")
+speedup_ratio=$("$jq_bin" -r 'if .speedup_ratio == null then "NA" else (.speedup_ratio | tostring) end' "$summary_json")
 worst_guardrail=$("$jq_bin" -r '
   if .worst_guardrail == null then "none:0.0%"
   else "\(.worst_guardrail.case_name):\(if .worst_guardrail.delta_pct >= 0 then "+" else "" end)\(.worst_guardrail.delta_pct)%"
   end
 ' "$summary_json")
+guardrail_pairs_note=$("$jq_bin" -r '
+  if .worst_guardrail == null or (.worst_guardrail.pair_deltas_pct | length) == 0 then ""
+  else
+    "guardrail_pairs=" + (
+      [
+        .worst_guardrail.pair_deltas_pct | to_entries[] |
+        "p\(.key + 1):\(if .value == null then "NA" elif .value >= 0 then "+\(.value)%" else "\(.value)%" end)"
+      ] | join(",")
+    )
+  end
+' "$summary_json")
+
+effective_cand_sha=$cand_sha
+if [[ -z $effective_cand_sha ]]; then
+  if [[ $decision == REVERT || $decision == BLOCKED ]]; then
+    effective_cand_sha='none'
+  else
+    effective_cand_sha='unknown'
+  fi
+fi
 
 if [[ -n $tsv_path ]]; then
   mkdir -p "$(dirname "$tsv_path")"
@@ -433,14 +748,28 @@ if [[ -n $tsv_path ]]; then
   fi
   clean_notes=${notes//$'\t'/ }
   clean_notes=${clean_notes//$'\n'/ }
+  if [[ -n $guardrail_pairs_note ]]; then
+    if [[ -n $clean_notes ]]; then
+      clean_notes="$clean_notes; $guardrail_pairs_note"
+    else
+      clean_notes=$guardrail_pairs_note
+    fi
+  fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-    "$iter_id" "$hyp_id" "$bead_id" "$base_sha" "$cand_sha" "$decision" "$bench_target" \
+    "$iter_id" "$hyp_id" "$bead_id" "$base_sha" "$effective_cand_sha" "$decision" "$bench_target" \
     "$primary_case" "$rounds" "$aa_noise_pct" "$before_ns" "$after_ns" "$speedup_ratio" \
     "$allocs_ba" "$bytes_ba" "$worst_guardrail" "$clean_notes" >>"$tsv_path"
 fi
 
 cat "$summary_json"
 if [[ $decision == BLOCKED ]]; then
-  printf 'error: BAAB control stability check failed (see %s)\n' "$summary_json" >&2
+  roster_ok=$("$jq_bin" -r '.roster_complete' "$summary_json")
+  ctrl_ok=$("$jq_bin" -r '.control_stability.ok' "$summary_json")
+  if [[ $roster_ok != true ]]; then
+    printf 'error: BAAB roster completeness check failed (missing or duplicate expected rows; see %s)\n' "$summary_json" >&2
+  fi
+  if [[ $ctrl_ok != true ]]; then
+    printf 'error: BAAB control stability check failed (see %s)\n' "$summary_json" >&2
+  fi
   exit 4
 fi

@@ -522,13 +522,20 @@ impl Storage {
     /// padding bits above `universe_len`, and falling back to `select0(bucket)`.
     #[inline]
     fn next_zero_from(&self, bucket: usize, pos_start: usize) -> usize {
+        self.next_zero_from_probed(bucket, pos_start).0
+    }
+
+    #[inline]
+    fn next_zero_from_probed(&self, bucket: usize, pos_start: usize) -> (usize, usize, bool) {
         let words = self.high_bits.as_words();
         let universe = self.high_bits.universe_len();
         let w0 = pos_start / WORD_BITS;
         let limit = (w0 + MAX_SCAN_WORDS).min(words.len());
         let tail = universe % WORD_BITS;
         let last_word_idx = words.len().saturating_sub(1);
+        let mut visited = 0_usize;
         for (step, &word) in words[w0..limit].iter().enumerate() {
+            visited += 1;
             let w = w0 + step;
             let mut zeros = !word;
             if step == 0 {
@@ -538,63 +545,99 @@ impl Storage {
                 zeros &= (1_u64 << tail) - 1;
             }
             if zeros != 0 {
-                return w * WORD_BITS + (zeros.trailing_zeros() as usize);
+                return (
+                    w * WORD_BITS + (zeros.trailing_zeros() as usize),
+                    visited,
+                    false,
+                );
             }
         }
-        self.high_bits
+        let pos = self
+            .high_bits
             .select0(bucket)
-            .expect("every high value within the span has an end bit")
+            .expect("every high value within the span has an end bit");
+        (pos, visited, true)
     }
 
     /// Finds the `rank`-th `1` bit (the first `1` bit at or after `start_pos`)
     /// within [`MAX_SCAN_WORDS`] words, falling back to `select1(rank)`.
     #[inline]
     fn next_one_from(&self, rank: usize, start_pos: usize) -> usize {
+        self.next_one_from_probed(rank, start_pos).0
+    }
+
+    #[inline]
+    fn next_one_from_probed(&self, rank: usize, start_pos: usize) -> (usize, usize, bool) {
         let words = self.high_bits.as_words();
         let w0 = start_pos / WORD_BITS;
+        let mut visited = 0_usize;
         if w0 < words.len() {
             let limit = (w0 + MAX_SCAN_WORDS).min(words.len());
             for (step, &word) in words[w0..limit].iter().enumerate() {
+                visited += 1;
                 let mut ones = word;
                 if step == 0 {
                     ones &= u64::MAX << (start_pos % WORD_BITS);
                 }
                 if ones != 0 {
-                    return (w0 + step) * WORD_BITS + (ones.trailing_zeros() as usize);
+                    return (
+                        (w0 + step) * WORD_BITS + (ones.trailing_zeros() as usize),
+                        visited,
+                        false,
+                    );
                 }
             }
         }
-        self.high_bits
+        let pos = self
+            .high_bits
             .select1(rank)
-            .expect("rank below len has a set high bit")
+            .expect("rank below len has a set high bit");
+        (pos, visited, true)
     }
 
     /// Finds the `target_rank`-th `1` bit (the last `1` bit strictly before
     /// `before_pos`) within [`MAX_SCAN_WORDS`] words, falling back to `select1`.
     #[inline]
     fn prev_one_before(&self, target_rank: usize, before_pos: usize) -> usize {
+        self.prev_one_before_probed(target_rank, before_pos).0
+    }
+
+    #[inline]
+    fn prev_one_before_probed(
+        &self,
+        target_rank: usize,
+        before_pos: usize,
+    ) -> (usize, usize, bool) {
         debug_assert!(before_pos >= 1);
         let words = self.high_bits.as_words();
         let last_bit = before_pos - 1;
         let w0 = last_bit / WORD_BITS;
         let low_w = w0.saturating_sub(MAX_SCAN_WORDS - 1);
         let mut w = w0;
+        let mut visited = 0_usize;
         loop {
+            visited += 1;
             let mut ones = words[w];
             if w == w0 {
                 ones &= mask64((last_bit % WORD_BITS) + 1);
             }
             if ones != 0 {
-                return w * WORD_BITS + (WORD_BITS - 1 - (ones.leading_zeros() as usize));
+                return (
+                    w * WORD_BITS + (WORD_BITS - 1 - (ones.leading_zeros() as usize)),
+                    visited,
+                    false,
+                );
             }
             if w == low_w {
                 break;
             }
             w -= 1;
         }
-        self.high_bits
+        let pos = self
+            .high_bits
             .select1(target_rank)
-            .expect("target_rank below len has a set high bit")
+            .expect("target_rank below len has a set high bit");
+        (pos, visited, true)
     }
 
     #[inline]
@@ -1199,9 +1242,9 @@ mod tests {
 
     #[test]
     fn low_parts_round_trip_at_every_width() {
-        for width in [0_usize, 1, 7, 8, 16, 32, 63, 64, 65, 100, 127] {
+        for width in 0_usize..=127 {
             let mask = if width == 0 { 0 } else { (1_u128 << width) - 1 };
-            let values: Vec<u128> = (0..40_u128)
+            let values: Vec<u128> = (0..65_u128)
                 .map(|i| (i.wrapping_mul(0x9E37_79B9_7F4A_7C15_F39C_C060_5CED_C835) + i) & mask)
                 .collect();
             let (words, tail) = low_position(values.len(), width);
@@ -1275,6 +1318,113 @@ mod tests {
             assert_eq!(hb.select0(idx), Some(pos), "select0({idx})");
         }
         assert_eq!(hb.select0(expected_zeros.len()), None);
+    }
+
+    #[test]
+    #[allow(clippy::similar_names)]
+    fn ef_high_bits_scan_cap_enforces_eight_word_limit_and_select_fallback() {
+        // Test exact 8-word direct hit vs 9-word fallback boundary for ALL THREE
+        // bounded scans (`next_zero_from`, `next_one_from`, `prev_one_before`).
+        assert_eq!(MAX_SCAN_WORDS, 8);
+
+        // 1. Forward-zero (`next_zero_from`):
+        // - 8th word (index 7, bit 7*64 + 3 = 451) has the 0th zero bit -> visited = 8, fallback = false.
+        let mut words_z8 = alloc::vec![u64::MAX; 12];
+        words_z8[7] &= !(1_u64 << 3);
+        let st_z8 = Storage {
+            len: 0,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_z8),
+        };
+        assert_eq!(
+            st_z8.next_zero_from_probed(0, 0),
+            (7 * WORD_BITS + 3, 8, false)
+        );
+
+        // - 9th word (index 8, bit 8*64 + 5 = 517) has the 0th zero bit -> visited = 8, fallback = true.
+        let mut words_z9 = alloc::vec![u64::MAX; 12];
+        words_z9[8] &= !(1_u64 << 5);
+        let st_z9 = Storage {
+            len: 0,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_z9),
+        };
+        assert_eq!(
+            st_z9.next_zero_from_probed(0, 0),
+            (8 * WORD_BITS + 5, 8, true)
+        );
+
+        // 2. Forward-one (`next_one_from`):
+        // - 8th word (index 7, bit 7*64 + 11) has rank-0 one -> visited = 8, fallback = false.
+        let mut words_o8 = alloc::vec![0_u64; 12];
+        words_o8[7] = 1_u64 << 11;
+        let st_o8 = Storage {
+            len: 1,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_o8),
+        };
+        assert_eq!(
+            st_o8.next_one_from_probed(0, 0),
+            (7 * WORD_BITS + 11, 8, false)
+        );
+
+        // - 9th word (index 8, bit 8*64 + 17) has rank-0 one -> visited = 8, fallback = true.
+        let mut words_o9 = alloc::vec![0_u64; 12];
+        words_o9[8] = 1_u64 << 17;
+        let st_o9 = Storage {
+            len: 1,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_o9),
+        };
+        assert_eq!(
+            st_o9.next_one_from_probed(0, 0),
+            (8 * WORD_BITS + 17, 8, true)
+        );
+
+        // 3. Backward-one (`prev_one_before`):
+        // Scanning back from `before_pos = 10 * 64` starts at word 9 (`w0 = 9`),
+        // visits words 9..=2 (8 words), and falls back to `select1` for word 1.
+        let mut words_p8 = alloc::vec![0_u64; 12];
+        words_p8[2] = 1_u64 << 9;
+        let st_p8 = Storage {
+            len: 1,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_p8),
+        };
+        assert_eq!(
+            st_p8.prev_one_before_probed(0, 10 * WORD_BITS),
+            (2 * WORD_BITS + 9, 8, false)
+        );
+
+        let mut words_p9 = alloc::vec![0_u64; 12];
+        words_p9[1] = 1_u64 << 42;
+        let st_p9 = Storage {
+            len: 1,
+            base: 0,
+            span: 0,
+            low_width: 0,
+            low_bits: Box::default(),
+            high_bits: EfHighBits::from_words(12 * WORD_BITS, words_p9),
+        };
+        assert_eq!(
+            st_p9.prev_one_before_probed(0, 10 * WORD_BITS),
+            (WORD_BITS + 42, 8, true)
+        );
     }
 
     #[test]

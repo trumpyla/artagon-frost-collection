@@ -44,9 +44,6 @@ use core::iter::FusedIterator;
 use crate::read::MultimapSliceRef;
 
 #[cfg(feature = "std")]
-#[doc(hidden)]
-pub use hash::exercise_hash_multimap_seams;
-#[cfg(feature = "std")]
 pub use hash::{
     FrozenHashMultimap, FrozenHashSetMultimap, HashFibers, MutableHashMultimap,
     MutableHashSetMultimap,
@@ -100,8 +97,10 @@ impl<V> SmallFiber<V> {
                 }
             }
             Self::Two(_) => {
+                // Allocate before moving out of `self` so an allocation failure
+                // leaves the two-element fiber intact on unwind.
+                let mut vec = Vec::with_capacity(4);
                 if let Self::Two([a, b]) = core::mem::take(self) {
-                    let mut vec = Vec::with_capacity(4);
                     vec.push(a);
                     vec.push(b);
                     vec.push(value);
@@ -149,8 +148,10 @@ impl<V> SmallFiber<V> {
                         Ordering::Less => 2,
                     }
                 };
+                // Allocate before moving out of `self` so an allocation failure
+                // leaves the two-element fiber intact on unwind.
+                let mut vec = Vec::with_capacity(4);
                 if let Self::Two([a, b]) = core::mem::take(self) {
-                    let mut vec = Vec::with_capacity(4);
                     match pos {
                         0 => {
                             vec.push(value);

@@ -82,8 +82,14 @@ struct CliOptions {
     ignored: bool,
     exact: bool,
     format: OutputFormat,
+    explicit_cases: Vec<String>,
     filters: Vec<String>,
     skips: Vec<String>,
+}
+
+fn die_usage(msg: &str) -> ! {
+    eprintln!("error: {SUITE_NAME}: {msg}");
+    std::process::exit(2);
 }
 
 fn parse_cli() -> CliOptions {
@@ -92,6 +98,7 @@ fn parse_cli() -> CliOptions {
         ignored: false,
         exact: false,
         format: OutputFormat::Human,
+        explicit_cases: Vec::new(),
         filters: Vec::new(),
         skips: Vec::new(),
     };
@@ -100,60 +107,126 @@ fn parse_cli() -> CliOptions {
 
     while let Some(arg) = args.next() {
         if after_double_dash {
+            if arg.is_empty() {
+                die_usage("empty positional filter");
+            }
             opts.filters.push(arg);
             continue;
         }
         if let Some(skip) = arg.strip_prefix("--skip=") {
+            if skip.is_empty() {
+                die_usage("--skip= requires a non-empty value");
+            }
             opts.skips.push(skip.to_owned());
             continue;
         }
         if let Some(case) = arg.strip_prefix("--case=") {
-            opts.filters.push(case.to_owned());
+            if case.is_empty() {
+                die_usage("--case= requires a non-empty value");
+            }
+            opts.explicit_cases.push(case.to_owned());
+            continue;
+        }
+        if let Some(val) = arg
+            .strip_prefix("--format=")
+            .or_else(|| arg.strip_prefix("--color="))
+            .or_else(|| arg.strip_prefix("--test-threads="))
+            .or_else(|| arg.strip_prefix("--logfile="))
+        {
+            if val.is_empty() {
+                die_usage(&format!("empty value for option {arg:?}"));
+            }
             continue;
         }
         match arg.as_str() {
             "--" => after_double_dash = true,
             "--list" => opts.list = true,
             "--ignored" => opts.ignored = true,
+            "--include-ignored" | "--nocapture" | "--quiet" | "--show-output" => {}
             "--exact" => opts.exact = true,
             "--json" => opts.format = OutputFormat::Json,
             "--csv" => opts.format = OutputFormat::Csv,
             "--case" => {
-                if let Some(case) = args.next() {
-                    opts.filters.push(case);
+                let Some(case) = args.next() else {
+                    die_usage("--case requires a value");
+                };
+                if case.is_empty() {
+                    die_usage("--case requires a non-empty value");
                 }
+                opts.explicit_cases.push(case);
             }
             "--skip" => {
-                if let Some(skip) = args.next() {
-                    opts.skips.push(skip);
+                let Some(skip) = args.next() else {
+                    die_usage("--skip requires a value");
+                };
+                if skip.is_empty() {
+                    die_usage("--skip requires a non-empty value");
                 }
+                opts.skips.push(skip);
             }
             "--format" | "--color" | "--test-threads" | "--logfile" => {
-                let _ = args.next();
+                let Some(val) = args.next() else {
+                    die_usage(&format!("{arg} requires a value"));
+                };
+                if val.is_empty() {
+                    die_usage(&format!("{arg} requires a non-empty value"));
+                }
             }
-            flag if flag.starts_with('-') => {}
-            _ => opts.filters.push(arg),
+            flag if flag.starts_with('-') => {
+                die_usage(&format!("unknown option {flag:?}"));
+            }
+            _ => {
+                if arg.is_empty() {
+                    die_usage("empty positional filter");
+                }
+                opts.filters.push(arg);
+            }
         }
     }
     opts
 }
 
+fn pattern_matches(name: &str, pat: &str, exact: bool) -> bool {
+    if pat == SUITE_NAME {
+        return true;
+    }
+    if exact {
+        pat == name
+    } else {
+        name.contains(pat)
+    }
+}
+
 fn case_selected(name: &str, opts: &CliOptions) -> bool {
-    let matches_pat = |pat: &str| {
-        if pat == SUITE_NAME {
-            return true;
-        }
-        if opts.exact {
-            pat == name
-        } else {
-            name.contains(pat)
-        }
-    };
-    let skipped = opts.skips.iter().any(|s| matches_pat(s));
+    let skipped = opts
+        .skips
+        .iter()
+        .any(|s| pattern_matches(name, s, opts.exact));
     if skipped {
         return false;
     }
-    opts.filters.is_empty() || opts.filters.iter().any(|f| matches_pat(f))
+    if opts.explicit_cases.is_empty() && opts.filters.is_empty() {
+        return true;
+    }
+    opts.explicit_cases
+        .iter()
+        .chain(opts.filters.iter())
+        .any(|f| pattern_matches(name, f, opts.exact))
+}
+
+fn validate_explicit_cases(opts: &CliOptions) {
+    for pat in &opts.explicit_cases {
+        let matched = CASES.iter().any(|spec| {
+            let skipped = opts
+                .skips
+                .iter()
+                .any(|s| pattern_matches(spec.name, s, opts.exact));
+            !skipped && pattern_matches(spec.name, pat, opts.exact)
+        });
+        if !matched {
+            die_usage(&format!("--case {pat:?} matched no case"));
+        }
+    }
 }
 
 fn measure_once<T>(f: impl FnOnce() -> T) -> Stats {
@@ -436,46 +509,47 @@ fn case_exotic_query_batch_zero() -> Stats {
 
 fn case_build_mphf_set_single_attempt() -> Stats {
     let keys = make_unique_u64(BUILD_N);
-    measure_once(|| FrozenMphfSet::try_from_unique(keys).unwrap())
+    let policy = MphfPolicy::new().with_max_retries(0);
+    measure_once(|| FrozenMphfSet::try_from_unique_with_policy(keys, policy).unwrap())
 }
 
 fn case_build_mphf_map_single_attempt() -> Stats {
     let entries = make_entries_u64(BUILD_N);
-    measure_once(|| FrozenMphfMap::try_from_unique_entries(entries).unwrap())
+    let policy = MphfPolicy::new().with_max_retries(0);
+    measure_once(|| FrozenMphfMap::try_from_unique_entries_with_policy(entries, policy).unwrap())
 }
 
 fn case_build_static_func_single_attempt() -> Stats {
     let entries = make_entries_u64(BUILD_N);
-    measure_once(|| FrozenStaticFunc::try_from_entries(entries).unwrap())
+    let policy = MphfPolicy::new().with_max_retries(0);
+    measure_once(|| FrozenStaticFunc::try_from_entries_with_policy(entries, policy).unwrap())
 }
 
 fn case_build_mphf_multi_retry() -> Stats {
-    // Find a deterministic `(seed, max_pilot)` where attempt 0 fails under
-    // `max_retries = 0` and succeeds after deterministic retries (`max_retries = 32`).
+    // Hardcoded deterministic `(seed, max_pilot, exact_retry)` fixture over
+    // `make_unique_u64(1_024)`: fails attempts 0..8 (`RetryExhausted { attempts: 8 }`)
+    // and succeeds on attempt 8 (9 total attempts) with zero per-attempt scratch growth.
+    const PINNED_SEED: u64 = 0x1234_5678_9abc_def0;
+    const PINNED_MAX_PILOT: u32 = 384;
+    const PINNED_EXACT_RETRY: usize = 8;
+
     let keys = make_unique_u64(1_024);
-    let mut chosen_policy = None;
-    'outer: for max_pilot in [
-        16_u32, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1_024,
-    ] {
-        for seed_idx in 0_u64..16 {
-            let seed = 0x1234_5678_9abc_def0_u64.wrapping_add(seed_idx.wrapping_mul(0x9e37_79b9));
-            let fail_first = MphfPolicy::new()
-                .with_seed(seed)
-                .with_max_pilot(max_pilot)
-                .with_max_retries(0);
-            if FrozenMphfSet::try_from_unique_with_policy(keys.clone(), fail_first).is_err() {
-                let ok_retry = MphfPolicy::new()
-                    .with_seed(seed)
-                    .with_max_pilot(max_pilot)
-                    .with_max_retries(32);
-                if FrozenMphfSet::try_from_unique_with_policy(keys.clone(), ok_retry).is_ok() {
-                    chosen_policy = Some(ok_retry);
-                    break 'outer;
-                }
-            }
+    let fail_prev = MphfPolicy::new()
+        .with_seed(PINNED_SEED)
+        .with_max_pilot(PINNED_MAX_PILOT)
+        .with_max_retries(PINNED_EXACT_RETRY - 1);
+    let err = FrozenMphfSet::try_from_unique_with_policy(keys.clone(), fail_prev)
+        .expect_err("previous attempt must fail");
+    assert_eq!(
+        err.error,
+        MphfError::RetryExhausted {
+            attempts: PINNED_EXACT_RETRY,
         }
-    }
-    let policy = chosen_policy.expect("expected deterministic multi-retry MPHF policy");
+    );
+    let policy = MphfPolicy::new()
+        .with_seed(PINNED_SEED)
+        .with_max_pilot(PINNED_MAX_PILOT)
+        .with_max_retries(PINNED_EXACT_RETRY);
     measure_once(|| FrozenMphfSet::try_from_unique_with_policy(keys, policy).unwrap())
 }
 
@@ -696,9 +770,10 @@ const CASES: &[CaseSpec] = &[
         run: case_build_static_func_single_attempt,
     },
     // Iter-0: (82, 21, 177_585) -> H-C6a: (10, 0, 62_857)
+    // Exact allocation ceiling catches any fresh per-attempt scratch allocation.
     CaseSpec {
         name: "exotic.build.mphf_multi_retry",
-        budget: budget(11, 0, 68_000),
+        budget: budget(10, 0, 64_000),
         run: case_build_mphf_multi_retry,
     },
     // Iter-0: (12, 2, 12_032) -> H-C6a: (7, 0, 12_416)
@@ -793,6 +868,22 @@ const CASES: &[CaseSpec] = &[
     },
 ];
 
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 fn emit_results(records: &[CaseRecord], format: OutputFormat) {
     match format {
         OutputFormat::Csv => {
@@ -811,7 +902,31 @@ fn emit_results(records: &[CaseRecord], format: OutputFormat) {
             }
         }
         OutputFormat::Json => {
-            println!("{{\"suite\":\"{SUITE_NAME}\",\"cases\":[");
+            use std::fmt::Write as _;
+            let mut header =
+                format!("{{\"schema\":\"frost-alloc-accounting/v1\",\"suite\":\"{SUITE_NAME}\"");
+            if let Ok(rev) = std::env::var("FROST_ALLOC_SOURCE_REVISION")
+                && !rev.is_empty()
+            {
+                let _ = write!(header, ",\"source_revision\":\"{}\"", json_escape(&rev));
+            }
+            if let Ok(dirty) = std::env::var("FROST_ALLOC_SOURCE_DIRTY")
+                && (dirty == "true" || dirty == "false")
+            {
+                let _ = write!(header, ",\"source_dirty\":{dirty}");
+            }
+            if let Ok(rustc) = std::env::var("FROST_ALLOC_RUSTC")
+                && !rustc.is_empty()
+            {
+                let _ = write!(header, ",\"rustc\":\"{}\"", json_escape(&rustc));
+            }
+            if let Ok(cmd) = std::env::var("FROST_ALLOC_COMMAND")
+                && !cmd.is_empty()
+            {
+                let _ = write!(header, ",\"command\":\"{}\"", json_escape(&cmd));
+            }
+            header.push_str(",\"cases\":[");
+            println!("{header}");
             for (idx, r) in records.iter().enumerate() {
                 let comma = if idx + 1 == records.len() { "" } else { "," };
                 println!(
@@ -839,16 +954,22 @@ fn emit_results(records: &[CaseRecord], format: OutputFormat) {
 
 fn main() {
     let opts = parse_cli();
+    validate_explicit_cases(&opts);
     let selected: Vec<&CaseSpec> = CASES
         .iter()
         .filter(|spec| case_selected(spec.name, &opts))
         .collect();
+    let has_filter = !opts.explicit_cases.is_empty() || !opts.filters.is_empty();
 
     if opts.list {
-        if !opts.ignored {
-            for spec in &selected {
-                println!("{}: test", spec.name);
-            }
+        if opts.ignored {
+            return;
+        }
+        if has_filter && selected.is_empty() {
+            die_usage("no cases matched filter");
+        }
+        for spec in &selected {
+            println!("{}: test", spec.name);
         }
         return;
     }
@@ -858,8 +979,7 @@ fn main() {
     }
 
     if selected.is_empty() {
-        eprintln!("error: {SUITE_NAME}: no cases matched filter");
-        std::process::exit(2);
+        die_usage("no cases matched filter");
     }
 
     verify_positive_controls();

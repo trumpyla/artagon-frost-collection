@@ -29,6 +29,17 @@ const LOW_BITS: u32 = 16;
 const SPAN: u32 = 1 << LOW_BITS;
 const ARRAY_MAX: usize = 4096;
 const WORDS: usize = 1024;
+const INLINE_SCRATCH_CAP: usize = 256;
+
+/// Heap-initialize a boxed 1,024-word bitmap without placing an 8 KiB array on
+/// the call stack in unoptimized or small-stack embedded builds.
+#[inline]
+fn boxed_words(fill: u64) -> Box<[u64; WORDS]> {
+    alloc::vec![fill; WORDS]
+        .into_boxed_slice()
+        .try_into()
+        .expect("bitmap word slice has exact WORDS length")
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Container {
@@ -99,7 +110,7 @@ impl Container {
         if lows.len() <= ARRAY_MAX {
             return Some(Self::Array(lows.into_boxed_slice()));
         }
-        let mut words = Box::new([0_u64; WORDS]);
+        let mut words = boxed_words(0);
         for low in &lows {
             words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
         }
@@ -130,7 +141,7 @@ impl Container {
         match self {
             Self::Full => None,
             Self::Array(lows) => {
-                let mut words = Box::new([u64::MAX; WORDS]);
+                let mut words = boxed_words(u64::MAX);
                 for low in lows {
                     words[usize::from(low >> 6)] &= !(1_u64 << (low & 63));
                 }
@@ -147,7 +158,7 @@ impl Container {
     }
 
     #[allow(clippy::too_many_lines)]
-    fn binary_shared(&self, other: &Self, op: Operation) -> SharedBinary {
+    fn binary_shared(&self, other: &Self, op: Operation, scratch: &mut Vec<u16>) -> SharedBinary {
         use Container::{Array, Bitmap, Full};
         match (self, other, op) {
             (Full, Full, Operation::Union | Operation::Intersection) => SharedBinary::Left,
@@ -157,14 +168,14 @@ impl Container {
             (Full, x, Operation::Difference | Operation::SymmetricDifference)
             | (x, Full, Operation::SymmetricDifference) => SharedBinary::from_opt(x.complement()),
             (_, Full, Operation::Difference) => SharedBinary::Empty,
-            (Array(a), Array(b), op) => array_binary_shared(a, b, op),
+            (Array(a), Array(b), op) => array_binary_shared(a, b, op, scratch),
             (Array(a), Bitmap(words, _), Operation::Intersection) => {
-                SharedBinary::filter_array(a, true, |low| {
+                SharedBinary::filter_array(a, true, scratch, |low| {
                     words[usize::from(low >> 6)] & (1_u64 << (low & 63)) != 0
                 })
             }
             (Bitmap(words, _), Array(a), Operation::Intersection) => {
-                SharedBinary::filter_array(a, false, |low| {
+                SharedBinary::filter_array(a, false, scratch, |low| {
                     words[usize::from(low >> 6)] & (1_u64 << (low & 63)) != 0
                 })
             }
@@ -181,7 +192,7 @@ impl Container {
                 SharedBinary::from_opt(Self::from_words(out, count + added))
             }
             (Array(a), Bitmap(words, _), Operation::Difference) => {
-                SharedBinary::filter_array(a, true, |low| {
+                SharedBinary::filter_array(a, true, scratch, |low| {
                     words[usize::from(low >> 6)] & (1_u64 << (low & 63)) == 0
                 })
             }
@@ -210,7 +221,7 @@ impl Container {
                 SharedBinary::from_opt(Self::from_words(out, count))
             }
             (Bitmap(a, _), Bitmap(b, _), op) => {
-                let mut out = Box::new([0_u64; WORDS]);
+                let mut out = boxed_words(0);
                 let mut count = 0_u32;
                 for ((o, x), y) in out.iter_mut().zip(a.iter()).zip(b.iter()) {
                     *o = match op {
@@ -353,25 +364,293 @@ impl SharedBinary {
         opt.map_or(Self::Empty, Self::Owned)
     }
 
-    fn filter_array(a: &[u16], array_is_left: bool, keep: impl Fn(u16) -> bool) -> Self {
-        let out_len = a.iter().copied().filter(|&low| keep(low)).count();
-        if out_len == 0 {
+    fn finish_filter_slice(slice: &[u16], orig_len: usize, array_is_left: bool) -> Self {
+        if slice.is_empty() {
             return Self::Empty;
         }
-        if out_len == a.len() {
+        if slice.len() == orig_len {
             return if array_is_left {
                 Self::Left
             } else {
                 Self::Right
             };
         }
-        let mut lows = Vec::with_capacity(out_len);
+        Self::Owned(Container::Array(Box::from(slice)))
+    }
+
+    fn filter_array(
+        a: &[u16],
+        array_is_left: bool,
+        scratch: &mut Vec<u16>,
+        keep: impl Fn(u16) -> bool,
+    ) -> Self {
+        if a.len() <= INLINE_SCRATCH_CAP {
+            let mut buf = [0_u16; INLINE_SCRATCH_CAP];
+            let mut len = 0;
+            for &low in a {
+                if keep(low) {
+                    buf[len] = low;
+                    len += 1;
+                }
+            }
+            return Self::finish_filter_slice(&buf[..len], a.len(), array_is_left);
+        }
+        scratch.clear();
+        if scratch.capacity() < a.len() {
+            scratch.reserve_exact(a.len());
+        }
         for &low in a {
             if keep(low) {
-                lows.push(low);
+                scratch.push(low);
             }
         }
-        Self::Owned(Container::Array(lows.into_boxed_slice()))
+        Self::finish_filter_slice(scratch.as_slice(), a.len(), array_is_left)
+    }
+
+    fn finish_binary_slice(
+        slice: &[u16],
+        left_len: usize,
+        right_len: usize,
+        op: Operation,
+    ) -> Self {
+        if slice.is_empty() {
+            return Self::Empty;
+        }
+        if slice.len() == left_len
+            && matches!(
+                op,
+                Operation::Union | Operation::Intersection | Operation::Difference
+            )
+        {
+            return Self::Left;
+        }
+        if slice.len() == right_len && matches!(op, Operation::Union | Operation::Intersection) {
+            return Self::Right;
+        }
+        Self::Owned(Container::Array(Box::from(slice)))
+    }
+}
+
+trait LowSink {
+    fn push_low(&mut self, value: u16);
+    fn extend_low(&mut self, slice: &[u16]);
+}
+
+struct InlineSink {
+    buf: [u16; INLINE_SCRATCH_CAP],
+    len: usize,
+}
+
+impl LowSink for InlineSink {
+    #[inline]
+    fn push_low(&mut self, value: u16) {
+        self.buf[self.len] = value;
+        self.len += 1;
+    }
+
+    #[inline]
+    fn extend_low(&mut self, slice: &[u16]) {
+        self.buf[self.len..self.len + slice.len()].copy_from_slice(slice);
+        self.len += slice.len();
+    }
+}
+
+impl LowSink for Vec<u16> {
+    #[inline]
+    fn push_low(&mut self, value: u16) {
+        self.push(value);
+    }
+
+    #[inline]
+    fn extend_low(&mut self, slice: &[u16]) {
+        self.extend_from_slice(slice);
+    }
+}
+
+/// Two-state sink for single-pass merges whose upper bound exceeds `ARRAY_MAX`:
+/// accumulates into the caller's reusable `Vec<u16>` up to `ARRAY_MAX` and
+/// promotes directly to a heap `Bitmap` if output overflows `ARRAY_MAX`.
+enum ScratchOrBitmap<'a> {
+    Scratch(&'a mut Vec<u16>),
+    Bitmap {
+        words: Box<[u64; WORDS]>,
+        count: u32,
+    },
+}
+
+impl<'a> ScratchOrBitmap<'a> {
+    #[inline]
+    fn new(scratch: &'a mut Vec<u16>) -> Self {
+        scratch.clear();
+        if scratch.capacity() < ARRAY_MAX {
+            scratch.reserve_exact(ARRAY_MAX);
+        }
+        Self::Scratch(scratch)
+    }
+
+    #[cold]
+    fn promote_scratch(scratch: &mut Vec<u16>) -> Self {
+        let mut words = boxed_words(0);
+        for &low in scratch.iter() {
+            words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+        }
+        let count = scratch.len() as u32;
+        scratch.clear();
+        Self::Bitmap { words, count }
+    }
+
+    fn finish(self, left_len: usize, right_len: usize, op: Operation) -> SharedBinary {
+        match self {
+            Self::Bitmap { words, count } => SharedBinary::Owned(Container::Bitmap(words, count)),
+            Self::Scratch(scratch) => {
+                SharedBinary::finish_binary_slice(scratch.as_slice(), left_len, right_len, op)
+            }
+        }
+    }
+}
+
+impl LowSink for ScratchOrBitmap<'_> {
+    #[inline]
+    fn push_low(&mut self, value: u16) {
+        if let Self::Scratch(scratch) = self {
+            if scratch.len() < ARRAY_MAX {
+                scratch.push(value);
+                return;
+            }
+            *self = Self::promote_scratch(scratch);
+        }
+        if let Self::Bitmap { words, count } = self {
+            words[usize::from(value >> 6)] |= 1_u64 << (value & 63);
+            *count += 1;
+        }
+    }
+
+    #[inline]
+    fn extend_low(&mut self, slice: &[u16]) {
+        if slice.is_empty() {
+            return;
+        }
+        if let Self::Scratch(scratch) = self {
+            if scratch.len() + slice.len() <= ARRAY_MAX {
+                scratch.extend_from_slice(slice);
+                return;
+            }
+            *self = Self::promote_scratch(scratch);
+        }
+        if let Self::Bitmap { words, count } = self {
+            for &low in slice {
+                words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+            }
+            *count += slice.len() as u32;
+        }
+    }
+}
+
+#[inline]
+#[allow(clippy::too_many_arguments)]
+fn merge_overlap<S: LowSink>(
+    l_pre: &[u16],
+    la: &[u16],
+    l_suf: &[u16],
+    r_pre: &[u16],
+    rb: &[u16],
+    r_suf: &[u16],
+    op: Operation,
+    sink: &mut S,
+) {
+    match op {
+        Operation::Union => {
+            sink.extend_low(l_pre);
+            sink.extend_low(r_pre);
+            let (mut li, mut ri) = (0, 0);
+            while li < la.len() && ri < rb.len() {
+                let lv = la[li];
+                let rv = rb[ri];
+                match lv.cmp(&rv) {
+                    Ordering::Less => {
+                        sink.push_low(lv);
+                        li += 1;
+                    }
+                    Ordering::Greater => {
+                        sink.push_low(rv);
+                        ri += 1;
+                    }
+                    Ordering::Equal => {
+                        sink.push_low(lv);
+                        li += 1;
+                        ri += 1;
+                    }
+                }
+            }
+            sink.extend_low(&la[li..]);
+            sink.extend_low(&rb[ri..]);
+            sink.extend_low(l_suf);
+            sink.extend_low(r_suf);
+        }
+        Operation::Intersection => {
+            let (mut li, mut ri) = (0, 0);
+            while li < la.len() && ri < rb.len() {
+                let lv = la[li];
+                let rv = rb[ri];
+                match lv.cmp(&rv) {
+                    Ordering::Less => li += 1,
+                    Ordering::Greater => ri += 1,
+                    Ordering::Equal => {
+                        sink.push_low(lv);
+                        li += 1;
+                        ri += 1;
+                    }
+                }
+            }
+        }
+        Operation::Difference => {
+            sink.extend_low(l_pre);
+            let (mut li, mut ri) = (0, 0);
+            while li < la.len() && ri < rb.len() {
+                let lv = la[li];
+                let rv = rb[ri];
+                match lv.cmp(&rv) {
+                    Ordering::Less => {
+                        sink.push_low(lv);
+                        li += 1;
+                    }
+                    Ordering::Greater => ri += 1,
+                    Ordering::Equal => {
+                        li += 1;
+                        ri += 1;
+                    }
+                }
+            }
+            sink.extend_low(&la[li..]);
+            sink.extend_low(l_suf);
+        }
+        Operation::SymmetricDifference => {
+            sink.extend_low(l_pre);
+            sink.extend_low(r_pre);
+            let (mut li, mut ri) = (0, 0);
+            while li < la.len() && ri < rb.len() {
+                let lv = la[li];
+                let rv = rb[ri];
+                match lv.cmp(&rv) {
+                    Ordering::Less => {
+                        sink.push_low(lv);
+                        li += 1;
+                    }
+                    Ordering::Greater => {
+                        sink.push_low(rv);
+                        ri += 1;
+                    }
+                    Ordering::Equal => {
+                        li += 1;
+                        ri += 1;
+                    }
+                }
+            }
+            sink.extend_low(&la[li..]);
+            sink.extend_low(&rb[ri..]);
+            sink.extend_low(l_suf);
+            sink.extend_low(r_suf);
+        }
     }
 }
 
@@ -432,7 +711,12 @@ fn append_slice(out: &mut [u16], dst: &mut usize, src: &[u16]) {
 }
 
 #[allow(clippy::too_many_lines)]
-fn array_binary_shared(left: &[u16], right: &[u16], op: Operation) -> SharedBinary {
+fn array_binary_shared(
+    left: &[u16],
+    right: &[u16],
+    op: Operation,
+    scratch: &mut Vec<u16>,
+) -> SharedBinary {
     let lo = left[0].max(right[0]);
     let hi = left[left.len() - 1].min(right[right.len() - 1]);
     if lo > hi {
@@ -453,7 +737,7 @@ fn array_binary_shared(left: &[u16], right: &[u16], op: Operation) -> SharedBina
                     append_slice(&mut out, &mut dst, second);
                     SharedBinary::Owned(Container::Array(out.into_boxed_slice()))
                 } else {
-                    let mut words = Box::new([0_u64; WORDS]);
+                    let mut words = boxed_words(0);
                     for &low in first {
                         words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
                     }
@@ -470,174 +754,153 @@ fn array_binary_shared(left: &[u16], right: &[u16], op: Operation) -> SharedBina
     let (r_pre, rb, r_suf) = split_three(right, lo, hi);
     let la_full = is_full_interval(la, lo, hi);
     let rb_full = is_full_interval(rb, lo, hi);
-    let inter_len = if la_full {
-        rb.len()
-    } else if rb_full {
-        la.len()
-    } else {
-        set_ops::intersection_len(la, rb)
-    };
-    let out_len = match op {
-        Operation::Intersection => inter_len,
-        Operation::Union => left.len() + right.len() - inter_len,
-        Operation::Difference => left.len() - inter_len,
-        Operation::SymmetricDifference => left.len() + right.len() - 2 * inter_len,
-    };
-    if out_len == 0 {
-        return SharedBinary::Empty;
+
+    // Fast path when one overlap slice is contiguous: exact output length is O(1).
+    if la_full || rb_full {
+        let inter_len = if la_full { rb.len() } else { la.len() };
+        let out_len = match op {
+            Operation::Intersection => inter_len,
+            Operation::Union => left.len() + right.len() - inter_len,
+            Operation::Difference => left.len() - inter_len,
+            Operation::SymmetricDifference => left.len() + right.len() - 2 * inter_len,
+        };
+        if out_len == 0 {
+            return SharedBinary::Empty;
+        }
+        if out_len == left.len()
+            && matches!(
+                op,
+                Operation::Union | Operation::Intersection | Operation::Difference
+            )
+        {
+            return SharedBinary::Left;
+        }
+        if out_len == right.len() && matches!(op, Operation::Union | Operation::Intersection) {
+            return SharedBinary::Right;
+        }
+        if out_len <= ARRAY_MAX {
+            let mut out = alloc::vec![0_u16; out_len];
+            let mut dst = 0;
+            match op {
+                Operation::Union => {
+                    append_slice(&mut out, &mut dst, l_pre);
+                    append_slice(&mut out, &mut dst, r_pre);
+                    append_slice(&mut out, &mut dst, if la_full { la } else { rb });
+                    append_slice(&mut out, &mut dst, l_suf);
+                    append_slice(&mut out, &mut dst, r_suf);
+                }
+                Operation::Intersection => {
+                    append_slice(&mut out, &mut dst, if la_full { rb } else { la });
+                }
+                Operation::Difference => {
+                    append_slice(&mut out, &mut dst, l_pre);
+                    if !rb_full {
+                        let (mut li, mut ri) = (0, 0);
+                        while li < la.len() && ri < rb.len() {
+                            let lv = la[li];
+                            let rv = rb[ri];
+                            match lv.cmp(&rv) {
+                                Ordering::Less => {
+                                    out[dst] = lv;
+                                    dst += 1;
+                                    li += 1;
+                                }
+                                Ordering::Greater => ri += 1,
+                                Ordering::Equal => {
+                                    li += 1;
+                                    ri += 1;
+                                }
+                            }
+                        }
+                        append_slice(&mut out, &mut dst, &la[li..]);
+                    }
+                    append_slice(&mut out, &mut dst, l_suf);
+                }
+                Operation::SymmetricDifference => {
+                    append_slice(&mut out, &mut dst, l_pre);
+                    append_slice(&mut out, &mut dst, r_pre);
+                    if !(la_full && rb_full) {
+                        let (mut li, mut ri) = (0, 0);
+                        while li < la.len() && ri < rb.len() {
+                            let lv = la[li];
+                            let rv = rb[ri];
+                            match lv.cmp(&rv) {
+                                Ordering::Less => {
+                                    out[dst] = lv;
+                                    dst += 1;
+                                    li += 1;
+                                }
+                                Ordering::Greater => {
+                                    out[dst] = rv;
+                                    dst += 1;
+                                    ri += 1;
+                                }
+                                Ordering::Equal => {
+                                    li += 1;
+                                    ri += 1;
+                                }
+                            }
+                        }
+                        append_slice(&mut out, &mut dst, &la[li..]);
+                        append_slice(&mut out, &mut dst, &rb[ri..]);
+                    }
+                    append_slice(&mut out, &mut dst, l_suf);
+                    append_slice(&mut out, &mut dst, r_suf);
+                }
+            }
+            debug_assert_eq!(dst, out_len);
+            return SharedBinary::Owned(Container::Array(out.into_boxed_slice()));
+        }
+        let mut words = boxed_words(0);
+        if matches!(op, Operation::Union) {
+            for &low in left {
+                words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+            }
+            for &low in right {
+                words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+            }
+        } else {
+            debug_assert_eq!(op, Operation::SymmetricDifference);
+            for &low in left {
+                words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
+            }
+            for &low in right {
+                words[usize::from(low >> 6)] ^= 1_u64 << (low & 63);
+            }
+        }
+        return SharedBinary::Owned(Container::Bitmap(words, out_len as u32));
     }
-    if out_len == left.len()
-        && matches!(
+
+    // Single-pass merge over the overlapping window.
+    let max_possible = match op {
+        Operation::Intersection => la.len().min(rb.len()),
+        Operation::Difference => left.len(),
+        Operation::Union | Operation::SymmetricDifference => left.len() + right.len(),
+    };
+    if max_possible <= INLINE_SCRATCH_CAP {
+        let mut sink = InlineSink {
+            buf: [0_u16; INLINE_SCRATCH_CAP],
+            len: 0,
+        };
+        merge_overlap(l_pre, la, l_suf, r_pre, rb, r_suf, op, &mut sink);
+        return SharedBinary::finish_binary_slice(
+            &sink.buf[..sink.len],
+            left.len(),
+            right.len(),
             op,
-            Operation::Union | Operation::Intersection | Operation::Difference
-        )
-    {
-        return SharedBinary::Left;
+        );
     }
-    if out_len == right.len() && matches!(op, Operation::Union | Operation::Intersection) {
-        return SharedBinary::Right;
+    if max_possible <= ARRAY_MAX {
+        scratch.clear();
+        if scratch.capacity() < max_possible {
+            scratch.reserve_exact(max_possible);
+        }
+        merge_overlap(l_pre, la, l_suf, r_pre, rb, r_suf, op, scratch);
+        return SharedBinary::finish_binary_slice(scratch.as_slice(), left.len(), right.len(), op);
     }
-    if out_len <= ARRAY_MAX {
-        let mut out = alloc::vec![0_u16; out_len];
-        let mut dst = 0;
-        match op {
-            Operation::Union => {
-                append_slice(&mut out, &mut dst, l_pre);
-                append_slice(&mut out, &mut dst, r_pre);
-                if la_full {
-                    append_slice(&mut out, &mut dst, la);
-                } else if rb_full {
-                    append_slice(&mut out, &mut dst, rb);
-                } else {
-                    let (mut li, mut ri) = (0, 0);
-                    while li < la.len() && ri < rb.len() {
-                        let lv = la[li];
-                        let rv = rb[ri];
-                        match lv.cmp(&rv) {
-                            Ordering::Less => {
-                                out[dst] = lv;
-                                dst += 1;
-                                li += 1;
-                            }
-                            Ordering::Greater => {
-                                out[dst] = rv;
-                                dst += 1;
-                                ri += 1;
-                            }
-                            Ordering::Equal => {
-                                out[dst] = lv;
-                                dst += 1;
-                                li += 1;
-                                ri += 1;
-                            }
-                        }
-                    }
-                    append_slice(&mut out, &mut dst, &la[li..]);
-                    append_slice(&mut out, &mut dst, &rb[ri..]);
-                }
-                append_slice(&mut out, &mut dst, l_suf);
-                append_slice(&mut out, &mut dst, r_suf);
-            }
-            Operation::Intersection => {
-                if la_full {
-                    append_slice(&mut out, &mut dst, rb);
-                } else if rb_full {
-                    append_slice(&mut out, &mut dst, la);
-                } else {
-                    let (mut li, mut ri) = (0, 0);
-                    while li < la.len() && ri < rb.len() {
-                        let lv = la[li];
-                        let rv = rb[ri];
-                        match lv.cmp(&rv) {
-                            Ordering::Less => li += 1,
-                            Ordering::Greater => ri += 1,
-                            Ordering::Equal => {
-                                out[dst] = lv;
-                                dst += 1;
-                                li += 1;
-                                ri += 1;
-                            }
-                        }
-                    }
-                }
-            }
-            Operation::Difference => {
-                append_slice(&mut out, &mut dst, l_pre);
-                if !rb_full {
-                    let (mut li, mut ri) = (0, 0);
-                    while li < la.len() && ri < rb.len() {
-                        let lv = la[li];
-                        let rv = rb[ri];
-                        match lv.cmp(&rv) {
-                            Ordering::Less => {
-                                out[dst] = lv;
-                                dst += 1;
-                                li += 1;
-                            }
-                            Ordering::Greater => ri += 1,
-                            Ordering::Equal => {
-                                li += 1;
-                                ri += 1;
-                            }
-                        }
-                    }
-                    append_slice(&mut out, &mut dst, &la[li..]);
-                }
-                append_slice(&mut out, &mut dst, l_suf);
-            }
-            Operation::SymmetricDifference => {
-                append_slice(&mut out, &mut dst, l_pre);
-                append_slice(&mut out, &mut dst, r_pre);
-                if !(la_full && rb_full) {
-                    let (mut li, mut ri) = (0, 0);
-                    while li < la.len() && ri < rb.len() {
-                        let lv = la[li];
-                        let rv = rb[ri];
-                        match lv.cmp(&rv) {
-                            Ordering::Less => {
-                                out[dst] = lv;
-                                dst += 1;
-                                li += 1;
-                            }
-                            Ordering::Greater => {
-                                out[dst] = rv;
-                                dst += 1;
-                                ri += 1;
-                            }
-                            Ordering::Equal => {
-                                li += 1;
-                                ri += 1;
-                            }
-                        }
-                    }
-                    append_slice(&mut out, &mut dst, &la[li..]);
-                    append_slice(&mut out, &mut dst, &rb[ri..]);
-                }
-                append_slice(&mut out, &mut dst, l_suf);
-                append_slice(&mut out, &mut dst, r_suf);
-            }
-        }
-        debug_assert_eq!(dst, out_len);
-        return SharedBinary::Owned(Container::Array(out.into_boxed_slice()));
-    }
-    let mut words = Box::new([0_u64; WORDS]);
-    if matches!(op, Operation::Union) {
-        for &low in left {
-            words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
-        }
-        for &low in right {
-            words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
-        }
-    } else {
-        debug_assert_eq!(op, Operation::SymmetricDifference);
-        for &low in left {
-            words[usize::from(low >> 6)] |= 1_u64 << (low & 63);
-        }
-        for &low in right {
-            words[usize::from(low >> 6)] ^= 1_u64 << (low & 63);
-        }
-    }
-    SharedBinary::Owned(Container::Bitmap(words, out_len as u32))
+    let mut sink = ScratchOrBitmap::new(scratch);
+    merge_overlap(l_pre, la, l_suf, r_pre, rb, r_suf, op, &mut sink);
+    sink.finish(left.len(), right.len(), op)
 }
 
 #[inline]
@@ -783,7 +1046,7 @@ impl<W: Word> Chunked<W> {
             let container = if len == SPAN as usize {
                 Container::Full
             } else if len > ARRAY_MAX {
-                let mut bitmap = Box::new([0_u64; WORDS]);
+                let mut bitmap = boxed_words(0);
                 for word in group {
                     let low = low(word);
                     bitmap[usize::from(low >> 6)] |= 1_u64 << (low & 63);
@@ -857,7 +1120,7 @@ impl<W: Word> Chunked<W> {
                     Some(Container::Array(lows.into_boxed_slice()))
                 }
                 c => {
-                    let mut container = Box::new([0_u64; WORDS]);
+                    let mut container = boxed_words(0);
                     container[offset..offset + source.len()].copy_from_slice(source);
                     Some(Container::Bitmap(container, c))
                 }
@@ -1030,6 +1293,7 @@ impl<W: Word> Chunked<W> {
             Operation::Difference => self.keys.len(),
             Operation::Union | Operation::SymmetricDifference => self.keys.len() + other.keys.len(),
         });
+        let mut scratch = Vec::new();
         let (mut i, mut j) = (0, 0);
         while i < self.keys.len() && j < other.keys.len() {
             match self.keys[i].cmp(&other.keys[j]) {
@@ -1058,7 +1322,7 @@ impl<W: Word> Chunked<W> {
                     }
                     // A full container decides unions and intersections
                     // without a new allocation.
-                    match a.binary_shared(b, op) {
+                    match a.binary_shared(b, op, &mut scratch) {
                         SharedBinary::Empty => {}
                         SharedBinary::Left => builder.share(key, a),
                         SharedBinary::Right => builder.share(key, b),
@@ -1541,7 +1805,7 @@ mod tests {
         // Valid containers with a cursor on their last member. Constructing
         // the private cursor avoids visiting 65,535 members merely to test
         // the transition, keeping this ownership regression bounded in Miri.
-        let mut words = Box::new([0_u64; WORDS]);
+        let mut words = boxed_words(0);
         words[WORDS - 65] = 1_u64 << 63;
         words[WORDS - 64..].fill(u64::MAX);
         let cases = [

@@ -150,14 +150,10 @@ impl<K: Borrow<Q>, Q: Ord + ?Sized> sealed::BorrowedBimapSide<Q> for OrderedBima
 impl<K: Borrow<Q>, Q: Ord + ?Sized> BorrowedBimapSide<Q> for OrderedBimapSide<K> {
     fn pair_of(&self, query: &Q) -> Option<usize> {
         if let SortedIds::U32(ids) = &self.sorted_ids {
-            let mut pair = 0_u32;
-            let ok = ids
-                .binary_search_by(|&id| {
-                    pair = id;
-                    self.items[id as usize].borrow().cmp(query)
-                })
-                .is_ok();
-            return select_unpredictable(ok, Some(pair as usize), None);
+            return ids
+                .binary_search_by(|&id| self.items[id as usize].borrow().cmp(query))
+                .ok()
+                .map(|rank| ids[rank] as usize);
         }
         self.pair_of_other(query)
     }

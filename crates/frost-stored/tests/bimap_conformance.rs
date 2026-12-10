@@ -372,8 +372,22 @@ impl Ord for OrdOnlyKey {
 
 #[test]
 fn ordered_bimap_rank_seams_ord_only_and_multi_duplicate_witnesses() {
-    // Exercise Identity, U32, and 64-bit Usize rank index seams.
-    frost_stored::__private::exercise_bimap_seams();
+    // Public ascending/out-of-order insert, tail/middle removal, freeze, and thaw.
+    let mut id_map = MutableOrderedBimap::new();
+    for i in 0..6_u32 {
+        id_map.try_insert(i * 2, i * 10).unwrap();
+    }
+    assert_eq!(id_map.remove_left(&10), Some((10, 50)));
+    assert_eq!(id_map.remove_left(&6), Some((6, 30)));
+    assert_eq!(id_map.remove_left(&2), Some((2, 10)));
+    let frozen_id = id_map.freeze();
+    assert_eq!(frozen_id.get_by_left(&8), Some(&40));
+    assert_eq!(frozen_id.get_by_left(&2), None);
+    let mut thawed_id = frozen_id.thaw();
+    assert_eq!(thawed_id.get_by_right(&40), Some(&8));
+    thawed_id.try_insert(1, 5).unwrap();
+    assert_eq!(thawed_id.get_by_left(&1), Some(&5));
+    assert_eq!(thawed_id.get_by_right(&5), Some(&1));
 
     // Ord-only contract: neither planning nor lookup invokes PartialEq::eq.
     let asc = FrozenBimap::<OrdOnlyKey, OrdOnlyKey>::try_from_pairs(vec![
