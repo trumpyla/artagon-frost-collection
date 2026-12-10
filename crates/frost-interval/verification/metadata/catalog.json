@@ -3050,6 +3050,54 @@
       "cost": "fast"
     },
     {
+      "id": "T-OVERLAP_TREE-013",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:inline_and_indexed_layouts_cover_all_queries_and_cold_extrema",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "iterator"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "Linear span filter oracle across inline u32, indexed drop-bearing String, and indexed u128 trees plus logarithmic comparison ceiling on MeasuredKey",
+      "scenario": "Exercise all four query kinds, empty trees/queries, cold min_hi extrema pruning, and single-path covering across both inline and indexed pivot layouts",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-OVERLAP_TREE-014",
+      "file": "tests/overlap_tree.rs",
+      "selector": "test:inline_pivot_clone_panic_unwinds_cleanly_without_leaking_payloads",
+      "status": "curated",
+      "tags": [
+        "integration",
+        "interval",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/overlap_tree.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "DropProbe payload drop counts match input length across every injected Clone panic",
+      "scenario": "Inject panics at every pivot clone during try_from_entries and freeze on a non-Copy !needs_drop domain and verify clean unwind with zero leaks",
+      "seed": "none",
+      "target": "tests/overlap_tree.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
       "id": "B-PACKED_CALIBRATION-001",
       "file": "benches/packed_calibration.rs",
       "selector": "bench",

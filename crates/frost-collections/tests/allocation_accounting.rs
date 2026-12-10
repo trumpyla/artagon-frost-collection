@@ -701,10 +701,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(6, 0, 44_000),
         run: case_build_ordered_bimap,
     },
-    // Iter-0: (9, 0, 110_592)
+    // Post H-N5a: (9, 2, 102_400) [Iter-0: (9, 0, 110_592)]
     CaseSpec {
         name: "build.interval_tree",
-        budget: budget(12, 2, 132_000),
+        budget: budget(11, 2, 116_000),
         run: case_build_interval_tree,
     },
     // Iter-0: (0, 0, 0)
@@ -881,10 +881,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(9, 34, 112_000),
         run: case_algebra_hash_set_multimap_compose,
     },
-    // Iter-0: (2, 18, 114_688)
+    // Post H-N5a: (2, 0, 78_448) [Iter-0: (2, 18, 114_688)]
     CaseSpec {
         name: "algebra.interval_tree_depth",
-        budget: budget(4, 22, 136_000),
+        budget: budget(4, 0, 96_000),
         run: case_algebra_interval_tree_depth,
     },
     // Iter-0: (2, 10, 65_528)
