@@ -59,13 +59,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y bats build-essential bzip2 curl jq shellcheck shfmt
-      - name: Cache pinned GNU Make 3.81 and GNU Bash 3.2.57
+      - name: Cache pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57
         id: portability-tools-cache
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/.local/frost-portability
-          key: frost-shell-portability-v1-${{ runner.os }}-${{ runner.arch }}-make3.81-bash3.2.57
-      - name: Build pinned GNU Make 3.81 and GNU Bash 3.2.57 when cache misses
+          key: frost-shell-portability-v2-${{ runner.os }}-${{ runner.arch }}-make4.4.1-make3.81-bash3.2.57
+      - name: Build pinned GNU Make 4.4.1, GNU Make 3.81, and GNU Bash 3.2.57 when cache misses
         if: steps.portability-tools-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
@@ -90,6 +90,17 @@ jobs:
             printf 'error: failed to fetch and verify %s\n' "$rel" >&2
             return 1
           }
+
+          fetch_verified "make/make-4.4.1.tar.gz" \
+            "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3" \
+            "$work/make-4.4.1.tar.gz"
+          tar -xzf "$work/make-4.4.1.tar.gz" -C "$work"
+          (
+            cd "$work/make-4.4.1"
+            ./configure --prefix="$work/stage-make-4.4.1" --without-guile
+            make -j"$(nproc)"
+            cp make "$prefix/bin/make-4.4.1"
+          )
 
           fetch_verified "make/make-3.81.tar.bz2" \
             "f3e69023771e23908f5d5592954d8271d3d6af09693cecfd29cee6fde8550dc" \
@@ -121,6 +132,7 @@ jobs:
             cp bash "$prefix/bin/bash-3.2"
           )
 
+          "$prefix/bin/make-4.4.1" --version
           "$prefix/bin/make-3.81" --version
           "$prefix/bin/bash-3.2" --version
       - name: Check documentation authority metadata
@@ -140,8 +152,9 @@ jobs:
           FROST_RECEIPT_BASE_REF="$base_ref" make receipt-check
       - name: Shell static analysis and 4-combination Make x Bash portability matrix
         run: |
-          make shell-portability \
-            SHELL_PORTABILITY_MAKE_MODERN=/usr/bin/make \
+          "$HOME/.local/frost-portability/bin/make-4.4.1" shell-portability \
+            SHELL_PORTABILITY_MAKE_MODERN="$HOME/.local/frost-portability/bin/make-4.4.1" \
+            SHELL_PORTABILITY_MAKE_MODERN_PREFIX="GNU Make 4.4.1" \
             SHELL_PORTABILITY_MAKE_LEGACY="$HOME/.local/frost-portability/bin/make-3.81" \
             SHELL_PORTABILITY_BASH_MODERN=/usr/bin/bash \
             SHELL_PORTABILITY_BASH_LEGACY="$HOME/.local/frost-portability/bin/bash-3.2" \

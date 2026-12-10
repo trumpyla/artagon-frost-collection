@@ -115,7 +115,10 @@ slowdowns or structural trade-offs that remain and are disclosed below.
   `boxed_words` and single-pass `LowSink`/`ScratchOrBitmap` (`chunked.rs`)
   recovered **`1.974x`** in paired `BAAB`
   ([`baab-chunked-sink.json`](../verification/benchmarks/perf-wave/baab/baab-chunked-sink.json),
-  control drifts `0.08%–5.30%`), bringing all `15` cases faster than W1 in the
+  control drifts `0.08%–5.30%`; non-chunked materialize guardrails recorded
+  medians `+5.73%..+6.26%` on `sorted`/`dense`/`mixed_sorted_dense`
+  `intersection_materialize` without breaching the all-pairs `> 5.5%` rule),
+  bringing all `15` cases faster than W1 in the
   clean-tree archive (`0.51x–0.99x` of W1; `chunked.union_materialize`
   `143.1 us`, `intersection_materialize` `124.3 us`, `difference_materialize`
   `132.0 us`, `symmetric_difference_materialize` `136.4 us`).
@@ -126,7 +129,11 @@ slowdowns or structural trade-offs that remain and are disclosed below.
   recovered **`1.309x`** in paired `BAAB`
   ([`baab-multimap-addr.json`](../verification/benchmarks/perf-wave/baab/baab-multimap-addr.json),
   control drifts `0.09%–4.68%`; every lookup guardrail improved `-7.56%` to
-  `-23.99%`). Small residual `hit_0`/`hit_50` deltas remain disclosed below.
+  `-23.99%`, while non-lookup guardrail medians were `+9.36%` `n64.frost.freeze`,
+  `+8.48%` `n4096.frost.iter` [all 6 pairs slower `+2.8%..+21.72%`, not all
+  above `+5.5%`], and `+8.22%` `n64.frost.build`, with `guardrail_breach: false`
+  under the all-pairs rule). Small residual `hit_0`/`hit_50` deltas remain
+  disclosed below.
 - **Cleared transient host-capture artifacts:** Clean quiet-host re-capture
   at `fcf9e6e0` eliminated the earlier `ordered.balanced_65536.std_count`
   control shift (`844.14 us` / `13.30x` -> clean `151.71 us` / `2.44x`,
@@ -139,13 +146,13 @@ slowdowns or structural trade-offs that remain and are disclosed below.
 
 | Case | Reference (W1 or Control) | Active `perf-wave` (`fcf9e6e0`) | Slower By / Ratio | Root Cause & Disposition |
 | --- | ---: | ---: | ---: | --- |
-| `filter.random_u64.n0.hit_0.fuse8.may_contain` | `0.38 us` (W1) | `1.29 us` (`1.29 ns/op`) | `3.4x` slower vs W1 | LLVM outlines `Core<u8, FuseLayout>::contains` when `FrozenBinaryFuse8` is called from both standalone and `Prefiltered` sites. Splitting out `#[inline(never)] contains_nonempty` (`H-C3b-fuse8-empty`) cut `n=0` to `330 ns` (`3.76x`) but regressed non-empty `xor16.hit_50` (`+6.03%..+12.55%` across all 6 pairs) and `xor8`/`xor16`/`fuse16` medians (`+5.45%..+8.56%`, [`baab-fuse8-empty-reverted.json`](../verification/benchmarks/perf-wave/baab/baab-fuse8-empty-reverted.json)), so `H-C3b-fuse8-empty` was reverted to preserve zero regression on non-empty filters. |
-| `filter.random_u64.n0.hit_0.prefiltered_fuse8_hash_set.contains` | `1,237 ns` (W1) | `1,561 ns` | `1.262x` | Empty `n=0` `Prefiltered` wrapper shares the same outlined `Core<u8, FuseLayout>::contains` codegen as standalone empty `fuse8` above. |
-| `filter.random_u64.n0.blocked_bloom_b10.build` | `19.0 ns` (W1) | `24.4 ns` | `1.281x` (`+5.4 ns`) | Empty `n=0` `FrozenBlockedBloom` build initializes precomputed `SipKey` fields (`+5.4 ns` absolute) alongside `1.77x–2.17x` query gains on populated filters. |
-| `normal.hash_bag.n65536.frost.freeze` | `24.8 ns` (W1) | `33.7 ns` | `1.36x` (`+8.9 ns`) | Guarded `shrink_to_fit` capacity check in batched O(1) freeze; accepted sub-40 ns trade-off alongside `1.168x` build and `-89%` algebra allocs. |
+| `filter.random_u64.n0.hit_0.fuse8.may_contain` | `0.38 us` (W1) | `1.29 us` (`1.29 ns/op`) | `3.4x` slower vs W1 | Observed after adding `Prefiltered` callers alongside standalone `FrozenBinaryFuse8` (`Core<u8, FuseLayout>::contains` inlining trade-off). Splitting out `#[inline(never)] contains_nonempty` (`H-C3b-fuse8-empty`) cut `n=0` to `330 ns` (`3.76x`) but regressed non-empty `xor16.hit_50` (`+6.03%..+12.55%` across all 6 pairs) and `xor8`/`xor16`/`fuse16` medians (up to `+8.56%`, [`baab-fuse8-empty-reverted.json`](../verification/benchmarks/perf-wave/baab/baab-fuse8-empty-reverted.json)), so `H-C3b-fuse8-empty` was reverted to preserve zero regression on non-empty filters. |
+| `filter.random_u64.n0.hit_0.prefiltered_fuse8_hash_set.contains` | `1,237 ns` (W1) | `1,561 ns` | `1.262x` | Empty `n=0` `Prefiltered` wrapper shares the `Core<u8, FuseLayout>::contains` path noted on standalone empty `fuse8` above. |
+| `filter.random_u64.n0.blocked_bloom_b10.build` | `19.0 ns` (W1) | `24.4 ns` | `1.281x` (`+5.4 ns`) | Observed on empty `n=0` `FrozenBlockedBloom` build after precomputing `SipKey` fields (`+5.4 ns` absolute) alongside `1.77x–2.17x` query gains on populated filters. |
+| `normal.hash_bag.n65536.frost.freeze` | `24.8 ns` (W1) | `33.7 ns` | `1.36x` (`+8.9 ns`) | Accepted sub-40 ns trade-off observed alongside the guarded `shrink_to_fit` check in batched O(1) freeze, `1.168x` build, and `-89%` algebra allocs. |
 | `normal.hash_bag.n64/n4096/n65536.frost.thaw` | `4.9 / 5.0 / 18.07 ns` (W1) | `4.9 / 5.5 / 21.40 ns` | `1.00x / 1.10x / 1.185x` (`+0.5–3.3 ns`) | Small O(1) transition delta (`+3.3 ns` at `n65536`); disclosed alongside `H-N7-hash_bag`. |
-| `u64.factory_uniform_seed=32;...chunked.intersection_count` | `17,554 ns` (W1) | `21,373 ns` | `1.218x` | Residual `u64` uniform sparse chunked count trade-off alongside `19.91x`/`44.62x` `u32.runs` and `1.974x` `u32.factory_chunks` recoveries. |
-| `ordered.head_64_65536.frost_subset` | `41.6 ns` (W1) | `46.6 ns` | `1.120x` (`+5.0 ns`) | Small sub-50 ns subset probe trade-off from `ordered_search` narrowing alongside `2.19x–4.87x` `n=65,536` ordered lookup gains. |
+| `u64.factory_uniform_seed=32;...chunked.intersection_count` | `17,554 ns` (W1) | `21,373 ns` | `1.218x` | Residual `u64` uniform sparse chunked count trade-off observed alongside `19.91x`/`44.62x` `u32.runs` and `1.974x` `u32.factory_chunks` recoveries. |
+| `ordered.head_64_65536.frost_subset` | `41.6 ns` (W1) | `46.6 ns` | `1.120x` (`+5.0 ns`) | Small sub-50 ns subset probe trade-off observed alongside `ordered_search` changes and `2.19x–4.87x` `n=65,536` ordered lookup gains. |
 | `normal.ordered_multimap.n4096/n64.frost.lookup` (`hit_0` / `hit_50`) | `1,917 / 822 ns` (`hit_0`, W1) | `2,175.7 / 924.4 ns` (`hit_0`); `hit_50` `1.105x / 1.050x` (overlapping ranges) | `1.135x / 1.125x` (`hit_0`, `+0.4–1.0 ns/op`) | Residual branchless `ordered_search` loop trade-off after `H-N3c-multimap-addr` (`1.309x` recovery); accepted alongside `1.40x` (`n64` `hit_50` vs `BTreeMap`) and `2.19x–4.87x` `n=65,536` ordered wins. |
 | `normal.bimap.n4096.frost.lookup.hit_50` / `n64.hit_100` | `11.71 us` / `3.02 us` (W1) | `13.16 us` / `3.28 us` | `1.12x` / `1.09x` | Accepted SoA + branchless `SortedIds` trade-off alongside `1,053x`/`1,185x` O(1) zero-alloc `freeze`/`thaw` and `1.287x` `build`. |
 | `normal.ordered_map.n64.frost.lookup.hit_0` | `931.8 ns` (W1) | `981.2 ns` | `1.05x` (`+0.19 ns/op`) | Accepted residual small-table miss cost alongside `2.191x` `n=65,536` `hit_50` lookup (`H-N3a+N3b`). |

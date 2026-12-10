@@ -193,7 +193,7 @@
       "obligations": [
         "ordered_search::candidate_ref",
         "ordered_search::candidate_ref_and_index",
-        "ordered_search::binary_search_by"
+        "ordered_search::rank_by"
       ]
     }
   ],
@@ -7825,7 +7825,7 @@
       "contracts": [
         "C-ORDERED-SEARCH-PARITY"
       ],
-      "oracle": "Exact parity with slice::binary_search across sampled sizes [0, 1, 2, 3, 7, 16, 127, 128, 129, 255, 256, 4096, 5000], skew-threshold transitions, and zero-sized-type rank computation",
+      "oracle": "Exact parity with slice::binary_search across sampled sizes [0, 1, 7, 255, 256, 257, 4095, 4096, 4097, 5000, 10000], skew-threshold transitions, and zero-sized-type rank computation",
       "scenario": "Verify private ordered_search branchless/standard rank and insertion-position seams and ZST index fallback across sampled table sizes and boundary probes without exposing release test drivers",
       "seed": "none",
       "target": "src/lib.rs",

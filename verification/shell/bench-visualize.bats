@@ -69,14 +69,32 @@ JSON
 iter	hyp_id	bead_id	base_sha	cand_sha	decision	bench_target	primary_case	rounds	aa_noise_pct	before_ns	after_ns	speedup_ratio	allocs_before_after	bytes_before_after	worst_guardrail_and_delta	notes
 1	H-N3a	frost-9fn.2	1111111111111111111111111111111111111111	2222222222222222222222222222222222222222	KEEP	hashed_collections	normal.ordered_map.n4096.frost.lookup.hit_50	3	1.2	4864.0	2432.0	2.000	1/1	16384/16384	none	clean win
 2	H-N9x	frost-9fn.2	2222222222222222222222222222222222222222	none	REVERT	hashed_collections	normal.hash_map.n4096.frost.lookup.hit_50	3	1.2	1640.0	1750.0	0.937	1/2	16384/32768	foreignbox07:+4.2% </script><script>alert(1)</script>	/Users/alice/secret /opt/private/ws build-box.corp.local 550e8400-e29b-41d4-a716-446655440000 2026-12-10T01:02:03Z https://evil.example/leak RUSTFLAGS=-Ctarget-cpu=native
-3	H-C1b-r1	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_seed13:4.602>4.50	untimed rejection
+3	H-C1b-r1	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_0..N_seed13:4.602>4.50	untimed rejection
+4	H-C1b-r2	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	bpk_secretbox07:4.602>4.50	unregistered bpk suffix must be dropped
+5	H-C1b-r3	frost-9fn.5	2222222222222222222222222222222222222222	none	REVERT	exotic_mphf	mphf.random_u64.64b.n16384.hit_100.mphf_map.get	0	4.48	15677.0	NA	NA	0/0	0/0	unregistered.host07:+4.2%	unregistered dotted guardrail must be dropped
 TSV
 
-  mkdir -p "$work/profiles/hashed_collections.MkTmp99X" "$work/profiles_renamed/foreignhost-bob-capture"
+  # Real bench-profile.sh observation.json producer schema (top-level bench_pkg + bench_target,
+  # string target triple), plus crafted unregistered and legacy-object observations that MUST
+  # both fall back to fixed profile-NN labels.
+  mkdir -p "$work/profiles/hashed_collections.MkTmp99X" \
+    "$work/profiles/unregistered_craft" \
+    "$work/profiles/legacy_object_craft" \
+    "$work/profiles_renamed/foreignhost-bob-capture" \
+    "$work/profiles_renamed/unregistered_craft_alt" \
+    "$work/profiles_renamed/legacy_object_craft_alt"
   cat >"$work/profiles/hashed_collections.MkTmp99X/observation.json" <<'JSON'
-{"schema":"frost-bench-profile-observation/v1","target":{"package":"frost-stored","bench":"hashed_collections"}}
+{"schema":"frost-bench-profile-observation/v1","target":"aarch64-apple-darwin","bench_pkg":"frost-stored","bench_target":"hashed_collections"}
+JSON
+  cat >"$work/profiles/unregistered_craft/observation.json" <<'JSON'
+{"schema":"frost-bench-profile-observation/v1","target":"aarch64-apple-darwin","bench_pkg":"alice-macbook","bench_target":"secret_host_bench"}
+JSON
+  cat >"$work/profiles/legacy_object_craft/observation.json" <<'JSON'
+{"schema":"frost-bench-profile-observation/v1","target":{"package":"carol-laptop","bench":"private_target"}}
 JSON
   cp "$work/profiles/hashed_collections.MkTmp99X/observation.json" "$work/profiles_renamed/foreignhost-bob-capture/observation.json"
+  cp "$work/profiles/unregistered_craft/observation.json" "$work/profiles_renamed/unregistered_craft_alt/observation.json"
+  cp "$work/profiles/legacy_object_craft/observation.json" "$work/profiles_renamed/legacy_object_craft_alt/observation.json"
   cat >"$work/profiles/hashed_collections.MkTmp99X/top-symbols.tsv" <<'TSV'
 samples	pct	symbol
 42	70.0%	frost::ordered::lookup
@@ -84,7 +102,17 @@ samples	pct	symbol
 10	10.0%	build-box.corp.local
 5	5.0%	550e8400-e29b-41d4-a716-446655440000
 TSV
+  cat >"$work/profiles/unregistered_craft/top-symbols.tsv" <<'TSV'
+samples	pct	symbol
+12	100.0%	frost::filter::probe
+TSV
+  cat >"$work/profiles/legacy_object_craft/top-symbols.tsv" <<'TSV'
+samples	pct	symbol
+9	100.0%	frost::mphf::probe
+TSV
   cp "$work/profiles/hashed_collections.MkTmp99X/top-symbols.tsv" "$work/profiles_renamed/foreignhost-bob-capture/top-symbols.tsv"
+  cp "$work/profiles/unregistered_craft/top-symbols.tsv" "$work/profiles_renamed/unregistered_craft_alt/top-symbols.tsv"
+  cp "$work/profiles/legacy_object_craft/top-symbols.tsv" "$work/profiles_renamed/legacy_object_craft_alt/top-symbols.tsv"
 
   USER=alice HOME=/Users/alice run "$py" -I "$viz_script" \
     --baseline "$work/base" \
@@ -173,9 +201,12 @@ for f in sorted(glob.glob(sys.argv[1] + '/*.svg')):
   [ "$status" -eq 0 ]
   cmp -s "$work/out1/html/index.html" "$work/out_renamed/html/index.html"
   grep -Fq '"label":"frost-stored/hashed_collections"' "$work/out1/html/index.html"
+  grep -Fq '"label":"profile-02"' "$work/out1/html/index.html"
+  grep -Fq '"label":"profile-03"' "$work/out1/html/index.html"
+  grep -Fq 'bpk_0..N_seed13:4.602\u003e4.50' "$work/out1/html/index.html"
 
   # Home-root USER redaction must not alter non-home slash tokens such as "bag/map" when USER=map.
-  USER=map run "$py" -I -c 'import importlib.util, sys
+  USER=map run "$py" -I -B -c 'import importlib.util, sys
 spec = importlib.util.spec_from_file_location("bv", sys.argv[1])
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -188,7 +219,8 @@ assert "map" not in mod.sanitize_text("/Users/map/secret")' "$viz_script"
   for artifact in "$work"/out1/svgs/*.svg "$work/out1/html/index.html" "$work/out1/html/profiles/profile-01-top-symbols.tsv"; do
     for leak in '/Users/alice' '/opt/private' 'build-box.corp.local' '550e8400-e29b-41d4-a716-446655440000' \
       '2026-12-10T01:02:03Z' 'https://evil.example' 'RUSTFLAGS' '<script>alert(1)</script>' \
-      'MkTmp99X' 'foreignhost' 'foreignbox07'; do
+      'MkTmp99X' 'foreignhost' 'foreignbox07' 'alice-macbook' 'secret_host_bench' \
+      'carol-laptop' 'private_target' 'bpk_secretbox07' 'unregistered.host07'; do
       run grep -Fq "$leak" "$artifact"
       [ "$status" -ne 0 ]
     done
@@ -282,6 +314,40 @@ JSON
     --html-dir "$work/out_cross/html"
   [ "$status" -eq 0 ]
   grep -Fq 'No same-revision Frost-vs-Control pairs found' "$work/out_cross/svgs/speedup-ratios.svg"
+
+  # Distinct 40-hex commits sharing an identical 8-char prefix MUST still be rejected (exit 2).
+  mkdir -p "$work/prefix_collision/native" "$work/out_prefix/svgs" "$work/out_prefix/html"
+  cp "$work/mixed_rev/native/frost-stored.a.csv" "$work/prefix_collision/native/frost-stored.a.csv"
+  cp "$work/mixed_rev/native/frost-stored.b.csv" "$work/prefix_collision/native/frost-stored.b.csv"
+  cat >"$work/prefix_collision/native/frost-stored.a.provenance.json" <<'JSON'
+{"schema":"frost-bench-provenance/v1","source_revision":"11111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source_dirty":false,"rustc":"rustc 1.99.1","cpu_model":"Apple M2 Pro"}
+JSON
+  cat >"$work/prefix_collision/native/frost-stored.b.provenance.json" <<'JSON'
+{"schema":"frost-bench-provenance/v1","source_revision":"11111111bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","source_dirty":false,"rustc":"rustc 1.99.1","cpu_model":"Apple M2 Pro"}
+JSON
+  run "$py" -I "$viz_script" \
+    --baseline "$work/prefix_collision" \
+    --svg-dir "$work/out_prefix/svgs" \
+    --html-dir "$work/out_prefix/html"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'conflicting source_revision'* ]]
+
+  # Two separate unknown-revision CSVs resolving to the SAME (package, target) MUST NOT cross-pair.
+  mkdir -p "$work/unknown_split/native" "$work/out_unknown_split/svgs" "$work/out_unknown_split/html"
+  cat >"$work/unknown_split/native/part1.csv" <<'CSV'
+case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns
+normal.ordered_map.n64.frost.lookup.hit_50,100,100.0,95.0,105.0,95,98,100,100,102,104,105
+CSV
+  cat >"$work/unknown_split/native/part2.csv" <<'CSV'
+case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns
+normal.ordered_map.n64.std.lookup.hit_50,100,500.0,495.0,505.0,495,498,500,500,502,504,505
+CSV
+  run "$py" -I "$viz_script" \
+    --baseline "$work/unknown_split" \
+    --svg-dir "$work/out_unknown_split/svgs" \
+    --html-dir "$work/out_unknown_split/html"
+  [ "$status" -eq 0 ]
+  grep -Fq 'No same-revision Frost-vs-Control pairs found' "$work/out_unknown_split/svgs/speedup-ratios.svg"
 }
 
 @test "bench-visualize rejects quick-mode and malformed CSVs, blocks profile symlink escapes, and preserves prior bytes atomically on failure" {
@@ -358,7 +424,7 @@ CSV
   # Fault injection for atomic publisher:
   # (1) Mid-write staging failure cleans up the partial temp file immediately.
   # (2) Failed rollback rename preserves the backup copy and logs its recovery path on stderr.
-  run "$py" -I -c 'import importlib.util, os, pathlib, sys
+  run "$py" -I -B -c 'import importlib.util, os, pathlib, sys
 spec = importlib.util.spec_from_file_location("bv", sys.argv[1])
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)

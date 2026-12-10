@@ -64,7 +64,7 @@ _RE_SAFE_SYMBOL_SIMPLE = re.compile(
 _RE_SAFE_SYMBOL_GENERIC = re.compile(r"^[<]?[_A-Za-z][_A-Za-z0-9:<>(), *&\[\]{}+>-]{0,179}$")
 _RE_LLVM_SUFFIX = re.compile(r"\.llvm\.[0-9]+$")
 _RE_HEX_ADDR = re.compile(r"^0x[0-9a-fA-F]+$")
-_RE_REV_HEX = re.compile(r"^[0-9a-f]{7,40}$")
+_RE_REV_HEX = re.compile(r"^[0-9a-f]{40}$")
 _RE_RUSTC_VER = re.compile(r"\brustc\s+([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?)")
 _RE_RUSTC_REL = re.compile(r"(?m)^release:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?)\s*$")
 _RE_CPU_MODEL = re.compile(r"^[A-Za-z0-9_()@., +-]{1,64}$")
@@ -377,16 +377,22 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
 
 def load_bench_tags(
     tags_root: Path | None,
-) -> tuple[dict[str, dict[str, Any]], dict[str, str], dict[tuple[str, str, str], str]]:
-    """Load bench-tags.json and bench-inventory.json control links via strict allowlist."""
+) -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, str],
+    dict[tuple[str, str, str], str],
+    set[tuple[str, str]],
+]:
+    """Load bench-tags.json, bench-inventory.json control links, and known (pkg, target) pairs."""
     meta_by_case: dict[str, dict[str, Any]] = {}
     controls_by_case: dict[str, str] = {}
     controls_by_key: dict[tuple[str, str, str], str] = {}
+    known_targets: set[tuple[str, str]] = set()
     if tags_root is None or not tags_root.is_dir():
-        return meta_by_case, controls_by_case, controls_by_key
+        return meta_by_case, controls_by_case, controls_by_key, known_targets
     crates_dir = tags_root / "crates"
     if not crates_dir.is_dir():
-        return meta_by_case, controls_by_case, controls_by_key
+        return meta_by_case, controls_by_case, controls_by_key, known_targets
 
     for tag_file in sorted(crates_dir.glob("*/verification/metadata/bench-tags.json")):
         try:
@@ -405,6 +411,8 @@ def load_bench_tags(
                 continue
             target_stem = Path(target_name).stem
             target_clean = sanitize_ident(target_stem, _RE_IDENT, "default")
+            if pkg != "unknown" and target_clean != "default":
+                known_targets.add((pkg, target_clean))
             for entry in entries:
                 if not isinstance(entry, dict):
                     continue
@@ -457,6 +465,8 @@ def load_bench_tags(
             if not isinstance(entries, list):
                 continue
             target_clean = sanitize_ident(Path(target_name).stem, _RE_IDENT, "default")
+            if pkg_clean != "unknown" and target_clean != "default":
+                known_targets.add((pkg_clean, target_clean))
             for entry in entries:
                 if not isinstance(entry, dict):
                     continue
@@ -469,7 +479,7 @@ def load_bench_tags(
                     controls_by_case[name] = ctrl_clean
                     controls_by_key[(pkg_clean, target_clean, name)] = ctrl_clean
 
-    return meta_by_case, controls_by_case, controls_by_key
+    return meta_by_case, controls_by_case, controls_by_key, known_targets
 
 
 def load_provenance(source_path: Path) -> dict[str, str]:
@@ -513,7 +523,7 @@ def load_provenance(source_path: Path) -> dict[str, str]:
         if isinstance(raw_rev, str):
             rev_s = raw_rev.strip().lower()
             if _RE_REV_HEX.match(rev_s):
-                revs.add(rev_s[:8])
+                revs.add(rev_s)
 
         raw_dirty = doc.get("source_dirty")
         if isinstance(raw_dirty, bool):
@@ -539,7 +549,7 @@ def load_provenance(source_path: Path) -> dict[str, str]:
                 cpus.add(cpu_clean)
 
     if len(revs) == 1:
-        short_sha = next(iter(revs))
+        short_sha = next(iter(revs))[:8]
     elif len(revs) > 1:
         short_sha = "mixed"
     else:
@@ -577,7 +587,7 @@ def _pkg_and_target_from_filename(path: Path) -> tuple[str, str]:
 
 
 def _csv_source_revision(csv_path: Path) -> str:
-    """Read allowlisted source_revision from the CSV's sibling provenance/host sidecar."""
+    """Read full validated 40-hex source_revision from the CSV's sibling provenance/host sidecar."""
     sidecar_candidates = [
         csv_path.with_suffix(".provenance.json"),
         csv_path.with_suffix(".host.json"),
@@ -594,7 +604,7 @@ def _csv_source_revision(csv_path: Path) -> str:
         if isinstance(doc, dict) and isinstance(doc.get("source_revision"), str):
             rev_s = doc["source_revision"].strip().lower()
             if _RE_REV_HEX.match(rev_s):
-                return rev_s[:8]
+                return rev_s
     return ""
 
 
@@ -631,15 +641,19 @@ def load_native_csv_dir(
     keyed_rows: dict[tuple[str, str, str], dict[str, Any]] = {}
     by_case: dict[str, dict[str, Any]] = {}
     dataset_revs: set[str] = set()
+    has_unknown_rev = False
 
     for csv_path in csv_files:
         csv_rev = _csv_source_revision(csv_path)
         if csv_rev:
             dataset_revs.add(csv_rev)
-            if require_single_revision and len(dataset_revs) > 1:
-                raise InputValidationError(
-                    f"conflicting source_revision values in dataset {root}: {sorted(dataset_revs)}"
-                )
+        else:
+            has_unknown_rev = True
+        if require_single_revision and (len(dataset_revs) > 1 or (dataset_revs and has_unknown_rev)):
+            revs_desc = sorted(dataset_revs) + (["<unknown>"] if has_unknown_rev else [])
+            raise InputValidationError(
+                f"conflicting source_revision values in dataset {root}: {revs_desc}"
+            )
         try:
             raw_text = csv_path.read_text(encoding="utf-8")
         except OSError as exc:
@@ -727,6 +741,7 @@ def load_native_csv_dir(
                 "package": pkg,
                 "target": target,
                 "source_revision": csv_rev,
+                "source_csv": str(csv_path),
                 "iterations": iterations,
                 "median_ns": median_ns,
                 "min_ns": min_ns,
@@ -857,7 +872,29 @@ def _parse_opt_positive_float(raw: str | None) -> float | None:
 
 
 _RE_GUARDRAIL_PCT = re.compile(r"^([+-]?[0-9]+(?:\.[0-9]+)?)%$")
-_RE_GUARDRAIL_BPK = re.compile(r"^(bpk_[A-Za-z0-9_.]+):([0-9]+(?:\.[0-9]+)?[<>]=?[0-9]+(?:\.[0-9]+)?)$")
+_ALLOWED_BPK_METRICS: frozenset[str] = frozenset(
+    {
+        "bpk",
+        "bpk_index",
+        "bpk_0..N",
+        "bpk_seam",
+        "bpk_clustered",
+        "bpk_gap16",
+        "bpk_random_u64",
+        "bpk_sequential",
+        "bpk_fuse8",
+        "bpk_fuse16",
+        "bpk_xor8",
+        "bpk_xor16",
+        "bpk_bloom",
+        "bpk_mphf",
+        "bpk_elias_fano",
+    }
+)
+_RE_BPK_METRIC_ID = re.compile(r"^(bpk(?:_[A-Za-z0-9.]+)?)(?:_seed([0-9]{1,4}))?$")
+_RE_GUARDRAIL_BPK = re.compile(
+    r"^([A-Za-z0-9_.]+):([0-9]+(?:\.[0-9]+)?[<>]=?[0-9]+(?:\.[0-9]+)?)$"
+)
 
 
 def parse_guardrail_field(
@@ -865,27 +902,28 @@ def parse_guardrail_field(
 ) -> tuple[str | None, float | None, str]:
     """Parse worst_guardrail_and_delta strictly into (case_id, delta_pct, display).
 
-    Accepts only 'none', '<registered_case_id>:<signed_pct>%', or structured
-    footprint bounds ('bpk_...:<num>><num>'). Any unregistered token, bare
-    hostname, or free-text suffix is omitted so raw input never reaches the HTML.
+    Accepts only 'none', '<registered_case_id>:<signed_pct>%', or allowlisted
+    structured footprint bounds ('<allowed_bpk_metric>[_seedN]:<num><op><num>').
+    Any unregistered token, bare hostname, or free-text suffix is omitted so raw
+    input never reaches emitted SVGs or HTML.
     """
     text = (raw or "").strip()
     if not text or re.match(r"^none(?::0(?:\.0+)?%)?$", text, flags=re.IGNORECASE):
         return None, None, "none:0.0%"
     m_bpk = _RE_GUARDRAIL_BPK.match(text)
     if m_bpk:
-        return None, None, f"{m_bpk.group(1)}:{m_bpk.group(2)}"
+        metric_id, bound_expr = m_bpk.group(1), m_bpk.group(2)
+        m_metric = _RE_BPK_METRIC_ID.match(metric_id)
+        if m_metric and m_metric.group(1) in _ALLOWED_BPK_METRICS:
+            return None, None, f"{metric_id}:{bound_expr}"
+        return None, None, "none"
     if ":" in text:
         cand_case, cand_delta = text.rsplit(":", 1)
         m_pct = _RE_GUARDRAIL_PCT.match(cand_delta.strip())
         if m_pct and _RE_CASE_ID.match(cand_case):
             delta_val = float(m_pct.group(1))
-            if math.isfinite(delta_val):
-                if registered_cases:
-                    if cand_case in registered_cases:
-                        return cand_case, delta_val, f"{cand_case}:{m_pct.group(1)}%"
-                elif "." in cand_case:
-                    return cand_case, delta_val, f"{cand_case}:{m_pct.group(1)}%"
+            if math.isfinite(delta_val) and cand_case in registered_cases:
+                return cand_case, delta_val, f"{cand_case}:{m_pct.group(1)}%"
     return None, None, "none"
 
 
@@ -990,9 +1028,14 @@ def load_results_tsvs(
     return rows
 
 
-def _validated_profile_label_from_observation(obs_path: Path, root_resolved: Path) -> str | None:
-    """Derive a deterministic label solely from validated target IDs inside observation.json."""
-    if not obs_path.is_file():
+def _validated_profile_label_from_observation(
+    obs_path: Path,
+    root_resolved: Path,
+    known_targets: set[tuple[str, str]],
+) -> str | None:
+    """Derive a deterministic label solely from real bench-profile.sh observation.json
+    metadata verified against known workspace (package, bench_target) pairs."""
+    if not obs_path.is_file() or not known_targets:
         return None
     try:
         resolved_obs = obs_path.resolve()
@@ -1003,20 +1046,26 @@ def _validated_profile_label_from_observation(obs_path: Path, root_resolved: Pat
         return None
     if not isinstance(doc, dict) or doc.get("schema") != "frost-bench-profile-observation/v1":
         return None
-    target = doc.get("target")
-    if not isinstance(target, dict):
+    # Real producer emits target as a target-triple string, with bench_pkg + bench_target at top level.
+    target_triple = doc.get("target")
+    if target_triple is not None and not isinstance(target_triple, str):
         return None
-    pkg = sanitize_ident(target.get("package"), _RE_IDENT, "")
-    bench = sanitize_ident(target.get("bench"), _RE_IDENT, "")
-    if pkg and bench:
+    raw_pkg = doc.get("bench_pkg")
+    raw_bench = doc.get("bench_target")
+    if not isinstance(raw_pkg, str) or not isinstance(raw_bench, str):
+        return None
+    pkg = sanitize_ident(raw_pkg, _RE_IDENT, "")
+    bench = sanitize_ident(raw_bench, _RE_IDENT, "")
+    if not pkg or not bench or pkg != raw_pkg.strip() or bench != raw_bench.strip():
+        return None
+    if (pkg, bench) in known_targets:
         return f"{pkg}/{bench}"
-    if bench:
-        return bench
     return None
 
 
 def discover_and_stage_profile_summaries(
     profile_dir: Path | None,
+    known_targets: set[tuple[str, str]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Discover top-symbols.tsv strictly inside profile_dir and build safe local copies.
 
@@ -1061,7 +1110,9 @@ def discover_and_stage_profile_summaries(
         content = "\n".join(out_lines) + "\n"
         content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
         obs_label = _validated_profile_label_from_observation(
-            resolved_tsv.parent / "observation.json", root_resolved
+            resolved_tsv.parent / "observation.json",
+            root_resolved,
+            known_targets or set(),
         )
         top_syms = [f"{sym} ({pct})" for _, pct, sym in sanitized_rows[:5]]
         # Sort by validated benchmark ID (or "" for fallback) + content hash so
@@ -1268,7 +1319,12 @@ def pair_speedup_cases(
             unmatched_frost += 1
             continue
         ct = group_rows[ctrl_case]
-        if fr.get("source_revision", "") != ct.get("source_revision", ""):
+        fr_rev = fr.get("source_revision", "")
+        ct_rev = ct.get("source_revision", "")
+        if fr_rev != ct_rev:
+            unmatched_frost += 1
+            continue
+        if not fr_rev and fr.get("source_csv") != ct.get("source_csv"):
             unmatched_frost += 1
             continue
         if fr["median_ns"] <= 0.0 or ct["median_ns"] <= 0.0:
@@ -2492,7 +2548,9 @@ def main(argv: list[str]) -> int:
         tags_root = script_root if (script_root / "crates").is_dir() else None
 
     try:
-        tags_index, inventory_controls, inventory_controls_by_key = load_bench_tags(tags_root)
+        tags_index, inventory_controls, inventory_controls_by_key, known_targets = load_bench_tags(
+            tags_root
+        )
         has_candidate = bool(args.candidate)
         baseline_keyed, baseline_rows = load_native_csv_dir(
             baseline_path, tags_index, require_single_revision=not has_candidate
@@ -2516,7 +2574,9 @@ def main(argv: list[str]) -> int:
         results_rows = load_results_tsvs(args.results_tsv, registered_cases=registered_cases)
 
         profile_dir = Path(args.profile_dir) if args.profile_dir else None
-        profile_entries, staged_profiles = discover_and_stage_profile_summaries(profile_dir)
+        profile_entries, staged_profiles = discover_and_stage_profile_summaries(
+            profile_dir, known_targets=known_targets
+        )
     except InputValidationError as exc:
         sys.stderr.write(f"error: {exc}\n")
         return 2

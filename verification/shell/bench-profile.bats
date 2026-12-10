@@ -9,7 +9,8 @@
   mkdir -p "$fixture/scripts" "$fixture/crates/frost-stored/verification/metadata"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-profile.sh" "$fixture/scripts/"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$fixture/scripts/"
-  chmod +x "$fixture/scripts/bench-profile.sh" "$fixture/scripts/bench-lock.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-selector.sh" "$fixture/scripts/"
+  chmod +x "$fixture/scripts/bench-profile.sh" "$fixture/scripts/bench-lock.sh" "$fixture/scripts/bench-selector.sh"
   cd "$fixture" || return 1
 
   cat >"$fixture/crates/frost-stored/verification/metadata/bench-inventory.json" <<'JSON'
@@ -171,7 +172,8 @@ STUB
   mkdir -p "$fixture/scripts" "$fixture/crates/frost-stored/verification/metadata"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-profile.sh" "$fixture/scripts/"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$fixture/scripts/"
-  chmod +x "$fixture/scripts/bench-profile.sh" "$fixture/scripts/bench-lock.sh"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-selector.sh" "$fixture/scripts/"
+  chmod +x "$fixture/scripts/bench-profile.sh" "$fixture/scripts/bench-lock.sh" "$fixture/scripts/bench-selector.sh"
   cd "$fixture" || return 1
 
   cat >"$fixture/crates/frost-stored/verification/metadata/bench-inventory.json" <<'JSON'
@@ -375,12 +377,20 @@ STUB
 ]}}
 JSON
   rm -rf target/bench-profiles
-  STUB_MODE=unsymbolicated FROST_BENCH_LLC_BYTES="  65536  " FROST_BENCH_LOCK_PATH="$lock_path" \
+  STUB_MODE=unsymbolicated FROST_BENCH_LLC_BYTES="  +65536  " FROST_BENCH_LOCK_PATH="$lock_path" \
     BENCH=sets BENCH_TAGS="tier=cold" SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
     FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
   # Cold case was admitted by preflight (so it reached samply/CSV verification rather than failing zero-match exit 2).
   [ "$status" -eq 1 ]
   [[ "$output" == *'unexpected_bench_csv_case'* || "$output" == *'missing_expected_bench_csv_case'* ]]
+
+  # Explicit warm-or-cold tag selection (tier=default+cold) with unset LLC exits 2 before Cargo.
+  rm -rf target/bench-profiles
+  STUB_MODE=unsymbolicated FROST_BENCH_LLC_BYTES="" FROST_BENCH_LOCK_PATH="$lock_path" \
+    BENCH=sets BENCH_TAGS="tier=default+cold" SAMPLY=./samply-stub CARGO=./cargo-stub RUSTC=./rustc-stub \
+    FROST_REPO_ROOT="$fixture" run "${FROST_TEST_BASH:-bash}" scripts/bench-profile.sh
+  [ "$status" -eq 2 ]
+  [[ "$output" == *'FROST_BENCH_LLC_BYTES >= 65536'* ]]
   mv "$fixture/bench-tags.orig.json" "$fixture/crates/frost-stored/verification/metadata/bench-tags.json"
 
   # Unsupported symbol table layout propagates jq extractor failure instead of emitting measured [].
@@ -421,6 +431,7 @@ JSON
   mkdir -p "$fixture/scripts"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-profile.sh" "$fixture/scripts"
   cp "$BATS_TEST_DIRNAME/../../scripts/bench-lock.sh" "$fixture/scripts"
+  cp "$BATS_TEST_DIRNAME/../../scripts/bench-selector.sh" "$fixture/scripts"
   cd "$fixture" || return 1
   cat >rustc-stub <<'STUB'
 #!/usr/bin/env bash
@@ -834,6 +845,10 @@ JSON
     (.before_bin_sha256 | length == 64) and
     (.after_bin_sha256 | length == 64) and
     .aa_band_derivation.declared_aa_noise_pct == 2.0 and
+    .aa_band_derivation.method == "manual_threshold" and
+    (.rustc | length > 0) and
+    .before_arm_patched == false and
+    .after_arm_patched == false and
     .base_revision == "1111111111111111111111111111111111111111" and
     .candidate_revision == "2222222222222222222222222222222222222222"
   ' "$work/out-ok/baab-summary.json"
@@ -900,6 +915,166 @@ ROSTER
     any(.roster_issues[]; .case_name == "normal.ordered_map.n4096.frost.iter" and .arm == "before") and
     any(.roster_issues[]; .case_name == "normal.ordered_map.n4096.frost.iter" and .arm == "after")
   ' "$work/out-both-dropped/baab-summary.json"
+
+  # Non-designated control-like row in --roster-file omitted from BOTH arms with
+  # fast primary and stable designated control MUST return BLOCKED (never dropped into KEEP).
+  cat >"$work/before_fast_omit_ctrl_like" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.0,99.0,101.0,99,99.5,100,100,100.5,100.8,101\n'
+STUB
+  cat >"$work/after_fast_omit_ctrl_like" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.5,99.5,101.5,99.5,100,100.5,100.5,101,101.2,101.5\n'
+STUB
+  chmod +x "$work/before_fast_omit_ctrl_like" "$work/after_fast_omit_ctrl_like"
+  cat >"$work/ctrl-like-roster.txt" <<'ROSTER'
+normal.ordered_map.n4096.frost.lookup.hit_50
+normal.ordered_map.n4096.std.lookup.hit_50
+normal.ordered_map.n4096.std.iter
+ROSTER
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_fast_omit_ctrl_like" --after-bin "$work/after_fast_omit_ctrl_like" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --roster-file "$work/ctrl-like-roster.txt" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-ctrl-like-dropped"
+  [ "$status" -eq 4 ]
+  jq -e '
+    .decision == "BLOCKED" and
+    .roster_complete == false and
+    (.expected_guardrails | index("normal.ordered_map.n4096.std.iter") != null) and
+    any(.roster_issues[]; .kind == "missing" and .case_name == "normal.ordered_map.n4096.std.iter" and .arm == "before") and
+    any(.roster_issues[]; .kind == "missing" and .case_name == "normal.ordered_map.n4096.std.iter" and .arm == "after")
+  ' "$work/out-ctrl-like-dropped/baab-summary.json"
+
+  # Tagged selection (--tags op=lookup) resolves the pre-timing roster uniformly
+  # via FROST_BENCH_LIST_META=1 and succeeds with KEEP while excluding non-matching rows.
+  cat >"$work/before_tagged" <<'STUB'
+#!/usr/bin/env bash
+if [[ ${FROST_BENCH_LIST:-0} == 1 ]]; then
+  printf 'case\tnormal.ordered_map.n4096.frost.lookup.hit_50\toperation\t{"family":"ordered_map","crate":"frost-stored","op":"lookup","size":4096,"role":"frost","hit_rate":50,"tier":"default","tags":["default","frost","ordered_map"]}\n'
+  printf 'case\tnormal.ordered_map.n4096.std.lookup.hit_50\toperation\t{"family":"ordered_map","crate":"frost-stored","op":"lookup","size":4096,"role":"control","hit_rate":50,"tier":"default","tags":["control","default","ordered_map"]}\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.iter\toperation\t{"family":"ordered_map","crate":"frost-stored","op":"iter","size":4096,"role":"frost","hit_rate":null,"tier":"default","tags":["default","frost","ordered_map"]}\n'
+  printf 'case\tnormal.ordered_map.n4096.frost.cold_get\toperation\t{"family":"ordered_map","crate":"frost-stored","op":"cold_get","size":4096,"role":"frost","hit_rate":50,"tier":"cold","tags":["cold","frost","ordered_map"]}\n'
+  exit 0
+fi
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,1000.0,990.0,1010.0,990,995,1000,1000,1005,1008,1010\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.0,99.0,101.0,99,99.5,100,100,100.5,100.8,101\n'
+STUB
+  cat >"$work/after_tagged" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.5,99.5,101.5,99.5,100,100.5,100.5,101,101.2,101.5\n'
+STUB
+  cat >"$work/after_unexpected_row" <<'STUB'
+#!/usr/bin/env bash
+printf 'case,iterations,median_ns,min_ns,max_ns,sample_1_ns,sample_2_ns,sample_3_ns,sample_4_ns,sample_5_ns,sample_6_ns,sample_7_ns\n'
+printf 'normal.ordered_map.n4096.frost.lookup.hit_50,100,700.0,695.0,705.0,695,698,700,700,702,704,705\n'
+printf 'normal.ordered_map.n4096.std.lookup.hit_50,100,100.5,99.5,101.5,99.5,100,100.5,100.5,101,101.2,101.5\n'
+printf 'normal.ordered_map.n4096.frost.surprise_post_timing,100,500.0,495.0,505.0,495,498,500,500,502,504,505\n'
+STUB
+  chmod +x "$work/before_tagged" "$work/after_tagged" "$work/after_unexpected_row"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_tagged" --after-bin "$work/after_tagged" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --tags 'op=lookup' \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-tagged-ok"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .decision == "KEEP" and
+    .roster_source == "before_bin_preflight" and
+    .roster_complete == true and
+    (.expected_guardrails | length == 0)
+  ' "$work/out-tagged-ok/baab-summary.json"
+
+  # Explicit warm-or-cold tag selection without LLC fails closed (exit 2) before timing in BAAB too.
+  FROST_BENCH_LOCK_DIR="$lock_dir" FROST_BENCH_LLC_BYTES="" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_tagged" --after-bin "$work/after_tagged" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --tags 'tier=default+cold' \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-tagged-cold-no-llc"
+  [ "$status" -eq 2 ]
+
+  # Unexpected post-timing row emitted against a frozen pre-timing roster returns BLOCKED (exit 4).
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_tagged" --after-bin "$work/after_unexpected_row" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --tags 'op=lookup' \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-unexpected"
+  [ "$status" -eq 4 ]
+  jq -e '
+    .decision == "BLOCKED" and
+    .roster_complete == false and
+    any(.roster_issues[]; .kind == "unexpected" and .case_name == "normal.ordered_map.n4096.frost.surprise_post_timing")
+  ' "$work/out-unexpected/baab-summary.json"
+
+  # Verified --aa-receipt binds SHA-256, identical-binary A/A calibration, control identity, and threshold rule.
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/before_multi" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-cal"
+  [ "$status" -eq 0 ]
+  jq -e '.aa_band_derivation.method == "aa_calibration_run" and .aa_band_derivation.recommended_min_band_pct == 0' \
+    "$work/out-aa-cal/baab-summary.json"
+
+  # Valid linked A/A receipt succeeds and binds exact SHA-256 + control match + per-arm patch metadata.
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/out-aa-cal/baab-summary.json" \
+    --aa-receipt-label 'baab/aa-demo.json' \
+    --before-patched true --after-patched false --rustc 'rustc 1.99.1 (test)' \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-linked"
+  [ "$status" -eq 0 ]
+  jq -e '
+    .decision == "KEEP" and
+    .rustc == "rustc 1.99.1 (test)" and
+    .before_arm_patched == true and
+    .after_arm_patched == false and
+    .aa_receipt == "baab/aa-demo.json" and
+    .aa_band_derivation.method == "verified_aa_receipt" and
+    (.aa_band_derivation.aa_receipt_sha256 | test("^[0-9a-f]{64}$")) and
+    .aa_band_derivation.aa_control_case_match == true
+  ' "$work/out-aa-linked/baab-summary.json"
+
+  # Nonexistent --aa-receipt and mismatched-control --aa-receipt both fail closed (exit 2).
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/does-not-exist.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-missing"
+  [ "$status" -eq 2 ]
+
+  jq '.control_case = "normal.other.n64.std.lookup.hit_50"' "$work/out-aa-cal/baab-summary.json" >"$work/aa-wrong-ctrl.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-wrong-ctrl.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-wrong-ctrl"
+  [ "$status" -eq 2 ]
+
+  # Declared band tighter than A/A observed max drift fails closed (exit 2).
+  jq '.primary_pairs[0].drift_pct = 5.4' "$work/out-aa-cal/baab-summary.json" >"$work/aa-high-drift.json"
+  FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \
+    --before-bin "$work/before_multi" --after-bin "$work/after_guard_ok" \
+    --primary-case normal.ordered_map.n4096.frost.lookup.hit_50 \
+    --control-case normal.ordered_map.n4096.std.lookup.hit_50 \
+    --aa-receipt "$work/aa-high-drift.json" \
+    --rounds 1 --aa-noise-pct 2.0 --out-dir "$work/out-aa-too-tight"
+  [ "$status" -eq 2 ]
 
   # Dropped guardrail in candidate arm fails closed (BLOCKED, exit 4), even with large alloc drop.
   FROST_BENCH_LOCK_DIR="$lock_dir" run "${FROST_TEST_BASH:-bash}" "$baab_script" \

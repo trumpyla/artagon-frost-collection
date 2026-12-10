@@ -367,11 +367,26 @@ fn read_listing(file: &Path) -> Result<Vec<bench::Executed>, String> {
 
 const ISOLATED_PILOT_TARGET: &str = "verification/criterion-pilot/benches/ordered_set.rs";
 
-/// Return `true` only when `root` is the workspace root (owning
-/// `verification/criterion-pilot/Cargo.toml`) and `sidecar` contains strictly
-/// the registered isolated pilot target `verification/criterion-pilot/benches/ordered_set.rs`,
-/// which intentionally has no package-level `bench-tags.json` companion.
+/// Return `true` when `manifest_path` exists and declares a Cargo `[workspace]` table.
+fn manifest_declares_workspace(manifest_path: &Path) -> bool {
+    let Ok(text) = fs::read_to_string(manifest_path) else {
+        return false;
+    };
+    text.lines().any(|line| {
+        let trimmed = line.split('#').next().unwrap_or("").trim();
+        trimmed == "[workspace]" || trimmed.starts_with("[workspace.")
+    })
+}
+
+/// Return `true` only when `root` is the Cargo workspace root (declaring
+/// `[workspace]` in `root/Cargo.toml` and owning `verification/criterion-pilot/Cargo.toml`)
+/// and `sidecar` contains strictly the registered isolated pilot target
+/// `verification/criterion-pilot/benches/ordered_set.rs`, which intentionally
+/// has no package-level `bench-tags.json` companion.
 fn is_isolated_pilot_only(root: &Path, sidecar: &Json) -> bool {
+    if !manifest_declares_workspace(&root.join("Cargo.toml")) {
+        return false;
+    }
     if !root.join("verification/criterion-pilot/Cargo.toml").is_file() {
         return false;
     }
@@ -3152,12 +3167,24 @@ mod tests {
             "expected missing companion error, got: {err}"
         );
 
-        // A package-root inventory with a pilot-shaped target name MUST STILL fail
-        // standalone CLI `inventory` when `bench-tags.json` is absent.
+        // A package-root inventory with a `[package]` Cargo.toml, a copied nested
+        // `verification/criterion-pilot/Cargo.toml`, and the exact pilot target name
+        // MUST STILL fail standalone CLI `inventory` when `bench-tags.json` is absent.
         let spoof_root =
             std::env::temp_dir().join(format!("frost-catalog-spoof-pilot-{}", std::process::id()));
         let _ = fs::remove_dir_all(&spoof_root);
         fs::create_dir_all(spoof_root.join("verification/metadata")).unwrap();
+        fs::create_dir_all(spoof_root.join("verification/criterion-pilot")).unwrap();
+        fs::write(
+            spoof_root.join("Cargo.toml"),
+            "[package]\nname = \"spoof-package\"\nversion = \"0.0.0\"\n",
+        )
+        .unwrap();
+        fs::write(
+            spoof_root.join("verification/criterion-pilot/Cargo.toml"),
+            "[package]\nname = \"frost-criterion-pilot\"\nversion = \"0.0.0\"\n",
+        )
+        .unwrap();
         fs::write(
             spoof_root.join(bench::SIDECAR_PATH),
             "{\"schema\": \"frost-bench-inventory/1\", \"targets\": {\"verification/criterion-pilot/benches/ordered_set.rs\": [\n  {\"name\": \"ordered.balanced_65536.frost_count\", \"timing\": \"operation\", \"status\": \"curated\", \"tags\": [\"benchmark\"], \"features\": \"inherit\", \"scenario\": \"pilot\", \"control\": \"none\", \"area\": \"family\", \"provenance\": \"fixture\", \"seed\": \"none\", \"cost\": \"timed\", \"contracts\": []}\n]}}\n",
@@ -3181,15 +3208,35 @@ mod tests {
             spoof_err.contains("bench-tags.json"),
             "package-root pilot-shaped fixture must require bench-tags.json, got: {spoof_err}"
         );
+        // Removing root Cargo.toml altogether must also fail closed.
+        fs::remove_file(spoof_root.join("Cargo.toml")).unwrap();
+        let (no_manifest_code, _, no_manifest_err) = run_cli_capture(&[
+            "inventory",
+            "verification/criterion-pilot/benches/ordered_set.rs",
+            spoof_list.to_str().unwrap(),
+            "--root",
+            spoof_root.to_str().unwrap(),
+        ]);
+        assert_ne!(no_manifest_code, ExitCode::SUCCESS);
+        assert!(
+            no_manifest_err.contains("bench-tags.json"),
+            "non-workspace fixture without root Cargo.toml must require bench-tags.json, got: {no_manifest_err}"
+        );
         let _ = fs::remove_dir_all(&spoof_root);
 
-        // Only a workspace root owning `verification/criterion-pilot/Cargo.toml` and
-        // targeting the exact registered pilot `ordered_set.rs` is exempt from `bench-tags.json`.
+        // Only a Cargo workspace root (declaring `[workspace]` in root `Cargo.toml` and
+        // owning `verification/criterion-pilot/Cargo.toml`) targeting the exact registered
+        // pilot `ordered_set.rs` is exempt from `bench-tags.json`.
         let pilot_root =
             std::env::temp_dir().join(format!("frost-catalog-pilot-{}", std::process::id()));
         let _ = fs::remove_dir_all(&pilot_root);
         fs::create_dir_all(pilot_root.join("verification/metadata")).unwrap();
         fs::create_dir_all(pilot_root.join("verification/criterion-pilot")).unwrap();
+        fs::write(
+            pilot_root.join("Cargo.toml"),
+            "[workspace]\nmembers = []\n",
+        )
+        .unwrap();
         fs::write(
             pilot_root.join("verification/criterion-pilot/Cargo.toml"),
             "[package]\nname = \"frost-criterion-pilot\"\nversion = \"0.0.0\"\n",

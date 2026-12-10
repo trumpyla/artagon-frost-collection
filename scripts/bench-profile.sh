@@ -23,6 +23,7 @@ git_bin=${GIT:-git}
 sampler=${SAMPLY:-samply}
 bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
 lock_script="$script_dir/bench-lock.sh"
+selector_script="$script_dir/bench-selector.sh"
 
 sha256_file() {
   local path=$1
@@ -255,117 +256,25 @@ resolve_expected_cases() {
   local needle=$3
   local tags_expr=$4
   local scaling_flag=$5
-  local inv_sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
-  local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
-  local allow_cold='0'
-  local llc_raw=${FROST_BENCH_LLC_BYTES:-}
-  local llc_stripped=$llc_raw
-  local llc_trimmed=''
+  local result=''
+  local sel_rc=0
 
-  # Match Rust `raw.trim().parse::<usize>().ok().filter(|&b| b >= 65_536)`.
-  while [[ $llc_stripped == [' '$'\t'$'\r'$'\n']* ]]; do
-    llc_stripped=${llc_stripped#?}
-  done
-  while [[ $llc_stripped == *[' '$'\t'$'\r'$'\n'] ]]; do
-    llc_stripped=${llc_stripped%?}
-  done
-  if [[ -n $llc_stripped ]] && is_valid_u64 "$llc_stripped"; then
-    llc_trimmed=${llc_stripped#"${llc_stripped%%[!0]*}"}
-    [[ -n $llc_trimmed ]] || llc_trimmed='0'
-    if ((${#llc_trimmed} > 5)) || ((10#$llc_trimmed >= 65536)); then
-      allow_cold='1'
-    fi
-  fi
-
-  if [[ -n $tags_expr && ! -f $tags_sidecar ]]; then
-    printf 'error: tag filter requires missing bench-tags.json sidecar: %s\n' "$tags_sidecar" >&2
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
     exit 2
   fi
-
-  if [[ -f $tags_sidecar ]]; then
-    # shellcheck disable=SC2016
-    "$jq_bin" -ec \
-      --arg target "$rel_src" \
-      --arg needle "$needle" \
-      --arg tags_expr "$tags_expr" \
-      --arg scaling_flag "$scaling_flag" \
-      --arg cold_flag "$allow_cold" '
-      def strip_leading_zeros:
-        if test("^0+$") then "0" else sub("^0+"; "") end;
-      def norm_val($k; $v):
-        if $k == "size" and $v != "none" then ($v | ltrimstr("n") | strip_leading_zeros)
-        elif $k == "hit_rate" and $v != "none" then ($v | ltrimstr("hit_") | strip_leading_zeros)
-        else $v end;
-      def parse_clauses:
-        if $tags_expr == "" then [] else
-          ($tags_expr | split(";") | map(
-            (startswith("no:")) as $pn |
-            (if $pn then ltrimstr("no:") else . end) as $body |
-            ($body | split("=")) as $kv |
-            ($kv[0]) as $k |
-            ($kv[1] | startswith("no:")) as $rn |
-            (if $rn then ($kv[1] | ltrimstr("no:")) else $kv[1] end) as $rhs |
-            {key: $k, neg: ($pn or $rn), vals: ($rhs | split("+") | map(norm_val($k; .)))}
-          ))
-        end;
-      def selects_scaling($clauses):
-        ($scaling_flag == "1")
-        or ($needle != "" and ($needle | contains("scaling")))
-        or (any($clauses[]; (.neg | not) and (
-            (.key == "tier" and (.vals | index("scaling") != null))
-            or (.key == "tag" and any(.vals[]; . == "scaling" or . == "non_pow2" or . == "string_key"))
-            or (.key == "size" and any(.vals[]; . == "256" or . == "1000" or . == "4095" or . == "4097" or . == "10000" or . == "50000"))
-            or (.key == "family" and any(.vals[]; endswith("_str")))
-          )));
-      def match_clause($e; $c):
-        (if $c.key == "family" then [($e.family // "")]
-         elif $c.key == "crate" then [($e.crate // "")]
-         elif $c.key == "op" then [($e.op // "")]
-         elif $c.key == "size" then [(if $e.size == null then "none" else ($e.size | tostring) end)]
-         elif $c.key == "role" then [($e.role // "")]
-         elif $c.key == "hit_rate" then [(if $e.hit_rate == null then "none" else ($e.hit_rate | tostring) end)]
-         elif $c.key == "tier" then [($e.tier // "")]
-         elif $c.key == "tag" then ($e.tags // [])
-         else [] end) as $hay |
-        (any($c.vals[]; . as $v | any($hay[]; . == $v))) as $hit |
-        if $c.neg then ($hit | not) else $hit end;
-      (parse_clauses) as $clauses |
-      (selects_scaling($clauses)) as $allow_scaling |
-      ($cold_flag == "1") as $allow_cold |
-      [
-        (.targets[$target] // [])[] |
-        select($needle == "" or (.name | contains($needle))) |
-        select(.tier != "scaling" or $allow_scaling) |
-        select(.tier != "cold" or $allow_cold) |
-        select(. as $e | all($clauses[]; match_clause($e; .))) |
-        .name
-      ] | unique
-    ' "$tags_sidecar"
-    return 0
+  if result=$(JQ="$jq_bin" "$bash_bin" "$selector_script" select-sidecar \
+    --pkg-dir "$pkg_dir" \
+    --target "$rel_src" \
+    --filter "$needle" \
+    --tags "$tags_expr" \
+    --scaling "$scaling_flag"); then
+    sel_rc=0
+  else
+    sel_rc=$?
+    exit "$sel_rc"
   fi
-
-  if [[ -f $inv_sidecar ]]; then
-    # shellcheck disable=SC2016
-    "$jq_bin" -ec \
-      --arg target "$rel_src" \
-      --arg needle "$needle" \
-      --arg scaling_flag "$scaling_flag" \
-      --arg cold_flag "$allow_cold" '
-      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
-      ($cold_flag == "1") as $allow_cold |
-      [
-        (.targets[$target] // [])[] |
-        .name |
-        select($needle == "" or contains($needle)) |
-        select((startswith("scaling.") | not) or $allow_scaling) |
-        select((endswith(".cold_get") | not) or $allow_cold)
-      ] | unique
-    ' "$inv_sidecar"
-    return 0
-  fi
-
-  printf 'error: missing bench-inventory.json and bench-tags.json sidecars under %s/verification/metadata\n' "$pkg_dir" >&2
-  exit 2
+  printf '%s\n' "$result" | "$jq_bin" -ec 'if .status == "ok" and (.cases | type) == "array" then .cases else error("invalid selector container") end'
 }
 
 sanitize_allowlisted_token() {

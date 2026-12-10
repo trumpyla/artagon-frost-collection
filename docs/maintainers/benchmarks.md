@@ -122,24 +122,32 @@ points, `make bench`, `make bench-list`, `make bench-quick`, `make bench-profile
 and `scripts/bench-baab.sh` participate in the shared host lock via
 `scripts/bench-lock.sh` (kernel `fcntl.flock` via `python3 -I` with zero
 stale-lock races, verified canonical-path + live-token + live-flock reentrancy,
-and prompt `INT`/`TERM`/`HUP` child reaping before lock release; stable
-user-scoped default `/tmp/frost-bench-host-$(id -u).lock.d`, overridable via
-`FROST_BENCH_LOCK_DIR` / `FROST_BENCH_LOCK_PATH` or explicitly bypassed with
+inherited-flock crash protection, and process-group `INT`/`TERM`/`HUP`
+forwarding with escalation and full descendant draining before lock release;
+stable user-scoped default `/tmp/frost-bench-host-$(id -u).lock.d`, overridable
+via `FROST_BENCH_LOCK_DIR` / `FROST_BENCH_LOCK_PATH` or explicitly bypassed with
 `FROST_BENCH_LOCK_BYPASS=1` only when desired). Paired revision-to-revision
 timing interleaves pinned native executables in `before -> after -> after -> before`
 (`BAAB`) order via `scripts/bench-baab.sh`, requiring an explicit paired
-`--control-case`, freezing the expected guardrail roster before timing
-(`--roster-file`, `--inventory-sidecar`, `--guardrail`, `--no-guardrails`, or
-`FROST_BENCH_LIST=1` preflight), enforcing per-pair control drift against the
-measured A/A noise band, rejecting missing/duplicate guardrail rows (`BLOCKED`),
-recording per-pair primary medians and executable SHA-256 digests, and
-supporting verified allocation-JSON diffs (`--alloc-json-before` /
-`--alloc-json-after`). Allocation accounting harnesses (`allocation_accounting`
-and `exotic_alloc_accounting`) are verified in `make zero-alloc` via
-`scripts/check-alloc-roster.sh` against
+`--control-case`, freezing the exact pre-timing roster uniformly via
+`scripts/bench-selector.sh` (`--roster-file`, `--inventory-sidecar`,
+`--guardrail`, `--no-guardrails`, or `FROST_BENCH_LIST=1 FROST_BENCH_LIST_META=1`
+preflight without dropping non-designated control-like rows or adding
+post-timing discoveries), enforcing per-pair control drift against the declared
+band, verifying `--aa-receipt` SHA-256 + control identity + documented threshold
+rule (`declared_aa_noise_pct >= ceil_0.1(max(aa.primary_max_pair_drift_pct, aa.control_max_pair_drift_pct))`,
+or marking `method: "manual_threshold"` when unbacked), enforcing the all-pairs
+guardrail breach rule (a guardrail breaches only when every paired delta exceeds
+`max(aa_noise_pct, 3.0)%`), rejecting missing/duplicate/unexpected roster rows
+(`BLOCKED`), recording `rustc`, per-arm patch flags, per-pair primary medians,
+and executable SHA-256 digests, and supporting verified allocation-JSON diffs
+(`--alloc-json-before` / `--alloc-json-after`). Allocation accounting harnesses
+(`allocation_accounting` and `exotic_alloc_accounting`) are verified in
+`make zero-alloc` via `scripts/check-alloc-roster.sh` against
 [`allocation-rosters.json`](../../crates/frost-collections/verification/metadata/allocation-rosters.json)
 (full `--list`/`--json` case-set completeness, configured ceilings, inline
-deletion negative control, and exit-2 malformed-selector/skip-only checks).
+deletion negative control, exit-2 malformed-selector/skip-only checks, and
+`--verify-archive` source-revision roster parity).
 
 Raw `host.json` receipts emitted under `target/bench-runs/` stay off-Git;
 committed benchmark archives under `verification/benchmarks/` store only
@@ -149,8 +157,8 @@ timestamps and raw `RUSTFLAGS`). Generate deterministic offline SVGs under
 interactive offline HTML explorer (over the union of baseline and candidate
 cases, with control-shift flagging) under `target/bench-viz/index.html` with
 `make bench-viz`. Verify shell portability across all four Make/Bash
-combinations (GNU Make `4.x` and `3.81` × GNU Bash `5.x` and `3.2`) locally and
-in CI (`shell-tooling`) via `make shell-portability`.
+combinations (GNU Make `4.4.1` and `3.81` × GNU Bash `5.x` and `3.2`) locally
+and in CI (`shell-tooling`) via `make shell-portability`.
 
 Run `make bench-sota` for standard-library comparisons and `make perf-ab`
 for paired same-executable calibration. Supply at least three `AB_ROUNDS`.

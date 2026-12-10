@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Kernel-atomic fcntl.flock quiet-host benchmark lock shared across worktrees.
-# Preserves stdin/stdout/stderr, exact child exit codes, prompt INT/TERM/HUP
-# child reaping before lock release, and live-token + kernel-flock reentrancy.
+# Preserves stdin/stdout/stderr, exact child exit codes, process-group
+# INT/TERM/HUP forwarding with escalation and full descendant draining before
+# lock release, inherited-flock crash protection, and live-token + kernel-flock
+# reentrancy.
 # Compatible with Bash 3.2+ and 5.x on macOS and Linux.
 set -euo pipefail
 export LC_ALL=C
@@ -14,6 +16,8 @@ fi
 
 py_supervisor=$(
   cat <<'PY'
+from __future__ import annotations
+
 import errno
 import fcntl
 import os
@@ -49,6 +53,24 @@ def pid_is_alive(pid: int) -> bool:
         return True
     except OSError:
         return False
+
+
+def pgid_is_alive(pgid: int) -> bool:
+    if pgid <= 0:
+        return False
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+class _SignalInterrupt(BaseException):
+    pass
 
 
 def read_owner(lock_dir: str) -> dict[str, str]:
@@ -137,6 +159,7 @@ def main() -> int:
     timeout_s = os.environ.get("FROST_BENCH_LOCK_TIMEOUT", "3600")
     stale_s = os.environ.get("FROST_BENCH_LOCK_STALE_SECS", "14400")
     init_grace_s = os.environ.get("FROST_BENCH_LOCK_INIT_GRACE_SECS", "5")
+    term_grace_s = os.environ.get("FROST_BENCH_LOCK_TERM_GRACE_SECS", "5")
     check_held = False
 
     cmd: list[str] = []
@@ -191,10 +214,16 @@ def main() -> int:
             f"error: --init-grace-seconds must be a non-negative integer: {init_grace_s!r}\n"
         )
         return 2
+    if not is_uint(term_grace_s):
+        sys.stderr.write(
+            f"error: FROST_BENCH_LOCK_TERM_GRACE_SECS must be a non-negative integer: {term_grace_s!r}\n"
+        )
+        return 2
 
     timeout_secs = int(timeout_s)
     stale_secs = int(stale_s)
     init_grace_secs = int(init_grace_s)
+    term_grace_secs = int(term_grace_s)
 
     lock_parent = os.path.dirname(lock_dir) or "."
     lock_base = os.path.basename(lock_dir)
@@ -211,29 +240,48 @@ def main() -> int:
         usage(prog)
 
     if is_valid_reentrant(lock_dir_canon, flock_path):
-        proc = subprocess.run(cmd, check=False)
+        pass_fds: tuple[int, ...] = ()
+        inherited_fd_s = os.environ.get("FROST_BENCH_LOCK_FD", "")
+        if is_uint(inherited_fd_s):
+            cand_fd = int(inherited_fd_s)
+            if cand_fd > 2:
+                try:
+                    os.fstat(cand_fd)
+                    pass_fds = (cand_fd,)
+                except OSError:
+                    pass_fds = ()
+        proc = subprocess.run(cmd, check=False, pass_fds=pass_fds)
         return proc.returncode if proc.returncode >= 0 else 128 + (-proc.returncode)
 
     my_pid = os.getpid()
     owner_token = f"{my_pid}-{int(time.time())}-{secrets.token_hex(8)}"
     received_sig: list[tuple[int, int]] = []
-    child_holder: list[subprocess.Popen[bytes] | None] = [None]
+    sig_count = 0
+    child_pgid_holder: list[int | None] = [None]
+    interruptible_wait: list[bool] = [False]
     owns_lock_dir = False
     flock_fd = -1
 
     def on_signal(signum: int, _frame: object) -> None:
+        nonlocal sig_count
+        sig_count += 1
         code = 128 + signum
         if not received_sig:
             received_sig.append((signum, code))
-        proc = child_holder[0]
-        if proc is not None and proc.poll() is None:
-            # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
-            # children that started with SIG_IGN on SIGINT terminate promptly.
-            fwd = signal.SIGTERM if signum == signal.SIGINT else signum
+        pgid = child_pgid_holder[0]
+        if pgid is not None:
+            if sig_count >= 2:
+                fwd = signal.SIGKILL
+            else:
+                # Forward SIGTERM when SIGINT arrives so backgrounded/non-interactive
+                # children that started with SIG_IGN on SIGINT terminate promptly.
+                fwd = signal.SIGTERM if signum == signal.SIGINT else signum
             try:
-                os.kill(proc.pid, fwd)
+                os.killpg(pgid, fwd)
             except OSError:
                 pass
+        if interruptible_wait[0]:
+            raise _SignalInterrupt()
 
     signal.signal(signal.SIGINT, on_signal)
     signal.signal(signal.SIGTERM, on_signal)
@@ -249,10 +297,9 @@ def main() -> int:
                 shutil.rmtree(lock_dir_canon, ignore_errors=True)
             owns_lock_dir = False
         if flock_fd >= 0:
-            try:
-                fcntl.flock(flock_fd, fcntl.LOCK_UN)
-            except OSError:
-                pass
+            # Close WITHOUT calling LOCK_UN: descendants inherit flock_fd so the
+            # kernel retains exclusive flock ownership until the last descendant
+            # exits, even if the supervisor is terminated by SIGKILL.
             try:
                 os.close(flock_fd)
             except OSError:
@@ -306,6 +353,10 @@ def main() -> int:
             if is_uint(holder_pid_s):
                 if not pid_is_alive(int(holder_pid_s)):
                     stale_reason = f"dead pid {holder_pid_s}"
+                else:
+                    # Exclusive kernel flock ownership proves no active supervisor or
+                    # inherited descendant holds this lock; the prior PID was reused.
+                    stale_reason = f"orphaned lock (flock unheld; reused pid {holder_pid_s})"
             elif os.path.isfile(os.path.join(lock_dir_canon, "owner")):
                 if is_uint(holder_epoch_s) and stale_secs > 0 and (now_epoch - int(holder_epoch_s)) >= stale_secs:
                     stale_reason = f"aged lock ({now_epoch - int(holder_epoch_s)}s >= {stale_secs}s)"
@@ -356,28 +407,87 @@ def main() -> int:
         if waited:
             sys.stderr.write(f"bench-lock: acquired {lock_dir_canon} after waiting\n")
 
-        # Step 4: Execute wrapped command while keeping signal traps armed until
-        # the child is completely reaped and cleanup finishes.
+        # Step 4: Execute wrapped command in its own process group with inherited
+        # flock_fd; wait without polling during normal execution and drain the
+        # entire process group before removing lock_dir or closing flock_fd.
         child_env = os.environ.copy()
         child_env["FROST_BENCH_LOCK_HELD"] = owner_token
         child_env["FROST_BENCH_LOCK_HELD_DIR"] = lock_dir_canon
-        proc = subprocess.Popen(cmd, env=child_env)
-        child_holder[0] = proc
+        child_env["FROST_BENCH_LOCK_FD"] = str(flock_fd)
+        proc = subprocess.Popen(
+            cmd,
+            env=child_env,
+            start_new_session=True,
+            pass_fds=(flock_fd,),
+        )
+        child_pgid = proc.pid
+        child_pgid_holder[0] = child_pgid
 
-        if received_sig and proc.poll() is None:
+        if received_sig:
             sig, _ = received_sig[0]
-            fwd = signal.SIGTERM if sig == signal.SIGINT else sig
+            fwd = (
+                signal.SIGKILL
+                if sig_count >= 2
+                else (signal.SIGTERM if sig == signal.SIGINT else sig)
+            )
             try:
-                os.kill(proc.pid, fwd)
+                os.killpg(child_pgid, fwd)
             except OSError:
                 pass
 
-        while True:
-            rc = proc.poll()
-            if rc is not None:
-                break
-            time.sleep(0.02)
-        child_holder[0] = None
+        rc: int | None = proc.poll()
+        if rc is None and not received_sig:
+            interruptible_wait[0] = True
+            try:
+                rc = proc.wait()
+            except _SignalInterrupt:
+                rc = proc.poll()
+            finally:
+                interruptible_wait[0] = False
+
+        if rc is None:
+            grace_deadline = time.monotonic() + float(term_grace_secs)
+            escalated = sig_count >= 2
+            while rc is None:
+                if not escalated and (sig_count >= 2 or time.monotonic() >= grace_deadline):
+                    escalated = True
+                    try:
+                        os.killpg(child_pgid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                remaining = (
+                    max(0.05, grace_deadline - time.monotonic()) if not escalated else None
+                )
+                interruptible_wait[0] = True
+                try:
+                    rc = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired:
+                    rc = proc.poll()
+                except _SignalInterrupt:
+                    rc = proc.poll()
+                finally:
+                    interruptible_wait[0] = False
+
+        # Direct child is reaped; ensure every descendant in child_pgid has exited
+        # before releasing lock_dir and closing flock_fd.
+        if pgid_is_alive(child_pgid):
+            group_sig = signal.SIGKILL if sig_count >= 2 else signal.SIGTERM
+            try:
+                os.killpg(child_pgid, group_sig)
+            except OSError:
+                pass
+            pg_deadline = time.monotonic() + float(term_grace_secs)
+            pg_escalated = group_sig == signal.SIGKILL
+            while pgid_is_alive(child_pgid):
+                if not pg_escalated and (sig_count >= 2 or time.monotonic() >= pg_deadline):
+                    pg_escalated = True
+                    try:
+                        os.killpg(child_pgid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                time.sleep(0.02)
+
+        child_pgid_holder[0] = None
 
         if received_sig:
             return received_sig[0][1]

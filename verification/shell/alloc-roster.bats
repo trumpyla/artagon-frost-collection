@@ -199,3 +199,28 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *"empty --case="* ]]
 }
+
+@test "check-alloc-roster --verify-archive validates archived cases against the roster at the recorded source_revision" {
+  local repo_root="$BATS_TEST_DIRNAME/../.."
+  if ! git -C "$repo_root" cat-file -e fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d:crates/frost-collections/verification/metadata/allocation-rosters.json 2>/dev/null; then
+    skip "requires full perf-wave git history containing fcf9e6e0"
+  fi
+
+  # Clean 43-case allocation_accounting.json matches its recorded fcf9e6e0 roster.
+  run "${FROST_TEST_BASH:-bash}" scripts/check-alloc-roster.sh \
+    --repo-root "$repo_root" \
+    --verify-archive "$repo_root/verification/benchmarks/perf-wave/alloc/allocation_accounting.json"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"allocation_accounting verified against roster at fcf9e6e0 (43 cases)"* ]]
+
+  # A 21-case exotic archive (including xor8_retry_reuse added post-fcf9e6e0)
+  # attributed to clean fcf9e6e0 MUST fail closed against fcf9e6e0's 20-case roster.
+  local forged="$BATS_TEST_TMPDIR/forged-exotic-fcf9e6e0.json"
+  jq '.source_revision = "fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d" | .source_dirty = false' \
+    "$repo_root/verification/benchmarks/perf-wave/alloc/exotic_alloc_accounting.json" >"$forged"
+  run "${FROST_TEST_BASH:-bash}" scripts/check-alloc-roster.sh \
+    --repo-root "$repo_root" \
+    --verify-archive "$forged"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"extra case in archive vs roster at fcf9e6e0ed1d6c75af251593ea3c16e1da78e31d: exotic.build.xor8_retry_reuse"* ]]
+}

@@ -679,7 +679,8 @@ pub fn scaling_mode() -> bool {
     BenchTagFilter::from_env_or_exit().explicitly_selects_scaling()
 }
 
-pub(crate) fn tags_select_cold() -> bool {
+/// Return `true` when `FROST_BENCH_TAGS` explicitly selects cold-cache cases.
+pub fn tags_select_cold() -> bool {
     BenchTagFilter::from_env_or_exit().explicitly_selects_cold()
 }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paired BAAB (before -> after -> after -> before) frozen-binary benchmark comparison
-# runner using the shared atomic mkdir quiet-host lock and the unified TSV schema.
+# runner using the shared kernel-flock quiet-host lock and the unified TSV schema.
 # Compatible with Bash 3.2+ and 5.x (no eval, mapfile, or associative arrays).
 set -euo pipefail
 export LC_ALL=C
@@ -34,8 +34,10 @@ sha256_file() {
 
 script_dir=$(cd "$(dirname "$0")" && pwd -P)
 jq_bin=${JQ:-jq}
+rustc_bin=${RUSTC:-rustc}
 bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
 lock_script="$script_dir/bench-lock.sh"
+selector_script="$script_dir/bench-selector.sh"
 
 before_bin=''
 after_bin=''
@@ -54,8 +56,12 @@ bead_id='UNSET'
 base_sha='unknown'
 cand_sha=''
 source_dirty='unknown'
+rustc_version=''
+before_arm_patched='false'
+after_arm_patched='false'
 variant_note=''
 aa_receipt=''
+aa_receipt_label=''
 bench_target='unknown'
 allocs_ba='0/0'
 bytes_ba='0/0'
@@ -68,6 +74,7 @@ notes=''
 use_lock=1
 roster_file=''
 inventory_sidecar=''
+tags_sidecar=''
 target_src=''
 no_guardrails=0
 guardrail_cases=()
@@ -109,6 +116,11 @@ while (($# > 0)); do
       inventory_sidecar=$2
       shift 2
       ;;
+    --tags-sidecar)
+      (($# >= 2)) || usage
+      tags_sidecar=$2
+      shift 2
+      ;;
     --target-src)
       (($# >= 2)) || usage
       target_src=$2
@@ -123,6 +135,21 @@ while (($# > 0)); do
       source_dirty=$2
       shift 2
       ;;
+    --rustc)
+      (($# >= 2)) || usage
+      rustc_version=$2
+      shift 2
+      ;;
+    --before-patched)
+      (($# >= 2)) || usage
+      before_arm_patched=$2
+      shift 2
+      ;;
+    --after-patched)
+      (($# >= 2)) || usage
+      after_arm_patched=$2
+      shift 2
+      ;;
     --variant-note)
       (($# >= 2)) || usage
       variant_note=$2
@@ -131,6 +158,11 @@ while (($# > 0)); do
     --aa-receipt)
       (($# >= 2)) || usage
       aa_receipt=$2
+      shift 2
+      ;;
+    --aa-receipt-label)
+      (($# >= 2)) || usage
+      aa_receipt_label=$2
       shift 2
       ;;
     --filter)
@@ -287,6 +319,22 @@ if [[ $source_dirty != unknown && $source_dirty != true && $source_dirty != fals
   printf 'error: --source-dirty must be true, false, or unknown: %q\n' "$source_dirty" >&2
   exit 2
 fi
+if [[ $before_arm_patched != true && $before_arm_patched != false ]]; then
+  printf 'error: --before-patched must be true or false: %q\n' "$before_arm_patched" >&2
+  exit 2
+fi
+if [[ $after_arm_patched != true && $after_arm_patched != false ]]; then
+  printf 'error: --after-patched must be true or false: %q\n' "$after_arm_patched" >&2
+  exit 2
+fi
+if [[ -z $rustc_version ]]; then
+  if command -v "$rustc_bin" >/dev/null 2>&1; then
+    rustc_version=$("$rustc_bin" -vV 2>/dev/null | sed -n '1p' | tr -d '\r' || true)
+  fi
+  if [[ -z $rustc_version ]]; then
+    rustc_version='rustc unknown'
+  fi
+fi
 if [[ -n $roster_file && ! -f $roster_file ]]; then
   printf 'error: --roster-file not found: %s\n' "$roster_file" >&2
   exit 2
@@ -300,6 +348,14 @@ if [[ -n $inventory_sidecar ]]; then
     printf 'error: --inventory-sidecar requires --target-src\n' >&2
     exit 2
   fi
+fi
+if [[ -n $tags_sidecar && ! -f $tags_sidecar ]]; then
+  printf 'error: --tags-sidecar not found: %s\n' "$tags_sidecar" >&2
+  exit 2
+fi
+if [[ -n $aa_receipt && ! -f $aa_receipt ]]; then
+  printf 'error: --aa-receipt not found: %s\n' "$aa_receipt" >&2
+  exit 2
 fi
 if [[ -n $alloc_json_before && -z $alloc_json_after ]] || [[ -z $alloc_json_before && -n $alloc_json_after ]]; then
   printf 'error: --alloc-json-before and --alloc-json-after must be provided together\n' >&2
@@ -555,17 +611,24 @@ if ((use_lock == 1)); then
   if [[ -n $inventory_sidecar ]]; then
     reexec_args+=(--inventory-sidecar "$inventory_sidecar" --target-src "$target_src")
   fi
+  if [[ -n $tags_sidecar ]]; then
+    reexec_args+=(--tags-sidecar "$tags_sidecar")
+  fi
   if ((no_guardrails == 1)); then
     reexec_args+=(--no-guardrails)
   fi
   if [[ $source_dirty != unknown ]]; then
     reexec_args+=(--source-dirty "$source_dirty")
   fi
+  reexec_args+=(--rustc "$rustc_version" --before-patched "$before_arm_patched" --after-patched "$after_arm_patched")
   if [[ -n $variant_note ]]; then
     reexec_args+=(--variant-note "$variant_note")
   fi
   if [[ -n $aa_receipt ]]; then
     reexec_args+=(--aa-receipt "$aa_receipt")
+  fi
+  if [[ -n $aa_receipt_label ]]; then
+    reexec_args+=(--aa-receipt-label "$aa_receipt_label")
   fi
   if ((${#guardrail_cases[@]} > 0)); then
     for g in "${guardrail_cases[@]}"; do
@@ -577,8 +640,77 @@ if ((use_lock == 1)); then
   exit $?
 fi
 
+# Verify --aa-receipt (when provided) BEFORE timing: bind its SHA-256,
+# identical-binary A/A calibration status, exact control identity, and observed
+# max pair drift to the documented threshold rule.
+aa_verified_json='null'
+effective_aa_label=$aa_receipt_label
+if [[ -z $effective_aa_label ]]; then
+  effective_aa_label=$aa_receipt
+fi
+if [[ -n $aa_receipt ]]; then
+  aa_receipt_sha256=$(sha256_file "$aa_receipt")
+  # shellcheck disable=SC2016
+  if ! aa_verified_json=$("$jq_bin" -sc \
+    --arg want_control "$control_case" \
+    --arg aa_label "$effective_aa_label" \
+    --arg aa_sha "$aa_receipt_sha256" \
+    --argjson declared_band "$aa_noise_pct" '
+    def round2: ((. * 100 | round) / 100);
+    def ceil_tenth: (((. * 10) | ceil) / 10);
+    if length != 1 then
+      error("A/A receipt must contain exactly one JSON document")
+    else
+      .[0] |
+      if (type != "object") or (.schema != "frost-bench-baab/v1") then
+        error("A/A receipt must have schema frost-bench-baab/v1")
+      elif (.before_bin_sha256 | type) != "string" or (.before_bin_sha256 | test("^[0-9a-f]{64}$") | not)
+           or (.after_bin_sha256 | type) != "string" or (.before_bin_sha256 != .after_bin_sha256) then
+        error("A/A receipt must compare identical executables (matching 64-hex before/after binary SHA-256)")
+      elif .roster_complete != true then
+        error("A/A receipt must have roster_complete == true")
+      elif .control_case != $want_control then
+        error("A/A receipt control_case (\(.control_case)) does not match --control-case (\($want_control))")
+      elif (.primary_pairs | type) != "array" or (.primary_pairs | length) == 0 then
+        error("A/A receipt missing non-empty primary_pairs")
+      elif (.control_stability.pair_drifts | type) != "array" or (.control_stability.pair_drifts | length) == 0 then
+        error("A/A receipt missing non-empty control_stability.pair_drifts")
+      else
+        ([.primary_pairs[] | .drift_pct | select(type == "number")] ) as $p_drifts |
+        ([.control_stability.pair_drifts[] | .drift_pct | select(type == "number")] ) as $c_drifts |
+        if ($p_drifts | length) != (.primary_pairs | length) or ($c_drifts | length) != (.control_stability.pair_drifts | length) then
+          error("A/A receipt contains non-numeric pair drift entries")
+        else
+          ($p_drifts | max | round2) as $p_max |
+          ($c_drifts | max | round2) as $c_max |
+          ([$p_max, $c_max] | max) as $obs_max |
+          ($obs_max | ceil_tenth) as $min_band |
+          if $declared_band < $min_band then
+            error("declared --aa-noise-pct (\($declared_band)) is below A/A derived minimum band \($min_band) (primary_max=\($p_max), control_max=\($c_max))")
+          else
+            {
+              verified: true,
+              aa_receipt: $aa_label,
+              aa_receipt_sha256: $aa_sha,
+              aa_control_case: .control_case,
+              aa_control_case_match: true,
+              aa_primary_max_pair_drift_pct: $p_max,
+              aa_control_max_pair_drift_pct: $c_max,
+              derived_min_band_pct: $min_band
+            }
+          end
+        end
+      end
+    end
+  ' "$aa_receipt"); then
+    printf 'error: --aa-receipt validation failed for %s\n' "$aa_receipt" >&2
+    exit 2
+  fi
+fi
+
 # Freeze the expected pre-timing roster BEFORE running any timed arm so a
-# guardrail omitted from BOTH arms can never vanish silently into KEEP.
+# guardrail (including non-designated control-like rows) omitted from BOTH arms
+# can never vanish silently into KEEP, and selectors match the timed arms.
 explicit_guardrails_json='[]'
 if ((${#guardrail_cases[@]} > 0)); then
   explicit_guardrails_json=$(printf '%s\n' "${guardrail_cases[@]}" | "$jq_bin" -R . | "$jq_bin" -sc 'unique')
@@ -589,56 +721,73 @@ roster_source=''
 if [[ -n $roster_file ]]; then
   roster_source='roster_file'
   # Accept either a JSON array of case strings or newline-delimited case IDs.
-  if ! frozen_roster_json=$("$jq_bin" -ce 'if type == "array" and all(.[]; type == "string" and length > 0) then unique else error("expected string array") end' "$roster_file" 2>/dev/null); then
+  if ! frozen_roster_json=$("$jq_bin" -sce 'if length == 1 and (.[0] | type) == "array" and all(.[0][]; type == "string" and length > 0) then (.[0] | unique) else error("expected string array") end' "$roster_file" 2>/dev/null); then
     # shellcheck disable=SC2016
     frozen_roster_json=$("$jq_bin" -Rsc 'split("\n") | map(gsub("\r$"; "") | gsub("^\\s+|\\s+$"; "")) | map(select(length > 0 and (startswith("#") | not))) | unique' "$roster_file")
   fi
+  if [[ $(printf '%s\n' "$frozen_roster_json" | "$jq_bin" 'length') -eq 0 ]]; then
+    printf 'error: --roster-file %s resolved zero case IDs\n' "$roster_file" >&2
+    exit 2
+  fi
 elif [[ -n $inventory_sidecar ]]; then
   roster_source='inventory_sidecar'
-  # shellcheck disable=SC2016
-  frozen_roster_json=$("$jq_bin" -ec \
-    --arg target "$target_src" \
-    --arg needle "$bench_filter" \
-    --arg scaling_flag "$bench_scaling" '
-    if (type != "object") or ((.targets | type) != "object") or ((.targets[$target] | type) != "array") then
-      error("missing or malformed target array in inventory sidecar")
-    else
-      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
-      [
-        .targets[$target][] | .name |
-        select($needle == "" or contains($needle)) |
-        select((startswith("scaling.") | not) or $allow_scaling)
-      ] | unique
-    end
-  ' "$inventory_sidecar")
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    exit 2
+  fi
+  sel_args=(
+    select-sidecar
+    --inv-sidecar "$inventory_sidecar"
+    --target "$target_src"
+    --filter "$bench_filter"
+    --tags "$bench_tags"
+    --scaling "${bench_scaling:-0}"
+  )
+  if [[ -n $tags_sidecar ]]; then
+    sel_args+=(--tags-sidecar "$tags_sidecar")
+  fi
+  if sel_container=$(JQ="$jq_bin" "$bash_bin" "$selector_script" "${sel_args[@]}"); then
+    frozen_roster_json=$(printf '%s\n' "$sel_container" | "$jq_bin" -ec 'if .status == "ok" and (.cases | type) == "array" then .cases else error("invalid selector container") end')
+  else
+    sel_rc=$?
+    exit "$sel_rc"
+  fi
+  if [[ $(printf '%s\n' "$frozen_roster_json" | "$jq_bin" 'length') -eq 0 ]]; then
+    printf 'error: --inventory-sidecar matched zero cases for %s (filter=%q tags=%q)\n' \
+      "$target_src" "$bench_filter" "$bench_tags" >&2
+    exit 2
+  fi
 elif ((${#guardrail_cases[@]} > 0)); then
   roster_source='explicit_guardrails'
 elif ((no_guardrails == 1)); then
   roster_source='explicit_no_guardrails'
 else
-  # Preflight `FROST_BENCH_LIST=1` on `--before-bin` before timing.
+  # Preflight `FROST_BENCH_LIST=1 FROST_BENCH_LIST_META=1` on `--before-bin`
+  # before timing, filtered with the shared selector (name + tags + scaling + LLC).
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    exit 2
+  fi
   preflight_list="$out_dir/preflight.list"
   preflight_err="$out_dir/preflight.stderr"
   if (
-    unset FROST_BENCH_QUICK FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING FROST_BENCH_LIST_META
+    unset FROST_BENCH_QUICK FROST_BENCH_FILTER FROST_BENCH_TAGS FROST_BENCH_SCALING
     export FROST_BENCH_LIST=1
+    export FROST_BENCH_LIST_META=1
     "$before_bin"
   ) >"$preflight_list" 2>"$preflight_err"; then
-    # shellcheck disable=SC2016
-    frozen_roster_json=$("$jq_bin" -Rsc \
-      --arg needle "$bench_filter" \
-      --arg scaling_flag "$bench_scaling" '
-      (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
-      split("\n") | map(gsub("\r$"; "")) |
-      map(select(startswith("case\t")) | split("\t")[1]) |
-      map(select(
-        (length > 0)
-        and ($needle == "" or contains($needle))
-        and ((startswith("scaling.") | not) or $allow_scaling)
-      )) | unique
-    ' "$preflight_list")
-    if [[ $(printf '%s\n' "$frozen_roster_json" | "$jq_bin" 'length') -gt 0 ]]; then
-      roster_source='before_bin_preflight'
+    if sel_container=$(JQ="$jq_bin" "$bash_bin" "$selector_script" select-listing \
+      --file "$preflight_list" \
+      --filter "$bench_filter" \
+      --tags "$bench_tags" \
+      --scaling "${bench_scaling:-0}"); then
+      frozen_roster_json=$(printf '%s\n' "$sel_container" | "$jq_bin" -ec 'if .status == "ok" and (.cases | type) == "array" then .cases else error("invalid selector container") end')
+      if [[ $(printf '%s\n' "$frozen_roster_json" | "$jq_bin" 'length') -gt 0 ]]; then
+        roster_source='before_bin_preflight'
+      fi
+    else
+      sel_rc=$?
+      exit "$sel_rc"
     fi
   fi
 fi
@@ -667,10 +816,14 @@ summary_json="$out_dir/baab-summary.json"
   --arg base_sha "$base_sha" \
   --arg cand_sha "$effective_cand_sha_meta" \
   --arg source_dirty "$source_dirty" \
+  --arg rustc_version "$rustc_version" \
+  --argjson before_arm_patched "$before_arm_patched" \
+  --argjson after_arm_patched "$after_arm_patched" \
   --arg before_bin_sha "$before_bin_sha256" \
   --arg after_bin_sha "$after_bin_sha256" \
   --arg variant_note "$variant_note" \
-  --arg aa_receipt "$aa_receipt" \
+  --arg aa_receipt "$effective_aa_label" \
+  --argjson aa_verified "$aa_verified_json" \
   --arg roster_source "$roster_source" \
   --argjson rounds "$rounds" \
   --argjson aa_noise "$aa_noise_pct" \
@@ -689,27 +842,25 @@ summary_json="$out_dir/baab-summary.json"
   def round2: ((. * 100 | round) / 100);
   def round3: ((. * 1000 | round) / 1000);
   def round4: ((. * 10000 | round) / 10000);
+  def ceil_tenth: (((. * 10) | ceil) / 10);
   def pct_drop($spec):
     ($spec | split("/")) as $p |
     if ($p | length) == 2 and ($p[0] | test("^[0-9]+$")) and ($p[1] | test("^[0-9]+$")) and (($p[0] | tonumber) > 0) then
       ((($p[0] | tonumber) - ($p[1] | tonumber)) / ($p[0] | tonumber)) * 100.0
     else 0.0 end;
-  def is_control_name:
-    (. | test("(^|\\.)(std|btree|sorted_spans_control|sorted_vec|sorted_positions|std_hash_|native_|raw_)"));
 
   . as $rows |
   [range(1; ($rounds * 2) + 1)] as $expected_pairs |
+  # Preserve EVERY non-primary, non-designated-control entry from the pre-timing
+  # roster (never drop control-like rows, never add post-timing discoveries).
   (
-    $frozen_roster | map(select(. != $primary and . != $control and (is_control_name | not)))
+    $frozen_roster | map(select(. != $primary and . != $control))
   ) as $frozen_guardrails |
-  (
-    [$rows[] | select(.arm == "before") | .case_name] | unique |
-    map(select(. != $primary and . != $control and (is_control_name | not)))
-  ) as $before_guardrails |
-  (($explicit_guardrails + $frozen_guardrails + $before_guardrails) | unique) as $expected_guardrails |
+  (($explicit_guardrails + $frozen_guardrails) | map(select(. != $primary and . != $control)) | unique) as $expected_guardrails |
   (([$primary, $control] + $expected_guardrails) | unique) as $expected_cases |
 
-  # Verify exact count == 1 positive row per (expected case, arm, expected pair).
+  # Verify exact count == 1 positive row per (expected case, arm, expected pair),
+  # plus forbid unexpected extra rows when using a full pre-timing roster source.
   ([
     $expected_cases[] as $c |
     $expected_pairs[] as $p |
@@ -722,7 +873,16 @@ summary_json="$out_dir/baab-summary.json"
     elif ($hits[0].median_ns <= 0) then
       {kind: "non_positive", case_name: $c, pair: $p, arm: $a}
     else empty end
-  ]) as $roster_issues |
+  ] + (
+    if ($roster_source == "roster_file" or $roster_source == "inventory_sidecar" or $roster_source == "before_bin_preflight") then
+      [
+        $rows[] |
+        . as $row |
+        select(($expected_cases | index($row.case_name)) == null) |
+        {kind: "unexpected", case_name: $row.case_name, pair: $row.pair, arm: $row.arm}
+      ] | unique_by([.kind, .case_name, .pair, .arm])
+    else [] end
+  )) as $roster_issues |
   (($roster_issues | length) == 0) as $roster_complete |
 
   ([$rows[] | select(.case_name == $primary and .arm == "before") | .median_ns]) as $prim_b |
@@ -880,11 +1040,55 @@ summary_json="$out_dir/baab-summary.json"
     end
   ) as $decision |
 
+  (
+    if $aa_verified != null then
+      {
+        method: "verified_aa_receipt",
+        rule: "declared_aa_noise_pct >= ceil_0.1(max(aa.primary_max_pair_drift_pct, aa.control_max_pair_drift_pct))",
+        declared_aa_noise_pct: $aa_noise,
+        aa_receipt: $aa_verified.aa_receipt,
+        aa_receipt_sha256: $aa_verified.aa_receipt_sha256,
+        aa_control_case: $aa_verified.aa_control_case,
+        aa_control_case_match: $aa_verified.aa_control_case_match,
+        aa_primary_max_pair_drift_pct: $aa_verified.aa_primary_max_pair_drift_pct,
+        aa_control_max_pair_drift_pct: $aa_verified.aa_control_max_pair_drift_pct,
+        derived_min_band_pct: $aa_verified.derived_min_band_pct,
+        run_primary_max_pair_drift_pct: $primary_max_drift,
+        run_control_max_pair_drift_pct: $ctrl.max_pair_drift_pct
+      }
+    elif ($before_bin_sha != "unavailable") and ($before_bin_sha == $after_bin_sha) then
+      ([($primary_max_drift // 0), ($ctrl.max_pair_drift_pct // 0)] | max | ceil_tenth) as $rec_band |
+      {
+        method: "aa_calibration_run",
+        rule: "recommended_min_band_pct = ceil_0.1(max(run_primary_max_pair_drift_pct, run_control_max_pair_drift_pct))",
+        declared_aa_noise_pct: $aa_noise,
+        aa_receipt: null,
+        aa_receipt_sha256: null,
+        recommended_min_band_pct: $rec_band,
+        run_primary_max_pair_drift_pct: $primary_max_drift,
+        run_control_max_pair_drift_pct: $ctrl.max_pair_drift_pct
+      }
+    else
+      {
+        method: "manual_threshold",
+        rule: "manual_unbacked_by_matching_aa_receipt",
+        declared_aa_noise_pct: $aa_noise,
+        aa_receipt: null,
+        aa_receipt_sha256: null,
+        run_primary_max_pair_drift_pct: $primary_max_drift,
+        run_control_max_pair_drift_pct: $ctrl.max_pair_drift_pct
+      }
+    end
+  ) as $aa_band_derivation |
+
   {
     schema: "frost-bench-baab/v1",
     base_revision: $base_sha,
     candidate_revision: $cand_sha,
     source_dirty: (if $source_dirty == "true" then true elif $source_dirty == "false" then false else null end),
+    rustc: $rustc_version,
+    before_arm_patched: $before_arm_patched,
+    after_arm_patched: $after_arm_patched,
     before_bin_sha256: $before_bin_sha,
     after_bin_sha256: $after_bin_sha,
     variant_note: (if $variant_note == "" then null else $variant_note end),
@@ -897,11 +1101,7 @@ summary_json="$out_dir/baab-summary.json"
     roster_issues: $roster_issues,
     rounds: $rounds,
     aa_noise_pct: $aa_noise,
-    aa_band_derivation: {
-      declared_aa_noise_pct: $aa_noise,
-      primary_max_pair_drift_pct: $primary_max_drift,
-      control_max_pair_drift_pct: $ctrl.max_pair_drift_pct
-    },
+    aa_band_derivation: $aa_band_derivation,
     before_median_ns: (if $before_med == null then null else ($before_med | round3) end),
     after_median_ns: (if $after_med == null then null else ($after_med | round3) end),
     speedup_ratio: (if $ratio == null then null else ($ratio | round4) end),

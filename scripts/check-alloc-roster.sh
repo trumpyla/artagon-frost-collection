@@ -10,11 +10,14 @@ usage:
     <suite> --binary <executable>
   scripts/check-alloc-roster.sh [--roster <path>] [--check-cli] [--target-name <name>] \
     <suite> --cargo-build -- <cargo-test-command...>
+  scripts/check-alloc-roster.sh [--roster <path>] [--repo-root <dir>] --verify-archive <json>
 EOF
   exit 2
 }
 
 roster_path="crates/frost-collections/verification/metadata/allocation-rosters.json"
+repo_root="."
+archive_path=""
 check_cli=0
 target_name=""
 suite=""
@@ -26,6 +29,17 @@ while [ "$#" -gt 0 ]; do
     --roster)
       [ "$#" -ge 2 ] || usage
       roster_path="$2"
+      shift 2
+      ;;
+    --repo-root)
+      [ "$#" -ge 2 ] || usage
+      repo_root="$2"
+      shift 2
+      ;;
+    --verify-archive)
+      [ "$#" -ge 2 ] || usage
+      mode="archive"
+      archive_path="$2"
       shift 2
       ;;
     --check-cli)
@@ -65,7 +79,9 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ -n "$suite" ] || usage
+if [ "$mode" != "archive" ]; then
+  [ -n "$suite" ] || usage
+fi
 [ -n "$mode" ] || usage
 if [ "$mode" = "binary" ] && [ "$#" -ne 0 ]; then
   usage
@@ -73,11 +89,18 @@ fi
 if [ "$mode" = "cargo" ] && [ "$#" -eq 0 ]; then
   usage
 fi
+if [ "$mode" = "archive" ] && [ "$#" -ne 0 ]; then
+  usage
+fi
 if [ -z "$target_name" ]; then
   target_name="$suite"
 fi
-if [ ! -f "$roster_path" ]; then
+if [ "$mode" != "archive" ] && [ ! -f "$roster_path" ]; then
   echo "error: allocation roster not found: $roster_path" >&2
+  exit 1
+fi
+if [ "$mode" = "archive" ] && [ ! -f "$archive_path" ]; then
+  echo "error: allocation archive not found: $archive_path" >&2
   exit 1
 fi
 
@@ -92,6 +115,113 @@ cleanup() {
   rm -rf "$tmp_dir"
 }
 trap cleanup EXIT
+
+if [ "$mode" = "archive" ]; then
+  git_bin="${GIT:-git}"
+  # shellcheck disable=SC2016
+  archive_meta=$("$jq_bin" -sr '
+    if length != 1 or (.[0] | type) != "object" then
+      error("allocation archive must contain a single JSON object")
+    else
+      .[0] |
+      if .schema != "frost-alloc-accounting/v1" then
+        error("unexpected archive schema: " + (.schema | tostring))
+      elif (.suite | type) != "string" or (.suite | length) == 0 then
+        error("archive missing suite name")
+      elif (.source_revision | type) != "string" or (.source_revision | test("^[0-9a-f]{40}$") | not) then
+        error("archive missing 40-hex source_revision")
+      elif (.source_dirty | type) != "boolean" then
+        error("archive missing boolean source_dirty")
+      else
+        "\(.suite)\t\(.source_revision)\t\(.source_dirty)"
+      end
+    end
+  ' "$archive_path")
+  archive_suite=${archive_meta%%$'\t'*}
+  rest_meta=${archive_meta#*$'\t'}
+  archive_rev=${rest_meta%%$'\t'*}
+  archive_dirty=${rest_meta#*$'\t'}
+  if [ -n "$suite" ] && [ "$suite" != "$archive_suite" ]; then
+    echo "error: archive suite mismatch: expected $suite, got $archive_suite" >&2
+    exit 1
+  fi
+  suite="$archive_suite"
+  if [ "$archive_dirty" != "false" ]; then
+    echo "error: archived allocation receipt $archive_path must have source_dirty=false (got $archive_dirty)" >&2
+    exit 1
+  fi
+  rev_roster="$tmp_dir/rev-roster.json"
+  if ! "$git_bin" -C "$repo_root" show "${archive_rev}:${roster_path}" >"$rev_roster" 2>/dev/null; then
+    echo "error: cannot read ${roster_path} at recorded source_revision ${archive_rev} in ${repo_root}" >&2
+    exit 1
+  fi
+  archive_list_json="$tmp_dir/archive-list.json"
+  "$jq_bin" -c '[.cases[] | .case]' "$archive_path" >"$archive_list_json"
+  # Validate archived cases and ceilings strictly against the roster at source_revision.
+  # shellcheck disable=SC2016
+  "$jq_bin" -rn \
+    --arg suite "$suite" \
+    --arg rev "$archive_rev" \
+    --slurpfile roster "$rev_roster" \
+    --slurpfile actual "$archive_path" '
+    def duplicates:
+      group_by(.) | map(select(length > 1) | .[0]);
+    ($roster[0]) as $r
+    | ($actual[0]) as $a
+    | (if $r.schema != "frost-alloc-rosters/v1" then
+         ["unexpected roster schema at " + $rev + ": " + ($r.schema | tostring)]
+       else [] end)
+    + (if ($r.suites[$suite] | type) != "array" or ($r.suites[$suite] | length) == 0 then
+         ["missing or empty suite " + $suite + " in roster at " + $rev]
+       else [] end)
+    + (if ($a.cases | type) != "array" then
+         ["archive cases must be an array"]
+       else [] end)
+    | . as $hdr_errs
+    | if ($hdr_errs | length) > 0 then
+        $hdr_errs
+      else
+        ($r.suites[$suite]) as $exp_rows
+        | ($exp_rows | map(.case)) as $exp_names
+        | ($a.cases | map(.case)) as $got_names
+        | ($exp_names | unique) as $exp_set
+        | ($got_names | unique) as $got_set
+        | ([$exp_names | duplicates[] | "duplicate case in roster at " + $rev + ": " + .])
+        + ([$got_names | duplicates[] | "duplicate case in archive: " + .])
+        + ([($exp_set - $got_set)[] | "missing case in archive vs roster at " + $rev + ": " + .])
+        + ([($got_set - $exp_set)[] | "extra case in archive vs roster at " + $rev + ": " + .])
+        + (
+            ($exp_rows | map({key: .case, value: .}) | from_entries) as $exp_map
+            | [
+                $a.cases[]
+                | select($exp_map[.case] != null)
+                | . as $got
+                | $exp_map[.case] as $want
+                | (if ($got.max_allocs != $want.max_allocs)
+                      or ($got.max_reallocs != $want.max_reallocs)
+                      or ($got.max_bytes != $want.max_bytes) then
+                     "ceiling mismatch at " + $rev + " for " + $got.case
+                   else empty end),
+                  (if ($got.allocs | type) != "number"
+                      or ($got.reallocs | type) != "number"
+                      or ($got.bytes | type) != "number"
+                      or $got.allocs < 0 or $got.reallocs < 0 or $got.bytes < 0
+                      or $got.allocs > $got.max_allocs
+                      or $got.reallocs > $got.max_reallocs
+                      or $got.bytes > $got.max_bytes then
+                     "invalid or over-budget measurement for " + $got.case
+                   else empty end)
+              ]
+          )
+      end
+    | if length > 0 then
+        (map("error: " + .) | join("\n")) | halt_error(1)
+      else
+        "alloc-archive: " + $suite + " verified against roster at " + ($rev[0:8]) + " (" + (($actual[0].cases | length) | tostring) + " cases)"
+      end
+  '
+  exit 0
+fi
 
 if [ "$mode" = "cargo" ]; then
   build_json="$tmp_dir/cargo-build.jsonl"

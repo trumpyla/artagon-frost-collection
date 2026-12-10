@@ -547,153 +547,47 @@ require_tag_sidecars_if_needed() {
   done
 }
 
-allow_cold_llc_flag() {
-  local raw=${FROST_BENCH_LLC_BYTES:-}
-  local stripped=$raw
-  local digits=''
-  # Match Rust `raw.trim().parse::<usize>().ok().filter(|&b| b >= 65_536)`.
-  while [[ $stripped == [' '$'\t'$'\r'$'\n']* ]]; do
-    stripped=${stripped#?}
-  done
-  while [[ $stripped == *[' '$'\t'$'\r'$'\n'] ]]; do
-    stripped=${stripped%?}
-  done
-  if [[ -n $stripped ]] && is_valid_u64 "$stripped"; then
-    digits=${stripped#"${stripped%%[!0]*}"}
-    [[ -n $digits ]] || digits='0'
-    if ((${#digits} > 5)) || ((10#$digits >= 65536)); then
-      printf '1\n'
-      return 0
-    fi
-  fi
-  printf '0\n'
-}
-
-# Shared name + tag + scaling-tier + LLC cold-cache selector used by both
-# filtered bench-list and timed bench preflight.
-# Prints matching case names (one per line) and returns:
-#   0 when a sidecar was evaluated (stdout may be empty if zero cases matched)
+# Shared name + tag + scaling-tier + LLC cold-cache selector delegated to
+# scripts/bench-selector.sh so bench-native, bench-profile, and bench-baab use
+# one selector matching Rust ColdCacheGate and raw.trim().parse::<usize>().
+# Prints a validated JSON container `{"status":"ok","cases":[...]}` and returns:
+#   0 when a sidecar was evaluated
+#   2 when explicit cold selection lacks valid FROST_BENCH_LLC_BYTES or tags sidecar is missing
 #   3 when no sidecar exists (only possible when tags_expr is empty)
-#   1 when sidecar evaluation fails (malformed JSON / jq error)
-select_sidecar_cases() {
+#   1 when sidecar evaluation fails (empty/whitespace-only/malformed JSON)
+select_sidecar_cases_json() {
   local pkg_dir=$1
   local rel_src=$2
   local needle=$3
   local tags_expr=$4
   local scaling_flag=$5
-  local inv_sidecar="$pkg_dir/verification/metadata/bench-inventory.json"
-  local tags_sidecar="$pkg_dir/verification/metadata/bench-tags.json"
-  local allow_cold='0'
-  local jq_rc=0
-
-  allow_cold=$(allow_cold_llc_flag)
-
-  if [[ -n $tags_expr && ! -f $tags_sidecar ]]; then
-    printf 'error: BENCH_TAGS requires missing bench-tags.json sidecar: %s\n' "$tags_sidecar" >&2
-    exit 2
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    return 2
   fi
+  JQ="$jq_bin" "$bash_bin" "$selector_script" select-sidecar \
+    --pkg-dir "$pkg_dir" \
+    --target "$rel_src" \
+    --filter "$needle" \
+    --tags "$tags_expr" \
+    --scaling "$scaling_flag" \
+    --allow-missing-sidecar
+}
 
-  if [[ -f $tags_sidecar ]]; then
-    # shellcheck disable=SC2016 # jq variables are intentional.
-    if "$jq_bin" -r \
-      --arg target "$rel_src" \
-      --arg needle "$needle" \
-      --arg tags_expr "$tags_expr" \
-      --arg scaling_flag "$scaling_flag" \
-      --arg cold_flag "$allow_cold" '
-      def strip_leading_zeros:
-        if test("^0+$") then "0" else sub("^0+"; "") end;
-      def norm_val($k; $v):
-        if $k == "size" and $v != "none" then ($v | ltrimstr("n") | strip_leading_zeros)
-        elif $k == "hit_rate" and $v != "none" then ($v | ltrimstr("hit_") | strip_leading_zeros)
-        else $v end;
-      def parse_clauses:
-        if $tags_expr == "" then [] else
-          ($tags_expr | split(";") | map(
-            (startswith("no:")) as $pn |
-            (if $pn then ltrimstr("no:") else . end) as $body |
-            ($body | split("=")) as $kv |
-            ($kv[0]) as $k |
-            ($kv[1] | startswith("no:")) as $rn |
-            (if $rn then ($kv[1] | ltrimstr("no:")) else $kv[1] end) as $rhs |
-            {key: $k, neg: ($pn or $rn), vals: ($rhs | split("+") | map(norm_val($k; .)))}
-          ))
-        end;
-      def selects_scaling($clauses):
-        ($scaling_flag == "1")
-        or ($needle != "" and ($needle | contains("scaling")))
-        or (any($clauses[]; (.neg | not) and (
-            (.key == "tier" and (.vals | index("scaling") != null))
-            or (.key == "tag" and any(.vals[]; . == "scaling" or . == "non_pow2" or . == "string_key"))
-            or (.key == "size" and any(.vals[]; . == "256" or . == "1000" or . == "4095" or . == "4097" or . == "10000" or . == "50000"))
-            or (.key == "family" and any(.vals[]; endswith("_str")))
-          )));
-      def match_clause($e; $c):
-        (if $c.key == "family" then [($e.family // "")]
-         elif $c.key == "crate" then [($e.crate // "")]
-         elif $c.key == "op" then [($e.op // "")]
-         elif $c.key == "size" then [(if $e.size == null then "none" else ($e.size | tostring) end)]
-         elif $c.key == "role" then [($e.role // "")]
-         elif $c.key == "hit_rate" then [(if $e.hit_rate == null then "none" else ($e.hit_rate | tostring) end)]
-         elif $c.key == "tier" then [($e.tier // "")]
-         elif $c.key == "tag" then ($e.tags // [])
-         else [] end) as $hay |
-        (any($c.vals[]; . as $v | any($hay[]; . == $v))) as $hit |
-        if $c.neg then ($hit | not) else $hit end;
-      if (type != "object") or ((.targets | type) != "object") then
-        error("malformed bench-tags.json: expected top-level targets object")
-      elif (.targets[$target] != null) and ((.targets[$target] | type) != "array") then
-        error("malformed bench-tags.json: targets[\($target)] must be an array")
-      else
-        (parse_clauses) as $clauses |
-        (selects_scaling($clauses)) as $allow_scaling |
-        ($cold_flag == "1") as $allow_cold |
-        (.targets[$target] // [])[] |
-        select($needle == "" or (.name | contains($needle))) |
-        select(.tier != "scaling" or $allow_scaling) |
-        select(.tier != "cold" or $allow_cold) |
-        select(. as $e | all($clauses[]; match_clause($e; .))) |
-        .name
-      end
-    ' "$tags_sidecar"; then
-      return 0
-    else
-      jq_rc=$?
-      printf 'error: failed to query bench-tags sidecar %s (jq exit %d)\n' "$tags_sidecar" "$jq_rc" >&2
-      return 1
-    fi
+select_listing_cases_json() {
+  local list_file=$1
+  local needle=$2
+  local tags_expr=$3
+  local scaling_flag=$4
+  if [[ ! -f $selector_script ]]; then
+    printf 'error: missing shared benchmark selector helper: %s\n' "$selector_script" >&2
+    return 2
   fi
-
-  if [[ -f $inv_sidecar ]]; then
-    # shellcheck disable=SC2016 # jq variables are intentional.
-    if "$jq_bin" -r \
-      --arg target "$rel_src" \
-      --arg needle "$needle" \
-      --arg scaling_flag "$scaling_flag" \
-      --arg cold_flag "$allow_cold" '
-      if (type != "object") or ((.targets | type) != "object") then
-        error("malformed bench-inventory.json: expected top-level targets object")
-      elif (.targets[$target] != null) and ((.targets[$target] | type) != "array") then
-        error("malformed bench-inventory.json: targets[\($target)] must be an array")
-      else
-        (($scaling_flag == "1") or ($needle != "" and ($needle | contains("scaling")))) as $allow_scaling |
-        ($cold_flag == "1") as $allow_cold |
-        (.targets[$target] // [])[] |
-        .name |
-        select($needle == "" or contains($needle)) |
-        select((startswith("scaling.") | not) or $allow_scaling) |
-        select((endswith(".cold_get") | not) or $allow_cold)
-      end
-    ' "$inv_sidecar"; then
-      return 0
-    else
-      jq_rc=$?
-      printf 'error: failed to query bench-inventory sidecar %s (jq exit %d)\n' "$inv_sidecar" "$jq_rc" >&2
-      return 1
-    fi
-  fi
-
-  return 3
+  JQ="$jq_bin" "$bash_bin" "$selector_script" select-listing \
+    --file "$list_file" \
+    --filter "$needle" \
+    --tags "$tags_expr" \
+    --scaling "$scaling_flag"
 }
 
 # Validate captured timed CSV rows against formatting, duplicates, and optional sidecar roster.
@@ -718,9 +612,19 @@ validate_csv_stream() {
   if [[ -f $sidecar ]]; then
     has_sidecar=1
     # shellcheck disable=SC2016 # jq variable is intentional.
-    registered=$("$jq_bin" -r --arg target "$rel_src" '
-      (.targets[$target] // [])[] | .name
-    ' "$sidecar")
+    if ! registered=$("$jq_bin" -sr --arg target "$rel_src" '
+      if length != 1 then error("empty or multi-document bench-inventory.json")
+      else .[0] |
+        if (type != "object") or ((.targets | type) != "object") or ((.targets | has($target)) | not) or ((.targets[$target] | type) != "array") then
+          error("malformed bench-inventory.json")
+        else
+          .targets[$target][] | .name
+        end
+      end
+    ' "$sidecar"); then
+      printf 'error: failed to read bench-inventory sidecar %s\n' "$sidecar" >&2
+      return 1
+    fi
   fi
 
   while IFS= read -r line || [[ -n $line ]]; do
@@ -799,6 +703,7 @@ run_list_mode() {
   local total_targets=0
   local total_cases=0
   local is_filtered=0
+  local select_json=''
   local selected_names=''
   local select_rc=0
   local -a matched_lines=()
@@ -840,16 +745,32 @@ run_list_mode() {
       exit 1
     fi
 
+    select_json=''
     selected_names=''
     select_rc=3
     if ((is_filtered == 1)); then
-      if selected_names=$(select_sidecar_cases "$pkg_dir" "$rel_src" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+      if select_json=$(select_sidecar_cases_json "$pkg_dir" "$rel_src" "$bench_filter" "$bench_tags" "$bench_scaling"); then
         select_rc=0
       else
         select_rc=$?
-        if ((select_rc != 3)); then
+        if ((select_rc == 3)); then
+          if select_json=$(select_listing_cases_json "$raw_file" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+            select_rc=0
+          else
+            select_rc=$?
+            exit "$select_rc"
+          fi
+        else
           exit "$select_rc"
         fi
+      fi
+      if ! selected_names=$(printf '%s\n' "$select_json" | "$jq_bin" -er 'if .status == "ok" and (.cases | type) == "array" then .cases[] else error("invalid selector result") end'); then
+        # jq -e exits 4 on empty output stream; check explicit container status.
+        if ! printf '%s\n' "$select_json" | "$jq_bin" -e '.status == "ok" and (.cases | type) == "array"' >/dev/null; then
+          printf 'error: invalid selector container for %s/%s\n' "$pkg" "$target" >&2
+          exit 1
+        fi
+        selected_names=''
       fi
     fi
 
@@ -862,20 +783,8 @@ run_list_mode() {
           case_name=${rest%%$'\t'*}
           case_timing=${rest#*$'\t'}
           if ((is_filtered == 1)); then
-            if ((select_rc == 0)); then
-              if [[ -z $selected_names ]] || ! grep -F -x -q -- "$case_name" <<<"$selected_names"; then
-                continue
-              fi
-            else
-              if [[ -n $bench_filter && $case_name != *"$bench_filter"* ]]; then
-                continue
-              fi
-              if [[ $case_name == scaling.* && $bench_scaling != 1 && $bench_filter != *scaling* ]]; then
-                continue
-              fi
-              if [[ $case_name == *.cold_get && $(allow_cold_llc_flag) != 1 ]]; then
-                continue
-              fi
+            if [[ -z $selected_names ]] || ! grep -F -x -q -- "$case_name" <<<"$selected_names"; then
+              continue
             fi
           fi
           matched_lines+=("case"$'\t'"${case_name}"$'\t'"${case_timing}")
@@ -919,7 +828,8 @@ run_full_mode() {
   local run_start=''
   local run_end=''
   local run_elapsed=''
-  local selected_names=''
+  local select_json=''
+  local select_count=0
   local select_rc=0
   local -a run_pkgs=()
   local -a run_targets=()
@@ -935,8 +845,8 @@ run_full_mode() {
       run_dirs+=("${sel_dirs[$i]}")
       run_sources+=("${sel_sources[$i]}")
     else
-      selected_names=''
-      if selected_names=$(select_sidecar_cases "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter" "$bench_tags" "$bench_scaling"); then
+      select_json=''
+      if select_json=$(select_sidecar_cases_json "${sel_dirs[$i]}" "${sel_sources[$i]}" "$bench_filter" "$bench_tags" "$bench_scaling"); then
         select_rc=0
       else
         select_rc=$?
@@ -947,7 +857,11 @@ run_full_mode() {
         run_dirs+=("${sel_dirs[$i]}")
         run_sources+=("${sel_sources[$i]}")
       elif ((select_rc == 0)); then
-        if [[ -n $selected_names ]]; then
+        if ! select_count=$(printf '%s\n' "$select_json" | "$jq_bin" -er 'if .status == "ok" and (.cases | type) == "array" then (.cases | length) else error("invalid selector result") end'); then
+          printf 'error: invalid selector container for %s/%s\n' "${sel_pkgs[$i]}" "${sel_targets[$i]}" >&2
+          exit 1
+        fi
+        if ((select_count > 0)); then
           run_pkgs+=("${sel_pkgs[$i]}")
           run_targets+=("${sel_targets[$i]}")
           run_dirs+=("${sel_dirs[$i]}")
@@ -1222,6 +1136,7 @@ main() {
 
   local script_dir=''
   local lock_script=''
+  local selector_script=''
   local bash_bin=''
   script_dir=$(cd "$(dirname "$0")" && pwd -P)
   root=$(cd "$script_dir/.." && pwd -P)
@@ -1231,6 +1146,7 @@ main() {
   jq_bin=${JQ:-jq}
   bash_bin=${FROST_TEST_BASH:-${BASH:-bash}}
   lock_script="$script_dir/bench-lock.sh"
+  selector_script="$script_dir/bench-selector.sh"
   catalog_target_dir=${CATALOG_TARGET_DIR:-target/catalog}
   runs_root=${BENCH_RUNS_DIR:-target/bench-runs}
   bench_pkg=${BENCH_PKG:-}

@@ -281,7 +281,7 @@ help:
 	  'make receipt      Write append-only frost-receipt/v1 JSON (PHASE=E<n> ROUND=R<n> RECEIPT_GATES_JSON=...)' \
 	  'make receipt-check Validate committed frost-receipt/v1 receipts and git ancestry (requires jq)' \
 	  'make shell-check  ShellCheck, shfmt, and shell/Make behavior tests' \
-	  'make shell-portability  Run 4-combo GNU Make (4.x/3.81) x Bash (5.x/3.2) shell gate' \
+	  'make shell-portability  Run 4-combo GNU Make (4.4.1/3.81) x Bash (5.x/3.2) shell gate' \
 	  'make tools-check  Test/scan optional ast-grep rules and report ck/qmd/kache status' \
 	  'make integer-ab   Time AB_BASELINE against the working tree in one executable' \
 	  'make search-index Refresh the local tgrep index' \
