@@ -1409,3 +1409,81 @@ fn hash_multimap_bulk_builder_preserves_move_only_reps_cycles_and_fiber_boundari
 
     frost::__private::exercise_hash_multimap_seams();
 }
+
+#[test]
+fn ordered_multimap_streaming_thaw_and_small_fiber_parity() {
+    use core::hash::{Hash, Hasher};
+
+    fn hash_of<T: Hash>(value: &T) -> u64 {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        value.hash(&mut h);
+        h.finish()
+    }
+
+    // Empty thaw and fold.
+    let empty: FrozenOrderedMultimap<u32, u32> = FrozenOrderedMultimap::default();
+    assert_eq!(empty.iter().fold(0_usize, |acc, (_, f)| acc + f.len()), 0);
+    assert!(empty.thaw().is_empty());
+
+    // Streaming thaw across lengths 1, 2, 3, and 4 + remove_key on inline and heap fibers.
+    let frozen: FrozenOrderedMultimap<u32, u32> = [
+        (1, 10),
+        (2, 20),
+        (2, 21),
+        (3, 30),
+        (3, 31),
+        (3, 32),
+        (4, 40),
+        (4, 41),
+        (4, 42),
+        (4, 43),
+    ]
+    .into_iter()
+    .collect();
+    let folded: usize = frozen.iter().fold(0, |acc, (_, fiber)| acc + fiber.len());
+    assert_eq!(folded, 10);
+
+    let mut thawed = frozen.clone().thaw();
+    assert_eq!(thawed.remove_key(&1), Some(vec![10]));
+    assert_eq!(thawed.remove_key(&2), Some(vec![20, 21]));
+    assert_eq!(thawed.remove_key(&3), Some(vec![30, 31, 32]));
+    assert_eq!(thawed.total_values_len(), 4);
+
+    // PartialEq and Hash parity between Many shrunk to len 1/2 and inline One/Two.
+    let mut shrunk = MutableOrderedMultimap::new();
+    shrunk.insert(7_u32, 1_u32);
+    shrunk.insert(7, 2);
+    shrunk.insert(7, 3);
+    assert_eq!(shrunk.remove_value(&7, &2), Some(2));
+    assert_eq!(shrunk.remove_value(&7, &3), Some(3));
+    let mut inline = MutableOrderedMultimap::new();
+    inline.insert(7_u32, 1_u32);
+    assert_eq!(shrunk, inline);
+    assert_eq!(hash_of(&shrunk), hash_of(&inline));
+    assert_eq!(shrunk.freeze(), inline.freeze());
+
+    // Set multimap normalize + insert_sorted across 1, 2, and 3+ values.
+    let mut set_mm: MutableOrderedSetMultimap<u32, u32> = [
+        (1, 5),
+        (1, 5),
+        (2, 9),
+        (2, 3),
+        (3, 7),
+        (3, 2),
+        (3, 7),
+        (3, 5),
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(set_mm.get_values(&1), &[5]);
+    assert_eq!(set_mm.get_values(&2), &[3, 9]);
+    assert_eq!(set_mm.get_values(&3), &[2, 5, 7]);
+    assert!(!set_mm.insert(1, 5));
+    assert!(set_mm.insert(1, 2));
+    assert_eq!(set_mm.get_values(&1), &[2, 5]);
+    assert!(set_mm.insert(1, 4));
+    assert_eq!(set_mm.get_values(&1), &[2, 4, 5]);
+    let refrozen = set_mm.freeze();
+    assert_eq!(refrozen.get_values(&1), &[2, 4, 5]);
+    assert_eq!(refrozen.thaw().remove_key(&2), Some(vec![3, 9]));
+}

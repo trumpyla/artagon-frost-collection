@@ -6448,6 +6448,31 @@
       "cost": "fast"
     },
     {
+      "id": "T-MULTIMAP_OPS-026",
+      "file": "tests/multimap_ops.rs",
+      "selector": "test:ordered_multimap_streaming_thaw_and_small_fiber_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "multimap-algebra",
+        "integration",
+        "ownership"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "tests/multimap_ops.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-STORED-MULTIMAP-RELATIONS"
+      ],
+      "oracle": "Exact fiber content, PartialEq/Hash representation independence, remove_key on inline and heap fibers, normalize, and insert_sorted parity across streaming CSR thaw and OrderedFibers::fold",
+      "scenario": "Verify FrozenOrderedMultimap and MutableOrderedSetMultimap streaming CSR thaw, inline SmallFiber PartialEq/Hash parity, remove_key, normalize, and OrderedFibers::fold",
+      "seed": "none",
+      "target": "tests/multimap_ops.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
       "id": "T-ORDERED_RANGE_PARITY-015",
       "file": "tests/ordered_range_parity.rs",
       "selector": "test:a_binary_search_seek_over_string_keys_meets_the_normative_comparison_ceiling",

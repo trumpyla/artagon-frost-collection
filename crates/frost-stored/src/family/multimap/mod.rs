@@ -36,8 +36,10 @@ mod hash;
 mod ordered;
 
 use alloc::boxed::Box;
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
+use core::iter::FusedIterator;
 
 use crate::read::MultimapSliceRef;
 
@@ -53,6 +55,291 @@ pub use ordered::{
     FrozenOrderedMultimap, FrozenOrderedSetMultimap, MutableOrderedFibers, MutableOrderedMultimap,
     MutableOrderedSetMultimap, OrderedFibers,
 };
+
+/// Small-fiber inline storage for mutable multimaps: 1- and 2-element fibers
+/// stay inline with zero heap allocation (same 24-byte footprint as `Vec<V>`
+/// for `size_of::<V>() <= 8` via `Vec`'s `NonNull` niche).
+#[derive(Clone, Default)]
+pub(crate) enum SmallFiber<V> {
+    #[default]
+    Empty,
+    One(V),
+    Two([V; 2]),
+    Many(Vec<V>),
+}
+
+impl<V> SmallFiber<V> {
+    #[inline]
+    pub(crate) fn as_slice(&self) -> &[V] {
+        match self {
+            Self::Empty => &[],
+            Self::One(value) => core::slice::from_ref(value),
+            Self::Two(pair) => pair.as_slice(),
+            Self::Many(values) => values.as_slice(),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn len(&self) -> usize {
+        match self {
+            Self::Empty => 0,
+            Self::One(_) => 1,
+            Self::Two(_) => 2,
+            Self::Many(values) => values.len(),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn push(&mut self, value: V) {
+        match self {
+            Self::Empty => *self = Self::One(value),
+            Self::Many(vec) => vec.push(value),
+            Self::One(_) => {
+                if let Self::One(first) = core::mem::take(self) {
+                    *self = Self::Two([first, value]);
+                }
+            }
+            Self::Two(_) => {
+                if let Self::Two([a, b]) = core::mem::take(self) {
+                    let mut vec = Vec::with_capacity(4);
+                    vec.push(a);
+                    vec.push(b);
+                    vec.push(value);
+                    *self = Self::Many(vec);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn insert_sorted(&mut self, value: V) -> bool
+    where
+        V: Ord,
+    {
+        match self {
+            Self::Empty => {
+                *self = Self::One(value);
+                true
+            }
+            Self::One(existing) => match Ord::cmp(existing, &value) {
+                Ordering::Equal => false,
+                Ordering::Less => {
+                    if let Self::One(first) = core::mem::take(self) {
+                        *self = Self::Two([first, value]);
+                    }
+                    true
+                }
+                Ordering::Greater => {
+                    if let Self::One(first) = core::mem::take(self) {
+                        *self = Self::Two([value, first]);
+                    }
+                    true
+                }
+            },
+            Self::Two(pair) => {
+                let c0 = Ord::cmp(&pair[0], &value);
+                if c0 == Ordering::Equal {
+                    return false;
+                }
+                let pos = if c0 == Ordering::Greater {
+                    0
+                } else {
+                    match Ord::cmp(&pair[1], &value) {
+                        Ordering::Equal => return false,
+                        Ordering::Greater => 1,
+                        Ordering::Less => 2,
+                    }
+                };
+                if let Self::Two([a, b]) = core::mem::take(self) {
+                    let mut vec = Vec::with_capacity(4);
+                    match pos {
+                        0 => {
+                            vec.push(value);
+                            vec.push(a);
+                            vec.push(b);
+                        }
+                        1 => {
+                            vec.push(a);
+                            vec.push(value);
+                            vec.push(b);
+                        }
+                        _ => {
+                            vec.push(a);
+                            vec.push(b);
+                            vec.push(value);
+                        }
+                    }
+                    *self = Self::Many(vec);
+                }
+                true
+            }
+            Self::Many(vec) => match vec.binary_search(&value) {
+                Ok(_) => false,
+                Err(position) => {
+                    vec.insert(position, value);
+                    true
+                }
+            },
+        }
+    }
+
+    pub(crate) fn normalize(&mut self)
+    where
+        V: Ord,
+    {
+        match self {
+            Self::Empty | Self::One(_) => {}
+            Self::Two(pair) => match Ord::cmp(&pair[0], &pair[1]) {
+                Ordering::Less => {}
+                Ordering::Equal => {
+                    if let Self::Two([first, _dup]) = core::mem::take(self) {
+                        *self = Self::One(first);
+                    }
+                }
+                Ordering::Greater => {
+                    pair.swap(0, 1);
+                }
+            },
+            Self::Many(vec) => {
+                sort_dedup_tail(vec, 0);
+                if vec.len() == 1
+                    && let Some(only) = vec.pop()
+                {
+                    *self = Self::One(only);
+                } else if vec.len() == 2
+                    && let (Some(b), Some(a)) = (vec.pop(), vec.pop())
+                {
+                    *self = Self::Two([a, b]);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn remove_from_multi(&mut self, at: usize) -> V {
+        match self {
+            Self::Many(vec) => vec.remove(at),
+            Self::Two(_) => {
+                let Self::Two([a, b]) = core::mem::take(self) else {
+                    unreachable!("checked Two")
+                };
+                if at == 0 {
+                    *self = Self::One(b);
+                    a
+                } else {
+                    *self = Self::One(a);
+                    b
+                }
+            }
+            Self::Empty | Self::One(_) => unreachable!("remove_from_multi requires len > 1"),
+        }
+    }
+
+    pub(crate) fn into_vec(self) -> Vec<V> {
+        match self {
+            Self::Empty => Vec::new(),
+            Self::One(value) => vec![value],
+            Self::Two([a, b]) => vec![a, b],
+            Self::Many(vec) => vec,
+        }
+    }
+
+    pub(crate) fn pop_single(self) -> Option<V> {
+        match self {
+            Self::Empty => None,
+            Self::One(value) => Some(value),
+            Self::Two([a, _]) => Some(a),
+            Self::Many(mut vec) => vec.pop(),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn from_drained(iter: &mut alloc::vec::IntoIter<V>, len: usize) -> Self {
+        match len {
+            1 => match iter.next() {
+                Some(v) => Self::One(v),
+                None => Self::Empty,
+            },
+            2 => match (iter.next(), iter.next()) {
+                (Some(a), Some(b)) => Self::Two([a, b]),
+                _ => Self::Empty,
+            },
+            _ => Self::Many(iter.by_ref().take(len).collect()),
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[inline]
+    pub(crate) fn drain_into(&mut self, target: &mut Vec<V>) {
+        match self {
+            Self::Empty => {}
+            Self::Many(vec) => target.append(vec),
+            Self::One(_) => {
+                if let Self::One(value) = core::mem::take(self) {
+                    target.push(value);
+                }
+            }
+            Self::Two(_) => {
+                if let Self::Two([a, b]) = core::mem::take(self) {
+                    target.push(a);
+                    target.push(b);
+                }
+            }
+        }
+    }
+
+    #[inline]
+    pub(crate) fn move_into(self, target: &mut Vec<V>) {
+        match self {
+            Self::Empty => {}
+            Self::One(value) => target.push(value),
+            Self::Two([a, b]) => {
+                target.push(a);
+                target.push(b);
+            }
+            Self::Many(mut vec) => target.append(&mut vec),
+        }
+    }
+}
+
+impl<V: PartialEq> PartialEq for SmallFiber<V> {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+
+impl<V: Eq> Eq for SmallFiber<V> {}
+
+impl<V: core::hash::Hash> core::hash::Hash for SmallFiber<V> {
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        self.as_slice().hash(state);
+    }
+}
+
+/// Streaming owned-fiber iterator over a consumed [`Csr`].
+pub(crate) struct CsrFiberIter<V> {
+    offsets: alloc::vec::IntoIter<usize>,
+    values: alloc::vec::IntoIter<V>,
+    prev: usize,
+}
+
+impl<V> Iterator for CsrFiberIter<V> {
+    type Item = SmallFiber<V>;
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        let end = self.offsets.next()?;
+        let len = end - self.prev;
+        self.prev = end;
+        Some(SmallFiber::from_drained(&mut self.values, len))
+    }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.offsets.size_hint()
+    }
+}
+
+impl<V> ExactSizeIterator for CsrFiberIter<V> {}
+impl<V> FusedIterator for CsrFiberIter<V> {}
 
 /// Compressed-sparse-row fibers: fiber `i` is
 /// `values[offsets[i]..offsets[i + 1]]`.
@@ -76,10 +363,10 @@ impl<V> Default for Csr<V> {
 
 impl<V> Csr<V> {
     /// Concatenate nonempty fibers, given the total value count.
-    pub(crate) fn from_fibers(fibers: impl Iterator<Item = Vec<V>>, total: usize) -> Self {
+    pub(crate) fn from_fibers(fibers: impl Iterator<Item = SmallFiber<V>>, total: usize) -> Self {
         let mut builder = CsrBuilder::with_capacity(fibers.size_hint().0, total);
         for fiber in fibers {
-            builder.values.extend(fiber);
+            fiber.move_into(&mut builder.values);
             builder.close_fiber();
         }
         builder.finish()
@@ -104,13 +391,16 @@ impl<V> Csr<V> {
         &self.values[self.offsets[group]..self.offsets[group + 1]]
     }
 
-    /// The fibers as owned vectors, in group order.
-    pub(crate) fn into_fibers(self) -> Vec<Vec<V>> {
-        let mut values = self.values.into_vec().into_iter();
-        self.offsets
-            .windows(2)
-            .map(|window| values.by_ref().take(window[1] - window[0]).collect())
-            .collect()
+    /// Stream owned fibers in group order without materializing an intermediate
+    /// `Vec<Vec<V>>`.
+    pub(crate) fn into_fiber_iter(self) -> CsrFiberIter<V> {
+        let mut offsets = self.offsets.into_vec().into_iter();
+        let prev = offsets.next().unwrap_or(0);
+        CsrFiberIter {
+            offsets,
+            values: self.values.into_vec().into_iter(),
+            prev,
+        }
     }
 
     /// Consume into raw `(offsets, values)` slices without copying values.

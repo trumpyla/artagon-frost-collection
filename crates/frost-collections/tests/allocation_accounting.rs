@@ -825,10 +825,10 @@ const CASES: &[CaseSpec] = &[
         budget: budget(112, 2, 48_000),
         run: case_thaw_ordered_bag,
     },
-    // Iter-0: (1122, 0, 146_416)
+    // Post H-N8-lite: (609, 0, 113_648) [Iter-0: (1122, 0, 146_416)]
     CaseSpec {
         name: "thaw.ordered_multimap",
-        budget: budget(1_180, 2, 172_000),
+        budget: budget(640, 2, 128_000),
         run: case_thaw_ordered_multimap,
     },
     // Iter-0: (2, 2, 32_784)
