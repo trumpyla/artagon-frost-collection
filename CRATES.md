@@ -23,8 +23,8 @@ or test metadata, this file wins; fix the other document in the same change.
 | Granular Phase E5 features `frost-integer/succinct` and `frost-interval/lpm` | **Implemented in Phase E5 (`T51`, `T53`, `T55`).** `frost-integer/succinct` (`EliasFano` and `FrozenRankSelectBitSet`) and `frost-interval/lpm` (`BitPrefix`, `FrozenLpmMap`, `FrozenLpmSet`, plus optional `ipnet-2` and `cidr-0_3`) are additive. | [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) |
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
-| Full API obligation curation, branch/profile/Linux baselines, mutation baseline, and high-target tests | **Open adoption work** | `frost-wou.6`–`.9` |
-| Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). An adaptive package remains an open decision (`frost-adp`). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADR: [decisions](docs/design/decisions.md) |
+| Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.669%`/`97.370%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/ban/source plus advisory gates | **Implemented in Wave W1** (`1,298/1,298` curated catalog cases, `0` scaffolds; `137` API obligations across all 13 packages / `131` public-library obligations with `0` uncovered; offline `make deny` checking `licenses bans sources`, explicit `make deny-advisories` for RustSec advisories, `make coverage-profiles`, `make bench`, `make bench-criterion`). RustSec `make deny-advisories` (requires network or pre-provisioned DB with `DENY_OFFLINE=1`), nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
+| Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) and adaptive package decision (`frost-adp`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). **`frost-adp` closed as `KEEP`**: adaptive engines remain in `frost-stored` (`12 + 1` packages unchanged). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADRs: [decisions](docs/design/decisions.md), [ADR-0021](docs/design/adr/0021-retain-adaptive-engines-in-frost-stored.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
 ([decision](docs/design/decisions.md#crate-split-execution-2026-11-13)). Do
@@ -109,16 +109,19 @@ repository-wide changes, and everything from before the packages existed.
   the interval/LPM Kani package under `crates/frost-interval/verification/kani`,
   the prefix-trie Kani package under `crates/frost-trie/verification/kani`,
   the MPHF Kani package under `crates/frost-mphf/verification/kani`,
+  the filter Kani package under `crates/frost-filter/verification/kani`,
   the Verus proofs under `crates/frost-core/verification/verus`, fuzz packages
   for [integer sets](crates/frost-integer/fuzz/README.md),
   [interval collections](crates/frost-interval/fuzz/README.md), prefix tries
-  (`crates/frost-trie/fuzz`), and minimal perfect hashes
-  (`crates/frost-mphf/fuzz`), and Loom under
-  `crates/frost-concurrent/verification/loom`. The facade owns
+  (`crates/frost-trie/fuzz`), minimal perfect hashes
+  (`crates/frost-mphf/fuzz`), and filters (`crates/frost-filter/fuzz`), and Loom
+  under `crates/frost-concurrent/verification/loom`. The facade owns
   `domain-downstream`, `int-key-downstream`, `profile-downstream`, and
-  `exotic-downstream` under `crates/frost-collections/verification/`. The
-  catalog tool lives in `verification/catalog`. Each harness has one canonical
-  location.
+  `exotic-downstream` under `crates/frost-collections/verification/`. Repository
+  tooling owns the catalog tool (`verification/catalog`), the isolated SOTA
+  comparison runner (`verification/sota-comparisons`), and the isolated
+  Criterion pilot (`verification/criterion-pilot`). Each harness has one
+  canonical location.
 - **CR-LAYOUT-7.** A verification harness that must execute private production
   code includes the exact production file (`#[path]` or `include!`) instead of
   copying the algorithm or widening its visibility. The publication model test
@@ -175,11 +178,13 @@ repository-wide changes, and everything from before the packages existed.
 | Orchestration | Root `Makefile` | Hide failures, skip missing tools, or require Python |
 
 - **CR-BOUND-1.** The shared support package, `frost-test-support`,
-  is `publish = false`, is used only as a dev-dependency, and depends on no
-  Frost package. It generates plain data (seeds, vectors, sorted keys,
-  operation scripts) and holds the dependency-free benchmark timing helpers.
-  If it depended on a crate under test, that crate's unit tests could link two
-  distinct copies of its types.
+  is `publish = false`, is used only as a dev-dependency, has an empty
+  `[dependencies]` table (enforced by `make feature-isolation`), and depends on
+  no Frost package. It generates plain data (seeds, vectors, sorted keys,
+  operation scripts), holds the dependency-free benchmark timing helpers, and
+  provides the parameterized closure/macro contract conformance harness
+  (`crates/frost-test-support/src/contracts/`). If it depended on a crate under
+  test, that crate's unit tests could link two distinct copies of its types.
 - **CR-BOUND-2.** The facade package (`frost-collections`) re-exports public
   items from `frost-domain`, `frost-core`, `frost-stored`, `frost-adapters`,
   `frost-integer`, `frost-concurrent`, `frost-interval`, `frost-trie`,
@@ -255,8 +260,12 @@ each allocate internally without enabling facade `alloc` or pulling
 `frost-interval` → `frost-integer` bridge. The base `frost-interval`
 normal dependencies are `frost-core` and `frost-domain`. The sole workspace
 normal dependency for `frost-concurrent` is `frost-core`. The normal graph
-excludes isolated harnesses and hard-excluded crates such as `chrono`
-(`RUSTSEC-2026-0543`).
+excludes isolated harnesses (including `frost-criterion-pilot` and
+`criterion`) and hard-excluded crates such as `chrono` (`RUSTSEC-2026-0543`).
+[ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md)
+adds root [deny.toml](deny.toml), `make deny`, and
+[verification/backend-features.json](verification/backend-features.json) to
+gate external backend licenses, advisories, and feature contracts.
 
 [ADR-0020](docs/design/adr/0020-exotic-frozen-structures-activation.md) binds
 the Phase E5 and E6 packages and features to the same isolation. `frost-core`
@@ -312,14 +321,16 @@ or is compiled out in each profile; it never fails because a feature is absent.
 
   `make profiles` and `make features` run once per library package, each in its
   own Cargo invocation, so one package's features never reach another's build.
-  `make feature-isolation` audits resolved normal dependencies across 33
-  profiles (21 facade checks and 12 internal package checks). The facade matrix
+  `make feature-isolation` audits resolved normal dependencies across 35
+  profiles (22 facade checks and 13 internal package checks). The facade matrix
   covers core, `domain`, `alloc`, default, `int-set`, `succinct`, `interval`,
   `lpm`, `int-set,interval`, `int-set,lpm`, `lpm,ipnet-2`, `lpm,cidr-0_3`,
-  `prefix`, `mphf`, temporal and selected adapter features, and all features.
-  Internal library checks cover normal graphs separately. The gate rejects
-  unrequested `std` or `alloc`, unrequested adapters or engines, and forbidden
-  crates.
+  `prefix`, `mphf`, `filter`, temporal and selected adapter features, and all
+  features. Internal library checks cover normal graphs separately, plus the
+  `frost-test-support` empty `[dependencies]` and dev-only inbound-edge checks
+  (`CR-BOUND-1`). The gate rejects unrequested `std` or `alloc`, unrequested
+  adapters or engines, and forbidden crates (including `criterion` and
+  `frost-criterion-pilot`).
 
 ## 5. Public API coverage
 
@@ -353,43 +364,53 @@ gives the detailed test requirements for each.
 - **CR-API-3.** Each obligation has one status: `covered` (with case IDs),
   `partial` (what is missing), `uncovered`, `waived`, or `not-applicable` (with
   the reason). Reports give counts per status; they never fold `waived` or
-  `not-applicable` into `covered`. The complete inventory is open task
-  `frost-wou.6`; until it lands, obligation coverage is **unmeasured**.
+  `not-applicable` into `covered`. Under Wave W1 (`frost-wou.6`), the complete
+  13-package obligation inventory lives under
+  [verification/crate-standards-validation/api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json):
+  `135` obligations across all 13 packages (`128` `covered`, `6` `partial`,
+  `0` `uncovered`, `0` `waived`, `1` `not-applicable` on dev-only
+  `frost-test-support`; across the 12 public library packages alone: `129`
+  obligations, `123` `covered`, `6` `partial`, `0` `uncovered`).
 - **CR-API-4.** Exhaustive finite domains and differential oracles are
   preferred. Timing assertions and sleeps are not used in correctness tests.
 
 ### Measured baseline and targets
 
-Both observations use the unchanged production source at revision `6ab0918`,
-Rust 1.99.1, `aarch64-apple-darwin`, `cargo-llvm-cov` 0.9.1, all features, host
-test and example targets, and the exclusion regex
-`(^|/)(tests|benches|examples|verification)/`. Benchmarks do not run and
-doctests are not instrumented. The [baseline](verification/crate-standards-validation/baseline-coverage.json)
-was recorded before the standards work; the
-[final observation](verification/crate-standards-validation/after-coverage.json)
-was recorded by `make coverage-gate` after
-[the six API contract tests](verification/crate-standards-validation/api-contracts.md)
-were added. The [standards evidence](verification/crate-standards-validation/README.md)
-records both.
+The historical standards-adoption observations at revision `6ab0918` (Rust
+1.99.1, `aarch64-apple-darwin`, `cargo-llvm-cov` 0.9.1, all features, ignore
+regex `(^|/)(tests|benches|examples|verification)/`) and the Stage E6-INT-3b
+baseline at `278c8413` (`87.408%` lines, `88.041%` regions, `82.445%` functions)
+are preserved in [standards evidence](verification/crate-standards-validation/README.md)
+and [verification scope](docs/verification.md). The current frozen Wave W1
+exact-ratchet [baseline](verification/crate-standards-validation/baseline-coverage.json)
+was recorded by `make coverage-gate` at revision `98f50c19`
+(`98f50c19f8437b49f0cf99c85bf179b953a0509b`, superseding initial Wave W1 pass
+`a228a200`), Rust 1.99.1 (commit `58cf8f9c35b355199727627d07ae34a4e2846d67`),
+`aarch64-apple-darwin`, `cargo-llvm-cov` 0.9.3, Homebrew LLVM 23.1.7, all
+features, workspace test and example targets, and the live workspace exclusion
+regex `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`.
+Benchmarks do not run and doctests are not instrumented.
 
 The denominator covers instrumented code in `src/` files in the stated build
 scope, **including inline `#[cfg(test)]` modules inside those files**.
 It is file-scoped library-source coverage, not a test-free production-code
 denominator. Code excluded by conditional compilation is not counted.
 
-| Metric | Baseline (`6ab0918`) | Final same-scope observation | Target | Status |
+| Metric | Historical baseline (`6ab0918`) | Frozen Wave W1 baseline (`98f50c19`, `aarch64-apple-darwin`) | Target | Status |
 | --- | --- | --- | --- | --- |
-| Lines | 77.197% (7,089/9,183) | 79.157% (7,269/9,183) | ≥ 90% | Not attained |
-| Regions | 77.772% (11,067/14,230) | 79.431% (11,303/14,230) | ≥ 90% | Not attained |
-| Functions | 70.908% (1,343/1,894) | 73.759% (1,397/1,894) | ≥ 85% | Not attained |
-| Generic instantiations | 63.171% (5,434/8,602) | Recorded in the JSON | Report only | Not gated |
-| Branch and MC/DC | Unmeasured (a zero denominator, not 0%) | Unmeasured | Set after the first measurement | `frost-wou.7` |
-| Instrumented doctests, isolated profiles, non-host targets | Unmeasured | Unmeasured | Report per scope | `frost-wou.7` |
-| Public API obligations | Unmeasured | Unmeasured | 100% dispositioned, zero `uncovered` | `frost-wou.6` |
-| Mutation survivors | Unmeasured; `cargo-mutants` not installed on the host | Unmeasured | Every survivor triaged; tier scores in the [mutation policy](verification/mutation/README.md) | `frost-wou.8` |
+| Lines | 77.197% (7,089/9,183) | 97.669% (28,156/28,828) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
+| Regions | 77.772% (11,067/14,230) | 97.370% (44,203/45,397) | ≥ 90% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
+| Functions | 70.908% (1,343/1,894) | 98.333% (5,131/5,218) | ≥ 85% | Attained (`aarch64-apple-darwin`; Linux CI pending) |
+| Generic instantiations | 63.171% (5,434/8,602) | 74.523% (43,701/58,641) | Report only | Not gated |
+| Branch and MC/DC | Unmeasured (a zero denominator, not 0%) | Harness & positive-denominator guard implemented (`scripts/coverage-observe.sh`); nightly run pending CI dispatch | Set after first nightly measurement | Harness ready (`frost-wou.7`) |
+| Isolated facade profiles (`10` profiles) | Unmeasured | 10/10 measured via `make coverage-profiles` (`core-only`, `alloc`, `int-set`, `succinct`, `interval`, `lpm`, `prefix`, `mphf`, `filter`, `concurrent`) | Report per scope | Attained locally (`frost-wou.7`); doctests/Linux CI pending |
+| Public API obligations | Unmeasured | `137` total across `13` packages (`130` `covered`, `6` `partial`, `0` `uncovered`, `0` `waived`, `1` `not-applicable` on `frost-test-support`; `131` across the `12` public-library packages) | 100% dispositioned, zero `uncovered` | Attained (`frost-wou.6`) |
+| Mutation survivors | Unmeasured; `cargo-mutants` not installed on the host | Five-shard harness and `frost-mutation-triage/v2` implemented (`scripts/mutation-baseline.sh`); CI dispatch pending | Every survivor triaged; tier scores in the [mutation policy](verification/mutation/README.md) | Harness ready (`frost-wou.8`) |
 
-Raising the three source metrics to their targets with meaningful API tests is
-open task `frost-wou.9`.
+Wave W1 (`frost-wou.9`) raised all three matched-scope metrics on
+`aarch64-apple-darwin` above the `≥ 90% / ≥ 90% / ≥ 85%` targets and froze the
+clean baseline before Wave W2/W3 production changes; Linux CI, nightly branch,
+and live mutation baseline measurements remain pending CI workflow dispatch.
 
 - **CR-COV-1.** Report a percentage only with its scope: revision, compiler,
   target, features, tool version, instrumented paths, and exclusions. A number
@@ -408,11 +429,13 @@ open task `frost-wou.9`.
     equals the live workspace regex
     `(^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/`
     (which adds `fuzz` and `frost-test-support` beyond the
-    historical `6ab0918` baseline regex above). Stage E6-INT-3b re-recorded the
-    workspace baseline on `aarch64-apple-darwin` for `frost-c7b` (`278c8413`:
-    `87.408%` lines, `82.445%` functions, `88.041%` regions). Then the
-    gate also fails if any of the three percentages falls below the baseline
-    JSON, and the mode is `scoped_exact_ratchet_enforced`.
+    historical `6ab0918` baseline regex above). Wave W1 (`frost-wou.9`)
+    re-recorded the workspace baseline on `aarch64-apple-darwin` at `98f50c19`
+    (`97.669%` lines, `97.370%` regions, `98.333%` functions), superseding the
+    Stage E6-INT-3b baseline (`278c8413`: `87.408%` lines, `88.041%` regions,
+    `82.445%` functions). Then the gate also fails if any of the three
+    percentages falls below the baseline JSON, and the mode is
+    `scoped_exact_ratchet_enforced`.
   - **On any scope mismatch** the ratchet is not applied, the floor alone
     decides, and the mode is `portable_adoption_floor_only_cross_target`. A
     mismatched run is never reported as passing the ratchet.
@@ -488,22 +511,28 @@ isolated packages whose targets the tool also discovers.
 ### Benchmark inventory: `frost-bench-inventory/1`
 
 Each package that owns benchmark targets keeps its own
-`<package>/verification/metadata/bench-inventory.json`
+`<package>/verification/metadata/bench-inventory.json`, and root
+[verification/metadata/bench-inventory.json](verification/metadata/bench-inventory.json)
+records the isolated `frost-criterion-pilot` target:
 ([stored](crates/frost-stored/verification/metadata/bench-inventory.json):
-2 targets, 137 cases;
+4 targets, 425 cases;
 [facade](crates/frost-collections/verification/metadata/bench-inventory.json):
 2 targets, 152 cases;
 [integer](crates/frost-integer/verification/metadata/bench-inventory.json):
 8 targets, 3,109 cases;
 [interval](crates/frost-interval/verification/metadata/bench-inventory.json):
-3 targets, 1,233 cases;
+3 targets, 1,266 cases;
 [concurrent](crates/frost-concurrent/verification/metadata/bench-inventory.json):
 1 target, 16 cases;
 [trie](crates/frost-trie/verification/metadata/bench-inventory.json):
 1 target, 66 cases;
 [mphf](crates/frost-mphf/verification/metadata/bench-inventory.json):
-1 target, 172 cases; there is no root `bench-inventory.json`). Each file maps
-its package's benchmark targets to every exact case name that
+1 target, 205 cases;
+[filter](crates/frost-filter/verification/metadata/bench-inventory.json):
+1 target, 196 cases;
+[root](verification/metadata/bench-inventory.json):
+1 target, 1 case). Each file maps
+its owner's benchmark targets to every exact case name that
 `FROST_BENCH_LIST=1` prints. Each entry has `name`, `timing`, `status`, `tags`,
 `features`, `scenario`, `control`, `area`, `provenance`, `seed`, `cost` (always
 `timed`), and `contracts`. The enclosing target supplies target scope;
@@ -539,55 +568,70 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The E6 catalog reports 1,048 discovered test functions, 19 benchmark targets,
-  and 1,119 catalog cases (442 curated, 677 scaffolded) across 21 isolated
-  harnesses. It tracks 29 contracts, with 0 contracts without a
-  curated case. Coverage of individual public API obligations remains
-  unmeasured. Legacy case curation continues under `frost-wou.6`. The
-  historical Phase E5 baseline was 951 declarations, 18 benchmark targets,
-  998 cases (379 curated, 619 scaffolded), and 26 contracts; Phase E4 had 839
-  declarations, 14 benchmark targets, 874 cases (302 curated, 572 scaffolded),
-  and 20 contracts; Phase E3 had 803 declarations, 9 benchmark targets, 833
-  cases (217 curated, 616 scaffolded), and 20 contracts; Phase E2 had 676
-  declarations, 703 cases (106 curated, 597 scaffolded), and 17 contracts.
-  Cases by owner appear below.
+  The Wave W1 catalog reports 1,224 discovered test functions, 22 benchmark
+  targets, and 1,298 catalog cases (1,298 curated, 0 scaffolded) across 22
+  isolated harnesses. It tracks 53 contracts, with 0 contracts without a
+  curated case. Public API obligations are inventoried across all 13 packages
+  (`137` obligations total: `130` `covered`, `6` `partial`, `0` `uncovered`, `0`
+  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `131` across
+  the 12 public-library packages: `125` `covered`, `6` `partial`, `0`
+  `uncovered`; see
+  [api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json)).
+  Historical baselines: Phase E6 had 1,048 discovered test functions, 19
+  benchmark targets, 1,119 cases (442 curated, 677 scaffolded), and 29
+  contracts across 21 isolated harnesses; Phase E5 had 951 declarations, 18
+  benchmark targets, 998 cases (379 curated, 619 scaffolded), and 26 contracts;
+  Phase E4 had 839 declarations, 14 benchmark targets, 874 cases (302 curated,
+  572 scaffolded), and 20 contracts; Phase E3 had 803 declarations, 9 benchmark
+  targets, 833 cases (217 curated, 616 scaffolded), and 20 contracts; Phase E2
+  had 676 declarations, 703 cases (106 curated, 597 scaffolded), and 17
+  contracts. Cases by owner appear below.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
-  | `frost-adapters` | 53 | 9 | 44 | 0 |
-  | `frost-buf` | 13 | 13 | 0 | 0 |
-  | `frost-collections` | 95 | 5 | 90 | 1 |
-  | `frost-concurrent` | 34 | 10 | 24 | 1 |
-  | `frost-core` | 124 | 99 | 25 | 2 |
-  | `frost-domain` | 37 | 13 | 24 | 0 |
-  | `frost-filter` | 59 | 6 | 53 | 1 |
-  | `frost-integer` | 231 | 143 | 88 | 4 |
-  | `frost-interval` | 133 | 54 | 79 | 5 |
-  | `frost-mphf` | 23 | 20 | 3 | 2 |
-  | `frost-stored` | 254 | 39 | 215 | 8 |
-  | `frost-test-support` | 14 | 7 | 7 | 2 |
-  | `frost-trie` | 28 | 24 | 4 | 3 |
-  | Root tooling | 21 | 0 | 21 | 0 |
+  | `frost-adapters` | 72 | 72 | 0 | 3 |
+  | `frost-buf` | 19 | 19 | 0 | 0 |
+  | `frost-collections` | 118 | 118 | 0 | 3 |
+  | `frost-concurrent` | 44 | 44 | 0 | 2 |
+  | `frost-core` | 143 | 143 | 0 | 7 |
+  | `frost-domain` | 48 | 48 | 0 | 4 |
+  | `frost-filter` | 63 | 63 | 0 | 1 |
+  | `frost-integer` | 238 | 238 | 0 | 4 |
+  | `frost-interval` | 141 | 141 | 0 | 5 |
+  | `frost-mphf` | 28 | 28 | 0 | 2 |
+  | `frost-stored` | 297 | 297 | 0 | 14 |
+  | `frost-test-support` | 29 | 29 | 0 | 3 |
+  | `frost-trie` | 33 | 33 | 0 | 3 |
+  | Root tooling | 25 | 25 | 0 | 2 |
 
-  The Phase E6 harness roster spans 21 isolated Cargo harnesses (18 registered
-  through E5 plus 3 added in E6): the catalog tool (`frost-catalog`), the
-  isolated SOTA comparison runner (`frost-sota-comparisons`), nine Kani
-  harnesses (`frost-adapters-kani`, `frost-buf-kani`, `frost-domain-kani`,
-  `frost-filter-kani`, `frost-integer-kani`, `frost-interval-kani`,
-  `frost-mphf-kani`, `frost-stored-kani`, `frost-trie-kani`), one Loom model
-  package (`frost-loom`), five fuzz workspaces (`frost-fuzz`,
-  `frost-interval-fuzz`, `frost-trie-fuzz`, `frost-mphf-fuzz`,
-  `frost-filter-fuzz`), and four facade consumers (`frost-domain-downstream`,
-  `frost-exotic-downstream`, `frost-int-downstream`,
-  `frost-profile-downstream`). The Verus specifications are outside this Cargo
-  harness count. Nineteen benchmark targets register 5,025 names across eight
-  inventories (`frost-stored` 2/137, `frost-collections` 2/152, `frost-integer`
-  8/3,109, `frost-interval` 3/1,233, `frost-concurrent` 1/16, `frost-trie`
-  1/66, `frost-mphf` 1/172, `frost-filter` 1/140). The historical Phase E5
-  baseline was 18 targets / 4,885 names across seven inventories; Phase E4 had
-  14 targets / 4,338 names across five inventories; Phase E3 had 9 targets /
-  3,030 names across five inventories; Phase E2 had 7 targets / 922 names
-  across four inventories. Every benchmark inventory entry is `unreviewed`.
+  The Wave W1 harness roster spans 22 isolated Cargo harnesses (21 registered
+  through E6 plus `frost-criterion-pilot` added in Wave W1): the catalog tool
+  (`frost-catalog`), the isolated SOTA comparison runner
+  (`frost-sota-comparisons`), the isolated Criterion pilot
+  (`frost-criterion-pilot`), nine Kani harnesses (`frost-adapters-kani`,
+  `frost-buf-kani`, `frost-domain-kani`, `frost-filter-kani`,
+  `frost-integer-kani`, `frost-interval-kani`, `frost-mphf-kani`,
+  `frost-stored-kani`, `frost-trie-kani`), one Loom model package
+  (`frost-loom`), five fuzz workspaces (`frost-fuzz`, `frost-interval-fuzz`,
+  `frost-trie-fuzz`, `frost-mphf-fuzz`, `frost-filter-fuzz`), and four facade
+  consumers (`frost-domain-downstream`, `frost-exotic-downstream`,
+  `frost-int-downstream`, `frost-profile-downstream`). The Verus specifications
+  are outside this Cargo harness count. Twenty-two benchmark targets register
+  5,436 names across nine inventories (`frost-stored` 4/425, `frost-collections`
+  2/152, `frost-integer` 8/3,109, `frost-interval` 3/1,266, `frost-concurrent`
+  1/16, `frost-trie` 1/66, `frost-mphf` 1/205, `frost-filter` 1/196, and root
+  `verification/metadata/bench-inventory.json` 1/1 for `frost-criterion-pilot`),
+  of which 645 entries are `curated` (`411` Wave W1 additions — including `33`
+  in `exotic_mphf` split across `25` `static_func` and `8` build rows — plus
+  `234` pre-existing curated `exotic_lpm` entries) and 4,791 legacy entries
+  remain `unreviewed`. Normal hash-family fixtures use fixed-seed keys paired
+  with a cloned per-pair `RandomState::new()` (`fixed` input seed, random
+  per-pair hash state). Historical benchmark baselines: Phase E6 had 19
+  targets / 5,025 names across eight inventories; Phase E5 had 18 targets /
+  4,885 names across seven inventories; Phase E4 had 14 targets / 4,338 names
+  across five inventories; Phase E3 had 9 targets / 3,030 names across five
+  inventories; Phase E2 had 7 targets / 922 names across four inventories.
+  Measured results appear in [docs/benchmarks.md](docs/benchmarks.md).
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing
   validates answers and names without timing; it supports no performance claim.
@@ -610,9 +654,10 @@ specification and seed, so a name replays its input.
 | Kani | `make kani` | Bounded symbolic results with stated unwind limits, only when the verifier ran |
 | Verus, pinned by `VERUS_VERSION` | `make verus` | A law holds for its reference definition over vstd types; says nothing about Frost code |
 | Fuzzing ([integer harness](crates/frost-integer/fuzz/README.md), [interval harness](crates/frost-interval/fuzz/README.md), `crates/frost-trie/fuzz`, `crates/frost-mphf/fuzz`, `crates/frost-filter/fuzz`) | `make fuzz-check` replays all five seed/unit corpora on stable; `make fuzz-smoke` runs bounded libFuzzer for the selected `FUZZ_DIR`/`FUZZ_TARGET` on `FUZZ_TOOLCHAIN` | Oracle agreement on inputs reached in a recorded run |
-| Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
-| Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml` | Survivors show unasserted behavior; a low survivor count is not proof |
-| Isolated wall-clock and instruction comparisons ([runner](verification/sota-comparisons/README.md)) | `make bench-sota`, `make perf-ab`, and `make bench-callgrind` | Paired exactness-checked samples or Callgrind data on the recorded host and input |
+| Source coverage ([policy](verification/coverage/README.md)) | `make coverage`, `make coverage-gate`, `make coverage-profiles`; `make coverage-branch` on nightly | Executed code in a stated scope (CR-COV-1, CR-COV-2) |
+| Mutation testing ([policy](verification/mutation/README.md)) | `make mutants` with `.config/mutants.toml`, `scripts/mutation-baseline.sh` (five deterministic shards) | Survivors show unasserted behavior; a low survivor count is not proof |
+| Dependency policy ([deny.toml](deny.toml), [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md)) | `make deny` | License, advisory, and ban compliance across workspace dependencies |
+| Native benchmarks, SOTA comparisons, and Criterion pilot ([results](docs/benchmarks.md), [SOTA runner](verification/sota-comparisons/README.md)) | `make bench`, `make bench-list`, `make bench-quick`, `make bench-criterion`, `make bench-sota`, `make perf-ab`, `make bench-callgrind` | Exactness-checked native or isolated samples on the recorded host and input |
 | Catalog | `make catalog`, `make catalog-inventory` | Structural registration and metadata validity (section 6) |
 | Compile-fail probe grader ([`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)) | `make compile-fail-check` (in `make check`), `make doctest-codes`; shell behavior tested by [`verification/shell/compile-fail-check.bats`](verification/shell/compile-fail-check.bats) and [`verification/shell/check-compile-fail.bats`](verification/shell/check-compile-fail.bats) (`make shell-check`) | Exact Cargo target, normalized relative path, error code, outermost primary span, diagnostic text, forbidden-substring and `unexpected_cfgs` vetoes, wrong-span decoy rejection, `dep-info` source inventory, and `build.rs` anti-vacuity completeness ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)); covers scheduled probes only, not arbitrary caller code |
 
@@ -664,9 +709,10 @@ integers, temporal, examples, and the package test. The
 assigns every target to the pull-request, nightly, or release tier, and
 [CONTRIBUTING.md](CONTRIBUTING.md#verification-scopes) lists each command.
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) and
-[.github/workflows/verification.yml](.github/workflows/verification.yml) run
-these targets in CI (including `make doc-check` and full-ancestry
+[.github/workflows/ci.yml](.github/workflows/ci.yml),
+[.github/workflows/verification.yml](.github/workflows/verification.yml), and
+[.github/workflows/kache-experiment.yml](.github/workflows/kache-experiment.yml)
+run these targets in CI (including `make doc-check` and full-ancestry
 `make receipt-check`). They have been validated locally with `actionlint`; this
 change does not claim that they have run on GitHub.
 

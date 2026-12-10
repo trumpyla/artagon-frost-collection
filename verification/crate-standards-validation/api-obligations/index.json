@@ -1,0 +1,325 @@
+{
+  "schema": "frost-api-obligations-index/v1",
+  "layout": "Layout F1a + ADR-0020",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "contract_harness_crate": "frost-test-support",
+  "contract_harness_entry": "crates/frost-test-support/src/contracts/mod.rs",
+  "contract_harness_id": "C-CONTRACT-HARNESS",
+  "root_catalog_path": "verification/metadata/catalog.json",
+  "root_catalog_summary": {
+    "total_cases": 25,
+    "curated": 25,
+    "unreviewed": 0,
+    "public_library_credit": false,
+    "note": "Root verification tools (verification/catalog, verification/sota-comparisons, verification/criterion-pilot) carry zero automatic public-library denominator credit."
+  },
+  "status_vocabulary": [
+    "covered",
+    "partial",
+    "uncovered",
+    "waived",
+    "not-applicable"
+  ],
+  "evidence_types": [
+    "compile-pass",
+    "compile-fail",
+    "host-runtime",
+    "miri",
+    "loom",
+    "embedded-build"
+  ],
+  "all_packages_summary": {
+    "total_packages": 13,
+    "total_obligations": 137,
+    "covered": 130,
+    "partial": 6,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 1
+  },
+  "public_library_summary": {
+    "total_packages": 12,
+    "excluded_packages": [
+      "frost-test-support"
+    ],
+    "total_obligations": 131,
+    "covered": 125,
+    "partial": 6,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "packages": [
+    {
+      "package": "frost-collections",
+      "crate_name": "frost",
+      "tier": "facade",
+      "public_library_credit": true,
+      "file": "frost-collections.json",
+      "catalog": "crates/frost-collections/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-collections/tests/contracts_facade.rs",
+        "crates/frost-collections/tests/coverage_profiles.rs",
+        "crates/frost-collections/tests/stored_e2_contracts.rs",
+        "crates/frost-collections/tests/snapshots.rs",
+        "crates/frost-collections/tests/footprint_bounds.rs"
+      ],
+      "harness_macros": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_value!",
+        "assert_frost_round_trip!",
+        "assert_frost_reclaim!",
+        "assert_frost_rejected!",
+        "assert_frost_batch!",
+        "assert_frost_set_laws!",
+        "assert_frost_rep!",
+        "assert_frost_queries!",
+        "assert_amq!",
+        "assert_prefiltered!",
+        "assert_static_fn!",
+        "assert_rank_select!",
+        "assert_lpm!",
+        "assert_interval!",
+        "assert_prefix!",
+        "assert_snapshot_store!",
+        "assert_bimap_pair_conformance!"
+      ]
+    },
+    {
+      "package": "frost-domain",
+      "crate_name": "frost_domain",
+      "tier": "tier-0",
+      "public_library_credit": true,
+      "file": "frost-domain.json",
+      "catalog": "crates/frost-domain/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-domain/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_domain!",
+        "assert_frost_value!",
+        "assert_frost_batch!"
+      ]
+    },
+    {
+      "package": "frost-buf",
+      "crate_name": "frost_buf",
+      "tier": "tier-0",
+      "public_library_credit": true,
+      "file": "frost-buf.json",
+      "catalog": "crates/frost-buf/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-buf/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_reclaim!",
+        "assert_frost_rejected!",
+        "assert_frost_unwind!",
+        "assert_frost_iter!"
+      ]
+    },
+    {
+      "package": "frost-core",
+      "crate_name": "frost_core",
+      "tier": "tier-1",
+      "public_library_credit": true,
+      "file": "frost-core.json",
+      "catalog": "crates/frost-core/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-core/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_reclaim!",
+        "assert_frost_rejected!",
+        "assert_frost_batch!",
+        "assert_frost_domain!"
+      ]
+    },
+    {
+      "package": "frost-stored",
+      "crate_name": "frost_stored",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-stored.json",
+      "catalog": "crates/frost-stored/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-stored/tests/api_contracts.rs",
+        "crates/frost-stored/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_value!",
+        "assert_frost_round_trip!",
+        "assert_frost_reclaim!",
+        "assert_frost_rejected!",
+        "assert_frost_unwind!",
+        "assert_frost_batch!",
+        "assert_frost_set_laws!",
+        "assert_frost_algebra!",
+        "assert_frost_rep!",
+        "assert_frost_representatives!",
+        "assert_bimap_pair_conformance!",
+        "assert_policy_plan_matches_build!",
+        "assert_policy_crossovers!"
+      ]
+    },
+    {
+      "package": "frost-adapters",
+      "crate_name": "frost_adapters",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-adapters.json",
+      "catalog": "crates/frost-adapters/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-adapters/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_adapter!",
+        "assert_backend_differential_parity!",
+        "assert_frost_read!",
+        "assert_frost_batch!"
+      ]
+    },
+    {
+      "package": "frost-concurrent",
+      "crate_name": "frost_concurrent",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-concurrent.json",
+      "catalog": "crates/frost-concurrent/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-concurrent/tests/"
+      ],
+      "harness_macros": [
+        "assert_snapshot_store!",
+        "assert_frost_publication!"
+      ]
+    },
+    {
+      "package": "frost-integer",
+      "crate_name": "frost_integer",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-integer.json",
+      "catalog": "crates/frost-integer/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-integer/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_value!",
+        "assert_frost_set_laws!",
+        "assert_frost_batch!",
+        "assert_frost_rejected!",
+        "assert_rank_select!",
+        "assert_frost_queries!",
+        "assert_policy_plan_matches_build!",
+        "assert_policy_crossovers!",
+        "assert_policy_rejected_recovery!"
+      ]
+    },
+    {
+      "package": "frost-interval",
+      "crate_name": "frost_interval",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-interval.json",
+      "catalog": "crates/frost-interval/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-interval/tests/"
+      ],
+      "harness_macros": [
+        "assert_interval!",
+        "assert_lpm!",
+        "assert_frost_set_laws!",
+        "assert_frost_round_trip!",
+        "assert_frost_batch!",
+        "assert_frost_rejected!",
+        "assert_frost_unwind!",
+        "assert_frost_queries!"
+      ]
+    },
+    {
+      "package": "frost-trie",
+      "crate_name": "frost_trie",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-trie.json",
+      "catalog": "crates/frost-trie/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-trie/tests/"
+      ],
+      "harness_macros": [
+        "assert_prefix!",
+        "assert_frost_value!",
+        "assert_frost_batch!",
+        "assert_frost_rejected!"
+      ]
+    },
+    {
+      "package": "frost-mphf",
+      "crate_name": "frost_mphf",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-mphf.json",
+      "catalog": "crates/frost-mphf/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-mphf/tests/"
+      ],
+      "harness_macros": [
+        "assert_frost_read!",
+        "assert_frost_iter!",
+        "assert_frost_value!",
+        "assert_frost_batch!",
+        "assert_static_fn!",
+        "assert_frost_rejected!"
+      ]
+    },
+    {
+      "package": "frost-filter",
+      "crate_name": "frost_filter",
+      "tier": "tier-2",
+      "public_library_credit": true,
+      "file": "frost-filter.json",
+      "catalog": "crates/frost-filter/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-filter/tests/"
+      ],
+      "harness_macros": [
+        "assert_amq!",
+        "assert_prefiltered!",
+        "assert_frost_batch!",
+        "assert_frost_reclaim!",
+        "assert_policy_plan_matches_build!",
+        "assert_policy_crossovers!"
+      ]
+    },
+    {
+      "package": "frost-test-support",
+      "crate_name": "frost_test_support",
+      "tier": "dev-only",
+      "public_library_credit": false,
+      "file": "frost-test-support.json",
+      "catalog": "crates/frost-test-support/verification/metadata/catalog.json",
+      "contract_suites": [
+        "crates/frost-test-support/tests/contract_runner_controls.rs",
+        "crates/frost-test-support/tests/trackers.rs",
+        "crates/frost-test-support/tests/exotic_workloads.rs",
+        "crates/frost-test-support/tests/fpr_bounds.rs"
+      ],
+      "harness_macros": [
+        "all 29 C-CONTRACT-HARNESS runners/macros self-tested with positive and negative controls"
+      ]
+    }
+  ],
+  "integration_notes": [
+    "All 13 workspace packages under Layout F1a + ADR-0020 are indexed by exact relative filename under verification/crate-standards-validation/api-obligations/ and share the single frost-api-obligations/v1 schema.",
+    "all_packages_summary sums all 13 packages (including dev-only frost-test-support); public_library_summary sums only the 12 public_library_credit library packages without folding waived or not-applicable rows into covered.",
+    "frost-catalog check validates all 13 package inventories, vocabulary membership, catalog case/contract resolution, and materialized index aggregates mechanically on every CI run."
+  ]
+}

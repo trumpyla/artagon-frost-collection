@@ -326,4 +326,5 @@ fn main() {
         let hits: &[usize] = if n == 0 { &[0] } else { &HITS };
         run_dataset(&filter, &format!("urn.n{n}"), &corpus(n), hits);
     }
+    support::finish();
 }

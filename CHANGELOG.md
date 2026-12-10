@@ -1,5 +1,75 @@
 # Changelog
 
+## Unreleased — Wave W1 benchmarks, contract conformance, coverage, and verification standards
+
+- **Architecture records (`ADR-0021`–`ADR-0034`):** Recorded
+  [ADR-0021](docs/design/adr/0021-retain-adaptive-engines-in-frost-stored.md)
+  closing `frost-adp` as `KEEP` (adaptive engines stay in `frost-stored`,
+  keeping the `12 + 1` workspace layout unchanged),
+  [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md)
+  (external backend qualification gates),
+  [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md)
+  (additive features and adaptive policy builders), and Wave W2/W3 planning ADRs
+  `ADR-0022`–`ADR-0032`, indexed in
+  [docs/design/decisions.md](docs/design/decisions.md) and
+  [docs/README.md](docs/README.md).
+- **Parameterized contract conformance harness (`frost-wou.12`):** Added
+  zero-dependency `crates/frost-test-support/src/contracts/` (29 exported
+  closure/macro runners across `read`, `value`, `freeze_thaw`, `ownership`,
+  `batch`, `algebra`, `domain`, `adapters`, `exotic`, `concurrent`, `policy`,
+  and `backend_parity`), enforced `frost-test-support`'s empty `[dependencies]`
+  and dev-only inbound edges in `make feature-isolation` (`CR-BOUND-1`), and
+  wired per-crate contract conformance suites across all 13 workspace packages.
+- **Catalog hardening, 100% curation, and API obligation inventories (`frost-wou.6`):**
+  Closed static validation holes in `verification/catalog/src/main.rs`
+  (strict array shapes, cross-kind case/contract ID uniqueness, `syn`-backed
+  `fn:`/`literal:` verification skipping nested `macro_rules!`, disabled
+  `#[cfg(any())]`/`#[cfg(false)]`, ambiguous bare names, and cfg-gated
+  unconditional claims, `--require-curated` zero-scaffold enforcement, and
+  mechanical API obligation schema/aggregate checks); curated all 1,298
+  catalog cases to **0 scaffolds** across 53 contracts (preserving every
+  existing stable ID under `CR-META-1`); and populated the unified 13-package
+  public API obligation inventory under
+  [verification/crate-standards-validation/api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json)
+  (`137` obligations total: `130` `covered`, `6` `partial`, `0` `uncovered`, `0`
+  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `131` across
+  the 12 public-library packages).
+- **Matched-scope coverage baseline & observation tooling (`frost-wou.7`, `frost-wou.9`):**
+  Expanded semantic API and boundary tests across all crates and froze the
+  Wave W1 exact-ratchet baseline on `aarch64-apple-darwin` (`98f50c19`, Rust
+  1.99.1 commit `58cf8f9c35b3`, `cargo-llvm-cov` 0.9.3, Homebrew LLVM 23.1.7)
+  at **97.669% lines** (`28,156/28,828`), **97.370% regions**
+  (`44,203/45,397`), and **98.333% functions** (`5,131/5,218`), exceeding the
+  `>= 90% / >= 90% / >= 85%` targets (`scoped_exact_ratchet_enforced` PASS,
+  sanitized repo-relative export archived under
+  `verification/archive/coverage/`). Added
+  `scripts/coverage-observe.sh` (`frost-coverage-observation/v2`, positive
+  branch denominator guard, and `make coverage-profiles` across 10 isolated
+  facade profiles — `10/10` measured locally).
+- **Mutation shards, license/advisory gates, and build/profile tooling (`frost-wou.8`, `frost-wou.13`, `frost-q5l`):**
+  Added `scripts/mutation-baseline.sh` (five deterministic shards: `buf`,
+  `publication`, `set-ops`, `plan`, `integer-policy`;
+  `frost-mutation-observation/v1` and `frost-mutation-triage/v2` with
+  timeout-inconclusive promotion guard) wired into manual `verification.yml`
+  dispatch; added root [deny.toml](deny.toml), `make deny`, and
+  [verification/backend-features.json](verification/backend-features.json);
+  added manual `.github/workflows/kache-experiment.yml`,
+  `scripts/kache-ci-experiment.sh`, and hardened `scripts/bench-profile.sh`.
+- **Normal benchmarks, Criterion pilot, and published results (`frost-wou.11`, `frost-d1s`):**
+  Hardened `crates/frost-test-support/src/bench.rs` (exact `FROST_BENCH_LIST=1`,
+  `BenchFilter::from_env()`, black-boxed I/O, exit `2` on zero matches) and
+  `Makefile` (`override ... := $(value ...)` parse-time guards above
+  `FROST_KACHE`, `make bench`, `make bench-list`, `make bench-quick`,
+  `make bench-criterion` backed by `scripts/bench-native.sh` and
+  `scripts/bench-criterion.sh`). Added `hashed_collections` (`108` curated
+  cases) and `bags_multimaps_bimaps` (`180` curated cases) in `frost-stored`,
+  closed exotic benchmark gaps in `exotic_mphf`, `exotic_filters`, and
+  `exotic_lpm`, added isolated `verification/criterion-pilot` (`criterion
+  =0.5.1`, added to `forbidden_isolated` / `forbidden_roster`), executed the
+  full timed native, SOTA, and 5-round paired Criterion suites (`a228a200` and
+  refreshed `c0517ab2` passes; archived in `verification/benchmarks/w1-baseline/`),
+  and published [docs/benchmarks.md](docs/benchmarks.md).
+
 ## Unreleased — Phase E6 static functions and membership filters
 
 - Added `FrozenStaticFunc<K, V>` and `StaticFunction` for keyless evaluation

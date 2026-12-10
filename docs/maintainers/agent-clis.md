@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Agent CLI configuration
@@ -32,7 +32,7 @@ user trusts the folder.
 | All | `AGENTS.md` | The rules, including preferring `hashline` MCP tools when available. Codex, the Antigravity CLI, Copilot CLI, Kimi CLI, and Claude Code read it |
 | Claude Code | `CLAUDE.md` | Imports the rules file, for versions and sessions that do not read `AGENTS.md` |
 | Claude Code | `.claude/settings.json` | No attribution lines. Asks before a slow lane, a force-push, a push to `main` or a workflow edit. Refuses `cargo publish` |
-| Claude Code, Copilot CLI, Kimi CLI | `.mcp.json` | Registers the `hashline` stdio server for hash-anchored edits ([TOOLS.md](../../TOOLS.md#hashline)) |
+| Claude Code, Copilot CLI, Kimi CLI | `.mcp.json` | Registers the `hashline` stdio server ([TOOLS.md](../../TOOLS.md#hashline)) and the read-only `cratesio-mcp` HTTP server ([TOOLS.md](../../TOOLS.md#cratesio-and-docsrs-lookup-cratesio-mcp)) |
 | Claude Code | `.claude/agents/mechanical-edit.md` | A subagent on the smallest model for mechanical file edits |
 | Claude Code | `.claude/rules/unsafe-boundary.md` | Loads the unsafe rule when a file under `crates/frost-buf/` or inline safety tests is opened |
 | Claude Code | `.claude/skills/make-gates/SKILL.md` | `/make-gates`: run the gates for the change |
@@ -40,13 +40,13 @@ user trusts the folder.
 | Claude Code | `.claude/rules/benchmarks.md` | Loads the benchmark rules when a benchmark file is opened |
 | Codex | `.codex/rules/frost.rules` | Asks before a slow lane or a push. Refuses `cargo publish` |
 | Codex | `.codex/agents/mechanical-edit.toml` | An agent role with low reasoning effort for mechanical file edits |
-| Codex | `.codex/config.toml` | Registers the `hashline` server and sets `approval_mode = "approve"` for its `read` and `write` tools |
+| Codex | `.codex/config.toml` | Registers the `hashline` server (with `approval_mode = "approve"` for `read` and `write`) and the read-only `cratesio-mcp` HTTP server (`url`) |
 | Codex | `.codex/hooks.json` | Runs a `PreToolUse` shell-tool worktree guard via optional `git-coworktree-hook` when present on `PATH`; silent no-op when absent |
 | Antigravity CLI | `.agents/rules/repository.md` | Repeats the critical rules, including preferring `hashline` MCP tools, as an always-on rule |
 | Antigravity CLI | `.agents/agents/mechanical-edit/agent.md` | A subagent on the fast model for mechanical file edits |
 | Antigravity CLI | `.agents/skills/make-gates/SKILL.md` | `/make-gates`: run the gates for the change |
 | Antigravity CLI, Codex | `.agents/skills/frost-test-change/SKILL.md`, `.agents/skills/frost-perf-triage/SKILL.md` | The same two skills. Codex documents `.agents/skills/` as its repository skill folder; not run here |
-| Antigravity CLI | `.agents/mcp_config.json` | Registers the `hashline` stdio server (without a `type` key) |
+| Antigravity CLI | `.agents/mcp_config.json` | Registers the `hashline` stdio server (without a `type` key) and the read-only `cratesio-mcp` HTTP server (`serverUrl`) |
 | Antigravity CLI | `.agents/hooks.json` | Runs a `PreToolUse` `run_command` worktree guard via optional `git-coworktree-hook` when present on `PATH`; emits `{"decision":"allow"}` when absent |
 | Copilot | `.github/copilot-instructions.md` | Points to the rules, instructs agents to prefer `hashline` when available, and says what a review checks first |
 | Copilot | `.github/copilot/settings.json` | Copilot CLI adds no `Co-authored-by` trailer |
@@ -120,3 +120,21 @@ CLI project-registration verification on 2026-11-30:
 
 The binary must be installed on each machine. A Claude Code cloud session
 does not have it unless the cloud environment's setup script installs it.
+
+## Crates.io and docs.rs lookup
+
+On `2026-12-09`, the project-local MCP configurations were extended with the
+read-only remote HTTP server `cratesio-mcp` (`joshrotenberg/cratesio-mcp`
+`0.7.0`, endpoint `https://cratesio-mcp.fly.dev/`, zero credentials or secrets)
+for public `crates.io` and `docs.rs` lookups ([TOOLS.md](../../TOOLS.md#cratesio-and-docsrs-lookup-cratesio-mcp)):
+
+- **Claude Code, Copilot CLI, Kimi CLI (`.mcp.json`):** `"type": "http"` with
+  `"url": "https://cratesio-mcp.fly.dev/"`.
+- **Codex (`.codex/config.toml`):** `[mcp_servers.cratesio-mcp]` with
+  `url = "https://cratesio-mcp.fly.dev/"`.
+- **Antigravity CLI (`.agents/mcp_config.json`):** `"serverUrl": "https://cratesio-mcp.fly.dev/"`.
+
+Each CLI asks before enabling a server from a repository configuration file.
+The configuration files are validated as syntactically valid JSON/TOML; live
+interactive MCP loading of `cratesio-mcp` across all five CLIs is not
+automatically verified by `make check`.

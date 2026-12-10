@@ -1,0 +1,1256 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-adapters",
+  "crate_name": "frost_adapters",
+  "tier": "tier-2",
+  "role": "Tier-2 zero-overhead external collection and framework adapters",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-adapters/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 896,
+  "catalog_summary": {
+    "total_cases": 72,
+    "curated": 72,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 14,
+    "partial": 1,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-ADP-001",
+      "item_path": "frost_adapters::{Adapter, AdapterRef}",
+      "implementation_path": "crates/frost-adapters/src/lib.rs",
+      "promise": "Adapter<T> and AdapterRef<'_, T> have zero layout overhead, preserve Copy on AdapterRef for non-Copy/unsized targets, and forward value laws and conversions.",
+      "category": "core-adapter-wrappers",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/lib.rs",
+      "profile": "no-default-features, all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-001",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:adapter_and_adapter_ref_core_wrapper_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_value! Eq/Ord/Hash/Debug laws plus exact From/Into/AsRef/AsMut/Deref/DerefMut/Clone parity",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --no-default-features --locked and --all-features"
+        },
+        {
+          "case_id": "T-ADAPTER_CONTRACTS-001",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:adapter_and_adapter_ref_have_zero_size_overhead_and_copy_ref",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "Exact size_of and align_of parity with inner type/reference plus Copy semantics on AdapterRef",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BACKEND_REVIEW-004",
+          "package": "frost-adapters",
+          "target": "tests/backend_review.rs",
+          "selector": "test:value_and_cardinality_read_traits_remain_dyn_compatible",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/backend_review.rs",
+          "oracle_and_bound": "Dynamic dispatch (&dyn ValueRef, &dyn LookupValue, &dyn Cardinality) compiles and returns exact expected values",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-002",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:core_arrays_need_neither_alloc_nor_std",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Exact slice lookup, element count, and round-trip into_inner mutation on sealed core array",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-002",
+      "item_path": "frost_adapters::{ImblMap, ImblOrdMap, ImblSet, ImblOrdSet, ImblVector}",
+      "implementation_path": "crates/frost-adapters/src/persistent.rs",
+      "promise": "Owning and AdapterRef persistent imbl adapters preserve snapshot independence, first-key representative retention, borrowed removal, ordered endpoints, and vector sequence/deque reads.",
+      "category": "persistent-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/persistent.rs",
+      "profile": "imbl-7",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-010",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:imbl_contracts::imbl_map_representative_retention_and_removal_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_rep! first-key representative retention and borrowed MapRemove/SetRemove verification on imbl maps/sets",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-011",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:imbl_contracts::imbl_maps_adapter_and_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read! and assert_frost_queries! parity with BTreeMap/HashMap across ImblMap, ImblOrdMap, and AdapterRef",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-012",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:imbl_contracts::imbl_sets_and_vector_adapter_and_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read! parity with BTreeSet/HashSet across ImblSet, ImblOrdSet, and AdapterRef views",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-013",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:imbl_contracts::imbl_vector_adapter_ref_and_reclaim_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_reclaim! Arc<DropTracked> drop accounting, and DequeRead/ValueRef AdapterRef parity",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-002",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::borrowed_lookups_and_persistent_snapshots_are_independent",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Frozen persistent snapshots stay unchanged while detached imbl clones mutate",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-003",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::borrowed_removal_returns_stored_entries_and_keeps_persistent_snapshots",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact returned (String, String) entry on MapRemove::remove_entry while frozen snapshot retains removed entry",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-005",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::equivalent_insert_retains_original_stored_key",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Tagged key probe confirms retained 'original' key tag paired with updated value 20",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-006",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::ordered_maps_and_sets_preserve_order_and_borrowed_queries",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact ascending key/element order, first/last endpoints, and borrowed &str lookup on ImblOrdMap and ImblOrdSet",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-008",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::persistent_sets_keep_first_representatives_and_remove_by_borrowed_query",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Tagged key retains 'first' tag on duplicate insert and SetRemove deletes by borrowed &u32 while snapshot stays intact",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-014",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:persistent::vector_retains_snapshot_and_exposes_sequence_capabilities",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact ValueRef, DequeRead front/back, and Elements parity unaffected by clone mutation",
+          "features": [
+            "imbl-7"
+          ],
+          "cfg": "cfg (feature = \"imbl-7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-003",
+      "item_path": "frost_adapters::{PhfMap, PhfOrderedMap, PhfSet, PhfOrderedSet}",
+      "implementation_path": "crates/frost-adapters/src/phf.rs",
+      "promise": "Compile-time PHF map and set adapters (owned and AdapterRef) answer borrowed lookups, preserve declared insertion order and positional indices, and coexist with FST.",
+      "category": "static-phf-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/phf.rs",
+      "profile": "phf-0_14",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-015",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:phf_maps_and_sets_adapter_and_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "Exact lookup, key-value, index, and declared-order parity across owning and AdapterRef views of all four PHF types",
+          "features": [
+            "phf-0_14"
+          ],
+          "cfg": "cfg (feature = \"phf-0_14\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-007",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:static_maps_and_sets_preserve_their_query_and_order_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Exact borrowed lookup, key-value retrieval, declared order, and index queries across all four PHF types",
+          "features": [
+            "phf-0_14"
+          ],
+          "cfg": "cfg (feature = \"phf-0_14\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-EXOTIC_COEXISTENCE-002",
+          "package": "frost-adapters",
+          "target": "tests/exotic_coexistence.rs",
+          "selector": "test:phf_frozen_identity_and_borrowed_reads",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/exotic_coexistence.rs",
+          "oracle_and_bound": "Four native wrapper types, hit and miss values, cardinality, and declared insertion order",
+          "features": [
+            "phf-0_14"
+          ],
+          "cfg": "cfg (feature = \"phf-0_14\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-EXOTIC_COEXISTENCE-003",
+          "package": "frost-adapters",
+          "target": "tests/exotic_coexistence.rs",
+          "selector": "test:fst_and_phf_agree_on_exact_keys_in_one_build",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/exotic_coexistence.rs",
+          "oracle_and_bound": "Independent expected values agree with both decoded and borrowed reads",
+          "features": [
+            "fst-0_4",
+            "phf-0_14"
+          ],
+          "cfg": "cfg (all (feature = \"fst-0_4\" , feature = \"phf-0_14\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-004",
+      "item_path": "frost_adapters::{HashbrownMap, HashbrownSet}",
+      "implementation_path": "crates/frost-adapters/src/hashbrown.rs",
+      "promise": "HashbrownMap and HashbrownSet support Equivalent borrowed lookups on owned and AdapterRef views, Shrink capacity reduction, borrowed SetRemove, and SnapshotValue.",
+      "category": "hashbrown-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/hashbrown.rs",
+      "profile": "hashbrown-0_17, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-009",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:hashbrown_map_and_set_adapter_ref_and_shrink_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_queries!, and assert_frost_round_trip! parity against HashMap/HashSet",
+          "features": [
+            "hashbrown-0_17"
+          ],
+          "cfg": "cfg (feature = \"hashbrown-0_17\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS-010",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:hashbrown_adapter_uses_equivalent",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "SnapshotValue bound, borrowed &str LookupRef hit count == 1, and Adapter::borrow/Frozen parity",
+          "features": [
+            "hashbrown-0_17"
+          ],
+          "cfg": "cfg (feature = \"hashbrown-0_17\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SETS_REVIEW-002",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:hashbrown_set_supports_borrowed_mutation_capabilities",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "Exact SetInsert/SetRemove boolean transitions for borrowed &str removal on HashbrownSet",
+          "features": [
+            "hashbrown-0_17"
+          ],
+          "cfg": "cfg (feature = \"hashbrown-0_17\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-004",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:hashbrown_sets_compact_with_the_supplied_hasher",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Strictly reduced table capacity after freeze_with(Shrink) while preserving lookup and hasher",
+          "features": [
+            "std",
+            "hashbrown-0_17"
+          ],
+          "cfg": "cfg (all (feature = \"std\" , feature = \"hashbrown-0_17\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-005",
+      "item_path": "frost_adapters::{IndexMapAdapter, IndexSetAdapter, IndexSetFrozenExt}",
+      "implementation_path": "crates/frost-adapters/src/indexmap.rs",
+      "promise": "IndexMapAdapter and IndexSetAdapter preserve insertion order and indices across owned/AdapterRef lookups and Shrink compaction while leaving swap/shift removal explicit.",
+      "category": "indexmap-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/indexmap.rs",
+      "profile": "indexmap-2, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-014",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:indexmap_and_indexset_adapter_ref_and_shrink_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_queries!, and assert_frost_round_trip! preserving insertion-order indices",
+          "features": [
+            "indexmap-2"
+          ],
+          "cfg": "cfg (feature = \"indexmap-2\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS-012",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:indexmap_adapter_keeps_insertion_order_and_positions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "Exact insertion order ['z', 'a'], index positions (0, 1), updated value 3, and SnapshotValue bound",
+          "features": [
+            "indexmap-2"
+          ],
+          "cfg": "cfg (feature = \"indexmap-2\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SETS_REVIEW-003",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:insertion_ordered_set_keeps_explicit_removal_choice",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "Exact insertion order ['b', 'a', 'c'] and post-shift_remove order ['a', 'c']",
+          "features": [
+            "indexmap-2"
+          ],
+          "cfg": "cfg (feature = \"indexmap-2\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-005",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:indexset_compact_retains_positions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Preserved positional indices and strictly reduced capacity after freeze_with(Shrink)",
+          "features": [
+            "std",
+            "indexmap-2"
+          ],
+          "cfg": "cfg (all (feature = \"std\" , feature = \"indexmap-2\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-006",
+      "item_path": "frost_adapters::{ArrayVecAdapter, ArrayVecFrozenExt}",
+      "implementation_path": "crates/frost-adapters/src/arrayvec.rs",
+      "promise": "ArrayVecAdapter preserves contiguous slice Deref and SnapshotValue, returns owned values on TryPush overflow, and preserves non-Clone elements with zero drops on ExactLen mismatch.",
+      "category": "arrayvec-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/arrayvec.rs",
+      "profile": "arrayvec-0_7",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-006",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:arrayvec_and_arraystring_adapter_ref_exact_len_and_overflow_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_rejected! 0-drop recovery on ExactLen mismatch, and TryPush overflow recovery",
+          "features": [
+            "arrayvec-0_7"
+          ],
+          "cfg": "cfg (feature = \"arrayvec-0_7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTER_CONTRACTS-002",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:arrayvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "SnapshotValue bound, preserved capacity, and exact contiguous slice Deref equality",
+          "features": [
+            "arrayvec-0_7"
+          ],
+          "cfg": "cfg (feature = \"arrayvec-0_7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BACKEND_REVIEW-001",
+          "package": "frost-adapters",
+          "target": "tests/backend_review.rs",
+          "selector": "test:arrayvec_exact_length_failure_preserves_owned_elements",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/backend_review.rs",
+          "oracle_and_bound": "Per-element drop count == 0 on LengthMismatch, exact (expected, actual) error fields, and 3 drops after retry",
+          "features": [
+            "arrayvec-0_7"
+          ],
+          "cfg": "cfg (feature = \"arrayvec-0_7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BACKEND_REVIEW-002",
+          "package": "frost-adapters",
+          "target": "tests/backend_review.rs",
+          "selector": "test:arrayvec_exact_length_is_independent_of_inline_capacity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/backend_review.rs",
+          "oracle_and_bound": "Exact array conversion across mismatched inline capacities (cap 4 -> len 2, cap 4 -> len 0, cap 0 -> len 0)",
+          "features": [
+            "arrayvec-0_7"
+          ],
+          "cfg": "cfg (feature = \"arrayvec-0_7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-001",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:arrayvec_failure_returns_ownership_and_keeps_content",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Exact rejected value on TryPush overflow, LengthMismatch on ExactLen, and intact buffer contents",
+          "features": [
+            "arrayvec-0_7"
+          ],
+          "cfg": "cfg (feature = \"arrayvec-0_7\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-007",
+      "item_path": "frost_adapters::{SmallVecAdapter, SmallVecFrozenExt}",
+      "implementation_path": "crates/frost-adapters/src/smallvec.rs",
+      "promise": "SmallVecAdapter preserves spill state on seal, demotes/shrinks capacity on freeze_with(Shrink), and supports contiguous slice Deref, AdapterRef, and SnapshotValue.",
+      "category": "smallvec-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/smallvec.rs",
+      "profile": "smallvec-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-019",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:smallvec_adapter_ref_spill_thresholds_and_shrink_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read! across inline/spill thresholds (N-1/N/N+1) and assert_frost_round_trip! Shrink verification",
+          "features": [
+            "smallvec-1"
+          ],
+          "cfg": "cfg (feature = \"smallvec-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTER_CONTRACTS-003",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:smallvec_adapter_unlocks_contiguous_slice_deref_and_snapshot",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "SnapshotValue bound and exact contiguous slice Deref/AsRef equality after freeze_with(Shrink)",
+          "features": [
+            "smallvec-1"
+          ],
+          "cfg": "cfg (feature = \"smallvec-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-006",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:smallvec_freeze_preserves_spill_state_and_compact_values",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Exact spill state preservation on seal, return-to-inline on truncated Shrink, and heap capacity shrink on Shrink",
+          "features": [
+            "smallvec-1"
+          ],
+          "cfg": "cfg (feature = \"smallvec-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-008",
+      "item_path": "frost_adapters::{FstMap, FstSet, FstFrozenExt}",
+      "implementation_path": "crates/frost-adapters/src/fst.rs",
+      "promise": "FstMap and FstSet support borrowed-byte dyn LookupValue, owned-byte sealing, lending streams, binary keys, and unsorted construction rejection.",
+      "category": "fst-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/fst.rs",
+      "profile": "fst-0_4",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-008",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:fst_map_and_set_adapter_and_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_read! and assert_frost_adapter! parity against BTreeMap/BTreeSet plus unsorted input rejection",
+          "features": [
+            "fst-0_4"
+          ],
+          "cfg": "cfg (feature = \"fst-0_4\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BACKEND_REVIEW-003",
+          "package": "frost-adapters",
+          "target": "tests/backend_review.rs",
+          "selector": "test:fst_read_traits_work_for_borrowed_bytes_and_seal_for_owned_bytes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/backend_review.rs",
+          "oracle_and_bound": "Trait-object LookupValue on borrowed FST bytes and sealed boxed-slice FstMap/FstSet exact lookups",
+          "features": [
+            "fst-0_4"
+          ],
+          "cfg": "cfg (feature = \"fst-0_4\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-SPECIALIZED-003",
+          "package": "frost-adapters",
+          "target": "tests/specialized.rs",
+          "selector": "test:fst_lookup_decodes_values_and_streams_lend_keys",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/specialized.rs",
+          "oracle_and_bound": "Exact decoded u64 values, lending stream outputs, and rejection of unsorted FST inputs",
+          "features": [
+            "fst-0_4"
+          ],
+          "cfg": "cfg (feature = \"fst-0_4\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-EXOTIC_COEXISTENCE-001",
+          "package": "frost-adapters",
+          "target": "tests/exotic_coexistence.rs",
+          "selector": "test:fst_frozen_identity_and_binary_reads",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/exotic_coexistence.rs",
+          "oracle_and_bound": "Native wrapper TypeId and type name, stream order, exact membership, decoded values and lengths",
+          "features": [
+            "fst-0_4"
+          ],
+          "cfg": "cfg (feature = \"fst-0_4\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-009",
+      "item_path": "frost_adapters::{SlotMapAdapter, DenseSlotMapAdapter, SecondaryMapAdapter, SlotMapFrozenExt}",
+      "implementation_path": "crates/frost-adapters/src/slotmap.rs",
+      "promise": "Generational slotmap adapters (owned and AdapterRef) reject stale keys, isolate snapshots from clones, support copied-key iteration, and decouple secondary membership from primary removal.",
+      "category": "slotmap-adapters",
+      "contract_id": "C-ADAPTERS-BACKEND-PARITY",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/slotmap.rs",
+      "profile": "slotmap-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-018",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:slotmap_dense_and_secondary_adapter_and_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "Exact lookup, stale-key rejection, and copied-key iteration across owning and AdapterRef SlotMap/DenseSlotMap/SecondaryMap",
+          "features": [
+            "slotmap-1"
+          ],
+          "cfg": "cfg (feature = \"slotmap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-004",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:generational_maps::dense_and_secondary_maps_support_copied_key_iteration",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact value sum and copied-key iteration across DenseSlotMapAdapter and SecondaryMapAdapter",
+          "features": [
+            "slotmap-1"
+          ],
+          "cfg": "cfg (feature = \"slotmap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-009",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:generational_maps::secondary_membership_is_independent_of_primary_removal",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "SecondaryMapAdapter lookup remains valid for retired primary key and misses replacement key",
+          "features": [
+            "slotmap-1"
+          ],
+          "cfg": "cfg (feature = \"slotmap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-011",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:generational_maps::slotmap_rejects_stale_keys_and_clones_do_not_mutate_snapshot",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Stale generational key returns None, live key returns 'current', and clone mutation leaves snapshot unchanged",
+          "features": [
+            "slotmap-1"
+          ],
+          "cfg": "cfg (feature = \"slotmap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-010",
+      "item_path": "frost_adapters::{FixedBitSetAdapter, FixedBitSetOps, FixedBitSetValues}",
+      "implementation_path": "crates/frost-adapters/src/bitmap.rs",
+      "promise": "FixedBitSetAdapter separates universe_len from cardinality, masks dirty trailing padding on reads/counts/algebra, sanitizes materialized outputs, and provides double-ended fused values iteration.",
+      "category": "dense-bitmap-algebra",
+      "contract_id": "C-ADAPTERS-BITMAP-ALGEBRA",
+      "contract_source": "docs/design/algebra/sets.md; crates/frost-adapters/src/bitmap.rs",
+      "profile": "fixedbitset-0_5",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-007",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:fixedbitset_set_laws_adapter_ref_and_iterator_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_set_laws! over universe {0,1,2,3}, assert_frost_iter! double-ended fused values, and AdapterRef parity",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-007",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:dense_sets::padding_bits_are_not_members_and_retention_preserves_storage",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Filtered 0..universe membership oracle and exact raw storage block preservation on Retain freeze",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-013",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:dense_sets::universe_size_and_membership_cardinality_are_distinct",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "universe_len == 1024 distinct from cardinality == 0/3 and out-of-range queries return false",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_PERFORMANCE-001",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_performance.rs",
+          "selector": "test:both_boundaries_mask_dirty_padding_without_losing_real_members",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_performance.rs",
+          "oracle_and_bound": "BTreeSet logical membership oracle across all 4 ops, counts, predicates, and sanitized raw padding",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_PERFORMANCE-002",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_performance.rs",
+          "selector": "test:long_shared_word_spans_and_partial_tails",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_performance.rs",
+          "oracle_and_bound": "BTreeSet logical membership oracle across 257-word bitsets with aligned and partial trailing words",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_PERFORMANCE-003",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_performance.rs",
+          "selector": "test:long_zero_extended_suffixes_in_both_directions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_performance.rs",
+          "oracle_and_bound": "BTreeSet logical membership oracle across asymmetric short/long lengths in both operand orders",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_SET_OPS-001",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_set_ops.rs",
+          "selector": "test:fixed::algebra_matches_logical_membership_with_arbitrary_blocks",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_set_ops.rs",
+          "oracle_and_bound": "Proptest (64 cases) differential BTreeSet oracle over arbitrary word blocks and logical lengths 0..1025",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_SET_OPS-003",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_set_ops.rs",
+          "selector": "test:fixed::empty_partial_and_unequal_universes_ignore_dirty_padding",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_set_ops.rs",
+          "oracle_and_bound": "Exhaustive 8x8 length x 3x3 word-pattern matrix against BTreeSet logical membership oracle",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_SET_OPS-004",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_set_ops.rs",
+          "selector": "test:fixed::padding_cannot_become_a_member_in_a_larger_universe",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_set_ops.rs",
+          "oracle_and_bound": "Exact union [0, WORD_BITS], difference [WORD_BITS], and disjointness between 1-bit dirty-padded and multi-word bitsets",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-EXHAUSTIVE_COLLECTIONS-001",
+          "package": "frost-adapters",
+          "target": "tests/adapter_contracts.rs",
+          "selector": "test:dense::bitmap_algebra_exhausts_boundary_members_and_dirty_padding",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/adapter_contracts.rs",
+          "oracle_and_bound": "Exhaustive 6-bit boundary-position mask x 8 length x 4 dirty-padding combinations against scalar bit algebra",
+          "features": [
+            "fixedbitset-0_5"
+          ],
+          "cfg": "cfg (feature = \"fixedbitset-0_5\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-011",
+      "item_path": "frost_adapters::{RoaringBitmapAdapter, RoaringTreemapAdapter, RoaringSetOps}",
+      "implementation_path": "crates/frost-adapters/src/bitmap.rs",
+      "promise": "Roaring bitmap and treemap adapters compute exact set algebra across u32/u64 domains, avoid spurious intermediate u64 overflow while rejecting true overflow, and preserve snapshot isolation.",
+      "category": "roaring-bitmap-algebra",
+      "contract_id": "C-ADAPTERS-BITMAP-ALGEBRA",
+      "contract_source": "docs/design/algebra/sets.md; crates/frost-adapters/src/bitmap.rs",
+      "profile": "roaring-0_12",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-016",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:roaring_bitmap_and_treemap_set_laws_and_adapter_ref_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_set_laws! over universe {0,1,2,3}, assert_frost_iter! on treemap values, and AdapterRef parity",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-001",
+          "package": "frost-adapters",
+          "target": "src/lib.rs",
+          "selector": "test:bitmap::cardinality_tests::overlap_prevents_spurious_intermediate_overflow",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/src/bitmap.rs",
+          "oracle_and_bound": "Exact wide-integer cardinality arithmetic asserting union/symdiff avoid spurious u64 overflow when overlap keeps result <= u64::MAX",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-002",
+          "package": "frost-adapters",
+          "target": "src/lib.rs",
+          "selector": "test:bitmap::cardinality_tests::symmetric_difference_rejects_actual_cardinality_overflow",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/src/bitmap.rs",
+          "oracle_and_bound": "should_panic on exact message 'set cardinality exceeds u64::MAX'",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-003",
+          "package": "frost-adapters",
+          "target": "src/lib.rs",
+          "selector": "test:bitmap::cardinality_tests::union_rejects_actual_cardinality_overflow",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/src/bitmap.rs",
+          "oracle_and_bound": "should_panic on exact message 'set cardinality exceeds u64::MAX'",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (any (feature = \"roaring-0_12\" , feature = \"fixedbitset-0_5\")); cfg (all (test , feature = \"roaring-0_12\"))",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-001",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:roaring_sets::bitmap_iterates_values_and_keeps_cardinality_wide",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact ascending member list [1, 65537, u32::MAX] and u64 cardinality isolated from mutated clone",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-010",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:roaring_sets::set_mutation_capabilities_report_membership_changes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact boolean return values and cardinality transitions (0 -> 1 -> 0) at u32::MAX and u64::MAX",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-ADVANCED-012",
+          "package": "frost-adapters",
+          "target": "tests/advanced.rs",
+          "selector": "test:roaring_sets::treemap_preserves_full_width_keys_and_snapshot",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/advanced.rs",
+          "oracle_and_bound": "Exact ascending 64-bit member list, next_back == Some(u64::MAX), and snapshot isolation",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_SET_OPS-002",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_set_ops.rs",
+          "selector": "macro:roaring_tests::algebra_matches_reference_membership",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_set_ops.rs",
+          "oracle_and_bound": "Proptest (48 cases each for RoaringBitmap u32 and RoaringTreemap u64) differential BTreeSet oracle",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-BITMAP_SET_OPS-005",
+          "package": "frost-adapters",
+          "target": "tests/bitmap_set_ops.rs",
+          "selector": "macro:roaring_tests::sparse_dense_empty_and_extreme_members",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/bitmap_set_ops.rs",
+          "oracle_and_bound": "BTreeSet oracle across sparse, dense, empty, self, and MAX-boundary RoaringBitmap/RoaringTreemap operands",
+          "features": [
+            "roaring-0_12"
+          ],
+          "cfg": "cfg (feature = \"roaring-0_12\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-012",
+      "item_path": "frost_adapters::Adapter<T> as {serde::Serialize, serde::Deserialize, borsh::BorshSerialize, borsh::BorshDeserialize}",
+      "implementation_path": "crates/frost-adapters/src/framework.rs",
+      "promise": "Adapter<T> transparently forwards serde and Borsh serialization/deserialization bytes and error propagation identically to inner T.",
+      "category": "framework-wire-forwarding",
+      "contract_id": "C-ADAPTERS-FRAMEWORK-FORWARDING",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/framework.rs",
+      "profile": "serde-1, borsh-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-017",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:serde_framework_contracts::adapter_serde_forwarding_matches_native_wire_format",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "Custom deterministic zero-dep serde Serializer/Deserializer confirming identical wire tokens and malformed error propagation",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-003",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:adapter_borsh_forwarding_matches_native_bytes_and_rejects_truncation",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_adapter! exact Borsh byte parity with native Vec<u32> and error rejection on truncated buffers",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-013",
+      "item_path": "frost_adapters::Adapter<T> as {schemars::JsonSchema, arbitrary::Arbitrary}",
+      "implementation_path": "crates/frost-adapters/src/framework.rs",
+      "promise": "Adapter<T> transparently forwards JsonSchema (inline_schema, schema_name, schema_id, json_schema) and Arbitrary (arbitrary, arbitrary_take_rest, size_hint, short-input errors) identically to T.",
+      "category": "framework-schema-arbitrary",
+      "contract_id": "C-ADAPTERS-FRAMEWORK-FORWARDING",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/framework.rs",
+      "profile": "schemars-1, arbitrary-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-005",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:adapter_schemars_forwarding_matches_native_schema_identity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "Exact equality of inline_schema, schema_name, schema_id, and json_schema with native Vec<u32> and BTreeMap",
+          "features": [
+            "schemars-1"
+          ],
+          "cfg": "cfg (feature = \"schemars-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-002",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:adapter_arbitrary_forwarding_matches_native_streams_and_rejects_short",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "Exact equality with native Arbitrary::arbitrary, arbitrary_take_rest, size_hint, and short-input error propagation",
+          "features": [
+            "arbitrary-1"
+          ],
+          "cfg": "cfg (feature = \"arbitrary-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-014",
+      "item_path": "frost_adapters::Adapter<T> as {rayon::iter::IntoParallelIterator, rayon::iter::FromParallelIterator}",
+      "implementation_path": "crates/frost-adapters/src/framework.rs",
+      "promise": "Adapter<T> forwards owned and borrowed parallel iteration and parallel collection identically to native T.",
+      "category": "framework-rayon-forwarding",
+      "contract_id": "C-ADAPTERS-FRAMEWORK-FORWARDING",
+      "contract_source": "docs/design/architecture.md; crates/frost-adapters/src/framework.rs",
+      "profile": "rayon-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_ADAPTERS-004",
+          "package": "frost-adapters",
+          "target": "tests/contracts_adapters.rs",
+          "selector": "test:adapter_rayon_forwarding_matches_serial_vec_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_adapters.rs",
+          "oracle_and_bound": "assert_frost_adapter! parity between Adapter<Vec<u32>> borrowed/owned/collected parallel traversal and serial Vec",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-adapters --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-015",
+      "item_path": "frost_adapters::FixedBitSetOps (symbolic padding proofs)",
+      "implementation_path": "crates/frost-adapters/verification/kani/src/lib.rs",
+      "promise": "Bounded Kani harnesses prove FixedBitSetOps union, intersection, difference, symmetric difference, and relations ignore arbitrary dirty padding bits.",
+      "category": "kani-bounded-proofs",
+      "contract_id": "C-ORDERED-SET-ALGEBRA",
+      "contract_source": "crates/frost-adapters/verification/kani/src/lib.rs",
+      "profile": "isolated-kani",
+      "target": "verification/kani",
+      "status": "partial",
+      "evidence": [
+        {
+          "case_id": "T-LIB-058",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:tests::dense_padding_helper_executes_against_production_code",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar bit oracle over boundary words and all 64x64 six-bit masks with dirty high padding bits",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-adapters/verification/kani/Cargo.toml --locked --lib -- --exact tests::dense_padding_helper_executes_against_production_code (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-LIB-023",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::dense_padding_union",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani harness; symbolic run reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-138",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::dense_padding_intersection",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani harness; symbolic run reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-139",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::dense_padding_difference",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani harness; symbolic run reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-140",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::dense_padding_symmetric_difference",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani harness; symbolic run reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-141",
+          "package": "frost-adapters",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::dense_padding_relations",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-adapters/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Scalar masks truncate two symbolic words to independently selected lengths from zero through four.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani harness; symbolic run reserved for maintainer make kani"
+        }
+      ],
+      "gap": "Symbolic Kani solver runs are reserved for maintainer `make kani` gate; host proof-helper execution is verified.",
+      "waiver": null
+    }
+  ]
+}

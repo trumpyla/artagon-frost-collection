@@ -1,0 +1,1688 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-stored",
+  "crate_name": "frost_stored",
+  "tier": "tier-2",
+  "role": "Tier-2 stored collection families, adaptive profiles, freeze plans, and framework adapters",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-stored/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 5902,
+  "catalog_summary": {
+    "total_cases": 297,
+    "curated": 297,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 16,
+    "partial": 1,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-STORED-001",
+      "item_path": "frost_stored::family::{FrozenOrderedSet, MutableOrderedSet}",
+      "implementation_path": "crates/frost-stored/src/family/sets.rs",
+      "promise": "Ordered sets match BTreeSet across boolean algebra, counts, predicates, left-representative retention [SET-REP], seek comparison ceilings, ranges, strict sorted-unique rejection, and BatchContains.",
+      "category": "ordered-set-family",
+      "contract_id": "C-ORDERED-SET-ALGEBRA",
+      "contract_source": "crates/frost-stored/docs/set-operations.md; docs/maintainers/implementation-contracts.md",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-014",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_set_read_algebra_rep_batch_and_rejected_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_read! across BOUNDARY_SIZES and assert_frost_set_laws! over universe {0,1,2,3}",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-015",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_set_rep_value_and_rejected_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_value! Eq/Hash/Ord, assert_frost_rep! union left-rep retention, and assert_frost_rejected! 0-drop recovery",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-013",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_set_iterators_mutations_ranges_and_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_iter! double-ended/exact/fused parity across iter, range, and into_iter plus fold/rfold/nth/min/max",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-012",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_set_batch_and_round_trip_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_batch! contains_batch parity with CountedKey and assert_frost_round_trip! against BTreeSet",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-EXHAUSTIVE_COLLECTIONS-004",
+          "package": "frost-stored",
+          "target": "tests/exhaustive_collections.rs",
+          "selector": "test:ordered_algebra_exhausts_all_pairs_of_six_member_sets",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/exhaustive_collections.rs",
+          "oracle_and_bound": "Exhaustive 64x64 subset-pair enumeration over a 6-element universe against BTreeSet",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ORDERED_SET_OPS-001",
+          "package": "frost-stored",
+          "target": "tests/ordered_set_ops.rs",
+          "selector": "test:algebra_matches_btree_sets_for_random_inputs",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ordered_set_ops.rs",
+          "oracle_and_bound": "Proptest differential BTreeSet oracle across skewed, uneven, and random ordered set pairs",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ORDERED_SET_OPS-005",
+          "package": "frost-stored",
+          "target": "tests/ordered_set_ops.rs",
+          "selector": "test:overlap_keeps_the_left_representative_without_cloning_elements",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ordered_set_ops.rs",
+          "oracle_and_bound": "BTreeSet oracle, left-rep retention, and iterator/fold state assertions for overlap keeps the left representative without cloning elements",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ORDERED_PERFORMANCE-001",
+          "package": "frost-stored",
+          "target": "tests/ordered_performance.rs",
+          "selector": "test:all_skewed_scalar_and_iterator_entrypoints_stay_below_linear_comparison_work",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ordered_performance.rs",
+          "oracle_and_bound": "Exact comparison-count ceilings, zero-comparison lazy/same-storage checks, and BTreeSet result parity",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-DIFFERENTIAL-005",
+          "package": "frost-stored",
+          "target": "tests/differential.rs",
+          "selector": "test:ordered_set_matches_btree",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/differential.rs",
+          "oracle_and_bound": "Proptest differential comparison against standard library reference collection for ordered set matches btree",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-002",
+      "item_path": "frost_stored::family::{FrozenOrderedMap, MutableOrderedMap}",
+      "implementation_path": "crates/frost-stored/src/family/ordered/frozen.rs",
+      "promise": "Ordered maps retain first key / last value, implement Entry APIs, rank/get_index, borrowed ranges & range_mut, strict sorted-unique 0-drop rejection, compare-panic unwind safety, and BatchValueRef.",
+      "category": "ordered-map-family",
+      "contract_id": "C-MAP-ENTRY-REPRESENTATIVES",
+      "contract_source": "verification/crate-standards-validation/api-contracts.md; docs/design/architecture.md",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-010",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_map_read_rank_iter_entry_debug_batch_and_rejected_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_iter! on borrowed/owned iterators plus exact get_index, rank, Entry Debug, and range_entries parity",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-009",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_map_batch_rejected_and_unwind_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_batch! get_batch parity, assert_frost_rejected! 0-drop recovery, and assert_frost_unwind! compare-panic safety",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-ORDERED_RANGE_PARITY-007",
+          "package": "frost-stored",
+          "target": "tests/ordered_range_parity.rs",
+          "selector": "test:every_range_entry_point_matches_btreeset",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ordered_range_parity.rs",
+          "oracle_and_bound": "Proptest differential BTreeMap/BTreeSet range parity across borrowed bounds and range_mut writes",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ORDERED_RANGE_PARITY-012",
+          "package": "frost-stored",
+          "target": "tests/ordered_range_parity.rs",
+          "selector": "test:range_mut_writes_reach_exactly_the_keys_in_range",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ordered_range_parity.rs",
+          "oracle_and_bound": "Proptest differential BTreeMap/BTreeSet range parity across borrowed bounds and range_mut writes",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-DIFFERENTIAL-004",
+          "package": "frost-stored",
+          "target": "tests/differential.rs",
+          "selector": "test:ordered_map_matches_btree",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/differential.rs",
+          "oracle_and_bound": "Proptest differential comparison against standard library reference collection for ordered map matches btree",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-003",
+      "item_path": "frost_stored::family::{MutableVec, FrozenVec}",
+      "implementation_path": "crates/frost-stored/src/family/vec/mutable.rs",
+      "promise": "Stored sequences match Vec across dedup_by, resize, drains, conversions, Compact/Inline freezing, pointer-preserving reclaim, and partial owned-iterator single-drop accounting.",
+      "category": "vec-family",
+      "contract_id": "C-MUTABLE-VEC-OPERATIONS",
+      "contract_source": "verification/crate-standards-validation/api-contracts.md",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-016",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:vec_family_read_mutations_conversions_reclaim_and_drop_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_iter! (back/exact/fused/owned_drop) and assert_frost_reclaim! pointer identity and 4-element drop count",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-API_CONTRACTS-001",
+          "package": "frost-stored",
+          "target": "tests/api_contracts.rs",
+          "selector": "test:mutable_vec_exhausts_bounded_operation_traces",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/api_contracts.rs",
+          "oracle_and_bound": "std::vec::Vec; five initial vectors and all 16^3 three-operation traces (20,480), every prefix checked",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-DIFFERENTIAL-002",
+          "package": "frost-stored",
+          "target": "tests/differential.rs",
+          "selector": "test:frozen_vec_roundtrip",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/differential.rs",
+          "oracle_and_bound": "Proptest differential comparison against standard library reference collection for frozen vec roundtrip",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-004",
+      "item_path": "frost_stored::adaptive::{InlineVec, InlineFrozenVec, Inline}",
+      "implementation_path": "crates/frost-stored/src/adaptive/seq/mutable.rs",
+      "promise": "Inline sequences preserve N-1/N/N+1 spill crossover, cross-representation Eq/Ord/Hash/Debug, partial owned-iterator drops, and single-drop safety under retain/clone/drop unwinding.",
+      "category": "adaptive-inline-sequence",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "docs/verification.md; docs/maintainers/implementation-contracts.md",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-012",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:inline_vec_and_frozen_value_iter_round_trip_and_drop_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_value! Eq/Hash/Ord/Debug parity across Inline and Heap representations of InlineVec and InlineFrozenVec",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-013",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:inline_vec_read_threshold_crossovers_and_mutations",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_read! Vec model parity across N-1/N/N+1 spill boundary plus swap_remove, truncate, extend, and clear",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-014",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:inline_vec_retain_unwind_preserves_every_owner",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_unwind! single-arm Eq panic during InlineVec::retain proving live + dropped == initial count",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-015",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:inline_vec_round_trip_iter_and_drop_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_round_trip! and assert_frost_iter! (back/exact/fused/owned_drop) across inline and spilled InlineVec",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-EXHAUSTIVE_COLLECTIONS-002",
+          "package": "frost-stored",
+          "target": "tests/exhaustive_collections.rs",
+          "selector": "test:inline_ownership_exhausts_five_operation_traces",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/exhaustive_collections.rs",
+          "oracle_and_bound": "Exhaustive 5-step operation trace enumeration against Vec model with exact per-element drop accounting",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-INLINE_SAFETY-001",
+          "package": "frost-stored",
+          "target": "tests/inline_safety.rs",
+          "selector": "test:drop_counts_inline_and_heap",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/inline_safety.rs",
+          "oracle_and_bound": "Exact per-element drop counters (live == 0, dropped == created) and alignment/panic invariants for drop counts inline and heap",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-INLINE_SAFETY-007",
+          "package": "frost-stored",
+          "target": "tests/inline_safety.rs",
+          "selector": "test:panicking_retain_predicate_leaves_no_leak_or_double_drop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/inline_safety.rs",
+          "oracle_and_bound": "Exact per-element drop counters (live == 0, dropped == created) and alignment/panic invariants for panicking retain predicate leaves no leak or double drop",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-DIFFERENTIAL-003",
+          "package": "frost-stored",
+          "target": "tests/differential.rs",
+          "selector": "test:inline_vec_roundtrip",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/differential.rs",
+          "oracle_and_bound": "Proptest differential comparison against standard library reference collection for inline vec roundtrip",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-005",
+      "item_path": "frost_stored::adaptive::{AdaptiveOrderedMap, AdaptiveOrdered, OrderedRepr}",
+      "implementation_path": "crates/frost-stored/src/adaptive/ordered_map/mutable.rs",
+      "promise": "AdaptiveOrderedMap promotes cleanly at Sorted/Tree threshold, preserves cross-policy Eq/Ord/PartialOrd(NaN)/Hash/Debug, ranges/range_mut, BatchValueRef, first-key retention, and compare-panic validity.",
+      "category": "adaptive-ordered-map",
+      "contract_id": "C-STORED-ADAPTIVE-PROFILES",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adaptive/ordered_map/mutable.rs",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-007",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_ordered_map_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_batch! scalar parity, CountedKey zero-work mismatch check, and slot preservation in Sorted and Tree states",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-008",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_ordered_map_iterators_ranges_value_and_mutation_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_iter! double-ended/exact/fused iterators, range/range_mut/fold parity, and retain/pop/clear against BTreeMap",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-009",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_ordered_map_read_thresholds_ranges_and_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_read! BTreeMap parity across threshold_neighbors(N-1/N/N+1) confirming Sorted->Tree promotion and endpoint parity",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-010",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_ordered_map_rep_and_unwind_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_rep! first-key/last-value retention and assert_frost_unwind! comparison panic validity and drop counts",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-011",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_ordered_map_value_round_trip_rep_and_unwind_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_value! Eq/Hash/Ord/PartialOrd(NaN)/Debug across Sorted and Tree plus assert_frost_round_trip! freeze/thaw",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-ADAPTIVE_PERFORMANCE-004",
+          "package": "frost-stored",
+          "target": "tests/adaptive_performance.rs",
+          "selector": "test:ordered_entry_panicking_before_promotion_keeps_the_map",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adaptive_performance.rs",
+          "oracle_and_bound": "Exact comparison/hash probe counters and post-unwind structural/value integrity assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTIVE_PERFORMANCE-006",
+          "package": "frost-stored",
+          "target": "tests/adaptive_performance.rs",
+          "selector": "test:ordered_entry_searches_the_sorted_representation_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adaptive_performance.rs",
+          "oracle_and_bound": "Exact comparison/hash probe counters and post-unwind structural/value integrity assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-FAMILIES-004",
+          "package": "frost-stored",
+          "target": "tests/families.rs",
+          "selector": "test:adaptive_ordered_promotes_and_keeps_order",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/families.rs",
+          "oracle_and_bound": "Standard library model and invariant assertions verifying adaptive ordered promotes and keeps order",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-006",
+      "item_path": "frost_stored::adaptive::{AdaptiveHashMap, AdaptiveFrozenHashMap, AdaptiveHash, HashRepr}",
+      "implementation_path": "crates/frost-stored/src/adaptive/hash_map/mutable.rs",
+      "promise": "AdaptiveHashMap and AdaptiveFrozenHashMap preserve Linear/Table crossover, cross-policy Eq/Debug, iterators, thaw_with_policy, BatchValueRef, first-key retention, and hash-panic safety.",
+      "category": "adaptive-hash-map",
+      "contract_id": "C-STORED-ADAPTIVE-PROFILES",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adaptive/hash_map/mutable.rs",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-001",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_map_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_batch! scalar parity, CountedKey zero-work mismatch check, and slot preservation on AdaptiveHashMap/AdaptiveFrozenHashMap",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-002",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_map_read_thresholds_and_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_read! HashMap model parity across threshold_neighbors(N-1/N/N+1) confirming Linear->Table crossover",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-003",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_mutable_and_frozen_mutations_iterators_and_value_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "HashMap oracle across iter_mut, values_mut, get_mut, retain, clear, clone, Debug, and exact/fused iterators in Linear and Table states",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-004",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_representative_and_unwind_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_rep! first-key/last-value retention and assert_frost_unwind! single-arm hash-panic validity and drop accounting",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-005",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_round_trip_drop_and_profile_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_round_trip! freeze/thaw parity, assert_frost_iter! owned_drop accounting, and profile marker checks",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-006",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:adaptive_hash_contracts::adaptive_hash_value_round_trip_drop_and_profile_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "assert_frost_value! Eq and Debug across Linear and Table policies plus AdaptiveFrozenHashMap thaw_with_policy",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTIVE_PERFORMANCE-001",
+          "package": "frost-stored",
+          "target": "tests/adaptive_performance.rs",
+          "selector": "test:hash_entry_panicking_before_promotion_keeps_the_map",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adaptive_performance.rs",
+          "oracle_and_bound": "Exact comparison/hash probe counters and post-unwind structural/value integrity assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-DIFFERENTIAL-001",
+          "package": "frost-stored",
+          "target": "tests/differential.rs",
+          "selector": "test:adaptive_hash_matches_hashmap",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/differential.rs",
+          "oracle_and_bound": "Proptest differential comparison against standard library reference collection for adaptive hash matches hashmap",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-007",
+      "item_path": "frost_stored::family::{MutableHashMap, FrozenHashMap}",
+      "implementation_path": "crates/frost-stored/src/family/hash_map/mutable.rs",
+      "promise": "Hashed maps preserve Entry/OccupiedEntry/VacantEntry semantics, capacity/try_reserve overflow behavior, iterators, freeze/thaw round-trips, hash-panic unwind safety, and BatchValueRef.",
+      "category": "hash-map-family",
+      "contract_id": "C-MAP-ENTRY-REPRESENTATIVES",
+      "contract_source": "verification/crate-standards-validation/api-contracts.md; crates/frost-stored/src/family/hash_map/mutable.rs",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-002",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_map_batch_round_trip_and_unwind_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_batch!, assert_frost_round_trip!, and assert_frost_unwind! on hash-panic insert in MutableHashMap/FrozenHashMap",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-003",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_map_entry_api_mutations_iterators_and_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "HashMap parity across Entry/OccupiedEntry/VacantEntry, reserve/try_reserve overflow, drain, retain, and assert_frost_value! Eq",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CORE_REVIEW-001",
+          "package": "frost-stored",
+          "target": "tests/core_review.rs",
+          "selector": "test:hashed::every_hash_builder_preserves_first_key_and_last_value",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/core_review.rs",
+          "oracle_and_bound": "Review regression assertions (drop counts, hasher bounds, or exact recovered input) for every hash builder preserves first key and last value",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CORE_REVIEW-013",
+          "package": "frost-stored",
+          "target": "tests/core_review.rs",
+          "selector": "test:hashed::strict_hash_builders_return_the_rejected_input_entry",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/core_review.rs",
+          "oracle_and_bound": "Review regression assertions (drop counts, hasher bounds, or exact recovered input) for strict hash builders return the rejected input entry",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-008",
+      "item_path": "frost_stored::family::{MutableHashSet, FrozenHashSet}",
+      "implementation_path": "crates/frost-stored/src/family/hash_set.rs",
+      "promise": "Hashed sets agree with HashSet on boolean algebra and counts, retain left representatives under collisions and asymmetric sizes, drop owned iterators once, and satisfy BatchContains.",
+      "category": "hash-set-family",
+      "contract_id": "C-STORED-HASH-SET-ALGEBRA",
+      "contract_source": "crates/frost-stored/docs/set-operations.md; crates/frost-stored/src/family/hash_set.rs",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-004",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_set_iter_drop_and_batch_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_iter! owned_drop accounting, assert_frost_batch! contains_batch parity, and FrozenHashSet iterator methods",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-005",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_set_read_algebra_rep_iter_batch_and_mutations_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_read! and assert_frost_set_laws! over universe {0,1,2,3} plus MutableHashSet mutations",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-006",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_set_rep_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_rep! verifying left-operand representative retention across small-left and large-left hash set intersections",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-HASH_SET_OPS-001",
+          "package": "frost-stored",
+          "target": "tests/hash_set_ops.rs",
+          "selector": "test:algebra_and_counts_match_native_sets",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/hash_set_ops.rs",
+          "oracle_and_bound": "Proptest differential HashSet membership, cardinality, and left-representative origin oracle",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-HASH_SET_OPS-005",
+          "package": "frost-stored",
+          "target": "tests/hash_set_ops.rs",
+          "selector": "test:representative_retention_survives_smaller_right_scans_and_collisions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/hash_set_ops.rs",
+          "oracle_and_bound": "HashSet membership, probe-count, and left-representative assertions verifying representative retention survives smaller right scans and collisions",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-HASH_SET_OPS-007",
+          "package": "frost-stored",
+          "target": "tests/hash_set_ops.rs",
+          "selector": "test:first_origins_match_the_input_under_collisions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/hash_set_ops.rs",
+          "oracle_and_bound": "Proptest differential HashSet membership, cardinality, and left-representative origin oracle",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-009",
+      "item_path": "frost_stored::family::{FrozenOrderedBag, MutableOrderedBag, FrozenHashBag, MutableHashBag}",
+      "implementation_path": "crates/frost-stored/src/family/bag/mod.rs",
+      "promise": "Ordered and hashed bags preserve nonzero multiplicities, exact u64 totals, five bag algebra operations, checked overflow refusal with intact input recovery, and callback-panic resilience.",
+      "category": "bag-family",
+      "contract_id": "C-STORED-BAG-ALGEBRA",
+      "contract_source": "docs/design/algebra/bags.md; crates/frost-stored/src/family/bag/mod.rs",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-007",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_bag_algebra_value_round_trip_and_overflow_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_algebra! sum/difference parity with BTreeMap multiplicity model, overflow error check, and round-trip",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-001",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_bag_multimap_and_bimap_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_bimap_pair_conformance! on Hashed/Hashed and Stored/Hashed bimaps plus hash bag/multimap freeze/thaw parity",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BAG_OPS-008",
+          "package": "frost-stored",
+          "target": "tests/bag_ops.rs",
+          "selector": "test:the_five_operations_match_the_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bag_ops.rs",
+          "oracle_and_bound": "Proptest differential check against exact wide-integer multiplicity map model",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BAG_OPS-009",
+          "package": "frost-stored",
+          "target": "tests/bag_ops.rs",
+          "selector": "test:the_five_operations_match_the_oracle_on_every_pair_of_a_small_universe",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bag_ops.rs",
+          "oracle_and_bound": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BAG_OPS-014",
+          "package": "frost-stored",
+          "target": "tests/bag_ops.rs",
+          "selector": "test:frozen_ordered_bag_returns_rejected_input_intact",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bag_ops.rs",
+          "oracle_and_bound": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BAG_OPS-025",
+          "package": "frost-stored",
+          "target": "tests/bag_ops.rs",
+          "selector": "test:mutable_ordered_bag_removal_survives_a_panicking_comparison",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bag_ops.rs",
+          "oracle_and_bound": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BAG_OPS-023",
+          "package": "frost-stored",
+          "target": "tests/bag_ops.rs",
+          "selector": "test:mutable_hash_bag_removal_survives_a_panicking_hash_or_equality",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bag_ops.rs",
+          "oracle_and_bound": "Exact wide-integer multiplicity model, drop/unwind accounting, or overflow error assertions",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-010",
+      "item_path": "frost_stored::family::{FrozenOrderedMultimap, MutableOrderedMultimap, FrozenOrderedSetMultimap, MutableOrderedSetMultimap, FrozenHashMultimap, MutableHashMultimap, FrozenHashSetMultimap, MutableHashSetMultimap}",
+      "implementation_path": "crates/frost-stored/src/family/multimap/mod.rs",
+      "promise": "Ordered and hashed sequence/set multimaps maintain absent-iff-empty fibers, representative rules, relational composition associativity/identities, BatchMultimapSliceRef, and unwind safety.",
+      "category": "multimap-family",
+      "contract_id": "C-STORED-MULTIMAP-RELATIONS",
+      "contract_source": "docs/design/algebra/multimaps.md; crates/frost-stored/src/family/multimap/mod.rs",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-011",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_multimap_and_bimap_batch_round_trip_and_conflict_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_batch! get_values_batch parity, set-fiber dedup/thaw check, and assert_bimap_pair_conformance! on ordered bimap",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-001",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_bag_multimap_and_bimap_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_bimap_pair_conformance! on Hashed/Hashed and Stored/Hashed bimaps plus hash bag/multimap freeze/thaw parity",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-MULTIMAP_OPS-002",
+          "package": "frost-stored",
+          "target": "tests/multimap_ops.rs",
+          "selector": "test:composition_is_associative_and_has_identities",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/multimap_ops.rs",
+          "oracle_and_bound": "Proptest differential fiber-map and relational join oracle",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-MULTIMAP_OPS-005",
+          "package": "frost-stored",
+          "target": "tests/multimap_ops.rs",
+          "selector": "test:composition_matches_the_join_for_every_pair_of_small_relations",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/multimap_ops.rs",
+          "oracle_and_bound": "Independent fiber-map, relational join, or unwind-safety assertions verifying composition matches the join for every pair of small relations",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-MULTIMAP_OPS-008",
+          "package": "frost-stored",
+          "target": "tests/multimap_ops.rs",
+          "selector": "test:construction_matches_the_model",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/multimap_ops.rs",
+          "oracle_and_bound": "Proptest differential fiber-map and relational join oracle",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-MULTIMAP_OPS-022",
+          "package": "frost-stored",
+          "target": "tests/multimap_ops.rs",
+          "selector": "test:multimap_clear_survives_a_panicking_drop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/multimap_ops.rs",
+          "oracle_and_bound": "Independent fiber-map, relational join, or unwind-safety assertions verifying multimap clear survives a panicking drop",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-011",
+      "item_path": "frost_stored::{profile::FrozenBimap, family::bimap::{MutableOrderedBimap, MutableHashBimap, BimapThaw}}",
+      "implementation_path": "crates/frost-stored/src/family/bimap/mod.rs",
+      "promise": "Stored bimaps (ordered, hashed, and mixed side profiles) enforce partial bijection laws, 0-drop conflict recovery, inverse, try_union, pair-set equality, and BimapThaw round-trips.",
+      "category": "bimap-family",
+      "contract_id": "C-STORED-BIMAP",
+      "contract_source": "docs/design/algebra/bimaps.md; crates/frost-stored/src/family/bimap/mod.rs",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-008",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_bimap_round_trip_and_conflict_recovery_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_rejected! 0-drop conflict recovery on duplicate right value and assert_frost_round_trip! freeze/thaw parity",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-011",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:ordered_multimap_and_bimap_batch_round_trip_and_conflict_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_frost_batch! get_values_batch parity, set-fiber dedup/thaw check, and assert_bimap_pair_conformance! on ordered bimap",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FAMILIES-001",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_families.rs",
+          "selector": "test:hashed_family_contracts::hash_bag_multimap_and_bimap_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_families.rs",
+          "oracle_and_bound": "assert_bimap_pair_conformance! on Hashed/Hashed and Stored/Hashed bimaps plus hash bag/multimap freeze/thaw parity",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BIMAP_CONFORMANCE-001",
+          "package": "frost-stored",
+          "target": "tests/bimap_conformance.rs",
+          "selector": "test:hash_sides::configured_hashers_support_collisions_removal_and_heterogeneous_equality",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bimap_conformance.rs",
+          "oracle_and_bound": "Fixed endpoint relation under two constant hash builders and an ordered map",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-BIMAP_CONFORMANCE-002",
+          "package": "frost-stored",
+          "target": "tests/bimap_conformance.rs",
+          "selector": "test:hash_sides::hashed_hashed_conformance",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/bimap_conformance.rs",
+          "oracle_and_bound": "Fixed pair relation, exact conflict indices and tracked ownership counts",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-012",
+      "item_path": "frost_stored::{Compact, Sorted, CompactExt, profile::{Stored, Hashed, AdaptiveOrderedProfile, AdaptiveHashProfile}}",
+      "implementation_path": "crates/frost-stored/src/plan.rs",
+      "promise": "Compact, Sorted, and CompactExt freeze plans convert stdlib and stored collections into canonical frozen forms while profile markers resolve stable family aliases.",
+      "category": "plans-and-profiles",
+      "contract_id": "C-FREEZE-THAW-PARTNERS",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/plan.rs",
+      "profile": "alloc, std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_ADAPTIVE-016",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_adaptive.rs",
+          "selector": "test:stored_compact_and_sorted_plans_cover_all_stdlib_backends",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_adaptive.rs",
+          "oracle_and_bound": "Exact Compact, Sorted, and CompactExt conversion outputs across Vec, VecDeque, BinaryHeap, BTreeMap, BTreeSet, HashMap, and HashSet",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-stored --no-default-features --features alloc --locked and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS-008",
+          "package": "frost-stored",
+          "target": "tests/contracts.rs",
+          "selector": "test:every_std_family_has_a_retaining_freeze",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts.rs",
+          "oracle_and_bound": "Semantic contract and native stdlib model assertions verifying every std family has a retaining freeze",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS-021",
+          "package": "frost-stored",
+          "target": "tests/contracts.rs",
+          "selector": "test:seal_is_o1_and_keeps_capacity_compact_drops_it",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts.rs",
+          "oracle_and_bound": "Semantic contract and native stdlib model assertions verifying seal is o1 and keeps capacity compact drops it",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-060",
+          "package": "frost-stored",
+          "target": "src/lib.rs",
+          "selector": "target",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-stored/src/lib.rs",
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cataloged crate root rustdoc target"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-013",
+      "item_path": "frost_stored::adapters::serde::{unique, sorted_unique}",
+      "implementation_path": "crates/frost-stored/src/adapters/serde.rs",
+      "promise": "Serde serialization is representation-independent; default deserialization matches family duplicate policy; strict unique and sorted_unique helpers reject duplicate/unsorted inputs.",
+      "category": "framework-serde",
+      "contract_id": "C-STORED-FRAMEWORKS",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adapters/serde.rs",
+      "profile": "serde-1 (alloc, std)",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-008",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:serde_stored_families_strict_and_sorted_unique_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Exact JSON round-trip and error rejection on duplicate/unsorted keys under strict unique and sorted_unique helpers",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-011",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:serde_tests::serde_duplicate_policy_and_strict_helpers",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for serde duplicate policy and strict helpers",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\"); cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-012",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:serde_tests::serde_encoding_ignores_representation",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for serde encoding ignores representation",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\"); cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-014",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:serde_tests::sorted_unique_decoding_covers_all_ordered_maps",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for sorted unique decoding covers all ordered maps",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ECOSYSTEM_REVIEW-006",
+          "package": "frost-stored",
+          "target": "tests/ecosystem_review.rs",
+          "selector": "test:serde_contracts::map_allocation_ignores_excessive_deserializer_size_hint",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ecosystem_review.rs",
+          "oracle_and_bound": "Isolated framework adapter regression assertions verifying map allocation ignores excessive deserializer size hint",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-014",
+      "item_path": "frost_stored::adapters::borsh",
+      "implementation_path": "crates/frost-stored/src/adapters/borsh.rs",
+      "promise": "Borsh serialization matches canonical sorted native wire format across stored/adaptive families and rejects unsorted, non-total, or zero-sized-key payloads.",
+      "category": "framework-borsh",
+      "contract_id": "C-STORED-FRAMEWORKS",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adapters/borsh.rs",
+      "profile": "borsh-1 (alloc, std)",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-003",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:borsh_stored_families_wire_parity_and_malformed_rejection",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Exact byte parity with native Vec and canonical ordered Borsh format plus rejection of unsorted and ZST-key payloads",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-002",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:borsh_hashed_families_wire_parity_and_malformed_rejection",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Exact byte parity with canonical ordered Borsh encoding and rejection of unsorted set buffers for hashed families",
+          "features": [
+            "borsh-1",
+            "std"
+          ],
+          "cfg": "cfg (all (feature = \"borsh-1\" , feature = \"std\"))",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-003",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:borsh_tests::borsh_is_canonical_and_matches_std_bytes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for borsh is canonical and matches std bytes",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\"); cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-004",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:borsh_tests::borsh_rejects_non_total_hash_key_ordering",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for borsh rejects non total hash key ordering",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\"); cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-005",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:borsh_tests::ordered_borsh_roundtrip_is_strict_without_std_feature",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for ordered borsh roundtrip is strict without std feature",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-015",
+      "item_path": "frost_stored::adapters::{schemars, arbitrary}",
+      "implementation_path": "crates/frost-stored/src/adapters/schemars.rs",
+      "promise": "JsonSchema matches native Vec/BTreeSet/BTreeMap schemas and Arbitrary generates invariant-valid instances across all stored/adaptive representations.",
+      "category": "framework-schemars-arbitrary",
+      "contract_id": "C-STORED-FRAMEWORKS",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adapters/schemars.rs",
+      "profile": "schemars-1, arbitrary-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-007",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:schemars_stored_and_adaptive_families_match_native_schemas",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Exact equality of inline_schema, schema_name, schema_id, and json_schema with native Vec, BTreeSet, and BTreeMap",
+          "features": [
+            "schemars-1"
+          ],
+          "cfg": "cfg (feature = \"schemars-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-001",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:arbitrary_stored_and_adaptive_families_exercise_arbitrary_take_rest_and_size_hint",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Valid size_hint bounds (lo <= hi) and panic-free Arbitrary::arbitrary and arbitrary_take_rest across all 15 families",
+          "features": [
+            "arbitrary-1"
+          ],
+          "cfg": "cfg (feature = \"arbitrary-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-001",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:arbitrary_tests::arbitrary_reaches_every_representation_with_valid_invariants",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for arbitrary reaches every representation with valid invariants",
+          "features": [
+            "arbitrary-1"
+          ],
+          "cfg": "cfg (feature = \"arbitrary-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ADAPTERS-009",
+          "package": "frost-stored",
+          "target": "tests/adapters.rs",
+          "selector": "test:schemars_tests::schemas_match_the_std_type_with_the_same_encoding",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/adapters.rs",
+          "oracle_and_bound": "Native std/framework wire, schema, or serial parity check for schemas match the std type with the same encoding",
+          "features": [
+            "schemars-1"
+          ],
+          "cfg": "cfg (feature = \"schemars-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-016",
+      "item_path": "frost_stored::adapters::rayon",
+      "implementation_path": "crates/frost-stored/src/adapters/rayon.rs",
+      "promise": "Rayon borrowed, mutable, owned, indexed, collect, and par_extend operations match serial semantics, preserve first-key/last-value, and drop unvisited suffixes once.",
+      "category": "framework-rayon",
+      "contract_id": "C-STORED-FRAMEWORKS",
+      "contract_source": "docs/design/architecture.md; crates/frost-stored/src/adapters/rayon.rs",
+      "profile": "rayon-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-006",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:rayon_contracts::rayon_sequences_borrowed_mut_owned_collect_extend_and_indexed_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "assert_frost_adapter! exact sequence parity across MutableVec, FrozenVec, InlineVec, and InlineFrozenVec parallel iterators",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-005",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:rayon_contracts::rayon_ordered_maps_and_sets_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "Exact ascending sequence parity across indexed SortedParIter (drive + zip + Debug) and tree/adaptive parallel iterators",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_STORED_FRAMEWORKS-004",
+          "package": "frost-stored",
+          "target": "tests/contracts_stored_frameworks.rs",
+          "selector": "test:rayon_contracts::rayon_hash_and_adaptive_hash_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/contracts_stored_frameworks.rs",
+          "oracle_and_bound": "BTreeMap/BTreeSet parity between parallel borrowed/mut/owned/collect/par_extend traversal and serial baselines",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-RAYON_PERFORMANCE-001",
+          "package": "frost-stored",
+          "target": "tests/rayon_performance.rs",
+          "selector": "test:owning_parallel_adaptive_ordered_map_preserves_both_representations",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/rayon_performance.rs",
+          "oracle_and_bound": "Exact ascending order and per-element non-Clone drop counts across full and truncated parallel iteration",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-RAYON_PERFORMANCE-002",
+          "package": "frost-stored",
+          "target": "tests/rayon_performance.rs",
+          "selector": "test:owning_parallel_ordered_set_keeps_order_and_drops_each_member_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/rayon_performance.rs",
+          "oracle_and_bound": "Exact ascending order and per-element non-Clone drop counts across full and truncated parallel iteration",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-RAYON_PERFORMANCE-003",
+          "package": "frost-stored",
+          "target": "tests/rayon_performance.rs",
+          "selector": "test:truncated_parallel_set_traversal_drops_the_unvisited_suffix",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/rayon_performance.rs",
+          "oracle_and_bound": "Exact ascending order and per-element non-Clone drop counts across full and truncated parallel iteration",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        },
+        {
+          "case_id": "T-ECOSYSTEM_REVIEW-001",
+          "package": "frost-stored",
+          "target": "tests/ecosystem_review.rs",
+          "selector": "test:rayon_contracts::collection_and_extension_do_not_send_the_hasher_to_workers",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/ecosystem_review.rs",
+          "oracle_and_bound": "Isolated framework adapter regression assertions verifying collection and extension do not send the hasher to workers",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-stored --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-STORED-017",
+      "item_path": "frost_stored (Kani ordered set proofs & Miri inline ownership gate)",
+      "implementation_path": "crates/frost-stored/verification/kani/src/lib.rs",
+      "promise": "Kani symbolic proofs verify FrozenOrderedSet algebra and [SET-REP] refinement; Miri checks InlineVec drop/aliasing invariants.",
+      "category": "formal-and-miri-gates",
+      "contract_id": "C-ORDERED-SET-ALGEBRA",
+      "contract_source": "crates/frost-stored/verification/kani/src/lib.rs; docs/verification.md",
+      "profile": "isolated-kani, miri",
+      "target": "verification/kani & inline_safety",
+      "status": "partial",
+      "evidence": [
+        {
+          "case_id": "T-LIB-029",
+          "package": "frost-stored",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:tests::property_helpers_execute_against_production_code",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Bitwise 4-bit mask oracle executed natively across all mask pairs and strict-constructor cases",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked --lib -- --exact tests::property_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-LIB-041",
+          "package": "frost-stored",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:set_laws::tests::representative_helpers_execute_against_production_code",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/verification/kani/src/set_laws.rs",
+          "oracle_and_bound": "Reference left-representative rule with fixed distinct labels per operand",
+          "features": [],
+          "cfg": "cfg (any (kani , test)); cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-stored/verification/kani/Cargo.toml --locked --lib -- --exact set_laws::tests::representative_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-LIB-027",
+          "package": "frost-stored",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::ordered_set_algebra_union",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-stored/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Bitwise algebra on the input masks determines the ordered members and their count.",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani proof; symbolic execution reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-028",
+          "package": "frost-stored",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::sorted_constructor_preserves_or_rejects_input",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-stored/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Symbolic Kani verification confirming try_from_sorted_unique accepts strictly ascending slices and returns unsorted input intact",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani proof; symbolic execution reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-LIB-142",
+          "package": "frost-stored",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::ordered_set_algebra_symmetric_difference",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-stored/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Bitwise XOR algebra on symbolic four-bit masks determines symmetric difference members and length",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "cataloged Kani proof; symbolic execution reserved for maintainer make kani"
+        },
+        {
+          "case_id": "T-INLINE_SAFETY-002",
+          "package": "frost-stored",
+          "target": "tests/inline_safety.rs",
+          "selector": "test:inline_vec_ops_drop_exactly_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-stored/tests/inline_safety.rs",
+          "oracle_and_bound": "Exact per-element drop counters (live == 0, dropped == created) and alignment/panic invariants for inline vec ops drop exactly once",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "host-verified in W1-B; Miri run reserved for maintainer make miri"
+        }
+      ],
+      "gap": "Symbolic Kani solver runs and Miri runs are reserved for maintainer `make kani` / `make miri` gates outside the W1-B host test slice.",
+      "waiver": null
+    }
+  ]
+}

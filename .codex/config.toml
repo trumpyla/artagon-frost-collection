@@ -12,3 +12,7 @@ approval_mode = "approve"
 
 [mcp_servers.hashline.tools.write]
 approval_mode = "approve"
+
+# Rust crate & docs.rs documentation lookup (joshrotenberg/cratesio-mcp).
+[mcp_servers.cratesio-mcp]
+url = "https://cratesio-mcp.fly.dev/"

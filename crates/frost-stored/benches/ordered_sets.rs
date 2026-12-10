@@ -10,6 +10,9 @@
 // The package under test, under the name its users import.
 extern crate frost_stored as frost;
 
+#[path = "support/ordered_set_pilot.rs"]
+mod pilot;
+
 use frost_test_support::bench as support;
 
 use frost::family::FrozenOrderedSet;
@@ -18,6 +21,27 @@ use std::hint::black_box;
 use support::workload::{Class, Emit, Layout, Order, Partition, SetPairSpec, WorkloadSpec};
 use support::{as_u64, measure};
 
+const CASE_SUFFIXES: [&str; 8] = [
+    "frost_count",
+    "frost_reverse_count",
+    "frost_next",
+    "frost_fold",
+    "frost_subset",
+    "frost_disjoint",
+    "std_count",
+    "std_subset",
+];
+
+fn group_selected(name: &str) -> bool {
+    if support::listing() {
+        return true;
+    }
+    let filter = support::active_filter();
+    CASE_SUFFIXES
+        .iter()
+        .any(|suffix| filter.matches(&format!("ordered.{name}.{suffix}")))
+}
+
 /// Factory names include the complete reproducible spec and seed. Construction
 /// and the `BTreeSet` oracle stay outside timing as for hand-written cases.
 fn factory_case(label: &str, spec: &SetPairSpec) {
@@ -25,11 +49,18 @@ fn factory_case(label: &str, spec: &SetPairSpec) {
         .build()
         .and_then(|pair| pair.to_u32())
         .unwrap_or_else(|error| panic!("ordered.{label}: {error}"));
+    let full_name = format!("{label}_{}", pair.id);
+    if !group_selected(&full_name) {
+        return;
+    }
     eprintln!("ordered.{label} := {}", pair.id);
-    case(&format!("{label}_{}", pair.id), pair.left, pair.right);
+    case(&full_name, pair.left, pair.right);
 }
 
 fn case(name: &str, left: Vec<u32>, right: Vec<u32>) {
+    if !group_selected(name) {
+        return;
+    }
     let left_std: BTreeSet<_> = left.iter().copied().collect();
     let right_std: BTreeSet<_> = right.iter().copied().collect();
     let common = as_u64(left_std.intersection(&right_std).count());
@@ -82,11 +113,33 @@ fn case(name: &str, left: Vec<u32>, right: Vec<u32>) {
 
 fn main() {
     support::header();
+    // Exact pilot selector skips all unrelated fixtures so the Criterion
+    // comparison times the same single-case process workload cleanly.
+    if !support::listing()
+        && !support::quick_mode()
+        && support::active_filter().matches_exact(pilot::PILOT_CASE_NAME)
+    {
+        let p = pilot::build_and_verify();
+        measure(pilot::PILOT_CASE_NAME, p.expected, || pilot::kernel(&p));
+        support::finish();
+        return;
+    }
+
+    if support::quick_mode() {
+        case(
+            "balanced_interleaved_miss",
+            (0..4096).map(|key| key * 2).collect(),
+            (0..4096).map(|key| key * 2 + 1).collect(),
+        );
+        support::finish();
+        return;
+    }
+
     case("empty", Vec::new(), (0..128).collect());
     case(
         "balanced_65536",
-        (0..65_536).map(|key| key * 2).collect(),
-        (0..65_536).map(|key| key * 3).collect(),
+        (0..pilot::PILOT_CARDINALITY).map(|key| key * 2).collect(),
+        (0..pilot::PILOT_CARDINALITY).map(|key| key * 3).collect(),
     );
     case(
         "balanced_interleaved_miss",
@@ -120,20 +173,25 @@ fn main() {
     }
     // Initially equal cardinality, but one side has a long run between two
     // matches. This exposes the tradeoff of selecting strategy by initial size.
-    let prefix: Vec<u32> = (0..4096).collect();
-    let mut left = prefix.clone();
-    left.extend(200_000..204_096);
-    let mut right = prefix;
-    right.extend(4096..8191);
-    right.push(200_000);
-    case("balanced_then_long_gap", left, right);
+    if group_selected("balanced_then_long_gap") {
+        let prefix: Vec<u32> = (0..4096).collect();
+        let mut left = prefix.clone();
+        left.extend(200_000..204_096);
+        let mut right = prefix;
+        right.extend(4096..8191);
+        right.push(200_000);
+        case("balanced_then_long_gap", left, right);
+    }
 
     case("separated", (0..4096).collect(), (8192..12_288).collect());
     factory_cases();
-    let same: FrozenOrderedSet<_> = (0..65_536_u32).collect();
-    measure("ordered.same_storage.frost_count", 65_536, || {
-        as_u64(black_box(&same).intersection_len(black_box(&same)))
-    });
+    if support::matches_filter("ordered.same_storage.frost_count") {
+        let same: FrozenOrderedSet<_> = (0..65_536_u32).collect();
+        measure("ordered.same_storage.frost_count", 65_536, || {
+            as_u64(black_box(&same).intersection_len(black_box(&same)))
+        });
+    }
+    support::finish();
 }
 
 /// Seeded shapes the hand-written cases cannot express: sparse uniform skew,

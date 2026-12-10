@@ -1,0 +1,119 @@
+# Ratified ADR-0033 supply-chain, license, advisory, and crate-ban policy.
+# Enforced via `cargo deny check` (and planned `make deny` wiring).
+
+[graph]
+all-features = true
+no-default-features = false
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "thumbv6m-none-eabi",
+    "thumbv7em-none-eabihf",
+]
+
+[advisories]
+# Zero open RUSTSEC vulnerabilities across workspace dependencies.
+# `imbl-sized-chunks >= 0.2.0` resolves RUSTSEC-2026-0292 in Cargo.lock.
+ignore = []
+
+[licenses]
+# ADR-0033 §2 auto-eligible licenses plus explicitly approved Zlib (foldhash, slotmap, bytemuck).
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.8
+
+# Quarantined adapter-only exceptions and proc-macro build transitive exceptions.
+exceptions = [
+    # Quarantined hosted adapter (`frost-adapters/imbl-7`, off by default, never in core/default).
+    # SPDX `MPL-2.0` covers the `MPL-2.0+` expression declared by `imbl` and `imbl-sized-chunks`.
+    { allow = ["MPL-2.0"], crate = "imbl" },
+    { allow = ["MPL-2.0"], crate = "imbl-sized-chunks" },
+    # Transitive of `syn` proc-macro crates (`(MIT OR Apache-2.0) AND Unicode-3.0`).
+    { allow = ["Unicode-3.0"], crate = "unicode-ident" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+# Known workspace duplicate major versions tracked under ADR-0033 §2.3:
+# - `hashbrown 0.14.5` pulled transitively by `dashmap 6.2.1` beside workspace `hashbrown 0.17.x`.
+# - `syn 2.x` vs `syn 3.x` across proc-macro dependencies (`serde_derive` / `schemars`).
+skip = [
+    { crate = "hashbrown@0.14.5", reason = "Transitive of dashmap 6.2.1; tracked under ADR-0033 duplicate audit" },
+    { crate = "syn@2.0.119", reason = "Transitive of proc-macro crates awaiting syn 3 migration" },
+]
+
+# Permanently forbidden crates (ADR-0033 §3.5, RUSTSEC-2026-0543, and CR-DEP-1/CR-DEP-3).
+deny = [
+    # Copyleft or unlicensed crates.
+    { crate = "pthash", reason = "GPL-3.0-or-later and C++ FFI (ADR-0033 §3.5)" },
+    { crate = "btree-vec", reason = "GPL-3.0-or-later (ADR-0033 §3.5)" },
+    { crate = "algebra", reason = "Unlicensed crate (ADR-0033 §3.5)" },
+
+    # RUSTSEC, yanked, MSRV, portability, or feature-unification hazards.
+    { crate = "chrono", reason = "Excluded per RUSTSEC-2026-0543" },
+    { crate = "im", reason = "Unmaintained (RUSTSEC-2026-0248, ADR-0033 §3.5)" },
+    { crate = "im-rc", reason = "Unmaintained (RUSTSEC-2026-0250, ADR-0033 §3.5)" },
+    { crate = "treebitmap", reason = "All releases yanked (ADR-0033 §3.5)" },
+    { crate = "blart", reason = "MSRV 1.100 exceeds Frost MSRV 1.99.1 (ADR-0033 §3.5)" },
+    { crate = "smol_str", reason = "Unconditional Arc breaks thumbv6m-none-eabi (ADR-0033 §3.5)" },
+    { crate = "gxhash", reason = "Requires hardware AES instructions (ADR-0033 §3.5)" },
+    { crate = "bitvec", reason = "Excluded for funty/Miri friction (ADR-0033 §3.5)" },
+
+    # Algorithmic, abandoned, C FFI, or comparison-only crates forbidden in root workspace.
+    { crate = "rust-lapper", reason = "Pathological nesting collapse (ADR-0033 §3.5)" },
+    { crate = "elias-fano", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "segment-tree", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "alga", reason = "Deprecated crate (ADR-0033 §3.5)" },
+    { crate = "cuckoofilter", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "bplustree", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "bimap", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "btree-slab", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "intervaltree", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "boomphf", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "qp-trie", reason = "MPL-2.0 and abandoned (ADR-0033 §3.5)" },
+    { crate = "ip_network_table", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "ip_network", reason = "Abandoned crate (ADR-0033 §3.5)" },
+    { crate = "qwt", reason = "Heavy CLI dependency footprint (ADR-0033 §3.5)" },
+    { crate = "trie-rs", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "louds-rs", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "yada", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "bitpacking", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "bloomfilter", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "multimap", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "ahash", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "rotonda-store", reason = "Excluded per ADR-0033 §3.5" },
+    { crate = "croaring", reason = "C FFI banned from Tier A and root workspace (ADR-0033 §3.4)" },
+    { crate = "ptr_hash", reason = "Comparison-only; 13 unconditional deps (ADR-0033 §3.4)" },
+    { crate = "sux", reason = "Deferred heavy dependency graph (ADR-0033 §3.4)" },
+    { crate = "kiddo", reason = "Deferred heavy dependency graph (ADR-0033 §3.4)" },
+    { crate = "qfilter", reason = "Deferred mutable/unsafe filter (ADR-0033 §3.4)" },
+    { crate = "sbbf-rs", reason = "Wire-interop only; deferred (ADR-0033 §3.4)" },
+    { crate = "sbbf-rs-safe", reason = "Excluded from workspace normal graph" },
+
+    # Forbidden test/bench frameworks in root workspace (CR-DEP-3 / ADR-0018).
+    { crate = "criterion", reason = "Isolated to verification/criterion-pilot only (CR-DEP-3)" },
+    { crate = "divan", reason = "Unadopted benchmark framework (ADR-0018)" },
+    { crate = "gungraun", reason = "Unadopted benchmark framework (ADR-0018)" },
+    { crate = "rstest", reason = "Unadopted parameterized test proc-macro (ADR-0018)" },
+    { crate = "trybuild", reason = "Unadopted compile-fail harness (ADR-0018)" },
+    { crate = "linkme", reason = "Unadopted distributed-slice registry (CR-DEP-3)" },
+]
+
+# Guard against global feature-unification mutation on `phf` (ADR-0033 §3.1).
+features = [
+    { crate = "phf", deny = ["ptrhash"] },
+    { crate = "phf_shared", deny = ["ptrhash"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

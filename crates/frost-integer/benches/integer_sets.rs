@@ -433,4 +433,5 @@ fn main() {
     let ids_left: Vec<UserId> = clustered_left.iter().copied().map(UserId).collect();
     let ids_right: Vec<UserId> = clustered_right.iter().copied().map(UserId).collect();
     compare("user_id.large_base", &ids_left, &ids_right, false);
+    support::finish();
 }

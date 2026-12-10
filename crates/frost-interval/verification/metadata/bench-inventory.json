@@ -21607,7 +21607,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n0.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21626,7 +21626,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n0.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21664,7 +21664,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21683,7 +21683,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21721,7 +21721,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_10.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21759,7 +21759,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_50.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21797,7 +21797,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_90.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21835,7 +21835,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_100.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21873,7 +21873,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21892,7 +21892,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21930,7 +21930,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_10.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -21968,7 +21968,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_50.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22006,7 +22006,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_90.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22044,7 +22044,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_100.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22082,7 +22082,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22101,7 +22101,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22139,7 +22139,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_10.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22177,7 +22177,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_50.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22215,7 +22215,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_90.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22253,7 +22253,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_100.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22291,7 +22291,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22310,7 +22310,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22348,7 +22348,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_10.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22386,7 +22386,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_50.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22424,7 +22424,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_90.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22462,7 +22462,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_100.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22500,7 +22500,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia build on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.build",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22519,7 +22519,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_0.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22557,7 +22557,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_10.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22595,7 +22595,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_50.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22633,7 +22633,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_90.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -22671,7 +22671,7 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_nested",
-        "control": "none",
+        "control": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_100.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
         "seed": "fixed",
@@ -24904,6 +24904,646 @@
         ]
       },
       {
+        "name": "lpm.ipv4_nested.4b.n0.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n0) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n0.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n0) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) hit_10.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) hit_50.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) hit_90.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n64.std_hash_by_len.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n64) hit_100.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) hit_10.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) hit_50.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) hit_90.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1024.std_hash_by_len.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1024) hit_100.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) hit_10.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) hit_50.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) hit_90.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n16384.std_hash_by_len.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n16384) hit_100.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) hit_10.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) hit_50.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) hit_90.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n262144.std_hash_by_len.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n262144) hit_100.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) build",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_0.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) hit_0.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_10.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) hit_10.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_50.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) hit_50.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_90.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) hit_90.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_nested.4b.n1048576.std_hash_by_len.hit_100.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_nested (n1048576) hit_100.get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
         "name": "lpm.ipv4_bgp.4b.n10000.patricia.get",
         "timing": "operation",
         "status": "curated",
@@ -24913,9 +25553,29 @@
         ],
         "features": "inherit",
         "scenario": "Checked Patricia get on ipv4_bgp",
-        "control": "none",
+        "control": "lpm.ipv4_bgp.4b.n10000.std_hash_by_len.get",
         "area": "interval",
         "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/cidr-lpm-collections/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-LPM-CANONICAL-ROUTING"
+        ]
+      },
+      {
+        "name": "lpm.ipv4_bgp.4b.n10000.std_hash_by_len.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "lpm",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Standard HashMap-per-prefix-length LPM control on ipv4_bgp (n10000) get",
+        "control": "none",
+        "area": "interval",
+        "provenance": "crates/frost-interval/benches/exotic_lpm.rs",
         "seed": "fixed",
         "cost": "timed",
         "contracts": [

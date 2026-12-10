@@ -1130,6 +1130,26 @@
         ]
       },
       {
+        "name": "mphf.random_u64.zst.n0.hit_0.static_func.eval_if_nonempty",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Empty FrozenStaticFunc eval_if_nonempty returning None for zst at n0",
+        "control": "mphf.random_u64.zst.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -1191,6 +1211,87 @@
         ]
       },
       {
+        "name": "mphf.random_u64.4b.n0.hit_0.static_func.eval_if_nonempty",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Empty FrozenStaticFunc eval_if_nonempty returning None for 4b at n0",
+        "control": "mphf.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap build control for 4b at n0 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT",
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenMphfMap try_from_unique_entries build for 4b at n0 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n0.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n0.static_func.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenStaticFunc try_from_entries build for 4b at n0 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n0.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -1249,6 +1350,26 @@
         "cost": "timed",
         "contracts": [
           "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n0.hit_0.static_func.eval_if_nonempty",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Empty FrozenStaticFunc eval_if_nonempty returning None for 64b at n0",
+        "control": "mphf.random_u64.64b.n0.hit_0.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
         ]
       },
       {
@@ -1474,6 +1595,46 @@
         "cost": "timed",
         "contracts": [
           "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for zst at n1024 (hit_100 only)",
+        "control": "mphf.random_u64.zst.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n1024.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for zst at n1024 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.zst.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
         ]
       },
       {
@@ -1784,6 +1945,107 @@
         ]
       },
       {
+        "name": "mphf.random_u64.4b.n1024.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 4b at n1024 (hit_100 only)",
+        "control": "mphf.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 4b at n1024 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap build control for 4b at n1024 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT",
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenMphfMap try_from_unique_entries build for 4b at n1024 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n1024.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n1024.static_func.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenStaticFunc try_from_entries build for 4b at n1024 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n1024.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.64b.n1024.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -2009,6 +2271,46 @@
         ]
       },
       {
+        "name": "mphf.random_u64.64b.n1024.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 64b at n1024 (hit_100 only)",
+        "control": "mphf.random_u64.64b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n1024.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 64b at n1024 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.64b.n1024.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.zst.n16384.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -2231,6 +2533,46 @@
         "cost": "timed",
         "contracts": [
           "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for zst at n16384 (hit_100 only)",
+        "control": "mphf.random_u64.zst.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n16384.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for zst at n16384 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.zst.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
         ]
       },
       {
@@ -2541,6 +2883,107 @@
         ]
       },
       {
+        "name": "mphf.random_u64.4b.n16384.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 4b at n16384 (hit_100 only)",
+        "control": "mphf.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 4b at n16384 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap build control for 4b at n16384 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT",
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenMphfMap try_from_unique_entries build for 4b at n16384 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n16384.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n16384.static_func.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenStaticFunc try_from_entries build for 4b at n16384 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n16384.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.64b.n16384.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -2766,6 +3209,46 @@
         ]
       },
       {
+        "name": "mphf.random_u64.64b.n16384.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 64b at n16384 (hit_100 only)",
+        "control": "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n16384.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 64b at n16384 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.64b.n16384.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.zst.n262144.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -2988,6 +3471,46 @@
         "cost": "timed",
         "contracts": [
           "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for zst at n262144 (hit_100 only)",
+        "control": "mphf.random_u64.zst.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.zst.n262144.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for zst at n262144 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.zst.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
         ]
       },
       {
@@ -3298,6 +3821,107 @@
         ]
       },
       {
+        "name": "mphf.random_u64.4b.n262144.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 4b at n262144 (hit_100 only)",
+        "control": "mphf.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 4b at n262144 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap build control for 4b at n262144 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT",
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.mphf_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenMphfMap try_from_unique_entries build for 4b at n262144 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n262144.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.4b.n262144.static_func.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "FrozenStaticFunc try_from_entries build for 4b at n262144 (setup and output drop outside timing)",
+        "control": "mphf.random_u64.4b.n262144.std_hash_map.build",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
         "name": "mphf.random_u64.64b.n262144.hit_0.std_hash_map.get",
         "timing": "operation",
         "status": "unreviewed",
@@ -3520,6 +4144,46 @@
         "cost": "timed",
         "contracts": [
           "C-MPHF-EXACT"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.static_func.eval",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member for 64b at n262144 (hit_100 only)",
+        "control": "mphf.random_u64.64b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
+        ]
+      },
+      {
+        "name": "mphf.random_u64.64b.n262144.hit_100.static_func.eval_batch",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "mphf",
+          "static-func"
+        ],
+        "features": "inherit",
+        "scenario": "Known-member FrozenStaticFunc eval_unchecked_member_ref_batch for 64b at n262144 (hit_100, preallocated output buffer)",
+        "control": "mphf.random_u64.64b.n262144.hit_100.std_hash_map.get",
+        "area": "mphf",
+        "provenance": "crates/frost-mphf/benches/exotic_mphf.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STATIC-FUNC-DOMAIN"
         ]
       }
     ]

@@ -1,0 +1,23 @@
+[package]
+name = "frost-criterion-pilot"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Isolated Criterion 0.5.1 pilot paired against native frost-stored ordered_sets"
+
+[workspace]
+resolver = "3"
+
+[dev-dependencies]
+criterion = { version = "=0.5.1", default-features = false }
+frost-stored = { path = "../../crates/frost-stored", default-features = false, features = ["std"] }
+frost-test-support = { path = "../../crates/frost-test-support" }
+
+[[bench]]
+name = "ordered_set"
+harness = false
+
+[lints.rust]
+unsafe_code = "forbid"

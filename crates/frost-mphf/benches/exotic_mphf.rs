@@ -15,7 +15,7 @@
 #![forbid(unsafe_code)]
 
 use frost_core::read::BatchValueRef;
-use frost_mphf::{FrozenMphfMap, FrozenMphfSet};
+use frost_mphf::{FrozenMphfMap, FrozenMphfSet, FrozenStaticFunc};
 use frost_test_support::bench as support;
 use frost_test_support::bench_workloads::{
     BenchFilter, BenchPayload, BenchWorkloadError, ColdCacheGate, ColdEvictor, Payload64B,
@@ -177,6 +177,10 @@ fn bench_set_size(ctx: &mut BenchCtx, n: usize) {
     );
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "map and static_func cases share one corpus, std_map oracle, and hit-rate query batch"
+)]
 fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
     let payload_label = V::TAG;
     let seed = SEED_BASE ^ 0x2222_0000 ^ u64::try_from(n).expect("n fits u64");
@@ -190,7 +194,12 @@ fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
         .map(|(i, &k)| (k, V::from_rank(i)))
         .collect();
     let std_map: HashMap<u64, V> = entries.iter().cloned().collect();
-    let mphf_map = FrozenMphfMap::try_from_unique_entries(entries).expect("build FrozenMphfMap");
+    let mphf_map =
+        FrozenMphfMap::try_from_unique_entries(entries.clone()).expect("build FrozenMphfMap");
+    let static_func =
+        FrozenStaticFunc::try_from_entries(entries.clone()).expect("build FrozenStaticFunc");
+    assert_eq!(static_func.len(), std_map.len());
+    assert_eq!(static_func.key_retained_bytes(), 0);
 
     let hits: &[usize] = if n == 0 { &ZERO_HITS } else { &ALL_HITS };
     for &hit_pct in hits {
@@ -238,9 +247,9 @@ fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
         });
 
         if hit_pct == 50 || n == 0 {
-            let mut out: Vec<Option<&V>> = vec![None; batch.queries.len()];
-            mphf_map.get_batch(&batch.queries, &mut out);
-            let batch_check: u64 = out
+            let mut slots: Vec<Option<&V>> = vec![None; batch.queries.len()];
+            mphf_map.get_batch(&batch.queries, &mut slots);
+            let batch_check: u64 = slots
                 .iter()
                 .filter_map(|opt| *opt)
                 .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()));
@@ -249,12 +258,69 @@ fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
             let cand_batch =
                 format!("mphf.random_u64.{payload_label}.n{n}.hit_{hit_pct}.mphf_map.get_batch");
             ctx.run_op(&cand_batch, expected, || {
-                let mut slots: Vec<Option<&V>> = vec![None; batch.queries.len()];
+                slots.fill(None);
                 black_box(&mphf_map).get_batch(black_box(&batch.queries), &mut slots);
                 slots
                     .iter()
                     .filter_map(|opt| *opt)
                     .fold(0_u64, |acc, v| acc.wrapping_add(v.checksum()))
+            });
+        }
+
+        // FrozenStaticFunc is member-only on non-empty functions (`[STATIC-FUNC-DOMAIN]`).
+        // Non-member queries return an unspecified stored value, so only `hit_100`
+        // (n > 0) and empty `eval_if_nonempty` (n == 0) have exact answers.
+        if n == 0 && hit_pct == 0 {
+            assert!(
+                batch
+                    .queries
+                    .iter()
+                    .all(|q| static_func.eval_if_nonempty(q).is_none())
+            );
+            let empty_eval =
+                format!("mphf.random_u64.{payload_label}.n0.hit_0.static_func.eval_if_nonempty");
+            ctx.run_op(&empty_eval, 0, || {
+                let mut acc = 0_u64;
+                for q in black_box(&batch.queries) {
+                    if let Some(v) = black_box(&static_func).eval_if_nonempty(q) {
+                        acc = acc.wrapping_add(v.checksum());
+                    }
+                }
+                acc
+            });
+        } else if n > 0 && hit_pct == 100 {
+            assert_eq!(batch.expected_hits, BATCH_LEN);
+            for q in &batch.queries {
+                let want = std_map.get(q).expect("hit_100 query is a member");
+                assert_eq!(static_func.eval_unchecked_member(q), want);
+            }
+            let refs: Vec<&u64> = batch.queries.iter().collect();
+            let mut out: Vec<&V> = vec![&static_func.values()[0]; refs.len()];
+            static_func.eval_unchecked_member_ref_batch(&refs, &mut out);
+            for (q, &actual) in batch.queries.iter().zip(&out) {
+                let want = std_map.get(q).expect("hit_100 query is a member");
+                assert_eq!(actual, want);
+            }
+
+            let eval_name =
+                format!("mphf.random_u64.{payload_label}.n{n}.hit_100.static_func.eval");
+            ctx.run_op(&eval_name, expected, || {
+                let mut acc = 0_u64;
+                for q in black_box(&batch.queries) {
+                    acc = acc.wrapping_add(
+                        black_box(black_box(&static_func).eval_unchecked_member(q)).checksum(),
+                    );
+                }
+                acc
+            });
+
+            let eval_batch_name =
+                format!("mphf.random_u64.{payload_label}.n{n}.hit_100.static_func.eval_batch");
+            ctx.run_op(&eval_batch_name, expected, || {
+                black_box(&static_func)
+                    .eval_unchecked_member_ref_batch(black_box(&refs), black_box(&mut out));
+                out.iter()
+                    .fold(0_u64, |acc, v| acc.wrapping_add(black_box(v).checksum()))
             });
         }
 
@@ -268,6 +334,40 @@ fn bench_map_payload<V: BenchPayload>(ctx: &mut BenchCtx, n: usize) {
                 &batch.queries,
                 &std_map,
                 &mphf_map,
+            );
+        }
+    }
+
+    if payload_label == "4b" {
+        let expected_len = support::as_u64(n);
+        let ctrl_build = format!("mphf.random_u64.{payload_label}.n{n}.std_hash_map.build");
+        if ctx.filter.matches(&ctrl_build) {
+            support::measure_with_setup_output(
+                &ctrl_build,
+                expected_len,
+                || entries.clone(),
+                |owned| owned.into_iter().collect::<HashMap<u64, V>>(),
+                |built| support::as_u64(built.len()),
+            );
+        }
+        let map_build = format!("mphf.random_u64.{payload_label}.n{n}.mphf_map.build");
+        if ctx.filter.matches(&map_build) {
+            support::measure_with_setup_output(
+                &map_build,
+                expected_len,
+                || entries.clone(),
+                |owned| FrozenMphfMap::try_from_unique_entries(owned).expect("build mphf_map"),
+                |built| support::as_u64(built.len()),
+            );
+        }
+        let sf_build = format!("mphf.random_u64.{payload_label}.n{n}.static_func.build");
+        if ctx.filter.matches(&sf_build) {
+            support::measure_with_setup_output(
+                &sf_build,
+                expected_len,
+                || entries.clone(),
+                |owned| FrozenStaticFunc::try_from_entries(owned).expect("build static_func"),
+                |built| support::as_u64(built.len()),
             );
         }
     }
@@ -312,6 +412,9 @@ fn bench_map_cold<V: BenchPayload>(
 }
 
 fn main() {
+    if !support::listing() {
+        support::header();
+    }
     let mut ctx = BenchCtx::from_env();
 
     for &n in &SIZES {
@@ -323,4 +426,5 @@ fn main() {
         bench_map_payload::<u32>(&mut ctx, n);
         bench_map_payload::<Payload64B>(&mut ctx, n);
     }
+    support::finish();
 }

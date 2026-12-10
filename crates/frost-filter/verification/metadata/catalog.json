@@ -64,6 +64,11 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_filter.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -71,1144 +76,1223 @@
       "id": "T-FILTER_LIB-001",
       "file": "src/policy.rs",
       "selector": "test:policy::tests::policy_defaults_and_builders",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: policy::tests::policy defaults and builders",
-      "seed": "unreviewed",
+      "provenance": "src/policy.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Default FilterPolicy seed/max_attempts values and builder setter return values",
+      "scenario": "Verify FilterPolicy defaults and with_seed/with_max_attempts builders",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FILTER_LIB-002",
       "file": "src/policy.rs",
       "selector": "test:policy::tests::error_display_and_error_trait",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: policy::tests::error display and error trait",
-      "seed": "unreviewed",
+      "provenance": "src/policy.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Non-empty Display output and core::error::Error trait implementation on FilterError",
+      "scenario": "Verify Display formatting and Error trait conformance for every FilterError variant",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FILTER_LIB-003",
       "file": "src/hash.rs",
       "selector": "test:hash::tests::attempt_seed_matches_contract",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hash::tests::attempt seed matches contract",
-      "seed": "unreviewed",
+      "provenance": "src/hash.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Closed-form attempt-seed derivation formula over base seed and attempt index",
+      "scenario": "Verify deterministic SipHash attempt-seed derivation matches the documented mixing contract",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FILTER_LIB-004",
       "file": "src/hash.rs",
       "selector": "test:hash::tests::borrowed_and_owned_hash_equivalence",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hash::tests::borrowed and owned hash equivalence",
-      "seed": "unreviewed",
+      "provenance": "src/hash.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact 64-bit digest equality between String/&str and Vec<u8>/&[u8]",
+      "scenario": "Verify borrowed and owned hash inputs produce identical SipHash13 digests",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FILTER_LIB-005",
       "file": "src/hash.rs",
       "selector": "test:hash::tests::streaming_chunk_boundaries_match_single_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hash::tests::streaming chunk boundaries match single write",
-      "seed": "unreviewed",
+      "provenance": "src/hash.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Single-write SipHash13 digest matches arbitrary chunked write splits",
+      "scenario": "Verify streaming SipHasher13 produces identical digests across all chunk-boundary splits",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-001",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Explicit panic before mutating output slice sentinel bytes when queries.len() != out.len()",
+      "scenario": "BinaryFuse8/16: Verify batch may_contain_batch_into panics without modifying output slice on length mismatch",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-002",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::batch_queries_match_scalar_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::batch queries match scalar queries",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Element-wise equality between may_contain_batch_into / count_may_contain and scalar may_contain",
+      "scenario": "BinaryFuse8/16: Verify batch filter membership queries and positive counts agree with scalar may_contain across hits and misses",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-003",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::borrowed_str_and_byte_queries_match_owned_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::borrowed str and byte queries match owned queries",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Borrowed &str and &[u8] Lookup/Hash answers equal owned String and Vec<u8> answers",
+      "scenario": "BinaryFuse8/16: Verify borrowed string and byte-slice queries match owned key queries for zero false negatives and identical positives",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-004",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::constant_hash_keys_keep_exact_len_and_no_false_negatives",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::constant hash keys keep exact len and no false negatives",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Distinct logical count equals distinct colliding keys and every colliding key tests positive",
+      "scenario": "BinaryFuse8/16: Verify keys sharing an identical 64-bit hash retain exact logical cardinality and zero false negatives",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-005",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::construction_is_deterministic",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::construction is deterministic",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Identical inputs and FilterPolicy seed yield equal filters with identical query responses",
+      "scenario": "BinaryFuse8/16: Verify repeated filter construction under the same seed and input is bit-for-bit deterministic",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-006",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::empty_input_builds_an_empty_filter",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::empty input builds an empty filter",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: len() == 0, is_empty(), false_positive_bound() == 0.0, and may_contain returns false for all probes",
+      "scenario": "BinaryFuse8/16: Verify empty input produces an empty filter that answers false to every probe",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-007",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::footprint_and_bound_reporting",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::footprint and bound reporting",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: bits_per_key, slots, retained_bytes, and false_positive_bound satisfy normative positive bounds",
+      "scenario": "BinaryFuse8/16: Verify filter footprint reporting and theoretical false-positive bound invariants across sizes",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-008",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::no false negatives across sizes and seeds",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: 100% membership recall for every inserted key across sizes 0..N and multiple seeds",
+      "scenario": "BinaryFuse8/16: Verify zero false negatives across edge sizes, powers of two, and multiple FilterPolicy seeds",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BINARY_FUSE-009",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::retry_exhaustion_reports_every_attempt",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::retry exhaustion reports every attempt",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: FilterError::RetryExhausted reports the configured max_attempts count on forced peeling failure",
+      "scenario": "BinaryFuse8/16: Verify max_attempts=0 or retry exhaustion returns RetryExhausted with exact attempt count",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-010",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::retry exhaustion returns non clone input without drops",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: DropTracker verifies zero drops on RetryExhausted and exact preservation of move-only input Vec",
+      "scenario": "BinaryFuse8/16: Verify rejected !Clone keys are returned intact with zero premature drops when filter construction exhausts retries",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-011",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::singleton_and_duplicate_only_inputs_keep_their_key",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::singleton and duplicate only inputs keep their key",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Duplicate-only inputs deduplicate to len == 1 with zero false negatives",
+      "scenario": "BinaryFuse8/16: Verify singleton and duplicate-only inputs preserve exact distinct cardinality and positive recall",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-012",
       "file": "tests/binary_fuse.rs",
       "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::snapshot value auto traits and dyn compatibility",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "BinaryFuse8/16: Compile-time and runtime checks for Send + Sync + SnapshotValue and dyn MayContain object safety",
+      "scenario": "BinaryFuse8/16: Verify filter types implement SnapshotValue auto-traits and support trait-object MayContain dispatch",
+      "seed": "none",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BINARY_FUSE-013",
       "file": "tests/binary_fuse.rs",
       "selector": "test:fuse16_calibration_n100k_q1m",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuse16 calibration n100k q1m",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Fuse16 empirical FPR ceiling over 100k inserted keys and 1M disjoint misses",
+      "scenario": "Calibrate FrozenBinaryFuse16 empirical false-positive rate and zero false negatives at N=100k, Q=1M",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "slow"
     },
     {
       "id": "T-BINARY_FUSE-014",
       "file": "tests/binary_fuse.rs",
       "selector": "test:fuse8_calibration_n100k_q100k",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuse8 calibration n100k q100k",
-      "seed": "unreviewed",
+      "provenance": "tests/binary_fuse.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Fuse8 empirical FPR ceiling over 100k inserted keys and 100k disjoint misses",
+      "scenario": "Calibrate FrozenBinaryFuse8 empirical false-positive rate and zero false negatives at N=100k, Q=100k",
+      "seed": "fixed",
       "target": "tests/binary_fuse.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-XOR-001",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::batch_length_mismatch_panics_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::batch length mismatch panics before writing",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Explicit panic before mutating output slice sentinel bytes when queries.len() != out.len()",
+      "scenario": "Xor8/16: Verify batch may_contain_batch_into panics without modifying output slice on length mismatch",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-002",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::batch_queries_match_scalar_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::batch queries match scalar queries",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Element-wise equality between may_contain_batch_into / count_may_contain and scalar may_contain",
+      "scenario": "Xor8/16: Verify batch filter membership queries and positive counts agree with scalar may_contain across hits and misses",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-003",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::borrowed_str_and_byte_queries_match_owned_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::borrowed str and byte queries match owned queries",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Borrowed &str and &[u8] Lookup/Hash answers equal owned String and Vec<u8> answers",
+      "scenario": "Xor8/16: Verify borrowed string and byte-slice queries match owned key queries for zero false negatives and identical positives",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-004",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::constant_hash_keys_keep_exact_len_and_no_false_negatives",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::constant hash keys keep exact len and no false negatives",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Distinct logical count equals distinct colliding keys and every colliding key tests positive",
+      "scenario": "Xor8/16: Verify keys sharing an identical 64-bit hash retain exact logical cardinality and zero false negatives",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-005",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::construction_is_deterministic",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::construction is deterministic",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Identical inputs and FilterPolicy seed yield equal filters with identical query responses",
+      "scenario": "Xor8/16: Verify repeated filter construction under the same seed and input is bit-for-bit deterministic",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-006",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::empty_input_builds_an_empty_filter",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::empty input builds an empty filter",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: len() == 0, is_empty(), false_positive_bound() == 0.0, and may_contain returns false for all probes",
+      "scenario": "Xor8/16: Verify empty input produces an empty filter that answers false to every probe",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-007",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::footprint_and_bound_reporting",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::footprint and bound reporting",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: bits_per_key, slots, retained_bytes, and false_positive_bound satisfy normative positive bounds",
+      "scenario": "Xor8/16: Verify filter footprint reporting and theoretical false-positive bound invariants across sizes",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-008",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::no_false_negatives_across_sizes_and_seeds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::no false negatives across sizes and seeds",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: 100% membership recall for every inserted key across sizes 0..N and multiple seeds",
+      "scenario": "Xor8/16: Verify zero false negatives across edge sizes, powers of two, and multiple FilterPolicy seeds",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-XOR-009",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::retry_exhaustion_reports_every_attempt",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::retry exhaustion reports every attempt",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: FilterError::RetryExhausted reports the configured max_attempts count on forced peeling failure",
+      "scenario": "Xor8/16: Verify max_attempts=0 or retry exhaustion returns RetryExhausted with exact attempt count",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-010",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::retry_exhaustion_returns_non_clone_input_without_drops",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::retry exhaustion returns non clone input without drops",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: DropTracker verifies zero drops on RetryExhausted and exact preservation of move-only input Vec",
+      "scenario": "Xor8/16: Verify rejected !Clone keys are returned intact with zero premature drops when filter construction exhausts retries",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-011",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::singleton_and_duplicate_only_inputs_keep_their_key",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::singleton and duplicate only inputs keep their key",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Duplicate-only inputs deduplicate to len == 1 with zero false negatives",
+      "scenario": "Xor8/16: Verify singleton and duplicate-only inputs preserve exact distinct cardinality and positive recall",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-012",
       "file": "tests/xor.rs",
       "selector": "macro:filter_suite::snapshot_value_auto_traits_and_dyn_compatibility",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: macro:filter suite::snapshot value auto traits and dyn compatibility",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Xor8/16: Compile-time and runtime checks for Send + Sync + SnapshotValue and dyn MayContain object safety",
+      "scenario": "Xor8/16: Verify filter types implement SnapshotValue auto-traits and support trait-object MayContain dispatch",
+      "seed": "none",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-XOR-013",
       "file": "tests/xor.rs",
       "selector": "test:xor16_calibration_n100k_q1m",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: xor16 calibration n100k q1m",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Xor16 empirical FPR ceiling over 100k inserted keys and 1M disjoint misses",
+      "scenario": "Calibrate FrozenXor16 empirical false-positive rate and zero false negatives at N=100k, Q=1M",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "slow"
     },
     {
       "id": "T-XOR-014",
       "file": "tests/xor.rs",
       "selector": "test:xor16_calibration_n4k_q1m",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: xor16 calibration n4k q1m",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Xor16 empirical FPR ceiling over 4k inserted keys and 1M disjoint misses",
+      "scenario": "Calibrate FrozenXor16 empirical false-positive rate and zero false negatives at N=4k, Q=1M",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-XOR-015",
       "file": "tests/xor.rs",
       "selector": "test:xor8_calibration_n100k_q100k",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: xor8 calibration n100k q100k",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Xor8 empirical FPR ceiling over 100k inserted keys and 100k disjoint misses",
+      "scenario": "Calibrate FrozenXor8 empirical false-positive rate and zero false negatives at N=100k, Q=100k",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-XOR-016",
       "file": "tests/xor.rs",
       "selector": "test:xor8_calibration_n4k_q100k",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "filter",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: xor8 calibration n4k q100k",
-      "seed": "unreviewed",
+      "provenance": "tests/xor.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Calibrated Xor8 empirical FPR ceiling over 4k inserted keys and 100k disjoint misses",
+      "scenario": "Calibrate FrozenXor8 empirical false-positive rate and zero false negatives at N=4k, Q=100k",
+      "seed": "fixed",
       "target": "tests/xor.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-131",
       "file": "src/bloom.rs",
       "selector": "test:bloom::tests::block_layout_is_cache_line_sized_and_aligned",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "filter",
+        "footprint"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bloom::tests::block layout is cache line sized and aligned",
-      "seed": "unreviewed",
+      "provenance": "src/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "size_of::<Block>() == 64 and align_of::<Block>() == 64 cache-line layout assertion",
+      "scenario": "Verify BlockedBloom internal block struct is 64-byte cache-line sized and aligned",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-132",
       "file": "src/bloom.rs",
       "selector": "test:bloom::tests::modeled_bound_averages_block_occupancy_and_accounts_for_collisions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "filter"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bloom::tests::modeled bound averages block occupancy and accounts for collisions",
-      "seed": "unreviewed",
+      "provenance": "src/bloom.rs",
+      "kind": "model",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact per-block occupancy average plus 2^-64 hash-collision floor analytical model",
+      "scenario": "Verify BlockedBloom modeled false-positive bound averages per-block occupancy and accounts for hash collisions",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-133",
       "file": "src/bloom.rs",
       "selector": "test:bloom::tests::probe_sequence_is_distinct_and_stays_in_its_block",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "filter"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bloom::tests::probe sequence is distinct and stays in its block",
-      "seed": "unreviewed",
+      "provenance": "src/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "All k generated probe bit indices are distinct and lie in 0..512 within a single block",
+      "scenario": "Verify BlockedBloom probe bit generator yields distinct bit offsets confined to one 512-bit block",
+      "seed": "fixed",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-134",
       "file": "src/prefiltered.rs",
       "selector": "test:prefiltered::tests::pairing_errors_preserve_the_filter_build_cause",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "filter",
+        "ownership"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: prefiltered::tests::pairing errors preserve the filter build cause",
-      "seed": "unreviewed",
+      "provenance": "src/prefiltered.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "PrefilterError::FilterBuild preserves underlying FilterError cause and Display output",
+      "scenario": "Verify Prefiltered pairing errors retain the original FilterError cause via Error::source",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-001",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_batches_check_lengths_before_writing",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom batches check lengths before writing",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Explicit panic without writing output sentinel bytes on batch length mismatch",
+      "scenario": "Verify FrozenBlockedBloom batch probes validate output slice length before any writes",
+      "seed": "none",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-002",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_borrowed_strings_and_bytes_match_owned_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom borrowed strings and bytes match owned queries",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Borrowed &str and &[u8] may_contain answers match owned String and Vec<u8> answers",
+      "scenario": "Verify FrozenBlockedBloom borrowed string and byte-slice lookups agree with owned lookups",
+      "seed": "none",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-003",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_collisions_preserve_distinct_logical_count",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom collisions preserve distinct logical count",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Distinct logical key count preserved under hash collisions with zero false negatives",
+      "scenario": "Verify FrozenBlockedBloom preserves exact distinct logical cardinality when keys collide on 64-bit hash",
+      "seed": "none",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-004",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_config_rejects_invalid_budgets_and_targets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom config rejects invalid budgets and targets",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Invalid bit budgets and non-open-interval/NaN FPR targets return FilterError::InvalidConfig",
+      "scenario": "Verify BlockedBloomConfig rejects zero/oversized budgets and invalid FPR targets (0, 1, negative, NaN, inf)",
+      "seed": "none",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-005",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_empty_singleton_and_duplicate_only",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom empty singleton and duplicate only",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact len and membership recall on empty, singleton, and duplicate-only inputs",
+      "scenario": "Verify FrozenBlockedBloom empty, singleton, and duplicate-only builds satisfy len and recall invariants",
+      "seed": "none",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-006",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_target_uses_first_satisfying_layout",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "footprint",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom target uses first satisfying layout",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "First block/probe layout satisfying false_positive_bound() <= target is selected monotonically",
+      "scenario": "Verify BlockedBloomConfig::target_fpr chooses the minimal satisfying block and probe layout",
+      "seed": "fixed",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-BLOOM-007",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_ten_bits_calibration",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom ten bits calibration",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Empirical FPR within calibrated 10-bit blocked Bloom tolerance with zero false negatives",
+      "scenario": "Calibrate 10-bits/key FrozenBlockedBloom empirical false-positive rate and zero false negatives",
+      "seed": "fixed",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BLOOM-008",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_twelve_bits_calibration",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom twelve bits calibration",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "property",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Empirical FPR within calibrated 12-bit blocked Bloom tolerance with zero false negatives",
+      "scenario": "Calibrate 12-bits/key FrozenBlockedBloom empirical false-positive rate and zero false negatives",
+      "seed": "fixed",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-BLOOM-009",
       "file": "tests/bloom.rs",
       "selector": "test:blocked_bloom_unattainable_target_returns_original_nonclone_keys",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: blocked bloom unattainable target returns original nonclone keys",
-      "seed": "unreviewed",
+      "provenance": "tests/bloom.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "DropTracker confirms zero drops and intact move-only input Vec on TargetFprUnattainable",
+      "scenario": "Verify unattainable FPR target returns FilterError::TargetFprUnattainable with original !Clone keys intact",
+      "seed": "fixed",
       "target": "tests/bloom.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFILTERED-001",
       "file": "tests/prefiltered.rs",
       "selector": "test:batch_length_errors_precede_all_probes_and_writes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch length errors precede all probes and writes",
-      "seed": "unreviewed",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Zero filter/collection probe calls and unchanged output slice when batch lengths mismatch",
+      "scenario": "Verify Prefiltered batch length validation panics before probing either the filter or backing collection",
+      "seed": "none",
       "target": "tests/prefiltered.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFILTERED-002",
       "file": "tests/prefiltered.rs",
       "selector": "test:builders_check_returned_filters_and_preserve_the_exact_input_on_failure",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: builders check returned filters and preserve the exact input on failure",
-      "seed": "unreviewed",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Exact collection returned intact when filter builder fails or returns an incomplete filter",
+      "scenario": "Verify Prefiltered builder validates returned filters and preserves exact move-only inputs on error",
+      "seed": "none",
       "target": "tests/prefiltered.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFILTERED-003",
       "file": "tests/prefiltered.rs",
       "selector": "test:owned_and_borrowed_reads_short_circuit_and_confirm_positives",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: owned and borrowed reads short circuit and confirm positives",
-      "seed": "unreviewed",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Counting backing collection confirms short-circuit on filter negatives and exact confirmation on positives",
+      "scenario": "Verify Prefiltered owned and borrowed reads short-circuit definite negatives and verify positives exactly",
+      "seed": "none",
       "target": "tests/prefiltered.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFILTERED-004",
       "file": "tests/prefiltered.rs",
       "selector": "test:parts_checks_recover_move_only_inputs_and_accept_false_positive_coverage",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: parts checks recover move only inputs and accept false positive coverage",
-      "seed": "unreviewed",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "try_from_parts rejects incomplete filters with intact move-only parts and accepts false-positive supersets",
+      "scenario": "Verify Prefiltered::try_from_parts recovers !Clone inputs on FilterIncomplete and accepts sound supersets",
+      "seed": "none",
       "target": "tests/prefiltered.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PREFILTERED-005",
       "file": "tests/prefiltered.rs",
       "selector": "test:sealed_standard_sets_and_maps_support_borrowed_lookups",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "filter",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: sealed standard sets and maps support borrowed lookups",
-      "seed": "unreviewed",
+      "provenance": "tests/prefiltered.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Borrowed &str and &[u8] lookups on Prefiltered over sealed std sets/maps match exact backing answers",
+      "scenario": "Verify Prefiltered wrapping sealed standard sets and maps supports borrowed key lookups cleanly",
+      "seed": "none",
       "target": "tests/prefiltered.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "B-EXOTIC_FILTERS-001",
@@ -1348,6 +1432,106 @@
       "scenario": "Unattainable target FPR above the 64-bit digest collision floor on 20,000 keys terminates deterministically at block saturation without OOM or CapacityExceeded",
       "seed": "none",
       "target": "tests/bloom.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_FILTER-001",
+      "file": "tests/contracts_filter.rs",
+      "selector": "test:filter_binary_fuse8_and_fuse16_amq_and_value_contracts",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/contracts_filter.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_amq, assert_frost_value, assert_frost_batch, and assert_frost_rejected oracles across sizes 0, 1, 2, 3, 17, 200",
+      "scenario": "Verify FrozenBinaryFuse8 and FrozenBinaryFuse16 AMQ laws, value laws, batch mismatch panic, RetryExhausted !Clone recovery, and UFCS MayContain parity",
+      "seed": "fixed",
+      "target": "tests/contracts_filter.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_FILTER-002",
+      "file": "tests/contracts_filter.rs",
+      "selector": "test:filter_xor8_and_xor16_amq_calibrated_and_value_contracts",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/contracts_filter.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_amq with calibrated XOR8_BOUNDS at n=4000/Q=100000, assert_frost_value, and DropTracker recovery",
+      "scenario": "Verify FrozenXor8 and FrozenXor16 AMQ laws, calibrated empirical FPR bound, value laws, RetryExhausted !Clone recovery, and batch parity",
+      "seed": "fixed",
+      "target": "tests/contracts_filter.rs",
+      "cfg": "none",
+      "cost": "bounded"
+    },
+    {
+      "id": "T-P0_FILTER-003",
+      "file": "tests/contracts_filter.rs",
+      "selector": "test:filter_blocked_bloom_amq_invalid_fpr_unattainable_and_hash_primitives",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/contracts_filter.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "assert_amq, assert_invalid_fpr_targets_rejected over all 8 invalid floats, probe-512 saturation TargetFprUnattainable, and all 12 integer primitive SipHasher13 write paths",
+      "scenario": "Verify FrozenBlockedBloom AMQ laws, all invalid FPR targets, unattainable FPR recovery under collision and probe saturation, and all 12 integer primitive hash widths",
+      "seed": "fixed",
+      "target": "tests/contracts_filter.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_FILTER-004",
+      "file": "tests/contracts_filter.rs",
+      "selector": "test:prefiltered_set_and_map_contracts",
+      "status": "curated",
+      "tags": [
+        "filter",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "tests/contracts_filter.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FILTER-AMQ",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_prefiltered, counting ExactStore backing oracle, BatchContains/BatchValueRef parity, and !Clone recovery",
+      "scenario": "Verify Prefiltered set and map exact confirmation, negative short-circuiting, incomplete-filter rejection recovery, and batch length mismatch zero-probe panic",
+      "seed": "fixed",
+      "target": "tests/contracts_filter.rs",
       "cfg": "none",
       "cost": "fast"
     }

@@ -19,7 +19,12 @@ fn main() {
     support::header();
     // Destructive operations are timed individually to exclude setup. These
     // sizes keep the measured work well above the timer's per-call overhead.
-    for size in [4096_usize, 16_384] {
+    let sizes: &[usize] = if support::quick_mode() {
+        &[4096]
+    } else {
+        &[4096, 16_384]
+    };
+    for &size in sizes {
         let end = support::as_u64(size);
         let checksum = end * (end - 1) / 2;
         support::measure_with_setup(
@@ -84,4 +89,5 @@ fn main() {
             },
         );
     }
+    support::finish();
 }

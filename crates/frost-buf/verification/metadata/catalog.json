@@ -19,6 +19,11 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_buf.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -345,6 +350,158 @@
       "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-001",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_iter_and_first_mut_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INLINE-OWNERSHIP",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "assert_frost_iter! [back, exact, fused] and [owned_drop] plus empty/exhausted InlineIntoIter::first_mut() None verification across sizes 0/1/2/3/N",
+      "scenario": "Verify InlineIntoIter forward/double-ended/exact/fused iteration, partial-consumption single-drop conservation, and first_mut() on empty, active, and exhausted iterators",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-002",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_read_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "assert_frost_read! comparing InlineBuf len, is_empty, is_full, as_slice, as_mut_slice, get, and pop against Vec<u32> across sizes 0/1/2/3/N",
+      "scenario": "Verify InlineBuf read surface parity against Vec across empty, singleton, partial, and full capacities",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-003",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_reclaim_take_into_vec_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "assert_frost_reclaim! with DropTracked<usize> verifying exact order and zero drops during take_into_vec transfer and exactly-once drop on sink drop",
+      "scenario": "Verify InlineBuf::take_into_vec ownership transfer preserves element identity and drops each initialized element once across empty to full buffers",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-004",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_rejected_try_push_non_clone_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "assert_frost_rejected! with non-Clone DropTracked verifying full try_push returns Err(item) with zero premature drops and unchanged prefix",
+      "scenario": "Verify InlineBuf::try_push on full N=0 and N=3 buffers returns the rejected non-Clone element intact without dropping or mutating existing slots",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-005",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_unwind_clone_and_drop_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "assert_frost_unwind! single-arm panic injection on Operation::Clone and Operation::Drop confirming exact live-drop accounting and zero double drops",
+      "scenario": "Verify InlineBuf::clone and Drop/truncate/clear unwind cleanly under single-arm panic injection without leaks or double drops",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_BUF-006",
+      "file": "tests/contracts_buf.rs",
+      "selector": "test:inline_buf_value_clone_and_debug_contract",
+      "status": "curated",
+      "tags": [
+        "buf",
+        "inline",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "buf",
+      "provenance": "src/buf.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INLINE-OWNERSHIP"
+      ],
+      "oracle": "assert_frost_value! [clone] and [debug] verifying clone independence after mutating the clone and non-blank compact/alternate Debug formatting",
+      "scenario": "Verify InlineBuf Clone independence and compact/alternate Debug formatting on empty and populated buffers",
+      "seed": "none",
+      "target": "tests/contracts_buf.rs",
+      "cfg": "none",
       "cost": "fast"
     }
   ]

@@ -1,0 +1,26 @@
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "verification/criterion-pilot/benches/ordered_set.rs": [
+      {
+        "name": "ordered.balanced_65536.frost_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "Isolated Criterion 0.5.1 pilot measuring balanced 65536 ordered set intersection count",
+        "control": "none",
+        "area": "verification",
+        "provenance": "openspec/changes/evaluate-build-and-bench-tooling/specs/criterion-benchmark-pilot/spec.md",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ORDERED-SET-ALGEBRA"
+        ]
+      }
+    ]
+  }
+}

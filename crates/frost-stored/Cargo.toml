@@ -72,5 +72,15 @@ name = "adaptive_maps"
 required-features = ["std"]
 harness = false
 
+[[bench]]
+name = "hashed_collections"
+required-features = ["std"]
+harness = false
+
+[[bench]]
+name = "bags_multimaps_bimaps"
+required-features = ["std"]
+harness = false
+
 [lints]
 workspace = true

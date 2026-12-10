@@ -19,8 +19,12 @@ use std::sync::{Barrier, mpsc};
 use std::time::Instant;
 
 fn readers(name: &str, reader_count: usize, read: impl Fn() -> u64 + Sync) {
-    const PER_READER: u32 = 200_000;
-    let operations = PER_READER * u32::try_from(reader_count).expect("reader count fits u32");
+    let per_reader: u32 = if support::quick_mode() {
+        20_000
+    } else {
+        200_000
+    };
+    let operations = per_reader * u32::try_from(reader_count).expect("reader count fits u32");
     let expected = u64::from(operations) * 3;
     let case = format!("snapshot.{name}.{reader_count}_readers.aggregate_ns_per_read");
     // Inventory mode: validate one read per reader on this thread and skip
@@ -32,7 +36,10 @@ fn readers(name: &str, reader_count: usize, read: impl Fn() -> u64 + Sync) {
             3 * u64::try_from(reader_count).expect("reader count fits u64"),
             "benchmark answer: {name}"
         );
-        support::list_case(&case, "aggregate-readers");
+        let _ = support::list_case(&case, "aggregate-readers");
+        return;
+    }
+    if support::list_case(&case, "aggregate-readers") {
         return;
     }
     let start = Barrier::new(reader_count + 1);
@@ -49,7 +56,7 @@ fn readers(name: &str, reader_count: usize, read: impl Fn() -> u64 + Sync) {
                 for _ in 0..=support::SAMPLE_COUNT {
                     start.wait();
                     let mut sum = 0_u64;
-                    for _ in 0..PER_READER {
+                    for _ in 0..per_reader {
                         sum += black_box(read());
                     }
                     send.send(sum).expect("benchmark coordinator exists");
@@ -78,6 +85,8 @@ fn main() {
     let available = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let mut reader_counts = if support::listing() {
         (1..=4).collect()
+    } else if support::quick_mode() {
+        vec![1]
     } else {
         vec![1, available.min(4)]
     };
@@ -99,4 +108,5 @@ fn main() {
             black_box(&raw).load()[black_box(3)]
         });
     }
+    support::finish();
 }

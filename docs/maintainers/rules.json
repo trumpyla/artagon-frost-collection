@@ -2,8 +2,8 @@
   "schema": "frost-maintainer-rule-links/v1",
   "scope": "repository",
   "path_base": "repository-root",
-  "reviewed_base": "278c84133248d53eeb61ff07c28442891faa4a83",
-  "updated": "2026-12-09",
+  "reviewed_base": "a228a20049db5f23f8f1f4ca496f150804a10db3",
+  "updated": "2026-12-10",
   "unsafe_boundary": "crates/frost-buf/src/",
   "entry": {
     "path": "AGENTS.md",
@@ -13,7 +13,7 @@
   "authority": [
     {
       "path": "CRATES.md",
-      "scope": "E0–E6 workspace layout, feature isolation, catalog curation and benchmark inventories"
+      "scope": "E0–E6 workspace layout, Wave W1 verification standards, feature isolation, catalog curation and benchmark inventories"
     },
     {
       "path": "docs/maintainers/implementation-contracts.md",
@@ -98,7 +98,8 @@
         "companions": [
           "verification/catalog/README.md",
           "docs/maintainers/testing.md",
-          "docs/maintainers/benchmarks.md"
+          "docs/maintainers/benchmarks.md",
+          "docs/benchmarks.md"
         ],
         "rule": "Machine-generated frost-receipt/v1 JSON receipts under openspec/changes/<change>/evidence/receipts/<phase>/<sha7>.json replace per-round prose SHA edits."
       }

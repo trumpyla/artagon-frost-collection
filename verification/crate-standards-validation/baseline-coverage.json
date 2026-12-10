@@ -1,11 +1,15 @@
 {
   "schema": "frost-coverage-observation/v1",
-  "observed_at": "2026-12-09T17:46:01Z",
-  "source_revision": "278c84133248d53eeb61ff07c28442891faa4a83",
-  "source_state": "Clean Phase E6 workspace (12 library crates + frost-test-support) after Wave E6.3 merges, frost-k4n Kani split, and E6 adversarial audit fixes; no tracked source, test, manifest, benchmark, or example changes during this baseline run.",
+  "observed_at": "2026-12-10T05:54:36Z",
+  "source_revision": "98f50c19f8437b49f0cf99c85bf179b953a0509b",
+  "source_state": "Clean Wave W1 workspace (12 library crates + frost-test-support) after contract conformance suites and verification gate hardening; zero production library crates/*/src edits relative to base.",
   "toolchain": "1.99.1",
+  "rustc_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
   "target": "aarch64-apple-darwin",
   "tool": "cargo-llvm-cov 0.9.3",
+  "llvm_pair_scope": "external_llvm_pair",
+  "llvm_cov_version": "Homebrew LLVM version 23.1.7",
+  "llvm_profdata_version": "Homebrew LLVM version 23.1.7",
   "command": "LLVM_COV=/opt/homebrew/opt/llvm/bin/llvm-cov LLVM_PROFDATA=/opt/homebrew/opt/llvm/bin/llvm-profdata make coverage-gate",
   "exit_code": 0,
   "instrumentation": "Default cfg(coverage); host all-feature workspace tests and example tests under Layout F1a (12 library crates). Instrumented library source only in report.",
@@ -14,17 +18,15 @@
     "tests, benches, examples, verification, fuzz, and frost-test-support directories excluded from the metric denominator via (^|/)(tests|benches|examples|verification|fuzz|frost-test-support)/. Host tests and example tests execute; benchmarks are not executed by this command."
   ],
   "unmeasured": [
-    "branch coverage",
+    "branch coverage (stable 1.99.1 emits zero branch denominator; nightly coverage-observe.sh branch required)",
     "MC/DC",
     "doctest coverage",
-    "other target architectures",
-    "isolated feature profiles",
-    "semantic public API obligation coverage",
+    "Linux x86_64 CI baseline (separate ubuntu-24.04 workflow artifact)",
     "mutation score"
   ],
-  "interpretation": "Layout F1a Phase E6 exact-ratchet baseline on aarch64-apple-darwin (frost-c7b, approved 2026-12-09 under decision A1). Exceeds the 77/70/77 portable floor and historical 6ab0918 baseline; high API and 90/85/90 structural targets remain tracked under frost-wou.6 through frost-wou.9.",
-  "raw_summary_sha256": "48a237a3489d60d46e5a01f58873b0ac15b9abab255fa15b9772ca139a5dbe77",
-  "raw_summary_location": "target/coverage/source-summary.json (local ignored artifact)",
+  "interpretation": "Wave W1 exact-ratchet baseline on aarch64-apple-darwin achieving CRATES.md section 5 high coverage targets (lines >= 90%, regions >= 90%, functions >= 85% with > 7pp margin: 97.669% lines, 97.370% regions, 98.333% functions across 143 library files) under scoped_exact_ratchet_enforced (frost-wou.9).",
+  "raw_summary_sha256": "55e0b4db34849a749451a30751a1472dcc981d9e4dfe150b3aa582c639ead9be",
+  "raw_summary_location": "verification/archive/coverage/source-summary-55e0b4db34849a749451a30751a1472dcc981d9e4dfe150b3aa582c639ead9be.json",
   "totals": {
     "branches": {
       "count": 0,
@@ -34,18 +36,18 @@
     },
     "functions": {
       "count": 5218,
-      "covered": 4302,
-      "percent": 82.44538137217324
+      "covered": 5131,
+      "percent": 98.33269451897279
     },
     "instantiations": {
-      "count": 46158,
-      "covered": 32269,
-      "percent": 69.90987477793665
+      "count": 58641,
+      "covered": 43701,
+      "percent": 74.52294469739601
     },
     "lines": {
       "count": 28828,
-      "covered": 25198,
-      "percent": 87.4080754821701
+      "covered": 28156,
+      "percent": 97.66893298182323
     },
     "mcdc": {
       "count": 0,
@@ -54,10 +56,10 @@
       "percent": 0
     },
     "regions": {
-      "count": 45396,
-      "covered": 39967,
-      "notcovered": 5429,
-      "percent": 88.04079654595118
+      "count": 45397,
+      "covered": 44203,
+      "notcovered": 1194,
+      "percent": 97.36987025574378
     }
   },
   "files": [
@@ -78,24 +80,24 @@
         },
         "functions": {
           "count": 14,
-          "covered": 8,
-          "percent": 57.14285714285714
+          "covered": 14,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 47,
-          "covered": 26,
-          "percent": 55.319148936170215
+          "count": 65,
+          "covered": 43,
+          "percent": 66.15384615384615
         },
         "lines": {
           "count": 49,
-          "covered": 30,
-          "percent": 61.224489795918366
+          "covered": 48,
+          "percent": 97.95918367346938
         },
         "regions": {
           "count": 71,
-          "covered": 45,
-          "notcovered": 26,
-          "percent": 63.38028169014085
+          "covered": 68,
+          "notcovered": 3,
+          "percent": 95.77464788732394
         }
       }
     },
@@ -116,24 +118,24 @@
         },
         "functions": {
           "count": 73,
-          "covered": 67,
-          "percent": 91.78082191780823
+          "covered": 73,
+          "percent": 100.0
         },
         "instantiations": {
           "count": 242,
-          "covered": 139,
-          "percent": 57.438016528925615
+          "covered": 148,
+          "percent": 61.15702479338842
         },
         "lines": {
           "count": 356,
-          "covered": 335,
-          "percent": 94.10112359550563
+          "covered": 356,
+          "percent": 100.0
         },
         "regions": {
           "count": 513,
-          "covered": 484,
-          "notcovered": 29,
-          "percent": 94.34697855750487
+          "covered": 513,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -154,24 +156,24 @@
         },
         "functions": {
           "count": 14,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 14,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 14,
-          "covered": 0,
-          "percent": 0.0
+          "count": 32,
+          "covered": 18,
+          "percent": 56.25
         },
         "lines": {
           "count": 42,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 42,
+          "percent": 100.0
         },
         "regions": {
           "count": 58,
-          "covered": 0,
-          "notcovered": 58,
-          "percent": 0.0
+          "covered": 58,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -192,24 +194,24 @@
         },
         "functions": {
           "count": 11,
-          "covered": 8,
-          "percent": 72.72727272727273
+          "covered": 11,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 38,
-          "covered": 26,
-          "percent": 68.42105263157895
+          "count": 50,
+          "covered": 38,
+          "percent": 76.0
         },
         "lines": {
           "count": 33,
-          "covered": 24,
-          "percent": 72.72727272727273
+          "covered": 33,
+          "percent": 100.0
         },
         "regions": {
           "count": 48,
-          "covered": 35,
-          "notcovered": 13,
-          "percent": 72.91666666666666
+          "covered": 48,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -230,24 +232,24 @@
         },
         "functions": {
           "count": 16,
-          "covered": 9,
-          "percent": 56.25
+          "covered": 16,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 37,
-          "covered": 13,
-          "percent": 35.13513513513514
+          "count": 58,
+          "covered": 34,
+          "percent": 58.620689655172406
         },
         "lines": {
           "count": 50,
-          "covered": 29,
-          "percent": 57.99999999999999
+          "covered": 50,
+          "percent": 100.0
         },
         "regions": {
           "count": 77,
-          "covered": 46,
-          "notcovered": 31,
-          "percent": 59.74025974025974
+          "covered": 77,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -268,24 +270,24 @@
         },
         "functions": {
           "count": 16,
-          "covered": 11,
-          "percent": 68.75
+          "covered": 16,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 39,
-          "covered": 14,
-          "percent": 35.8974358974359
+          "count": 58,
+          "covered": 33,
+          "percent": 56.896551724137936
         },
         "lines": {
           "count": 50,
-          "covered": 35,
-          "percent": 70.0
+          "covered": 50,
+          "percent": 100.0
         },
         "regions": {
           "count": 77,
-          "covered": 54,
-          "notcovered": 23,
-          "percent": 70.12987012987013
+          "covered": 77,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -306,24 +308,24 @@
         },
         "functions": {
           "count": 14,
-          "covered": 8,
-          "percent": 57.14285714285714
+          "covered": 14,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 130,
-          "covered": 116,
-          "percent": 89.23076923076925
+          "count": 236,
+          "covered": 222,
+          "percent": 94.0677966101695
         },
         "lines": {
           "count": 42,
-          "covered": 24,
-          "percent": 57.14285714285714
+          "covered": 42,
+          "percent": 100.0
         },
         "regions": {
           "count": 46,
-          "covered": 25,
-          "notcovered": 21,
-          "percent": 54.34782608695651
+          "covered": 46,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -344,24 +346,24 @@
         },
         "functions": {
           "count": 51,
-          "covered": 32,
-          "percent": 62.74509803921568
+          "covered": 51,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 114,
-          "covered": 52,
-          "percent": 45.614035087719294
+          "count": 170,
+          "covered": 108,
+          "percent": 63.52941176470588
         },
         "lines": {
           "count": 155,
-          "covered": 102,
-          "percent": 65.80645161290323
+          "covered": 155,
+          "percent": 100.0
         },
         "regions": {
           "count": 242,
-          "covered": 164,
-          "notcovered": 78,
-          "percent": 67.76859504132231
+          "covered": 242,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -382,24 +384,24 @@
         },
         "functions": {
           "count": 20,
-          "covered": 11,
-          "percent": 55.00000000000001
+          "covered": 20,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 69,
-          "covered": 33,
-          "percent": 47.82608695652174
+          "count": 101,
+          "covered": 65,
+          "percent": 64.35643564356435
         },
         "lines": {
           "count": 60,
-          "covered": 33,
-          "percent": 55.00000000000001
+          "covered": 60,
+          "percent": 100.0
         },
         "regions": {
           "count": 90,
-          "covered": 49,
-          "notcovered": 41,
-          "percent": 54.44444444444444
+          "covered": 90,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -420,24 +422,24 @@
         },
         "functions": {
           "count": 8,
-          "covered": 6,
-          "percent": 75.0
+          "covered": 8,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 44,
-          "covered": 20,
-          "percent": 45.45454545454545
+          "count": 62,
+          "covered": 38,
+          "percent": 61.29032258064516
         },
         "lines": {
           "count": 24,
-          "covered": 18,
-          "percent": 75.0
+          "covered": 24,
+          "percent": 100.0
         },
         "regions": {
           "count": 36,
-          "covered": 27,
-          "notcovered": 9,
-          "percent": 75.0
+          "covered": 36,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -458,24 +460,24 @@
         },
         "functions": {
           "count": 10,
-          "covered": 6,
-          "percent": 60.0
+          "covered": 10,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 26,
-          "covered": 14,
-          "percent": 53.84615384615385
+          "count": 38,
+          "covered": 26,
+          "percent": 68.42105263157895
         },
         "lines": {
           "count": 35,
-          "covered": 22,
-          "percent": 62.857142857142854
+          "covered": 34,
+          "percent": 97.14285714285714
         },
         "regions": {
           "count": 48,
-          "covered": 29,
-          "notcovered": 19,
-          "percent": 60.416666666666664
+          "covered": 45,
+          "notcovered": 3,
+          "percent": 93.75
         }
       }
     },
@@ -500,9 +502,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 483,
-          "covered": 426,
-          "percent": 88.19875776397515
+          "count": 784,
+          "covered": 703,
+          "percent": 89.66836734693877
         },
         "lines": {
           "count": 195,
@@ -538,9 +540,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 32,
-          "covered": 22,
-          "percent": 68.75
+          "count": 47,
+          "covered": 36,
+          "percent": 76.59574468085107
         },
         "lines": {
           "count": 21,
@@ -572,24 +574,24 @@
         },
         "functions": {
           "count": 4,
-          "covered": 3,
-          "percent": 75.0
+          "covered": 4,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 18,
-          "covered": 14,
-          "percent": 77.77777777777779
+          "count": 31,
+          "covered": 27,
+          "percent": 87.09677419354838
         },
         "lines": {
           "count": 14,
-          "covered": 11,
-          "percent": 78.57142857142857
+          "covered": 14,
+          "percent": 100.0
         },
         "regions": {
           "count": 18,
-          "covered": 12,
-          "notcovered": 6,
-          "percent": 66.66666666666666
+          "covered": 18,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -614,9 +616,9 @@
           "percent": 66.66666666666666
         },
         "instantiations": {
-          "count": 47,
-          "covered": 30,
-          "percent": 63.82978723404256
+          "count": 61,
+          "covered": 39,
+          "percent": 63.934426229508205
         },
         "lines": {
           "count": 29,
@@ -652,9 +654,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 15,
-          "covered": 11,
-          "percent": 73.33333333333333
+          "count": 23,
+          "covered": 19,
+          "percent": 82.6086956521739
         },
         "lines": {
           "count": 12,
@@ -690,9 +692,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 22,
-          "covered": 15,
-          "percent": 68.18181818181817
+          "count": 33,
+          "covered": 26,
+          "percent": 78.78787878787878
         },
         "lines": {
           "count": 11,
@@ -724,24 +726,24 @@
         },
         "functions": {
           "count": 19,
-          "covered": 17,
-          "percent": 89.47368421052632
+          "covered": 19,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 601,
-          "covered": 573,
-          "percent": 95.34109816971714
+          "count": 669,
+          "covered": 640,
+          "percent": 95.66517189835574
         },
         "lines": {
           "count": 65,
-          "covered": 55,
-          "percent": 84.61538461538461
+          "covered": 65,
+          "percent": 100.0
         },
         "regions": {
           "count": 91,
-          "covered": 76,
-          "notcovered": 15,
-          "percent": 83.51648351648352
+          "covered": 91,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -762,24 +764,24 @@
         },
         "functions": {
           "count": 3,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 3,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 6,
-          "covered": 0,
-          "percent": 0.0
+          "count": 11,
+          "covered": 5,
+          "percent": 45.45454545454545
         },
         "lines": {
           "count": 9,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 9,
+          "percent": 100.0
         },
         "regions": {
           "count": 14,
-          "covered": 0,
-          "notcovered": 14,
-          "percent": 0.0
+          "covered": 14,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -800,24 +802,24 @@
         },
         "functions": {
           "count": 2,
-          "covered": 1,
-          "percent": 50.0
+          "covered": 2,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 5,
-          "covered": 1,
-          "percent": 20.0
+          "count": 9,
+          "covered": 5,
+          "percent": 55.55555555555556
         },
         "lines": {
           "count": 6,
-          "covered": 3,
-          "percent": 50.0
+          "covered": 6,
+          "percent": 100.0
         },
         "regions": {
           "count": 10,
-          "covered": 5,
-          "notcovered": 5,
-          "percent": 50.0
+          "covered": 10,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -838,24 +840,24 @@
         },
         "functions": {
           "count": 3,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 3,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 6,
-          "covered": 0,
-          "percent": 0.0
+          "count": 9,
+          "covered": 3,
+          "percent": 33.33333333333333
         },
         "lines": {
           "count": 9,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 9,
+          "percent": 100.0
         },
         "regions": {
           "count": 14,
-          "covered": 0,
-          "notcovered": 14,
-          "percent": 0.0
+          "covered": 14,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -876,24 +878,24 @@
         },
         "functions": {
           "count": 4,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 4,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 8,
-          "covered": 0,
-          "percent": 0.0
+          "count": 16,
+          "covered": 8,
+          "percent": 50.0
         },
         "lines": {
           "count": 12,
-          "covered": 0,
-          "percent": 0.0
+          "covered": 12,
+          "percent": 100.0
         },
         "regions": {
           "count": 13,
-          "covered": 0,
-          "notcovered": 13,
-          "percent": 0.0
+          "covered": 13,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -914,24 +916,24 @@
         },
         "functions": {
           "count": 12,
-          "covered": 9,
-          "percent": 75.0
+          "covered": 12,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 59,
-          "covered": 29,
-          "percent": 49.15254237288136
+          "count": 95,
+          "covered": 60,
+          "percent": 63.1578947368421
         },
         "lines": {
           "count": 55,
-          "covered": 46,
-          "percent": 83.63636363636363
+          "covered": 55,
+          "percent": 100.0
         },
         "regions": {
           "count": 81,
-          "covered": 63,
-          "notcovered": 18,
-          "percent": 77.77777777777779
+          "covered": 78,
+          "notcovered": 3,
+          "percent": 96.29629629629629
         }
       }
     },
@@ -956,9 +958,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 10,
-          "covered": 6,
-          "percent": 60.0
+          "count": 24,
+          "covered": 20,
+          "percent": 83.33333333333334
         },
         "lines": {
           "count": 6,
@@ -990,24 +992,24 @@
         },
         "functions": {
           "count": 32,
-          "covered": 13,
-          "percent": 40.625
+          "covered": 32,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 85,
-          "covered": 20,
-          "percent": 23.52941176470588
+          "count": 129,
+          "covered": 64,
+          "percent": 49.6124031007752
         },
         "lines": {
           "count": 127,
-          "covered": 48,
-          "percent": 37.79527559055118
+          "covered": 127,
+          "percent": 100.0
         },
         "regions": {
           "count": 140,
-          "covered": 57,
-          "notcovered": 83,
-          "percent": 40.714285714285715
+          "covered": 140,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1028,24 +1030,24 @@
         },
         "functions": {
           "count": 23,
-          "covered": 9,
-          "percent": 39.130434782608695
+          "covered": 23,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 58,
-          "covered": 12,
-          "percent": 20.689655172413794
+          "count": 97,
+          "covered": 51,
+          "percent": 52.57731958762887
         },
         "lines": {
           "count": 89,
-          "covered": 31,
-          "percent": 34.831460674157306
+          "covered": 89,
+          "percent": 100.0
         },
         "regions": {
           "count": 100,
-          "covered": 39,
-          "notcovered": 61,
-          "percent": 39.0
+          "covered": 100,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1066,24 +1068,24 @@
         },
         "functions": {
           "count": 25,
-          "covered": 15,
-          "percent": 60.0
+          "covered": 25,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 165,
-          "covered": 88,
-          "percent": 53.333333333333336
+          "count": 241,
+          "covered": 162,
+          "percent": 67.21991701244814
         },
         "lines": {
           "count": 81,
-          "covered": 51,
-          "percent": 62.96296296296296
+          "covered": 81,
+          "percent": 100.0
         },
         "regions": {
           "count": 101,
-          "covered": 61,
-          "notcovered": 40,
-          "percent": 60.3960396039604
+          "covered": 101,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1142,24 +1144,24 @@
         },
         "functions": {
           "count": 66,
-          "covered": 60,
-          "percent": 90.9090909090909
+          "covered": 66,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 2666,
-          "covered": 2147,
-          "percent": 80.53263315828957
+          "count": 2989,
+          "covered": 2440,
+          "percent": 81.63265306122447
         },
         "lines": {
           "count": 492,
-          "covered": 429,
-          "percent": 87.1951219512195
+          "covered": 468,
+          "percent": 95.1219512195122
         },
         "regions": {
           "count": 699,
-          "covered": 626,
-          "notcovered": 73,
-          "percent": 89.55650929899856
+          "covered": 682,
+          "notcovered": 17,
+          "percent": 97.56795422031473
         }
       }
     },
@@ -1184,9 +1186,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 50,
-          "covered": 30,
-          "percent": 60.0
+          "count": 58,
+          "covered": 38,
+          "percent": 65.51724137931035
         },
         "lines": {
           "count": 31,
@@ -1218,24 +1220,24 @@
         },
         "functions": {
           "count": 46,
-          "covered": 30,
-          "percent": 65.21739130434783
+          "covered": 46,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 393,
-          "covered": 286,
-          "percent": 72.7735368956743
+          "count": 683,
+          "covered": 563,
+          "percent": 82.43045387994144
         },
         "lines": {
           "count": 152,
-          "covered": 96,
-          "percent": 63.1578947368421
+          "covered": 152,
+          "percent": 100.0
         },
         "regions": {
           "count": 207,
-          "covered": 126,
-          "notcovered": 81,
-          "percent": 60.86956521739131
+          "covered": 207,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1256,24 +1258,24 @@
         },
         "functions": {
           "count": 20,
-          "covered": 16,
-          "percent": 80.0
+          "covered": 20,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 109,
-          "covered": 69,
-          "percent": 63.30275229357798
+          "count": 147,
+          "covered": 107,
+          "percent": 72.78911564625851
         },
         "lines": {
           "count": 56,
-          "covered": 44,
-          "percent": 78.57142857142857
+          "covered": 56,
+          "percent": 100.0
         },
         "regions": {
           "count": 90,
-          "covered": 70,
-          "notcovered": 20,
-          "percent": 77.77777777777779
+          "covered": 90,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1298,9 +1300,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 517,
-          "covered": 277,
-          "percent": 53.57833655705995
+          "count": 712,
+          "covered": 385,
+          "percent": 54.07303370786517
         },
         "lines": {
           "count": 57,
@@ -1336,9 +1338,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 476,
-          "covered": 159,
-          "percent": 33.403361344537814
+          "count": 660,
+          "covered": 229,
+          "percent": 34.696969696969695
         },
         "lines": {
           "count": 53,
@@ -1370,24 +1372,24 @@
         },
         "functions": {
           "count": 41,
-          "covered": 38,
-          "percent": 92.68292682926831
+          "covered": 41,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 575,
-          "covered": 468,
-          "percent": 81.3913043478261
+          "count": 757,
+          "covered": 641,
+          "percent": 84.67635402906208
         },
         "lines": {
           "count": 162,
-          "covered": 153,
-          "percent": 94.44444444444444
+          "covered": 162,
+          "percent": 100.0
         },
         "regions": {
           "count": 283,
-          "covered": 272,
-          "notcovered": 11,
-          "percent": 96.113074204947
+          "covered": 283,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1412,9 +1414,9 @@
           "percent": 95.91836734693877
         },
         "instantiations": {
-          "count": 720,
-          "covered": 515,
-          "percent": 71.52777777777779
+          "count": 892,
+          "covered": 634,
+          "percent": 71.0762331838565
         },
         "lines": {
           "count": 1045,
@@ -1446,24 +1448,24 @@
         },
         "functions": {
           "count": 19,
-          "covered": 8,
-          "percent": 42.10526315789473
+          "covered": 19,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 66,
-          "covered": 23,
-          "percent": 34.84848484848485
+          "count": 96,
+          "covered": 47,
+          "percent": 48.95833333333333
         },
         "lines": {
           "count": 65,
-          "covered": 26,
-          "percent": 40.0
+          "covered": 63,
+          "percent": 96.92307692307692
         },
         "regions": {
           "count": 103,
-          "covered": 43,
-          "notcovered": 60,
-          "percent": 41.74757281553398
+          "covered": 99,
+          "notcovered": 4,
+          "percent": 96.11650485436894
         }
       }
     },
@@ -1484,24 +1486,24 @@
         },
         "functions": {
           "count": 23,
-          "covered": 18,
-          "percent": 78.26086956521739
+          "covered": 23,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 64,
-          "covered": 18,
-          "percent": 28.125
+          "count": 63,
+          "covered": 40,
+          "percent": 63.49206349206349
         },
         "lines": {
           "count": 108,
-          "covered": 93,
-          "percent": 86.11111111111111
+          "covered": 108,
+          "percent": 100.0
         },
         "regions": {
           "count": 126,
-          "covered": 106,
-          "notcovered": 20,
-          "percent": 84.12698412698413
+          "covered": 126,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1522,24 +1524,24 @@
         },
         "functions": {
           "count": 151,
-          "covered": 88,
-          "percent": 58.27814569536424
+          "covered": 151,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 1540,
-          "covered": 539,
-          "percent": 35.0
+          "count": 1651,
+          "covered": 1130,
+          "percent": 68.44336765596609
         },
         "lines": {
           "count": 451,
-          "covered": 275,
-          "percent": 60.97560975609756
+          "covered": 451,
+          "percent": 100.0
         },
         "regions": {
           "count": 606,
-          "covered": 377,
-          "notcovered": 229,
-          "percent": 62.211221122112214
+          "covered": 606,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1564,20 +1566,20 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 589,
-          "covered": 558,
-          "percent": 94.73684210526316
+          "count": 774,
+          "covered": 746,
+          "percent": 96.38242894056847
         },
         "lines": {
           "count": 47,
-          "covered": 44,
-          "percent": 93.61702127659576
+          "covered": 45,
+          "percent": 95.74468085106383
         },
         "regions": {
           "count": 85,
-          "covered": 80,
-          "notcovered": 5,
-          "percent": 94.11764705882352
+          "covered": 82,
+          "notcovered": 3,
+          "percent": 96.47058823529412
         }
       }
     },
@@ -1598,24 +1600,24 @@
         },
         "functions": {
           "count": 78,
-          "covered": 43,
-          "percent": 55.12820512820513
+          "covered": 78,
+          "percent": 100.0
         },
         "instantiations": {
           "count": 229,
-          "covered": 72,
-          "percent": 31.4410480349345
+          "covered": 148,
+          "percent": 64.62882096069869
         },
         "lines": {
           "count": 306,
-          "covered": 189,
-          "percent": 61.76470588235294
+          "covered": 306,
+          "percent": 100.0
         },
         "regions": {
           "count": 467,
-          "covered": 312,
-          "notcovered": 155,
-          "percent": 66.80942184154176
+          "covered": 460,
+          "notcovered": 7,
+          "percent": 98.50107066381157
         }
       }
     },
@@ -1636,24 +1638,24 @@
         },
         "functions": {
           "count": 63,
-          "covered": 35,
-          "percent": 55.55555555555556
+          "covered": 63,
+          "percent": 100.0
         },
         "instantiations": {
           "count": 228,
-          "covered": 71,
-          "percent": 31.140350877192983
+          "covered": 147,
+          "percent": 64.47368421052632
         },
         "lines": {
           "count": 225,
-          "covered": 132,
-          "percent": 58.666666666666664
+          "covered": 225,
+          "percent": 100.0
         },
         "regions": {
           "count": 310,
-          "covered": 189,
-          "notcovered": 121,
-          "percent": 60.967741935483865
+          "covered": 308,
+          "notcovered": 2,
+          "percent": 99.35483870967742
         }
       }
     },
@@ -1674,24 +1676,24 @@
         },
         "functions": {
           "count": 25,
-          "covered": 19,
-          "percent": 76.0
+          "covered": 25,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 190,
-          "covered": 88,
-          "percent": 46.315789473684205
+          "count": 200,
+          "covered": 146,
+          "percent": 73.0
         },
         "lines": {
           "count": 91,
-          "covered": 72,
-          "percent": 79.12087912087912
+          "covered": 90,
+          "percent": 98.9010989010989
         },
         "regions": {
           "count": 135,
-          "covered": 106,
-          "notcovered": 29,
-          "percent": 78.51851851851852
+          "covered": 133,
+          "notcovered": 2,
+          "percent": 98.51851851851852
         }
       }
     },
@@ -1712,24 +1714,24 @@
         },
         "functions": {
           "count": 65,
-          "covered": 55,
-          "percent": 84.61538461538461
+          "covered": 65,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 1734,
-          "covered": 1448,
-          "percent": 83.50634371395617
+          "count": 2312,
+          "covered": 2050,
+          "percent": 88.66782006920415
         },
         "lines": {
           "count": 373,
-          "covered": 308,
-          "percent": 82.57372654155496
+          "covered": 358,
+          "percent": 95.97855227882037
         },
         "regions": {
           "count": 553,
-          "covered": 454,
-          "notcovered": 99,
-          "percent": 82.09764918625679
+          "covered": 528,
+          "notcovered": 25,
+          "percent": 95.47920433996383
         }
       }
     },
@@ -1750,24 +1752,24 @@
         },
         "functions": {
           "count": 31,
-          "covered": 11,
-          "percent": 35.483870967741936
+          "covered": 31,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 92,
-          "covered": 23,
-          "percent": 25.0
+          "count": 163,
+          "covered": 123,
+          "percent": 75.4601226993865
         },
         "lines": {
           "count": 104,
-          "covered": 46,
-          "percent": 44.230769230769226
+          "covered": 102,
+          "percent": 98.07692307692307
         },
         "regions": {
           "count": 166,
-          "covered": 66,
-          "notcovered": 100,
-          "percent": 39.75903614457831
+          "covered": 160,
+          "notcovered": 6,
+          "percent": 96.3855421686747
         }
       }
     },
@@ -1792,9 +1794,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 333,
-          "covered": 242,
-          "percent": 72.67267267267268
+          "count": 378,
+          "covered": 280,
+          "percent": 74.07407407407408
         },
         "lines": {
           "count": 18,
@@ -1826,24 +1828,24 @@
         },
         "functions": {
           "count": 49,
-          "covered": 32,
-          "percent": 65.3061224489796
+          "covered": 49,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 587,
-          "covered": 211,
-          "percent": 35.945485519591145
+          "count": 857,
+          "covered": 394,
+          "percent": 45.97432905484247
         },
         "lines": {
           "count": 181,
-          "covered": 112,
-          "percent": 61.87845303867403
+          "covered": 181,
+          "percent": 100.0
         },
         "regions": {
-          "count": 216,
-          "covered": 134,
-          "notcovered": 82,
-          "percent": 62.03703703703704
+          "count": 217,
+          "covered": 217,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1864,24 +1866,24 @@
         },
         "functions": {
           "count": 110,
-          "covered": 71,
-          "percent": 64.54545454545455
+          "covered": 110,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 807,
-          "covered": 385,
-          "percent": 47.70755885997522
+          "count": 1007,
+          "covered": 740,
+          "percent": 73.48560079443894
         },
         "lines": {
           "count": 480,
-          "covered": 327,
-          "percent": 68.125
+          "covered": 467,
+          "percent": 97.29166666666667
         },
         "regions": {
           "count": 798,
-          "covered": 540,
-          "notcovered": 258,
-          "percent": 67.66917293233082
+          "covered": 775,
+          "notcovered": 23,
+          "percent": 97.11779448621552
         }
       }
     },
@@ -1902,24 +1904,24 @@
         },
         "functions": {
           "count": 143,
-          "covered": 128,
-          "percent": 89.5104895104895
+          "covered": 143,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 787,
-          "covered": 448,
-          "percent": 56.92503176620076
+          "count": 839,
+          "covered": 635,
+          "percent": 75.68533969010727
         },
         "lines": {
           "count": 561,
-          "covered": 506,
-          "percent": 90.19607843137256
+          "covered": 561,
+          "percent": 100.0
         },
         "regions": {
           "count": 812,
-          "covered": 744,
-          "notcovered": 68,
-          "percent": 91.6256157635468
+          "covered": 812,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1940,24 +1942,24 @@
         },
         "functions": {
           "count": 31,
-          "covered": 20,
-          "percent": 64.51612903225806
+          "covered": 31,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 210,
-          "covered": 69,
-          "percent": 32.857142857142854
+          "count": 191,
+          "covered": 120,
+          "percent": 62.82722513089005
         },
         "lines": {
           "count": 136,
-          "covered": 86,
-          "percent": 63.23529411764706
+          "covered": 136,
+          "percent": 100.0
         },
         "regions": {
           "count": 166,
-          "covered": 100,
-          "notcovered": 66,
-          "percent": 60.24096385542169
+          "covered": 166,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -1978,24 +1980,24 @@
         },
         "functions": {
           "count": 49,
-          "covered": 22,
-          "percent": 44.89795918367347
+          "covered": 49,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 128,
-          "covered": 31,
-          "percent": 24.21875
+          "count": 130,
+          "covered": 78,
+          "percent": 60.0
         },
         "lines": {
           "count": 189,
-          "covered": 93,
-          "percent": 49.2063492063492
+          "covered": 185,
+          "percent": 97.88359788359789
         },
         "regions": {
           "count": 258,
-          "covered": 140,
-          "notcovered": 118,
-          "percent": 54.263565891472865
+          "covered": 254,
+          "notcovered": 4,
+          "percent": 98.44961240310077
         }
       }
     },
@@ -2016,24 +2018,24 @@
         },
         "functions": {
           "count": 48,
-          "covered": 44,
-          "percent": 91.66666666666666
+          "covered": 48,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 1333,
-          "covered": 1145,
-          "percent": 85.89647411852964
+          "count": 1834,
+          "covered": 1675,
+          "percent": 91.33042529989095
         },
         "lines": {
           "count": 152,
-          "covered": 140,
-          "percent": 92.10526315789474
+          "covered": 152,
+          "percent": 100.0
         },
         "regions": {
           "count": 194,
-          "covered": 178,
-          "notcovered": 16,
-          "percent": 91.75257731958764
+          "covered": 194,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -2058,9 +2060,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 31,
-          "covered": 20,
-          "percent": 64.51612903225806
+          "count": 40,
+          "covered": 29,
+          "percent": 72.5
         },
         "lines": {
           "count": 70,
@@ -2092,24 +2094,24 @@
         },
         "functions": {
           "count": 38,
-          "covered": 36,
-          "percent": 94.73684210526316
+          "covered": 38,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 219,
-          "covered": 151,
-          "percent": 68.94977168949772
+          "count": 299,
+          "covered": 220,
+          "percent": 73.57859531772574
         },
         "lines": {
           "count": 260,
-          "covered": 237,
-          "percent": 91.15384615384615
+          "covered": 257,
+          "percent": 98.84615384615385
         },
         "regions": {
           "count": 432,
-          "covered": 397,
-          "notcovered": 35,
-          "percent": 91.89814814814817
+          "covered": 417,
+          "notcovered": 15,
+          "percent": 96.52777777777779
         }
       }
     },
@@ -2130,24 +2132,24 @@
         },
         "functions": {
           "count": 24,
-          "covered": 14,
-          "percent": 58.333333333333336
+          "covered": 23,
+          "percent": 95.83333333333334
         },
         "instantiations": {
-          "count": 142,
-          "covered": 111,
-          "percent": 78.16901408450704
+          "count": 186,
+          "covered": 155,
+          "percent": 83.33333333333334
         },
         "lines": {
           "count": 166,
-          "covered": 127,
-          "percent": 76.50602409638554
+          "covered": 154,
+          "percent": 92.7710843373494
         },
         "regions": {
           "count": 268,
-          "covered": 210,
-          "notcovered": 58,
-          "percent": 78.35820895522389
+          "covered": 257,
+          "notcovered": 11,
+          "percent": 95.89552238805969
         }
       }
     },
@@ -2210,9 +2212,9 @@
           "percent": 96.0
         },
         "instantiations": {
-          "count": 141,
-          "covered": 77,
-          "percent": 54.60992907801418
+          "count": 247,
+          "covered": 159,
+          "percent": 64.37246963562752
         },
         "lines": {
           "count": 137,
@@ -2248,9 +2250,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 746,
-          "covered": 545,
-          "percent": 73.05630026809652
+          "count": 1040,
+          "covered": 814,
+          "percent": 78.26923076923077
         },
         "lines": {
           "count": 247,
@@ -2286,9 +2288,9 @@
           "percent": 93.93939393939394
         },
         "instantiations": {
-          "count": 201,
-          "covered": 111,
-          "percent": 55.223880597014926
+          "count": 260,
+          "covered": 166,
+          "percent": 63.84615384615384
         },
         "lines": {
           "count": 328,
@@ -2324,9 +2326,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 460,
-          "covered": 352,
-          "percent": 76.52173913043478
+          "count": 526,
+          "covered": 407,
+          "percent": 77.37642585551332
         },
         "lines": {
           "count": 226,
@@ -2358,24 +2360,24 @@
         },
         "functions": {
           "count": 90,
-          "covered": 83,
-          "percent": 92.22222222222223
+          "covered": 89,
+          "percent": 98.88888888888889
         },
         "instantiations": {
-          "count": 835,
-          "covered": 446,
-          "percent": 53.41317365269461
+          "count": 1046,
+          "covered": 512,
+          "percent": 48.94837476099426
         },
         "lines": {
           "count": 922,
-          "covered": 855,
-          "percent": 92.73318872017352
+          "covered": 898,
+          "percent": 97.39696312364426
         },
         "regions": {
           "count": 1610,
-          "covered": 1473,
-          "notcovered": 137,
-          "percent": 91.49068322981367
+          "covered": 1566,
+          "notcovered": 44,
+          "percent": 97.26708074534162
         }
       }
     },
@@ -2400,9 +2402,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 766,
-          "covered": 404,
-          "percent": 52.74151436031331
+          "count": 979,
+          "covered": 505,
+          "percent": 51.5832482124617
         },
         "lines": {
           "count": 453,
@@ -2438,9 +2440,9 @@
           "percent": 94.73684210526316
         },
         "instantiations": {
-          "count": 297,
-          "covered": 230,
-          "percent": 77.44107744107744
+          "count": 364,
+          "covered": 291,
+          "percent": 79.94505494505495
         },
         "lines": {
           "count": 137,
@@ -2476,9 +2478,9 @@
           "percent": 94.44444444444444
         },
         "instantiations": {
-          "count": 735,
-          "covered": 571,
-          "percent": 77.68707482993197
+          "count": 827,
+          "covered": 659,
+          "percent": 79.68561064087062
         },
         "lines": {
           "count": 269,
@@ -2548,24 +2550,24 @@
         },
         "functions": {
           "count": 137,
-          "covered": 130,
-          "percent": 94.8905109489051
+          "covered": 134,
+          "percent": 97.81021897810218
         },
         "instantiations": {
-          "count": 1867,
-          "covered": 1433,
-          "percent": 76.75415104445634
+          "count": 2263,
+          "covered": 1770,
+          "percent": 78.21475916924436
         },
         "lines": {
           "count": 793,
-          "covered": 759,
-          "percent": 95.7124842370744
+          "covered": 777,
+          "percent": 97.98234552332912
         },
         "regions": {
           "count": 1297,
-          "covered": 1230,
-          "notcovered": 67,
-          "percent": 94.83423284502699
+          "covered": 1260,
+          "notcovered": 37,
+          "percent": 97.1472629144179
         }
       }
     },
@@ -2590,9 +2592,9 @@
           "percent": 95.08196721311475
         },
         "instantiations": {
-          "count": 2108,
-          "covered": 1127,
-          "percent": 53.4629981024668
+          "count": 2789,
+          "covered": 1396,
+          "percent": 50.053782717820006
         },
         "lines": {
           "count": 1693,
@@ -2628,9 +2630,9 @@
           "percent": 94.44444444444444
         },
         "instantiations": {
-          "count": 183,
-          "covered": 117,
-          "percent": 63.934426229508205
+          "count": 203,
+          "covered": 131,
+          "percent": 64.5320197044335
         },
         "lines": {
           "count": 171,
@@ -2704,14 +2706,14 @@
           "percent": 96.29629629629629
         },
         "instantiations": {
-          "count": 1107,
-          "covered": 854,
-          "percent": 77.14543812104789
+          "count": 1271,
+          "covered": 1002,
+          "percent": 78.83556254917387
         },
         "lines": {
           "count": 351,
-          "covered": 332,
-          "percent": 94.58689458689459
+          "covered": 333,
+          "percent": 94.87179487179486
         },
         "regions": {
           "count": 593,
@@ -2742,9 +2744,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 214,
-          "covered": 136,
-          "percent": 63.55140186915887
+          "count": 244,
+          "covered": 146,
+          "percent": 59.83606557377049
         },
         "lines": {
           "count": 321,
@@ -2776,24 +2778,24 @@
         },
         "functions": {
           "count": 4,
-          "covered": 3,
-          "percent": 75.0
+          "covered": 4,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 23,
-          "covered": 19,
-          "percent": 82.6086956521739
+          "count": 31,
+          "covered": 27,
+          "percent": 87.09677419354838
         },
         "lines": {
           "count": 16,
-          "covered": 13,
-          "percent": 81.25
+          "covered": 16,
+          "percent": 100.0
         },
         "regions": {
           "count": 15,
-          "covered": 10,
-          "notcovered": 5,
-          "percent": 66.66666666666666
+          "covered": 15,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -2818,9 +2820,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 218,
-          "covered": 152,
-          "percent": 69.72477064220183
+          "count": 282,
+          "covered": 203,
+          "percent": 71.98581560283688
         },
         "lines": {
           "count": 110,
@@ -2856,9 +2858,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 5,
-          "covered": 3,
-          "percent": 60.0
+          "count": 7,
+          "covered": 5,
+          "percent": 71.42857142857143
         },
         "lines": {
           "count": 6,
@@ -2890,24 +2892,24 @@
         },
         "functions": {
           "count": 66,
-          "covered": 62,
-          "percent": 93.93939393939394
+          "covered": 66,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 343,
-          "covered": 274,
-          "percent": 79.88338192419825
+          "count": 505,
+          "covered": 431,
+          "percent": 85.34653465346534
         },
         "lines": {
           "count": 394,
-          "covered": 365,
-          "percent": 92.63959390862944
+          "covered": 391,
+          "percent": 99.23857868020303
         },
         "regions": {
           "count": 627,
-          "covered": 585,
-          "notcovered": 42,
-          "percent": 93.30143540669856
+          "covered": 617,
+          "notcovered": 10,
+          "percent": 98.40510366826156
         }
       }
     },
@@ -2932,9 +2934,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 77,
-          "covered": 43,
-          "percent": 55.84415584415584
+          "count": 111,
+          "covered": 73,
+          "percent": 65.76576576576578
         },
         "lines": {
           "count": 113,
@@ -2970,9 +2972,9 @@
           "percent": 98.18181818181819
         },
         "instantiations": {
-          "count": 121,
-          "covered": 78,
-          "percent": 64.46280991735537
+          "count": 130,
+          "covered": 87,
+          "percent": 66.92307692307692
         },
         "lines": {
           "count": 397,
@@ -3004,24 +3006,24 @@
         },
         "functions": {
           "count": 22,
-          "covered": 17,
-          "percent": 77.27272727272727
+          "covered": 21,
+          "percent": 95.45454545454545
         },
         "instantiations": {
-          "count": 95,
-          "covered": 61,
-          "percent": 64.21052631578948
+          "count": 142,
+          "covered": 87,
+          "percent": 61.267605633802816
         },
         "lines": {
           "count": 147,
-          "covered": 119,
-          "percent": 80.95238095238095
+          "covered": 136,
+          "percent": 92.51700680272108
         },
         "regions": {
           "count": 216,
-          "covered": 177,
-          "notcovered": 39,
-          "percent": 81.94444444444444
+          "covered": 199,
+          "notcovered": 17,
+          "percent": 92.12962962962963
         }
       }
     },
@@ -3080,24 +3082,24 @@
         },
         "functions": {
           "count": 51,
-          "covered": 48,
-          "percent": 94.11764705882352
+          "covered": 51,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 358,
-          "covered": 267,
-          "percent": 74.58100558659217
+          "count": 509,
+          "covered": 352,
+          "percent": 69.15520628683693
         },
         "lines": {
           "count": 385,
-          "covered": 365,
-          "percent": 94.8051948051948
+          "covered": 377,
+          "percent": 97.92207792207792
         },
         "regions": {
           "count": 692,
-          "covered": 659,
-          "notcovered": 33,
-          "percent": 95.23121387283236
+          "covered": 681,
+          "notcovered": 11,
+          "percent": 98.41040462427746
         }
       }
     },
@@ -3118,24 +3120,24 @@
         },
         "functions": {
           "count": 63,
-          "covered": 53,
-          "percent": 84.12698412698413
+          "covered": 60,
+          "percent": 95.23809523809523
         },
         "instantiations": {
-          "count": 154,
-          "covered": 129,
-          "percent": 83.76623376623375
+          "count": 223,
+          "covered": 173,
+          "percent": 77.57847533632287
         },
         "lines": {
           "count": 408,
-          "covered": 363,
-          "percent": 88.97058823529412
+          "covered": 396,
+          "percent": 97.05882352941178
         },
         "regions": {
           "count": 621,
-          "covered": 569,
-          "notcovered": 52,
-          "percent": 91.62640901771336
+          "covered": 604,
+          "notcovered": 17,
+          "percent": 97.26247987117553
         }
       }
     },
@@ -3160,9 +3162,9 @@
           "percent": 97.6470588235294
         },
         "instantiations": {
-          "count": 1603,
-          "covered": 1459,
-          "percent": 91.01684341859014
+          "count": 2024,
+          "covered": 1785,
+          "percent": 88.19169960474308
         },
         "lines": {
           "count": 543,
@@ -3198,9 +3200,9 @@
           "percent": 80.0
         },
         "instantiations": {
-          "count": 34,
-          "covered": 22,
-          "percent": 64.70588235294117
+          "count": 48,
+          "covered": 29,
+          "percent": 60.416666666666664
         },
         "lines": {
           "count": 49,
@@ -3308,24 +3310,24 @@
         },
         "functions": {
           "count": 31,
-          "covered": 28,
-          "percent": 90.32258064516128
+          "covered": 31,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 111,
-          "covered": 54,
-          "percent": 48.64864864864865
+          "count": 170,
+          "covered": 103,
+          "percent": 60.588235294117645
         },
         "lines": {
           "count": 127,
-          "covered": 112,
-          "percent": 88.18897637795276
+          "covered": 127,
+          "percent": 100.0
         },
         "regions": {
           "count": 205,
-          "covered": 178,
-          "notcovered": 27,
-          "percent": 86.82926829268293
+          "covered": 204,
+          "notcovered": 1,
+          "percent": 99.51219512195122
         }
       }
     },
@@ -3346,24 +3348,24 @@
         },
         "functions": {
           "count": 50,
-          "covered": 44,
-          "percent": 88.0
+          "covered": 49,
+          "percent": 98.0
         },
         "instantiations": {
-          "count": 314,
-          "covered": 260,
-          "percent": 82.80254777070064
+          "count": 545,
+          "covered": 443,
+          "percent": 81.28440366972477
         },
         "lines": {
           "count": 240,
-          "covered": 216,
-          "percent": 90.0
+          "covered": 234,
+          "percent": 97.5
         },
         "regions": {
           "count": 421,
-          "covered": 393,
-          "notcovered": 28,
-          "percent": 93.34916864608076
+          "covered": 411,
+          "notcovered": 10,
+          "percent": 97.624703087886
         }
       }
     },
@@ -3384,24 +3386,24 @@
         },
         "functions": {
           "count": 57,
-          "covered": 54,
-          "percent": 94.73684210526316
+          "covered": 57,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 538,
-          "covered": 451,
-          "percent": 83.82899628252788
+          "count": 800,
+          "covered": 636,
+          "percent": 79.5
         },
         "lines": {
           "count": 254,
-          "covered": 243,
-          "percent": 95.66929133858267
+          "covered": 254,
+          "percent": 100.0
         },
         "regions": {
           "count": 411,
-          "covered": 391,
-          "notcovered": 20,
-          "percent": 95.1338199513382
+          "covered": 409,
+          "notcovered": 2,
+          "percent": 99.51338199513383
         }
       }
     },
@@ -3422,24 +3424,24 @@
         },
         "functions": {
           "count": 35,
-          "covered": 34,
-          "percent": 97.14285714285714
+          "covered": 35,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 223,
-          "covered": 183,
-          "percent": 82.0627802690583
+          "count": 323,
+          "covered": 258,
+          "percent": 79.87616099071208
         },
         "lines": {
           "count": 193,
-          "covered": 182,
-          "percent": 94.30051813471503
+          "covered": 193,
+          "percent": 100.0
         },
         "regions": {
           "count": 298,
-          "covered": 276,
-          "notcovered": 22,
-          "percent": 92.61744966442954
+          "covered": 291,
+          "notcovered": 7,
+          "percent": 97.6510067114094
         }
       }
     },
@@ -3464,9 +3466,9 @@
           "percent": 93.75
         },
         "instantiations": {
-          "count": 109,
-          "covered": 91,
-          "percent": 83.4862385321101
+          "count": 162,
+          "covered": 130,
+          "percent": 80.24691358024691
         },
         "lines": {
           "count": 223,
@@ -3498,24 +3500,24 @@
         },
         "functions": {
           "count": 40,
-          "covered": 39,
-          "percent": 97.5
+          "covered": 40,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 207,
-          "covered": 145,
-          "percent": 70.04830917874396
+          "count": 338,
+          "covered": 227,
+          "percent": 67.15976331360946
         },
         "lines": {
           "count": 357,
-          "covered": 343,
-          "percent": 96.07843137254902
+          "covered": 346,
+          "percent": 96.9187675070028
         },
         "regions": {
           "count": 706,
-          "covered": 675,
-          "notcovered": 31,
-          "percent": 95.60906515580736
+          "covered": 678,
+          "notcovered": 28,
+          "percent": 96.03399433427762
         }
       }
     },
@@ -3540,9 +3542,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 4,
+          "count": 6,
           "covered": 2,
-          "percent": 50.0
+          "percent": 33.33333333333333
         },
         "lines": {
           "count": 6,
@@ -3578,9 +3580,9 @@
           "percent": 93.97590361445783
         },
         "instantiations": {
-          "count": 309,
-          "covered": 214,
-          "percent": 69.25566343042071
+          "count": 423,
+          "covered": 245,
+          "percent": 57.919621749408975
         },
         "lines": {
           "count": 309,
@@ -3612,24 +3614,24 @@
         },
         "functions": {
           "count": 57,
-          "covered": 53,
-          "percent": 92.98245614035088
+          "covered": 56,
+          "percent": 98.24561403508771
         },
         "instantiations": {
-          "count": 1068,
-          "covered": 884,
-          "percent": 82.77153558052433
+          "count": 1323,
+          "covered": 1065,
+          "percent": 80.49886621315194
         },
         "lines": {
           "count": 229,
-          "covered": 213,
-          "percent": 93.01310043668121
+          "covered": 228,
+          "percent": 99.56331877729258
         },
         "regions": {
           "count": 358,
-          "covered": 322,
-          "notcovered": 36,
-          "percent": 89.94413407821229
+          "covered": 348,
+          "notcovered": 10,
+          "percent": 97.20670391061452
         }
       }
     },
@@ -3650,24 +3652,24 @@
         },
         "functions": {
           "count": 152,
-          "covered": 148,
-          "percent": 97.36842105263156
+          "covered": 149,
+          "percent": 98.02631578947368
         },
         "instantiations": {
-          "count": 1127,
-          "covered": 771,
-          "percent": 68.4117125110914
+          "count": 1369,
+          "covered": 869,
+          "percent": 63.47699050401753
         },
         "lines": {
           "count": 2257,
-          "covered": 2181,
-          "percent": 96.63269827204253
+          "covered": 2184,
+          "percent": 96.76561807709348
         },
         "regions": {
           "count": 3739,
-          "covered": 3638,
-          "notcovered": 101,
-          "percent": 97.29874297940626
+          "covered": 3643,
+          "notcovered": 96,
+          "percent": 97.43246857448516
         }
       }
     },
@@ -3688,24 +3690,24 @@
         },
         "functions": {
           "count": 15,
-          "covered": 10,
-          "percent": 66.66666666666666
+          "covered": 14,
+          "percent": 93.33333333333333
         },
         "instantiations": {
-          "count": 137,
-          "covered": 102,
-          "percent": 74.45255474452554
+          "count": 173,
+          "covered": 134,
+          "percent": 77.45664739884393
         },
         "lines": {
           "count": 78,
-          "covered": 62,
-          "percent": 79.48717948717949
+          "covered": 74,
+          "percent": 94.87179487179486
         },
         "regions": {
           "count": 113,
-          "covered": 92,
-          "notcovered": 21,
-          "percent": 81.41592920353985
+          "covered": 106,
+          "notcovered": 7,
+          "percent": 93.80530973451329
         }
       }
     },
@@ -3730,9 +3732,9 @@
           "percent": 90.0
         },
         "instantiations": {
-          "count": 109,
-          "covered": 75,
-          "percent": 68.80733944954129
+          "count": 143,
+          "covered": 109,
+          "percent": 76.22377622377621
         },
         "lines": {
           "count": 113,
@@ -3764,24 +3766,24 @@
         },
         "functions": {
           "count": 30,
-          "covered": 26,
-          "percent": 86.66666666666667
+          "covered": 30,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 316,
-          "covered": 173,
-          "percent": 54.74683544303798
+          "count": 420,
+          "covered": 246,
+          "percent": 58.57142857142858
         },
         "lines": {
           "count": 389,
-          "covered": 368,
-          "percent": 94.60154241645245
+          "covered": 382,
+          "percent": 98.20051413881748
         },
         "regions": {
           "count": 644,
-          "covered": 598,
-          "notcovered": 46,
-          "percent": 92.85714285714286
+          "covered": 616,
+          "notcovered": 28,
+          "percent": 95.65217391304348
         }
       }
     },
@@ -3802,24 +3804,24 @@
         },
         "functions": {
           "count": 30,
-          "covered": 23,
-          "percent": 76.66666666666667
+          "covered": 30,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 96,
-          "covered": 59,
-          "percent": 61.458333333333336
+          "count": 147,
+          "covered": 108,
+          "percent": 73.46938775510205
         },
         "lines": {
           "count": 122,
-          "covered": 95,
-          "percent": 77.8688524590164
+          "covered": 122,
+          "percent": 100.0
         },
         "regions": {
           "count": 147,
-          "covered": 112,
-          "notcovered": 35,
-          "percent": 76.19047619047619
+          "covered": 147,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -3840,24 +3842,24 @@
         },
         "functions": {
           "count": 9,
-          "covered": 8,
-          "percent": 88.88888888888889
+          "covered": 9,
+          "percent": 100.0
         },
         "instantiations": {
           "count": 18,
-          "covered": 8,
-          "percent": 44.44444444444444
+          "covered": 9,
+          "percent": 50.0
         },
         "lines": {
           "count": 41,
-          "covered": 31,
-          "percent": 75.60975609756098
+          "covered": 41,
+          "percent": 100.0
         },
         "regions": {
           "count": 40,
-          "covered": 27,
-          "notcovered": 13,
-          "percent": 67.5
+          "covered": 40,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -3916,24 +3918,24 @@
         },
         "functions": {
           "count": 25,
-          "covered": 19,
-          "percent": 76.0
+          "covered": 25,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 68,
-          "covered": 38,
-          "percent": 55.88235294117647
+          "count": 115,
+          "covered": 82,
+          "percent": 71.30434782608695
         },
         "lines": {
           "count": 100,
-          "covered": 75,
-          "percent": 75.0
+          "covered": 100,
+          "percent": 100.0
         },
         "regions": {
           "count": 114,
-          "covered": 87,
-          "notcovered": 27,
-          "percent": 76.31578947368422
+          "covered": 114,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -3958,9 +3960,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 127,
-          "covered": 94,
-          "percent": 74.01574803149606
+          "count": 184,
+          "covered": 145,
+          "percent": 78.80434782608695
         },
         "lines": {
           "count": 109,
@@ -3969,9 +3971,9 @@
         },
         "regions": {
           "count": 134,
-          "covered": 129,
-          "notcovered": 5,
-          "percent": 96.26865671641791
+          "covered": 131,
+          "notcovered": 3,
+          "percent": 97.76119402985076
         }
       }
     },
@@ -3996,9 +3998,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 77,
-          "covered": 49,
-          "percent": 63.63636363636363
+          "count": 123,
+          "covered": 92,
+          "percent": 74.79674796747967
         },
         "lines": {
           "count": 108,
@@ -4007,9 +4009,9 @@
         },
         "regions": {
           "count": 152,
-          "covered": 145,
-          "notcovered": 7,
-          "percent": 95.39473684210526
+          "covered": 147,
+          "notcovered": 5,
+          "percent": 96.71052631578947
         }
       }
     },
@@ -4030,24 +4032,24 @@
         },
         "functions": {
           "count": 12,
-          "covered": 6,
-          "percent": 50.0
+          "covered": 12,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 64,
-          "covered": 13,
-          "percent": 20.3125
+          "count": 115,
+          "covered": 64,
+          "percent": 55.65217391304348
         },
         "lines": {
           "count": 65,
-          "covered": 35,
-          "percent": 53.84615384615385
+          "covered": 65,
+          "percent": 100.0
         },
         "regions": {
           "count": 137,
-          "covered": 75,
-          "notcovered": 62,
-          "percent": 54.74452554744526
+          "covered": 125,
+          "notcovered": 12,
+          "percent": 91.24087591240875
         }
       }
     },
@@ -4068,24 +4070,24 @@
         },
         "functions": {
           "count": 24,
-          "covered": 21,
-          "percent": 87.5
+          "covered": 23,
+          "percent": 95.83333333333334
         },
         "instantiations": {
-          "count": 111,
-          "covered": 62,
-          "percent": 55.85585585585585
+          "count": 167,
+          "covered": 116,
+          "percent": 69.46107784431138
         },
         "lines": {
           "count": 124,
-          "covered": 109,
-          "percent": 87.90322580645162
+          "covered": 117,
+          "percent": 94.35483870967742
         },
         "regions": {
           "count": 217,
-          "covered": 177,
-          "notcovered": 40,
-          "percent": 81.5668202764977
+          "covered": 189,
+          "notcovered": 28,
+          "percent": 87.09677419354838
         }
       }
     },
@@ -4106,24 +4108,24 @@
         },
         "functions": {
           "count": 62,
-          "covered": 42,
-          "percent": 67.74193548387096
+          "covered": 61,
+          "percent": 98.38709677419355
         },
         "instantiations": {
-          "count": 229,
-          "covered": 102,
-          "percent": 44.54148471615721
+          "count": 364,
+          "covered": 218,
+          "percent": 59.89010989010989
         },
         "lines": {
           "count": 220,
-          "covered": 147,
-          "percent": 66.81818181818183
+          "covered": 217,
+          "percent": 98.63636363636363
         },
         "regions": {
           "count": 327,
-          "covered": 212,
-          "notcovered": 115,
-          "percent": 64.83180428134557
+          "covered": 322,
+          "notcovered": 5,
+          "percent": 98.47094801223241
         }
       }
     },
@@ -4144,24 +4146,24 @@
         },
         "functions": {
           "count": 4,
-          "covered": 3,
-          "percent": 75.0
+          "covered": 4,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 84,
-          "covered": 24,
-          "percent": 28.57142857142857
+          "count": 144,
+          "covered": 84,
+          "percent": 58.333333333333336
         },
         "lines": {
           "count": 12,
-          "covered": 9,
-          "percent": 75.0
+          "covered": 12,
+          "percent": 100.0
         },
         "regions": {
           "count": 13,
-          "covered": 10,
-          "notcovered": 3,
-          "percent": 76.92307692307693
+          "covered": 13,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -4182,24 +4184,24 @@
         },
         "functions": {
           "count": 22,
-          "covered": 19,
-          "percent": 86.36363636363636
+          "covered": 21,
+          "percent": 95.45454545454545
         },
         "instantiations": {
-          "count": 104,
-          "covered": 44,
-          "percent": 42.30769230769231
+          "count": 132,
+          "covered": 72,
+          "percent": 54.54545454545454
         },
         "lines": {
           "count": 52,
-          "covered": 47,
-          "percent": 90.38461538461539
+          "covered": 51,
+          "percent": 98.07692307692307
         },
         "regions": {
           "count": 104,
-          "covered": 88,
-          "notcovered": 16,
-          "percent": 84.61538461538461
+          "covered": 99,
+          "notcovered": 5,
+          "percent": 95.1923076923077
         }
       }
     },
@@ -4220,24 +4222,24 @@
         },
         "functions": {
           "count": 42,
-          "covered": 34,
-          "percent": 80.95238095238095
+          "covered": 41,
+          "percent": 97.61904761904762
         },
         "instantiations": {
-          "count": 199,
-          "covered": 143,
-          "percent": 71.85929648241206
+          "count": 280,
+          "covered": 222,
+          "percent": 79.28571428571428
         },
         "lines": {
           "count": 189,
-          "covered": 161,
-          "percent": 85.18518518518519
+          "covered": 186,
+          "percent": 98.4126984126984
         },
         "regions": {
           "count": 265,
-          "covered": 220,
-          "notcovered": 45,
-          "percent": 83.01886792452831
+          "covered": 261,
+          "notcovered": 4,
+          "percent": 98.49056603773585
         }
       }
     },
@@ -4258,24 +4260,24 @@
         },
         "functions": {
           "count": 66,
-          "covered": 38,
-          "percent": 57.57575757575758
+          "covered": 66,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 378,
-          "covered": 292,
-          "percent": 77.24867724867724
+          "count": 535,
+          "covered": 444,
+          "percent": 82.99065420560747
         },
         "lines": {
           "count": 333,
-          "covered": 213,
-          "percent": 63.96396396396396
+          "covered": 329,
+          "percent": 98.7987987987988
         },
         "regions": {
           "count": 552,
-          "covered": 341,
-          "notcovered": 211,
-          "percent": 61.77536231884058
+          "covered": 545,
+          "notcovered": 7,
+          "percent": 98.731884057971
         }
       }
     },
@@ -4296,24 +4298,24 @@
         },
         "functions": {
           "count": 100,
-          "covered": 74,
-          "percent": 74.0
+          "covered": 100,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 537,
-          "covered": 404,
-          "percent": 75.23277467411546
+          "count": 738,
+          "covered": 600,
+          "percent": 81.30081300813008
         },
         "lines": {
           "count": 434,
-          "covered": 322,
-          "percent": 74.19354838709677
+          "covered": 427,
+          "percent": 98.38709677419355
         },
         "regions": {
           "count": 720,
-          "covered": 521,
-          "notcovered": 199,
-          "percent": 72.36111111111111
+          "covered": 703,
+          "notcovered": 17,
+          "percent": 97.63888888888889
         }
       }
     },
@@ -4334,24 +4336,24 @@
         },
         "functions": {
           "count": 24,
-          "covered": 15,
-          "percent": 62.5
+          "covered": 22,
+          "percent": 91.66666666666666
         },
         "instantiations": {
-          "count": 115,
-          "covered": 78,
-          "percent": 67.82608695652173
+          "count": 162,
+          "covered": 123,
+          "percent": 75.92592592592592
         },
         "lines": {
           "count": 85,
-          "covered": 58,
-          "percent": 68.23529411764706
+          "covered": 79,
+          "percent": 92.94117647058822
         },
         "regions": {
           "count": 120,
-          "covered": 81,
-          "notcovered": 39,
-          "percent": 67.5
+          "covered": 113,
+          "notcovered": 7,
+          "percent": 94.16666666666667
         }
       }
     },
@@ -4372,24 +4374,24 @@
         },
         "functions": {
           "count": 62,
-          "covered": 38,
-          "percent": 61.29032258064516
+          "covered": 62,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 361,
-          "covered": 277,
-          "percent": 76.73130193905817
+          "count": 503,
+          "covered": 409,
+          "percent": 81.31212723658051
         },
         "lines": {
           "count": 302,
-          "covered": 211,
-          "percent": 69.86754966887418
+          "covered": 299,
+          "percent": 99.00662251655629
         },
         "regions": {
           "count": 473,
-          "covered": 319,
-          "notcovered": 154,
-          "percent": 67.44186046511628
+          "covered": 466,
+          "notcovered": 7,
+          "percent": 98.5200845665962
         }
       }
     },
@@ -4414,9 +4416,9 @@
           "percent": 90.2439024390244
         },
         "instantiations": {
-          "count": 277,
-          "covered": 198,
-          "percent": 71.48014440433214
+          "count": 285,
+          "covered": 206,
+          "percent": 72.28070175438597
         },
         "lines": {
           "count": 243,
@@ -4452,9 +4454,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 21,
-          "covered": 16,
-          "percent": 76.19047619047619
+          "count": 26,
+          "covered": 21,
+          "percent": 80.76923076923077
         },
         "lines": {
           "count": 20,
@@ -4490,9 +4492,9 @@
           "percent": 94.91525423728814
         },
         "instantiations": {
-          "count": 320,
-          "covered": 239,
-          "percent": 74.6875
+          "count": 343,
+          "covered": 260,
+          "percent": 75.80174927113703
         },
         "lines": {
           "count": 293,
@@ -4528,9 +4530,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 465,
-          "covered": 391,
-          "percent": 84.08602150537634
+          "count": 506,
+          "covered": 428,
+          "percent": 84.58498023715416
         },
         "lines": {
           "count": 102,
@@ -4562,24 +4564,24 @@
         },
         "functions": {
           "count": 57,
-          "covered": 55,
-          "percent": 96.49122807017544
+          "covered": 57,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 188,
-          "covered": 123,
-          "percent": 65.42553191489363
+          "count": 239,
+          "covered": 170,
+          "percent": 71.1297071129707
         },
         "lines": {
           "count": 317,
-          "covered": 305,
-          "percent": 96.21451104100946
+          "covered": 311,
+          "percent": 98.10725552050474
         },
         "regions": {
           "count": 494,
-          "covered": 470,
-          "notcovered": 24,
-          "percent": 95.1417004048583
+          "covered": 477,
+          "notcovered": 17,
+          "percent": 96.5587044534413
         }
       }
     },
@@ -4604,9 +4606,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 813,
-          "covered": 595,
-          "percent": 73.18573185731857
+          "count": 881,
+          "covered": 653,
+          "percent": 74.12031782065834
         },
         "lines": {
           "count": 83,
@@ -4638,24 +4640,24 @@
         },
         "functions": {
           "count": 28,
-          "covered": 19,
-          "percent": 67.85714285714286
+          "covered": 25,
+          "percent": 89.28571428571429
         },
         "instantiations": {
-          "count": 127,
-          "covered": 92,
-          "percent": 72.44094488188976
+          "count": 176,
+          "covered": 139,
+          "percent": 78.97727272727273
         },
         "lines": {
           "count": 103,
-          "covered": 73,
-          "percent": 70.87378640776699
+          "covered": 91,
+          "percent": 88.3495145631068
         },
         "regions": {
           "count": 117,
-          "covered": 82,
-          "notcovered": 35,
-          "percent": 70.08547008547008
+          "covered": 102,
+          "notcovered": 15,
+          "percent": 87.17948717948718
         }
       }
     },
@@ -4676,24 +4678,24 @@
         },
         "functions": {
           "count": 76,
-          "covered": 45,
-          "percent": 59.210526315789465
+          "covered": 76,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 310,
-          "covered": 230,
-          "percent": 74.19354838709677
+          "count": 430,
+          "covered": 348,
+          "percent": 80.93023255813954
         },
         "lines": {
           "count": 289,
-          "covered": 181,
-          "percent": 62.629757785467135
+          "covered": 287,
+          "percent": 99.30795847750866
         },
         "regions": {
           "count": 389,
-          "covered": 234,
-          "notcovered": 155,
-          "percent": 60.15424164524421
+          "covered": 384,
+          "notcovered": 5,
+          "percent": 98.7146529562982
         }
       }
     },
@@ -4714,24 +4716,24 @@
         },
         "functions": {
           "count": 38,
-          "covered": 29,
-          "percent": 76.31578947368422
+          "covered": 36,
+          "percent": 94.73684210526316
         },
         "instantiations": {
-          "count": 271,
-          "covered": 225,
-          "percent": 83.02583025830258
+          "count": 404,
+          "covered": 356,
+          "percent": 88.11881188118812
         },
         "lines": {
           "count": 167,
-          "covered": 136,
-          "percent": 81.437125748503
+          "covered": 157,
+          "percent": 94.0119760479042
         },
         "regions": {
           "count": 222,
-          "covered": 184,
-          "notcovered": 38,
-          "percent": 82.88288288288288
+          "covered": 212,
+          "notcovered": 10,
+          "percent": 95.4954954954955
         }
       }
     },
@@ -4756,9 +4758,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 257,
-          "covered": 209,
-          "percent": 81.32295719844358
+          "count": 317,
+          "covered": 268,
+          "percent": 84.54258675078864
         },
         "lines": {
           "count": 166,
@@ -4832,9 +4834,9 @@
           "percent": 95.58823529411765
         },
         "instantiations": {
-          "count": 683,
-          "covered": 568,
-          "percent": 83.16251830161055
+          "count": 706,
+          "covered": 591,
+          "percent": 83.71104815864022
         },
         "lines": {
           "count": 358,
@@ -4870,9 +4872,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 256,
-          "covered": 239,
-          "percent": 93.359375
+          "count": 266,
+          "covered": 249,
+          "percent": 93.60902255639098
         },
         "lines": {
           "count": 119,
@@ -4904,24 +4906,24 @@
         },
         "functions": {
           "count": 75,
-          "covered": 70,
-          "percent": 93.33333333333333
+          "covered": 71,
+          "percent": 94.66666666666667
         },
         "instantiations": {
-          "count": 622,
-          "covered": 519,
-          "percent": 83.44051446945338
+          "count": 651,
+          "covered": 548,
+          "percent": 84.17818740399386
         },
         "lines": {
           "count": 345,
-          "covered": 328,
-          "percent": 95.07246376811594
+          "covered": 331,
+          "percent": 95.94202898550724
         },
         "regions": {
           "count": 437,
-          "covered": 412,
-          "notcovered": 25,
-          "percent": 94.27917620137299
+          "covered": 417,
+          "notcovered": 20,
+          "percent": 95.4233409610984
         }
       }
     },
@@ -4942,24 +4944,24 @@
         },
         "functions": {
           "count": 102,
-          "covered": 78,
-          "percent": 76.47058823529412
+          "covered": 102,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 1096,
-          "covered": 939,
-          "percent": 85.67518248175182
+          "count": 1469,
+          "covered": 1288,
+          "percent": 87.6786929884275
         },
         "lines": {
           "count": 377,
-          "covered": 297,
-          "percent": 78.77984084880637
+          "covered": 374,
+          "percent": 99.20424403183023
         },
         "regions": {
           "count": 500,
-          "covered": 392,
-          "notcovered": 108,
-          "percent": 78.4
+          "covered": 498,
+          "notcovered": 2,
+          "percent": 99.6
         }
       }
     },
@@ -4980,24 +4982,24 @@
         },
         "functions": {
           "count": 75,
-          "covered": 63,
-          "percent": 84.0
+          "covered": 75,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 330,
-          "covered": 254,
-          "percent": 76.96969696969698
+          "count": 386,
+          "covered": 309,
+          "percent": 80.0518134715026
         },
         "lines": {
           "count": 309,
-          "covered": 255,
-          "percent": 82.52427184466019
+          "covered": 304,
+          "percent": 98.38187702265373
         },
         "regions": {
           "count": 409,
-          "covered": 317,
-          "notcovered": 92,
-          "percent": 77.50611246943765
+          "covered": 399,
+          "notcovered": 10,
+          "percent": 97.55501222493888
         }
       }
     },
@@ -5022,9 +5024,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 495,
-          "covered": 449,
-          "percent": 90.7070707070707
+          "count": 531,
+          "covered": 479,
+          "percent": 90.20715630885122
         },
         "lines": {
           "count": 49,
@@ -5056,24 +5058,24 @@
         },
         "functions": {
           "count": 106,
-          "covered": 80,
-          "percent": 75.47169811320755
+          "covered": 106,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 637,
-          "covered": 484,
-          "percent": 75.98116169544741
+          "count": 812,
+          "covered": 658,
+          "percent": 81.03448275862068
         },
         "lines": {
           "count": 382,
-          "covered": 296,
-          "percent": 77.4869109947644
+          "covered": 382,
+          "percent": 100.0
         },
         "regions": {
           "count": 497,
-          "covered": 381,
-          "notcovered": 116,
-          "percent": 76.65995975855131
+          "covered": 497,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -5094,24 +5096,24 @@
         },
         "functions": {
           "count": 20,
-          "covered": 12,
-          "percent": 60.0
+          "covered": 20,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 70,
-          "covered": 47,
-          "percent": 67.14285714285714
+          "count": 112,
+          "covered": 89,
+          "percent": 79.46428571428571
         },
         "lines": {
           "count": 68,
-          "covered": 44,
-          "percent": 64.70588235294117
+          "covered": 68,
+          "percent": 100.0
         },
         "regions": {
           "count": 75,
-          "covered": 43,
-          "notcovered": 32,
-          "percent": 57.333333333333336
+          "covered": 75,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -5132,24 +5134,24 @@
         },
         "functions": {
           "count": 59,
-          "covered": 36,
-          "percent": 61.016949152542374
+          "covered": 59,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 128,
-          "covered": 68,
-          "percent": 53.125
+          "count": 168,
+          "covered": 108,
+          "percent": 64.28571428571429
         },
         "lines": {
           "count": 183,
-          "covered": 114,
-          "percent": 62.295081967213115
+          "covered": 183,
+          "percent": 100.0
         },
         "regions": {
           "count": 236,
-          "covered": 150,
-          "notcovered": 86,
-          "percent": 63.559322033898304
+          "covered": 236,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -5174,9 +5176,9 @@
           "percent": 80.0
         },
         "instantiations": {
-          "count": 514,
-          "covered": 170,
-          "percent": 33.07392996108949
+          "count": 568,
+          "covered": 224,
+          "percent": 39.436619718309856
         },
         "lines": {
           "count": 47,
@@ -5208,24 +5210,24 @@
         },
         "functions": {
           "count": 15,
-          "covered": 9,
-          "percent": 60.0
+          "covered": 15,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 72,
-          "covered": 57,
-          "percent": 79.16666666666666
+          "count": 117,
+          "covered": 102,
+          "percent": 87.17948717948718
         },
         "lines": {
           "count": 47,
-          "covered": 29,
-          "percent": 61.702127659574465
+          "covered": 47,
+          "percent": 100.0
         },
         "regions": {
           "count": 69,
-          "covered": 40,
-          "notcovered": 29,
-          "percent": 57.971014492753625
+          "covered": 69,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -5246,24 +5248,24 @@
         },
         "functions": {
           "count": 6,
-          "covered": 3,
-          "percent": 50.0
+          "covered": 4,
+          "percent": 66.66666666666666
         },
         "instantiations": {
-          "count": 16,
-          "covered": 3,
-          "percent": 18.75
+          "count": 22,
+          "covered": 9,
+          "percent": 40.909090909090914
         },
         "lines": {
           "count": 16,
-          "covered": 9,
-          "percent": 56.25
+          "covered": 12,
+          "percent": 75.0
         },
         "regions": {
           "count": 19,
-          "covered": 9,
-          "notcovered": 10,
-          "percent": 47.368421052631575
+          "covered": 14,
+          "notcovered": 5,
+          "percent": 73.68421052631578
         }
       }
     },
@@ -5284,24 +5286,24 @@
         },
         "functions": {
           "count": 27,
-          "covered": 24,
-          "percent": 88.88888888888889
+          "covered": 26,
+          "percent": 96.29629629629629
         },
         "instantiations": {
-          "count": 264,
-          "covered": 223,
-          "percent": 84.46969696969698
+          "count": 324,
+          "covered": 278,
+          "percent": 85.80246913580247
         },
         "lines": {
           "count": 129,
-          "covered": 115,
-          "percent": 89.14728682170544
+          "covered": 126,
+          "percent": 97.67441860465115
         },
         "regions": {
           "count": 202,
-          "covered": 175,
-          "notcovered": 27,
-          "percent": 86.63366336633663
+          "covered": 194,
+          "notcovered": 8,
+          "percent": 96.03960396039604
         }
       }
     },
@@ -5322,24 +5324,24 @@
         },
         "functions": {
           "count": 4,
-          "covered": 2,
-          "percent": 50.0
+          "covered": 4,
+          "percent": 100.0
         },
         "instantiations": {
-          "count": 20,
-          "covered": 16,
-          "percent": 80.0
+          "count": 34,
+          "covered": 30,
+          "percent": 88.23529411764706
         },
         "lines": {
           "count": 14,
-          "covered": 4,
-          "percent": 28.57142857142857
+          "covered": 14,
+          "percent": 100.0
         },
         "regions": {
           "count": 22,
-          "covered": 6,
-          "notcovered": 16,
-          "percent": 27.27272727272727
+          "covered": 22,
+          "notcovered": 0,
+          "percent": 100.0
         }
       }
     },
@@ -5364,9 +5366,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 93,
-          "covered": 72,
-          "percent": 77.41935483870968
+          "count": 124,
+          "covered": 103,
+          "percent": 83.06451612903226
         },
         "lines": {
           "count": 42,
@@ -5398,24 +5400,24 @@
         },
         "functions": {
           "count": 48,
-          "covered": 35,
-          "percent": 72.91666666666666
+          "covered": 46,
+          "percent": 95.83333333333334
         },
         "instantiations": {
-          "count": 174,
-          "covered": 104,
-          "percent": 59.77011494252874
+          "count": 279,
+          "covered": 192,
+          "percent": 68.81720430107528
         },
         "lines": {
           "count": 214,
-          "covered": 166,
-          "percent": 77.57009345794393
+          "covered": 211,
+          "percent": 98.5981308411215
         },
         "regions": {
           "count": 292,
-          "covered": 225,
-          "notcovered": 67,
-          "percent": 77.05479452054793
+          "covered": 285,
+          "notcovered": 7,
+          "percent": 97.6027397260274
         }
       }
     },
@@ -5436,24 +5438,24 @@
         },
         "functions": {
           "count": 50,
-          "covered": 43,
-          "percent": 86.0
+          "covered": 48,
+          "percent": 96.0
         },
         "instantiations": {
-          "count": 269,
-          "covered": 194,
-          "percent": 72.11895910780669
+          "count": 372,
+          "covered": 280,
+          "percent": 75.26881720430107
         },
         "lines": {
           "count": 197,
-          "covered": 176,
-          "percent": 89.34010152284264
+          "covered": 193,
+          "percent": 97.96954314720813
         },
         "regions": {
           "count": 262,
-          "covered": 228,
-          "notcovered": 34,
-          "percent": 87.02290076335878
+          "covered": 256,
+          "notcovered": 6,
+          "percent": 97.70992366412212
         }
       }
     },
@@ -5478,9 +5480,9 @@
           "percent": 100.0
         },
         "instantiations": {
-          "count": 122,
-          "covered": 97,
-          "percent": 79.50819672131148
+          "count": 152,
+          "covered": 127,
+          "percent": 83.55263157894737
         },
         "lines": {
           "count": 236,

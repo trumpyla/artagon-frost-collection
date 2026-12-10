@@ -4,27 +4,34 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-10
 ---
 
 # Benchmarking Frost
 
 Benchmarks are optimized executables with calibrated batches and retained raw
 samples. They assert observable answers before timing. They are evidence for
-the stated inputs on the measured host, not pass/fail correctness gates.
+the stated inputs on the measured host, not pass/fail correctness gates. See
+[Frost Benchmarks](../benchmarks.md) for the live measured Wave W1 report.
 
 ```sh
-cargo bench --locked --all-features --bench ordered_sets
-cargo bench --locked --all-features --bench adaptive_maps
-cargo bench --locked --all-features --bench snapshots
-cargo bench --locked --all-features --bench set_operations
-cargo bench --locked --all-features --bench performance_review
-cargo bench --locked --features int-set --bench integer_sets
-cargo bench --locked --features int-set,std --bench integer_output
-cargo bench --locked -p frost-trie --bench exotic_prefix
-cargo bench --locked -p frost-mphf --bench exotic_mphf
-cargo bench --locked -p frost-integer --features succinct --bench exotic_elias_fano
-cargo bench --locked -p frost-interval --features lpm --bench exotic_lpm
+make bench-list
+make bench BENCH=hashed_collections
+make bench BENCH=bags_multimaps_bimaps
+make bench BENCH=ordered_sets
+make bench BENCH=adaptive_maps
+make bench BENCH=snapshots
+make bench BENCH=set_operations
+make bench BENCH=performance_review
+make bench BENCH=integer_sets
+make bench BENCH=integer_output
+make bench BENCH=exotic_prefix
+make bench BENCH=exotic_mphf
+make bench BENCH=exotic_elias_fano
+make bench BENCH=exotic_lpm
+make bench BENCH=exotic_filters
+make bench-quick
+make bench-criterion
 ```
 
 `ordered_sets` covers ratio boundaries, balanced input, prefix/tail clusters,
@@ -48,17 +55,19 @@ identical-harness reproduction script, comparing baseline
 x86-64 and x86-64-v3 separately; changing the target CPU is not a source-level
 speedup and must not be hidden in the aggregate.
 
-At the E5 base (`03e7344c`), `make catalog-inventory` matches **18/18 targets and 4,885 cases** against the seven package inventories (up from **14/14 targets and 4,338 cases** across five inventories at E4). [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
+At Wave W1 (`a228a200`), `make catalog-inventory` and `make bench-list` match **21/21 workspace targets and 5,435 cases** across all eight package inventories (plus `1` isolated Criterion pilot target / `1` case in root [`verification/metadata/bench-inventory.json`](../../verification/metadata/bench-inventory.json) = **22 targets / 5,436 cases**, up from **19/19 targets and 5,025 cases** at E6 and **18/18 targets and 4,885 cases** at E5). [CRATES.md §6](../../CRATES.md#6-test-and-benchmark-metadata) defines the case metadata.
 
 | Package | Targets / cases | Cases by executable |
 | --- | ---: | --- |
 | `frost-collections` | 2 / 152 | `performance_review` 140, `set_operations` 12 |
 | `frost-concurrent` | 1 / 16 | `snapshots` 16 |
+| `frost-filter` | 1 / 196 | `exotic_filters` 196 |
 | `frost-integer` | 8 / 3,109 | `exotic_elias_fano` 75, `integer_bags` 295, `integer_bimaps` 295, `integer_maps` 291, `integer_multimaps` 179, `integer_output` 115, `integer_sets` 502, `ranked_calibration` 1,357 |
-| `frost-interval` | 3 / 1,233 | `exotic_lpm` 234, `interval_indexes` 248, `packed_calibration` 751 |
-| `frost-mphf` | 1 / 172 | `exotic_mphf` 172 |
-| `frost-stored` | 2 / 137 | `adaptive_maps` 8, `ordered_sets` 129 |
+| `frost-interval` | 3 / 1,266 | `exotic_lpm` 267, `interval_indexes` 248, `packed_calibration` 751 |
+| `frost-mphf` | 1 / 205 | `exotic_mphf` 205 |
+| `frost-stored` | 4 / 425 | `adaptive_maps` 8, `bags_multimaps_bimaps` 180, `hashed_collections` 108, `ordered_sets` 129 |
 | `frost-trie` | 1 / 66 | `exotic_prefix` 66 |
+| Root (isolated pilot) | 1 / 1 | `verification/criterion-pilot/benches/ordered_set.rs` 1 |
 
 Run `make bench-footprint` for deterministic space bounds. It runs
 [footprint tests](../../crates/frost-collections/tests/footprint_bounds.rs) in
@@ -132,15 +141,30 @@ tests when they express the intended algorithmic complexity.
   [frost-integer](../../crates/frost-integer/verification/metadata/bench-inventory.json),
   [frost-interval](../../crates/frost-interval/verification/metadata/bench-inventory.json),
   [frost-concurrent](../../crates/frost-concurrent/verification/metadata/bench-inventory.json),
-  [frost-trie](../../crates/frost-trie/verification/metadata/bench-inventory.json), and
-  [frost-mphf](../../crates/frost-mphf/verification/metadata/bench-inventory.json))
+  [frost-trie](../../crates/frost-trie/verification/metadata/bench-inventory.json),
+  [frost-mphf](../../crates/frost-mphf/verification/metadata/bench-inventory.json),
+  [frost-filter](../../crates/frost-filter/verification/metadata/bench-inventory.json), and
+  root [criterion-pilot](../../verification/metadata/bench-inventory.json))
   via [`verification/catalog`](../../verification/catalog/Cargo.toml).
 - Never collect timing samples from binaries built with `-C instrument-coverage`
   (`cargo-llvm-cov`), sanitizer instrumentation (`cargo-fuzz` / AddressSanitizer),
   Miri, or Loom, and never run benchmarks concurrently with `make check`,
   `make coverage`, `make mutants`, or `make fuzz-smoke`.
-- Keep answer validation outside the timed loop using `measure` and
-  `measure_with_setup` in [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
+- Keep answer validation outside the timed loop using `measure`,
+  `measure_with_setup`, `measure_with_setup_output`, and
+  `measure_batched_setup_output` in
+  [`crates/frost-test-support/src/bench.rs`](../../crates/frost-test-support/src/bench.rs).
+  `measure_with_setup_output` drops produced outputs outside the timed region;
+  `measure_batched_setup_output` prepares `batch_k` inputs outside timing, times
+  one loop over `batch_k` fast O(1) consuming calls, and drops all `batch_k`
+  outputs after the clock stops so sub-100 ns moves are not dominated by
+  single-call timer quantization. Every shared-harness target reads
+  `FROST_BENCH_LIST` (active only on exact `"1"`, taking precedence over quick
+  mode), `FROST_BENCH_QUICK` (active only on exact `"1"`, emitting an in-band
+  `# frost-bench mode=quick publishable=false` first line before the CSV
+  header), and `FROST_BENCH_FILTER` (via `BenchFilter::from_env()`), and MUST
+  call `support::finish()` at exit so an unmatched filter exits with status `2`
+  (pinned by `crates/frost-test-support/tests/bench_harness.rs`).
   State explicitly whether input construction, clone/thaw staging, result
   destruction, and worker-thread lifecycle are inside or outside the timed
   region.

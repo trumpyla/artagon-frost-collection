@@ -124,6 +124,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n0.hit_0.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n0 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n0.hit_0.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -134,7 +154,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n0.hit_0.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n0.hit_0.std_hash_set.contains",
+        "control": "filter.random_u64.n0.hit_0.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -285,6 +305,84 @@
         ]
       },
       {
+        "name": "filter.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n0 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.hit_0.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n0 hit_0",
+        "control": "filter.random_u64.4b.n0.hit_0.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> build control at n0 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n0.prefiltered_fuse8_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n0 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_0.std_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -406,6 +504,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n1024.hit_0.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n1024 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_0.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -416,7 +534,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n1024.hit_0.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n1024.hit_0.std_hash_set.contains",
+        "control": "filter.random_u64.n1024.hit_0.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -547,6 +665,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n1024.hit_10.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n1024 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_10.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -557,7 +695,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n1024.hit_10.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n1024.hit_10.std_hash_set.contains",
+        "control": "filter.random_u64.n1024.hit_10.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -688,6 +826,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n1024.hit_50.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n1024 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_50.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -698,7 +856,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n1024.hit_50.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n1024.hit_50.std_hash_set.contains",
+        "control": "filter.random_u64.n1024.hit_50.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -829,6 +987,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n1024.hit_90.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n1024 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_90.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -839,7 +1017,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n1024.hit_90.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n1024.hit_90.std_hash_set.contains",
+        "control": "filter.random_u64.n1024.hit_90.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -970,6 +1148,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n1024.hit_100.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n1024 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n1024.hit_100.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -980,7 +1178,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n1024.hit_100.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n1024.hit_100.std_hash_set.contains",
+        "control": "filter.random_u64.n1024.hit_100.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1131,6 +1329,240 @@
         ]
       },
       {
+        "name": "filter.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n1024 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_0.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n1024 hit_0",
+        "control": "filter.random_u64.4b.n1024.hit_0.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n1024 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_10.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n1024 hit_10",
+        "control": "filter.random_u64.4b.n1024.hit_10.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n1024 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_50.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n1024 hit_50",
+        "control": "filter.random_u64.4b.n1024.hit_50.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n1024 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_90.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n1024 hit_90",
+        "control": "filter.random_u64.4b.n1024.hit_90.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n1024 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.hit_100.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n1024 hit_100",
+        "control": "filter.random_u64.4b.n1024.hit_100.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> build control at n1024 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n1024.prefiltered_fuse8_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n1024 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_0.std_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1252,6 +1684,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n16384.hit_0.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n16384 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_0.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1262,7 +1714,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n16384.hit_0.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n16384.hit_0.std_hash_set.contains",
+        "control": "filter.random_u64.n16384.hit_0.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1393,6 +1845,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n16384.hit_10.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n16384 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_10.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1403,7 +1875,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n16384.hit_10.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n16384.hit_10.std_hash_set.contains",
+        "control": "filter.random_u64.n16384.hit_10.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1534,6 +2006,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n16384.hit_50.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n16384 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_50.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1544,7 +2036,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n16384.hit_50.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n16384.hit_50.std_hash_set.contains",
+        "control": "filter.random_u64.n16384.hit_50.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1675,6 +2167,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n16384.hit_90.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n16384 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_90.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1685,7 +2197,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n16384.hit_90.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n16384.hit_90.std_hash_set.contains",
+        "control": "filter.random_u64.n16384.hit_90.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1816,6 +2328,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n16384.hit_100.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n16384 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n16384.hit_100.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -1826,7 +2358,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n16384.hit_100.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n16384.hit_100.std_hash_set.contains",
+        "control": "filter.random_u64.n16384.hit_100.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -1977,6 +2509,240 @@
         ]
       },
       {
+        "name": "filter.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n16384 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_0.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n16384 hit_0",
+        "control": "filter.random_u64.4b.n16384.hit_0.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n16384 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_10.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n16384 hit_10",
+        "control": "filter.random_u64.4b.n16384.hit_10.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n16384 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_50.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n16384 hit_50",
+        "control": "filter.random_u64.4b.n16384.hit_50.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n16384 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_90.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n16384 hit_90",
+        "control": "filter.random_u64.4b.n16384.hit_90.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n16384 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.hit_100.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n16384 hit_100",
+        "control": "filter.random_u64.4b.n16384.hit_100.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> build control at n16384 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n16384.prefiltered_fuse8_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n16384 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_0.std_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2098,6 +2864,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n262144.hit_0.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n262144 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_0.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2108,7 +2894,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n262144.hit_0.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n262144.hit_0.std_hash_set.contains",
+        "control": "filter.random_u64.n262144.hit_0.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -2239,6 +3025,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n262144.hit_10.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n262144 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_10.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2249,7 +3055,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n262144.hit_10.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n262144.hit_10.std_hash_set.contains",
+        "control": "filter.random_u64.n262144.hit_10.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -2380,6 +3186,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n262144.hit_50.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n262144 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_50.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2390,7 +3216,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n262144.hit_50.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n262144.hit_50.std_hash_set.contains",
+        "control": "filter.random_u64.n262144.hit_50.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -2521,6 +3347,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n262144.hit_90.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n262144 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_90.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2531,7 +3377,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n262144.hit_90.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n262144.hit_90.std_hash_set.contains",
+        "control": "filter.random_u64.n262144.hit_90.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -2662,6 +3508,26 @@
         ]
       },
       {
+        "name": "filter.random_u64.n262144.hit_100.frozen_hash_set.contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Unprefiltered sealed Frozen<HashSet<u64>> contains control at n262144 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
         "name": "filter.random_u64.n262144.hit_100.prefiltered_fuse8_hash_set.contains",
         "timing": "operation",
         "status": "unreviewed",
@@ -2672,7 +3538,7 @@
         ],
         "features": "inherit",
         "scenario": "family filter; dataset random_u64.n262144.hit_100.prefiltered_fuse8_hash_set; operation contains",
-        "control": "filter.random_u64.n262144.hit_100.std_hash_set.contains",
+        "control": "filter.random_u64.n262144.hit_100.frozen_hash_set.contains",
         "area": "filter",
         "provenance": "discovery:bench-list",
         "seed": "fixed",
@@ -2816,6 +3682,240 @@
         "control": "filter.random_u64.n262144.std_hash_set.build",
         "area": "filter",
         "provenance": "discovery:bench-list",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n262144 hit_0",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_0.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n262144 hit_0",
+        "control": "filter.random_u64.4b.n262144.hit_0.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n262144 hit_10",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_10.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n262144 hit_10",
+        "control": "filter.random_u64.4b.n262144.hit_10.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n262144 hit_50",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_50.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n262144 hit_50",
+        "control": "filter.random_u64.4b.n262144.hit_50.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n262144 hit_90",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_90.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n262144 hit_90",
+        "control": "filter.random_u64.4b.n262144.hit_90.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> lookup control at n262144 hit_100",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.hit_100.prefiltered_fuse8_hash_map.get",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> LookupRef::get at n262144 hit_100",
+        "control": "filter.random_u64.4b.n262144.hit_100.std_hash_map.get",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.std_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "native-control",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Exact std::collections::HashMap<u64, u32> build control at n262144 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-FILTER-AMQ"
+        ]
+      },
+      {
+        "name": "filter.random_u64.4b.n262144.prefiltered_fuse8_hash_map.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "filter"
+        ],
+        "features": "inherit",
+        "scenario": "Prefiltered<FrozenBinaryFuse8<u64>, Frozen<HashMap<u64, u32>>> try_build_map filter-only build over existing sealed HashMap at n262144 (setup and output drop outside timing)",
+        "control": "none",
+        "area": "filter",
+        "provenance": "crates/frost-filter/benches/exotic_filters.rs",
         "seed": "fixed",
         "cost": "timed",
         "contracts": [

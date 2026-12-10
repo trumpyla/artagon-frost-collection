@@ -1,0 +1,77 @@
+meta	schema	frost-sota/1
+meta	os	macos
+meta	arch	aarch64
+meta	kernel	27.2.0
+meta	host_model	Mac14,10
+meta	cpu	Apple M2 Pro
+meta	parallelism	12
+meta	cpu_affinity	unknown
+meta	llc_bytes	unknown
+meta	llc_source	unknown
+meta	eviction_bytes	unknown
+meta	rounds	3
+sample	int_set.warm	1	1	frost	1024	6416
+sample	int_set.warm	1	2	control	1024	8208
+sample	int_set.warm	1	3	control	1024	7834
+sample	int_set.warm	1	4	frost	1024	6333
+sample	int_set.warm	2	1	frost	1024	6416
+sample	int_set.warm	2	2	control	1024	7750
+sample	int_set.warm	2	3	control	1024	7667
+sample	int_set.warm	2	4	frost	1024	6291
+sample	int_set.warm	3	1	frost	1024	6458
+sample	int_set.warm	3	2	control	1024	7834
+sample	int_set.warm	3	3	control	1024	7792
+sample	int_set.warm	3	4	frost	1024	6625
+skip	int_set.cold	unknown_llc
+sample	prefix_set.warm	1	1	frost	1024	74708
+sample	prefix_set.warm	1	2	control	1024	151208
+sample	prefix_set.warm	1	3	control	1024	139541
+sample	prefix_set.warm	1	4	frost	1024	74041
+sample	prefix_set.warm	2	1	frost	1024	72375
+sample	prefix_set.warm	2	2	control	1024	141125
+sample	prefix_set.warm	2	3	control	1024	135166
+sample	prefix_set.warm	2	4	frost	1024	73375
+sample	prefix_set.warm	3	1	frost	1024	72000
+sample	prefix_set.warm	3	2	control	1024	138000
+sample	prefix_set.warm	3	3	control	1024	137708
+sample	prefix_set.warm	3	4	frost	1024	74666
+skip	prefix_set.cold	unknown_llc
+sample	mphf_map.warm	1	1	frost	1024	22625
+sample	mphf_map.warm	1	2	control	1024	6459
+sample	mphf_map.warm	1	3	control	1024	6083
+sample	mphf_map.warm	1	4	frost	1024	22250
+sample	mphf_map.warm	2	1	frost	1024	22000
+sample	mphf_map.warm	2	2	control	1024	6417
+sample	mphf_map.warm	2	3	control	1024	6458
+sample	mphf_map.warm	2	4	frost	1024	22000
+sample	mphf_map.warm	3	1	frost	1024	22125
+sample	mphf_map.warm	3	2	control	1024	6041
+sample	mphf_map.warm	3	3	control	1024	6084
+sample	mphf_map.warm	3	4	frost	1024	22042
+skip	mphf_map.cold	unknown_llc
+sample	elias_fano_set.warm	1	1	frost	1024	71834
+sample	elias_fano_set.warm	1	2	control	1024	8500
+sample	elias_fano_set.warm	1	3	control	1024	8333
+sample	elias_fano_set.warm	1	4	frost	1024	69792
+sample	elias_fano_set.warm	2	1	frost	1024	65875
+sample	elias_fano_set.warm	2	2	control	1024	8417
+sample	elias_fano_set.warm	2	3	control	1024	8375
+sample	elias_fano_set.warm	2	4	frost	1024	64708
+sample	elias_fano_set.warm	3	1	frost	1024	65625
+sample	elias_fano_set.warm	3	2	control	1024	8417
+sample	elias_fano_set.warm	3	3	control	1024	8333
+sample	elias_fano_set.warm	3	4	frost	1024	78833
+skip	elias_fano_set.cold	unknown_llc
+sample	lpm_map.warm	1	1	frost	2048	204458
+sample	lpm_map.warm	1	2	control	2048	1129541
+sample	lpm_map.warm	1	3	control	2048	1151292
+sample	lpm_map.warm	1	4	frost	2048	207917
+sample	lpm_map.warm	2	1	frost	2048	214250
+sample	lpm_map.warm	2	2	control	2048	1246375
+sample	lpm_map.warm	2	3	control	2048	1134667
+sample	lpm_map.warm	2	4	frost	2048	203458
+sample	lpm_map.warm	3	1	frost	2048	194875
+sample	lpm_map.warm	3	2	control	2048	1174083
+sample	lpm_map.warm	3	3	control	2048	1128084
+sample	lpm_map.warm	3	4	frost	2048	203208
+skip	lpm_map.cold	unknown_llc

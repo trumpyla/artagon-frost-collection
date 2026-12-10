@@ -1,0 +1,43 @@
+{
+  "schema": "frost-build-workflow-policy/v1",
+  "task": "frost-q5l",
+  "adr": "ADR-0018",
+  "ci_yml_untouched": true,
+  "kache_experiment": {
+    "workflow": ".github/workflows/kache-experiment.yml",
+    "driver": "scripts/kache-ci-experiment.sh",
+    "observation_schema": "frost-kache-ci-observation/v1",
+    "arm_schema": "frost-kache-ci-arm/v1",
+    "runner": "ubuntu-24.04",
+    "target": "x86_64-unknown-linux-gnu",
+    "pinned_rust": "1.99.1",
+    "pinned_kache_version": "2.3.1",
+    "pinned_kache_linux_asset": "kache-x86_64-unknown-linux-musl.tar.gz",
+    "pinned_kache_linux_sha256": "6f1ff3f9faf5a9bb0e38501c5bfe9ab5b4a980834f1c835d09ad5b0fdf9b6ab9",
+    "min_paired_rounds": 5,
+    "alternating_order": "odd rounds: plain -> cold; even rounds: cold -> plain; fresh runner for restore -> warm",
+    "decision_formula": "h * W + (1 - h) * M < P",
+    "rollout_threshold": "median_net_savings >= max(2.0s, 0.05 * median_plain) and positive lower bound across paired rounds",
+    "status_linux_x86_64": "not_checked_pending_manual_workflow_dispatch"
+  },
+  "samply_profiling": {
+    "driver": "scripts/bench-profile.sh",
+    "observation_schema": "frost-bench-profile-observation/v1",
+    "pinned_samply_version": "0.13.1",
+    "release_tag": "samply-v0.13.1",
+    "checksums": {
+      "aarch64-apple-darwin": {
+        "asset": "samply-aarch64-apple-darwin.tar.xz",
+        "sha256": "7597239aa3769e75058be5ed359dbfe067f5e7714a5f052c45dd81d509aec17f"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "asset": "samply-x86_64-unknown-linux-gnu.tar.xz",
+        "sha256": "61875daad67888798690dea3cb2748279df6ac299c5c6a857d67eed7642473d9"
+      }
+    },
+    "raw_profile_policy": "private_scratch_do_not_publish",
+    "redacted_fields": ["usernames", "hostnames", "absolute_paths", "raw_argv", "env_dumps"],
+    "status_macos_aarch64": "not_checked_live_capture",
+    "status_linux_x86_64": "not_checked_live_capture"
+  }
+}

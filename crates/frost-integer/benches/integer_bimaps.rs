@@ -613,4 +613,5 @@ fn main() {
     }
     run_primary_sweep(&mut ctx);
     run_regime_and_cold_sweeps(&mut ctx);
+    support::finish();
 }

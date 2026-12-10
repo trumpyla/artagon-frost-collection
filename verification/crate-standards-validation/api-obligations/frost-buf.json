@@ -1,0 +1,351 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-buf",
+  "crate_name": "frost_buf",
+  "tier": "tier-0",
+  "role": "sole unsafe-bearing inline buffer primitive (InlineBuf, InlineIntoIter); #![no_std] leaf",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-buf/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 195,
+  "catalog_summary": {
+    "total_cases": 19,
+    "curated": 19,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 5,
+    "partial": 1,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-BUF-001",
+      "item_path": "frost_buf::InlineBuf::{new, len, is_empty, is_full, as_slice, as_mut_slice, get, push, pop, truncate, clear, Default}",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "InlineBuf maintains an initialized 0..len prefix across push, pop, truncate, clear, and slice access for N=0..=N without reading uninitialized slots.",
+      "category": "read-and-prefix",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "crates/frost-buf/src/buf.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_BUF-002",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_read_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_read! comparing InlineBuf len, is_empty, is_full, as_slice, as_mut_slice, get, and pop against Vec<u32> across sizes 0/1/2/3/N",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-BUF_LIB-001",
+          "package": "frost-buf",
+          "target": "src/lib.rs",
+          "selector": "test:buf::tests::is_empty_tracks_length_in_both_directions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/src/buf.rs",
+          "oracle_and_bound": "Exact is_empty, is_full and len values after every push and pop, including non-empty and full states",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-001",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:push_pop_truncate_and_debug_preserve_prefix",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Exact element prefix, lengths, and Debug output across push, pop, and truncate",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-004",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:zero_sized_zero_capacity_and_over_aligned",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Alignment checks, drop counts, and exact element equality for ZST, N=0, and over-aligned payloads",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-BUF-002",
+      "item_path": "frost_buf::InlineBuf::{try_push, push_overflow, FromIterator}",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "Full InlineBuf::try_push returns Err(item) with zero premature drops for non-Clone elements and unchanged prefix; panicking push/FromIterator overflow drops every initialized and rejected element exactly once.",
+      "category": "rejected-ownership",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "crates/frost-buf/src/buf.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_BUF-004",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_rejected_try_push_non_clone_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_rejected! with non-Clone DropTracked verifying full try_push returns Err(item) with zero premature drops and unchanged prefix",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-005",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:panicking_push_overflow_preserves_prefix_and_drops_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Exact element prefix and single-drop count on capacity overflow panic",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-006",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:panicking_from_iterator_overflow_drops_every_element_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Exact drop count of one for every produced element on FromIterator capacity panic",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-BUF-003",
+      "item_path": "frost_buf::InlineBuf::{take_into_vec, take_iter}",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "Ownership transfer via take_into_vec and take_iter moves every initialized element in order with zero premature drops and empties the buffer cleanly.",
+      "category": "reclaim-transfer",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "crates/frost-buf/src/buf.rs",
+      "profile": "alloc / core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_BUF-003",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_reclaim_take_into_vec_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_reclaim! with DropTracked<usize> verifying exact order and zero drops during take_into_vec transfer and exactly-once drop on sink drop",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-002",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:take_into_vec_and_take_iter_drop_each_owner_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Exact per-element drop count of one across take_into_vec and owning iterator drain",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-BUF-004",
+      "item_path": "frost_buf::InlineIntoIter::{next, next_back, size_hint, len, first_mut, Debug, Drop, FusedIterator, ExactSizeIterator, DoubleEndedIterator}",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "InlineIntoIter satisfies forward, double-ended, exact-size, fused, Debug, first_mut() (including None when empty/exhausted), and partial-consumption single-drop conservation.",
+      "category": "iterator-and-drop",
+      "contract_id": "C-ITERATOR-PROPERTIES",
+      "contract_source": "crates/frost-buf/src/buf.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_BUF-001",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_iter_and_first_mut_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_iter! [back, exact, fused] and [owned_drop] plus empty/exhausted InlineIntoIter::first_mut() None verification across sizes 0/1/2/3/N",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-BUF_LIB-002",
+          "package": "frost-buf",
+          "target": "src/lib.rs",
+          "selector": "test:buf::tests::into_iter_size_hint_is_exact_after_front_and_back_advances",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/src/buf.rs",
+          "oracle_and_bound": "Exact (n, Some(n)) size_hint and len after each next and next_back, with front above zero",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-BUF_LIB-003",
+          "package": "frost-buf",
+          "target": "src/lib.rs",
+          "selector": "test:buf::tests::into_iter_debug_names_the_type_and_lists_only_remaining_items",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/src/buf.rs",
+          "oracle_and_bound": "Exact InlineIntoIter Debug strings listing only the unconsumed items",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-BUF-005",
+      "item_path": "frost_buf::InlineBuf::{Clone, Debug, Drop} unwind safety",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "Clone independence, compact/alternate Debug formatting, and single-arm panicking Clone/Drop unwinds drop every initialized slot once with zero double drops or leaks.",
+      "category": "value-and-unwind",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "crates/frost-buf/src/buf.rs",
+      "profile": "core-only / alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_BUF-005",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_unwind_clone_and_drop_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_unwind! single-arm panic injection on Operation::Clone and Operation::Drop confirming exact live-drop accounting and zero double drops",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_BUF-006",
+          "package": "frost-buf",
+          "target": "tests/contracts_buf.rs",
+          "selector": "test:inline_buf_value_clone_and_debug_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/contracts_buf.rs",
+          "oracle_and_bound": "assert_frost_value! [clone] and [debug] verifying clone independence after mutating the clone and non-blank compact/alternate Debug formatting",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-INLINE_BUF-003",
+          "package": "frost-buf",
+          "target": "tests/inline_buf.rs",
+          "selector": "test:panicking_clone_and_destructor_unwind_without_double_drop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/tests/inline_buf.rs",
+          "oracle_and_bound": "Per-element drop counts across panicking Clone and Drop unwinds",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-buf (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-BUF-006",
+      "item_path": "frost_buf::InlineBuf symbolic proof harnesses and unsafe memory-model verification",
+      "implementation_path": "crates/frost-buf/src/buf.rs",
+      "promise": "All unsafe pointer provenance and drop-count invariants in frost-buf hold under bounded Kani symbolic checks and Miri stacked/tree borrows.",
+      "category": "formal-and-miri",
+      "contract_id": "C-INLINE-OWNERSHIP",
+      "contract_source": "crates/frost-buf/verification/kani/src/lib.rs",
+      "profile": "kani / miri (non-default verification pass)",
+      "target": "kani-and-miri",
+      "status": "partial",
+      "evidence": [
+        {
+          "case_id": "T-BUF_KANI-001",
+          "package": "frost-buf",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:tests::inline_property_helpers_execute_against_production_code",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-buf/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Native execution of the shared Kani InlineBuf helper assertions against production code",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "verified via cargo test --manifest-path crates/frost-buf/verification/kani/Cargo.toml --locked --lib -- --exact tests::inline_property_helpers_execute_against_production_code (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-LIB-024",
+          "package": "frost-buf",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::inline_prefix_preserved",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-buf/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic prefix invariant over bounded InlineBuf operations",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani/miri intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-025",
+          "package": "frost-buf",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::inline_transfer_drops_each_owner_once",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-buf/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic single-drop accounting across InlineBuf ownership transfers",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani/miri intentionally skipped in W1-B host slice"
+        },
+        {
+          "case_id": "T-LIB-026",
+          "package": "frost-buf",
+          "target": "verification/kani/src/lib.rs",
+          "selector": "test:proofs::inline_zero_capacity",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-buf/verification/kani/src/lib.rs",
+          "oracle_and_bound": "Kani symbolic invariants on InlineBuf<T, 0>",
+          "features": [],
+          "cfg": "cfg (kani)",
+          "run_receipt": "Kani harness registered; make kani/miri intentionally skipped in W1-B host slice"
+        }
+      ],
+      "gap": "Host cargo tests and Kani helper assertions ran; make miri and make kani are deferred to explicit maintainer/CI verification gates.",
+      "waiver": null
+    }
+  ]
+}

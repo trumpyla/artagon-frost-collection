@@ -1,0 +1,1064 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-core",
+  "crate_name": "frost_core",
+  "tier": "tier-1",
+  "role": "core Frozen wrapper, capability/batch/write/bimap traits, sorted set_ops, std/alloc backends, and framework adapters; #![no_std] #![forbid(unsafe_code)]",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-core/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 2510,
+  "catalog_summary": {
+    "total_cases": 143,
+    "curated": 143,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 16,
+    "partial": 0,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-CORE-001",
+      "item_path": "frost_core::Frozen<B> wrapper, capability forwarding, and batch forwarding",
+      "implementation_path": "crates/frost-core/src/frozen.rs",
+      "promise": "Frozen<B> forwards new/into_inner/as_inner/len/is_empty/Eq/Ord/Hash/Clone/Debug/IntoIterator, read capabilities, ordered ranges, multi-value batches, deque slices, heap peek, and exotic reads identically to B.",
+      "category": "frozen-wrapper",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/frozen.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-013",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_frozen_capability_and_batch_forwarding_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_batch! scalar-parity, sentinel-immutability, and zero-read panic checks plus Frozen capability forwarding",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-001",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:text_prefixes_borrow_the_query_through_frozen_dispatch",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Expected distinct prefix counts, ordered prefix matches, and borrowed query pointer identity",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-002",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:binary_map_distinguishes_ancestor_match_from_descendant_values",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Expected ancestor longest_prefix_entry match versus descendant values_with_prefix slice",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-003",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:strict_rank_and_zero_based_select_cover_empty_gaps_and_endpoints",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Exact strict-less rank, zero-based select, next_geq, and prev_leq against sorted keys",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-004",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:approximate_reads_accept_erased_strings_bytes_and_sized_batches",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Exact MayContain and MayContainBatch outcomes matching expected membership across unsized and sized batches",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-005",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:keyless_reads_cover_empty_singleton_and_multi_key_domains",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Exact StaticFunction key-to-value lookup and batch outputs over empty, singleton, and multi-key domains",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-002",
+      "item_path": "frost_core::read::{BatchContains, BatchValueRef, BatchMultiValueRef, MayContainBatch, StaticFunctionBatch}",
+      "implementation_path": "crates/frost-core/src/read.rs",
+      "promise": "Batch read protocols match scalar lookups in exact caller order, accept unsized borrowed queries, overwrite every slot, and panic on length mismatch naming method and lengths before any query read or output write.",
+      "category": "batch-protocol",
+      "contract_id": "C-CORE-READ-WRITE-PROTOCOLS",
+      "contract_source": "crates/frost-core/src/read.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-013",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_frozen_capability_and_batch_forwarding_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_batch! scalar-parity, sentinel-immutability, and zero-read panic checks plus Frozen capability forwarding",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-001",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:batches_match_scalar_lookups_in_caller_order",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Per-query scalar lookup oracle compared slot-for-slot with batch outputs in caller order",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-008",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:dyn_batches_accept_unsized_queries",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Exact match between unsized &str/&[u8] reference batch slices and scalar lookups",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-009",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:length_mismatch_panics_before_any_query_or_write",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Zero query counter increments and untouched output sentinels on batch length mismatch panic",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-010",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:mismatch_message_names_method_and_lengths",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Panic payload naming the exact batch method and both mismatched query/output lengths",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-EXOTIC_READS-006",
+          "package": "frost-core",
+          "target": "tests/exotic_reads.rs",
+          "selector": "test:approximate_and_keyless_batch_length_checks_precede_reads_and_writes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/exotic_reads.rs",
+          "oracle_and_bound": "Zero query counter increments and untouched output sentinels after length-mismatch panic",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-003",
+      "item_path": "frost_core::backends::array (Frozen<[T; N]>, Frozen<&[T]>)",
+      "implementation_path": "crates/frost-core/src/backends/array.rs",
+      "promise": "Frozen fixed arrays and slices satisfy read, indexed access, double-ended/exact/fused iteration, value laws, and reclaim parity in core-only builds.",
+      "category": "core-backends",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/backends/array.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-011",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_array_and_slice_frozen_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! across Frozen<[T; N]> and Frozen<&[T]>",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-004",
+      "item_path": "frost_core::backends::std_seq (Frozen<Vec<T>>, Frozen<Box<[T]>>, Frozen<VecDeque<T>>, Frozen<LinkedList<T>>, Frozen<BinaryHeap<T>>)",
+      "implementation_path": "crates/frost-core/src/backends/std_seq.rs",
+      "promise": "Alloc sequence, deque, linked-list, and binary-heap Frozen backends satisfy read, split-slice, peek, iteration, value, and reclaim parity with std containers.",
+      "category": "alloc-backends",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/backends/std_seq.rs",
+      "profile": "alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-004",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:alloc_contracts::core_seq_vec_box_deque_list_heap_frozen_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! across Frozen<Vec/Box<[T]>/VecDeque/LinkedList/BinaryHeap>",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-005",
+      "item_path": "frost_core::backends::std_btree (Frozen<BTreeMap<K, V>>, Frozen<BTreeSet<T>>)",
+      "implementation_path": "crates/frost-core/src/backends/std_btree.rs",
+      "promise": "Frozen<BTreeMap> and Frozen<BTreeSet> expose inherent and capability reads, first/last, borrowed ranges, indexing (including missing-key panic), iteration, value laws, and reclaim parity.",
+      "category": "alloc-backends",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/backends/std_btree.rs",
+      "profile": "alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-002",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:alloc_contracts::core_btree_map_frozen_read_iter_value_reclaim_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<BTreeMap> against BTreeMap across sizes 0/1/2/3/17",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-003",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:alloc_contracts::core_btree_set_frozen_read_iter_value_reclaim_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<BTreeSet> against BTreeSet across sizes 0/1/2/3/17",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-006",
+      "item_path": "frost_core::backends::std_hash (Frozen<HashMap<K, V, S>>, Frozen<HashSet<T, S>>)",
+      "implementation_path": "crates/frost-core/src/backends/std_hash.rs",
+      "promise": "Frozen<HashMap> and Frozen<HashSet> preserve borrowed lookup, representative retrieval, hasher/capacity forwarding, unordered exact iteration, value laws, and reclaim parity.",
+      "category": "std-backends",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/backends/std_hash.rs",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-017",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:std_contracts::core_hash_map_frozen_read_iter_value_reclaim_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<HashMap> against HashMap",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-018",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:std_contracts::core_hash_set_frozen_read_iter_value_reclaim_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_read!, assert_frost_iter!, assert_frost_value!, and assert_frost_reclaim! comparing Frozen<HashSet> against HashSet",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-007",
+      "item_path": "frost_core::write::{Push, TryPush, MapInsert, MapRemove, SetInsert, SetRemove}",
+      "implementation_path": "crates/frost-core/src/write.rs",
+      "promise": "Write traits preserve non-Clone rejected items with zero drops on TryPush failure, implement default MapRemove::remove cleanly, and match std collection mutations across alloc/std backends.",
+      "category": "write-protocols",
+      "contract_id": "C-CORE-READ-WRITE-PROTOCOLS",
+      "contract_source": "crates/frost-core/src/write.rs",
+      "profile": "core-only / alloc / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-016",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_write_push_rejected_and_map_remove_default_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_rejected! with non-Clone DropTracked verifying TryPush rejection and MapRemove::remove default behavior",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-005",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:alloc_contracts::core_write_alloc_and_std_backends_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Exact state parity against std collections for Push, TryPush, MapInsert, MapRemove, SetInsert, and SetRemove write impls",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-008",
+      "item_path": "frost_core::iter::{KeysIter, ValuesIter}",
+      "implementation_path": "crates/frost-core/src/iter.rs",
+      "promise": "KeysIter and ValuesIter uphold forward, double-ended, ExactSizeIterator, FusedIterator, Clone, and Debug laws across 0/1/2/3/N elements.",
+      "category": "iterators",
+      "contract_id": "C-CORE-READ-WRITE-PROTOCOLS",
+      "contract_source": "crates/frost-core/src/iter.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-014",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_iter_keys_and_values_adapters_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_iter! [back, exact, fused] plus Clone and Debug checks on KeysIter and ValuesIter across sizes 0/1/2/3/N",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-009",
+      "item_path": "frost_core::set_ops sorted slice set-algebra iterators, count kernels, and predicates",
+      "implementation_path": "crates/frost-core/src/set_ops.rs",
+      "promise": "Sorted-slice union, intersection, difference, symmetric_difference, count kernels, predicates, and iterators satisfy full Boolean set laws and left-representative retention ([SET-REP]).",
+      "category": "set-algebra",
+      "contract_id": "C-CORE-READ-WRITE-PROTOCOLS",
+      "contract_source": "crates/frost-core/src/set_ops.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-015",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_set_ops_kernels_laws_iter_and_rep_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_frost_set_laws!, assert_frost_iter!, and assert_frost_rep! over sorted slice set-op kernels and iterators",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-010",
+      "item_path": "frost_core::bimap::{FrozenBiMap, BiMapError, Pairs, LeftKeys, RightKeys}",
+      "implementation_path": "crates/frost-core/src/bimap.rs",
+      "promise": "FrozenBiMap guarantees bijection lookups, inversion, order-independent equality, side-attributed capacity/conflict errors with non-Clone input recovery, union precedence, and exact/double-ended/clonable iterators.",
+      "category": "bimap",
+      "contract_id": "C-CORE-BIMAP-PROTOCOL",
+      "contract_source": "crates/frost-core/src/bimap.rs",
+      "profile": "alloc",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-001",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:alloc_contracts::core_bimap_protocol_errors_iter_and_sets_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_bimap_pair_conformance!, assert_frost_iter! [back, exact, fused], assert_frost_value!, and Display/clone checks across BiMap types",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-002",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::builds_looks_up_and_inverts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Forward and reverse lookup pairs, lengths, and inverted map equivalence against input pairs",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-003",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::capacity_errors_name_the_side",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Exact BiMapError side tag and capacity error propagation when either side exceeds capacity",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-004",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::conflicts_return_every_pair_in_order",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Exact recovered pair sequence in input order when duplicate left or right keys conflict",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-005",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::empty_bimap",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Empty FrozenBiMap len=0, is_empty=true, misses on both sides, and empty iteration",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-006",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::equality_ignores_pair_order",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Structural PartialEq equivalence between FrozenBiMaps built from permuted pair orders",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-007",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::rejected_build_returns_non_clone_keys",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Exact recovery of non-Clone left/right keys inside BiMapError without drops",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-011",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::union_keeps_left_keys_and_returns_both_inputs_on_conflict",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Union retains left representatives on matching pairs and returns both operands on conflict",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-012",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::decoded_sides_compare_iterate_and_union_with_borrowed_sides",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Parity of equality, iteration, and union between decoded-key and borrowed-key BiMap sides",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PROFILE_PROTOCOLS-013",
+          "package": "frost-core",
+          "target": "tests/profile_protocols.rs",
+          "selector": "test:bimap::indexed_side_errors_preserve_original_inputs_and_union_positions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/profile_protocols.rs",
+          "oracle_and_bound": "Exact conflict index positions and intact input recovery across build and union failures",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-011",
+      "item_path": "frost_core::plan::{FreezeWith, ThawWith, Rejected, LengthMismatch}",
+      "implementation_path": "crates/frost-core/src/plan.rs",
+      "promise": "Fallible freeze/thaw plans preserve diagnostic Display/Debug/Error::source and recover rejected inputs without dropping them.",
+      "category": "freeze-plan-diagnostics",
+      "contract_id": "C-FREEZE-PLAN-DIAGNOSTICS",
+      "contract_source": "crates/frost-core/src/plan.rs",
+      "profile": "core-only",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-PLAN_MUTANTS-001",
+          "package": "frost-core",
+          "target": "tests/plan_mutants.rs",
+          "selector": "test:length_mismatch_display_distinguishes_expected_and_actual",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/plan_mutants.rs",
+          "oracle_and_bound": "Exact message for four distinct length pairs",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PLAN_MUTANTS-002",
+          "package": "frost-core",
+          "target": "tests/plan_mutants.rs",
+          "selector": "test:rejected_debug_shows_error_and_marks_input_omitted",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/plan_mutants.rs",
+          "oracle_and_bound": "Exact Debug structure and recovered opaque input",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PLAN_MUTANTS-003",
+          "package": "frost-core",
+          "target": "tests/plan_mutants.rs",
+          "selector": "test:rejected_display_forwards_the_inner_message",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/plan_mutants.rs",
+          "oracle_and_bound": "Exact text equal to the underlying error Display",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-PLAN_MUTANTS-004",
+          "package": "frost-core",
+          "target": "tests/plan_mutants.rs",
+          "selector": "test:rejected_source_borrows_the_inner_error",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/plan_mutants.rs",
+          "oracle_and_bound": "Concrete inner type, pointer identity, and equal Display text",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-012",
+      "item_path": "frost_core::domain_impls (domain-feature bridge for Frozen<B>, OrderedRange, SnapshotValue)",
+      "implementation_path": "crates/frost-core/src/domain_impls.rs",
+      "promise": "Enabling the additive domain feature bridges frost-domain OrderedRange, SnapshotValue, and IntervalKey cleanly without altering existing core types.",
+      "category": "domain-bridge",
+      "contract_id": "C-CORE-FROZEN-BACKENDS",
+      "contract_source": "crates/frost-core/src/domain_impls.rs",
+      "profile": "domain",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-012",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_domain_bridge_batch_and_snapshot_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Exact parity for Frozen domain bridge traits (OrderedRange, SnapshotValue, IntervalKey) and batch queries",
+          "features": [
+            "domain"
+          ],
+          "cfg": "cfg (feature = \"domain\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-013",
+      "item_path": "frost_core::adapters::{serde, borsh, schemars, arbitrary, rayon}",
+      "implementation_path": "crates/frost-core/src/adapters/",
+      "promise": "Each optional framework adapter for Frozen<B> matches inner B identically for wire encoding/decoding, truncated-input rejection, JSON schema identity, arbitrary byte streams, and parallel iteration.",
+      "category": "framework-adapters",
+      "contract_id": "C-CORE-FRAMEWORK-ADAPTERS",
+      "contract_source": "crates/frost-core/src/adapters/serde.rs; crates/frost-core/src/adapters/borsh.rs; crates/frost-core/src/adapters/schemars.rs; crates/frost-core/src/adapters/arbitrary.rs; crates/frost-core/src/adapters/rayon.rs",
+      "profile": "serde-1 / borsh-1 / schemars-1 / arbitrary-1 / rayon-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-006",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_adapter_arbitrary_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_arbitrary_conformance! comparing Frozen<B> arbitrary/arbitrary_take_rest/size_hint against B including short-input errors",
+          "features": [
+            "arbitrary-1"
+          ],
+          "cfg": "cfg (feature = \"arbitrary-1\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-007",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_adapter_borsh_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_borsh_conformance! comparing Frozen<B> Borsh bytes against B and asserting truncated byte rejection",
+          "features": [
+            "borsh-1"
+          ],
+          "cfg": "cfg (feature = \"borsh-1\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-008",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_adapter_rayon_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_rayon_conformance! comparing owned and borrowed parallel iteration and FromParallelIterator with serial Vec order",
+          "features": [
+            "rayon-1"
+          ],
+          "cfg": "cfg (feature = \"rayon-1\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-009",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_adapter_schemars_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_schemars_conformance! checking schema_name, schema_id, inline_schema, and json_schema equality between Frozen<B> and B",
+          "features": [
+            "schemars-1"
+          ],
+          "cfg": "cfg (feature = \"schemars-1\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-CONTRACTS_CORE-010",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_adapter_serde_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "assert_serde_conformance! for Frozen<B> plus serde_helpers::elements serialization and invalid-input deserialization checks",
+          "features": [
+            "serde-1"
+          ],
+          "cfg": "cfg (feature = \"serde-1\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-014",
+      "item_path": "frost_core formal algebra and exotic structure models (set/map/bag/seq/rel/bimap/prefix/ef/mphf/lpm)",
+      "implementation_path": "crates/frost-core/tests/formal_models/",
+      "promise": "Finite executable models verify collection-algebra and Phase E5 exotic laws against independent std oracles and kill wrong-definition mutants.",
+      "category": "formal-models",
+      "contract_id": "C-ALGEBRA-FORMAL-MODELS",
+      "contract_source": "docs/design/algebra/proof-obligations.md",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-FORMAL_MODELS-070",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:stateful::freeze_thaw_law_rejects_losing_a_key",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/stateful.rs",
+          "oracle_and_bound": "Every subset of three keys compared before, during and after Retain",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-071",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:prefix::prefix_queries_match_byte_prefix_oracle_and_preserve_utf8_boundaries",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/prefix.rs",
+          "oracle_and_bound": "Exhaustive 128-subset byte-prefix BTreeSet/BTreeMap oracle, UTF-8 multi-byte boundary checks, and 4 killed wrong-definition mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-072",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:elias_fano::rank_select_and_elias_fano_match_ordered_set_within_probe_and_u32_caps",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/elias_fano.rs",
+          "oracle_and_bound": "BTreeSet rank/select/next_geq/prev_leq oracle, <=9/<=20 probe budgets, u32::MAX cap checks, and 4 killed mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-073",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:mphf::mphf_bijection_and_key_verification_match_exact_hash_collections",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/mphf.rs",
+          "oracle_and_bound": "HashSet/HashMap exact-lookup oracle across 64 colliding subsets and 1k-key/10k-miss corpus plus 3 killed mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-074",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:lpm::bit_prefix_constructors_enforce_length_bounds_and_zero_host_bits",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/lpm.rs",
+          "oracle_and_bound": "Exhaustive BitNet4 plus IPv4/IPv6 bitmask canonicality oracle and 3 killed prefix-constructor mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-075",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:lpm::overlapping_prefix_hierarchies_preserve_specificity_and_relatives",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/lpm.rs",
+          "oracle_and_bound": "Independent linear BitNet4 LPM specificity oracle across all canonical query prefixes and 4 killed mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        },
+        {
+          "case_id": "T-FORMAL_MODELS-076",
+          "package": "frost-core",
+          "target": "tests/formal_models/main.rs",
+          "selector": "test:lpm::compiled_disjoint_intervals_match_longest_prefix_oracle_exhaustively",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/formal_models/lpm.rs",
+          "oracle_and_bound": "Exhaustive 243-assignment ternary compilation oracle verifying disjointness, maximal coalescing, and 3 killed mutants",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--all-features and isolated features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-015",
+      "item_path": "frost_core::profile::{SetProfile, MutableSetProfile, MapProfile, MutableMapProfile, BagProfile, MutableBagProfile, MultimapProfile, MutableMultimapProfile, BimapSideProfile, SeqProfile}",
+      "implementation_path": "crates/frost-core/src/profile.rs",
+      "promise": "Sealed profile projection traits map (profile marker, K) to concrete frozen/mutable set, map (GAT Frozen<V>/Mutable<V>), bag, multimap (Frozen<V>/FrozenSet<V>), bimap-side (Side: BimapSideInspect<Key = K>), and sequence engines while preventing external impl forgery.",
+      "category": "profile-algebra",
+      "contract_id": "C-CORE-PROFILE-ALGEBRA",
+      "contract_source": "crates/frost-core/src/profile.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-019",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_profile_projection_and_reverse_engine_bounds_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Compile-pass and TypeId proofs for all 10 sealed profile traits, supertrait inheritance, MapProfile::Frozen<V> GAT re-projection, and BimapSideProfile::Side key bound",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) --test contracts_core -- --exact core_profile_projection_and_reverse_engine_bounds_contract (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:concrete_profiles_are_covariant",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Concrete facade profile aliases preserve lifetime covariance across stored/hashed projections",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-006",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_aliases_resolve_to_concrete_engines",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Stored profile aliases project directly to concrete frozen and mutable set, map, bag, multimap, bimap-side, and seq engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-009",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_collection_aliases_resolve_to_concrete_engines",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "BagProfile, MultimapProfile, BimapSideProfile, and SeqProfile aliases resolve to exact Stored concrete engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-LIB-074",
+          "package": "frost-collections",
+          "target": "verification/profile-downstream/src/lib.rs",
+          "selector": "test:tests::alloc_profile_siblings_and_covariance_compile",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-collections/verification/profile-downstream/src/lib.rs",
+          "oracle_and_bound": "External downstream consumer compiles against facade profile aliases without naming internal seals",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (test); cfg (feature = \"alloc\")",
+          "run_receipt": "verified via make isolated-harnesses (frost-profile-downstream)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-016",
+      "item_path": "frost_core::profile::{FrozenSetEngine, FrozenMapEngine}",
+      "implementation_path": "crates/frost-core/src/profile.rs",
+      "promise": "Reverse engine traits injectively recover canonical Profile and Key/Value types via Profile: SetProfile<Key, Frozen = Self> and Profile: MapProfile<Key, Frozen<Value> = Self>, enabling generic GAT value re-projection <E::Profile as MapProfile<E::Key>>::Frozen<V2> without extra profile bounds.",
+      "category": "profile-algebra",
+      "contract_id": "C-CORE-PROFILE-ALGEBRA",
+      "contract_source": "crates/frost-core/src/profile.rs",
+      "profile": "core-only / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CORE-019",
+          "package": "frost-core",
+          "target": "tests/contracts_core.rs",
+          "selector": "test:core_profile_projection_and_reverse_engine_bounds_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/tests/contracts_core.rs",
+          "oracle_and_bound": "Generic SameType and TypeId proof that FrozenSetEngine recovers Profile::Frozen == Self and FrozenMapEngine recovers Profile::Frozen<Value> == Self plus re-projects Frozen<V2> with zero extra profile bounds",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) --test contracts_core -- --exact core_profile_projection_and_reverse_engine_bounds_contract (1 passed; 0 failed; 0 ignored)"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-005",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:inference_freeze_thaw_and_canonical_profile",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "TypeId recovery of canonical FrozenSetEngine::Profile and FrozenMapEngine::Profile across concrete engines",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-PROFILE_GAT_JOIN-007",
+          "package": "frost-collections",
+          "target": "tests/profile_gat_join.rs",
+          "selector": "test:stored_gat_heterogeneous_map_join",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/profile_gat_join.rs",
+          "oracle_and_bound": "Generic heterogeneous map join over E: FrozenMapEngine projecting <E::Profile as MapProfile<E::Key>>::Frozen<(V1, V2)>",
+          "features": [
+            "alloc"
+          ],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-ENCODED_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/encoded_gat_join.rs",
+          "selector": "test:heterogeneous_join_preserves_encoded_and_stored_profiles",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/encoded_gat_join.rs",
+          "oracle_and_bound": "Generic FrozenMapEngine GAT join preserves Encoded and Stored profiles across value types",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        },
+        {
+          "case_id": "T-INTERVAL_GAT_JOIN-001",
+          "package": "frost-collections",
+          "target": "tests/interval_gat_join.rs",
+          "selector": "test:interval_gat_heterogeneous_map_join",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/interval_gat_join.rs",
+          "oracle_and_bound": "Generic FrozenMapEngine and FrozenSetEngine projections preserve Intervals profile",
+          "features": [
+            "alloc",
+            "interval"
+          ],
+          "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
+          "run_receipt": "verified via cargo test -p frost-collections --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    }
+  ]
+}

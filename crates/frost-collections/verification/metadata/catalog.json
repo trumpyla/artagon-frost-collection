@@ -10,6 +10,35 @@
         "Keyless index footprint",
         "Snapshot publication and verified exact reads"
       ]
+    },
+    {
+      "id": "C-FACADE-PROFILE-ISOLATION",
+      "title": "Facade isolated profile coverage probes exercise each feature profile without dev-dependency std leakage",
+      "source": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md; verification/coverage/coverage-policy.json",
+      "obligations": [
+        "core-only profile probe",
+        "alloc profile probe",
+        "int-set profile probe",
+        "succinct profile probe",
+        "interval profile probe",
+        "lpm profile probe",
+        "prefix profile probe",
+        "mphf profile probe",
+        "filter profile probe",
+        "concurrent profile probe"
+      ]
+    },
+    {
+      "id": "C-FACADE-API-SURFACE",
+      "title": "Facade explicit re-exports, profile alias resolution, privacy and semantic compile-fail firewalls, downstream crate isolation, and end-to-end public contract conformance",
+      "source": "src/lib.rs; CRATES.md; docs/maintainers/implementation-contracts.md",
+      "obligations": [
+        "Every supported public type, trait, plan, and module re-exports cleanly through frost::* and frost::prelude::*",
+        "Workspace-private seals and raw side constructors fail to compile from downstream crates",
+        "Downstream crates compile cleanly against core, alloc, std, domain, int-set, interval, and exotic features",
+        "End-to-end parameterized contract runners pass through the facade across all collection families",
+        "Public examples, zero-allocation checks, footprint ceilings, and facade benchmarks stay synchronized"
+      ]
     }
   ],
   "targets": [
@@ -268,6 +297,16 @@
         "filter",
         "mphf"
       ]
+    },
+    {
+      "path": "tests/coverage_profiles.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "tests/contracts_facade.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -275,472 +314,587 @@
       "id": "T-ADAPTIVE-001",
       "file": "examples/adaptive.rs",
       "selector": "test:tests::runs_adaptive_example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adaptive",
+        "ordered",
+        "hash",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "adaptive",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::runs adaptive example",
-      "seed": "unreviewed",
+      "provenance": "examples/adaptive.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "AdaptiveHashMap and AdaptiveOrderedMap threshold transitions, freeze, thaw, and lookups match expected keys",
+      "scenario": "Run examples/adaptive.rs through the facade exercising adaptive hash and ordered policies",
+      "seed": "none",
       "target": "examples/adaptive.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ADVANCED-015",
       "file": "examples/advanced.rs",
       "selector": "test:tests::executes_advanced_example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "bitmap",
+        "roaring",
         "integration"
       ],
       "features": "inherit",
       "area": "backends",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::executes advanced example",
-      "seed": "unreviewed",
+      "provenance": "examples/advanced.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Frozen imbl, roaring, fixedbitset, and slotmap adapters return expected lookup and set-operation results",
+      "scenario": "Run examples/advanced.rs exercising versioned backend adapters through frost::adapters",
+      "seed": "none",
       "target": "examples/advanced.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-020",
       "file": "examples/concurrent.rs",
       "selector": "test:tests::example_runs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::example runs",
-      "seed": "unreviewed",
+      "provenance": "examples/concurrent.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Live DashMap ConcurrentLookup/ConcurrentUpdate and frozen snapshot read agree on inserted entries",
+      "scenario": "Run examples/concurrent.rs exercising dashmap-6 live concurrent traits through the facade",
+      "seed": "none",
       "target": "examples/concurrent.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CORE-001",
       "file": "examples/core.rs",
       "selector": "test:example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: example",
-      "seed": "unreviewed",
+      "provenance": "examples/core.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FREEZE-PLAN-DIAGNOSTICS"
+      ],
+      "oracle": "Core SealExt, FreezeWith, Retain, Shrink, and ExactLen return exact sealed values and length errors",
+      "scenario": "Run examples/core.rs exercising no_std core sealing and read traits through the facade",
+      "seed": "none",
       "target": "examples/core.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FRAMEWORKS-001",
       "file": "examples/frameworks.rs",
       "selector": "test:tests::executes_all_framework_scenarios",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::executes all framework scenarios",
-      "seed": "unreviewed",
+      "provenance": "examples/frameworks.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Serde, Rayon, Arbitrary, Borsh, and Schemars framework integrations round-trip and match expected outputs",
+      "scenario": "Run examples/frameworks.rs exercising all five framework feature integrations through the facade",
+      "seed": "fixed",
       "target": "examples/frameworks.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-031",
       "file": "examples/integer_sets.rs",
       "selector": "test:tests::integer_example_executes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "set-algebra",
+        "roaring",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::integer example executes",
-      "seed": "unreviewed",
+      "provenance": "examples/integer_sets.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "FrozenIntSet auto, dense, chunked, and roaring policies agree on membership and set algebra results",
+      "scenario": "Run examples/integer_sets.rs exercising integer set policies and queries through frost::integer",
+      "seed": "none",
       "target": "examples/integer_sets.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTERVAL-001",
       "file": "examples/interval.rs",
       "selector": "test:interval_readme_scenario",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration",
-        "interval"
+        "interval",
+        "allen",
+        "set-algebra",
+        "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: interval readme scenario",
-      "seed": "unreviewed",
+      "provenance": "examples/interval.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "IntervalSet, IntervalMap, IntervalTree, and Allen relation queries match documented README outputs",
+      "scenario": "Run examples/interval.rs covering disjoint interval sets/maps and overlapping interval trees",
+      "seed": "none",
       "target": "examples/interval.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-MUTABLE-001",
       "file": "examples/mutable.rs",
       "selector": "test:complete_example_is_tested",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "ordered",
+        "vec",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: complete example is tested",
-      "seed": "unreviewed",
+      "provenance": "examples/mutable.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-MUTABLE-VEC-OPERATIONS"
+      ],
+      "oracle": "Mutable ordered set/map/vec edits, freeze, thaw, and read queries match expected contents",
+      "scenario": "Run examples/mutable.rs exercising mutable-to-frozen lifecycle through frost::prelude",
+      "seed": "none",
       "target": "examples/mutable.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SEQUENCES-001",
       "file": "examples/sequences.rs",
       "selector": "test:example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "vec",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: example",
-      "seed": "unreviewed",
+      "provenance": "examples/sequences.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "SmallVec and ArrayVec frozen sequence adapters preserve element order and capacity limits",
+      "scenario": "Run examples/sequences.rs exercising smallvec-1 and arrayvec-0_7 adapters through the facade",
+      "seed": "none",
       "target": "examples/sequences.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SET_OPERATIONS-001",
       "file": "examples/set_operations.rs",
       "selector": "test:tests::executes_set_operations_example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "ordered",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::executes set operations example",
-      "seed": "unreviewed",
+      "provenance": "examples/set_operations.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "FrozenOrderedSet union, intersection, difference, symmetric difference, and counts match exact sets",
+      "scenario": "Run examples/set_operations.rs exercising ordered set algebra through the facade",
+      "seed": "none",
       "target": "examples/set_operations.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-001",
       "file": "examples/snapshots.rs",
       "selector": "test:tests::example_runs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::example runs",
-      "seed": "unreviewed",
+      "provenance": "examples/snapshots.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "SnapshotStore publish, load, load_guard, and update expose atomic version transitions without tearing",
+      "scenario": "Run examples/snapshots.rs exercising atomic snapshot publication through frost::concurrent",
+      "seed": "none",
       "target": "examples/snapshots.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STATIC_MAPS-001",
       "file": "examples/static_maps.rs",
       "selector": "test:example",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "adapters",
+        "backends",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: example",
-      "seed": "unreviewed",
+      "provenance": "examples/static_maps.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "PHF and FST static map/set adapters return expected exact and prefix query answers",
+      "scenario": "Run examples/static_maps.rs exercising phf-0_14 and fst-0_4 static adapters through the facade",
+      "seed": "none",
       "target": "examples/static_maps.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-046",
       "file": "src/lib.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "snapshot",
+        "prefix",
+        "mphf",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "src/lib.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Facade rustdoc examples compile and pass while E0432/E0433/E0603/E0277/E0119 compile-fail firewalls reject forbidden access",
+      "scenario": "Run all doctests in crates/frost-collections/src/lib.rs verifying explicit exports, macro hygiene, and trait seals",
+      "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-021",
       "file": "verification/int-key-downstream/src/lib.rs",
       "selector": "test:tests::downstream_freeze_plan_and_forced_backends_agree",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "profile",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::downstream freeze plan and forced backends agree",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Downstream custom IntKey freeze plan and forced sorted/dense/chunked/roaring backends yield identical sets",
+      "scenario": "Compile and test isolated int-key-downstream crate verifying downstream IntKey parity across backends",
+      "seed": "none",
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-022",
       "file": "verification/int-key-downstream/src/lib.rs",
       "selector": "test:tests::downstream_keys_and_private_width_mapping_are_usable_generically",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "profile",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::downstream keys and private width mapping are usable generically",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Downstream custom IntKey types work generically through frost::integer without reaching private width seals",
+      "scenario": "Test generic downstream IntKey usage and private width mapping encapsulation from an external crate",
+      "seed": "none",
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-005",
       "file": "tests/snapshots.rs",
       "selector": "test:built_in_frozen_collections_are_valid_snapshot_payloads",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ordered",
+        "hash",
+        "vec",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: built in frozen collections are valid snapshot payloads",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Built-in frozen ordered, hashed, vec, and inline collections satisfy SnapshotValue and publish atomically",
+      "scenario": "Publish built-in frozen collections through SnapshotStore and verify atomic reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-CONCURRENT-010",
       "file": "tests/snapshots.rs",
       "selector": "test:newly_frozen_mutable_profiles_preserve_older_published_versions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: newly frozen mutable profiles preserve older published versions",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Thawing, mutating, and republishing leaves previously loaded Arc/SnapshotGuard versions unchanged",
+      "scenario": "Freeze mutable profiles, publish replacements, and verify held older versions stay intact",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_OUTPUT-016",
       "file": "tests/integer_output.rs",
       "selector": "test:repeated_snapshot_updates_preserve_dense_storage_and_old_versions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: repeated snapshot updates preserve dense storage and old versions",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Repeated SnapshotStore updates over FrozenIntSet preserve dense representation and older held versions",
+      "scenario": "Perform repeated snapshot updates on dense FrozenIntSet instances and inspect old and new readers",
+      "seed": "none",
       "target": "tests/integer_output.rs",
       "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTEGER_SETS-012",
       "file": "tests/integer_sets.rs",
       "selector": "test:concurrent_integer_updates_publish_complete_versions_without_lost_ids",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "concurrent",
+        "snapshot",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: concurrent integer updates publish complete versions without lost ids",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Concurrent SnapshotStore::update writers produce the exact union of all worker IDs with zero lost updates",
+      "scenario": "Spawn concurrent writer threads updating a shared FrozenIntSet snapshot and check completeness",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_SETS-028",
       "file": "tests/integer_sets.rs",
       "selector": "test:snapshot_publication_retains_integer_profile_versions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: snapshot publication retains integer profile versions",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Published FrozenIntSet versions retain exact membership across held SnapshotGuard and Arc readers",
+      "scenario": "Publish multiple FrozenIntSet generations through SnapshotStore and verify retained snapshots",
+      "seed": "none",
       "target": "tests/integer_sets.rs",
       "cfg": "cfg (all (feature = \"int-set\" , feature = \"arc-swap-1\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "B-PERFORMANCE_REVIEW-001",
       "file": "benches/performance_review.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "ordered",
+        "hash",
+        "roaring",
+        "bitmap",
+        "native-control",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/benchmarks.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Deterministic query hit counts and checksums verified outside timed measurement loops",
+      "scenario": "Facade performance review benchmark comparing Frost ordered, hash, and adapter lookups against native std and roaring baselines",
+      "seed": "factory",
       "target": "benches/performance_review.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "native BTreeSet/BTreeMap/HashSet/HashMap/roaring/fixedbitset baselines"
     },
     {
       "id": "B-SET_OPERATIONS-001",
       "file": "benches/set_operations.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "roaring",
+        "bitmap",
+        "native-control",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/benchmarks.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "Exact union, intersection, difference, and symmetric-difference counts verified against std controls outside timing",
+      "scenario": "Facade set-operations benchmark comparing Frost set algebra against native BTreeSet, roaring, and fixedbitset baselines",
+      "seed": "factory",
       "target": "benches/set_operations.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "native BTreeSet/roaring/fixedbitset set operations"
     },
     {
       "id": "T-ZERO_ALLOC_QUERIES-001",
       "file": "tests/zero_alloc_queries.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "ordered",
         "hash",
@@ -753,394 +907,450 @@
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-STORED-BIMAP"
+      ],
       "oracle": "Positive allocation and reallocation controls, followed by zero allocations, reallocations and allocated bytes in each measured query",
       "scenario": "Exercise borrowed reads, ranked scalar and batch queries, shared projections and inverse for all nine core bimap side pairs",
-      "seed": "unreviewed",
+      "seed": "none",
       "target": "tests/zero_alloc_queries.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"domain\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-061",
       "file": "verification/domain-downstream/src/lib.rs",
       "selector": "test:tests::lex_order_only_and_singleton_full_u128_and_u64_pair",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::lex order only and singleton full u128 and u64 pair",
-      "seed": "unreviewed",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Lex, order-only, Singleton, FullU128, and u64 pair domains preserve order and cardinality invariants downstream",
+      "scenario": "Test downstream domain-downstream crate on Lex, Singleton, FullU128, and composite pair domains",
+      "seed": "none",
       "target": "verification/domain-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-062",
       "file": "verification/domain-downstream/src/lib.rs",
       "selector": "test:tests::renamed_no_std_no_implicit_prelude_macros_and_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::renamed no std no implicit prelude macros and bounds",
-      "seed": "unreviewed",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "newtype_codec! and newtype_domain! expand hygienically under renamed crate import, no_std, and no_implicit_prelude",
+      "scenario": "Compile and test domain macros in a no_std no_implicit_prelude downstream crate using renamed frost",
+      "seed": "none",
       "target": "verification/domain-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-063",
       "file": "verification/domain-downstream/src/lib.rs",
       "selector": "test:tests::scoped_rejects_mismatch_before_empty_shortcuts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::scoped rejects mismatch before empty shortcuts",
-      "seed": "unreviewed",
+      "provenance": "CRATES.md",
+      "kind": "regression",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Scoped region binary ops return ScopeMismatch even when either operand is empty",
+      "scenario": "Verify downstream Scoped operations reject mismatched ScopeId before taking empty short-circuits",
+      "seed": "none",
       "target": "verification/domain-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-064",
       "file": "verification/domain-downstream/src/lib.rs",
       "selector": "test:tests::subrange_maximal_cut_canonicalize_and_continuum_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::subrange maximal cut canonicalize and continuum controls",
-      "seed": "unreviewed",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Subrange bounds, maximal cuts, canonicalization, and continuum controls match exact domain laws downstream",
+      "scenario": "Exercise downstream domain subrange, cut canonicalization, and Continuum density controls",
+      "seed": "none",
       "target": "verification/domain-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-073",
       "file": "verification/int-key-downstream/src/lib.rs",
       "selector": "test:tests::sibling_order_only_and_128bit_carriers_work_in_domain_layer",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "integer",
+        "domain",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::sibling order only and 128bit carriers work in domain layer",
-      "seed": "unreviewed",
+      "area": "domain",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Order-only and 128-bit downstream IntKey carriers interoperate cleanly with frost::domain traits",
+      "scenario": "Test sibling order-only and FullU128 carriers across frost::integer and frost::domain in an external crate",
+      "seed": "none",
       "target": "verification/int-key-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-001",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:concrete_profiles_are_covariant",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "ordered",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: concrete profiles are covariant",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Concrete Stored/Hashed/Inline profile aliases are covariant over borrowed key and value lifetimes",
+      "scenario": "Compile and run lifetime covariance coercions on concrete profile collection aliases",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-002",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:encoded_set_alias_resolves_to_int_set",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "integer",
+        "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: encoded set alias resolves to int set",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "FrozenSet<u32, Encoded> resolves identically to FrozenIntSet<u32>",
+      "scenario": "Verify type-level identity between FrozenSet<K, Encoded> alias and FrozenIntSet<K>",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-003",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:hashed_aliases_and_holders",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "hash",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hashed aliases and holders",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Hashed set/map/mutable aliases resolve to FrozenHash*/MutableHash* and fit unbounded generic holders",
+      "scenario": "Verify Hashed profile alias type identity and unbounded struct holder ergonomics",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-004",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:hashed_gat_heterogeneous_map_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "hash",
+        "map-algebra",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: hashed gat heterogeneous map join",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Generic MapProfile GAT join over Hashed returns exact matched heterogeneous value pairs",
+      "scenario": "Join two Hashed maps with distinct value types through a single profile-generic GAT function",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-005",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:inference_freeze_thaw_and_canonical_profile",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "freeze-thaw",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: inference freeze thaw and canonical profile",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Default FrozenSet<K>/MutableSet<K> infer Stored canonical profile across freeze and thaw",
+      "scenario": "Verify default profile inference and freeze/thaw round-trip without explicit Stored turbofish",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-006",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:stored_aliases_resolve_to_concrete_engines",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "ordered",
+        "vec",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: stored aliases resolve to concrete engines",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Stored set, map, and list aliases resolve to FrozenOrderedSet, FrozenOrderedMap, and FrozenVec",
+      "scenario": "Assert type identity between Stored aliases and concrete ordered/vec engines",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-007",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:stored_gat_heterogeneous_map_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "ordered",
+        "map-algebra",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: stored gat heterogeneous map join",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Generic MapProfile GAT join over Stored returns exact matched heterogeneous value pairs in key order",
+      "scenario": "Join two Stored maps with distinct value types through a profile-generic GAT helper",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-008",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:every_frozen_family_alias_fits_an_unbounded_holder",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "ordered",
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "Hold all ten Stored and Hashed frozen family aliases in structs without bounds, and check Hashed bag, multimap and bimap alias identity.",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "All ten Stored and Hashed frozen family aliases store cleanly inside structs with zero extra bounds",
+      "scenario": "Hold all ten Stored and Hashed frozen family aliases in structs without bounds and check Hashed bag, multimap and bimap alias identity",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\"); cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILE_GAT_JOIN-009",
       "file": "tests/profile_gat_join.rs",
       "selector": "test:stored_collection_aliases_resolve_to_concrete_engines",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "integration",
-        "unreviewed"
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "bimap-algebra",
+        "freeze-thaw",
+        "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "Resolve the Stored bag, multimap, set multimap and bimap aliases to their concrete engines and build each through the mutable alias and freeze.",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Stored bag, multimap, set multimap, and bimap aliases equal concrete ordered engines and freeze cleanly",
+      "scenario": "Resolve the Stored bag, multimap, set multimap and bimap aliases to their concrete engines and build each through the mutable alias and freeze",
+      "seed": "none",
       "target": "tests/profile_gat_join.rs",
       "cfg": "cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTERVAL_GAT_JOIN-001",
       "file": "tests/interval_gat_join.rs",
       "selector": "test:interval_gat_heterogeneous_map_join",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
       "oracle": "Four expected pointwise matches across the full u8 domain",
       "scenario": "Join two disjoint interval maps with different payload types through the same profile",
-      "seed": "unreviewed",
+      "seed": "none",
       "target": "tests/interval_gat_join.rs",
       "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTERVAL_GAT_JOIN-002",
       "file": "tests/interval_gat_join.rs",
       "selector": "test:interval_profile_batches_before_and_after_freeze",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "interval",
+        "freeze-thaw",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
       "oracle": "Fixed membership, duplicate counts and snapshot capability checks",
       "scenario": "Query mutable and frozen interval sets and maps through both batch input forms",
-      "seed": "unreviewed",
+      "seed": "none",
       "target": "tests/interval_gat_join.rs",
       "cfg": "cfg (all (feature = \"alloc\" , feature = \"interval\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTERVAL_ZERO_ALLOC-001",
       "file": "tests/interval_zero_alloc.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
         "zero-alloc",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
       "oracle": "Zero allocations, reallocations and allocated bytes with positive allocation and reallocation controls",
       "scenario": "Measure disjoint scalar and batch reads and consume all four overlapping interval tree iterators in debug and release",
-      "seed": "unreviewed",
+      "seed": "none",
       "target": "tests/interval_zero_alloc.rs",
       "cfg": "cfg (feature = \"interval\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-001",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:batch_contains_checks_lengths_before_any_evaluation_or_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "domain",
@@ -1150,23 +1360,25 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch contains checks lengths before any evaluation or write",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "regression",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "BatchContains length mismatch panics before any key evaluation or output-slot mutation across all core sets/bags/regions",
+      "scenario": "Probe mismatched batch lengths on stored, hashed, bag, and domain region contains_batch receivers",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-002",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:batch_multimap_slices_check_lengths_before_any_evaluation_or_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "multimap-algebra",
@@ -1174,23 +1386,24 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch multimap slices check lengths before any evaluation or write",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "regression",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "BatchMultimapSliceRef length mismatch panics before any key evaluation or output-slot mutation",
+      "scenario": "Probe mismatched batch lengths on ordered and hashed multimap slice batch queries",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-003",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:batch_value_ref_checks_lengths_before_any_evaluation_or_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "adaptive",
@@ -1199,23 +1412,24 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: batch value ref checks lengths before any evaluation or write",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "regression",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "BatchValueRef length mismatch panics before any key evaluation or output-slot mutation",
+      "scenario": "Probe mismatched batch lengths on ordered, hashed, and adaptive map get_batch receivers",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-004",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:compose_reads_any_multimap_as_the_relation_of_its_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "multimap-algebra",
@@ -1223,68 +1437,72 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: compose reads any multimap as the relation of its values",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Relational composition over multimaps equals exact deduplicated relational join of their value slices",
+      "scenario": "Compose ordered and hashed multimaps and set-multimaps and compare against explicit pair-relation oracle",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-005",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:domain_regions_answer_membership_and_batches",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: domain regions answer membership and batches",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Domain regions answer scalar SetContains and BatchContains consistently with exact point predicates",
+      "scenario": "Query scalar and batch membership on domain region carriers through frost::domain",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-006",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:domain_regions_are_snapshot_values_when_their_components_are",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: domain regions are snapshot values when their components are",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Domain region wrappers satisfy SnapshotValue whenever their component carriers satisfy SnapshotValue",
+      "scenario": "Assert SnapshotValue static trait satisfaction across domain region combinators",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-007",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:erased_batch_contains_answers_str_queries_in_caller_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "domain",
@@ -1294,23 +1512,24 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: erased batch contains answers str queries in caller order",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Type-erased dyn BatchContains<str> answers borrowed &str slices in exact caller order",
+      "scenario": "Dispatch contains_batch through dyn BatchContains<str> over ordered, hashed, bag, and domain receivers",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-008",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:erased_batch_multimap_slices_answer_str_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "multimap-algebra",
@@ -1318,23 +1537,24 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: erased batch multimap slices answer str queries",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Type-erased dyn BatchMultimapSliceRef<str> returns exact value slices in caller order",
+      "scenario": "Dispatch get_values_batch through dyn BatchMultimapSliceRef<str> over ordered and hashed multimaps",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-009",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:erased_batch_value_ref_serves_string_and_str_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
         "hash",
         "adaptive",
@@ -1343,209 +1563,233 @@
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: erased batch value ref serves string and str values",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Type-erased dyn BatchValueRef<str> serves borrowed lookups for both String and &str value maps",
+      "scenario": "Dispatch get_batch through dyn BatchValueRef<str> across ordered, hashed, and adaptive maps",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-010",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:mutable_ordered_set_range_accepts_borrowed_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
+        "iterator",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mutable ordered set range accepts borrowed bounds",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-ITERATOR-PROPERTIES",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "MutableOrderedSet::range accepts borrowed &str bounds and yields exact sorted range elements",
+      "scenario": "Query MutableOrderedSet<String> ranges with borrowed str bounds and compare to BTreeSet",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-011",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:mutable_ordered_set_range_matches_the_ordered_families",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "ordered",
+        "iterator",
         "native-control",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mutable ordered set range matches the ordered families",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "differential",
+      "contracts": [
+        "C-ITERATOR-PROPERTIES",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "MutableOrderedSet::range agrees with FrozenOrderedSet::range and std BTreeSet::range on all bound kinds",
+      "scenario": "Differentially compare inclusive, exclusive, and unbounded ranges across mutable, frozen, and BTreeSet",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-STORED_E2_CONTRACTS-012",
       "file": "tests/stored_e2_contracts.rs",
       "selector": "test:scoped_membership_is_per_collection_and_binary_operations_check_scopes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "domain",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: scoped membership is per collection and binary operations check scopes",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Scoped membership isolates distinct ScopeId carriers and binary operations fail with ScopeMismatch",
+      "scenario": "Check per-collection scoped membership and binary scope compatibility across domain carriers",
+      "seed": "none",
       "target": "tests/stored_e2_contracts.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-074",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::alloc_profile_siblings_and_covariance_compile",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "unreviewed",
+        "ordered",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::alloc profile siblings and covariance compile",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "All alloc-level profile aliases and lifetime covariance checks compile and agree downstream",
+      "scenario": "Compile and run profile-downstream alloc feature tests verifying Stored profile siblings and covariance",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"alloc\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-075",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::core_facade_public_siblings_compile",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "unreviewed",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::core facade public siblings compile",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Core-only facade traits, plans, and sealed profile traits compile downstream without alloc or std",
+      "scenario": "Compile and run profile-downstream core-only public sibling checks",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-076",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::isolated_int_set_works_with_or_without_facade_alloc",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
         "integer",
-        "unreviewed",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::isolated int set works with or without facade alloc",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Isolated int-set feature exposes Encoded and integer collections cleanly with or without facade alloc",
+      "scenario": "Compile and test isolated int-set profile usage from downstream profile-downstream crate",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-077",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::isolated_interval_works_with_or_without_facade_alloc",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
         "interval",
-        "unreviewed",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::isolated interval works with or without facade alloc",
-      "seed": "unreviewed",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Isolated interval feature exposes Intervals and interval engines cleanly with or without facade alloc",
+      "scenario": "Compile and test isolated interval profile usage from downstream profile-downstream crate",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"interval\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-078",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::std_hashed_and_concurrent_public_siblings_compile",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
-        "unreviewed",
+        "hash",
+        "concurrent",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::std hashed and concurrent public siblings compile",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Std feature exposes Hashed profile aliases and live concurrent traits cleanly downstream",
+      "scenario": "Compile and test std Hashed and concurrent public siblings from profile-downstream crate",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INTERVAL_GAT_JOIN-003",
       "file": "tests/interval_gat_join.rs",
       "selector": "test:interval_batches_reject_mismatches_before_lookup_or_write",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "profile",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
       "provenance": "tests/interval_gat_join.rs",
       "kind": "regression",
-      "contracts": [],
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
       "oracle": "Exact caller, message, unchanged slots and zero key evaluations on mismatch",
       "scenario": "Compare short and long outputs on empty and populated interval maps, sets, cycles and products",
       "seed": "none",
@@ -1557,685 +1801,850 @@
       "id": "T-ENCODED_GAT_JOIN-001",
       "file": "tests/encoded_gat_join.rs",
       "selector": "test:heterogeneous_join_preserves_encoded_and_stored_profiles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "profile",
+        "integer",
+        "ordered",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
       "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
-      "kind": "unreviewed",
-      "contracts": [],
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ENCODED-RANKED"
+      ],
       "oracle": "Encoded and Stored return the two matching keys and their heterogeneous value pairs",
-      "scenario": "heterogeneous join preserves encoded and stored profiles",
-      "seed": "unreviewed",
+      "scenario": "Run generic GAT heterogeneous map join over both Encoded and Stored profiles",
+      "seed": "none",
       "target": "tests/encoded_gat_join.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ENCODED_GAT_JOIN-002",
       "file": "tests/encoded_gat_join.rs",
       "selector": "test:same_join_accepts_intervals",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "profile",
+        "integer",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
       "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
-      "kind": "unreviewed",
-      "contracts": [],
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
       "oracle": "The same join returns the single point shared by two intervals",
-      "scenario": "same join accepts intervals",
-      "seed": "unreviewed",
+      "scenario": "Run the identical generic GAT heterogeneous map join over Intervals profile maps",
+      "seed": "none",
       "target": "tests/encoded_gat_join.rs",
       "cfg": "cfg (feature = \"interval\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ENCODED_BIMAP_CONFORMANCE-001",
       "file": "tests/encoded_bimap_conformance.rs",
       "selector": "test:all_nine_side_pairs_obey_logical_equality_and_directional_lookup",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "profile",
+        "integer",
+        "ordered",
+        "hash",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
       "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md",
-      "kind": "unreviewed",
-      "contracts": [],
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP",
+        "C-ENCODED-RANKED"
+      ],
       "oracle": "Two insertion orders agree with the ordered reference, logical digest, inverse and directional lookups",
-      "scenario": "all nine side pairs obey logical equality and directional lookup",
-      "seed": "unreviewed",
+      "scenario": "Exercise all nine Stored/Hashed/Encoded FrozenBimap side combinations for pair-set equality and inverse",
+      "seed": "none",
       "target": "tests/encoded_bimap_conformance.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ENCODED_BIMAP_CONFORMANCE-002",
       "file": "tests/encoded_bimap_conformance.rs",
       "selector": "test:mixed_move_only_sides_preserve_inputs_on_rejection",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "profile",
+        "integer",
+        "bimap-algebra",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
       "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/multimap-bimap-collections/spec.md",
-      "kind": "unreviewed",
-      "contracts": [],
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-BIMAP",
+        "C-ENCODED-RANKED"
+      ],
       "oracle": "Both budget directions and duplicate rejection retain input allocation and live keys until recovery",
-      "scenario": "mixed move only sides preserve inputs on rejection",
-      "seed": "unreviewed",
+      "scenario": "Test move-only mixed-side FrozenBimap rejection recovery on duplicate and budget failures",
+      "seed": "none",
       "target": "tests/encoded_bimap_conformance.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-ENCODED_DOWNSTREAM-001",
       "file": "verification/profile-downstream/src/lib.rs",
       "selector": "test:tests::encoded_family_projections_work_without_facade_alloc",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
         "profile",
         "integer",
-        "unreviewed",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "Public projected types construct and query the expected values in the isolated int-set feature build",
-      "scenario": "Consumer uses all four encoded family projections and a two-sided encoded bimap",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Public projected types construct and query expected values in the isolated int-set feature build",
+      "scenario": "Consumer uses all four encoded family projections and a two-sided encoded bimap without facade alloc",
+      "seed": "none",
       "target": "verification/profile-downstream/src/lib.rs",
       "cfg": "cfg (test); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-PROFILES-001",
       "file": "examples/profiles.rs",
       "selector": "test:tests::profiles_example_runs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "ordered",
+        "hash",
+        "integer",
+        "interval",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::profiles example runs",
-      "seed": "unreviewed",
+      "provenance": "examples/profiles.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Stored, Hashed, Encoded, and Intervals profile aliases build, query, and publish expected snapshots",
+      "scenario": "Run examples/profiles.rs exercising Option A profiles and snapshot publication through the facade",
+      "seed": "none",
       "target": "examples/profiles.rs",
       "cfg": "cfg (all (test , feature = \"std\" , feature = \"int-set\" , feature = \"interval\" , feature = \"arc-swap-1\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-001",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:int_set_dense_cap_is_exact_below_at_and_above",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration",
         "footprint",
-        "integer"
+        "integer",
+        "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: int set dense cap is exact below at and above",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-POLICY-LIMITS",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Dense bitset cap selects dense below/at cap and falls back strictly above cap without exceeding budget",
+      "scenario": "Probe FrozenIntSet dense storage cap boundary below, at, and above the exact threshold",
+      "seed": "none",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-002",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:int_set_workloads_retain_exact_payloads_and_zero_rank_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration",
         "footprint",
-        "integer"
+        "integer",
+        "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: int set workloads retain exact payloads and zero rank bytes",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INT-SET-ALGEBRA",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "FrozenIntSet retains exact payload bytes with zero auxiliary rank index bytes across workloads",
+      "scenario": "Inspect retained memory statistics of FrozenIntSet workloads and verify zero unrequested rank overhead",
+      "seed": "factory",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-003",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:interval_set_retain_slack_is_bounded_below_at_and_above",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration",
         "footprint",
-        "interval"
+        "interval",
+        "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: interval set retain slack is bounded below at and above",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "FrozenIntervalSet retained buffer slack stays within the configured ceiling below, at, and above threshold",
+      "scenario": "Verify FrozenIntervalSet retained allocation slack bounds across boundary segment counts",
+      "seed": "none",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-002",
       "file": "tests/snapshots.rs",
       "selector": "test:competing_publish_forces_update_to_retry_and_return_the_displaced_arc",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: competing publish forces update to retry and return the displaced arc",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Competing publish during update triggers callback retry and returns exact displaced Arc identity",
+      "scenario": "Inject a competing publish inside SnapshotStore::update and verify retry and displaced Arc",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-003",
       "file": "tests/snapshots.rs",
       "selector": "test:encoded_and_mixed_bimaps_publish_and_read",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "integer",
+        "bimap-algebra",
+        "profile",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: encoded and mixed bimaps publish and read",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Encoded and mixed-profile bimaps satisfy SnapshotValue and preserve old/new directional lookups",
+      "scenario": "Publish encoded and mixed-side FrozenBimap generations in SnapshotStore and read both versions",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-004",
       "file": "tests/snapshots.rs",
       "selector": "test:encoded_families_publish_and_read",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "integer",
+        "profile",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: encoded families publish and read",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "FrozenIntMap, FrozenIntBag, FrozenIntMultimap, and FrozenIntSetMultimap publish and read cleanly",
+      "scenario": "Publish all four encoded ranked collection families through SnapshotStore",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-005",
       "file": "tests/snapshots.rs",
       "selector": "test:encoded_inner_storage_projections_outlive_updates_and_the_store",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "integer",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: encoded inner storage projections outlive updates and the store",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "Projected IntRankedKeys/FrozenIntSet handles keep inner storage valid after updates and store drop",
+      "scenario": "Project encoded inner storage from a loaded snapshot, update and drop the store, and verify reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"int-set\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-006",
       "file": "tests/snapshots.rs",
       "selector": "test:equal_foreign_arc_rejects_move_only_snapshot_without_dropping_it",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equal foreign arc rejects move only snapshot without dropping it",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "publish_if_current compares Arc pointer identity, rejecting an equal foreign Arc and returning move-only candidate intact",
+      "scenario": "Attempt publish_if_current with a distinct equal Arc and move-only payload and verify zero drops",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-007",
       "file": "tests/snapshots.rs",
       "selector": "test:frozen_map_adapters_publish_and_read",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: frozen map adapters publish and read",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Frozen map/set adapters (indexmap, hashbrown, slotmap, phf, fst) satisfy SnapshotValue and publish cleanly",
+      "scenario": "Publish feature-gated frozen map adapters through SnapshotStore and check reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"indexmap-2\" , feature = \"hashbrown-0_17\" , feature = \"slotmap-1\" , feature = \"phf-0_14\" , feature = \"fst-0_4\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-008",
       "file": "tests/snapshots.rs",
       "selector": "test:frozen_sequence_and_bitset_adapters_publish_and_read",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "adapters",
+        "backends",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: frozen sequence and bitset adapters publish and read",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Frozen sequence and bitset adapters (arrayvec, smallvec, imbl, fixedbitset, roaring) publish cleanly",
+      "scenario": "Publish feature-gated frozen sequence and bitset adapters through SnapshotStore and check reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (any (feature = \"arrayvec-0_7\" , feature = \"smallvec-1\" , feature = \"imbl-7\" , feature = \"fixedbitset-0_5\" , feature = \"roaring-0_12\"))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-009",
       "file": "tests/snapshots.rs",
       "selector": "test:interval_engines_and_scoped_region_fibers_publish",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: interval engines and scoped region fibers publish",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "FrozenIntervalSet, FrozenIntervalMap, FrozenIntervalTree, CyclicSet, and ProductSet publish cleanly",
+      "scenario": "Publish interval engines and scoped region fibers through SnapshotStore and verify reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"interval\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-010",
       "file": "tests/snapshots.rs",
       "selector": "test:read_guards_keep_both_versions_alive_after_store_drop",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: read guards keep both versions alive after store drop",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "ownership",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "Held SnapshotGuards keep both old and new versions alive after SnapshotStore is dropped",
+      "scenario": "Hold SnapshotGuard handles across publish and store drop and assert both generations remain valid",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-011",
       "file": "tests/snapshots.rs",
       "selector": "test:recursive_domain_wrappers_and_frozen_lattice_sets_publish",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: recursive domain wrappers and frozen lattice sets publish",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Scoped, ProductRegion, DownSet, UpSet, and LatticeInterval wrappers publish cleanly when inner values are SnapshotValue",
+      "scenario": "Publish recursive domain wrappers and frozen lattice sets through SnapshotStore",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-012",
       "file": "tests/snapshots.rs",
       "selector": "test:stored_and_hashed_families_publish_and_read",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "ordered",
+        "hash",
+        "profile",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: stored and hashed families publish and read",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "All Stored and Hashed frozen collection families publish and preserve displaced versions cleanly",
+      "scenario": "Publish Stored and Hashed sets, maps, bags, multimaps, and bimaps through SnapshotStore",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-EXOTIC_INDEXES-001",
       "file": "examples/exotic_indexes.rs",
       "selector": "test:exotic_index_queries",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "prefix",
+        "mphf",
+        "succinct",
+        "lpm",
+        "interval",
+        "profile",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: exotic index queries",
-      "seed": "unreviewed",
+      "provenance": "examples/exotic_indexes.rs",
+      "kind": "example",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-PREFIX-COMMON",
+        "C-MPHF-EXACT",
+        "C-SUCCINCT-ELIAS-FANO",
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Prefix, MPHF, Elias-Fano, RankSelect, and LPM facade examples return exact documented query answers",
+      "scenario": "Run examples/exotic_indexes.rs exercising all E5 exotic index profiles through the facade",
+      "seed": "none",
       "target": "examples/exotic_indexes.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-EXOTIC_BIMAP_CONFORMANCE-001",
       "file": "tests/exotic_bimap_conformance.rs",
       "selector": "test:all_six_by_six_frozen_bimap_profiles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "ordered",
+        "hash",
+        "integer",
+        "prefix",
+        "mphf",
+        "succinct",
+        "bimap-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: all six by six frozen bimap profiles",
-      "seed": "unreviewed",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-BIMAP",
+        "C-ENCODED-RANKED",
+        "C-PREFIX-BIMAP-SIDE",
+        "C-MPHF-EXACT",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "All 36 combinations of Stored/Hashed/Encoded/Prefix/Mphf/EliasFano sides satisfy bimap pair conformance",
+      "scenario": "Run assert_bimap_pair_conformance! across the complete 6x6 FrozenBimap side profile matrix",
+      "seed": "none",
       "target": "tests/exotic_bimap_conformance.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-004",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:e5_elias_fano_calibrated_footprint_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "footprint",
+        "succinct",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: e5 elias fano calibrated footprint bounds",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenEliasFanoSet retained bytes meet calibrated theoretical bits-per-key bounds on fixed workloads",
+      "scenario": "Measure FrozenEliasFanoSet footprint on calibrated sparse and monotone integer distributions",
+      "seed": "fixed",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-005",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:e5_lpm_bgp_footprint_bound",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "footprint",
+        "lpm",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: e5 lpm bgp footprint bound",
-      "seed": "unreviewed",
+      "area": "interval",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "FrozenLpmMap BGP-like routing table footprint stays within normative bytes-per-prefix ceiling",
+      "scenario": "Build BGP-shaped IPv4 routing fixture in FrozenLpmMap and check retained footprint bound",
+      "seed": "fixed",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"lpm\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-006",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:e5_mphf_index_footprint_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "footprint",
+        "mphf",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: e5 mphf index footprint bounds",
-      "seed": "unreviewed",
+      "area": "mphf",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "MphfIndex retained bytes meet normative bits-per-key ceiling at 1k and 100k keys",
+      "scenario": "Build MphfIndex fixtures at calibrated scales and verify retained bits-per-key bounds",
+      "seed": "fixed",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"mphf\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-007",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:e5_prefix_urn_footprint_bound",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "footprint",
+        "prefix",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: e5 prefix urn footprint bound",
-      "seed": "unreviewed",
+      "area": "trie",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "FrozenPrefixSet hierarchical URN fixture stays strictly under the normative space ceiling versus sorted strings",
+      "scenario": "Build hierarchical URN fixture in FrozenPrefixSet and verify compressed prefix space bound",
+      "seed": "fixed",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"prefix\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-008",
       "file": "tests/footprint_bounds.rs",
       "selector": "test:e5_rank_select_footprint_and_probe_bounds",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "footprint",
+        "succinct",
         "integration"
       ],
       "features": "inherit",
-      "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: e5 rank select footprint and probe bounds",
-      "seed": "unreviewed",
+      "area": "integer",
+      "provenance": "openspec/changes/unify-profiles-domains-intervals/design/05-verification-and-gates.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenRankSelectBitSet index overhead and worst-case select probe counts stay within normative bounds",
+      "scenario": "Measure FrozenRankSelectBitSet auxiliary footprint and probe counts on calibrated bit distributions",
+      "seed": "fixed",
       "target": "tests/footprint_bounds.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"interval\")); cfg (feature = \"succinct\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-SNAPSHOTS-013",
       "file": "tests/snapshots.rs",
       "selector": "test:publish_lpm_snapshots",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "lpm",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: publish lpm snapshots",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "FrozenLpmSet and FrozenLpmMap publish cleanly and preserve longest-match routes across versions",
+      "scenario": "Publish LPM routing table replacements through SnapshotStore and verify old and new lookups",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"lpm\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-014",
       "file": "tests/snapshots.rs",
       "selector": "test:publish_mphf_snapshots",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "mphf",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: publish mphf snapshots",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-MPHF-EXACT"
+      ],
+      "oracle": "FrozenMphfSet and FrozenMphfMap publish cleanly and retain displaced snapshots",
+      "scenario": "Publish MPHF set and map replacements through SnapshotStore and verify both versions",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"mphf\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-015",
       "file": "tests/snapshots.rs",
       "selector": "test:publish_prefix_snapshots",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "prefix",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: publish prefix snapshots",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "FrozenPrefixSet and FrozenPrefixMap publish cleanly and preserve displaced prefix queries",
+      "scenario": "Publish prefix trie replacements through SnapshotStore and verify old and new reads",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"prefix\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-SNAPSHOTS-016",
       "file": "tests/snapshots.rs",
       "selector": "test:publish_succinct_snapshots",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "concurrent",
+        "snapshot",
+        "succinct",
         "integration"
       ],
       "features": "inherit",
       "area": "concurrent",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: publish succinct snapshots",
-      "seed": "unreviewed",
+      "provenance": "docs/maintainers/implementation-contracts.md",
+      "kind": "contract",
+      "contracts": [
+        "C-SNAPSHOT-PUBLICATION",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenEliasFanoSet, FrozenEliasFanoMap, and FrozenRankSelectBitSet publish cleanly across versions",
+      "scenario": "Publish succinct engine replacements through SnapshotStore and verify rank/select on both versions",
+      "seed": "none",
       "target": "tests/snapshots.rs",
       "cfg": "cfg (feature = \"arc-swap-1\"); cfg (feature = \"succinct\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-117",
       "file": "verification/exotic-downstream/src/lib.rs",
       "selector": "test:tests::exotic_public_siblings_compile",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "profile",
+        "prefix",
+        "mphf",
+        "succinct",
+        "lpm",
+        "filter",
+        "static-func",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::exotic public siblings compile",
-      "seed": "unreviewed",
+      "provenance": "CRATES.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-FACADE-FILTER-STATIC-FUNC"
+      ],
+      "oracle": "All E5/E6 exotic public types, macros, and traits compile and evaluate cleanly from an external crate",
+      "scenario": "Compile and run exotic-downstream verifying prefix, mphf, succinct, lpm, and filter public APIs",
+      "seed": "none",
       "target": "verification/exotic-downstream/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-FOOTPRINT_BOUNDS-009",
@@ -2355,6 +2764,645 @@
       "seed": "none",
       "target": "examples/filters.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-001",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_core_only_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION"
+      ],
+      "oracle": "Core slice, Sealed, Elements, and BatchContains answers match fixed array inputs",
+      "scenario": "Exercise the no_std core-only facade profile without alloc or std features",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-002",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_alloc_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-FREEZE-THAW-PARTNERS"
+      ],
+      "oracle": "Ordered set, ordered map, inline vec, ExactLen, and Interval probes preserve values across freeze and thaw",
+      "scenario": "Exercise the isolated alloc facade profile without std feature leakage",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-003",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_int_set_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "integer",
+        "roaring",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "FrozenIntSet membership, intersection, union, and difference match exact integer sets",
+      "scenario": "Exercise the isolated int-set facade profile under auto and roaring policies",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-004",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_succinct_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "succinct",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenEliasFanoSet and FrozenRankSelectBitSet rank, select, and membership match exact positions",
+      "scenario": "Exercise the isolated succinct facade profile without int-set or roaring activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"succinct\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-005",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_interval_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "interval",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "FrozenIntervalSet, FrozenIntervalMap, and IntervalTree stabbing match exact interval boundaries",
+      "scenario": "Exercise the isolated interval facade profile without lpm activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-006",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_lpm_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "lpm",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "FrozenLpmMap and FrozenLpmSet select longest matching IPv4 CIDR prefix or None",
+      "scenario": "Exercise the isolated lpm facade profile without interval feature activation",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"lpm\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-007",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_prefix_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "prefix",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-PREFIX-COMMON"
+      ],
+      "oracle": "FrozenPrefixSet and FrozenPrefixMap membership, prefix count, and longest-prefix match exact keys",
+      "scenario": "Exercise the isolated prefix facade profile over frost-trie",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"prefix\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-008",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_mphf_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "mphf",
+        "static-func",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "FrozenMphfSet, FrozenMphfMap, and FrozenStaticFunc return exact member lookup and evaluation results",
+      "scenario": "Exercise the isolated mphf facade profile over frost-mphf",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"mphf\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-009",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_filter_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "All five filters have zero false negatives on keys and Prefiltered answers exact membership",
+      "scenario": "Exercise the isolated filter facade profile over frost-filter",
+      "seed": "fixed",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"filter\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-COVERAGE_PROFILES-010",
+      "file": "tests/coverage_profiles.rs",
+      "selector": "test:profile_concurrent_probe",
+      "status": "curated",
+      "tags": [
+        "profile",
+        "concurrent",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/coverage-and-mutation-baselines/spec.md",
+      "kind": "contract",
+      "contracts": [
+        "C-FACADE-PROFILE-ISOLATION",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "SnapshotStore load, guard, publish, peek, and update preserve displaced snapshots and latest values",
+      "scenario": "Exercise the isolated concurrent facade profile over frost-concurrent",
+      "seed": "none",
+      "target": "tests/coverage_profiles.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-001",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_core_seal_read_iter_reclaim_and_batch",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "freeze-thaw",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Core Frozen<[T; N]> seal, Len, Elements iterator, DropTracker reclaim, and BatchContains match exact models",
+      "scenario": "Run parameterized read, iterator, reclaim, and batch contract macros on no_std core facade types",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-002",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_ordered_set_map_and_vec_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "vec",
+        "inline",
+        "profile",
+        "freeze-thaw",
+        "set-algebra",
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-ORDERED-SET-ALGEBRA",
+        "C-FIRST-KEY-LAST-VALUE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES",
+        "C-INLINE-OWNERSHIP",
+        "C-MUTABLE-VEC-OPERATIONS"
+      ],
+      "oracle": "FrozenOrderedSet/Map, FrozenVec, InlineVec, and Stored aliases satisfy read, iter, value, round-trip, set-law, representative, reclaim, rejection, and batch contracts",
+      "scenario": "Run end-to-end parameterized contract macros across ordered sets, ordered maps, vectors, and InlineVec through the facade",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-003",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_hash_set_map_and_adaptive_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "hash",
+        "adaptive",
+        "profile",
+        "freeze-thaw",
+        "set-algebra",
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adaptive",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-FIRST-KEY-LAST-VALUE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "FrozenHashSet/Map, Hashed aliases, AdaptiveHashMap, and AdaptiveOrderedMap satisfy read, iter, value, round-trip, set-law, representative, and batch contracts",
+      "scenario": "Run end-to-end parameterized contract macros across hashed and adaptive collections through the facade",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-004",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_int_collections_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "integer",
+        "roaring",
+        "set-algebra",
+        "map-algebra",
+        "bag-algebra",
+        "multimap-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-INT-SET-ALGEBRA",
+        "C-INT-SET-POLICY-LIMITS",
+        "C-ENCODED-RANKED"
+      ],
+      "oracle": "FrozenIntSet/Map/Bag/Multimap/SetMultimap obey cross-policy value invariance, set laws, signed extremes, batch parity, and non-Clone budget rejection recovery",
+      "scenario": "Run end-to-end parameterized contract macros across all five frost::integer collections through the facade",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-005",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_succinct_elias_fano_and_rank_select_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "succinct",
+        "bitmap",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "FrozenEliasFanoSet/Map and FrozenRankSelectBitSet obey read, iter, value, rank/select boundary, batch, and non-Clone rejection contracts",
+      "scenario": "Run end-to-end parameterized contract macros on Elias-Fano and RankSelectBitSet through frost::succinct",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"succinct\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-006",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_interval_set_map_and_tree_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "interval",
+        "freeze-thaw",
+        "set-algebra",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE"
+      ],
+      "oracle": "FrozenIntervalSet/Map/Tree satisfy canonical coalescing, point-set laws, freeze/thaw round-trip, batch parity, overlap rejection recovery, and stabbing oracle parity",
+      "scenario": "Run end-to-end parameterized contract macros on interval sets, maps, and trees through frost::interval",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-007",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_lpm_routing_and_batch_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "lpm",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "FrozenLpmMap and FrozenLpmSet match longest-prefix brute-force oracle, last-value-wins rules, UFCS parity, and BatchLpm mismatch guards",
+      "scenario": "Run assert_lpm! and assert_frost_batch! on IPv4 routing hierarchies through frost::lpm",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"lpm\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-008",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_prefix_trie_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "prefix",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "trie",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-PREFIX-COMMON",
+        "C-PREFIX-OWNERSHIP-SPACE"
+      ],
+      "oracle": "FrozenPrefixSet/Map match byte-ordered prefix/ancestor/count oracles including empty and NUL/0xff keys, batch guards, and non-Clone rejection recovery",
+      "scenario": "Run assert_prefix!, assert_frost_value!, assert_frost_batch!, and assert_frost_rejected! through frost::prefix",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"prefix\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-009",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_mphf_and_static_func_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "mphf",
+        "static-func",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "mphf",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-MPHF-EXACT",
+        "C-STATIC-FUNC-DOMAIN"
+      ],
+      "oracle": "FrozenMphfSet/Map and FrozenStaticFunc satisfy exact read, unordered iter, batch parity, zero stored key bytes, and non-Clone duplicate rejection recovery",
+      "scenario": "Run assert_frost_read!, assert_frost_iter!, assert_frost_batch!, assert_static_fn!, and assert_frost_rejected! through frost::mphf",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"mphf\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-010",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_all_five_filters_amq_and_batch_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "filter",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "All five frozen filters satisfy zero false negatives, exact distinct counts, UFCS parity, invalid TargetFpr rejection, and batch mismatch guards",
+      "scenario": "Run assert_amq!, assert_invalid_fpr_targets_rejected, and assert_frost_batch! across all five frost::filter types",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"filter\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-011",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_prefiltered_exact_composition_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "filter",
+        "ordered",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "filter",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-FILTER-AMQ"
+      ],
+      "oracle": "Prefiltered<F, C> returns exact answers matching inner exact map/set, returns rejected incomplete parts with zero drops, and passes reclaim and batch contracts",
+      "scenario": "Run assert_prefiltered!, assert_frost_reclaim!, and assert_frost_batch! on Prefiltered through frost::filter",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (all (feature = \"alloc\" , feature = \"filter\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-012",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_snapshot_store_publication_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "concurrent",
+        "snapshot",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "concurrent",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-SNAPSHOT-PUBLICATION"
+      ],
+      "oracle": "SnapshotStore load/guard/publish/publish_if_current/update obey pointer-identity CAS, displaced Arc return, and exact DropTracker accounting",
+      "scenario": "Run assert_snapshot_store! on SnapshotStore<FrozenVec<DropTracked<i64>>> through frost::concurrent",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"arc-swap-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-013",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_mixed_profile_bimap_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "profile",
+        "ordered",
+        "hash",
+        "integer",
+        "prefix",
+        "mphf",
+        "succinct",
+        "bimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/verify-public-api-and-measurements/specs/parameterized-contract-harness/spec.md",
+      "contracts": [
+        "C-CONTRACT-HARNESS",
+        "C-FACADE-API-SURFACE",
+        "C-STORED-BIMAP",
+        "C-ENCODED-RANKED",
+        "C-PREFIX-BIMAP-SIDE",
+        "C-MPHF-EXACT",
+        "C-SUCCINCT-ELIAS-FANO"
+      ],
+      "oracle": "Encoded+Mphf, EliasFano+Hashed, and Prefix+Stored FrozenBimap profiles preserve bidirectional lookups and order-independent equality",
+      "scenario": "Run assert_bimap_pair_conformance! across mixed exotic FrozenBimap side profiles through frost::profile",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (all (feature = \"std\" , feature = \"int-set\" , feature = \"prefix\" , feature = \"mphf\" , feature = \"succinct\"))",
       "cost": "fast"
     }
   ],

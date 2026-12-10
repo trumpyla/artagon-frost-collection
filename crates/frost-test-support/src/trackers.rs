@@ -57,6 +57,11 @@ impl DropTracker {
         self.0.dropped.load(Relaxed)
     }
 
+    /// Return `(live, dropped)` at the current instant.
+    pub fn snapshot(&self) -> (usize, usize) {
+        (self.live(), self.dropped())
+    }
+
     /// Check ownership after all tracked operations have finished.
     ///
     /// # Panics
@@ -162,6 +167,24 @@ impl PanicProbe {
         let trigger = &self.0[operation as usize];
         trigger.calls.store(0, Relaxed);
         trigger.nth.store(nth, Relaxed);
+    }
+
+    /// Disable a single panic arm without resetting its observed call count.
+    ///
+    /// Call this before inspecting or dropping surviving values after catching
+    /// a panic so cleanup cannot trigger a second panic.
+    pub fn disarm(&self, operation: Operation) {
+        self.0[operation as usize].nth.store(0, Relaxed);
+    }
+
+    /// Disable every panic arm without resetting observed call counts.
+    ///
+    /// Call this immediately after `catch_unwind` in single-arm unwind tests
+    /// so dropping surviving sentinels cannot abort with a double panic.
+    pub fn disarm_all(&self) {
+        for trigger in self.0.iter() {
+            trigger.nth.store(0, Relaxed);
+        }
     }
 
     /// Read the number of calls observed since the operation was last armed.
@@ -332,5 +355,83 @@ impl WorkCounters {
     pub fn copy_slice<T: Copy>(&self, destination: &mut [T], source: &[T]) {
         destination.copy_from_slice(source);
         self.elements_copied.add(source.len());
+    }
+}
+
+/// Shared counters for equality, ordering, and hashing operations on a query key.
+#[derive(Clone, Debug, Default)]
+pub struct QueryCounters {
+    /// Number of `PartialEq::eq` invocations recorded.
+    pub eq: Counter,
+    /// Number of `PartialOrd::partial_cmp` / `Ord::cmp` invocations recorded.
+    pub cmp: Counter,
+    /// Number of `Hash::hash` invocations recorded.
+    pub hash: Counter,
+}
+
+impl QueryCounters {
+    /// Total number of recorded key-query operations across all three axes.
+    pub fn total(&self) -> usize {
+        self.eq.get() + self.cmp.get() + self.hash.get()
+    }
+
+    /// Reset all three counters to zero.
+    pub fn reset(&self) {
+        self.eq.reset();
+        self.cmp.reset();
+        self.hash.reset();
+    }
+}
+
+/// A query key that counts `Eq`, `Ord`/`PartialOrd`, and `Hash` calls through a
+/// shared [`QueryCounters`] handle while preserving the payload's semantics.
+#[derive(Clone, Debug)]
+pub struct CountedKey<T> {
+    value: T,
+    counters: QueryCounters,
+}
+
+impl<T> CountedKey<T> {
+    /// Wrap `value` so every equality, ordering, or hash call increments `counters`.
+    pub fn new(value: T, counters: &QueryCounters) -> Self {
+        Self {
+            value,
+            counters: counters.clone(),
+        }
+    }
+
+    /// Borrow the underlying value without recording a query operation.
+    pub const fn value(&self) -> &T {
+        &self.value
+    }
+}
+
+impl<T: PartialEq> PartialEq for CountedKey<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.counters.eq.add(1);
+        self.value == other.value
+    }
+}
+
+impl<T: Eq> Eq for CountedKey<T> {}
+
+impl<T: PartialOrd> PartialOrd for CountedKey<T> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        self.counters.cmp.add(1);
+        self.value.partial_cmp(&other.value)
+    }
+}
+
+impl<T: Ord> Ord for CountedKey<T> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.counters.cmp.add(1);
+        self.value.cmp(&other.value)
+    }
+}
+
+impl<T: Hash> Hash for CountedKey<T> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.counters.hash.add(1);
+        self.value.hash(state);
     }
 }

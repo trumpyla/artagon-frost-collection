@@ -1,0 +1,375 @@
+name: Linux kache transfer experiment (frost-q5l)
+# Manual, trusted Linux x86_64 A/B experiment measuring plain builds versus
+# kache cold-fill + cache save and fresh-runner cache restore + warm builds
+# before any production .github/workflows/ci.yml change (ADR-0018, frost-q5l).
+on:
+  workflow_dispatch:
+    inputs:
+      workload:
+        description: Workload to measure (canary or host-ci)
+        required: false
+        default: canary
+        type: choice
+        options:
+          - canary
+          - host-ci
+      assumed_hit_rate:
+        description: Assumed steady-state CI cache hit rate in (0, 1]
+        required: false
+        default: "0.80"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: kache-experiment-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: never
+  RUST_BACKTRACE: 1
+  PINNED_RUST: "1.99.1"
+  PINNED_KACHE_VERSION: "2.3.1"
+  PINNED_KACHE_LINUX_ASSET: "kache-x86_64-unknown-linux-musl.tar.gz"
+  PINNED_KACHE_LINUX_SHA256: "6f1ff3f9faf5a9bb0e38501c5bfe9ab5b4a980834f1c835d09ad5b0fdf9b6ab9"
+
+jobs:
+  plain-and-cold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        round: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust 1.99.1 and verify x86_64-unknown-linux-gnu
+        run: |
+          rustup toolchain install "${PINNED_RUST}" --profile minimal --component clippy,rustfmt
+          rustup default "${PINNED_RUST}"
+          rustc_info=$(rustc -vV)
+          printf '%s\n' "${rustc_info}"
+          printf '%s\n' "${rustc_info}" | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          printf '%s\n' "${rustc_info}" | grep -Fx "release: ${PINNED_RUST}"
+
+      - name: Install and checksum-verify pinned kache 2.3.1
+        id: install-kache
+        run: |
+          start_ms=$(date +%s%3N)
+          tool_dir="${RUNNER_TEMP}/kache-bin"
+          mkdir -p "${tool_dir}"
+          url="https://github.com/kunobi-ninja/kache/releases/download/v${PINNED_KACHE_VERSION}/${PINNED_KACHE_LINUX_ASSET}"
+          curl -fsSL --retry 3 -o "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" "${url}"
+          printf '%s  %s\n' "${PINNED_KACHE_LINUX_SHA256}" "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" | sha256sum -c -
+          tar -xzf "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" -C "${tool_dir}"
+          kache_bin=$(find "${tool_dir}" -type f -name kache | head -n 1)
+          test -x "${kache_bin}"
+          "${kache_bin}" --version
+          printf '%s\n' "$(dirname "${kache_bin}")" >> "${GITHUB_PATH}"
+          end_ms=$(date +%s%3N)
+          printf 'setup_ms=%s\n' "$((end_ms - start_ms))" >> "${GITHUB_OUTPUT}"
+
+      - name: Prefetch locked Cargo dependencies
+        run: cargo "+${PINNED_RUST}" fetch --locked
+
+      - name: Compute unique round cache key and store path
+        id: meta
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          cache_key=$(bash scripts/kache-ci-experiment.sh cache-key \
+            --workload "${WORKLOAD}" \
+            --round "${ROUND}" \
+            --run-id "${RUN_ID}" \
+            --attempt "${RUN_ATTEMPT}")
+          store_dir="${RUNNER_TEMP}/kache-store-r${ROUND}"
+          mkdir -p "${store_dir}"
+          {
+            printf 'cache_key=%s\n' "${cache_key}"
+            printf 'store_dir=%s\n' "${store_dir}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Run plain arm (odd rounds first)
+        if: matrix.round == 1 || matrix.round == 3 || matrix.round == 5
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          JOB_ID: ${{ github.job }}
+        run: |
+          bash scripts/kache-ci-experiment.sh run-arm \
+            --arm plain \
+            --round "${ROUND}" \
+            --workload "${WORKLOAD}" \
+            --job-id "${RUN_ID}:${JOB_ID}:plain:r${ROUND}" \
+            --output "target/kache-ci/round-${ROUND}-plain.json"
+
+      - name: Start cold cache miss-lookup timer
+        id: cold-miss-start
+        run: printf 'miss_lookup_start_ms=%s\n' "$(date +%s%3N)" >> "${GITHUB_OUTPUT}"
+
+      - name: Measure exact cache-miss lookup before cold fill (no fallback keys)
+        id: cold-miss-lookup
+        continue-on-error: true
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ steps.meta.outputs.store_dir }}
+          key: ${{ steps.meta.outputs.cache_key }}
+          fail-on-cache-miss: false
+
+      - name: Run cold fill arm
+        id: cold-arm
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          JOB_ID: ${{ github.job }}
+          CACHE_KEY: ${{ steps.meta.outputs.cache_key }}
+          STORE_DIR: ${{ steps.meta.outputs.store_dir }}
+          SETUP_MS: ${{ steps.install-kache.outputs.setup_ms }}
+          MISS_LOOKUP_START_MS: ${{ steps.cold-miss-start.outputs.miss_lookup_start_ms }}
+          MISS_LOOKUP_OUTCOME: ${{ steps.cold-miss-lookup.outcome }}
+          MISS_LOOKUP_HIT: ${{ steps.cold-miss-lookup.outputs.cache-hit }}
+        run: |
+          miss_lookup_end_ms=$(date +%s%3N)
+          miss_lookup_ms=$((miss_lookup_end_ms - MISS_LOOKUP_START_MS))
+          if ((miss_lookup_ms < 0)); then miss_lookup_ms=0; fi
+          if [[ "${MISS_LOOKUP_OUTCOME}" != "success" ]]; then
+            miss_lookup_status="failed"
+          elif [[ "${MISS_LOOKUP_HIT}" == "true" ]]; then
+            miss_lookup_status="unexpected_hit"
+          else
+            miss_lookup_status="measured"
+          fi
+          bash scripts/kache-ci-experiment.sh run-arm \
+            --arm cold \
+            --round "${ROUND}" \
+            --workload "${WORKLOAD}" \
+            --store-dir "${STORE_DIR}" \
+            --cache-key "${CACHE_KEY}" \
+            --setup-ms "${SETUP_MS}" \
+            --miss-lookup-ms "${miss_lookup_ms}" \
+            --miss-lookup-status "${miss_lookup_status}" \
+            --job-id "${RUN_ID}:${JOB_ID}:cold:r${ROUND}" \
+            --output "target/kache-ci/round-${ROUND}-cold-pre-save.json"
+          printf 'save_start_ms=%s\n' "$(date +%s%3N)" >> "${GITHUB_OUTPUT}"
+
+      - name: Save isolated kache store to Actions Cache
+        id: cache-save
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ steps.meta.outputs.store_dir }}
+          key: ${{ steps.meta.outputs.cache_key }}
+
+      - name: Finalize cold receipt with cache save timing and service bytes
+        if: always()
+        env:
+          ROUND: ${{ matrix.round }}
+          CACHE_KEY: ${{ steps.meta.outputs.cache_key }}
+          SAVE_START_MS: ${{ steps.cold-arm.outputs.save_start_ms }}
+          SAVE_OUTCOME: ${{ steps.cache-save.outcome }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ ! -f "target/kache-ci/round-${ROUND}-cold-pre-save.json" ]]; then
+            printf 'warning: cold pre-save receipt missing for round %s\n' "${ROUND}" >&2
+            exit 0
+          fi
+          save_ms=0
+          if [[ "${SAVE_START_MS}" =~ ^[0-9]+$ ]]; then
+            save_end_ms=$(date +%s%3N)
+            save_ms=$((save_end_ms - SAVE_START_MS))
+            if ((save_ms < 0)); then save_ms=0; fi
+          fi
+          service_bytes="null"
+          service_bytes_status="unavailable"
+          if api_json=$(gh api "repos/${REPO}/actions/caches" -X GET -f "key=${CACHE_KEY}" 2>"target/kache-ci/round-${ROUND}-cache-api.stderr"); then
+            if matched_bytes=$(printf '%s\n' "${api_json}" | jq -er --arg key "${CACHE_KEY}" '
+              [.actions_caches[] | select(.key == $key) | .size_in_bytes | select(type == "number" and floor == . and . > 0)] | first
+            ' 2>/dev/null); then
+              service_bytes="${matched_bytes}"
+              service_bytes_status="measured"
+            fi
+          fi
+          bash scripts/kache-ci-experiment.sh finalize-cold \
+            --input "target/kache-ci/round-${ROUND}-cold-pre-save.json" \
+            --output "target/kache-ci/round-${ROUND}-cold.json" \
+            --save-ms "${save_ms}" \
+            --save-status "${SAVE_OUTCOME}" \
+            --service-bytes "${service_bytes}" \
+            --service-bytes-status "${service_bytes_status}"
+
+      - name: Run plain arm (even rounds after cold)
+        if: matrix.round == 2 || matrix.round == 4
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          JOB_ID: ${{ github.job }}
+        run: |
+          bash scripts/kache-ci-experiment.sh run-arm \
+            --arm plain \
+            --round "${ROUND}" \
+            --workload "${WORKLOAD}" \
+            --job-id "${RUN_ID}:${JOB_ID}:plain:r${ROUND}" \
+            --output "target/kache-ci/round-${ROUND}-plain.json"
+
+      - name: Upload sanitized plain and cold arm receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kache-exp-r${{ matrix.round }}-plain-cold
+          path: |
+            target/kache-ci/round-${{ matrix.round }}-plain.json
+            target/kache-ci/round-${{ matrix.round }}-cold.json
+          if-no-files-found: warn
+
+  restore-and-warm:
+    needs: plain-and-cold
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        round: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust 1.99.1 and verify x86_64-unknown-linux-gnu
+        run: |
+          rustup toolchain install "${PINNED_RUST}" --profile minimal --component clippy,rustfmt
+          rustup default "${PINNED_RUST}"
+          rustc_info=$(rustc -vV)
+          printf '%s\n' "${rustc_info}"
+          printf '%s\n' "${rustc_info}" | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          printf '%s\n' "${rustc_info}" | grep -Fx "release: ${PINNED_RUST}"
+
+      - name: Install and checksum-verify pinned kache 2.3.1
+        id: install-kache
+        run: |
+          start_ms=$(date +%s%3N)
+          tool_dir="${RUNNER_TEMP}/kache-bin"
+          mkdir -p "${tool_dir}"
+          url="https://github.com/kunobi-ninja/kache/releases/download/v${PINNED_KACHE_VERSION}/${PINNED_KACHE_LINUX_ASSET}"
+          curl -fsSL --retry 3 -o "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" "${url}"
+          printf '%s  %s\n' "${PINNED_KACHE_LINUX_SHA256}" "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" | sha256sum -c -
+          tar -xzf "${tool_dir}/${PINNED_KACHE_LINUX_ASSET}" -C "${tool_dir}"
+          kache_bin=$(find "${tool_dir}" -type f -name kache | head -n 1)
+          test -x "${kache_bin}"
+          "${kache_bin}" --version
+          printf '%s\n' "$(dirname "${kache_bin}")" >> "${GITHUB_PATH}"
+          end_ms=$(date +%s%3N)
+          printf 'setup_ms=%s\n' "$((end_ms - start_ms))" >> "${GITHUB_OUTPUT}"
+
+      - name: Prefetch locked Cargo dependencies
+        run: cargo "+${PINNED_RUST}" fetch --locked
+
+      - name: Compute matching round cache key
+        id: meta
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          cache_key=$(bash scripts/kache-ci-experiment.sh cache-key \
+            --workload "${WORKLOAD}" \
+            --round "${ROUND}" \
+            --run-id "${RUN_ID}" \
+            --attempt "${RUN_ATTEMPT}")
+          store_dir="${RUNNER_TEMP}/kache-store-r${ROUND}"
+          mkdir -p "${store_dir}"
+          {
+            printf 'cache_key=%s\n' "${cache_key}"
+            printf 'store_dir=%s\n' "${store_dir}"
+            printf 'restore_start_ms=%s\n' "$(date +%s%3N)"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Restore exact kache store key (no fallback keys)
+        id: cache-restore
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ steps.meta.outputs.store_dir }}
+          key: ${{ steps.meta.outputs.cache_key }}
+          fail-on-cache-miss: true
+
+      - name: Run warm build arm from fresh Cargo target directory
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          ROUND: ${{ matrix.round }}
+          RUN_ID: ${{ github.run_id }}
+          JOB_ID: ${{ github.job }}
+          CACHE_KEY: ${{ steps.meta.outputs.cache_key }}
+          STORE_DIR: ${{ steps.meta.outputs.store_dir }}
+          SETUP_MS: ${{ steps.install-kache.outputs.setup_ms }}
+          RESTORE_START_MS: ${{ steps.meta.outputs.restore_start_ms }}
+          CACHE_HIT: ${{ steps.cache-restore.outputs.cache-hit }}
+        run: |
+          restore_end_ms=$(date +%s%3N)
+          restore_ms=$((restore_end_ms - RESTORE_START_MS))
+          bash scripts/kache-ci-experiment.sh run-arm \
+            --arm warm \
+            --round "${ROUND}" \
+            --workload "${WORKLOAD}" \
+            --store-dir "${STORE_DIR}" \
+            --cache-key "${CACHE_KEY}" \
+            --cache-hit "${CACHE_HIT}" \
+            --setup-ms "${SETUP_MS}" \
+            --restore-ms "${restore_ms}" \
+            --job-id "${RUN_ID}:${JOB_ID}:warm:r${ROUND}" \
+            --output "target/kache-ci/round-${ROUND}-warm.json"
+
+      - name: Upload sanitized warm arm receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kache-exp-r${{ matrix.round }}-warm
+          path: target/kache-ci/round-${{ matrix.round }}-warm.json
+          if-no-files-found: warn
+
+  evaluate-ab:
+    needs: [plain-and-cold, restore-and-warm]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download all arm receipts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: kache-exp-r*
+          merge-multiple: true
+          path: target/kache-ci/arms
+
+      - name: Evaluate paired A/B transfer-inclusive decision rule
+        env:
+          ASSUMED_HIT_RATE: ${{ inputs.assumed_hit_rate }}
+        run: |
+          bash scripts/kache-ci-experiment.sh evaluate \
+            --assumed-hit-rate "${ASSUMED_HIT_RATE}" \
+            --min-rounds 5 \
+            --output target/kache-ci/kache-ci-observation.json \
+            target/kache-ci/arms/round-*.json
+
+      - name: Upload sanitized frost-kache-ci-observation/v1 receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: frost-kache-ci-observation-${{ github.sha }}-x86_64-unknown-linux-gnu
+          path: target/kache-ci/kache-ci-observation.json
+          if-no-files-found: warn

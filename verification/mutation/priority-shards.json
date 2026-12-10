@@ -1,0 +1,82 @@
+{
+  "schema": "frost-mutation-shards/v1",
+  "epic": "frost-wou",
+  "task": "frost-wou.8",
+  "config_path": ".config/mutants.toml",
+  "tool_version": "25.3.1",
+  "execution_contract": {
+    "test_tool": "cargo",
+    "test_workspace": true,
+    "no_shuffle": true,
+    "jobs": 1,
+    "jobserver_tasks": 2,
+    "rust_test_threads": 1,
+    "proptest_rng_seed": "279",
+    "timeout_policy": "max(30s, ceil(3 * baseline_test_time))",
+    "score_formula": "caught / (caught + missed)",
+    "promotion_inconclusive_on_unclassified_timeout": true
+  },
+  "shards": [
+    {
+      "id": "buf",
+      "package": "frost-buf",
+      "file": "crates/frost-buf/src/buf.rs",
+      "tier": 1,
+      "focus": [
+        "push",
+        "try_push",
+        "pop",
+        "truncate",
+        "take_iter",
+        "rejected value ownership"
+      ]
+    },
+    {
+      "id": "publication",
+      "package": "frost-concurrent",
+      "file": "crates/frost-concurrent/src/concurrent/publication.rs",
+      "tier": 1,
+      "focus": [
+        "publish_if_current",
+        "update",
+        "identity and stale observation retries"
+      ]
+    },
+    {
+      "id": "set-ops",
+      "package": "frost-core",
+      "file": "crates/frost-core/src/set_ops.rs",
+      "tier": 1,
+      "focus": [
+        "seek/merge",
+        "iterators",
+        "cardinalities",
+        "subset and disjointness"
+      ]
+    },
+    {
+      "id": "plan",
+      "package": "frost-core",
+      "file": "crates/frost-core/src/plan.rs",
+      "tier": 1,
+      "focus": [
+        "TryFreezeWith",
+        "Rejected ownership",
+        "structured duplicate and sortedness errors"
+      ]
+    },
+    {
+      "id": "integer-policy",
+      "package": "frost-integer",
+      "file": "crates/frost-integer/src/integer/policy.rs",
+      "tier": 1,
+      "focus": [
+        "IntSetLimits::common",
+        "budget setters",
+        "eligibility",
+        "pricing",
+        "selection diagnostics"
+      ]
+    }
+  ]
+}

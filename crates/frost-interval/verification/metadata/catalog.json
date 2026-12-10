@@ -224,6 +224,20 @@
       "path": "verification/kani/src/lib.rs",
       "kind": "lib",
       "features": []
+    },
+    {
+      "path": "tests/contracts_interval.rs",
+      "kind": "test",
+      "features": [
+        "interval"
+      ]
+    },
+    {
+      "path": "tests/contracts_lpm.rs",
+      "kind": "test",
+      "features": [
+        "lpm"
+      ]
     }
   ],
   "cases": [
@@ -231,22 +245,25 @@
       "id": "T-README-001",
       "file": "examples/readme.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "examples/readme.rs",
+      "kind": "example",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Compiled README example assertions over Region intersection on IntervalSet",
+      "scenario": "Compile and execute the frost-interval README Region intersection example",
+      "seed": "none",
       "target": "examples/readme.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-050",
@@ -275,148 +292,170 @@
       "id": "T-DOMAINS-001",
       "file": "tests/domains.rs",
       "selector": "test:canonical_intervals",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: canonical intervals",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `canonical_intervals` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-002",
       "file": "tests/domains.rs",
       "selector": "test:cidr_prefixes_as_intervals",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cidr prefixes as intervals",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `cidr_prefixes_as_intervals` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-003",
       "file": "tests/domains.rs",
       "selector": "test:domain_adds_no_bytes",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: domain adds no bytes",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `domain_adds_no_bytes` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-004",
       "file": "tests/domains.rs",
       "selector": "test:downset_exhaustive_over_three_bits",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: downset exhaustive over three bits",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `downset_exhaustive_over_three_bits` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-005",
       "file": "tests/domains.rs",
       "selector": "test:equal_codes_give_equal_storage",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: equal codes give equal storage",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `equal_codes_give_equal_storage` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-006",
       "file": "tests/domains.rs",
       "selector": "test:f1_every_interval_is_canonical",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f1 every interval is canonical",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `f1_every_interval_is_canonical` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-007",
       "file": "tests/domains.rs",
       "selector": "test:f3_out_of_universe_index_panics",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f3 out of universe index panics",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `f3_out_of_universe_index_panics` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-008",
@@ -445,887 +484,1029 @@
       "id": "T-DOMAINS-009",
       "file": "tests/domains.rs",
       "selector": "test:f5_counts_use_rank",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f5 counts use rank",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `f5_counts_use_rank` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-010",
       "file": "tests/domains.rs",
       "selector": "test:f9_empty_interval_algebra",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f9 empty interval algebra",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `f9_empty_interval_algebra` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-011",
       "file": "tests/domains.rs",
       "selector": "test:laws_hold_for_every_shipped_domain",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: laws hold for every shipped domain",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `laws_hold_for_every_shipped_domain` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-012",
       "file": "tests/domains.rs",
       "selector": "test:min_max_cuts",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: min max cuts",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `min_max_cuts` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-013",
       "file": "tests/domains.rs",
       "selector": "test:month_exhaustive_subsets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: month exhaustive subsets",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `month_exhaustive_subsets` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-014",
       "file": "tests/domains.rs",
       "selector": "test:month_interval_algebra_exhaustive",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: month interval algebra exhaustive",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `month_interval_algebra_exhaustive` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-015",
       "file": "tests/domains.rs",
       "selector": "test:set_algebra_laws_across_families",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: set algebra laws across families",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `set_algebra_laws_across_families` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-016",
       "file": "tests/domains.rs",
       "selector": "test:signed_codecs_preserve_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: signed codecs preserve order",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential oracle over domain codecs and interval membership",
+      "scenario": "Verify frost-interval domain invariant `signed_codecs_preserve_order` against canonical interval and point-set laws",
+      "seed": "proptest",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-017",
       "file": "tests/domains.rs",
       "selector": "test:sparse_codec_never_invents_members",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: sparse codec never invents members",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `sparse_codec_never_invents_members` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-018",
       "file": "tests/domains.rs",
       "selector": "test:u64_userid_i128_agree",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: u64 userid i128 agree",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential oracle over domain codecs and interval membership",
+      "scenario": "Verify frost-interval domain invariant `u64_userid_i128_agree` against canonical interval and point-set laws",
+      "seed": "proptest",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-019",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::lossy_encoding_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::lossy encoding is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::lossy_encoding_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-020",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::order_reversing_encoding_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::order reversing encoding is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::order_reversing_encoding_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-021",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::skipping_succ_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::skipping succ is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::skipping_succ_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-022",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::wrong_cover_preserving_marker_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::wrong cover preserving marker is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::wrong_cover_preserving_marker_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-023",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::wrong_min_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::wrong min is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::wrong_min_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-024",
       "file": "tests/domains.rs",
       "selector": "test:unlawful::wrong_rank_is_detected",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: unlawful::wrong rank is detected",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain-law checker rejects broken codec/domain implementation with expected panic",
+      "scenario": "Verify frost-interval domain invariant `unlawful::wrong_rank_is_detected` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DOMAINS-025",
       "file": "tests/domains.rs",
       "selector": "test:weekday_cyclic_intervals_exhaustive",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: weekday cyclic intervals exhaustive",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `weekday_cyclic_intervals_exhaustive` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DOMAINS-026",
       "file": "tests/domains.rs",
       "selector": "test:weekday_wraps",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: weekday wraps",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `weekday_wraps` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-001",
       "file": "tests/generic.rs",
       "selector": "test:any_std_range_is_an_interval",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: any std range is an interval",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `any_std_range_is_an_interval` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-002",
       "file": "tests/generic.rs",
       "selector": "test:cyclic_intervals_exhaustive",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cyclic intervals exhaustive",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `cyclic_intervals_exhaustive` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-003",
       "file": "tests/generic.rs",
       "selector": "test:encoding_lifts_to_sets",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: encoding lifts to sets",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `encoding_lifts_to_sets` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-004",
       "file": "tests/generic.rs",
       "selector": "test:f32_code_is_the_numeric_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f32 code is the numeric order",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential point-set and numeric order oracle",
+      "scenario": "Verify generic domain and interval behavior `f32_code_is_the_numeric_order` across discrete, float, cyclic, product, and map families",
+      "seed": "proptest",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-005",
       "file": "tests/generic.rs",
       "selector": "test:f32_exhaustive_walk",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f32 exhaustive walk",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `f32_exhaustive_walk` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-006",
       "file": "tests/generic.rs",
       "selector": "test:f64_code_is_the_numeric_order",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: f64 code is the numeric order",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential point-set and numeric order oracle",
+      "scenario": "Verify generic domain and interval behavior `f64_code_is_the_numeric_order` across discrete, float, cyclic, product, and map families",
+      "seed": "proptest",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-007",
       "file": "tests/generic.rs",
       "selector": "test:float_domains_obey_the_laws",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: float domains obey the laws",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `float_domains_obey_the_laws` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-008",
       "file": "tests/generic.rs",
       "selector": "test:float_sets_are_sets_of_floats",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: float sets are sets of floats",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `float_sets_are_sets_of_floats` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-009",
       "file": "tests/generic.rs",
       "selector": "test:generic_code_over_regions",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: generic code over regions",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `generic_code_over_regions` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-010",
       "file": "tests/generic.rs",
       "selector": "test:identity_encoding_never_clones_a_probe",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: identity encoding never clones a probe",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `identity_encoding_never_clones_a_probe` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-011",
       "file": "tests/generic.rs",
       "selector": "test:integer_domains_obey_the_laws",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer domains obey the laws",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `integer_domains_obey_the_laws` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-012",
       "file": "tests/generic.rs",
       "selector": "test:integer_sets_cost_one_word_per_boundary",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: integer sets cost one word per boundary",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `integer_sets_cost_one_word_per_boundary` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-013",
       "file": "tests/generic.rs",
       "selector": "test:map_examples",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "map-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: map examples",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `map_examples` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-014",
       "file": "tests/generic.rs",
       "selector": "test:map_matches_point_model",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "map-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: map matches point model",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential point-set and numeric order oracle",
+      "scenario": "Verify generic domain and interval behavior `map_matches_point_model` across discrete, float, cyclic, product, and map families",
+      "seed": "proptest",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-015",
       "file": "tests/generic.rs",
       "selector": "test:map_over_u64_edges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "map-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: map over u64 edges",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Proptest differential point-set and numeric order oracle",
+      "scenario": "Verify generic domain and interval behavior `map_over_u64_edges` across discrete, float, cyclic, product, and map families",
+      "seed": "proptest",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-GENERIC-016",
       "file": "tests/generic.rs",
       "selector": "test:newtype_domains_take_one_line",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: newtype domains take one line",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `newtype_domains_take_one_line` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-017",
       "file": "tests/generic.rs",
       "selector": "test:region_laws_for_every_family",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: region laws for every family",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `region_laws_for_every_family` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-018",
       "file": "tests/generic.rs",
       "selector": "test:std_time_domains",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: std time domains",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `std_time_domains` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "cfg (feature = \"std\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TEMPORAL_EXT-004",
       "file": "tests/temporal_jiff.rs",
       "selector": "test:jiff_domains::civil_date_exhaustive_walk",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "interval",
+        "domain",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: jiff domains::civil date exhaustive walk",
-      "seed": "unreviewed",
+      "provenance": "tests/temporal_jiff.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exhaustive walk verifying jiff CivilDate DiscreteDomain succ/pred/rank/order monotonicity",
+      "scenario": "Exhaustively walk jiff civil dates across leap years and boundaries to verify DiscreteDomain laws",
+      "seed": "none",
       "target": "tests/temporal_jiff.rs",
       "cfg": "cfg (feature = \"jiff-0_2\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-TEMPORAL_EXT-005",
       "file": "tests/temporal_jiff.rs",
       "selector": "test:jiff_domains::civil_time_and_instants",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "interval",
+        "domain",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: jiff domains::civil time and instants",
-      "seed": "unreviewed",
+      "provenance": "tests/temporal_jiff.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain law assertions over jiff civil times, datetimes, timestamps, and interval algebra",
+      "scenario": "Verify jiff civil time, datetime, and timestamp domains satisfy Frost domain and interval laws",
+      "seed": "none",
       "target": "tests/temporal_jiff.rs",
       "cfg": "cfg (feature = \"jiff-0_2\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TEMPORAL_EXT-006",
       "file": "tests/temporal_time.rs",
       "selector": "test:time_domains::date_exhaustive_walk",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "interval",
+        "domain",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: time domains::date exhaustive walk",
-      "seed": "unreviewed",
+      "provenance": "tests/temporal_time.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exhaustive walk verifying time::Date DiscreteDomain succ/pred/rank/order monotonicity",
+      "scenario": "Exhaustively walk time::Date values across leap years and extrema to verify DiscreteDomain laws",
+      "seed": "none",
       "target": "tests/temporal_time.rs",
       "cfg": "cfg (feature = \"time-0_3\")",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-TEMPORAL_EXT-007",
       "file": "tests/temporal_time.rs",
       "selector": "test:time_domains::time_and_date_times",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "interval",
+        "domain",
+        "adapters",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: time domains::time and date times",
-      "seed": "unreviewed",
+      "provenance": "tests/temporal_time.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Domain law assertions over time::Time, PrimitiveDateTime, and OffsetDateTime interval algebra",
+      "scenario": "Verify time crate time and date-time domains satisfy Frost domain and interval algebra laws",
+      "seed": "none",
       "target": "tests/temporal_time.rs",
       "cfg": "cfg (feature = \"time-0_3\")",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TREE-001",
       "file": "tests/tree.rs",
       "selector": "test:dense_domain_updates",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: dense domain updates",
-      "seed": "unreviewed",
+      "provenance": "tests/tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+      "scenario": "Verify mutable IntervalSet B-tree updates `dense_domain_updates` against exact pointwise reference sets",
+      "seed": "none",
       "target": "tests/tree.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TREE-002",
       "file": "tests/tree.rs",
       "selector": "test:edges_of_bounded_and_gapped_domains",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: edges of bounded and gapped domains",
-      "seed": "unreviewed",
+      "provenance": "tests/tree.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+      "scenario": "Verify mutable IntervalSet B-tree updates `edges_of_bounded_and_gapped_domains` against exact pointwise reference sets",
+      "seed": "none",
       "target": "tests/tree.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-TREE-003",
@@ -1354,64 +1535,73 @@
       "id": "T-TREE-004",
       "file": "tests/tree.rs",
       "selector": "test:i64_updates_match_model",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: i64 updates match model",
-      "seed": "unreviewed",
+      "provenance": "tests/tree.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+      "scenario": "Verify mutable IntervalSet B-tree updates `i64_updates_match_model` against exact pointwise reference sets",
+      "seed": "proptest",
       "target": "tests/tree.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-TREE-005",
       "file": "tests/tree.rs",
       "selector": "test:month_build_by_updates_exhaustive",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: month build by updates exhaustive",
-      "seed": "unreviewed",
+      "provenance": "tests/tree.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+      "scenario": "Verify mutable IntervalSet B-tree updates `month_build_by_updates_exhaustive` against exact pointwise reference sets",
+      "seed": "none",
       "target": "tests/tree.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-TREE-006",
       "file": "tests/tree.rs",
       "selector": "test:month_insert_remove_exhaustive",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: month insert remove exhaustive",
-      "seed": "unreviewed",
+      "provenance": "tests/tree.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Pointwise reference set model checking IntervalSet B-tree mutations and coalescing",
+      "scenario": "Verify mutable IntervalSet B-tree updates `month_insert_remove_exhaustive` against exact pointwise reference sets",
+      "seed": "none",
       "target": "tests/tree.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-TREE-007",
@@ -1488,43 +1678,51 @@
       "id": "T-DOMAINS-027",
       "file": "tests/domains.rs",
       "selector": "test:string_intervals_are_equal_exactly_when_they_hold_the_same_strings",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "domain",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: string intervals are equal exactly when they hold the same strings",
-      "seed": "unreviewed",
+      "provenance": "tests/domains.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-set and canonical-interval domain law oracle",
+      "scenario": "Verify frost-interval domain invariant `string_intervals_are_equal_exactly_when_they_hold_the_same_strings` against canonical interval and point-set laws",
+      "seed": "none",
       "target": "tests/domains.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-GENERIC-019",
       "file": "tests/generic.rs",
       "selector": "test:product_with_an_empty_factor_is_the_empty_product",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "domain",
+        "integration",
+        "set-algebra"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: product with an empty factor is the empty product",
-      "seed": "unreviewed",
+      "provenance": "tests/generic.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set, numeric-order, and Region/IntervalMap law oracle",
+      "scenario": "Verify generic domain and interval behavior `product_with_an_empty_factor_is_the_empty_product` across discrete, float, cyclic, product, and map families",
+      "seed": "none",
       "target": "tests/generic.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-051",
@@ -1765,211 +1963,247 @@
       "id": "T-DISJOINT-001",
       "file": "tests/disjoint.rs",
       "selector": "test:retain_collapses_one_hundred_thousand_inputs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: retain collapses one hundred thousand inputs",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `retain_collapses_one_hundred_thousand_inputs` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DISJOINT-002",
       "file": "tests/disjoint.rs",
       "selector": "test:winner_tracks_latest_live_input_across_tied_events",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: winner tracks latest live input across tied events",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `winner_tracks_latest_live_input_across_tied_events` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-003",
       "file": "tests/disjoint.rs",
       "selector": "test:moves_only_clone_winners_with_multiple_surviving_runs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: moves only clone winners with multiple surviving runs",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `moves_only_clone_winners_with_multiple_surviving_runs` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-004",
       "file": "tests/disjoint.rs",
       "selector": "test:disjoint_recovery_and_normalization_preserve_left_representatives",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: disjoint recovery and normalization preserve left representatives",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `disjoint_recovery_and_normalization_preserve_left_representatives` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-005",
       "file": "tests/disjoint.rs",
       "selector": "test:cursor_seeks_logarithmically_and_alternates_ends",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "iterator"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: cursor seeks logarithmically and alternates ends",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `cursor_seeks_logarithmically_and_alternates_ends` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-006",
       "file": "tests/disjoint.rs",
       "selector": "test:arena_reclaims_branches_after_cross_leaf_removal",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: arena reclaims branches after cross leaf removal",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `arena_reclaims_branches_after_cross_leaf_removal` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-007",
       "file": "tests/disjoint.rs",
       "selector": "test:wide_cardinality_across_adjacent_distinct_values",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: wide cardinality across adjacent distinct values",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `wide_cardinality_across_adjacent_distinct_values` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-008",
       "file": "tests/disjoint.rs",
       "selector": "test:mutable_range_updates_match_a_finite_point_model",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "map-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: mutable range updates match a finite point model",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Finite point-map, left-representative, and arena-reclamation invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `mutable_range_updates_match_a_finite_point_model` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-009",
       "file": "tests/disjoint.rs",
       "selector": "test:every_planning_comparison_preserves_the_original_map",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: every planning comparison preserves the original map",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "Two-phase commit rollback and deferred-drop commit invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `every_planning_comparison_preserves_the_original_map` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-DISJOINT-010",
       "file": "tests/disjoint.rs",
       "selector": "test:planning_and_deferred_drop_sweeps_have_distinct_commit_oracles",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "map-algebra",
+        "integration",
+        "ownership"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: planning and deferred drop sweeps have distinct commit oracles",
-      "seed": "unreviewed",
+      "provenance": "tests/disjoint.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-BTREE-UNWIND-SAFETY"
+      ],
+      "oracle": "Two-phase commit rollback and deferred-drop commit invariant oracle over IntervalMap",
+      "scenario": "Verify IntervalMap disjoint tree property `planning_and_deferred_drop_sweeps_have_distinct_commit_oracles` across splits, coalescing, cursors, and unwind boundaries",
+      "seed": "none",
       "target": "tests/disjoint.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-REGION_OPS-001",
@@ -2311,114 +2545,134 @@
       "id": "T-DISJOINT_INTERVAL_ALGEBRA-001",
       "file": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set reference model in fuzz/src/lib.rs over discrete and dense disjoint interval algebra",
+      "scenario": "libFuzzer entry point driving differential disjoint interval set/map algebra checks",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/disjoint_interval_algebra.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-INTEGER_INTERVAL_BRIDGE-001",
       "file": "fuzz/fuzz_targets/integer_interval_bridge.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "integer",
         "integration"
       ],
       "features": "inherit",
       "area": "integer",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/integer_interval_bridge.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact FrozenIntSet <-> FrozenIntervalSet member equality across all policy pairs in fuzz/src/lib.rs",
+      "scenario": "libFuzzer entry point driving differential integer-set and disjoint-interval bridge round-trips",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/integer_interval_bridge.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-079",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::disjoint_interval_algebra_seed_corpus_and_nine_bound_edges",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "set-algebra",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::disjoint interval algebra seed corpus and nine bound edges",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Point-set differential oracle over nine bound-endpoint edge shapes and seed corpus",
+      "scenario": "Deterministic stable replay of the disjoint interval algebra fuzz corpus and nine bound-edge cases",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-080",
       "file": "fuzz/src/lib.rs",
       "selector": "test:tests::integer_interval_bridge_seed_corpus_and_all_policy_pairs",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "integer",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: tests::integer interval bridge seed corpus and all policy pairs",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lib.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "Exact set equivalence across all IntSetPolicy pairs on replay seed corpus",
+      "scenario": "Deterministic stable replay of the integer-interval bridge fuzz corpus across every policy pair",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-INT_BRIDGE-001",
       "file": "tests/int_bridge.rs",
       "selector": "target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "integer",
+        "zero-alloc",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: target",
-      "seed": "unreviewed",
+      "provenance": "tests/int_bridge.rs",
+      "kind": "property",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INT-SET-ALGEBRA"
+      ],
+      "oracle": "stats_alloc zero-allocation rejection check on u64::all(), char surrogate gap round-trips, and proptest point-set differential oracle",
+      "scenario": "Verify FrozenIntervalSet <-> FrozenIntSet bridge zero-alloc rejection, surrogate/sparse gaps, u64::MAX extrema, and proptest parity",
+      "seed": "proptest",
       "target": "tests/int_bridge.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-DISJOINT-011",
       "file": "tests/disjoint.rs",
       "selector": "test:update_callback_panic_rolls_back_across_multiple_leaves",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "interval",
+        "ownership",
         "integration"
       ],
       "features": "inherit",
@@ -2487,9 +2741,8 @@
       "id": "T-REGION_OPS-017",
       "file": "tests/region_ops.rs",
       "selector": "test:scoped_universe_complement_and_all_stay_inside_universe",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
         "interval",
         "snapshot",
         "integration"
@@ -2800,43 +3053,57 @@
       "id": "B-PACKED_CALIBRATION-001",
       "file": "benches/packed_calibration.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "interval",
+        "footprint",
+        "native-control"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/packed_calibration.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exact point-lookup and range-sweep answers verified against BTreeMap run model outside timed regions",
+      "scenario": "Calibrate FrozenIntervalMap and FrozenIntervalSet segment layouts against packed controls and BTreeMap across N=0..1M and 0B..256B payloads",
+      "seed": "fixed",
       "target": "benches/packed_calibration.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap run control and PackedSegments/InterleavedSegments bench controls"
     },
     {
       "id": "B-INTERVAL_INDEXES-001",
       "file": "benches/interval_indexes.rs",
       "selector": "bench",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "benchmark"
+        "benchmark",
+        "interval",
+        "set-algebra",
+        "native-control"
       ],
       "features": "inherit",
       "area": "interval",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: bench",
-      "seed": "unreviewed",
+      "provenance": "benches/interval_indexes.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-OVERLAPPING-INTERVAL-TREE",
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Exact contains/get/entries_overlapping/algebra answers verified against BTreeMap and endpoint-sorted controls before timing",
+      "scenario": "Benchmark FrozenIntervalSet, FrozenIntervalMap, FrozenIntervalTree, and CyclicSet against BTreeMap and sorted-slice controls across N=0..1M",
+      "seed": "fixed",
       "target": "benches/interval_indexes.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap run index and endpoint-sorted slice controls"
     },
     {
       "id": "T-LPM-001",
@@ -3074,106 +3341,338 @@
       "id": "T-LPM_PATRICIA-001",
       "file": "fuzz/fuzz_targets/lpm_patricia.rs",
       "selector": "fuzz:fuzz_target",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "lpm",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: fuzz:fuzz target",
-      "seed": "unreviewed",
+      "provenance": "fuzz/fuzz_targets/lpm_patricia.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear longest-prefix-match reference model over IPv4, IPv6, and 4-bit prefixes in fuzz/src/lpm_patricia.rs",
+      "scenario": "libFuzzer entry point driving differential longest-prefix-match routing table checks",
+      "seed": "none",
       "target": "fuzz/fuzz_targets/lpm_patricia.rs",
       "cfg": "none",
-      "cost": "unreviewed"
+      "cost": "bounded"
     },
     {
       "id": "T-LIB-122",
       "file": "fuzz/src/lpm_patricia.rs",
       "selector": "test:lpm_patricia::replay_lpm_patricia_corpus",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
+        "lpm",
+        "interval",
         "integration"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: lpm patricia::replay lpm patricia corpus",
-      "seed": "unreviewed",
+      "provenance": "fuzz/src/lpm_patricia.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Linear longest-prefix-match oracle for IPv4, IPv6, and 4-bit bit-prefix tables",
+      "scenario": "Deterministic stable replay of the LPM Patricia fuzz corpus across IPv4, IPv6, and BitNet tables",
+      "seed": "fixed",
       "target": "fuzz/src/lib.rs",
       "cfg": "cfg (test)",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-123",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_disjoint_coalescing_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "interval",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native disjoint coalescing controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Bounded exhaustive coalescing and canonical disjoint interval invariants",
+      "scenario": "Native control execution of Kani disjoint-interval coalescing proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-124",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_four_bit_canonical_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "lpm",
+        "interval",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native four bit canonical controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING"
+      ],
+      "oracle": "Exhaustive 4-bit canonical prefix masking and prefix containment invariants",
+      "scenario": "Native control execution of Kani 4-bit canonical LPM prefix proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
     },
     {
       "id": "T-LIB-125",
       "file": "verification/kani/src/lib.rs",
       "selector": "test:checks::native_lpm_bridge_controls",
-      "status": "unreviewed",
+      "status": "curated",
       "tags": [
-        "unreviewed",
-        "integration"
+        "lpm",
+        "interval",
+        "native-control"
       ],
       "features": "inherit",
       "area": "family",
-      "provenance": "discovery:scaffold",
-      "kind": "unreviewed",
-      "contracts": [],
-      "oracle": "unreviewed",
-      "scenario": "scaffold: checks::native lpm bridge controls",
-      "seed": "unreviewed",
+      "provenance": "verification/kani/src/lib.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exact point-by-point equivalence between LPM table lookup and compiled FrozenIntervalMap",
+      "scenario": "Native control execution of Kani LPM-to-interval-map bridge proof harness",
+      "seed": "none",
       "target": "verification/kani/src/lib.rs",
       "cfg": "cfg (any (kani , test))",
-      "cost": "unreviewed"
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTERVAL-001",
+      "file": "tests/contracts_interval.rs",
+      "selector": "test:interval_set_read_value_round_trip_algebra_batch_and_tree_splits",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeSet point-set model and frost_test_support read, value, round-trip, set-laws, batch, and multi-leaf B-tree split/coalesce checks",
+      "scenario": "Verify FrozenIntervalSet and IntervalSet read, value, freeze/thaw round-trip, Boolean algebra laws, BatchContains, and >64-leaf split/merge paths",
+      "seed": "fixed",
+      "target": "tests/contracts_interval.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTERVAL-002",
+      "file": "tests/contracts_interval.rs",
+      "selector": "test:interval_map_read_iter_value_representatives_batch_rejected_and_multibranch",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-BTREE-UNWIND-SAFETY",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "BTreeMap point-map oracle, representative-retention checks, iterator fusion, BatchValueRef scalar parity, and DropTracker recovery",
+      "scenario": "Verify FrozenIntervalMap, RawIntervalMap, and IntervalMap read/iter/value/representative/batch/rejected contracts plus multi-branch >64-entry updates",
+      "seed": "fixed",
+      "target": "tests/contracts_interval.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTERVAL-003",
+      "file": "tests/contracts_interval.rs",
+      "selector": "test:interval_tree_read_iter_round_trip_queries_and_rejected_contracts",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "freeze-thaw",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-OVERLAPPING-INTERVAL-TREE",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exhaustive linear scan of overlapping intervals for stab/overlapping/contained_in/containing/depth plus DropTracker recovery on TreeLimits errors",
+      "scenario": "Verify IntervalTree and FrozenIntervalTree round-trip ID preservation, canonical cut queries, iterator fusion, and lossless !Clone TreeError recovery",
+      "seed": "fixed",
+      "target": "tests/contracts_interval.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTERVAL-004",
+      "file": "tests/contracts_interval.rs",
+      "selector": "test:interval_regions_cyclic_product_and_universe_contracts",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "domain",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "frost_test_support assert_frost_algebra Boolean-algebra and finite point-set oracles over CyclicSet, ProductSet, and scoped Universe",
+      "scenario": "Verify CyclicSet wrap-around arcs, ProductSet Cartesian factors, and scoped Universe complement/all Boolean algebra laws",
+      "seed": "none",
+      "target": "tests/contracts_interval.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_INTERVAL-005",
+      "file": "tests/contracts_interval.rs",
+      "selector": "test:interval_int_set_bridge_contracts",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "integer",
+        "integration"
+      ],
+      "features": [
+        "interval",
+        "int-set"
+      ],
+      "area": "interval",
+      "provenance": "tests/contracts_interval.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-INT-SET-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Exact point-set round-trip equality between FrozenIntervalSet and FrozenIntSet plus tight-budget IntSetBuildError rejection",
+      "scenario": "Verify FrozenIntervalSet <-> FrozenIntSet conversions preserve exact members across edge ranges and reject infeasible dense budgets cleanly",
+      "seed": "none",
+      "target": "tests/contracts_interval.rs",
+      "cfg": "cfg (feature = \"interval\"); cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_LPM-001",
+      "file": "tests/contracts_lpm.rs",
+      "selector": "test:lpm_ipv4_map_and_set_contracts",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_lpm.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Linear max-prefix-len reference model, frost_test_support assert_lpm, read/iter/value/batch/rejected runners across prefix lengths 0..=32",
+      "scenario": "Verify FrozenLpmMap<Ipv4Net, V> and FrozenLpmSet<Ipv4Net> longest-match hierarchy, default /0 and host /32 routes, batch lookup, and !Clone duplicate recovery",
+      "seed": "fixed",
+      "target": "tests/contracts_lpm.rs",
+      "cfg": "cfg (feature = \"lpm\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_LPM-002",
+      "file": "tests/contracts_lpm.rs",
+      "selector": "test:lpm_ipv6_bitnet_and_prefix_error_contracts",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "tests/contracts_lpm.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Linear max-prefix-len reference over IPv6 /0..=/128 and BitNet<u16>, plus canonical host-bit and prefix-len error contracts",
+      "scenario": "Verify IPv6 /0../128 and BitNet LPM tables, invalid prefix/host-bit rejection errors, Display/Error traits, and batch mismatch zero-write panics",
+      "seed": "fixed",
+      "target": "tests/contracts_lpm.rs",
+      "cfg": "cfg (feature = \"lpm\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-P0_LPM-003",
+      "file": "tests/contracts_lpm.rs",
+      "selector": "test:lpm_compile_to_interval_bridge_contracts",
+      "status": "curated",
+      "tags": [
+        "lpm",
+        "interval",
+        "integration"
+      ],
+      "features": [
+        "lpm",
+        "interval"
+      ],
+      "area": "interval",
+      "provenance": "tests/contracts_lpm.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-LPM-CANONICAL-ROUTING",
+        "C-INTERVAL-DISJOINT-ALGEBRA",
+        "C-CONTRACT-HARNESS"
+      ],
+      "oracle": "Pointwise equivalence between FrozenLpmSet/Map lookup and compiled FrozenIntervalSet/Map across IPv4 and IPv6 boundaries",
+      "scenario": "Verify compile_to_interval_set and compile_to_interval_map preserve exact LPM routing decisions across nested and boundary prefixes",
+      "seed": "none",
+      "target": "tests/contracts_lpm.rs",
+      "cfg": "cfg (feature = \"lpm\"); cfg (feature = \"interval\")",
+      "cost": "fast"
     }
   ]
 }

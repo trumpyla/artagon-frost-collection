@@ -1,0 +1,741 @@
+{
+  "schema": "frost-api-obligations/v1",
+  "package": "frost-concurrent",
+  "crate_name": "frost_concurrent",
+  "tier": "tier-2",
+  "role": "Tier-2 snapshot publication store and live concurrent collection adapters",
+  "public_library_credit": true,
+  "catalog_path": "crates/frost-concurrent/verification/metadata/catalog.json",
+  "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
+  "baseline_instrumented_lines": 152,
+  "catalog_summary": {
+    "total_cases": 44,
+    "curated": 44,
+    "unreviewed": 0
+  },
+  "status_counts": {
+    "covered": 7,
+    "partial": 1,
+    "uncovered": 0,
+    "waived": 0,
+    "not_applicable": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OBL-CONC-001",
+      "item_path": "frost_concurrent::{ConcurrentLookup, ConcurrentUpdate, ConcurrentSetLookup, LiveMapTypes}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/mod.rs",
+      "promise": "Core live concurrent traits compile under no_std and std, support borrowed lookups, and default ConcurrentSetLookup::contains delegates accurately to with_value.",
+      "category": "live-concurrent-traits",
+      "contract_id": "C-CONCURRENT-LIVE",
+      "contract_source": "docs/design/architecture.md; crates/frost-concurrent/src/lib.rs",
+      "profile": "no-default-features, std, all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-001",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:concurrent_trait_defaults_match_ordered_oracles",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeMap/BTreeSet model parity via assert_frost_queries! plus default ConcurrentSetLookup::contains verification",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --no-default-features --locked and --all-features"
+        },
+        {
+          "case_id": "T-LIB-047",
+          "package": "frost-concurrent",
+          "target": "src/lib.rs",
+          "selector": "target",
+          "evidence_type": "compile-pass",
+          "assertion_location": "crates/frost-concurrent/src/lib.rs",
+          "oracle_and_bound": "Rustdoc doctest compilation and execution via cargo test --doc",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg))",
+          "run_receipt": "cataloged crate root rustdoc target"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-002",
+      "item_path": "frost_concurrent::{SnapshotStore, SnapshotGuard}::{new, default, load, load_guard, peek, publish, publish_if_current, update, into_inner, as_ref, into_owned, fmt}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/snapshot.rs",
+      "promise": "publish is unconditional; publish_if_current compares Arc allocation identity; load_guard/peek pin one complete snapshot across concurrent writes; Default/Debug/as_ref/into_owned/into_inner obey identity invariants.",
+      "category": "snapshot-publication",
+      "contract_id": "C-SNAPSHOT-PUBLICATION",
+      "contract_source": "crates/frost-concurrent/docs/snapshots.md; docs/maintainers/implementation-contracts.md",
+      "profile": "arc-swap-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-007",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:snapshot_contracts::snapshot_store_default_debug_guard_and_into_inner",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "assert_frost_value! Debug formatting plus exact Arc::ptr_eq across default, load_guard, as_ref, peek, into_owned, and into_inner",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-008",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:snapshot_contracts::snapshot_store_publication_alias_btree_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "assert_frost_publication! verification of unconditional/conditional publish, update retry, and exact DropTracker accounting",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-009",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:snapshot_contracts::snapshot_store_publication_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "assert_snapshot_store! verification of publication identity, displaced history, guard pinning, retry, and DropTracker counts",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-006",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::competing_updates_have_a_complete_displaced_version_history",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exact bijection of displaced versions 0..(8*250) and final counter 2000 across 8 writers",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-007",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::conditional_publication_compares_identity_and_returns_displaced_version",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Arc::ptr_eq allocation identity checks on stale rejection and matching conditional swap",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-008",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::guard_and_peek_observe_the_selected_version",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Pointer identity between load, load_guard, peek, and into_owned across intervening publish",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-013",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::publication_preserves_owned_versions",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Arc::ptr_eq across load, publish displaced return, into_inner, and SnapshotStore::default",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-014",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::readers_hold_one_version_across_a_synchronized_publication",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Barrier-synchronized SnapshotGuards read old version [0, 0] while subsequent peek observes published [1, 1]",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-015",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::readers_observe_one_complete_published_version",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Every read via load, load_guard, and peek sees equal paired generation entries [g, g] with g <= 2000",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-019",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::update_retries_after_a_forced_conflict_and_returns_its_actual_predecessor",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Observed sequence [0, 10], Arc::ptr_eq to intervening version as displaced return, and final value 11",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-025",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::racing_conditional_publications_from_one_version_have_one_winner",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exactly one writer commits from the shared expected version while losers recover their input and observed handle",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-003",
+      "item_path": "frost_concurrent::SnapshotStore::{publish_if_current, update, load_guard}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/snapshot.rs",
+      "promise": "Rejected non-Clone candidates return intact with zero drops and identical storage; stale candidates during update retry drop once; SnapshotGuards outlive store drop across threads and release exactly once.",
+      "category": "snapshot-ownership-reclamation",
+      "contract_id": "C-SNAPSHOT-PUBLICATION",
+      "contract_source": "crates/frost-concurrent/docs/snapshots.md",
+      "profile": "arc-swap-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-010",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:snapshot_contracts::snapshot_store_rejected_move_only_recovery",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "assert_frost_rejected! move-only 0-drop recovery and buffer identity preservation on stale publish_if_current",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-009",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::many_guards_remain_valid_after_publication_and_store_drop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "All 64 SnapshotGuards retain Arc::ptr_eq to original version after publish and SnapshotStore drop",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-016",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::rejected_non_clone_candidate_keeps_its_storage_and_is_dropped_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exact buffer pointer equality and per-version Drop counts (0 on rejection, 1 on explicit drop)",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-017",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::successful_conditional_publication_transfers_non_clone_ownership_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exact per-version Drop counts (0 while held, 1 on final release) across publish_if_current transfer",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-023",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::guards_keep_a_drop_counted_version_alive_after_store_drop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Per-version Drop counter across SnapshotStore drop and final SnapshotGuard release",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-024",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::never_published_equal_value_allocation_is_rejected_with_zero_drops",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Allocation identity CAS rejection returning (input, observed) with zero premature drops",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-026",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::reader_guard_outlives_the_last_store_owner_on_another_thread",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Cross-thread guard lifetime and exact single-drop count after store drop",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-027",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::update_retry_drops_its_rejected_candidate_once_and_publishes_the_next",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exact per-candidate drop count and displaced version identity across a forced update retry",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-004",
+      "item_path": "frost_concurrent::SnapshotStore::{update, peek}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/snapshot.rs",
+      "promise": "Callback unwinding inside update, retry, or peek leaves the current or competing published version intact, releases guards, and leaves the store usable.",
+      "category": "snapshot-unwind-safety",
+      "contract_id": "C-SNAPSHOT-PUBLICATION",
+      "contract_source": "crates/frost-concurrent/docs/snapshots.md",
+      "profile": "arc-swap-1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONCURRENT-011",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::panic_on_a_retry_preserves_the_competing_publication",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Exact derivation count (2) and Arc::ptr_eq preserving the competing published version after retry panic",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-012",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::peek_unwinding_releases_its_guard_and_calls_the_callback_once",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Callback runs once and per-version Drop counter reaches 1 immediately after peek unwinds",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-018",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:snapshot::update_panic_leaves_that_attempt_unpublished_and_the_store_usable",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/snapshot.rs",
+          "oracle_and_bound": "Callback runs once, Arc::ptr_eq matches original after panic, and subsequent update commits cleanly",
+          "features": [
+            "arc-swap-1"
+          ],
+          "cfg": "cfg (feature = \"arc-swap-1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-005",
+      "item_path": "frost_concurrent::publication::update",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/publication.rs",
+      "promise": "Production retry loop loses zero updates and retries on identity change even when version contents are equal across every sequential interleaving of 2..3 writers.",
+      "category": "publication-schedule-model",
+      "contract_id": "C-SNAPSHOT-PUBLICATION",
+      "contract_source": "docs/verification.md; crates/frost-concurrent/src/concurrent/publication.rs",
+      "profile": "std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-PUBLICATION_MODEL-001",
+          "package": "frost-concurrent",
+          "target": "tests/publication_model.rs",
+          "selector": "test:equal_contents_still_require_retry_after_identity_changes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/publication_model.rs",
+          "oracle_and_bound": "Exhaustive schedule enumeration over sequentially consistent version handles asserting exact counts (6 schedules, 1 failure, 5 steps)",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-PUBLICATION_MODEL-002",
+          "package": "frost-concurrent",
+          "target": "tests/publication_model.rs",
+          "selector": "test:three_writers_exhaust_all_load_and_compare_exchange_orders",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/publication_model.rs",
+          "oracle_and_bound": "Exhaustive schedule enumeration over a trusted sequentially consistent store of version handles; the explored schedule count, maximum failures and maximum steps are asserted exactly (198, 3, 9)",
+          "features": [
+            "std"
+          ],
+          "cfg": "cfg (feature = \"std\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-006",
+      "item_path": "frost_concurrent::publication::{publish_if_current, update}",
+      "implementation_path": "crates/frost-concurrent/verification/loom/src/lib.rs",
+      "promise": "Loom exhaustive thread-schedule checks verify zero lost updates, single-winner conditional CAS, non-Clone recovery, and reader guard survival.",
+      "category": "loom-concurrency-model",
+      "contract_id": "C-SNAPSHOT-PUBLICATION",
+      "contract_source": "crates/frost-concurrent/docs/snapshots.md",
+      "profile": "isolated-loom",
+      "target": "verification/loom",
+      "status": "partial",
+      "evidence": [
+        {
+          "case_id": "T-LIB-030",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::three_writers_have_no_lost_updates",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive schedules (max_threads 4, preemption_bound None) asserting displaced versions == [0, 1, 2] and final == 3",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        },
+        {
+          "case_id": "T-LIB-031",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::two_writers_have_no_lost_updates",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive schedules (max_threads 3, preemption_bound None) asserting displaced versions == [0, 1] and final == 2",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        },
+        {
+          "case_id": "T-LIB-109",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::equal_value_in_a_distinct_allocation_is_rejected_in_every_schedule",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive thread schedules (max_threads 3, preemption_bound None) against production publication::publish_if_current",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        },
+        {
+          "case_id": "T-LIB-110",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::racing_conditional_publications_have_one_winner_and_return_the_losing_input",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive thread schedules (max_threads 3, preemption_bound None) with exact drop counters and single-winner assertion",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        },
+        {
+          "case_id": "T-LIB-111",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::reader_version_survives_store_drop_and_is_released_once",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive schedules (max_threads 2, preemption_bound None) confirming both old and new versions are reachable and each drops once",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        },
+        {
+          "case_id": "T-LIB-112",
+          "package": "frost-concurrent",
+          "target": "verification/loom/src/lib.rs",
+          "selector": "test:tests::update_retries_under_contention_and_returns_the_version_it_displaced",
+          "evidence_type": "loom",
+          "assertion_location": "crates/frost-concurrent/verification/loom/src/lib.rs",
+          "oracle_and_bound": "Loom exhaustive schedules (max_threads 3, preemption_bound None) exercising both commit orders, forced retry, and per-candidate drop counts",
+          "features": [],
+          "cfg": "cfg (test)",
+          "run_receipt": "cataloged Loom proof; executed via make loom outside W1-B host test slice"
+        }
+      ],
+      "gap": "Isolated Loom model crate is verified by maintainer `make loom` gate rather than ordinary host `cargo test`.",
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-007",
+      "item_path": "frost_concurrent::backend::{dashmap::{DashMap, DashSet}, scc::{HashMap, HashSet}}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/live.rs",
+      "promise": "DashMap/DashSet and scc::HashMap/HashSet implement borrowed lookup, owned extraction, exclusive in-place mutation under 4-thread contention, and guard release on callback unwind.",
+      "category": "live-hash-backends",
+      "contract_id": "C-CONCURRENT-LIVE",
+      "contract_source": "docs/design/architecture.md; crates/frost-concurrent/src/concurrent/live.rs",
+      "profile": "dashmap-6, scc-3",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-002",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:dashmap_contracts::dashmap_live_map_and_update_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeMap oracle via assert_frost_queries!, inherent/trait UFCS parity, and 4-thread barrier sum",
+          "features": [
+            "dashmap-6"
+          ],
+          "cfg": "cfg (feature = \"dashmap-6\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-003",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:dashmap_contracts::dashmap_live_set_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeSet oracle via assert_frost_queries! and owned member detachment after removal",
+          "features": [
+            "dashmap-6"
+          ],
+          "cfg": "cfg (feature = \"dashmap-6\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-004",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:scc_contracts::scc_live_map_and_update_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeMap oracle via assert_frost_queries!, inherent/trait UFCS parity, and 4-thread barrier sum",
+          "features": [
+            "scc-3"
+          ],
+          "cfg": "cfg (feature = \"scc-3\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-005",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:scc_contracts::scc_live_set_contract",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeSet oracle via assert_frost_queries! and owned member detachment after removal",
+          "features": [
+            "scc-3"
+          ],
+          "cfg": "cfg (feature = \"scc-3\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-001",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::dashmap_tests::borrowed_lookup_and_exclusive_updates_under_contention",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Exact callback invocation counts, unwind retention of mutated state, and 4x1000=4000 atomic sum across 4 threads",
+          "features": [
+            "dashmap-6"
+          ],
+          "cfg": "cfg (feature = \"dashmap-6\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-004",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::dashmap_tests::set_callbacks_can_return_owned_members",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Owned member survives subsequent DashSet removal and absent queries return None without invoking callback",
+          "features": [
+            "dashmap-6"
+          ],
+          "cfg": "cfg (feature = \"dashmap-6\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-021",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::scc_tests::borrowed_lookup_and_exclusive_updates_under_contention",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Exact callback invocation counts, unwind retention of mutated state, and 4x1000=4000 atomic sum across 4 threads",
+          "features": [
+            "scc-3"
+          ],
+          "cfg": "cfg (feature = \"scc-3\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-022",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::scc_tests::set_callbacks_can_return_owned_members",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Owned member survives subsequent scc::HashSet removal and absent queries return None without invoking callback",
+          "features": [
+            "scc-3"
+          ],
+          "cfg": "cfg (feature = \"scc-3\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CONC-008",
+      "item_path": "frost_concurrent::backend::crossbeam_skiplist::{SkipMap, SkipSet}",
+      "implementation_path": "crates/frost-concurrent/src/concurrent/live.rs",
+      "promise": "SkipMap and SkipSet support borrowed lookups, owned extraction, and concurrent insertions that preserve strict ascending order after writers join.",
+      "category": "live-ordered-backends",
+      "contract_id": "C-CONCURRENT-LIVE",
+      "contract_source": "docs/design/architecture.md; crates/frost-concurrent/src/concurrent/live.rs",
+      "profile": "crossbeam-skiplist-0_1",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_CONCURRENT-006",
+          "package": "frost-concurrent",
+          "target": "tests/contracts_concurrent.rs",
+          "selector": "test:skiplist_contracts::skiplist_live_lookup_and_set_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/contracts_concurrent.rs",
+          "oracle_and_bound": "BTreeMap/BTreeSet oracles via assert_frost_queries! across boundary sizes for SkipMap and SkipSet",
+          "features": [
+            "crossbeam-skiplist-0_1"
+          ],
+          "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-002",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::skiplist_tests::borrowed_lookup_and_owned_extraction",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Exact borrowed lookup outputs, owned clone detachment after removal, and non-invocation on absent keys",
+          "features": [
+            "crossbeam-skiplist-0_1"
+          ],
+          "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        },
+        {
+          "case_id": "T-CONCURRENT-003",
+          "package": "frost-concurrent",
+          "target": "tests/concurrent.rs",
+          "selector": "test:live::skiplist_tests::concurrent_insertions_preserve_order_after_writers_join",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-concurrent/tests/concurrent/live.rs",
+          "oracle_and_bound": "Exact ascending sequence (0..1000) and mapped values after 4 concurrent writer threads join",
+          "features": [
+            "crossbeam-skiplist-0_1"
+          ],
+          "cfg": "cfg (feature = \"crossbeam-skiplist-0_1\")",
+          "run_receipt": "verified on host via cargo test -p frost-concurrent --all-features --locked"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    }
+  ]
+}
