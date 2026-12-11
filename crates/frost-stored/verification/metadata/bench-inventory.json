@@ -11359,6 +11359,992 @@
         "cost": "timed",
         "contracts": []
       }
+    ],
+    "benches/set_views.rs": [
+      {
+        "name": "normal.set_views.n64.view.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> union traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> intersection traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> symmetric-difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n64.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n64.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> 3-set chain membership 256-query 50% hit control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_union (setup clone and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_union",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming extend union control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_intersection in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_intersection",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming retain intersection control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_difference in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_difference",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming retain difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_symmetric_difference (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_sym_diff",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming toggle symmetric-difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> union traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> intersection traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> symmetric-difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n4096.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n4096.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> 3-set chain membership 256-query 50% hit control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_union (setup clone and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_union",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming extend union control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_intersection in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_intersection",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming retain intersection control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_difference in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_difference",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming retain difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_symmetric_difference (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_sym_diff",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming toggle symmetric-difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      }
     ]
   }
 }

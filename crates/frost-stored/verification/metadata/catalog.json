@@ -195,6 +195,17 @@
         "ordered_search::candidate_ref_and_index",
         "ordered_search::rank_by"
       ]
+    },
+    {
+      "id": "C-STORED-SET-VIEWS",
+      "title": "Stored SetSource bindings, borrowed SetView, PreparedSetExpr, and consuming set algebra preserve SET-BOOLEAN, SET-REP, zero-Clone ownership, zero-copy fast paths, and hasher policies",
+      "source": "src/set_view.rs; docs/design/proposals/set-algebra.md; openspec/changes/extend-borrowed-views/proposal.md",
+      "obligations": [
+        "SetSource for FrozenOrderedSet, MutableOrderedSet, FrozenHashSet, and MutableHashSet",
+        "SetView and PreparedSetExpr BTreeSet truth-oracle parity and SET-REP provenance counterexamples",
+        "FrozenOrderedSet::into_{union,intersection,difference,symmetric_difference} and into_*_iter zero-Clone ownership, zero-copy fast paths, and unwind safety",
+        "MutableOrderedSet, FrozenHashSet, and MutableHashSet consuming set algebra with left-representative and hasher preservation"
+      ]
     }
   ],
   "targets": [
@@ -412,6 +423,18 @@
         "rayon-1",
         "arbitrary-1"
       ]
+    },
+    {
+      "path": "benches/set_views.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_set_views.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -7830,6 +7853,187 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "B-SET_VIEWS-001",
+      "file": "benches/set_views.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/extend-borrowed-views/proposal.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-STORED-SET-VIEWS",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "std::collections::BTreeSet union, intersection, difference, symmetric_difference, and chain membership answers validated before timing",
+      "scenario": "Compare borrowed SetView, runtime PreparedSetExpr, and consuming FrozenOrderedSet::into_* algebra against std BTreeSet across N in {64, 4096}",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet",
+      "target": "benches/set_views.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-001",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:consuming_hash_set_algebra_laws_hasher_preservation_and_drops",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! against BTreeSet oracle, left-representative TaggedKey checks, non-Default hasher identity preservation, DropTracker exact counts, and PanicProbe unwind checks",
+      "scenario": "Verify FrozenHashSet and MutableHashSet consuming set algebra under collision-heavy and cross-hasher fixtures with non-Clone DropTracked keys and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-002",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:consuming_ordered_set_algebra_laws_zero_copy_drops_and_unwind",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! and assert_frost_iter! against BTreeSet oracle, slice pointer-identity zero-copy checks, exact DropTracker counts across partial drops, and PanicProbe unwind checks",
+      "scenario": "Verify FrozenOrderedSet and MutableOrderedSet consuming algebra and into_*_iter lazy iterators preserve SET-BOOLEAN, SET-REP, zero-copy paths, drop counts, and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-003",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:prepared_set_expr_laws_limits_deep_trees_and_errors",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! against BTreeSet oracle across heterogeneous leaves, 96-level iterative chains, CountBounds soundness, partial size_hint checks, and atomic PreparedExprError cap enforcement",
+      "scenario": "Verify PreparedSetExpr and PreparedSetExprBuilder Boolean laws, n-ary folds, deep heap-fallback evaluation, bounds shortcuts, and error isolation",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-004",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_and_prepared_representative_retention_provenance",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_rep! over TaggedKey pairs plus exact representative provenance verification on (A\\B)∪C, (A△B)△C, A△(B△C), (A△B)△A, and (B∩A)∪A for both SetView and PreparedSetExpr",
+      "scenario": "Verify SET-REP left-representative retention and non-reassociable provenance counterexamples across SetView and PreparedSetExpr",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-005",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_laws_and_mixed_backend_differential_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! and direct BTreeSet truth-oracle parity over 0/1/2/3/17 boundaries, exhaustive small-universe pairs, nested mixed-backend expressions, and partial size_hint bounds",
+      "scenario": "Verify SetView Boolean algebra, mixed ordered/hash/native backend composition, repeated independent traversal, and CountBounds soundness",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-006",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_non_clone_zero_drop_nonstatic_and_minimal_key_bounds",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "Compile-pass minimal-bound checks (Ord-only, Hash-only, !Clone, !Default, non-static &str), DropTracker zero-drop invariant on borrowed views, and borrowed &str lookup across String sets",
+      "scenario": "Verify SetView and PreparedSetExpr impose no extraneous Clone/Default/Ord/Hash/'static bounds and cause zero element drops while borrowed",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
       "cost": "fast"
     }
   ],
