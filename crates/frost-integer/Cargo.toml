@@ -41,6 +41,10 @@ frost-test-support = { workspace = true }
 proptest = "1.12"
 
 [[test]]
+name = "contracts_int_expr"
+required-features = ["int-set"]
+
+[[test]]
 name = "integer_sets"
 required-features = ["int-set"]
 
@@ -63,6 +67,11 @@ required-features = ["succinct"]
 [[test]]
 name = "contracts_persistent_int"
 required-features = ["persistent-int-set"]
+
+[[bench]]
+name = "integer_expr"
+required-features = ["int-set"]
+harness = false
 
 [[bench]]
 name = "integer_sets"
